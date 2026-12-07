@@ -77,10 +77,12 @@ func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				slot.Style(s.Background(slot.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.5).Mix(ink.Alpha(0.12), unit(it.Name != "")).
-					Mix(s.Palette.Accent.Alpha(0.2), unit(over)), ui.Snappy)))
+				slot.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return s.Palette.SurfaceHover.Alpha(0.5).Mix(ink.Alpha(0.12), unit(it.Name != "")).
+						Mix(s.Palette.Accent.Alpha(0.2), unit(over))
+				}, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				slot.Style(s.BorderWidth(1), s.BorderColor(slot.AnimateColor("line", ink.Alpha(0.6).Mix(t.Accent, unit(over)), ui.Snappy)))
+				slot.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.6).Mix(t.Accent, unit(over)) }, ui.Snappy).Get))
 				kit.Stagger(grid, slot, i).Children(func() {
 					if it.Name == "" {
 						return

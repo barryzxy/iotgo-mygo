@@ -55,7 +55,7 @@ func Coachmark(anchor ui.Element, title, text string, open *bool, o CoachmarkOpt
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(b.AnimateColor("bg", s.Palette.AccentText.Alpha(0.16+0.1*unit(b.Hovered())), ui.Snappy))).
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.AccentText.Alpha(0.16 + 0.1*unit(b.Hovered())) }, ui.Snappy).Get)).
 						Children(func() { ui.Text(o.GotIt).Style(s.FontWeight(s.Bold)) })
 					// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					b.OnClick(func() {

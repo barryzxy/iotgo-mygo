@@ -41,7 +41,7 @@ func TrayMenu(items []TrayItem, chosen *string, o TrayMenuOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		trigger.Style(s.Background(trigger.AnimateColor("bg", s.Palette.Border.Alpha(0.6*max(unit(trigger.Hovered()), unit(*open))), ui.Snappy)))
+		trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0.6 * max(unit(trigger.Hovered()), unit(*open))) }, ui.Snappy).Get))
 		trigger.Children(func() { glyph(o.Icon, 16) })
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		trigger.OnClick(func() {
@@ -64,7 +64,7 @@ func TrayMenu(items []TrayItem, chosen *string, o TrayMenuOptions) ui.Element {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					item.Style(s.Background(item.AnimateColor("bg", s.Palette.Accent.Alpha(unit(item.Hovered())), ui.Snappy)))
+					item.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(item.Hovered())) }, ui.Snappy).Get))
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					fg := t.Text.Mix(t.AccentText, unit(item.Hovered()))
 					item.Children(func() {

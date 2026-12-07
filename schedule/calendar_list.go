@@ -50,7 +50,7 @@ func CalendarList(calendars []Calendar, visible *[]bool, o CalendarListOptions) 
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.7*unit(b.Hovered())), ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.7 * unit(b.Hovered())) }, ui.Snappy).Get))
 				kit.Stagger(list, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
@@ -60,14 +60,14 @@ func CalendarList(calendars []Calendar, visible *[]bool, o CalendarListOptions) 
 							AccentText))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						box.Style(s.Background(box.AnimateColor("fill", ink.Alpha(unit(on)), ui.Snappy))).Children(func() {
+						box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(unit(on)) }, ui.Snappy).Get)).Children(func() {
 							if on {
 								kit.Arrive(glyph("check", 12), s.Transform{Scale: 0.4}, 0).Key("check")
 							}
 						})
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(calendar.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true), s.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on)), ui.Snappy)))
+						ui.Text(calendar.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true), s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, unit(on)) }, ui.Snappy).Get))
 					})
 				})
 				// TODO(mygo 1.0): this handler changes (*visible)[i], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

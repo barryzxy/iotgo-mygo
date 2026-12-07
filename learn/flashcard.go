@@ -63,7 +63,7 @@ func Flashcard(front, back string, flipped *bool, o FlashcardOptions) ui.Element
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.06), unit(*shown)), ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, 0.5*unit(*shown)+0.3*hover), ui.Snappy))).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*hover, Blur: 3 + 6*hover, Spread: 0, Color: s.Palette.Text.Alpha(0.06 + 0.05*hover)}))
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(ink.Alpha(0.06), unit(*shown)) }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, 0.5*unit(*shown)+0.3*hover) }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*hover, Blur: 3 + 6*hover, Spread: 0, Color: s.Palette.Text.Alpha(0.06 + 0.05*hover)}))
 	b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*shown)

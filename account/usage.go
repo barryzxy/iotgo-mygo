@@ -85,7 +85,7 @@ func Usage(resources []Resource, o UsageOptions) ui.Element {
 						pct := kit.Numeric(strconv.FormatFloat(pct, 'f', 0, 64)+"%").Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Grow(1))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						pct.Style(s.TextColor(pct.AnimateColor("ink", ink, ui.Snappy)))
+						pct.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 						if share > 1 {
 							kit.Chip(o.Over, s.Palette.Danger)
 						}

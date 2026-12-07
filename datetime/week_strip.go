@@ -44,7 +44,7 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
 				// One cell stacks the mark under the day.
 				b.Children(func() {
 					ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {

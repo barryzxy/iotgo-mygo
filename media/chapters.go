@@ -64,11 +64,11 @@ func Chapters(label string, chapters []Chapter, pos *time.Duration, o ChaptersOp
 		if on {
 			bg, fg = s.Palette.Accent.Alpha(0.1), s.Palette.Accent
 		}
-		r.Checked(on).Background(r.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+		r.Checked(on).Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get).Children(func() {
 			// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(clock(chapters[i].At)).Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(12)), s.NoShrink(true))
 			// TODO(mygo 1.0): .TextColor(r.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(chapters[i].Title).Style(s.SingleLine(true), s.Grow(1), s.TextColor(r.AnimateColor("fg", fg, ui.Snappy)))
+			ui.Text(chapters[i].Title).Style(s.SingleLine(true), s.Grow(1), s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
 		})
 	}
 	return root

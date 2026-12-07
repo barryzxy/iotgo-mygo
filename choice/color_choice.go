@@ -40,7 +40,7 @@ func ColorChoice(label string, swatches []Swatch, selected *int) ui.Element {
 			}
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(style.BorderWidth(2), style.BorderColor(b.AnimateColor("ring", ring, quick)))
+			b.Style(style.BorderWidth(2), style.BorderColor(ui.AnimateColorTo(func() style.Color { return ring }, quick).Get))
 			kit.Press(b).Children(func() {
 				// TODO(mygo 1.0): .Background(s.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(999), style.Background(s.Color), style.BorderWidth(1), style.BorderColor(kit.Shade(0.1)))

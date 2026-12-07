@@ -54,9 +54,11 @@ func ReviewCard(review Review, helpful *bool, o ReviewCardOptions) ui.Element {
 		label := fmt.Sprintf(o.Helpful, count)
 		b = kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(*helpful)).
 			Disabled(*helpful || review.Helpful == math.MaxInt).Key("helpful")
-		b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(*helpful)), ui.Snappy)))
-		b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, unit(*helpful)), ui.Snappy)))
-		b.Style(s.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*helpful)), ui.Snappy)))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(*helpful))
+		}, ui.Snappy).Get))
+		b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(*helpful)) }, ui.Snappy).Get))
+		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(*helpful)) }, ui.Snappy).Get))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

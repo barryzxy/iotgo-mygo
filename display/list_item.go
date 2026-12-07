@@ -31,7 +31,7 @@ func ListItem(title, subtitle string, o ListItemOptions, trailing func()) ui.Ele
 	if root.Hovered() {
 		bg = s.Palette.SurfaceHover
 	}
-	root.Style(s.Background(root.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
 		if o.Icon != "" {
 			ui.Icon(icon.Must(o.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		}

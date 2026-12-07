@@ -64,18 +64,20 @@ func Quiz(q Question, picked *int, checked *bool, o QuizOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.1), unit(lit)), ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.1), unit(lit))
+				}, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(lit)), ui.Snappy)))
+				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, unit(lit)) }, ui.Snappy).Get))
 				kit.Stagger(list, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
 						badge := ui.Box().Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						badge.Style(s.Background(badge.AnimateColor("bg", t.SurfaceHover.Mix(ink, unit(lit)), ui.Snappy)))
+						badge.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(ink, unit(lit)) }, ui.Snappy).Get))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						badge.Style(s.TextColor(badge.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(lit)), ui.Snappy)))
+						badge.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.AccentText, unit(lit)) }, ui.Snappy).Get))
 						badge.Children(func() {
 							c.Key([2]bool{right, wrong})
 							// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -133,7 +135,7 @@ func Quiz(q Question, picked *int, checked *bool, o QuizOptions) ui.Element {
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Check).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))

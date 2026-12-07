@@ -36,7 +36,7 @@ func LabeledSwitch(label string, on *bool, o LabeledSwitchOptions) ui.Element {
 		off := t.Border.Mix(t.Text, 0.15)
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		tr.Style(s.Background(tr.AnimateColor("track", off.Mix(t.Accent, unit(shown)), ui.Snappy))).Children(func() {
+		tr.Style(s.Background(ui.AnimateColorTo(func() s.Color { return off.Mix(t.Accent, unit(shown)) }, ui.Snappy).Get)).Children(func() {
 			text, align := o.Off, s.End
 			if shown {
 				text, align = o.On, s.Start

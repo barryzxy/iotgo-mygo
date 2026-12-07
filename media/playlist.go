@@ -59,7 +59,7 @@ func Playlist(label string, tracks []Track, playing *int, o PlaylistOptions) ui.
 		if on {
 			bg = s.Palette.Accent.Alpha(0.1)
 		}
-		r.Checked(on).Background(r.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+		r.Checked(on).Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get).Children(func() {
 			// TODO(mygo 1.0): .Width(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Width(t.Space(5)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 				if !on {
@@ -84,7 +84,7 @@ func Playlist(label string, tracks []Track, playing *int, o PlaylistOptions) ui.
 			}
 			ui.Column().Style(s.Grow(1)).Children(func() {
 				// TODO(mygo 1.0): .TextColor(r.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(tracks[i].Title).Style(s.SingleLine(true), s.FontWeight(s.Bold), s.TextColor(r.AnimateColor("fg", fg, ui.Snappy)))
+				ui.Text(tracks[i].Title).Style(s.SingleLine(true), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(tracks[i].Artist).Style(s.SingleLine(true), s.FontSize(t.Rem(0.8)))
 			})

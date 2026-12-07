@@ -77,7 +77,7 @@ func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.E
 		}
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		row.Style(s.Background(row.AnimateColor("flash", ink.Alpha(0.22*unit(flash)), ui.Snappy)))
+		row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.22 * unit(flash)) }, ui.Snappy).Get))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		depth := row.AnimateTo("depth", float32(l.Amount/peak), ui.Smooth)
 		row.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

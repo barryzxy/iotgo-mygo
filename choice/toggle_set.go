@@ -35,7 +35,7 @@ func ToggleSet(label string, items []string, selected *[]string) ui.Element {
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(b.AnimateColor("face", face, quick)))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return face }, quick).Get))
 			kit.Press(b).Children(func() { ui.Text(item).Style(s.SingleLine(true)) })
 			if kit.Changed(b, sound.Toggle) {
 				*selected = flip(*selected, item)

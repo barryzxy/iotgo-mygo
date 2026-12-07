@@ -42,7 +42,7 @@ func Checks(label string, checks []Check, o ChecksOptions) ui.Element {
 					Role(ui.RoleListItem).Label(k.Name).Key(k.Name)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.Style(s.Background(row.AnimateColor("bg", s.Palette.Danger.Alpha(0.06*unit(k.State == CheckFail)), ui.Snappy)))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.06 * unit(k.State == CheckFail)) }, ui.Snappy).Get))
 				kit.Stagger(root, row, i).Children(func() {
 					// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					switch k.State {

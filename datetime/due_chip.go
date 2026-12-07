@@ -45,7 +45,7 @@ func DueChip(due time.Time, o DueChipOptions) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("bg", bg, ui.Smooth))).Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("edge", edge, ui.Smooth))).Style(s.TextColor(root.AnimateColor("fg", fg, ui.Smooth)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Smooth).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Smooth).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Smooth).Get))
 	return root.Children(func() {
 		ui.Icon(icon.Must("calendar")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

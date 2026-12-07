@@ -47,9 +47,11 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(style.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Border, unit(b.Hovered())).Mix(style.Palette.Danger.Alpha(0.75), unit(on)), ui.Snappy)))
+				b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+					return t.SurfaceHover.Mix(t.Border, unit(b.Hovered())).Mix(style.Palette.Danger.Alpha(0.75), unit(on))
+				}, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Danger, unit(on)), ui.Snappy)))
+				b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Danger, unit(on)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(b, style.Transform{Scale: 0.8}, 0)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

@@ -38,7 +38,7 @@ func Fan(name string, speed *int, o FanOptions) ui.Element {
 			blades := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Radius(999))
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			blades.Style(style.Background(blades.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, 0.1*unit(*speed > 0)), ui.Snappy)))
+			blades.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Accent, 0.1*unit(*speed > 0)) }, ui.Snappy).Get))
 			var turn float32
 			if *speed > 0 {
 				// Faster speeds turn in less time.
@@ -79,7 +79,7 @@ func Fan(name string, speed *int, o FanOptions) ui.Element {
 				b := kit.Press(ui.ButtonBase().Label(s).Checked(on).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(t.Space(1.5), t.Space(1)), style.Radius(999)))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(style.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Background, unit(on || b.Hovered())), ui.Snappy)))
+				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Background, unit(on || b.Hovered())) }, ui.Snappy).Get))
 				b.Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Text, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

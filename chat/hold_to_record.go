@@ -39,7 +39,7 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 		if *recording {
 			fg, bg = s.Palette.AccentText, s.Palette.Danger
 		}
-		btn.Style(s.TextColor(btn.AnimateColor("fg", fg, ui.Snappy))).Style(s.Background(btn.AnimateColor("bg", bg, ui.Snappy))).
+		btn.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).
 			Children(func() { ui.Icon(icon.Must("mic")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		if *recording {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

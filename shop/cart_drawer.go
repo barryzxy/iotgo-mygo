@@ -94,7 +94,7 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.75)))
 			send = kit.Press(ui.ButtonBase().Label(o.Checkout).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Disabled(len(items) == 0).Key("checkout")
-			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					ui.Text(o.Checkout).Style(s.FontWeight(s.Bold), s.NoShrink(true))

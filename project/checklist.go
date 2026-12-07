@@ -82,9 +82,11 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						box.Style(s.Background(box.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(box.Hovered())).Mix(t.Success, unit(item.Done)), ui.Snappy)))
+						box.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+							return t.Background.Mix(t.SurfaceHover, unit(box.Hovered())).Mix(t.Success, unit(item.Done))
+						}, ui.Snappy).Get))
 						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-						box.Style(s.BorderWidth(1), s.BorderColor(box.AnimateColor("line", t.Border.Mix(t.Success, unit(item.Done)), ui.Snappy)))
+						box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Success, unit(item.Done)) }, ui.Snappy).Get))
 						box.Children(func() {
 							if item.Done {
 								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
@@ -103,7 +105,7 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 						edit := ui.EditableText(&(*items)[i].Title).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						edit.Style(s.TextColor(edit.AnimateColor("ink", t.Text.Mix(t.TextMuted, unit(item.Done)), ui.Snappy)))
+						edit.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.TextMuted, unit(item.Done)) }, ui.Snappy).Get))
 						if item.Done {
 							// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 							edit.Strikethrough()
@@ -128,10 +130,10 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 			add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(1)), s.Radius(t.Radius))).Key("add")
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			add.Style(s.Background(add.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(add.Hovered())), ui.Snappy)))
+			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(add.Hovered())) }, ui.Snappy).Get))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			add.Style(s.TextColor(add.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(add.Hovered())), ui.Snappy)))
+			add.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(add.Hovered())) }, ui.Snappy).Get))
 			add.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

@@ -60,7 +60,9 @@ func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOption
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(b.AnimateColor("bg", s.Palette.Border.Alpha(0.5*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy)))
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return s.Palette.Border.Alpha(0.5*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on))
+					}, ui.Snappy).Get))
 					b.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -90,7 +92,7 @@ func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOption
 		})
 		kit.Arrive(kit.Muted(windows[*current].Title).Style(s.FontSize(t.Rem(0.78)), s.MaxWidth(t.Space(100)), s.SingleLine(true)), s.Transform{Y: t.Space(1)}, 0).Key(strconv.Quote(windows[*current].Title))
 		next = kit.Press(ui.ButtonBase().Label(o.Next).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999)).Disabled(len(windows) < 2)).Key("next")
-		next.Style(s.Background(next.AnimateColor("bg", t.Background.Mix(t.Border, unit(next.Hovered())), ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		next.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.Border, unit(next.Hovered())) }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		next.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

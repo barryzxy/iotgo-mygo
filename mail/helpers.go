@@ -95,7 +95,9 @@ func avatar(name string, units float32) ui.Element {
 
 // rowInk is a row's animated hover and selected tint.
 func rowInk(t *ui.Theme, e ui.Element, on bool) ui.Element {
-	return e.Style(style.Background(e.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(e.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
+	return e.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+		return t.Background.Mix(t.SurfaceHover, unit(e.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on))
+	}, ui.Snappy).Get))
 }
 
 // row is a full-width pressable list row.
@@ -120,7 +122,7 @@ func toggle(label string, on bool) ui.Element {
 func track(e ui.Element, on, hover bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	e.Style(style.Background(e.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy)))
+	e.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 	x := e.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
 	return e.Draw(func(p *ui.Painter, r ui.Rect) {
@@ -141,7 +143,7 @@ func roundAction(label, mark string, bg, ink style.Color) ui.Element {
 		circle := ui.Box().Style(style.Width(t.Space(12)), style.Height(t.Space(12))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		circle.Style(style.Background(circle.AnimateColor("bg", bg.Mix(t.Text, 0.1*hover), ui.Snappy))).Children(func() {
+		circle.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg.Mix(t.Text, 0.1*hover) }, ui.Snappy).Get)).Children(func() {
 			kit.Arrive(glyph(mark, 18), style.Transform{Scale: 0.6}, 0).Key(mark)
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

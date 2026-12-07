@@ -67,13 +67,13 @@ func Scoreboard(teams *[2]Team, o ScoreboardOptions) ui.Element {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				n.Style(style.ScaleX(s), style.ScaleY(s)).Style(style.TextColor(n.AnimateColor("ink", t.Text.Mix(t.Accent, unit(lead)), ui.Snappy)))
+				n.Style(style.ScaleX(s), style.ScaleY(s)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(t.Accent, unit(lead)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Add, tm.Name)).Style(style.Padding(t.Space(1), t.Space(3.5)), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.
 					Border), style.NoShrink(true)).Disabled(tm.Score == math.MaxInt))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
+				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())) }, ui.Snappy).Get))
 				b.Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Point).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.NoShrink(true))

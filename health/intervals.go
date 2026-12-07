@@ -99,7 +99,7 @@ func Intervals(work, rest time.Duration, rounds int, o IntervalsOptions) (root, 
 				word, mark = o.Pause, "pause"
 			}
 			run = kit.Press(ui.ButtonBase().Label(word).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)).Disabled(st.done)).Key("run")
-			run.Style(s.Background(run.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(run.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
+			run.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(run.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 			run.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -120,7 +120,7 @@ func Intervals(work, rest time.Duration, rounds int, o IntervalsOptions) (root, 
 				}
 			})
 			reset = kit.Press(ui.ButtonBase().Label(o.Reset).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true))).Key("reset")
-			reset.Style(s.Background(reset.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(reset.Hovered())), ui.Snappy)))
+			reset.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(reset.Hovered())) }, ui.Snappy).Get))
 			reset.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

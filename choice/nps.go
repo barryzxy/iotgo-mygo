@@ -57,7 +57,7 @@ func NPS(label string, score *int, o NPSOptions) ui.Element {
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				cell.Style(s.Background(cell.AnimateColor("bg", bg, quick))).Style(s.BorderWidth(1), s.BorderColor(cell.AnimateColor("edge", edge, quick))).Style(s.TextColor(cell.AnimateColor("fg", fg, quick)))
+				cell.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, quick).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get))
 				kit.Press(cell).Children(func() { ui.Text(n) })
 				changed = kit.Changed(cell, sound.Select) || changed
 			}

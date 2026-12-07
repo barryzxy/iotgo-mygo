@@ -44,10 +44,12 @@ func Categories(categories []Category, selected *int, o CategoriesOptions) ui.El
 			tile := kit.Press(ui.ButtonBase().Label(cat.Name).Style(style.Direction(style.Vertical), style.Align(style.Stretch), style.Radius(t.Radius), style.Overflow(style.Clip)).Checked(on))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			tile.Style(style.BorderWidth(1), style.BorderColor(tile.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy)))
+			tile.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			tile.Style(style.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
+			tile.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+				return t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on))
+			}, ui.Snappy).Get))
 			kit.Stagger(root, tile, i)
 			tile.Children(func() {
 				ui.Box().Style(style.Width(style.Fill), style.AspectRatio(1.4), style.Overflow(style.Clip)).Children(func() {

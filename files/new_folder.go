@@ -61,7 +61,7 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 			})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			create = kit.Press(ui.ButtonBase().Label(o.Create).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Disabled(!valid())
-			create.Style(style.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).
+			create.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(create.Hovered())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.AccentText)).
 				Children(func() { ui.Text(o.Create).Style(style.FontWeight(style.Bold), style.NoShrink(true)) })
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

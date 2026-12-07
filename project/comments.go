@@ -101,7 +101,7 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 				})
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
+				field.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(in.Focused())) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				in.OnChange(func() {
 					root.SetChanged()
@@ -110,7 +110,7 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 			empty := strings.TrimSpace(*draft) == ""
 			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.
 				AccentText)).Disabled(empty))
-			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)))
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get))
 			send.Children(func() { glyph("send", 14) })
 		})
 	})

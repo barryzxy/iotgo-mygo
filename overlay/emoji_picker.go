@@ -85,7 +85,7 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 								}
 								// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 								// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-								b.Style(style.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
+								b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Children(func() {
 									// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 									glyph := ui.Text(e.Char).Style(style.FontSize(t.Rem(1.3)))
 									// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)

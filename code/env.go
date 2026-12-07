@@ -49,7 +49,9 @@ func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
 				name, glyph = o.Hide, "eye-off"
 			}
 			toggle = round(name, glyph).Size(t.Space(7), t.Space(7))
-			toggle.Style(s.Background(toggle.AnimateColor("on", s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(*shown)), ui.Snappy)))
+			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(*shown))
+			}, ui.Snappy).Get))
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Children(func() {

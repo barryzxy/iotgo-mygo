@@ -38,7 +38,7 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 			n++
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
+			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Children(func() {
 				text := ui.Text(node.Label).Style(s.SingleLine(true), s.Width(s.Fill))
 				if depth == 0 {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state

@@ -53,7 +53,7 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 				})
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
+				field.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(in.Focused())) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				in.OnChange(func() {
 					*note = ""
@@ -83,7 +83,7 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			add = kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Padding(t.Space(2), t.Space(3.5)), s.Radius(t.Radius), s.NoShrink(true), s.TextColor(s.Palette.
 				AccentText)).Disabled(strings.TrimSpace(*title) == ""))
-			add.Style(s.Background(add.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(add.Hovered())), ui.Snappy)))
+			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(add.Hovered())) }, ui.Snappy).Get))
 			add.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Add).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))

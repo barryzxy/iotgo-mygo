@@ -33,7 +33,7 @@ func StopButton(running bool, o StopButtonOptions) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	root.Style(style.Background(root.AnimateColor("bg", t.SurfaceHover.Mix(t.Text.Mix(t.Danger, unit(root.Hovered())), on), ui.Snappy)))
+	root.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Text.Mix(t.Danger, unit(root.Hovered())), on) }, ui.Snappy).Get))
 	root.Children(func() {
 		sq := t.Space(3.5)
 		s := 1 + 0.12*beat

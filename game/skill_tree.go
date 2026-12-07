@@ -138,15 +138,17 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 					}
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					b.Style(style.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can)), ui.Snappy)))
+					b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+						return t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can))
+					}, ui.Snappy).Get))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(learnedNow || can)), ui.Snappy)))
+					b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(learnedNow || can)) }, ui.Snappy).Get))
 					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
 						g := glyph(s.Icon, 20)
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						g.TextColor(g.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(learnedNow)).Mix(t.Warning, unit(can)), ui.Snappy))
+						g.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(learnedNow)).Mix(t.Warning, unit(can)) }, ui.Snappy).Get)
 					})
 					// TODO(mygo 1.0): .Left(x - t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Top(y + node/2 + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

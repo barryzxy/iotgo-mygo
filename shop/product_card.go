@@ -82,7 +82,7 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 			}
 			add = kit.Press(ui.ButtonBase().Label(name).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(p.Stock == 0).Key("add")
 			ink := t.Accent.Mix(t.AccentHover, unit(add.Hovered())).Mix(t.Success, unit(*added))
-			add.Style(s.Background(add.AnimateColor("bg", ink, ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
+			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).ContentTransition(ui.ContentTransition{})

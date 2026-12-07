@@ -72,7 +72,7 @@ func MediaGrid(label string, items []MediaItem, picked *int, o MediaGridOptions)
 						Surface)))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					tile.Checked(i == shown).Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(tile.AnimateColor("ring", ring, ui.Snappy)))
+					tile.Checked(i == shown).Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ring }, ui.Snappy).Get))
 					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(tile, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond)
 					tile.Children(func() {

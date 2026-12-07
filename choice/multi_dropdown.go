@@ -52,7 +52,7 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(row.AnimateColor("bg", s.Palette.Surface.Alpha(unit(row.Hovered())), quick)))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Surface.Alpha(unit(row.Hovered())) }, quick).Get))
 				shown := on
 				row.Children(func() {
 					box(row, shown, false)

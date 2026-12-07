@@ -41,8 +41,8 @@ func Reasoning(body string, open *bool, o ReasoningOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		head = kit.Press(ui.ButtonBase().Label(title).Style(s.Direction(s.Horizontal), s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Checked(*open))
-		head.Style(s.Background(head.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy)))
-		head.Style(s.TextColor(head.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(head.Hovered())), ui.Snappy)))
+		head.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(head.Hovered())) }, ui.Snappy).Get))
+		head.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, unit(head.Hovered())) }, ui.Snappy).Get))
 		head.Children(func() {
 			ui.Icon(icon.Must("brain")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

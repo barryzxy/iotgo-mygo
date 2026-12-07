@@ -34,9 +34,11 @@ func Reminder(choice *string, options []string, o ReminderOptions) ui.Element {
 		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", s.Palette.TextMuted.Alpha(0.1).Mix(s.Palette.Warning.Alpha(0.14), unit(set)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Warning, unit(set))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(root.AnimateColor("tile", s.Palette.
-			TextMuted.Alpha(0.1).Mix(s.Palette.
-			Warning.Alpha(0.14), unit(set)), ui.Snappy)), s.TextColor(t.TextMuted.Mix(t.Warning, unit(set)))).Children(func() {
+		ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ui.AnimateColorTo(func() s.Color {
+			return s.Palette.
+				TextMuted.Alpha(0.1).Mix(s.Palette.
+				Warning.Alpha(0.14), unit(set))
+		}, ui.Snappy).Get), s.TextColor(t.TextMuted.Mix(t.Warning, unit(set)))).Children(func() {
 			name := "bell"
 			if set {
 				name = "bell-ring"

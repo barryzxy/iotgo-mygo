@@ -61,7 +61,7 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 						b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.ColumnStart(1), style.RowStart(1), style.AlignSelf(style.End), style.JustifySelf(style.End), style.Margin(t.Space(1.5)), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.12)}), style.TextColor(style.Palette.
 							AccentText)).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Checked(on).Disabled(p.Stock == 0),
 						)
-						b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(on)), ui.Snappy)))
+						b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(on)) }, ui.Snappy).Get))
 						pop := max(0, b.AnimateTo("pop", unit(on), ui.Bouncy))
 						s := 1 + 0.8*pop*(1-pop)
 						b.Children(func() {

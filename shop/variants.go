@@ -82,7 +82,9 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)).Mix(t.TextMuted, 0.4*unit(b.Hovered() && !on)), ui.Snappy)))
+						b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+							return t.Border.Mix(t.Accent, unit(on)).Mix(t.TextMuted, 0.4*unit(b.Hovered() && !on))
+						}, ui.Snappy).Get))
 						b.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 							if !out {
 								return

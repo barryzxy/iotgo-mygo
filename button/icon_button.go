@@ -56,7 +56,7 @@ func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(b.AnimateColor("bg", fill(b, idle, hover, press), ui.Snappy))).Style(s.TextColor(ink))
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill(b, idle, hover, press) }, ui.Snappy).Get)).Style(s.TextColor(ink))
 	if !o.Flat {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))

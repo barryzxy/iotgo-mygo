@@ -37,7 +37,7 @@ func VideoGrid(participants []Participant) ui.Element {
 			tile := ui.Box().Style(s.Height(t.Space(30)), s.Radius(t.Radius), s.Background(t.Text.Mix(t.Accent, 0.12)), s.Align(s.Center), s.Justify(s.Center)).Key(p.ID)
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			tile.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(tile.AnimateColor("speaker", s.Palette.Accent.Alpha(unit(p.Speaking)), ui.Snappy)))
+			tile.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(p.Speaking)) }, ui.Snappy).Get))
 			room := tile.LayoutBounds().W
 			kit.Settle(tile, []float32{room}, func() []float32 { return []float32{tile.LayoutBounds().W} })
 			// Insets, pill padding, icon and gap around the name.

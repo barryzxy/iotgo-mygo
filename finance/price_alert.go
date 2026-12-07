@@ -50,7 +50,7 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered)), ui.Snappy)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered)) }, ui.Snappy).Get))
 	ink := root.AnimateColor("ink", t.Accent.Mix(t.Warning, unit(triggered)), ui.Snappy)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -76,7 +76,7 @@ func TextInput(value *string, o TextInputOptions) ui.Element {
 	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	in.ReadOnly(o.ReadOnly).Style(s.Padding(theme.ControlPadY(), right, theme.ControlPadY(), left)).Style(s.Radius(t.Radius)).Style(s.Background(background)).Style(s.BorderWidth(1), s.BorderColor(in.AnimateColor("border", border, ui.Snappy)))
+	in.ReadOnly(o.ReadOnly).Style(s.Padding(theme.ControlPadY(), right, theme.ControlPadY(), left)).Style(s.Radius(t.Radius)).Style(s.Background(background)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return border }, ui.Snappy).Get))
 	if o.ReadOnly {
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		in.Style(s.TextColor(s.Palette.TextMuted))

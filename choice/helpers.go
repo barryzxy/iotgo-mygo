@@ -36,7 +36,7 @@ func box(row ui.Element, on, mixed bool) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(style.Background(b.AnimateColor("fill", fill, ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return fill }, ui.Snappy).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, ui.Snappy).Get))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	drawn := b.AnimateTo("mark", unit(on || mixed), drawIn)
 	dash := b.AnimateTo("dash", unit(mixed), ui.Snappy)
@@ -91,7 +91,7 @@ func dot(row ui.Element, on bool) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	d.Style(style.Background(d.AnimateColor("fill", fill, ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(d.AnimateColor("edge", edge, ui.Snappy)))
+	d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return fill }, ui.Snappy).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, ui.Snappy).Get))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	k := d.AnimateTo("dot", unit(on), ui.Bouncy)
 	return d.DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -110,7 +110,7 @@ func track(on bool) ui.Element {
 	off := t.Border.Mix(t.Text, 0.15)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	tr.Style(style.Background(tr.AnimateColor("track", off.Mix(t.Accent, unit(on)), ui.Snappy)))
+	tr.Style(style.Background(ui.AnimateColorTo(func() style.Color { return off.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 	return tr.Children(func() {
 		// TODO(mygo 1.0): .Top(in) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Left(in) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

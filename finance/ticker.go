@@ -52,7 +52,7 @@ func Ticker(symbol string, price, change float64, currency string, o TickerOptio
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("flash", t.Background.Mix(ink.Alpha(0.16), unit(flash)), ui.Snappy)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(ink.Alpha(0.16), unit(flash)) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
 	root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Center)).Children(func() {

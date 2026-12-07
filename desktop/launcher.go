@@ -44,7 +44,7 @@ func Launcher(apps []LaunchApp, query, picked *string, o LauncherOptions) ui.Ele
 		frame := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		frame.Style(s.BorderWidth(1), s.BorderColor(frame.AnimateColor("ring", t.SurfaceHover.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
+		frame.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(t.Accent, unit(frame.FocusWithin())) }, ui.Snappy).Get))
 		frame.Children(func() {
 			glyph("search", 16).Style(s.TextColor(s.Palette.TextMuted))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -86,7 +86,9 @@ func Launcher(apps []LaunchApp, query, picked *string, o LauncherOptions) ui.Ele
 				b := kit.Press(ui.ButtonBase().Label(a.Name).Checked(on).Style(s.Padding(t.Space(2), t.Space(1)), s.Radius(t.Radius*1.5), s.Align(s.Center)))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on))
+				}, ui.Snappy).Get))
 				kit.Stagger(grid, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.MinWidth(0)).Children(func() {

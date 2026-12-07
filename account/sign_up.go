@@ -53,7 +53,7 @@ func SignUp(value *SignUpValue, o SignUpOptions) (root, submit ui.Element) {
 			rule := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			rule.Style(s.TextColor(rule.AnimateColor("ink", t.TextMuted.Mix(t.Success, unit(long)), ui.Snappy))).Children(func() {
+			rule.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Success, unit(long)) }, ui.Snappy).Get)).Children(func() {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(long)
 				mark := "circle"

@@ -56,7 +56,7 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(style.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy))).Style(style.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
+			b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, ui.Snappy).Get))
 			kit.Press(b).Children(func() {
 				text := kit.Numeric(name)
 				if busy[i] {

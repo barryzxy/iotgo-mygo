@@ -61,7 +61,7 @@ func AnswerActions(text string, vote *int, o AnswerActionsOptions) (root, copy, 
 	if *vote == -1 {
 		down = s.Palette.Accent
 	}
-	like.Style(s.TextColor(like.AnimateColor("ink", up, ui.Snappy)))
-	dislike.Style(s.TextColor(dislike.AnimateColor("ink", down, ui.Snappy)))
+	like.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return up }, ui.Snappy).Get))
+	dislike.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return down }, ui.Snappy).Get))
 	return root, copy, retry
 }

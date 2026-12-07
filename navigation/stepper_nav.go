@@ -49,11 +49,11 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 						}
 						// TODO(mygo 1.0): .Border(b.AnimateColor("edge", edge, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						dot := ui.Box().Style(style.Width(t.Space(7)), style.Height(t.Space(7))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(2), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
+						dot := ui.Box().Style(style.Width(t.Space(7)), style.Height(t.Space(7))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(2), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, ui.Snappy).Get))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						dot.Style(style.Background(dot.AnimateColor("bg", bg, ui.Snappy))).Style(style.TextColor(dot.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
+						dot.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, ui.Snappy).Get)).Children(func() {
 							// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 							if done {
 								ui.Icon(icon.Must("check")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
@@ -81,7 +81,7 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 					ui.Column().Style(style.Grow(1), style.Gap(t.Space(0.5)), style.Padding(t.Space(1), 0, t.Space(4), 0)).Children(func() {
 						title := ui.Text(s.Title).Style(style.FontWeight(style.Bold), style.SingleLine(true))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						title.Style(style.TextColor(title.AnimateColor("fg", t.TextMuted.Mix(t.Text, unit(done || on)), ui.Snappy)))
+						title.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.Text, unit(done || on)) }, ui.Snappy).Get))
 						if s.Detail != "" {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(s.Detail).Style(style.FontSize(t.Rem(0.85)))

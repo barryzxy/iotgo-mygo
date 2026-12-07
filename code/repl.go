@@ -87,7 +87,7 @@ func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root
 			})
 			send = kit.Press(ui.ButtonBase().Label(o.Run).Tooltip(o.Run).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 				Disabled(strings.TrimSpace(*draft) == "")
-			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 				Children(func() {
 					ui.Icon(icon.Must("corner-down-left")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 				})

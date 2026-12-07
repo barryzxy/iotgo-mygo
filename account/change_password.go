@@ -60,7 +60,7 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 				row := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(i)
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.Style(s.TextColor(row.AnimateColor("ink", t.TextMuted.Mix(t.Success, unit(rule.ok)), ui.Snappy))).Children(func() {
+				row.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Success, unit(rule.ok)) }, ui.Snappy).Get)).Children(func() {
 					c.Key(rule.ok)
 					mark := "circle"
 					if rule.ok {

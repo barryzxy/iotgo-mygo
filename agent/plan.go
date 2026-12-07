@@ -61,7 +61,7 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 							rail := ui.Box().Style(style.Width(2), style.Grow(1), style.MinHeight(t.Space(3)), style.Radius(1))
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-							rail.Style(style.Background(rail.AnimateColor("rail", t.Border.Mix(t.Success, unit(s.State == StepDone)), ui.Smooth)))
+							rail.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Success, unit(s.State == StepDone)) }, ui.Smooth).Get))
 						}
 					})
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

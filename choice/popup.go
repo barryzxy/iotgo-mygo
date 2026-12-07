@@ -48,7 +48,7 @@ func trigger(b ui.Element, open bool, width float32, content func()) ui.Element 
 	if width > 0 {
 		floor = min(floor, width)
 	}
-	b.Style(s.Justify(s.SpaceBetween)).Style(s.MinWidth(floor)).Style(s.Gap(t.Space(2))).Style(s.Padding(theme.ControlPadY(), t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(b.AnimateColor("face", face, quick))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	b.Style(s.Justify(s.SpaceBetween)).Style(s.MinWidth(floor)).Style(s.Gap(t.Space(2))).Style(s.Padding(theme.ControlPadY(), t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(ui.AnimateColorTo(func() s.Color { return face }, quick).Get)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	if width > 0 {
 		b.Style(s.Width(width))
 	}
@@ -57,7 +57,7 @@ func trigger(b ui.Element, open bool, width float32, content func()) ui.Element 
 		chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		chevron.Style(s.Rotate(chevron.AnimateTo("turn", 180*unit(open), ui.Snappy)))
+		chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(open) }, ui.Snappy).Get))
 	})
 }
 
@@ -85,7 +85,7 @@ func entry(item ui.Element, label string, chosen, hot bool) ui.Element {
 	if hot {
 		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	}
-	item.Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Style(s.Radius(t.Radius)).Style(s.Background(item.AnimateColor("bg", bg, quick))).Style(s.TextColor(fg))
+	item.Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Style(s.Radius(t.Radius)).Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(fg))
 	return item.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true), s.Grow(1))
 		check := ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

@@ -30,7 +30,7 @@ func Callout(tone Tone, title string, content func()) ui.Element {
 		edge := ui.Box().Style(s.Position(s.Absolute), s.InsetStart(0), s.Top(0), s.Bottom(0), s.Width(t.Space(1)), s.Background(col), s.Radius(t.Radius, 0, 0, t.Radius)).Style(s.Origin(0.5, 0))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		edge.Style(s.ScaleX(1), s.ScaleY(edge.Keyframes("grow", grow)))
+		edge.Style(s.ScaleX(1), s.ScaleY(ui.Keyframes(grow).Get))
 		if title != "" {
 			// TODO(mygo 1.0): .TextColor(t.Text.Mix(col, 0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(col, 0.3)))

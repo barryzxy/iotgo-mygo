@@ -49,9 +49,9 @@ func Gift(gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
 			hover := unit(b.Hovered())
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.08), max(hover, unit(on))), ui.Snappy)))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(ink.Alpha(0.08), max(hover, unit(on))) }, ui.Snappy).Get))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy)))
+			b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, unit(on)) }, ui.Snappy).Get))
 			kit.Stagger(root, b, i).Children(func() {
 				tile := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink)).Key(gift.Count)
 				kit.Arrive(tile, s.Transform{Scale: 1.35, Rotate: -12}, 0).Children(func() { glyph(gift.Icon, 22) })

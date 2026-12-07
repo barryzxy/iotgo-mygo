@@ -29,11 +29,11 @@ func AccordionItem(title string, open *bool, fn func()) ui.Element {
 		}
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		head.Style(s.Background(head.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
+		head.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
 			chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			chevron.Style(s.Rotate(chevron.AnimateTo("turn", -90*unit(!*open), ui.Snappy)))
+			chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return -90 * unit(!*open) }, ui.Snappy).Get))
 			ui.Text(title).Style(s.FontWeight(s.Bold))
 		})
 		kit.Click(head, sound.Toggle, func() {

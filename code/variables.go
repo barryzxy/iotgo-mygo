@@ -82,7 +82,7 @@ func variableRows(root ui.Element, vars []Variable, depth int) {
 		col.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			btn = kit.Press(ui.ButtonBase().Label(v.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(0.75), t.Space(2)), s.Radius(t.Radius)).Role(ui.RoleTreeItem).Expanded(*open))
-			btn.Style(s.Background(btn.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(btn.Hovered())), ui.Snappy))).Children(func() {
+			btn.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(btn.Hovered())) }, ui.Snappy).Get)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					ch := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))

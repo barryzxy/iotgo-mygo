@@ -31,7 +31,7 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))
-	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy)))
+	root.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(root.FocusWithin())) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.Local(root, "pending", func() string { return "" })
 	blank := strings.TrimSpace(*draft) == ""
@@ -70,7 +70,7 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 			if !blank {
 				bg = t.Accent.Mix(t.AccentHover, unit(send.Hovered()))
 			}
-			send.Style(s.Background(send.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(!blank)), ui.Snappy))).
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.AccentText, unit(!blank)) }, ui.Snappy).Get)).
 				Children(func() { ui.Icon(icon.Must("arrow-up")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		})
 	})

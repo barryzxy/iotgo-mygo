@@ -34,7 +34,7 @@ func FileField(label string, path *string, o FileFieldOptions) (root, browse ui.
 	if root.FileDragOver() {
 		border = s.Palette.Accent
 	}
-	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("border", border, ui.Snappy)))
+	root.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return border }, ui.Snappy).Get))
 	take(root, path, root.DroppedFiles(), "FileField")
 	root.Children(func() {
 		ui.Icon(icon.Must("paperclip")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))

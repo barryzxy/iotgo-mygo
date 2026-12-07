@@ -101,7 +101,7 @@ func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, nam
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(style.Background(b.AnimateColor("col", s.Color, ui.Snappy))).Style(style.ScaleX(k), style.ScaleY(k))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return s.Color }, ui.Snappy).Get)).Style(style.ScaleX(k), style.ScaleY(k))
 }
 
 // sorted copies stops in order along the bar.

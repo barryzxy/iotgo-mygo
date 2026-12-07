@@ -35,7 +35,7 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 			Children(func() {
 				glyph := "message-square"
 				if *open {

@@ -45,7 +45,7 @@ func hud(label, mark string, level float32) ui.Element {
 				seg := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(t.Space(1.5)), s.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				seg.Style(s.Background(seg.AnimateColor("fill", t.Border.Mix(t.Text, unit(i < n)), ui.Snappy)))
+				seg.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Text, unit(i < n)) }, ui.Snappy).Get))
 			}
 		})
 	})

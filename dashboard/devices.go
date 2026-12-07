@@ -64,7 +64,7 @@ func Devices(shares []DeviceShare, o DevicesOptions) ui.Element {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					box.Style(style.Background(box.AnimateColor("bg", t.Surface.Mix(palette(t, i).Alpha(0.1), unit(box.Hovered())), ui.Snappy)))
+					box.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Surface.Mix(palette(t, i).Alpha(0.1), unit(box.Hovered())) }, ui.Snappy).Get))
 					kit.Stagger(row, box, i).Children(func() {
 						tile(glyph, palette(t, i))
 						// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

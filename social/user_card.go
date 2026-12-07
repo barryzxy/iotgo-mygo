@@ -24,7 +24,9 @@ func UserCard(user User, open *bool) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.1), max(unit(b.Hovered()), unit(*open))), ui.Snappy)))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			return t.Background.Mix(s.Palette.Accent.Alpha(0.1), max(unit(b.Hovered()), unit(*open)))
+		}, ui.Snappy).Get))
 		b.Children(func() {
 			avatar(user, t.Space(6))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

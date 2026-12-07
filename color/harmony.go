@@ -44,7 +44,7 @@ func Harmony(label string, base s.Color, value *s.Color, o HarmonyOptions) ui.El
 					}
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					b.Style(s.BorderWidth(2), s.BorderColor(b.AnimateColor("ring", ring, ui.Snappy))).Children(func() {
+					b.Style(s.BorderWidth(2), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ring }, ui.Snappy).Get)).Children(func() {
 						swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 					})
 					kit.Click(b, sound.Select, func() {

@@ -35,7 +35,7 @@ func ToolCall(name, args string, state StepState, open *bool, o ToolCallOptions)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		head = ui.ButtonBase().Label(name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3))).Checked(*open)
-		head.Style(s.Background(head.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy)))
+		head.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(head.Hovered())) }, ui.Snappy).Get))
 		head.Children(func() {
 			mark(state)
 			ui.Icon(icon.Must("wrench")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))

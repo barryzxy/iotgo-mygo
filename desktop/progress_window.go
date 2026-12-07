@@ -66,7 +66,7 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 						label = o.Done
 					}
 					cancel = kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))).Key("cancel")
-					cancel.Style(s.Background(cancel.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(cancel.Hovered())), ui.Snappy)))
+					cancel.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(cancel.Hovered())) }, ui.Snappy).Get))
 					cancel.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

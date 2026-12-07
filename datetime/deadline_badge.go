@@ -39,7 +39,7 @@ func DeadlineBadge(due time.Time, o DeadlineBadgeOptions) ui.Element {
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.TextColor(s.Palette.AccentText))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("bg", bg, ui.Smooth)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Smooth).Get))
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if n < 0 {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)

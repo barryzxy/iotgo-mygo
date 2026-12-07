@@ -71,7 +71,7 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 						chevron := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						chevron.Style(s.Rotate(chevron.AnimateTo("turn", 90*unit((*expanded)[it.Label]), ui.Snappy)))
+						chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return 90 * unit((*expanded)[it.Label]) }, ui.Snappy).Get))
 					})
 					kit.Click(expand, sound.Tick, func() {
 						(*expanded)[it.Label] = !(*expanded)[it.Label]

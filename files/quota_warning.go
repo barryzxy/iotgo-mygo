@@ -35,7 +35,7 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius)).Role(ui.RoleStatus).Label(o.Title)
-	root.Style(s.Background(root.AnimateColor("bg", ink.Alpha(0.08), ui.Smooth))).Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("line", ink.Alpha(0.4), ui.Smooth)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.08) }, ui.Smooth).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.4) }, ui.Smooth).Get))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	root.Children(func() {
@@ -74,7 +74,7 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if !*upgraded {
 				upgrade = kit.Press(ui.ButtonBase().Label(o.Upgrade).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Transition(kit.Pop).Key("upgrade")
-				upgrade.Style(s.Background(upgrade.AnimateColor("bg", t.Warning.Mix(t.Text, 0.15*unit(upgrade.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.Background)).
+				upgrade.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Text, 0.15*unit(upgrade.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Background)).
 					Children(func() { ui.Text(o.Upgrade).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 			}
 		})

@@ -114,7 +114,7 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 				return false
 			})
 			send = kit.Press(ui.ButtonBase().Label(o.Run).Tooltip(o.Run).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(blank)
-			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("play")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("play")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		}).Key("prompt")
 	})
 	if *moved {

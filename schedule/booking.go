@@ -90,7 +90,7 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 			})
 			confirm = kit.Press(ui.ButtonBase().Label(o.Confirm).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.
 				AccentText)).Disabled(!ready || *confirmed)).Key("confirm")
-			confirm.Style(s.Background(confirm.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(confirm.Hovered())), ui.Snappy)))
+			confirm.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(confirm.Hovered())) }, ui.Snappy).Get))
 			confirm.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

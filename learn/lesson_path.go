@@ -106,9 +106,9 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 				fill := l.Done || i == current
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(s.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(ink, unit(fill)), ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(ink, unit(fill)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.BorderWidth(t.Space(0.75)), s.BorderColor(b.AnimateColor("line", t.Background.Mix(t.Text, unit(*picked == i)), ui.Snappy)))
+				b.Style(s.BorderWidth(t.Space(0.75)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.Text, unit(*picked == i)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.TextColor(t.TextMuted.Mix(t.AccentText, unit(fill))))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)

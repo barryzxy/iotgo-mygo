@@ -62,7 +62,7 @@ func FPS(history []float64, o FPSOptions) ui.Element {
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			n.Style(s.TextColor(n.AnimateColor("ink", ink(now), ui.Snappy)))
+			n.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink(now) }, ui.Snappy).Get))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
 			if dropped > 0 {

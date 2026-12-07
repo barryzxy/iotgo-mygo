@@ -48,7 +48,7 @@ func Snackbar(message, action string, open *bool) (root, act ui.Element) {
 			if act.Hovered() {
 				bg = ink.Alpha(0.12)
 			}
-			act.Style(s.Background(act.AnimateColor("bg", bg, quick))).Style(s.TextColor(t.Accent.Mix(ink, 0.35)))
+			act.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(t.Accent.Mix(ink, 0.35)))
 			kit.Press(act).Children(func() { ui.Text(action).Style(s.FontWeight(s.Bold)) })
 			kit.Click(act, sound.Tap, func() {
 				*open = false

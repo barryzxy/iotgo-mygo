@@ -69,7 +69,7 @@ func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
 					frame := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					frame.Style(s.BorderWidth(1), s.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())).Mix(t.Danger, unit(bad[i])), ui.Snappy)))
+					frame.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(frame.FocusWithin())).Mix(t.Danger, unit(bad[i])) }, ui.Snappy).Get))
 					frame.Children(func() {
 						// TODO(mygo 1.0): ui.TextInputBase takes a signal in 1.0, not a pointer: keep texts[i] in a *ui.Signal and pass it
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -108,7 +108,7 @@ func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			copy = kit.Press(ui.ButtonBase().Label(o.Copy).Style(s.Direction(s.Horizontal), s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border)))
-			copy.Style(s.Background(copy.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(copy.Hovered())), ui.Snappy)))
+			copy.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(copy.Hovered())) }, ui.Snappy).Get))
 			done := ui.Local(copy, "until", func() time.Time { return time.Time{} })
 			held := ui.Local(copy, "held", func() string { return "" })
 			copy.OnClick(func() {

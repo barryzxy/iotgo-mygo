@@ -43,7 +43,7 @@ func Likert(statement string, value *int, o LikertOptions) ui.Element {
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Children(func() {
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Children(func() {
 					dot(b, on)
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(name).Style(s.FontSize(t.Rem(0.85)), s.TextAlign(s.Center))

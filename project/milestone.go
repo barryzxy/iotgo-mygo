@@ -38,7 +38,7 @@ func Milestone(title, date string, value float64, o MilestoneOptions) ui.Element
 				// TODO(mygo 1.0): .Background(root.AnimateColor("gem", ink, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				gem := ui.Box().Style(s.Width(t.Space(5.5)), s.Height(t.Space(5.5))).Style(s.Rotate(45)).Style(s.Radius(t.Space(1)), s.Background(root.AnimateColor("gem", ink, ui.Snappy)))
+				gem := ui.Box().Style(s.Width(t.Space(5.5)), s.Height(t.Space(5.5))).Style(s.Rotate(45)).Style(s.Radius(t.Space(1)), s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(gem, s.Transform{Scale: 0.4, Rotate: -90}, 0)
 			})

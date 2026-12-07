@@ -81,7 +81,7 @@ func PlayerControls(label string, playing, shuffle *bool, repeat *Repeat, o Play
 		if on {
 			fg, bg = mygostyle.Palette.Accent, mygostyle.Palette.Accent.Alpha(0.12)
 		}
-		b.Checked(on).Style(mygostyle.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).Style(mygostyle.Background(b.AnimateColor("bg", bg, ui.Snappy))).
+		b.Checked(on).Style(mygostyle.TextColor(ui.AnimateColorTo(func() mygostyle.Color { return fg }, ui.Snappy).Get)).Style(mygostyle.Background(ui.AnimateColorTo(func() mygostyle.Color { return bg }, ui.Snappy).Get)).
 			Children(func() {
 				ui.Icon(icon.Must(glyph)).Style(mygostyle.Width(theme.IconSizePx), mygostyle.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})

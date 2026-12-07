@@ -36,7 +36,7 @@ func FloatingLabel(label string, value *string, o FloatingLabelOptions) ui.Eleme
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		// TODO(mygo 1.0): .FontSize(floating.AnimateTo("size", size, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		floating.Style(s.Translate(0, floating.AnimateTo("y", y, ui.Snappy))).Style(s.FontSize(floating.AnimateTo("size", size, ui.Snappy)))
+		floating.Style(s.Translate(0, floating.AnimateTo("y", y, ui.Snappy))).Style(s.FontSize(ui.AnimateTo(func() float32 { return size }, ui.Snappy).Get))
 		// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(t.Space(5), t.Space(3), t.Space(2), t.Space(3))).Label(label)
 		changed(root, in)

@@ -74,7 +74,7 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			toggle = kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(3)), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(1, 0, 0, 0)))
-			toggle.Style(s.Background(toggle.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())), ui.Snappy))).Children(func() {
+			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())) }, ui.Snappy).Get)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					ch := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.TextColor(s.Palette.TextMuted))

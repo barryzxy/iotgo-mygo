@@ -53,7 +53,7 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 				arrow := ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				arrow.Style(s.TextColor(arrow.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(mapped)), ui.Snappy)))
+				arrow.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(mapped)) }, ui.Snappy).Get))
 				pick := (*mapping)[i]
 				if pick == "" {
 					pick = o.Skip

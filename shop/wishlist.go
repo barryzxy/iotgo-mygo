@@ -46,8 +46,10 @@ func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Ele
 			name = o.Saved
 		}
 		b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Checked(*saved)).Key("heart")
-		b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Danger.Alpha(0.12), unit(*saved)), ui.Snappy)))
-		b.Style(s.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(*saved)), ui.Snappy)))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Danger.Alpha(0.12), unit(*saved))
+		}, ui.Snappy).Get))
+		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(*saved)) }, ui.Snappy).Get))
 		pop := b.AnimateTo("pop", unit(*saved), ui.Bouncy)
 		b.Children(func() {
 			heart := ui.Icon(icon.Must("heart")).Style(s.Width(18), s.Height(18))

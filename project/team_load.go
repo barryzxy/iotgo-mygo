@@ -100,7 +100,7 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 							box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Height(t.Space(8)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1)))
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-							box.Style(s.Background(box.AnimateColor("bg", ink.Alpha(alpha), ui.Smooth))).Children(func() {
+							box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(alpha) }, ui.Smooth).Get)).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(load*100))).Style(s.FontSize(t.Rem(0.62)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 							})

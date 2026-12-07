@@ -75,9 +75,9 @@ func OrderStatus(current OrderStage, o OrderStatusOptions) ui.Element {
 				dot := ui.Box().Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				dot.Style(style.Background(dot.AnimateColor("bg", t.Surface.Mix(t.Success, unit(done)).Mix(t.Accent, unit(on)), ui.Snappy)))
+				dot.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Surface.Mix(t.Success, unit(done)).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				dot.Style(style.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(done || on)), ui.Snappy)))
+				dot.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(done || on)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				dot.Style(style.BorderWidth(t.Space(1)*max(0, dot.AnimateTo("ring", unit(on), ui.Bouncy))), style.BorderColor(style.Palette.Accent.Alpha(0.2)))
 				glyph := stageGlyphs[i]

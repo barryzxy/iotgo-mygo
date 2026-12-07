@@ -33,7 +33,7 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 		chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		chevron.Style(s.Rotate(chevron.AnimateTo("flip", 180*unit(*open), ui.Snappy)))
+		chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(*open) }, ui.Snappy).Get))
 	})
 	panel := ui.Popover(root, open, func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

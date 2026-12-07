@@ -62,10 +62,10 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 				d := ui.Box().Style(style.Height(t.Space(2)), style.Radius(999))
 				// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				d.Style(style.Width(d.AnimateTo("w", t.Space(2)+t.Space(4)*unit(i == *page), ui.Snappy)))
+				d.Style(style.Width(ui.AnimateTo(func() float32 { return t.Space(2) + t.Space(4)*unit(i == *page) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				d.Style(style.Background(d.AnimateColor("ink", t.Border.Mix(t.Accent, unit(i <= *page)), ui.Snappy)))
+				d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(i <= *page)) }, ui.Snappy).Get))
 			}
 		}).Key("dots")
 		if *page == len(slides) {

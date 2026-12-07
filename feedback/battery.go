@@ -41,7 +41,7 @@ func Battery(label string, level float64, charging bool) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				fill.Style(s.Background(fill.AnimateColor("tint", tint, quick))).Style(s.Width((w - 2*line - t.Space(1)) * fill.AnimateTo("v", v, ui.Smooth)))
+				fill.Style(s.Background(ui.AnimateColorTo(func() s.Color { return tint }, quick).Get)).Style(s.Width((w - 2*line - t.Space(1)) * fill.AnimateTo("v", v, ui.Smooth)))
 			})
 			if charging {
 				bolt := ui.Icon(icon.Must("zap")).Style(s.ColumnStart(1), s.RowStart(1), s.JustifySelf(s.Center), s.AlignSelf(s.Center), s.TextColor(s.Palette.

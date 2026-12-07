@@ -21,7 +21,7 @@ func mark(root ui.Element, at *int, i int, x, y mc.Span, ink style.Color, tip, c
 	if b.Hovered() {
 		ink = ink.Mix(t.Text, 0.15)
 	}
-	b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
 	b.OnClick(func() {
 		pick(root, at, i, comp)
 	})
@@ -37,7 +37,7 @@ func dot(root ui.Element, at *int, i int, x, y, d float32, ink style.Color, tip,
 	if b.Hovered() || *at == i {
 		b.Style(style.BorderWidth(2), style.BorderColor(style.Palette.Text.Alpha(0.6)))
 	}
-	b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
 	b.OnClick(func() {
 		pick(root, at, i, comp)
 	})
@@ -122,7 +122,7 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 				if b.Hovered() || *at == i {
 					b.Style(style.BorderWidth(2), style.BorderColor(style.Palette.Text.Alpha(0.6)))
 				}
-				b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
+				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
 				b.OnClick(func() {
 					pick(root, at, i, comp)
 				})

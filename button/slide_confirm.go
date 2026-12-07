@@ -77,7 +77,7 @@ func SlideConfirm(label string, o SlideConfirmOptions) ui.Element {
 		}
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		thumb.Style(s.Background(thumb.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
+		thumb.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
 			name := "chevron-right"
 			if *confirmed {
 				name = "check"

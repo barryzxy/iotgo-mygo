@@ -70,7 +70,7 @@ func TimeOff(requests []TimeOffRequest, o TimeOffOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.6*unit(row.Hovered())), ui.Snappy)))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.6 * unit(row.Hovered())) }, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					display.Avatar(request.Name, nil).Style(s.Width(t.Space(8)), s.Height(t.Space(8)))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
@@ -84,7 +84,7 @@ func TimeOff(requests []TimeOffRequest, o TimeOffOptions) ui.Element {
 					chip := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					chip.Style(s.Background(chip.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy))).Style(s.TextColor(chip.AnimateColor("ink", ink, ui.Snappy)))
+					chip.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 					chip.Children(func() {
 						kit.Arrive(glyph(name, 12), s.Transform{Scale: 0.5}, 0).Key(name)
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

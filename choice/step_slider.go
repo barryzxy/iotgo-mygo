@@ -62,7 +62,7 @@ func StepSlider(label string, value *float64, lo, hi, step float64, o StepSlider
 						}
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						text.Style(style.TextColor(text.AnimateColor("fg", fg, quick)))
+						text.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, quick).Get))
 					})
 				}
 			})

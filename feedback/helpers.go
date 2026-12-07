@@ -69,7 +69,7 @@ func button(label string, primary bool) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Style(s.TextColor(fg))
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(fg))
 	if !primary {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
@@ -89,7 +89,7 @@ func cross(b ui.Element) ui.Element {
 	if b.Hovered() {
 		bg = s.Palette.Text.Alpha(0.08)
 	}
-	b.Style(s.Background(b.AnimateColor("bg", bg, quick)))
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get))
 	return kit.Press(b).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 }
 

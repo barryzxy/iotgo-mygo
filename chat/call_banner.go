@@ -54,7 +54,7 @@ func CallBanner(title string, joined *bool, o CallBannerOptions) ui.Element {
 		if *joined {
 			bg, fg = s.Palette.SurfaceHover, s.Palette.Text
 		}
-		btn.Style(s.Background(btn.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(btn.AnimateColor("fg", fg, ui.Snappy))).
+		btn.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).
 			Children(func() {
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})

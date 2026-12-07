@@ -51,7 +51,7 @@ func StepDialog(title string, steps []string, step *int, open *bool, page func(i
 				bar := ui.Box().Style(style.Grow(1), style.Height(t.Space(1)), style.Radius(999)).Key(i)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				bar.Style(style.Background(bar.AnimateColor("bg", t.Border.Mix(t.Accent, unit(i <= shown)), ui.Snappy)))
+				bar.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(i <= shown)) }, ui.Snappy).Get))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

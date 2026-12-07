@@ -76,7 +76,7 @@ func CronField(label string, fields *[5]string, o CronFieldOptions) ui.Element {
 		line := ui.Text(text).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		line.Style(s.TextColor(line.AnimateColor("ink", ink, ui.Snappy)))
+		line.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 	})
 }
 

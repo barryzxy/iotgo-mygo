@@ -37,7 +37,7 @@ func RenameRow(name *string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Success.Alpha(0.14), unit(glow)), ui.Smooth)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Success.Alpha(0.14), unit(glow)) }, ui.Smooth).Get))
 	root.Children(func() {
 		fileTile(FileItem{Name: *name}, t.Space(8))
 		edit := ui.EditableText(name).Style(s.Grow(1), s.MinWidth(0))

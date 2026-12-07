@@ -72,7 +72,7 @@ func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Eleme
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			row.Style(s.Background(row.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
+			row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 					ui.Box().Style(s.Width(t.Space(1)), s.Height(t.Space(5))).Style(s.Radius(999), s.Background(s.Palette.Accent))

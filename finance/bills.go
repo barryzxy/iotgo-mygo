@@ -111,7 +111,7 @@ func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Eleme
 					}
 					name := fmt.Sprintf(o.PayFor, b.Name)
 					pay = kit.Press(ui.ButtonBase().Label(name).Style(s.Radius(999), s.NoShrink(true), s.TextColor(s.Palette.AccentText)))
-					pay.Style(s.Background(pay.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pay.Hovered())), ui.Snappy)))
+					pay.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(pay.Hovered())) }, ui.Snappy).Get))
 					pay.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

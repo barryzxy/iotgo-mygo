@@ -29,7 +29,7 @@ func OptionCard(title, body, value string, selected *string) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("fill", fill, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("edge", edge, ui.Snappy)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Snappy).Get))
 	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 	root.Style(s.Align(s.Start)).Children(func() {
 		dot(root, on)

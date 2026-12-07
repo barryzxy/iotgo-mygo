@@ -42,7 +42,7 @@ func Balance(amount float64, currency string, hidden *bool, o BalanceOptions) ui
 				name, glyph = o.Show, "eye"
 			}
 			b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.TextMuted)))
-			b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get))
 			b.Children(func() {
 				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})

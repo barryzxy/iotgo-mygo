@@ -91,7 +91,7 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 				if box.Hovered() || *at == i {
 					fill = ink.Mix(t.Background, 0.55)
 				}
-				box.Style(s.Background(box.AnimateColor("fill", fill, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(ink))
+				box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ink))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(box, s.Transform{Y: t.Space(2)}, time.Duration(b.depth)*90*time.Millisecond)
 				box.Children(func() {

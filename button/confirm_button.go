@@ -60,7 +60,7 @@ func ConfirmButton(label string, o ConfirmButtonOptions) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): .Background(b.AnimateColor("bg", bg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b.Label(text).Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy)), s.TextColor(fg)).Children(func() {
+	b.Label(text).Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get), s.TextColor(fg)).Children(func() {
 		ui.Text(text).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 	})
 	return b

@@ -45,15 +45,15 @@ func Roadmap(quarters []Quarter, o RoadmapOptions) ui.Element {
 			col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(quarter.Label)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			col.Style(s.Background(col.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.5).Mix(s.Palette.Accent.Alpha(0.08), unit(now)), ui.Snappy)))
+			col.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.5).Mix(s.Palette.Accent.Alpha(0.08), unit(now)) }, ui.Snappy).Get))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			col.Style(s.BorderWidth(1), s.BorderColor(col.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(s.Palette.Accent.Alpha(0.4), unit(now)), ui.Snappy)))
+			col.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0).Mix(s.Palette.Accent.Alpha(0.4), unit(now)) }, ui.Snappy).Get))
 			col.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(col.AnimateColor("ink", t.Text.Mix(t.Accent, unit(now)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(quarter.Label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(col.AnimateColor("ink", t.Text.Mix(t.Accent, unit(now)), ui.Snappy)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					ui.Text(quarter.Label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(now)) }, ui.Snappy).Get), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if now {
 						kit.Chip(o.Now, s.Palette.Accent)
 					} else {

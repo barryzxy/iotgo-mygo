@@ -50,9 +50,9 @@ func tile(mark string, ink style.Color, size float32, lit bool) ui.Element {
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	box.Style(style.Background(box.AnimateColor("bg", t.SurfaceHover.Mix(ink, 0.14*unit(lit)), ui.Snappy)))
+	box.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(ink, 0.14*unit(lit)) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	box.Style(style.TextColor(box.AnimateColor("ink", t.TextMuted.Mix(ink, unit(lit)), ui.Snappy)))
+	box.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(ink, unit(lit)) }, ui.Snappy).Get))
 	return box.Children(func() {
 		kit.Arrive(glyph(mark, size*0.5), style.Transform{Scale: 0.6}, 0).Key(mark)
 	})
@@ -100,7 +100,7 @@ func toggle(label string, on bool) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(style.Background(b.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(b.Hovered())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	x := b.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
@@ -118,7 +118,7 @@ func round(label, mark string, size float32, bg, ink style.Color) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(style.Background(b.AnimateColor("bg", bg.Mix(t.Text, 0.08*unit(b.Hovered())), ui.Snappy)))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg.Mix(t.Text, 0.08*unit(b.Hovered())) }, ui.Snappy).Get))
 	return b.Children(func() {
 		kit.Arrive(glyph(mark, size*0.45), style.Transform{Scale: 0.6}, 0).Key(mark)
 	})

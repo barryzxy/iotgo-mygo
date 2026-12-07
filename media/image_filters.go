@@ -90,7 +90,7 @@ func ImageFilters(label string, image *ui.Bitmap, filter *Filter, o ImageFilters
 			if Filter(f) == shown {
 				fg = s.Palette.Accent
 			}
-			b.Checked(Filter(f) == shown).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
+			b.Checked(Filter(f) == shown).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
 		}
 		main.Children(func() {
 			look(image, shown).Style(s.ColumnStart(1), s.RowStart(1)).Transition(fade).Key(int(shown))

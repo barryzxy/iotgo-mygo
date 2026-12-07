@@ -91,7 +91,7 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(ink), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+w.Expr).Tooltip(o.Remove).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-					del.Style(s.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(del.Hovered())), ui.Snappy))).Style(s.TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy))).
+					del.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.12 * unit(del.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(del.Hovered())) }, ui.Snappy).Get)).
 						Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)) })
 				})
 				if del.Clicked() {
@@ -118,7 +118,7 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 			})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			add = kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999))).Disabled(strings.TrimSpace(*draft) == "")
-			add.Style(s.Background(add.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(add.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).
+			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(add.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 				Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Add).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))

@@ -45,7 +45,7 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				chip.Style(s.Background(chip.AnimateColor("bg", bg, quick))).Style(s.BorderWidth(1), s.BorderColor(chip.AnimateColor("edge", edge, quick))).Style(s.TextColor(chip.AnimateColor("fg", fg, quick)))
+				chip.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, quick).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get))
 				shown := on
 				kit.Press(chip).Children(func() {
 					check := ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

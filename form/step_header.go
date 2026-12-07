@@ -47,7 +47,7 @@ func StepHeader(steps []string, current int) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			dot.Style(s.Background(dot.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(ink))
+			dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ink))
 			if i == current && *run > 0 {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := dot.Keyframes("pop", []ui.Keyframe{{Value: 1}, {At: 120 * time.Millisecond, Value: 1.2},

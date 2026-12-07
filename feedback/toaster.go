@@ -113,7 +113,7 @@ func Toaster(o ToasterOptions) ui.Element {
 						}
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						a.Style(s.Background(a.AnimateColor("bg", bg, quick)))
+						a.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get))
 						kit.Press(a).Children(func() { ui.Text(toast.Action).Style(s.SingleLine(true)) })
 						kit.Click(a, sound.Tap, func() {
 							kit.Log("Toaster", "action")

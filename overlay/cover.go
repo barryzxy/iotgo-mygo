@@ -21,7 +21,7 @@ func cover(root ui.Element, on bool, blur float32, content, veil func()) {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 			body := ui.Box().Key("content").Style(s.ColumnStart(1), s.RowStart(1)).Disabled(on)
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			body.Blur(body.AnimateTo("blur", blur*unit(on), ui.Smooth)).Children(content)
+			body.Blur(ui.AnimateTo(func() float32 { return blur * unit(on) }, ui.Smooth).Get).Children(content)
 			if on {
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				v := ui.Column().Key("veil").Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Transition(fadeOut)

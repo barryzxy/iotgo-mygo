@@ -76,7 +76,7 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 			n := kit.Numeric(clock(left)).Style(style.Font("monospace"), style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			n.Style(style.TextColor(n.AnimateColor("ink", t.Text.Mix(ink, unit(left == 0 || warn)), ui.Snappy)))
+			n.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(ink, unit(left == 0 || warn)) }, ui.Snappy).Get))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {

@@ -87,7 +87,7 @@ func Wallet(coins []Coin, currency string, sent *int, o WalletOptions) ui.Elemen
 						kit.Arrive(kit.Chip(o.Sent, s.Palette.Success), s.Transform{Scale: 0.8}, 0).Key("sent")
 					}
 					send = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.SendFor, coin.Symbol)).Tooltip(o.Send).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))).Key("send")
-					send.Style(s.Background(send.AnimateColor("bg", s.Palette.Accent.Alpha(0.12*unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(send.AnimateColor("ink", t.Text.Mix(t.Accent, unit(send.Hovered())), ui.Snappy)))
+					send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.12 * unit(send.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(send.Hovered())) }, ui.Snappy).Get))
 					send.Children(func() {
 						ui.Icon(icon.Must("send")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					})

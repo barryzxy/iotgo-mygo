@@ -43,7 +43,7 @@ func UploadButtonRow(action *UploadAction, o UploadButtonRowOptions) (root, uplo
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		upload = kit.Press(ui.ButtonBase().Label(o.Upload).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius)))
-		upload.Style(s.Background(upload.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(upload.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
+		upload.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(upload.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 		upload.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -61,7 +61,7 @@ func UploadButtonRow(action *UploadAction, o UploadButtonRowOptions) (root, uplo
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		newMenu = kit.Press(ui.ButtonBase().Label(o.New).Style(s.Padding(t.Space(1.5), t.Space(2.5), t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
-		newMenu.Style(s.Background(newMenu.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(newMenu.Hovered())), ui.Snappy)))
+		newMenu.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(newMenu.Hovered())) }, ui.Snappy).Get))
 		newMenu.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

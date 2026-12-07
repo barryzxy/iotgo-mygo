@@ -60,14 +60,14 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() && !on)), ui.Snappy)))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered() && !on)) }, ui.Snappy).Get))
 			b.Children(func() {
 				dot := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				dot.Style(s.Background(dot.AnimateColor("bg", t.Surface.Mix(t.Accent, unit(done || on)), ui.Snappy)))
+				dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Surface.Mix(t.Accent, unit(done || on)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				dot.Style(s.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(done || on)), ui.Snappy)))
+				dot.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.AccentText, unit(done || on)) }, ui.Snappy).Get))
 				ring := dot.AnimateTo("ring", unit(on), ui.Snappy)
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				dot.Style(s.BorderWidth(t.Space(0.75)*ring), s.BorderColor(s.Palette.Accent.Alpha(0.25)))

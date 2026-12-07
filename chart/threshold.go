@@ -45,7 +45,7 @@ func Threshold(label string, labels []string, vs []float64, limit float64, at *i
 					ink = s.Palette.Danger
 				}
 				d := mc.Point(xs[i], aims[0][i], t.Space(2.5), t.Space(2.5)).Radius(999).Transition(spring)
-				d.Background(d.AnimateColor("ink", ink, ui.Snappy))
+				d.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)
 			}
 		}})
 }

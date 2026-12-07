@@ -30,10 +30,12 @@ func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 	kit.Arrive(b, s.Transform{Y: t.Space(2)}, 0)
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("edge", t.Border.Mix(t.Accent, 0.5*unit(*on)), ui.Snappy)))
+	b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, 0.5*unit(*on)) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.6*unit(b.Hovered())).Mix(t.Accent, 0.07*unit(*on)), ui.Snappy)))
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+		return t.Background.Mix(t.SurfaceHover, 0.6*unit(b.Hovered())).Mix(t.Accent, 0.07*unit(*on))
+	}, ui.Snappy).Get))
 	b.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Start)).Children(func() {
 			tile(mark, s.Palette.Accent, t.Space(10), *on)
@@ -41,7 +43,7 @@ func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 			track := ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(4.5))).Style(s.NoShrink(true), s.Radius(999))
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			track.Style(s.Background(track.AnimateColor("track", t.SurfaceHover.Mix(t.Accent, unit(*on)), ui.Snappy)))
+			track.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(t.Accent, unit(*on)) }, ui.Snappy).Get))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			x := track.AnimateTo("knob", unit(*on), ui.Snappy)
 			pad := t.Space(0.5)

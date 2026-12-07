@@ -72,7 +72,7 @@ func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu 
 				})
 			})
 			menu = kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-			menu.Style(s.Background(menu.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy))).
+			menu.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())) }, ui.Snappy).Get)).
 				Children(func() { ui.Icon(icon.Must("ellipsis")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			menu.Menu(func(m *ui.Menu) {
 				for _, it := range []struct {

@@ -59,13 +59,13 @@ func ResetPassword(value *ResetValue, o ResetPasswordOptions) (root, submit ui.E
 						seg := ui.Box().Style(style.Grow(1), style.Height(t.Space(1.25)), style.Radius(999))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						seg.Style(style.Background(seg.AnimateColor("ink", t.SurfaceHover.Mix(ink, unit(i < score)), ui.Snappy)))
+						seg.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(ink, unit(i < score)) }, ui.Snappy).Get))
 					}
 				})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				text := ui.Text(label).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				text.Style(style.TextColor(text.AnimateColor("ink", ink, ui.Snappy)))
+				text.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
 			})
 			confirm := field(o.Confirm, "lock-keyhole", &value.Confirm, true)
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too

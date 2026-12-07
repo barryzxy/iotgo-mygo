@@ -40,7 +40,7 @@ func StarButton(on *bool, o StarButtonOptions) ui.Element {
 		}
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		star.Style(s.Rotate(star.AnimateTo("turn", 180*unit(*on), ui.Snappy))).ContentTransition(ui.ContentTransition{})
+		star.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(*on) }, ui.Snappy).Get)).ContentTransition(ui.ContentTransition{})
 	})
 	// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {

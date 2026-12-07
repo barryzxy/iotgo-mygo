@@ -75,7 +75,7 @@ func CartRow(item *CartItem, currency string, removed *bool, o CartRowOptions) u
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		remove.Style(s.Background(remove.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(remove.Hovered())), ui.Snappy))).Style(s.TextColor(remove.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(remove.Hovered())), ui.Snappy))).
+		remove.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.12 * unit(remove.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(remove.Hovered())) }, ui.Snappy).Get)).
 			Children(func() { ui.Icon(icon.Must("trash-2")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		// TODO(mygo 1.0): this handler changes *removed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		remove.OnClick(func() {

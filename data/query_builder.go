@@ -76,7 +76,7 @@ func QueryBuilder(label string, fields, ops []string, q *Query, o QueryBuilderOp
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					b.Style(style.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(on)), ui.Snappy))).Style(style.TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
+					b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Accent, unit(on)) }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(t.AccentText, unit(on)) }, ui.Snappy).Get)).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					b.OnClick(func() {
 						if !on {

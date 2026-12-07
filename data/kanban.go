@@ -94,7 +94,7 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 			_, over := ui.DragOver[kanbanDrag](zone)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			zone.Style(s.Background(zone.AnimateColor("bg", s.Palette.Accent.Alpha(0.08*unit(over)), ui.Snappy)))
+			zone.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.08 * unit(over)) }, ui.Snappy).Get))
 			took := false
 			zone.Children(func() {
 				for ci, card := range ln.Cards {

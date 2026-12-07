@@ -44,8 +44,10 @@ func WidgetGrid(titles *[]string, o WidgetGridOptions) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-			tile.Style(s.Background(tile.AnimateColor("bg", t.Background.Mix(t.Surface, lift).Mix(s.Palette.Accent.Alpha(0.1), unit(over)).
-				Mix(t.Surface, unit(tile.Dragging())), ui.Snappy))).Style(s.BorderColor(tile.AnimateColor("edge", t.Border.Mix(t.Accent, unit(over)), ui.Snappy)))
+			tile.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Background.Mix(t.Surface, lift).Mix(s.Palette.Accent.Alpha(0.1), unit(over)).
+					Mix(t.Surface, unit(tile.Dragging()))
+			}, ui.Snappy).Get)).Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(over)) }, ui.Snappy).Get))
 			kit.Stagger(root, tile, i).Children(func() {
 				ink := palette(t, i)
 				// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

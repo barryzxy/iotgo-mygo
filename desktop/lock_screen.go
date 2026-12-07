@@ -88,7 +88,7 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 			Background.Alpha(0.85))).Key("field")
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		field.Style(s.BorderWidth(1), s.BorderColor(field.AnimateColor("ring", t.Border.Mix(t.Accent, unit(field.FocusWithin())).Mix(t.Danger, unit(*wrong)), ui.Snappy)))
+		field.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(field.FocusWithin())).Mix(t.Danger, unit(*wrong)) }, ui.Snappy).Get))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		field.Style(s.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0)).Children(func() {
@@ -100,12 +100,12 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 				kit.Log("LockScreen", "typed", "runes", utf8.RuneCountInString(*password))
 			})
 			enter = kit.Press(ui.ButtonBase().Label(o.Unlock).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Disabled(*password == ""))
-			enter.Style(s.Background(enter.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(enter.Hovered())), ui.Snappy)))
+			enter.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.Text, 0.12*unit(enter.Hovered())) }, ui.Snappy).Get))
 			enter.Children(func() { glyph("arrow-right", 14).Style(s.TextColor(s.Palette.AccentText)) })
 		})
 		if (enter.Clicked() || in.Submitted()) && *password != "" {
 			submit()
 		}
-		ui.Text(o.Wrong).Style(s.FontSize(t.Rem(0.76)), s.TextColor(s.Palette.Danger), s.Opacity(root.AnimateTo("wrong", unit(*wrong), ui.Snappy)), s.MaxWidth(t.Space(64)), s.TextAlign(s.Center)).Key("note")
+		ui.Text(o.Wrong).Style(s.FontSize(t.Rem(0.76)), s.TextColor(s.Palette.Danger), s.Opacity(ui.AnimateTo(func() float32 { return unit(*wrong) }, ui.Snappy).Get), s.MaxWidth(t.Space(64)), s.TextAlign(s.Center)).Key("note")
 	})
 }

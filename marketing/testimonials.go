@@ -103,7 +103,7 @@ func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					d.Style(s.Background(d.AnimateColor("bg", t.Border.Mix(t.TextMuted, unit(d.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
+					d.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.TextMuted, unit(d.Hovered())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					d.OnClick(func() {
 						if !on {

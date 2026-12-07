@@ -117,7 +117,7 @@ func Recorder(label string, state *Take, level float64, o RecorderOptions) ui.El
 	}
 	// TODO(mygo 1.0): .TextColor(main.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Background(main.AnimateColor("bg", bg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	main.Label(name).Tooltip(name).Style(s.TextColor(main.AnimateColor("fg", fg, ui.Snappy)), s.Background(main.AnimateColor("bg", bg, ui.Snappy))).
+	main.Label(name).Tooltip(name).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get), s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).
 		Children(func() {
 			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		})

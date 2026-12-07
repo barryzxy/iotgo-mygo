@@ -50,10 +50,12 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 					cell := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(1)), s.Radius(t.Radius)).Key(i)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					cell.Style(s.Background(cell.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.6).Mix(s.Palette.Warning.Alpha(0.14), unit(today)).
-						Mix(s.Palette.Success.Alpha(0.1), unit(got)), ui.Snappy)))
+					cell.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return s.Palette.SurfaceHover.Alpha(0.6).Mix(s.Palette.Warning.Alpha(0.14), unit(today)).
+							Mix(s.Palette.Success.Alpha(0.1), unit(got))
+					}, ui.Snappy).Get))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					cell.Style(s.BorderWidth(1), s.BorderColor(cell.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(t.Warning, unit(today)), ui.Snappy)))
+					cell.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0).Mix(t.Warning, unit(today)) }, ui.Snappy).Get))
 					kit.Stagger(grid, cell, i).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(fmt.Sprintf(o.Day, i+1)).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
@@ -82,7 +84,7 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Style(s.Background(b.AnimateColor("bg", t.Warning.Mix(t.Warning.Mix(t.Text, 0.15), unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.Background))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Warning.Mix(t.Text, 0.15), unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Background))
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

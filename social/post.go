@@ -44,7 +44,7 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 						if i == 0 {
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-							mark.TextColor(mark.AnimateColor("liked", t.TextMuted.Mix(t.Danger, unit(state.Liked)), ui.Snappy))
+							mark.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(state.Liked)) }, ui.Snappy).Get)
 						}
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(fmt.Sprintf(count.format, number(count.n))).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))

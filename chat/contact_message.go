@@ -46,7 +46,7 @@ func ContactMessage(name string, image *ui.Bitmap, added *bool, o ContactMessage
 			bg = s.Palette.Accent
 			fg = s.Palette.AccentText
 		}
-		btn.Style(s.Background(btn.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(btn.AnimateColor("fg", fg, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Children(func() {
+		btn.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Children(func() {
 			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})

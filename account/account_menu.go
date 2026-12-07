@@ -46,9 +46,9 @@ func AccountMenu(name, email string, items []MenuItem, chosen *string, o Account
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		trigger.Style(style.Background(trigger.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, max(unit(trigger.Hovered()), unit(*open))), ui.Snappy)))
+		trigger.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, max(unit(trigger.Hovered()), unit(*open))) }, ui.Snappy).Get))
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		trigger.Style(style.BorderWidth(1), style.BorderColor(trigger.AnimateColor("line", t.Border.Mix(t.Accent, unit(*open)), ui.Snappy)))
+		trigger.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(*open)) }, ui.Snappy).Get))
 		trigger.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -92,7 +92,7 @@ func AccountMenu(name, email string, items []MenuItem, chosen *string, o Account
 					Role(ui.RoleMenuItem))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				item.Style(style.Background(item.AnimateColor("bg", ink.Alpha(0).Mix(ink.Alpha(0.1), unit(item.Hovered())), ui.Snappy)))
+				item.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink.Alpha(0).Mix(ink.Alpha(0.1), unit(item.Hovered())) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				item.Style(style.TextColor(ink)).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

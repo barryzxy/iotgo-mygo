@@ -21,6 +21,6 @@ func Placeholder(label string, w, h float32) ui.Element {
 	}
 	// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.BorderColor(root.AnimateColor("border", border, ui.Snappy))).Children(func() { kit.Muted(label) })
+	root.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return border }, ui.Snappy).Get)).Children(func() { kit.Muted(label) })
 	return root
 }

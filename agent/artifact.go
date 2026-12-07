@@ -65,7 +65,7 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Direction(style.Horizontal), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
-			open.Style(style.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).
+			open.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(open.Hovered())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.AccentText)).
 				Children(func() {
 					ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true))
 					ui.Icon(icon.Must("arrow-up-right")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))

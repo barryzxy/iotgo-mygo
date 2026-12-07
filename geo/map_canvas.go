@@ -98,7 +98,7 @@ func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.1)})).Children(func() { glyph(mark, 16) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
@@ -128,7 +128,7 @@ func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
 			// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Box().Style(s.Height(t.Space(0.75)), s.Radius(999), s.Background(s.Palette.Text))
 			// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-			bar.Style(s.Width(bar.AnimateTo("w", float32(long/mpp), ui.Smooth)))
+			bar.Style(s.Width(ui.AnimateTo(func() float32 { return float32(long / mpp) }, ui.Smooth).Get))
 		}).Key("scale")
 	})
 	return root

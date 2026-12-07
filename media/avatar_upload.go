@@ -119,7 +119,7 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 		} else if save.Hovered() {
 			bg = s.Palette.AccentHover
 		}
-		save.Style(s.Background(save.AnimateColor("bg", bg, ui.Snappy))).Children(func() { ui.Text(o.Save).Style(s.SingleLine(true)) })
+		save.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() { ui.Text(o.Save).Style(s.SingleLine(true)) })
 		save.OnClick(func() {
 			sound.Play(sound.Success)
 			kit.Log("AvatarUpload", "saved", "zoom", f.Zoom)

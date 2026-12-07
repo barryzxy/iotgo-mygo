@@ -91,7 +91,7 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(b.AnimateColor("plate", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy)))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Background.Alpha(0.75 + 0.25*unit(b.Hovered())) }, ui.Snappy).Get))
 				arrows[k] = b
 			}
 			arrows[0].Start(t.Space(2))
@@ -125,8 +125,8 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 			if i == shown {
 				ink = s.Palette.Accent
 			}
-			d.Checked(i == shown).Width(d.AnimateTo("w", t.Space(2+4*unit(i == shown)), ui.Snappy)).
-				Background(d.AnimateColor("ink", ink, ui.Snappy))
+			d.Checked(i == shown).Width(ui.AnimateTo(func() float32 { return t.Space(2 + 4*unit(i == shown)) }, ui.Snappy).Get).
+				Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)
 		}
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		track.Style(s.Translate(view.AnimateTo("x", -float32(step*shown)*w+*drag, ui.Bouncy), 0))

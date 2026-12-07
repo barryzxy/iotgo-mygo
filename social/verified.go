@@ -24,7 +24,7 @@ func Verified(label string, o VerifiedOptions) ui.Element {
 	hover := unit(root.Hovered() || root.Focused())
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(root.AnimateColor("bg", s.Palette.Accent.Alpha(0).Mix(s.Palette.Accent.Alpha(0.16), hover), ui.Snappy)))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0).Mix(s.Palette.Accent.Alpha(0.16), hover) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.4, Rotate: -45}, 0)
 	root.Children(func() { glyph("badge-check", 18) })

@@ -46,7 +46,7 @@ func ImageChoice(label string, items []ImageItem, selected *int) ui.Element {
 				frame := ui.Box().Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius+t.Space(1)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				frame.Style(s.BorderWidth(2), s.BorderColor(frame.AnimateColor("ring", ring, quick))).Children(func() {
+				frame.Style(s.BorderWidth(2), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ring }, quick).Get)).Children(func() {
 					ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(16))).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
 						ui.Image(it.Image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 					})

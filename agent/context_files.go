@@ -91,7 +91,7 @@ func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.
 					typography.Bytes(f.Size).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 				})
 				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-				del.Style(s.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy))).Style(s.TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy))).
+				del.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.15 * unit(del.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(del.Hovered())) }, ui.Snappy).Get)).
 					Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			})
 			if del.Clicked() {

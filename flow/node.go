@@ -478,7 +478,7 @@ func stateDot(key any, st State, pal Palette, size float32) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	d = d.Style(style.Background(d.AnimateColor("state", pal.StateColor(st), ui.Snappy))).Style(style.BorderWidth(max(1, round(size/12))), style.BorderColor(pal.DotBorder))
+	d = d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return pal.StateColor(st) }, ui.Snappy).Get)).Style(style.BorderWidth(max(1, round(size/12))), style.BorderColor(pal.DotBorder))
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st == StateAlarm || st == StateFault {
 		// An alarm breathes to be noticed; a fault, whose color is already

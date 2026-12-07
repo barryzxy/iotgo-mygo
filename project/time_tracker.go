@@ -54,7 +54,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(root.AnimateColor("tint", ink, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)), s.TextColor(root.AnimateColor("tint", ink, ui.Snappy))).
+		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.14) }, ui.Snappy).Get), s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)).
 			Children(func() { glyph("timer", 18) })
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
@@ -78,7 +78,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))).Key("toggle")
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(b.AnimateColor("bg", fill.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy)))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill.Mix(t.Text, 0.12*unit(b.Hovered())) }, ui.Snappy).Get))
 		b.Children(func() {
 			kit.Arrive(glyph(icon, 16), s.Transform{Scale: 0.5, Rotate: -45}, 0).Key(icon)
 		})

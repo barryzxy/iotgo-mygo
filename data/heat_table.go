@@ -63,7 +63,7 @@ func HeatTable(label string, rows, cols []string, values [][]float64, o HeatTabl
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					cell.Style(s.Background(cell.AnimateColor("bg", s.Palette.Accent.Alpha(0.06+0.7*k), ui.Smooth))).Style(s.TextColor(cell.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(k > 0.5)), ui.Smooth))).
+					cell.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.06 + 0.7*k) }, ui.Smooth).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.AccentText, unit(k > 0.5)) }, ui.Smooth).Get)).
 						Label(fmt.Sprintf("%s, %s", name, cols[i])).Children(func() {
 						kit.Numeric(fmt.Sprintf(o.Format, v))
 					})

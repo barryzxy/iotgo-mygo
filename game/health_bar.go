@@ -57,7 +57,7 @@ func HealthBar(hp, most int, o HealthBarOptions) ui.Element {
 			g := glyph("heart", 14)
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			g.TextColor(g.AnimateColor("ink", ink, ui.Snappy))
+			g.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)
 			if share <= 0.25 && hp > 0 {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				s := 1 + 0.15*float32(g.Loop("beat", 900*time.Millisecond, ui.EaseInOut))

@@ -110,7 +110,7 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 				if node.Hovered() || *at == i {
 					node.Style(s.BorderWidth(2), s.BorderColor(s.Palette.Text.Alpha(0.6)))
 				}
-				node.Style(s.Background(node.AnimateColor("ink", ink, ui.Snappy)))
+				node.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 				c.Key(name + ".label")
 				mc.Anchor(ps[i][0], ps[i][1], s.Center, s.Start, func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

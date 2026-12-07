@@ -88,7 +88,7 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("plate", ink.Alpha(0.12+0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink)
+		b.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12 + 0.12*unit(b.Hovered())) }, ui.Snappy).Get).TextColor(ink)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		return b.Clicked()
 	}

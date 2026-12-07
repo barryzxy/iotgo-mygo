@@ -13,7 +13,7 @@ func ThemePreview(label string, th *ui.Theme) ui.Element {
 	}
 	t := c.Theme()
 	tint := func(e ui.Element, key string, col s.Color) ui.Element {
-		return e.Style(s.Background(e.AnimateColor(key, col, ui.Smooth)))
+		return e.Style(s.Background(ui.AnimateColorTo(func() s.Color { return col }, ui.Smooth).Get))
 	}
 	bar := func(key string, w float32, col s.Color) {
 		tint(ui.Box().Style(s.Width(w), s.Height(t.Space(1.5))).Style(s.Radius(999)), key, col)

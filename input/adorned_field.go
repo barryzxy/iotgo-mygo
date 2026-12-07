@@ -31,7 +31,7 @@ func AdornedField(label string, value *string, prefix, suffix func(), o AdornedF
 		}
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		row.Style(s.Background(row.AnimateColor("focus", bg, ui.Snappy))).Children(func() {
+		row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if prefix != nil {
 				ui.Row().Children(prefix)

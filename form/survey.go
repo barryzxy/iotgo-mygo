@@ -101,5 +101,5 @@ func answer(label string, on bool) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Checked(on).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("border", border, ui.Snappy))).Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() { ui.Text(label) })
+	return b.Checked(on).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return border }, ui.Snappy).Get)).Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() { ui.Text(label) })
 }

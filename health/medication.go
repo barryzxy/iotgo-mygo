@@ -65,7 +65,7 @@ func Medication(doses *[]Dose, o MedicationOptions) ui.Element {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(keys[i])
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.Style(s.Background(row.AnimateColor("bg", t.Background.Mix(s.Palette.Success.Alpha(0.06), unit(d.Taken)), ui.Snappy)))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Success.Alpha(0.06), unit(d.Taken)) }, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					tile("pill", t.Accent.Mix(t.TextMuted, unit(d.Taken)), t.Space(9))
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -92,10 +92,12 @@ func Medication(doses *[]Dose, o MedicationOptions) ui.Element {
 						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Key("mark")
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Success, unit(d.Taken)), ui.Snappy)))
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Success, unit(d.Taken))
+					}, ui.Snappy).Get))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Success, unit(d.Taken)), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
+					b.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Success, unit(d.Taken)) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 					b.Children(func() {
 						if d.Taken {
 							kit.Arrive(glyph("check", 16), s.Transform{Scale: 0.3}, 0).Key("check")

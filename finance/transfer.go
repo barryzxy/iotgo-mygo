@@ -104,8 +104,10 @@ func Transfer(from, to string, amount *string, currency string, confirmed *bool,
 			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			confirm = kit.Press(ui.ButtonBase().Label(o.Confirm).Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(t.Space(2.5)), s.Radius(t.Radius), s.TextColor(s.Palette.
 				AccentText))).Disabled(!valid || *confirmed)
-			confirm.Style(s.Background(confirm.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(confirm.Hovered())).
-				Mix(t.Success, unit(*confirmed)), ui.Snappy)))
+			confirm.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Accent.Mix(t.AccentHover, unit(confirm.Hovered())).
+					Mix(t.Success, unit(*confirmed))
+			}, ui.Snappy).Get))
 			confirm.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

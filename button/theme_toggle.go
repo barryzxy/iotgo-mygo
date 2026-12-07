@@ -37,7 +37,7 @@ func ThemeToggle(dark *bool, o ThemeToggleOptions) ui.Element {
 		glyph := ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		glyph.Style(s.Rotate(glyph.AnimateTo("turn", 180*unit(*dark), ui.Snappy)))
+		glyph.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(*dark) }, ui.Snappy).Get))
 	})
 	// TODO(mygo 1.0): this handler changes *dark, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {

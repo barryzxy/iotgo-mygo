@@ -40,11 +40,11 @@ func Participants(participants []Participant, o ParticipantsOptions) ui.Element 
 				line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Key(p.ID)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				line.Style(s.Background(line.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(p.Speaking)), ui.Snappy)))
+				line.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(p.Speaking)) }, ui.Snappy).Get))
 				kit.Stagger(list, line, i).Children(func() {
 					ring := ui.Box().Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					ring.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ring.AnimateColor("ring", s.Palette.Accent.Alpha(unit(p.Speaking)), ui.Snappy)))
+					ring.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(p.Speaking)) }, ui.Snappy).Get))
 					ring.Children(func() { avatar(p.Name, 7) })
 					// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {

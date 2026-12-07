@@ -36,7 +36,7 @@ func ChatEmpty(title, text, action string) (root, act ui.Element) {
 		}
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		act = kit.Press(ui.ButtonBase().Label(action).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(999)))
-		act.Style(s.Background(act.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(act.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Style(s.Margin(t.Space(2), 0, 0, 0)).
+		act.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(act.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Style(s.Margin(t.Space(2), 0, 0, 0)).
 			Children(func() { ui.Text(action).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 	})
 	act.OnClick(func() {

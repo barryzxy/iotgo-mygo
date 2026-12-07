@@ -37,7 +37,7 @@ func UnderlineField(label string, value *string, o UnderlineFieldOptions) ui.Ele
 			}
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			line.Style(s.ScaleX(line.AnimateTo("focus", target, ui.Snappy)), s.ScaleY(1))
+			line.Style(s.ScaleX(ui.AnimateTo(func() float32 { return target }, ui.Snappy).Get), s.ScaleY(1))
 		})
 	})
 }

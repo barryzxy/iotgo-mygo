@@ -43,7 +43,7 @@ func Translate(original, translated string, showTranslation *bool, o TranslateOp
 			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			toggle = kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(999), s.TextColor(s.Palette.
 				TextMuted)))
-			toggle.Style(s.Background(toggle.AnimateColor("bg", s.Palette.Text.Alpha(0.08*unit(toggle.Hovered())), ui.Snappy))).Children(func() {
+			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Text.Alpha(0.08 * unit(toggle.Hovered())) }, ui.Snappy).Get)).Children(func() {
 				ui.Icon(icon.Must("languages")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})

@@ -79,7 +79,7 @@ func FilterBuilder(label string, fields, ops []string, rs *[]Rule, o FilterBuild
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		add.Style(s.Background(add.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(add.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.Accent)).Children(func() {
+		add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(add.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Accent)).Children(func() {
 			ui.Icon(icon.Must("plus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Add)
 		})

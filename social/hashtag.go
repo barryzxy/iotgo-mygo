@@ -34,7 +34,9 @@ func Hashtag(tag string, count int, opened *bool, o HashtagOptions) ui.Element {
 		hover := unit(chip.Hovered())
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		chip.Style(s.Background(chip.AnimateColor("bg", s.Palette.Accent.Alpha(0.08).Mix(s.Palette.Accent.Alpha(0.16), max(hover, unit(*opened))), ui.Snappy)))
+		chip.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			return s.Palette.Accent.Alpha(0.08).Mix(s.Palette.Accent.Alpha(0.16), max(hover, unit(*opened)))
+		}, ui.Snappy).Get))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(chip, s.Transform{Scale: 0.9}, 0).Children(func() {
 			ui.Box().Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).Children(func() {

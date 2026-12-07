@@ -103,7 +103,7 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 		})
 		if done {
 			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Transition(kit.Pop).Key("open")
-			open.Style(style.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).
+			open.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(open.Hovered())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.AccentText)).
 				Children(func() { ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true)) })
 		}
 	})

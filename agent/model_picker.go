@@ -53,7 +53,7 @@ func ModelPicker(label string, models []Model, selected *int) ui.Element {
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
 				ink := s.Palette.TextMuted
 				if on {
 					ink = s.Palette.Accent

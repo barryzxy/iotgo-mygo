@@ -91,9 +91,9 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(b.AnimateColor("bg", ink.Alpha(0.1).Mix(ink, 0.08*unit(b.Hovered())), ui.Snappy)))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.1).Mix(ink, 0.08*unit(b.Hovered())) }, ui.Snappy).Get))
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.Style(s.TextColor(b.AnimateColor("ink", ink, ui.Snappy)))
+		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 		b.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := t.Space(1)
 			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2

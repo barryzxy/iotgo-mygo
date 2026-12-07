@@ -50,9 +50,11 @@ func VerifyBanner(email string, resent *int, o VerifyBannerOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(b.AnimateColor("bg", s.Palette.Warning.Alpha(0.12).Mix(s.Palette.Warning.Alpha(0.22), unit(b.Hovered())), ui.Snappy)))
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			return s.Palette.Warning.Alpha(0.12).Mix(s.Palette.Warning.Alpha(0.22), unit(b.Hovered()))
+		}, ui.Snappy).Get))
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.Style(s.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Success, unit(sent)), ui.Snappy)))
+		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Success, unit(sent)) }, ui.Snappy).Get))
 		b.Children(func() {
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)

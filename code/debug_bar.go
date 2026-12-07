@@ -49,7 +49,7 @@ func DebugBar(running bool, o DebugBarOptions) (root, cont, over, into, out, sto
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		pill.Style(s.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy))).Style(s.TextColor(pill.AnimateColor("ink", ink, ui.Snappy)))
+		pill.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 		pill.Children(func() {
 			dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999), s.Background(ink))
 			if running {

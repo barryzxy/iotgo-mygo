@@ -35,7 +35,7 @@ func AnchorNav(label string, sections []string, section func(i int)) ui.Element 
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(style.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(style.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
+				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, ui.Snappy).Get)).Children(func() {
 					ui.Text(s).Style(style.SingleLine(true))
 				})
 				if kit.Clicked(b, sound.Tap) {

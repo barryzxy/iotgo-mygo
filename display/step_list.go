@@ -26,7 +26,7 @@ func StepList(steps []string, current int) ui.Element {
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				mark.Style(s.Background(mark.AnimateColor("bg", bg, ui.Snappy)))
+				mark.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get))
 				mark.Children(func() {
 					if i < current {
 						ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Success)).ContentTransition(ui.ContentTransition{})

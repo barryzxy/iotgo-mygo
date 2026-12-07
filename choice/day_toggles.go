@@ -43,7 +43,7 @@ func DayToggles(label string, days *[7]bool, o DayTogglesOptions) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Style(s.TextColor(b.AnimateColor("fg", fg, quick)))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get))
 			kit.Press(b).Children(func() { ui.Text(o.Letters[i]).Style(s.FontWeight(s.Bold)) })
 			kit.Change(b, sound.Toggle, func() {
 				n := 0

@@ -56,7 +56,7 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		bell.Style(s.Background(bell.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || bell.Hovered())), ui.Snappy))).Children(func() {
+		bell.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(*open || bell.Hovered())) }, ui.Snappy).Get)).Children(func() {
 			ui.Icon(icon.Must("bell")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			if unread > 0 {
 				badge := ui.Box().Style(s.Position(s.Absolute), s.Top(t.Space(0.5)), s.InsetEnd(t.Space(0.5)), s.Padding(0, t.Space(1)), s.Radius(999), s.Background(s.Palette.
@@ -96,7 +96,7 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 							dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Margin(t.Space(1.5), 0, 0, 0), s.NoShrink(true), s.Radius(999))
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-							dot.Style(s.Background(dot.AnimateColor("dot", s.Palette.Accent.Alpha(unit(n.Unread)), ui.Snappy)))
+							dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(n.Unread)) }, ui.Snappy).Get))
 							// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
 								ui.Text(n.Title).Style(s.FontWeight(s.Bold))

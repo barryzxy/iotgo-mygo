@@ -49,7 +49,7 @@ func Reactions(label string, items *[]Reaction) ui.Element {
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("bd", bd, ui.Snappy)))
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return bd }, ui.Snappy).Get))
 			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 			pops := ui.Local(b, "pops", func() int { return 0 })
 			// TODO(mygo 1.0): this handler changes r.Mine, r.Count, *pops, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
