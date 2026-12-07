@@ -62,7 +62,7 @@ func isCategory(dir string) bool { t, ok := tiers[dir]; return ok && t >= 2 && t
 // 持续保护」的闸门，不是迁移进度表——进行中的包必然还留着旧写法，全量启用会把门禁
 // 变成逼着人改回旧写作的噪声源。每扫平一个包就把它加进来。
 var migrated1_0 = map[string]bool{
-	"theme": true, "kit": true, "fx": true, "typography": true,
+	"theme": true, "kit": true, "fx": true, "typography": true, "display": true,
 }
 
 // checkImports enforces downward imports between module packages.

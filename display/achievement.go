@@ -19,23 +19,21 @@ func Achievement(name, iconName string, unlocked func() bool) ui.Element {
 	t := c.Theme()
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetChip.Pad()), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Overflow(s.Clip))
-	was := ui.NewSignal(unlocked())
 	run := ui.NewSignal(uint64(0))
 	shineFrames := []ui.Keyframe{
 		{Value: 0},
 		{At: 500 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
 	}
 	shine := ui.Keyframes(shineFrames, ui.KeyframeOptions{NonMotion: true})
-	ui.Effect(func() {
-		u := unlocked()
-		if u == was.Get() {
+	// 解锁的那一下走 Watch 的 apply：apply 写信号像 handler 一样合法，Effect 里写会
+	// 当场报出来。0.11.1 靠视图每帧重建去发现 u 变了，1.0 的视图只跑一次，所以把
+	// 「读宿主的状态」交给 compute 去跟——宿主给的是读信号的函数时它才追得上。
+	ui.Watch(unlocked, func(up, before bool) {
+		if !up || before {
 			return
 		}
-		was.Set(u)
-		if u {
-			run.Set(run.Get() + 1)
-			shine.Play(shineFrames)
-		}
+		run.Set(run.Get() + 1)
+		shine.Play(shineFrames)
 	})
 	root.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 		if unlocked() {
