@@ -20,7 +20,7 @@ func snapAt(props Props, x, y float32) View {
 	props.View = &v
 	props.Label = "Feeder"
 	tt, _, _ := chartTester(320, 320, props)
-	tt.Move(x, y)
+	tt.MoveTo(ui.Point{X: x, Y: y})
 	tt.Frame()
 	return v
 }
@@ -140,7 +140,7 @@ func TestPointerSnapsToTheSweepItPassesOver(t *testing.T) {
 	tt, _, got := chartTester(320, 320, Props{
 		View: &view, Snap: Snap{Trace: true}, Traces: []Trace{sweep}, Label: "Feeder",
 	})
-	tt.ClickAt(192, 133)
+	tt.ClickAt(ui.Point{X: 192, Y: 133})
 	tt.Frame()
 	want := onPlane(0.2, 0.2)
 	if p := got(); len(p) != 1 || !nearly(p[0].R, want.R) || !nearly(p[0].X, want.X) {
@@ -228,7 +228,7 @@ func TestArrowsWalkPastWhatThePointerSnapsTo(t *testing.T) {
 	})
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
-	tt.Move(192, 96)
+	tt.MoveTo(ui.Point{X: 192, Y: 96})
 	tt.Frame()
 	if !nearly(view.Place().Re, 0.2) {
 		t.Fatalf("the pointer did not reach the crossing, reading %+v", view.Place())

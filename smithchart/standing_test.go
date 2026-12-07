@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
 )
 
 // A matched line is the flat answer the whole of the chart is drawn around:

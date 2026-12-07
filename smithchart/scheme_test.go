@@ -13,15 +13,13 @@ import (
 // is made of values, while the theme a build was given belongs to the frame.
 func schemePalette(t *testing.T, s Scheme, dark bool) Palette {
 	t.Helper()
-	var got Palette
-	tt := ui.NewTester(func(c *ui.Context) {
-		got = s.Palette(c.Theme()).Drawn(c.Theme())
-	}, 40, 40)
-	tt.Frame()
-	tt.SetDark(dark)
-	tt.Frame()
+	th := ui.LightTheme()
+	if dark {
+		th = ui.DarkTheme()
+	}
+	got := s.Palette(th).Drawn(th)
 	if got.Disk.A == 0 {
-		t.Fatal("the tester's theme has no face to read a scheme against")
+		t.Fatal("the theme has no face to read a scheme against")
 	}
 	return got
 }
@@ -33,8 +31,8 @@ func schemePalette(t *testing.T, s Scheme, dark bool) Palette {
 // disk under a dark one.
 func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 	plain := schemePalette(t, Scheme(0), false)
-	for _, s := range Schemes() {
-		got := schemePalette(t, s, false)
+	for _, sch := range Schemes() {
+		got := schemePalette(t, sch, false)
 		for _, w := range []struct {
 			what string
 			got  s.Color
@@ -48,27 +46,27 @@ func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 			{"the standing wave", got.Wave, plain.Wave},
 		} {
 			if w.got != w.want {
-				t.Errorf("%v colours %s as %v, want the theme's %v", s, w.what, w.got, w.want)
+				t.Errorf("%v colours %s as %v, want the theme's %v", sch, w.what, w.got, w.want)
 			}
 		}
 		if got.Trace.A == 0 || got.Admittance.A == 0 || got.VSWR.A == 0 ||
 			got.Quality.A == 0 || got.Mark.A == 0 {
-			t.Errorf("%v left a role without ink: %+v", s, got)
+			t.Errorf("%v left a role without ink: %+v", sch, got)
 		}
 		// The second net is the one asked to recede, which is the promise the four
 		// schemes are offered on: finer than the net the reading was taken on.
 		if got.AdmittanceWidth >= got.RingWidth {
 			t.Errorf("%v strokes the second net %v against the first at %v, want it finer",
-				s, got.AdmittanceWidth, got.RingWidth)
+				sch, got.AdmittanceWidth, got.RingWidth)
 		}
 		// The grid is the measurement's own hue let back into the face, not a sixth
 		// colour: a chart whose grid were as strong as its sweep is a chart whose
 		// sweep is one line among a hundred.
 		if got.Ring == got.Trace {
-			t.Errorf("%v draws its grid as strongly as the measurement over it", s)
+			t.Errorf("%v draws its grid as strongly as the measurement over it", sch)
 		}
 		if got.VSWRStyle != StyleDashed {
-			t.Errorf("%v strokes the standing-wave ring %v, want the reference line's own", s, got.VSWRStyle)
+			t.Errorf("%v strokes the standing-wave ring %v, want the reference line's own", sch, got.VSWRStyle)
 		}
 	}
 	// The two styles each scheme is named for, since colour is what a monotone copy
@@ -100,19 +98,19 @@ func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 // found is a chart nobody reads. The hue survives; only the strength it is painted at
 // changes with the window.
 func TestASchemeReadsOnADarkFace(t *testing.T) {
-	for _, s := range Schemes() {
-		light, dark := schemePalette(t, s, false), schemePalette(t, s, true)
+	for _, sch := range Schemes() {
+		light, dark := schemePalette(t, sch, false), schemePalette(t, sch, true)
 		if relativeLuminance(dark.Trace) <= relativeLuminance(light.Trace) {
 			t.Errorf("%v's line on a dark face is %v, no lighter than the %v a printed chart is drawn with",
-				s, dark.Trace, light.Trace)
+				sch, dark.Trace, light.Trace)
 		}
 		if dark.Trace == dark.Disk || dark.Admittance == dark.Disk {
-			t.Errorf("%v on a dark face paints a line the colour of the disk: %+v", s, dark)
+			t.Errorf("%v on a dark face paints a line the colour of the disk: %+v", sch, dark)
 		}
 		// Still the same scheme in either window: the second net stays finer than the
 		// first, and the reference ring stays broken.
 		if dark.AdmittanceWidth >= dark.RingWidth || dark.VSWRStyle != StyleDashed {
-			t.Errorf("%v changes its lines rather than its lightness under a dark face: %+v", s, dark)
+			t.Errorf("%v changes its lines rather than its lightness under a dark face: %+v", sch, dark)
 		}
 	}
 }

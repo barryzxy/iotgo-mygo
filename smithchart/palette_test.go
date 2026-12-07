@@ -14,8 +14,8 @@ import (
 func shownPalette(t *testing.T) Palette {
 	t.Helper()
 	var pal Palette
-	tt := ui.NewTester(func(c *ui.Context) {
-		pal = DefaultPalette(c.Theme())
+	tt := ui.NewTester(func() {
+		pal = DefaultPalette(ui.Current().Theme())
 	}, 40, 40)
 	tt.Frame()
 	if pal.Disk.A == 0 || pal.Text.A == 0 {
@@ -31,7 +31,7 @@ func shownPalette(t *testing.T) Palette {
 func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 	d := shownPalette(t)
 	got := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}.filled(d)
-	if got.Ring != (s.Color{R: 255, A: 255}) || got.Admittance != (s.Color{G: 255, A: 255}) {
+	if !colorRGBA(got.Ring, 255, 0, 0, 255) || !colorRGBA(got.Admittance, 0, 255, 0, 255) {
 		t.Errorf("the two colours that were said came back as %v and %v", got.Ring, got.Admittance)
 	}
 	for _, w := range []struct {
@@ -85,9 +85,9 @@ func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	var theme Palette
 	given := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme = DefaultPalette(c.Theme())
-		Chart(c, Props{
+	tt := ui.NewTester(func() {
+		theme = DefaultPalette(ui.Current().Theme())
+		Chart(Props{
 			Label:   "Feeder",
 			Grid:    Grid{Density: DensityCoarse, Admittance: true, AdmittanceDensity: DensityCoarse},
 			Labels:  Labels{Resistance: true, Reactance: true, Conductance: true},
@@ -179,8 +179,8 @@ func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 	var th *ui.Theme
 	var d Palette
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme := *c.Theme()
+	tt := ui.NewTester(func() {
+		theme := *ui.Current().Theme()
 		th, d = &theme, DefaultPalette(&theme)
 	}, 40, 40)
 	tt.Frame()
@@ -191,7 +191,7 @@ func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 		t.Errorf("a palette that said nothing drew as %+v, want the theme's own %+v", got, d)
 	}
 	given := Palette{Ring: s.Hex("#ff0000"), QualityStyle: StyleDotted}.Drawn(th)
-	if given.Ring != (s.Color{R: 255, A: 255}) || given.QualityStyle != StyleDotted {
+	if !colorRGBA(given.Ring, 255, 0, 0, 255) || given.QualityStyle != StyleDotted {
 		t.Errorf("what the caller said did not reach the drawn look: %+v", given)
 	}
 	if given.Disk != d.Disk || given.VSWRStyle != d.VSWRStyle {

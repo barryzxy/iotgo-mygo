@@ -226,6 +226,8 @@ type View struct {
 	// keys 是这棵树自己的根元素：1.0 里 Element 不再一帧就过期，握住它就能在事件里
 	// 调 Focus、也能像现在这样给它挂快捷键，所以旧的 ui.Handle 消失了。
 	keys ui.Element
+	// desc 是无障碍读数：1.0 里改字段不会自动刷新 Description。
+	desc *ui.Signal[string]
 }
 
 // Show puts the chart's reading at an impedance, as though the pointer had
@@ -236,6 +238,7 @@ func (v *View) Show(z Z) {
 	g := FromZ(z)
 	if !g.Inside() {
 		v.Shown = false
+		v.syncDesc(nil)
 		return
 	}
 	v.set(g)
@@ -251,6 +254,19 @@ func (v *View) Place() Gamma { return v.gamma }
 // set is what the chart does with a place it has decided to read.
 func (v *View) set(g Gamma) {
 	v.gamma, v.Picked, v.Shown = g, g.Z(), true
+}
+
+func (v *View) syncDesc(readout func() string) {
+	if readout == nil {
+		if v.desc != nil {
+			v.desc.Set("")
+		}
+		return
+	}
+	if v.desc == nil {
+		v.desc = ui.NewSignal("")
+	}
+	v.desc.Set(readout())
 }
 
 // chart is a Chart for one build. It holds nothing that outlives the build;
@@ -317,9 +333,14 @@ func (ch *chart) build() ui.Element {
 			ch.paint(p, pal, ch.view.disk.offset(r.X, r.Y), r)
 		})
 	})
-	root = root.Label(ch.props.Label).Description(ch.readout())
+	if ch.view.desc == nil {
+		ch.view.desc = ui.NewSignal(ch.readout())
+	}
+	root = root.Label(ch.props.Label).Description(ch.view.desc)
 	if ch.props.OnPick != nil {
-		root = root.Focusable().OnPointer(ch.pointer())
+		root = root.Focusable().
+			OnPointerMove(func(x, y float32) { ch.look(x, y) }).
+			OnPointer(ch.pointer())
 		ch.bindKeys()
 	}
 	return root
@@ -416,9 +437,11 @@ func (ch *chart) look(x, y float32) {
 	g := ch.view.disk.gammaAt(x, y)
 	if !g.Inside() {
 		ch.view.Shown = false
+		ch.view.syncDesc(nil)
 		return
 	}
 	ch.view.set(ch.snap(g))
+	ch.view.syncDesc(ch.readout)
 }
 
 // bindKeys moves a reading about the chart without a pointer, which is what
@@ -444,6 +467,7 @@ func (ch *chart) bindKeys() {
 				g = At(g.Angle(), 1)
 			}
 			v.set(g)
+			v.syncDesc(ch.readout)
 		}
 	}
 	ch.view.keys.OnShortcut(0, ui.KeyLeft, step(-1, 0))

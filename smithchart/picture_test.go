@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
 )
 
 // painted counts the pixels of one color in a box of the picture, which is
@@ -78,4 +77,8 @@ func saveShot(t *testing.T, dir, name string, img image.Image) {
 	if err := png.Encode(f, img); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func colorRGBA(c s.Color, r, g, b, a uint8) bool {
+	return c.R == r && c.G == g && c.B == b && c.A == a
 }

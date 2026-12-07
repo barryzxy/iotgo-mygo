@@ -302,8 +302,8 @@ func abs(v float32) float32 {
 func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 	pal := flatPalette()
 	labels := Labels{Rings: true, RimLoad: true, RimDegrees: true}
-	tt := ui.NewTester(func(c *ui.Context) {
-		Chart(c, Props{Labels: labels, Palette: &pal, Label: "Feeder"})
+	tt := ui.NewTester(func() {
+		Chart(Props{Labels: labels, Palette: &pal, Label: "Feeder"})
 	}, 400, 400)
 	tt.Frame()
 	img := tt.Image()

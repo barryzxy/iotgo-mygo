@@ -63,7 +63,7 @@ func chartTester(w, h int, props Props) (*ui.Tester, Palette, func() []Z) {
 	}
 	var got []Z
 	props.OnPick = func(z Z) { got = append(got, z) }
-	tt := ui.NewTester(func(c *ui.Context) { Chart(c, props) }, w, h)
+	tt := ui.NewTester(func() { Chart(props) }, float32(w), float32(h))
 	tt.Frame()
 	return tt, pal, func() []Z { return got }
 }
@@ -212,12 +212,12 @@ func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
 	// 192,224: it comes down from the top and in from the right.
 	view.Show(Z{R: 2, X: 1})
 	tt.Frame()
-	tt.Move(192, 224)
+	tt.MoveTo(ui.Point{X: 192, Y: 224})
 	tt.Frame()
 	if !view.Shown || math.Abs(view.Picked.R-2) > 0.01 || math.Abs(view.Picked.X-1) > 0.01 {
 		t.Errorf("the place a turned chart painted 2 + j1 at reads %v", view.Picked)
 	}
-	tt.ClickAt(192, 224)
+	tt.ClickAt(ui.Point{X: 192, Y: 224})
 	tt.Frame()
 	if p := got(); len(p) != 1 || math.Abs(p[0].R-2) > 0.01 {
 		t.Errorf("letting go on a turned chart told the app %v", got())
@@ -230,7 +230,7 @@ func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
 	var view View
 	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
 
-	tt.Move(224, 128)
+	tt.MoveTo(ui.Point{X: 224, Y: 128})
 	tt.Frame()
 	if !view.Shown {
 		t.Fatal("the pointer on the chart's face reads nothing")
@@ -242,7 +242,7 @@ func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
 		t.Errorf("moving the pointer told the app %v, want a reading only", got())
 	}
 
-	tt.ClickAt(224, 128)
+	tt.ClickAt(ui.Point{X: 224, Y: 128})
 	tt.Frame()
 	if p := got(); len(p) != 1 || math.Abs(p[0].R-2) > 0.01 || math.Abs(p[0].X-1) > 0.01 {
 		t.Errorf("letting go there told the app %v", got())
@@ -257,19 +257,19 @@ func TestPointerOffTheDiskReadsNothing(t *testing.T) {
 	var view View
 	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
 
-	tt.Move(224, 128)
+	tt.MoveTo(ui.Point{X: 224, Y: 128})
 	tt.Frame()
 	if !view.Shown {
 		t.Fatal("a place on the chart's face reads nothing")
 	}
 	// The box's corner is 1.37 of the radius out, where more than the whole
 	// of the wave would have to come back.
-	tt.Move(5, 5)
+	tt.MoveTo(ui.Point{X: 5, Y: 5})
 	tt.Frame()
 	if view.Shown {
 		t.Errorf("the box's corner reads %v, where nothing passive is", view.Picked)
 	}
-	tt.ClickAt(5, 5)
+	tt.ClickAt(ui.Point{X: 5, Y: 5})
 	tt.Frame()
 	if n := len(got()); n != 0 {
 		t.Errorf("letting go off the chart told the app %v", got())
@@ -327,7 +327,9 @@ func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	}
 	// The reading is painted, not text, so a screen reader only hears it
 	// from what the chart says about itself.
-	info, ok := tt.Access("Feeder")
+	tt.UseScreenReader()
+	tt.Frame()
+	info, ok := tt.AccessNamed("Feeder")
 	if !ok {
 		t.Fatal("the chart is not in the accessibility tree")
 	}
@@ -357,7 +359,7 @@ func framesAt(tt *ui.Tester) int {
 	asked := 0
 	for range 60 {
 		tt.Advance(time.Second / 60)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			asked++
 			tt.Frame()
 		}
@@ -388,9 +390,9 @@ func TestChartPicture(t *testing.T) {
 		}
 		var view View
 		var pal Palette
-		tt := ui.NewTester(func(c *ui.Context) {
-			pal = DefaultPalette(c.Theme())
-			Chart(c, Props{
+		tt := ui.NewTester(func() {
+			pal = DefaultPalette(ui.Current().Theme())
+			Chart(Props{
 				View:    &view,
 				Palette: &pal,
 				Label:   "Feeder",
@@ -408,7 +410,7 @@ func TestChartPicture(t *testing.T) {
 		// The disk a box of these sizes leaves is 220 of a radius, so this is
 		// a reflection of 0.5 + j0.4: a reading under the pointer, and the
 		// figures written with it.
-		tt.Move(390, 152)
+		tt.MoveTo(ui.Point{X: 390, Y: 152})
 		tt.Frame()
 		saveShot(t, dir, name, tt.Image())
 	}
@@ -417,9 +419,9 @@ func TestChartPicture(t *testing.T) {
 	// under the grid, and the chart held upside down as an admittance one is
 	// read. None of the pixels are asserted.
 	var pal Palette
-	tt := ui.NewTester(func(c *ui.Context) {
-		pal = DefaultPalette(c.Theme())
-		Chart(c, Props{
+	tt := ui.NewTester(func() {
+		pal = DefaultPalette(ui.Current().Theme())
+		Chart(Props{
 			Palette: &pal,
 			Label:   "Feeder",
 			Labels:  AllLabels(),

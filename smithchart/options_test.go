@@ -192,12 +192,12 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	// A quarter of the way from the centre out to the edge the chart was shrunk
 	// to is a reflection of a half, which is a resistance of three - and letting
 	// go there tells the app the same thing.
-	tt.Move(200, 160)
+	tt.MoveTo(ui.Point{X: 200, Y: 160})
 	tt.Frame()
 	if !view.Shown || math.Abs(view.Picked.R-3) > 0.05 {
 		t.Errorf("200,160 on a half-size chart reads %v, want the 3 painted there", view.Picked)
 	}
-	tt.ClickAt(200, 160)
+	tt.ClickAt(ui.Point{X: 200, Y: 160})
 	tt.Frame()
 	if p := got(); len(p) != 1 || math.Abs(p[0].R-3) > 0.05 {
 		t.Errorf("letting go on a shrunk chart told the app %v", got())
@@ -213,7 +213,7 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	if n := painted(img, 250, 156, 40, 8, pal.Disk); n == 0 {
 		t.Error("a full-size chart's disk does not reach where its own face is")
 	}
-	tt.Move(200, 160)
+	tt.MoveTo(ui.Point{X: 200, Y: 160})
 	tt.Frame()
 	if math.Abs(full.Picked.R-1.667) > 0.02 {
 		t.Errorf("200,160 reads %v on a full-size chart, want what its own edge says", full.Picked)
@@ -231,14 +231,16 @@ func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 	// chart's own colour for most of the box: what is looked for below is a
 	// colour, and an edge is the white a Tester leaves un-painted, which every
 	// empty band would answer with.
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(50).Children(func() {
-			Chart(c, Props{
-				Scale:   2,
-				Labels:  Labels{Resistance: true, Reactance: true},
-				Palette: &pal,
-				Label:   "Feeder",
-			}).Size(200, 200)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(50)).Children(func() {
+			ui.Box().Style(s.Width(200), s.Height(200)).Children(func() {
+				Chart(Props{
+					Scale:   2,
+					Labels:  Labels{Resistance: true, Reactance: true},
+					Palette: &pal,
+					Label:   "Feeder",
+				})
+			})
 		})
 	}, 300, 300)
 	tt.Frame()
@@ -297,9 +299,9 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 	} {
 		var view View
 		var pal Palette
-		tt := ui.NewTester(func(c *ui.Context) {
-			pal = DefaultPalette(c.Theme())
-			Chart(c, Props{
+		tt := ui.NewTester(func() {
+			pal = DefaultPalette(ui.Current().Theme())
+			Chart(Props{
 				View:    &view,
 				Palette: &pal,
 				Label:   "Feeder",
@@ -324,9 +326,9 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 	// only, so a person can see that switching a grid off is not switching the
 	// chart off.
 	var pal Palette
-	tt := ui.NewTester(func(c *ui.Context) {
-		pal = DefaultPalette(c.Theme())
-		Chart(c, Props{
+	tt := ui.NewTester(func() {
+		pal = DefaultPalette(ui.Current().Theme())
+		Chart(Props{
 			Palette: &pal,
 			Label:   "Feeder",
 			Grid:    Grid{Density: DensityOff},
