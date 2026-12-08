@@ -33,77 +33,66 @@ func Instructor(k Teacher, followed *bool, o InstructorOptions) ui.Element {
 	def(&o.Rating, "Rating")
 	def(&o.Students, "Students")
 	def(&o.Courses, "Courses")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			av := display.Avatar(k.Name, k.Photo).Style(s.Width(t.Space(15)), s.Height(t.Space(15)))
 			kit.Arrive(av, s.Transform{Scale: 0.6}, 0)
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.Name).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if k.Role != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(k.Role).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 				rating(k.Rating, t.Space(3.5))
 			})
 		})
 		if k.Bio != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, 0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.Bio).Style(s.FontSize(t.Rem(0.8)), s.TextColor(t.Text.Mix(t.TextMuted, 0.3)), s.Width(s.Fill))
 		}
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		stats := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 		stats.Children(func() {
 			cells := [3][2]string{{fmt.Sprintf("%.1f", k.Rating), o.Rating}, {number(k.Students), o.Students}, {number(k.Courses), o.Courses}}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, cell := range cells {
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 					SurfaceHover.Alpha(0.6)))
 				kit.Stagger(stats, col, i).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(cell[0]).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(cell[1]).Style(s.FontSize(t.Rem(0.66)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 			}
 		})
-		word, mark := o.Follow, "user-plus"
-		if *followed {
-			word, mark = o.Following, "user-check"
+		// 视图只装配一次：跟没关注必须落在信号上，按钮的字、图标、底色一起跟着换。
+		follow := ptrBool(followed)
+		word := func() string {
+			if follow.Get() {
+				return o.Following
+			}
+			return o.Follow
 		}
-		b := kit.Press(ui.ButtonBase().Label(word).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), 0), s.Radius(999)).Checked(*followed)).Key("follow")
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+		b := kit.Press(ui.ButtonBase().Label(word).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), 0), s.Radius(999)).Checked(follow.Get)).Key("follow")
+		bHot := kit.
+			Hover(b)
+
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-			return t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.SurfaceHover, unit(*followed))
+			return t.Accent.Mix(t.AccentHover, unit(bHot.Get())).Mix(t.SurfaceHover, unit(follow.Get()))
 		}, ui.Snappy).Get))
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.AccentText.Mix(t.Text, unit(*followed)) }, ui.Snappy).Get))
+		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.AccentText.Mix(t.Text, unit(follow.Get())) }, ui.Snappy).Get))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				kit.Arrive(glyph(mark, 16), s.Transform{Scale: 0.5}, 0).Key(*followed)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// Show 在条件翻转时会重建这一支，图标因此重新飞入一次。
+				ui.Show(follow.Get, func() {
+					kit.Arrive(glyph("user-check", 16), s.Transform{Scale: 0.5}, 0)
+				}, func() {
+					kit.Arrive(glyph("user-plus", 16), s.Transform{Scale: 0.5}, 0)
+				})
 				ui.Text(word).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		// TODO(mygo 1.0): this handler changes *followed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
-			*followed = !*followed
-			root.SetChanged()
+			follow.Set(!follow.Peek())
 			sound.Play(sound.Toggle)
-			kit.Log("Instructor", "followed", "on", *followed)
+			kit.Log("Instructor", "followed", "on", follow.Peek())
 		})
 	})
 	return root

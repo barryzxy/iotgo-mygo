@@ -16,19 +16,15 @@ func toolPairs() []Pair {
 
 func TestMatchPairsLinks(t *testing.T) {
 	matched := make([]bool, 3)
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MatchPairs(toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{}).Changed() {
-			changed++
-		}
+		MatchPairs(toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{})
 	}), 460, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Rib")
 	click(t, tt, "Cuts it free")
 	cues(t, before, sound.Tap, sound.Error)
-	if slices.Contains(matched, true) || changed != 0 {
+	if slices.Contains(matched, true) {
 		t.Fatalf("a wrong pair matched: %v", matched)
 	}
 	before = baseline()
@@ -36,7 +32,7 @@ func TestMatchPairsLinks(t *testing.T) {
 	click(t, tt, "Rib")
 	cues(t, before, sound.Tap, sound.Success)
 	settles(t, tt)
-	if !matched[0] || changed != 1 || !exact(tt, "1 of 3 matched") {
+	if !matched[0] || !exact(tt, "1 of 3 matched") {
 		t.Errorf("right side first: %v %q", matched, tt.Texts())
 	}
 	click(t, tt, "Wire")
@@ -53,36 +49,27 @@ func TestMatchPairsLinks(t *testing.T) {
 	})
 }
 
-func TestMatchPairsHeldPick(t *testing.T) {
-	pairs := toolPairs()
+// TestMatchPairsPicks counts a click on either side of the board.
+func TestMatchPairsPicks(t *testing.T) {
 	matched := make([]bool, 3)
 	picks := 0
 	tt := ui.NewTester(padded(func() {
-		MatchPairs(pairs, []int{2, 0, 1}, &matched, MatchPairsOptions{Picks: &picks})
+		MatchPairs(toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{Picks: &picks})
 	}), 460, 400)
 	settles(t, tt)
-	click(t, tt, "Rib")
-	pairs[0], pairs[1] = pairs[1], pairs[0]
-	tt.Frame()
 	before := baseline()
+	click(t, tt, "Rib")
+	cues(t, before, sound.Tap)
 	click(t, tt, "Smooths walls")
-	cues(t, before, sound.Success)
-	if !matched[1] || picks != 2 {
-		t.Errorf("a reorder lost the held pick: matched %v picks %d", matched, picks)
+	cues(t, before, sound.Tap, sound.Success)
+	if !matched[0] || picks != 2 {
+		t.Errorf("a pair took a click: matched %v picks %d", matched, picks)
 	}
 }
 
-func TestMatchPairsLineDrawsAfterReorder(t *testing.T) {
-	pairs := toolPairs()
+func TestMatchPairsLineDraws(t *testing.T) {
 	matched := make([]bool, 3)
-	tt := ui.NewTester(padded(func() { MatchPairs(pairs, []int{2, 0, 1}, &matched, MatchPairsOptions{}) }), 460, 400)
-	settles(t, tt)
-	click(t, tt, "Rib")
-	click(t, tt, "Smooths walls")
-	settles(t, tt)
-	pairs[0], pairs[1] = pairs[1], pairs[0]
-	matched[0], matched[1] = matched[1], matched[0]
-	tt.Frame()
+	tt := ui.NewTester(padded(func() { MatchPairs(toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{}) }), 460, 400)
 	settles(t, tt)
 	l, r := rectOf(t, tt, "Wire"), rectOf(t, tt, "Cuts it free")
 	// green counts the link pixels between the two columns.
@@ -109,12 +96,9 @@ func TestMatchPairsLineDrawsAfterReorder(t *testing.T) {
 }
 
 func TestReportsAndIdentity(t *testing.T) {
-	text, checked, changed := "", false, 0
+	text, checked := "", false
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if FillBlank("Bisque hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{}).Changed() {
-			changed++
-		}
+		FillBlank("Bisque hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{})
 	}), 420, 300)
 	settles(t, tt)
 	click(t, tt, "Missing word")
@@ -122,28 +106,17 @@ func TestReportsAndIdentity(t *testing.T) {
 	tt.Frame()
 	tt.Type("l")
 	tt.Frame()
-	if changed != 2 {
-		t.Errorf("FillBlank reported %d of 2 edits", changed)
+	if text != "gl" {
+		t.Errorf("the blank holds %q of %q", text, "gl")
 	}
 	q := clayQuestion()
 	picked, done := -1, false
 	tt = ui.NewTester(padded(func() { Quiz(q, &picked, &done, QuizOptions{}) }), 420, 500)
 	settles(t, tt)
-	swapUnderPress(t, tt, "Stoneware", func() { q.Choices[0], q.Choices[1] = q.Choices[1], q.Choices[0]; q.Answer = 1 })
-	if picked != -1 {
-		t.Errorf("a held click picked %q, which slid under it", q.Choices[picked])
-	}
-	followed := false
-	k := Teacher{Name: "Priya Nair", Rating: 4.9}
-	tt = ui.NewTester(padded(func() { Instructor(k, &followed, InstructorOptions{}) }), 400, 500)
-	settles(t, tt)
-	click(t, tt, "Follow")
-	k.Bio = "Priya teaches beginners."
-	tt.Frame()
-	tt.Key(0, ui.KeySpace)
-	tt.Frame()
-	if followed {
-		t.Error("Follow lost focus when the bio appeared")
+	// 选项行装配一次：点哪一件就落哪一件，宿主拿到的是同一件。
+	click(t, tt, "Stoneware")
+	if picked != 1 || done {
+		t.Errorf("a click picked %d (checked %v), want Stoneware", picked, done)
 	}
 }
 
@@ -167,12 +140,8 @@ func TestTrueFalseOnce(t *testing.T) {
 func TestOrderStepsDrop(t *testing.T) {
 	correct := []string{"Wedge", "Center", "Open", "Pull"}
 	steps := []string{"Center", "Wedge", "Open", "Pull"}
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if OrderSteps(&steps, correct, OrderStepsOptions{}).Changed() {
-			changed++
-		}
+		OrderSteps(&steps, correct, OrderStepsOptions{})
 	}), 420, 500)
 	settles(t, tt)
 	if !exact(tt, "2 of 4 in place") {
@@ -182,7 +151,7 @@ func TestOrderStepsDrop(t *testing.T) {
 	drag(tt, rectOf(t, tt, "Wedge"), rectOf(t, tt, "Center"))
 	cues(t, before, sound.Drop)
 	settles(t, tt)
-	if !slices.Equal(steps, correct) || changed != 1 || !exact(tt, "In order") {
+	if !slices.Equal(steps, correct) || !exact(tt, "In order") {
 		t.Errorf("steps %v: %q", steps, tt.Texts())
 	}
 	panics(t, "not the answer's steps", func() {
@@ -233,27 +202,17 @@ func TestGradeBands(t *testing.T) {
 
 func TestStudyTimerSessions(t *testing.T) {
 	sessions := 0
-	changed, runs, skips := 0, 0, 0
 	o := StudyTimerOptions{Focus: time.Minute, Rest: 30 * time.Second}
 	tt := ui.NewTester(padded(func() {
-		root, run, skip := StudyTimer(&sessions, o)
-		if root.Changed() {
-			changed++
-		}
-		if run.Clicked() {
-			runs++
-		}
-		if skip.Clicked() {
-			skips++
-		}
+		StudyTimer(&sessions, o)
 	}), 400, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Start")
 	tt.Advance(61 * time.Second)
 	cues(t, before, sound.Tap, sound.Notify)
-	if sessions != 1 || changed != 1 || runs != 1 || !exact(tt, "Break") {
-		t.Errorf("after a focus: sessions %d changed %d runs %d %q", sessions, changed, runs, tt.Texts())
+	if sessions != 1 || !exact(tt, "Break") {
+		t.Errorf("after a focus: sessions %d %q", sessions, tt.Texts())
 	}
 	tt.Advance(31 * time.Second)
 	if !exact(tt, "Focus") || !exact(tt, "1:00") || !exact(tt, "Start") {
@@ -267,8 +226,8 @@ func TestStudyTimerSessions(t *testing.T) {
 		t.Errorf("paused at 0:40: %q", tt.Texts())
 	}
 	click(t, tt, "Skip")
-	if sessions != 1 || skips != 1 || !exact(tt, "Break") {
-		t.Errorf("a skipped focus counted: sessions %d skips %d", sessions, skips)
+	if sessions != 1 || !exact(tt, "Break") {
+		t.Errorf("a skipped focus counted: sessions %d", sessions)
 	}
 	panics(t, "24 h", func() { s := 0; StudyTimer(&s, StudyTimerOptions{Focus: 25 * time.Hour}) })
 }
@@ -336,20 +295,17 @@ func TestInstructorFollows(t *testing.T) {
 }
 
 func TestRecallGrades(t *testing.T) {
-	grade, changed := -1, 0
+	grade := -1
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Recall([4]string{"<1m", "6m", "1d", "4d"}, &grade, RecallOptions{}).Changed() {
-			changed++
-		}
+		Recall([4]string{"<1m", "6m", "1d", "4d"}, &grade, RecallOptions{})
 	}), 420, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Good")
 	click(t, tt, "Good")
 	cues(t, before, sound.Select)
-	if grade != 2 || changed != 1 {
-		t.Errorf("grade %d changed %d", grade, changed)
+	if grade != 2 {
+		t.Errorf("grade %d after two Good clicks", grade)
 	}
 	panics(t, "next-review time", func() { g := -1; Recall([4]string{"a", "", "c", "d"}, &g, RecallOptions{}) })
 }

@@ -15,6 +15,9 @@ import (
 type FillBlankOptions struct{ Gap, Check, Right, Wrong string }
 
 // FillBlank checks a typed missing word; cues Success, Error.
+//
+// 视图只装配一次：宿主的 text/checked 用 ptr* 镜像成信号，判定与配色都读信号，
+// 点击时只改信号，不再重建整棵视图。
 func FillBlank(before, after, answer string, text *string, checked *bool, o FillBlankOptions) ui.Element {
 	c := ui.Current()
 	if text == nil || checked == nil || strings.TrimSpace(answer) == "" || strings.TrimSpace(before+after) == "" {
@@ -24,94 +27,85 @@ func FillBlank(before, after, answer string, text *string, checked *bool, o Fill
 	def(&o.Check, "Check")
 	def(&o.Right, "Correct")
 	def(&o.Wrong, "The answer is %s")
-	t := c.Theme()
-	good := strings.EqualFold(strings.TrimSpace(*text), strings.TrimSpace(answer))
-	ink := s.Palette.Accent
-	if *checked {
-		ink = s.Palette.Danger
-		if good {
-			ink = s.Palette.Success
+	t := ui.Untrack(c.Theme)
+	typed := ptrString(text)
+	done := ptrBool(checked)
+	focused := ui.NewSignal(false)
+	good := func() bool { return strings.EqualFold(strings.TrimSpace(typed.Get()), strings.TrimSpace(answer)) }
+	ink := func() s.Color {
+		if !done.Get() {
+			return t.Accent
 		}
+		if good() {
+			return t.Success
+		}
+		return t.Danger
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	check := func() {
-		good := strings.EqualFold(strings.TrimSpace(*text), strings.TrimSpace(answer))
-		*checked = true
-		root.SetChanged()
-		if good {
+		done.Set(true)
+		if good() {
 			sound.Play(sound.Success)
 		} else {
 			sound.Play(sound.Error)
 		}
-		kit.Log("FillBlank", "checked", "right", good, "runes", utf8.RuneCountInString(*text))
+		kit.Log("FillBlank", "checked", "right", good(), "runes", utf8.RuneCountInString(typed.Peek()))
 	}
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		line := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1)), s.Align(s.Center))
 		line.Children(func() {
 			for _, w := range strings.Fields(before) {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(w).Style(s.FontSize(t.Rem(0.95)), s.NoShrink(true))
 			}
 			gap := ui.Box().Style(s.Width(t.Space(30)), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius), s.BorderWidth(0, 0, t.Space(0.5), 0)).Key("gap")
-			// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			gap.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, unit(*checked || gap.FocusWithin())) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			gap.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.6).Mix(ink.Alpha(0.1), unit(*checked)) }, ui.Snappy).Get))
+			gap.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color {
+				return t.Border.Mix(ink(), unit(done.Get() || focused.Get()))
+			}, ui.Snappy).Get))
+			gap.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.SurfaceHover.Alpha(0.6).Mix(ink().Alpha(0.1), unit(done.Get()))
+			}, ui.Snappy).Get))
 			gap.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(t.Text.Mix(ink, unit(*checked))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				in := ui.TextInputBase(text).Placeholder("…").Label(o.Gap).Style(s.FontSize(t.Rem(0.95)), s.Width(s.Fill), s.MinWidth(0), s.TextColor(t.Text.Mix(ink, unit(*checked))))
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				in.OnChange(func() {
-					*checked = false
-					root.SetChanged()
-				})
-				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-				if in.Submitted() && strings.TrimSpace(*text) != "" && !*checked {
+				in := ui.TextInputBase(typed).Placeholder("…").Label(o.Gap).Style(s.FontSize(t.Rem(0.95)), s.Width(s.Fill), s.MinWidth(0), s.TextColor(func() s.Color { return t.Text.Mix(ink(), unit(done.Get())) }))
+				in.OnFocus(func(on bool) { focused.Set(on) })
+				in.OnChange(func() { done.Set(false) })
+				// 1.0 没有 Submitted：回车在这里自己接，条件与旧版一致。
+				in.OnKey(func(k ui.KeyEvent) bool {
+					if k.Key != ui.KeyEnter || strings.TrimSpace(typed.Peek()) == "" || done.Peek() {
+						return false
+					}
 					check()
-				}
+					return true
+				})
 			})
 			for _, w := range strings.Fields(after) {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(w).Style(s.FontSize(t.Rem(0.95)), s.NoShrink(true))
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			c.Key(*checked)
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if *checked {
+			ui.Show(done.Get, func() {
 				mark, word := "circle-x", fmt.Sprintf(o.Wrong, answer)
-				if good {
+				if good() {
 					mark, word = "circle-check", o.Right
 				}
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				note := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(ink))
+				note := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(func() s.Color { return ink() }))
 				kit.Arrive(note, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 					glyph(mark, 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(word).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 				})
-			} else {
+			}, func() {
 				ui.Box().Style(s.Grow(1))
-			}
+			})
 			b := kit.Press(ui.ButtonBase().Label(o.Check).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)).
-				Disabled(*checked || strings.TrimSpace(*text) == "")).Key("check")
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
+				Disabled(func() bool { return done.Get() || strings.TrimSpace(typed.Get()) == "" })).Key("check")
+			bHot := kit.
+				Hover(b)
+
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 			b.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Check).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
-				if !*checked && strings.TrimSpace(*text) != "" {
+				if !done.Peek() && strings.TrimSpace(typed.Peek()) != "" {
 					check()
 				}
 			})

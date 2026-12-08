@@ -15,6 +15,9 @@ import (
 type OrderStepsOptions struct{ Title, Count, Done string }
 
 // OrderSteps drags steps into order; cue Drop.
+//
+// 落子改的是宿主切片，视图只建一次：一次移动后把 rev 加一，行列表在
+// ui.DynamicOn 里按新顺序重排；拖动悬停是否算数也按载荷里的列表身份判断。
 func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Put the steps in order")
@@ -27,80 +30,73 @@ func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Eleme
 	}
 	def(&o.Count, "%d of %d in place")
 	def(&o.Done, "In order")
-	t := c.Theme()
-	placed := 0
-	for i, s := range *steps {
-		if s == correct[i] {
-			placed++
-		}
-	}
-	all := placed == len(correct)
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleList)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	id := ui.NewSignal(new(int))
-	from, to := -1, -1
-	root.Children(func() {
-		kit.CardHead("list-ordered", o.Title, func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(all)
-			if all {
-				kit.Arrive(kit.Chip(o.Done, style.Palette.Success), style.Transform{Scale: 0.7}, 0)
-			} else {
-				kit.Chip(fmt.Sprintf(o.Count, placed, len(correct)), style.Palette.Accent)
-			}
-		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(3)))
-		list.Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, s := range *steps {
-				good := s == correct[i]
-				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Cursor(style.CursorGrab), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})).Label(s).Focusable().Drag(stepDrag{list: *id, from: i}).Key(strconv.Quote(s))
-
-				// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
-				_, over := ui.DragOver[stepDrag](row)
-				ink := style.Palette.Border
-				if good {
-					ink = style.Palette.Success
-				}
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(over))
-				}, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				row.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return ink.Mix(t.Accent, unit(over)) }, ui.Snappy).Get))
-				kit.Stagger(list, row, i).Children(func() {
-					glyph("grip-vertical", 16).Style(style.TextColor(style.Palette.TextMuted))
-					badge := ui.Box().Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					badge.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Success, unit(good)) }, ui.Snappy).Get))
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					badge.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(good)) }, ui.Snappy).Get))
-					badge.Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(fmt.Sprint(i+1)).Style(style.FontSize(t.Rem(0.72)), style.FontWeight(style.Bold), style.NoShrink(true))
-					})
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(s).Style(style.FontSize(t.Rem(0.84)), style.Grow(1), style.MinWidth(0))
-				})
-				// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
-				if d, ok := ui.Drop[stepDrag](row); ok && d.list == *id && d.from != i {
-					from, to = d.from, i
-				}
-			}
-		})
-	})
-	if from >= 0 {
+	rev := ui.NewSignal(0)
+	move := func(from, to int) {
 		s := (*steps)[from]
 		*steps = slices.Insert(slices.Delete(slices.Clone(*steps), from, from+1), to, s)
-		root.SetChanged()
+		rev.Update(func(v int) int { return v + 1 })
 		sound.Play(sound.Drop)
 		kit.Log("OrderSteps", "moved", "from", from, "to", to)
 	}
+	root.Children(func() {
+		ui.DynamicOn(rev.Get, func(int) {
+			placed := 0
+			for i, s := range *steps {
+				if s == correct[i] {
+					placed++
+				}
+			}
+			all := placed == len(correct)
+			kit.CardHead("list-ordered", o.Title, func() {
+				if all {
+					kit.Arrive(kit.Chip(o.Done, style.Palette.Success), style.Transform{Scale: 0.7}, 0)
+				} else {
+					kit.Chip(fmt.Sprintf(o.Count, placed, len(correct)), style.Palette.Accent)
+				}
+			})
+			list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(3)))
+			list.Children(func() {
+				for i, s := range *steps {
+					good := s == correct[i]
+					row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Cursor(style.CursorGrab), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})).Label(s).Focusable().Drag(stepDrag{list: id.Peek(), from: i}).Key(strconv.Quote(s))
+					rowHot := kit.Hover(row)
+					over := ui.NewSignal(false)
+					// 只有拖着自己这张列表的步才算落点：别处拖来的东西不算。
+					row.OnDragOver(func(d stepDrag, isOver bool) {
+						over.Set(isOver && d.list == id.Peek())
+					})
+					row.OnDrop(func(d stepDrag, at ui.Point) {
+						over.Set(false)
+						if d.list != id.Peek() || d.from == i {
+							return
+						}
+						move(d.from, i)
+					})
+					ink := style.Palette.Border
+					if good {
+						ink = style.Palette.Success
+					}
+					row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get())).Mix(t.Accent.Alpha(0.12), unit(over.Get()))
+					}, ui.Snappy).Get))
+					row.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return ink.Mix(t.Accent, unit(over.Get())) }, ui.Snappy).Get))
+					kit.Stagger(list, row, i).Children(func() {
+						glyph("grip-vertical", 16).Style(style.TextColor(style.Palette.TextMuted))
+						badge := ui.Box().Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
+						badge.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Success, unit(good)) }, ui.Snappy).Get))
+						badge.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(good)) }, ui.Snappy).Get))
+						badge.Children(func() {
+							ui.Text(fmt.Sprint(i+1)).Style(style.FontSize(t.Rem(0.72)), style.FontWeight(style.Bold), style.NoShrink(true))
+						})
+						ui.Text(s).Style(style.FontSize(t.Rem(0.84)), style.Grow(1), style.MinWidth(0))
+					})
+				}
+			})
+		})
+	})
 	return root
 }
 

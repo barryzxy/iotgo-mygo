@@ -125,6 +125,9 @@ var migrated1_0 = map[string]bool{
 	// 代码件：编辑器变更走跟踪读（st.Version），复制点击归 CopyButton
 	// 一家承担，拖动基准取跳转后的读数；测试的时钟、打字与入场断言按 1.0 改写。
 	"code": true,
+	// 学习件：模板值在装配时经 Untrack 读一次，宿主状态全走指针镜像的
+	// 信号；画出来的弧与连线由 Effect 要重绘，入场与脉冲走绘制期的时钟。
+	"learn": true,
 }
 
 // checkImports enforces downward imports between module packages.

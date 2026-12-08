@@ -35,8 +35,7 @@ func glyph(name string, size float32) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)}))
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
@@ -45,8 +44,7 @@ func card() ui.Element {
 // tile is a tinted icon square.
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -54,24 +52,21 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 // meter is a bar filled to share in ink.
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	w := grow * bar.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	col := bar.AnimateColor("ink", ink, ui.Snappy)
+	// 条子长出来是一次性相位：走时间基（kit.Ramp），填满就不再索要帧；
+	// 颜色按装配时给的值画，不建动画值。
+	fill := max(0, min(1, share))
+	grow := kit.Ramp(600*time.Millisecond, ui.EaseOut)
 	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
+		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill * grow(p), H: r.H}, ink, 999)
 	}))
 }
 
 // dot is a small drawn separator between meta texts.
 func dot() {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted))
 }
 
@@ -89,7 +84,8 @@ func unique(component string, items []string) {
 // number groups an integer for the current locale.
 func number(n any) string {
 	c := ui.Current()
-	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
+	// Region 在 1.0 是 Reader：装配时 Peek 一次取值，再问它格式化用的 locale。
+	return i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
 // percent rounds done of total; never 100 early, 0 late.
@@ -116,23 +112,22 @@ func ring(cx, cy, r float32) *ui.Path {
 	return p.Close()
 }
 
-// dial is a ring track with an arc to share.
-func dial(size, share float32, ink style.Color, inside func()) ui.Element {
+// dial is a ring track with an arc to share. Share and ink are read
+// as it paints, so a countdown shows without rebuilding the dial.
+func dial(size float32, share func() float32, ink func() style.Color, inside func()) ui.Element {
 	d := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	grow := d.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	arc := grow * d.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	col := d.AnimateColor("ink", ink, ui.Snappy)
+	// 与 meter 同理：环张开是一次性相位，按时间推进，画完就静止。
+	grow := kit.Ramp(700*time.Millisecond, ui.EaseOut)
 	d.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		w := size * 0.1
 		cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
 		p.StrokePath(ring(cx, cy, rr), w, style.Palette.SurfaceHover)
-		if arc > 0 {
-			p.StrokePath(ring(cx, cy, rr).Trim(0, arc), w, col)
+		if arc := max(0, min(1, share())) * grow(p); arc > 0 {
+			p.StrokePath(ring(cx, cy, rr).Trim(0, arc), w, ink())
 		}
 	}))
+	// 弧是画出来的、不是样式：份额或颜色一变就请环重画，否则倒计时会停在第一帧。
+	ui.Effect(func() { share(); ink(); d.Repaint() })
 	return d.Children(inside)
 }
 
@@ -172,26 +167,27 @@ func rating(score float64, size float32) {
 	})
 }
 
-// countdown is whole seconds left; it wakes each second.
-func countdown(until time.Time) int64 {
-	c := ui.Current()
-	now := c.Now()
-	// Unix seconds: Sub saturates past 292 years.
-	secs := until.Unix() - now.Unix()
-	if until.Nanosecond() > now.Nanosecond() {
-		secs++
+// ptrState mirrors a host pointer into a signal: the view is made once, so a
+// value the host keeps and this component changes has to live somewhere the
+// bindings can read, and the host still owns the answer.
+func ptrState[T comparable](ptr *T) *ui.Signal[T] {
+	if ptr == nil {
+		panic("learn: nil state")
 	}
-	if secs <= 0 {
-		return 0
-	}
-	frac := time.Duration((until.Nanosecond() - now.Nanosecond() + 1e9) % 1e9)
-	if frac == 0 {
-		frac = time.Second
-	}
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-	c.After(frac + time.Millisecond)
-	return secs
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	return sig
 }
+
+// ptrBool mirrors a host *bool, as ptrState does.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrState(ptr) }
+
+// ptrInt mirrors a host *int, as ptrState does.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrState(ptr) }
+
+// ptrString mirrors a host *string, as ptrState does. A text field takes this
+// one directly, which is why it reads the host before anything else does.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrState(ptr) }
 
 // clock formats seconds as m:ss, or h:mm:ss past an hour.
 func clock(secs int64) string {
