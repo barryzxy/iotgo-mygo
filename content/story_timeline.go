@@ -38,7 +38,6 @@ func StoryTimeline(beats []Beat, o StoryTimelineOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleList)
 	root.Children(func() {
 		for i, b := range beats {
-
 			last := i == len(beats)-1
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Role(ui.RoleListItem)
 			kit.Stagger(root, row, i).Children(func() {
