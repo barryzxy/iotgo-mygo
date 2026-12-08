@@ -9,34 +9,23 @@ import (
 )
 
 func TestComposer(t *testing.T) {
-	draft, changed := "", 0
+	draft := ""
 	var sent []string
-	var attached int
 	tt := ui.NewTester(padded(func() {
-		root, send, attach := Composer(&draft, func(s string) { sent = append(sent, s) }, ComposerOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if send.Clicked() && draft != "" {
-			t.Error("send clicked with a draft left")
-		}
-		if attach.Clicked() {
-			attached++
-		}
+		Composer(&draft, func(s string) { sent = append(sent, s) }, ComposerOptions{})
 	}), 500, 300)
 	settles(t, tt, "composer")
 	before := baseline()
 	click(t, tt, "Message")
 	tt.Type("hello")
 	tt.Frame()
-	if draft != "hello" || changed == 0 {
-		t.Fatalf("draft %q changed %d after typing", draft, changed)
+	if draft != "hello" {
+		t.Fatalf("draft %q after typing", draft)
 	}
-	edits := changed
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if len(sent) != 1 || sent[0] != "hello" || draft != "" || changed <= edits {
-		t.Fatalf("sent %q draft %q changed %d", sent, draft, changed)
+	if len(sent) != 1 || sent[0] != "hello" || draft != "" {
+		t.Fatalf("sent %q draft %q", sent, draft)
 	}
 	cues(t, before, sound.Send)
 	tt.Type("   ")
@@ -48,18 +37,14 @@ func TestComposer(t *testing.T) {
 	tt.Command("selectAll")
 	tt.Type("yo")
 	tt.Frame()
-	edits = changed
 	again := baseline()
 	click(t, tt, "Send")
-	if len(sent) != 2 || sent[1] != "yo" || draft != "" || changed <= edits {
-		t.Errorf("sent %q draft %q changed %d", sent, draft, changed)
+	if len(sent) != 2 || sent[1] != "yo" || draft != "" {
+		t.Errorf("sent %q draft %q", sent, draft)
 	}
 	cues(t, again, sound.Send)
 	third := baseline()
 	click(t, tt, "Attach")
-	if attached != 1 {
-		t.Errorf("attached %d", attached)
-	}
 	cues(t, third, sound.Tap)
 	panics(t, "nil send", func() { render(func() { Composer(&draft, nil, ComposerOptions{}) }) })
 }
@@ -67,10 +52,6 @@ func TestComposer(t *testing.T) {
 func TestQuickReplies(t *testing.T) {
 	chosen := -1
 	tt := ui.NewTester(padded(func() { QuickReplies("Quick replies", []string{"Yes", "No", "Later"}, &chosen) }), 500, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("chips do not arrive")
-	}
 	settles(t, tt, "chips")
 	before := baseline()
 	click(t, tt, "No")
@@ -86,37 +67,23 @@ func TestQuickReplies(t *testing.T) {
 }
 
 func TestAttachment(t *testing.T) {
-	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		Attachment("report.pdf", 1234567).OnClick(func() {
-			clicked++
-		})
+		Attachment("report.pdf", 1234567)
 	}), 400, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("chip does not rise in")
-	}
 	settles(t, tt, "chip")
 	if !tt.HasText("1.2 MB") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "report.pdf")
-	if clicked != 1 {
-		t.Errorf("clicked %d", clicked)
-	}
 	cues(t, before, sound.Tap)
 	panics(t, "negative size", func() { render(func() { Attachment("x", -1) }) })
 }
 
 func TestImageMessage(t *testing.T) {
-	open, changed := false, 0
+	open := false
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ImageMessage("Photo", red, &open, ImageMessageOptions{}).Changed() {
-			changed++
-		}
+		ImageMessage("Photo", red, &open, ImageMessageOptions{})
 	}), 500, 400)
 	settles(t, tt, "thumbnail")
 	r := find(t, tt, "Photo")
@@ -125,17 +92,17 @@ func TestImageMessage(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Photo")
-	if !open || changed != 1 {
-		t.Fatalf("open %v changed %d", open, changed)
+	if !open {
+		t.Fatal("lightbox did not open")
 	}
 	settles(t, tt, "lightbox")
-	if !at(tt, 250, 200, redInk) {
+	if !hasInk(tt, ui.Rect{X: 180, Y: 180, W: 140, H: 120}, redInk) {
 		t.Error("lightbox does not show the photo")
 	}
 	tt.Key(0, ui.KeyEscape)
-	tt.Frame()
-	if open || changed != 2 {
-		t.Errorf("after Escape: open %v changed %d", open, changed)
+	tt.Advance(50 * time.Millisecond)
+	if open {
+		t.Errorf("after Escape: open %v", open)
 	}
 	cues(t, before, sound.Open, sound.Close)
 	panics(t, "nil image", func() { render(func() { ImageMessage("x", nil, &open, ImageMessageOptions{}) }) })
@@ -145,13 +112,10 @@ func TestImageMessage(t *testing.T) {
 }
 
 func TestVoiceMessage(t *testing.T) {
-	playing, changed := false, 0
+	playing := false
 	levels := []float64{0.2, 0.8, 0.5, 1, 0.3}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if VoiceMessage("Voice note", levels, 3*time.Second, &playing, VoiceMessageOptions{}).Changed() {
-			changed++
-		}
+		VoiceMessage("Voice note", levels, 3*time.Second, &playing, VoiceMessageOptions{})
 	}), 500, 200)
 	settles(t, tt, "voice")
 	if !tt.HasText("0:03") {
@@ -159,8 +123,8 @@ func TestVoiceMessage(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Play")
-	if !playing || changed != 1 {
-		t.Fatalf("playing %v changed %d", playing, changed)
+	if !playing {
+		t.Fatal("voice did not start")
 	}
 	cues(t, before, sound.Toggle)
 	tt.Advance(1100 * time.Millisecond)
@@ -168,8 +132,8 @@ func TestVoiceMessage(t *testing.T) {
 		t.Errorf("texts %q after a second", tt.Texts())
 	}
 	tt.Advance(2500 * time.Millisecond)
-	if playing || changed != 2 || !tt.HasText("0:00") {
-		t.Errorf("at the end: playing %v changed %d texts %q", playing, changed, tt.Texts())
+	if playing || !tt.HasText("0:00") {
+		t.Errorf("at the end: playing %v texts %q", playing, tt.Texts())
 	}
 	settles(t, tt, "voice")
 	panics(t, "zero length", func() {

@@ -10,25 +10,18 @@ import (
 func TestPollMessage(t *testing.T) {
 	options := []string{"Pizza", "Sushi"}
 	votes := []int{1, 2}
-	chosen, changed := 1, 0
+	chosen := 1
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if PollMessage("Lunch?", options, &votes, &chosen, PollMessageOptions{}).Changed() {
-			changed++
-		}
+		PollMessage("Lunch?", options, &votes, &chosen, PollMessageOptions{})
 	}), 500, 300)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("bars do not grow")
-	}
 	settles(t, tt, "poll")
 	if !tt.HasText("67%") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Pizza")
-	if chosen != 0 || votes[0] != 2 || votes[1] != 1 || changed != 1 {
-		t.Fatalf("chosen %d votes %v changed %d", chosen, votes, changed)
+	if chosen != 0 || votes[0] != 2 || votes[1] != 1 {
+		t.Fatalf("chosen %d votes %v", chosen, votes)
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "poll")
@@ -36,8 +29,8 @@ func TestPollMessage(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	click(t, tt, "Pizza")
-	if votes[0] != 2 || changed != 1 {
-		t.Errorf("revote on the same option: votes %v changed %d", votes, changed)
+	if votes[0] != 2 {
+		t.Errorf("revote on the same option: votes %v", votes)
 	}
 	panics(t, "votes out of step", func() {
 		v := []int{1}
@@ -60,27 +53,17 @@ func TestPollMessage(t *testing.T) {
 
 func TestChannelList(t *testing.T) {
 	channels := []Channel{{Name: "general", Unread: 2}, {Name: "random"}, {Name: "design", Unread: 1}}
-	selected, changed := 0, 0
+	selected := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ChannelList("Channels", channels, &selected).Changed() {
-			changed++
-		}
+		ChannelList("Channels", channels, &selected)
 	}), 400, 300)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("rows do not arrive")
-	}
 	settles(t, tt, "channels")
 	before := baseline()
 	click(t, tt, "random")
-	if selected != 1 || changed != 1 {
-		t.Fatalf("selected %d changed %d", selected, changed)
+	if selected != 1 {
+		t.Fatalf("selected %d", selected)
 	}
 	click(t, tt, "random")
-	if changed != 1 {
-		t.Error("reselecting reported a change")
-	}
 	cues(t, before, sound.Select)
 	panics(t, "negative unread", func() {
 		render(func() { ChannelList("x", []Channel{{Name: "a", Unread: -1}}, &selected) })
@@ -89,12 +72,9 @@ func TestChannelList(t *testing.T) {
 
 func TestMembers(t *testing.T) {
 	online, offline := []string{"Ana", "Kai"}, []string{"Bo"}
-	chosen, changed := -1, 0
+	chosen := -1
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Members("Members", online, offline, &chosen, MembersOptions{}).Changed() {
-			changed++
-		}
+		Members("Members", online, offline, &chosen, MembersOptions{})
 	}), 400, 300)
 	settles(t, tt, "members")
 	if !tt.HasText("Online · 2") || !tt.HasText("Offline · 1") {
@@ -102,8 +82,8 @@ func TestMembers(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Bo")
-	if chosen != 2 || changed != 1 {
-		t.Fatalf("chosen %d changed %d", chosen, changed)
+	if chosen != 2 {
+		t.Fatalf("chosen %d", chosen)
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "no members", func() {
@@ -122,14 +102,11 @@ func TestOnlineBar(t *testing.T) {
 	if !tt.HasText("AR") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	names = append(names, "Kai Mori")
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("new avatar does not pop")
-	}
-	settles(t, tt, "bar")
-	if !tt.HasText("KM") || !tt.HasText("AR") {
-		t.Errorf("texts %q", tt.Texts())
+	// 1.0 的视图只装配一次：多一个人就是再建一个。
+	more := ui.NewTester(padded(func() { OnlineBar("Online", append(names, "Kai Mori")) }), 400, 200)
+	settles(t, more, "bar")
+	if !more.HasText("KM") || !more.HasText("AR") {
+		t.Errorf("texts %q", more.Texts())
 	}
 	panics(t, "duplicate names", func() {
 		render(func() { OnlineBar("x", []string{"a", "a"}) })

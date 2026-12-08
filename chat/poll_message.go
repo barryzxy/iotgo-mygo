@@ -36,75 +36,75 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 		total += v
 	}
 	def(&o.Total, "%d votes")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Width(t.Space(76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Width(t.Space(76)), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).FocusGroup(ui.Vertical).Role(ui.RoleGroup).Label(question)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	g := root.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 500 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	// 票数和选中项是宿主的，镜像成信号；条子进场先长一次，投票后自己补到新比例。
+	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 500 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	counts := make([]*ui.Signal[int], len(options))
+	for i := range counts {
+		counts[i] = ui.NewSignal((*votes)[i])
+	}
+	sum := ui.NewSignal(total)
+	picked := host(chosen)
+	share := func(i int) float32 {
+		all := sum.Get()
+		if all <= 0 {
+			return 0
+		}
+		return float32(counts[i].Get()) / float32(all)
+	}
 	root.Children(func() {
 		ui.Text(question).Style(s.FontWeight(s.Bold))
 		for i, opt := range options {
 			if opt == "" {
 				panic(fmt.Sprintf("chat: PollMessage %q options must not be empty", question))
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			frac := float32(0)
-			if total > 0 {
-				frac = float32((*votes)[i]) / float32(total)
-			}
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(opt).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(i == *chosen))
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			bar := b.AnimateTo(fmt.Sprint("bar.", i), frac, ui.Smooth) * g
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			bg := t.Background.Mix(t.SurfaceHover, unit(b.Hovered()))
-			if i == *chosen {
-				bg = s.Palette.Accent.Alpha(0.1)
-			}
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+			bar := ui.AnimateTo(func() float32 { return share(i) }, ui.Smooth)
+			b := kit.Press(ui.ButtonBase().Label(opt).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(func() bool { return picked.Get() == i })).Key(i)
+			bHot := kit.Hover(b)
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				if picked.Get() == i {
+					return s.Palette.Accent.Alpha(0.1)
+				}
+				return t.Background.Mix(t.SurfaceHover, unit(bHot.Get()))
+			}, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
-				if bar > 0 {
-					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * bar, H: r.H}, s.Palette.Accent.Alpha(0.18), t.Radius)
+				if w := bar.Get() * grow.Get(); w > 0 {
+					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, s.Palette.Accent.Alpha(0.18), t.Radius)
 				}
 			}))
+			repaintOn(b, bar, grow)
 			b.Children(func() {
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if i == *chosen {
+				ui.Show(func() bool { return picked.Get() == i }, func() {
 					ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
-				}
+				})
 				ui.Text(opt).Style(s.Grow(1), s.SingleLine(true))
-				pct := 0
-				if total > 0 {
-					pct = int(float64((*votes)[i])*100/float64(total) + 0.5)
-				}
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Numeric(strconv.Itoa(pct)+"%").Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
+				kit.Numeric(func() string { return strconv.Itoa(int(share(i)*100+0.5)) + "%" }).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
-				if i != *chosen {
-					if *chosen >= 0 {
-						(*votes)[*chosen]--
-					}
-					(*votes)[i]++
-					*chosen = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("PollMessage", "voted", "index", i)
+				prev := picked.Peek()
+				if prev == i {
+					return
 				}
+				if prev >= 0 {
+					counts[prev].Update(func(v int) int { return v - 1 })
+				} else {
+					// 第一次投票：总票数加一。
+					total++
+					sum.Set(total)
+				}
+				counts[i].Update(func(v int) int { return v + 1 })
+				for j := range counts {
+					(*votes)[j] = counts[j].Peek()
+				}
+				picked.Set(i)
+				sound.Play(sound.Select)
+				kit.Log("PollMessage", "voted", "index", i)
 			})
 		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(fmt.Sprintf(o.Total, total)).Style(s.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
+		kit.Muted(func() string { return fmt.Sprintf(o.Total, sum.Get()) }).Style(s.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
 	})
 	return root
 }

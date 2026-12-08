@@ -6,23 +6,36 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // ConversationState holds one transcript's scroll and following. Keep it beside
 // the app data; replacing the transcript replaces this state.
 type ConversationState struct {
-	// Scroll is where the transcript stands; hosts may read or set it.
-	Scroll ui.ScrollState
+	// Scroll is where the transcript stands; hosts may read or set it. Leave it
+	// nil and the first FloatingConversation makes one.
+	Scroll *ui.ScrollState
 	paused bool
 	pauseY float32
 }
 
-// AtLatest reports whether the last laid out viewport sits at its end.
-func (s *ConversationState) AtLatest() bool { return s.Scroll.Y >= s.Scroll.MaxY-2 }
+// scroll makes the transcript's scroll state on first use.
+func (s *ConversationState) scroll() *ui.ScrollState {
+	if s.Scroll == nil {
+		s.Scroll = ui.NewScrollState()
+	}
+	return s.Scroll
+}
 
-// JumpToLatest resumes following the newest turn on the next build.
+// AtLatest reports whether the last laid out viewport sits at its end.
+func (s *ConversationState) AtLatest() bool {
+	if s.Scroll == nil {
+		return true
+	}
+	return s.Scroll.Y() >= s.Scroll.MaxY()-2
+}
+
+// JumpToLatest resumes following the newest turn.
 func (s *ConversationState) JumpToLatest() {
 	s.paused = false
-	s.Scroll.Y = math.MaxFloat32
+	s.scroll().ScrollTo(0, math.MaxFloat32)
 }
 
 // PauseFollowing stops snapping for this frame, keeping the place the reader
@@ -33,7 +46,7 @@ func (s *ConversationState) PauseFollowing(y float32) {
 
 // resume drops a stale pause once the reader is back at the end.
 func (s *ConversationState) resume() {
-	if s.paused && s.Scroll.Y != s.pauseY && s.AtLatest() {
+	if s.paused && s.Scroll != nil && s.Scroll.Y() != s.pauseY && s.AtLatest() {
 		s.paused = false
 	}
 }

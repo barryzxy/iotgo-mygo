@@ -24,64 +24,70 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 	}
 	def(&o.Hint, "Hold to record")
 	def(&o.CancelHint, "Release to cancel")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	held := ui.NewSignal[bool](false)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	slid := ui.Local(root, "slid", func() float32 { return 0 })
-	cancelled := ui.NewSignal[bool](false)
+	// 按住开始、抬手结束：状态写回宿主，界面读镜像信号。
+	rec := host(recording)
+	set := func(v bool) {
+		*recording = v
+		rec.Set(v)
+	}
+	held, startY, cancelled := false, float32(0), false
 	var btn ui.Element
 	root.Children(func() {
 		btn = kit.Press(ui.ButtonBase().Label(label).Tooltip(o.Hint).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).
-			Checked(*recording))
-		fg, bg := s.Palette.Text, s.Palette.SurfaceHover.Alpha(unit(btn.Hovered()))
-		if *recording {
-			fg, bg = s.Palette.AccentText, s.Palette.Danger
-		}
-		btn.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).
-			Children(func() { ui.Icon(icon.Must("mic")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-		if *recording {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			Checked(rec.Get))
+		bHot := wireHover(btn)
+		btn.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			if rec.Get() {
+				return s.Palette.Danger
+			}
+			return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
+		}, ui.Snappy).Get)).Style(s.TextColor(func() s.Color {
+			if rec.Get() {
+				return s.Palette.AccentText
+			}
+			return s.Palette.Text
+		})).Children(func() { ui.Icon(icon.Must("mic")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
+		ui.Show(rec.Get, func() {
 			hint := kit.Muted(o.CancelHint).Style(s.FontSize(t.Rem(0.8)))
 			kit.Arrive(hint, s.Transform{}, 0)
-		}
+		})
 	})
-	btn.HandleInput(func(ev ui.InputEvent) bool {
-		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
-			held.Set(true)
-		}
-		return false
-	})
-	_, dy, down := btn.Dragged()
-	if down {
-		*slid += dy
-	}
-	switch {
-	case held.Peek() && !*recording && !cancelled.Peek():
-		*recording = true
-		*slid = 0
-		root.SetChanged()
-		sound.Play(sound.Toggle)
-		kit.Log("HoldToRecord", "recording", true)
-	case held.Peek() && *recording && !cancelled.Peek() && *slid < -t.Space(14):
-		cancelled.Set(true)
-		*recording = false
-		onCancel()
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("HoldToRecord", "cancelled")
-	case held.Peek() && !down:
-		held.Set(false)
-		*slid = 0
-		if *recording {
-			*recording = false
-			root.SetChanged()
+	// 往上滑过一屏的一点就作废：按下时记下起点，移动里比 y。
+	btn.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 {
+				return
+			}
+			held, startY, cancelled = true, ev.Window.Y, false
+			set(true)
 			sound.Play(sound.Toggle)
-			kit.Log("HoldToRecord", "recording", false)
+			kit.Log("HoldToRecord", "recording", true)
+		case ui.PointerMove:
+			if !held || cancelled || !rec.Peek() {
+				return
+			}
+			if ev.Window.Y-startY < -t.Space(14) {
+				cancelled = true
+				set(false)
+				onCancel()
+				sound.Play(sound.Close)
+				kit.Log("HoldToRecord", "cancelled")
+			}
+		case ui.PointerRelease, ui.PointerCancel:
+			if !held {
+				return
+			}
+			held, startY = false, 0
+			if rec.Peek() {
+				set(false)
+				sound.Play(sound.Toggle)
+				kit.Log("HoldToRecord", "recording", false)
+			}
+			cancelled = false
 		}
-		cancelled.Set(false)
-	}
+	})
 	return root
 }

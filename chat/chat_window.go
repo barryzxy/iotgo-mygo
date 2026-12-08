@@ -1,7 +1,6 @@
 package chat
 
 import (
-	"github.com/barryzxy/iotgo-mygo/kit"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,29 +21,19 @@ func ChatWindow(name, status string, list []Message, onSend func(text string), o
 		panic("chat: ChatWindow needs a name, a status and a send func")
 	}
 	messages("ChatWindow", list)
-	size("ChatWindow", &o.Height, c.Theme().Space(90))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	size("ChatWindow", &o.Height, t.Space(90))
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(name)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	draft := ui.Local(root, "draft", func() string { return "" })
+	// 草稿只活在这次装配里：Composer 会拿它的镜像把输入写回来。
+	draft := ""
 	root.Children(func() {
-		var v, d, box ui.Element
+		var v, d ui.Element
 		_, v, d = ChatHeader(name, status, o.Avatar, o.Header)
 		voice, video = v, d
 		MessageList(name, list, MessageListOptions{Height: o.Height}).Style(s.Grow(1))
-		box, send, attach = Composer(draft, onSend, o.Composer)
-		box.OnChange(func() {
-			root.SetChanged()
-		})
+		_, send, attach = Composer(&draft, onSend, o.Composer)
 	})
-	voice.OnClick(func() {
-		kit.Log("ChatWindow", "voice")
-	})
-	video.OnClick(func() {
-		kit.Log("ChatWindow", "video")
-	})
-	attach.OnClick(func() {
-		kit.Log("ChatWindow", "attach")
-	})
+	// 这三颗按钮的音与日志在 ChatHeader / Composer 里已经各自安好：1.0 的
+	// OnClick 是替换不是追加，这里再挂只会把它们的回调顶掉。
 	return root, send, voice, video, attach
 }

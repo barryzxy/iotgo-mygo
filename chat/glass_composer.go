@@ -24,9 +24,9 @@ type GlassComposerOptions struct {
 	// Running reports the host is still working.
 	Running bool
 	// Accessory holds controls in the card's bottom row, such as chips.
-	Accessory func(*ui.Context)
+	Accessory func()
 	// Footer sits under the card, so the glass stays visually light.
-	Footer func(*ui.Context)
+	Footer func()
 	// OnStop runs when Stop is clicked. Required while Running.
 	OnStop func()
 	// Lines caps how tall the editor grows; zero gives six lines.
@@ -54,52 +54,72 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 	if o.Lines == 0 {
 		o.Lines = 6
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.NoShrink(true))
-	blank := strings.TrimSpace(*draft) == ""
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.NewSignal[string]("")
-	var stop, send ui.Element
+	// 文本域写的是信号，草稿靠宿主镜像跟进；按钮的存留与禁用都读它。
+	draftSig := host(draft)
+	blank := func() bool { return strings.TrimSpace(draftSig.Get()) == "" }
+	submit := func(text string) {
+		if text == "" {
+			return
+		}
+		onSend(text)
+		sound.Play(sound.Send)
+		kit.Log("GlassComposer", "sent", "runes", utf8.RuneCountInString(text))
+	}
+	// 两颗动作各自带好自己的回调再交出去：Show 是懒建的，露出来时才装配，
+	// 回调要是挂在外面，重装配出来的那一颗就是只会画不会按的空壳。
+	stopPill := func() ui.Element {
+		b := pill(o.Stop, "square", s.Palette.Danger, s.Palette.Danger, func() bool { return false })
+		b.OnClick(func() {
+			o.OnStop()
+			sound.Play(sound.Tap)
+			kit.Log("GlassComposer", "stopped")
+		})
+		return b
+	}
+	sendPill := func() ui.Element {
+		b := pill(o.Send, "send", s.Palette.Accent, s.Palette.AccentText, blank)
+		b.OnClick(func() {
+			text := strings.TrimSpace(draftSig.Peek())
+			draftSig.Set("")
+			submit(text)
+		})
+		return b
+	}
 	root.Children(func() {
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		card := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(t.Space(2), 0), s.Radius(t.Radius*2), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.04)})).
 			Material(glass.Glass{Style: glass.Regular, Tint: s.Palette.Surface.Alpha(.6)}).Children(func() {
-			// TODO(mygo 1.0): .MinHeight(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextAreaBase(draft).Lines(1, o.Lines).
+			ui.TextAreaBase(draftSig).Lines(1, o.Lines).
 				Placeholder(o.Placeholder).
 				OnTextKey(func(k ui.TextKey) bool {
 					if k.Key != ui.KeyEnter || k.Mods != 0 {
 						return false
 					}
-					if text := strings.TrimSpace(k.Text()); text != "" {
-						pending.Set(text)
-						k.SetText("")
+					// 回车把这一行发出去：清空输入框，再交给外面。
+					text := strings.TrimSpace(k.Text())
+					if text == "" {
+						return true
 					}
+					k.SetText("")
+					submit(text)
 					return true
 				}).Style(s.Width(s.Fill), s.MinHeight(t.Space(10)), s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent), s.Padding(0, t.Space(3))).Label(o.Label)
 
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			in.OnChange(func() {
-				root.SetChanged()
-			})
-			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Margin(t.Space(2), 0, 0, 0), s.Padding(0, t.Space(3)), s.Align(s.Center), s.Gap(t.Space(2))).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Align(s.Center), s.Gap(t.Space(1))).Children(func() {
 					if o.Accessory != nil {
 						o.Accessory()
 					}
 				})
-				if o.Running && blank {
-					stop = pill(o.Stop, "square", s.Palette.Danger, s.Palette.Danger, false)
-				}
-				if !o.Running || !blank {
-					send = pill(o.Send, "send", s.Palette.Accent, s.Palette.AccentText, blank)
-				}
+				// 两个动作谁在场、Send 禁不禁用，都随草稿变。
+				ui.Show(func() bool { return o.Running && blank() }, func() {
+					stopPill()
+				})
+				ui.Show(func() bool { return !o.Running || !blank() }, func() {
+					sendPill()
+				})
 			})
 		})
 		if l == nil {
@@ -108,50 +128,27 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 		l.footerHeight = 0
 		if o.Footer != nil {
 			l.footerHeight = footerRow
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Key("composer-footer").Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(t.Space(1), t.Space(3), 0, t.Space(3))).
-				Children(func() { o.Footer() })
+				Children(o.Footer)
 		}
 		// Only a resting card shows the height the blur is measured against.
-		if blank {
+		if blank() {
 			card.Draw(func(_ *ui.Painter, r ui.Rect) {
 				if l.cardHeight != r.H {
 					l.cardHeight = r.H
-					// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-					c.Invalidate()
 				}
 			})
 		}
 	})
-	stop.OnClick(func() {
-		o.OnStop()
-		root.SetChanged()
-		sound.Play(sound.Tap)
-		kit.Log("GlassComposer", "stopped")
-	})
-	send.OnClick(func() {
-		pending.Set(strings.TrimSpace(*draft))
-		*draft = ""
-		root.SetChanged()
-	})
-	if text := pending.Peek(); text != "" {
-		pending.Set("")
-		onSend(text)
-		root.SetChanged()
-		sound.Play(sound.Send)
-		kit.Log("GlassComposer", "sent", "runes", utf8.RuneCountInString(text))
-	}
 	return root
 }
 
 // pill is a filled round action; disabled ones ignore clicks.
-func pill(label, glyph string, back, fore s.Color, disabled bool) ui.Element {
+func pill(label, glyph string, back, fore s.Color, disabled func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).
 		Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(disabled)
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	b.Style(s.Background(back)).Style(s.TextColor(fore)).Children(func() {
 		ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 	})

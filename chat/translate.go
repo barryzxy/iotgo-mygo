@@ -24,37 +24,39 @@ func Translate(original, translated string, showTranslation *bool, o TranslateOp
 	}
 	def(&o.Show, "Show translation")
 	def(&o.Hide, "Show original")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := shell(false)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	fade := ui.ElementTransition{Duration: 160 * time.Millisecond, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
+	// 原话和译文交替出现：各自带着进出场，换的是 key，交叉淡入交给 Transition。
+	shown := host(showTranslation)
+	action := func() string {
+		if shown.Get() {
+			return o.Hide
+		}
+		return o.Show
+	}
 	var toggle ui.Element
 	root.Children(func() {
-		text, key, label := original, "orig", o.Show
-		if *showTranslation {
-			text, key, label = translated, "trans", o.Hide
-		}
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		ui.Text(text).Transition(fade).Key(key)
+		ui.Show(func() bool { return !shown.Get() }, func() {
+			ui.Text(original).Key("orig").Style(ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 160 * time.Millisecond}}), s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)))
+		})
+		ui.Show(shown.Get, func() {
+			ui.Text(translated).Key("trans").Style(ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 160 * time.Millisecond}}), s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)))
+		})
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			toggle = kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(999), s.TextColor(s.Palette.
+			toggle = kit.Press(ui.ButtonBase().Label(action).Tooltip(action).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(999), s.TextColor(s.Palette.
 				TextMuted)))
-			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Text.Alpha(0.08 * unit(toggle.Hovered())) }, ui.Snappy).Get)).Children(func() {
+			tHot := kit.Hover(toggle)
+			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Text.Alpha(0.08 * unit(tHot.Get())) }, ui.Snappy).Get)).Children(func() {
 				ui.Icon(icon.Must("languages")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+				ui.Text(action).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})
 	toggle.OnClick(func() {
-		*showTranslation = !*showTranslation
-		root.SetChanged()
+		shown.Set(!shown.Peek())
 		sound.Play(sound.Toggle)
-		kit.Log("Translate", "translated", *showTranslation)
+		kit.Log("Translate", "translated", shown.Peek())
 	})
 	return root
 }

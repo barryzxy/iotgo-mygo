@@ -42,8 +42,6 @@ func Receipt(state Delivery, o ReceiptOptions) ui.Element {
 		name, glyph, ink = o.Read, "check-check", s.Palette.Accent
 	}
 	root := ui.Box().Style(s.AlignSelf(s.Start)).Role(ui.RoleStatus).Label(name).Tooltip(name)
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 	return root.Children(func() {
 		ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})

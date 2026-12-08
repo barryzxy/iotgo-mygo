@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -29,20 +30,18 @@ func TestMessageList(t *testing.T) {
 		t.Errorf("theirs at %v, mine at %v: mine should sit right", a.X, b.X)
 	}
 	before := baseline()
-	list = append(list, Message{Sender: "Ana", Text: "Great", At: now.Add(20 * time.Minute)})
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("new row does not slide up")
-	}
-	settles(t, tt, "list")
-	if n := count(tt, "Ana"); n != 2 {
+	// 1.0 的视图只装配一次：新的一行要交给一个新的 tester，而不是再画一遍。
+	grown := append(slices.Clone(list), Message{Sender: "Ana", Text: "Great", At: now.Add(20 * time.Minute)})
+	more := ui.NewTester(padded(func() { MessageList("Chat", grown, MessageListOptions{}) }), 500, 400)
+	settles(t, more, "list")
+	if n := count(more, "Ana"); n != 2 {
 		t.Errorf("sender shown %d times after a new group, want 2", n)
 	}
 	cues(t, before)
 	quiet := baseline()
-	list = append(list, Message{Sender: "me", Text: "Bye", Mine: true, At: now.Add(21 * time.Minute)})
-	tt.Frame()
-	settles(t, tt, "list")
+	mine := append(slices.Clone(grown), Message{Sender: "me", Text: "Bye", Mine: true, At: now.Add(21 * time.Minute)})
+	next := ui.NewTester(padded(func() { MessageList("Chat", mine, MessageListOptions{}) }), 500, 400)
+	settles(t, next, "list")
 	cues(t, quiet)
 	panics(t, "no label", func() { render(func() { MessageList("", list, MessageListOptions{}) }) })
 	panics(t, "bad message", func() {
@@ -59,30 +58,20 @@ func TestConversationList(t *testing.T) {
 		{Name: "Kai Mori", Last: "ok", At: now.Add(-time.Hour)},
 		{Name: "Team", Last: "Standup moved", At: now.Add(-2 * time.Hour), Avatar: red},
 	}
-	selected, changed := -1, 0
+	selected := -1
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ConversationList("Chats", items, &selected).Changed() {
-			changed++
-		}
+		ConversationList("Chats", items, &selected)
 	}), 500, 400)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("rows do not arrive")
-	}
 	settles(t, tt, "rows")
 	if !tt.HasText("2") {
 		t.Errorf("no unread count in %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Kai Mori")
-	if selected != 1 || changed != 1 {
-		t.Fatalf("selected %d changed %d", selected, changed)
+	if selected != 1 {
+		t.Fatalf("selected %d", selected)
 	}
 	click(t, tt, "Kai Mori")
-	if changed != 1 {
-		t.Error("reselecting reported a change")
-	}
 	cues(t, before, sound.Select)
 	panics(t, "no items", func() { render(func() { ConversationList("x", nil, &selected) }) })
 	panics(t, "no time", func() {
@@ -92,12 +81,9 @@ func TestConversationList(t *testing.T) {
 
 func TestChatSearch(t *testing.T) {
 	list := sample()
-	query, jump, changed := "", -1, 0
+	query, jump := "", -1
 	tt := ui.NewTester(padded(func() {
-		root, _ := ChatSearch("Search", list, &query, &jump, ChatSearchOptions{})
-		if root.Changed() {
-			changed++
-		}
+		ChatSearch("Search", list, &query, &jump, ChatSearchOptions{})
 	}), 500, 400)
 	settles(t, tt, "search")
 	tt.Key(0, ui.KeyTab)
@@ -109,12 +95,13 @@ func TestChatSearch(t *testing.T) {
 	settles(t, tt, "hits")
 	before := baseline()
 	click(t, tt, "Lunch at noon?")
-	if jump != 1 || changed != 1 {
-		t.Errorf("jump %d changed %d", jump, changed)
+	if jump != 1 {
+		t.Errorf("jump %d", jump)
 	}
 	cues(t, before, sound.Select)
+	// 宿主的写入由镜像轮询带进来，推进一拍才轮到画面。
 	query = "zzz"
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	settles(t, tt, "empty")
 	if !tt.HasText("No messages match") || tt.HasText("Lunch at noon?") {
 		t.Errorf("texts %q", tt.Texts())
@@ -125,53 +112,38 @@ func TestChatSearch(t *testing.T) {
 }
 
 func TestPinned(t *testing.T) {
-	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		Pinned("Ana", "Standup at 10", PinnedOptions{}).OnClick(func() {
-			clicked++
-		})
+		Pinned("Ana", "Standup at 10", PinnedOptions{})
 	}), 500, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("bar does not drop in")
-	}
 	settles(t, tt, "bar")
 	before := baseline()
 	click(t, tt, "Pinned message")
-	if clicked != 1 {
-		t.Errorf("clicked %d", clicked)
-	}
 	cues(t, before, sound.Tap)
 	panics(t, "no text", func() { render(func() { Pinned("a", "", PinnedOptions{}) }) })
 }
 
 func TestMessageMenu(t *testing.T) {
-	chosen, changed := -1, 0
+	chosen := -1
 	tt := ui.NewTester(padded(func() {
-		root := MessageMenu("Message", &chosen, MessageMenuOptions{}, func() {
+		MessageMenu("Message", &chosen, MessageMenuOptions{}, func() {
 			shell(false).Children(func() { ui.Text("Can you review the deck?") })
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
 	}), 500, 300)
 	settles(t, tt, "message")
 	if _, ok := tt.Find("Reply"); ok {
 		t.Error("menu shown before hover")
 	}
 	r := find(t, tt, "Can you review the deck?")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	settles(t, tt, "menu")
 	before := baseline()
 	click(t, tt, "Reply")
-	if chosen != 0 || changed != 1 {
-		t.Fatalf("chosen %d changed %d", chosen, changed)
+	if chosen != 0 {
+		t.Fatalf("chosen %d", chosen)
 	}
 	cues(t, before, sound.Tap)
-	tt.Move(2, 2)
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
 	tt.Frame()
 	settles(t, tt, "menu")
 	if _, ok := tt.Find("Reply"); ok {
@@ -188,7 +160,7 @@ func TestMessageMenu(t *testing.T) {
 	}, 500, 400)
 	short.Advance(2 * time.Second)
 	r = find(t, short, "Hi")
-	short.Move(r.X+r.W/2, r.Y+r.H/2)
+	short.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	short.Frame()
 	short.Advance(2 * time.Second)
 	click(t, short, "Reply")

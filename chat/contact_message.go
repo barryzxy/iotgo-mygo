@@ -25,37 +25,47 @@ func ContactMessage(name string, image *ui.Bitmap, added *bool, o ContactMessage
 	}
 	def(&o.Add, "Add")
 	def(&o.Added, "Added")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
+	ad := host(added)
 	root := shell(false).Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center))
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	var btn ui.Element
 	root.Children(func() {
 		display.Avatar(name, image)
 		ui.Text(name).Style(s.FontWeight(s.Bold), s.Grow(1))
-		label, glyph := o.Add, "user-plus"
-		if *added {
-			label, glyph = o.Added, "check"
+		// 名字和字形都跟着 added 走：按钮上绑定，别只在建件时读一次。
+		label := func() string {
+			if ad.Get() {
+				return o.Added
+			}
+			return o.Add
 		}
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		btn = kit.Press(ui.ButtonBase().Label(label).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999)).Checked(*added))
-		bg, fg := s.Palette.Accent.Alpha(0.12*unit(btn.Hovered())), s.Palette.Accent
-		if *added {
-			bg = s.Palette.Accent
-			fg = s.Palette.AccentText
-		}
-		btn.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Children(func() {
-			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		btn = kit.Press(ui.ButtonBase().Label(label).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999)).Checked(func() bool { return ad.Get() }))
+		bHot := wireHover(btn)
+		btn.Style(s.Background(func() s.Color {
+			if ad.Get() {
+				return s.Palette.Accent
+			}
+			return s.Palette.Accent.Alpha(0.12 * unit(bHot.Get()))
+		})).Style(s.TextColor(func() s.Color {
+			if ad.Get() {
+				return s.Palette.AccentText
+			}
+			return s.Palette.Accent
+		})).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Children(func() {
+			ui.Icon(func() *ui.SVG {
+				if ad.Get() {
+					return icon.Must("check")
+				}
+				return icon.Must("user-plus")
+			}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			ui.Text(label).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		})
 	})
 	btn.OnClick(func() {
-		*added = !*added
-		root.SetChanged()
+		ad.Set(!ad.Peek())
 		sound.Play(sound.Pop)
-		kit.Log("ContactMessage", "added", *added)
+		kit.Log("ContactMessage", "added", ad.Peek())
 	})
 	return root
 }

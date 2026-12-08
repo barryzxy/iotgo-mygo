@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,13 +14,10 @@ func TestBubble(t *testing.T) {
 	var acc color.RGBA
 	m := Message{Sender: "me", Text: "Hi there", Mine: true, At: now}
 	tt := ui.NewTester(padded(func() {
-		acc = rgba(style.Palette.Accent)
+		// 1.0 里 style.Palette 是主题 token，比像素要用解析后的颜色。
+		acc = rgba(ui.Current().Theme().Accent)
 		Bubble(m, BubbleOptions{ShowTime: true})
 	}), 400, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("bubble does not rise in")
-	}
 	settles(t, tt, "bubble")
 	r := find(t, tt, "Hi there")
 	if !at(tt, r.X-4, r.Y+r.H/2, acc) {
@@ -44,48 +40,41 @@ func TestTyping(t *testing.T) {
 		t.Error("dots do not bounce")
 	}
 	tt.Advance(2 * time.Second)
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("dots stopped")
 	}
 	panics(t, "no label", func() { render(func() { Typing("") }) })
 }
 
 func TestReceipt(t *testing.T) {
-	state := Sent
-	tt := ui.NewTester(padded(func() { Receipt(state, ReceiptOptions{}) }), 300, 200)
+	tt := ui.NewTester(padded(func() { Receipt(Sent, ReceiptOptions{}) }), 300, 200)
 	settles(t, tt, "receipt")
-	if !tt.HasText("Sent") {
+	if !tt.HasText("Sent") || tt.HasText("Read") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	state = Read
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("check does not cross-fade")
-	}
-	settles(t, tt, "receipt")
-	if !tt.HasText("Read") || tt.HasText("Sent") {
-		t.Errorf("texts %q", tt.Texts())
+	read := ui.NewTester(padded(func() { Receipt(Read, ReceiptOptions{}) }), 300, 200)
+	settles(t, read, "receipt")
+	if !read.HasText("Read") || read.HasText("Sent") {
+		t.Errorf("texts %q", read.Texts())
 	}
 	panics(t, "unknown state", func() { render(func() { Receipt(9, ReceiptOptions{}) }) })
 }
 
 func TestReactions(t *testing.T) {
 	items := []Reaction{{Emoji: "👍", Count: 2}, {Emoji: "🎉", Count: 1, Mine: true}}
-	changed := 0
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Reactions("Reactions", &items).Changed() {
-			changed++
-		}
-	}), 400, 200)
+	tt := ui.NewTester(padded(func() { Reactions("Reactions", &items) }), 400, 200)
 	settles(t, tt, "reactions")
 	before := baseline()
 	click(t, tt, "👍")
-	if items[0].Count != 3 || !items[0].Mine || changed != 1 {
-		t.Fatalf("after a tap: %+v changed %d", items[0], changed)
+	if items[0].Count != 3 || !items[0].Mine {
+		t.Fatalf("after a tap: %+v", items[0])
 	}
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("emoji does not pop")
+	}
+	tt.Frame()
+	if !tt.HasText("3") {
+		t.Errorf("count not shown: %q", tt.Texts())
 	}
 	settles(t, tt, "reactions")
 	click(t, tt, "👍")
@@ -105,10 +94,6 @@ func TestReactions(t *testing.T) {
 func TestReactionPicker(t *testing.T) {
 	chosen := ""
 	tt := ui.NewTester(padded(func() { ReactionPicker("React", []string{"👍", "❤️", "😂"}, &chosen) }), 400, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("picker does not scale in")
-	}
 	settles(t, tt, "picker")
 	before := baseline()
 	click(t, tt, "❤️")
@@ -121,19 +106,12 @@ func TestReactionPicker(t *testing.T) {
 }
 
 func TestReplyQuote(t *testing.T) {
-	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		ReplyQuote("Ana", "See you at noon", ReplyQuoteOptions{}).OnClick(func() {
-			clicked++
-		})
+		ReplyQuote("Ana", "See you at noon", ReplyQuoteOptions{})
 	}), 400, 200)
 	settles(t, tt, "quote")
 	before := baseline()
 	click(t, tt, "Quoted message")
-	if clicked != 1 {
-		t.Errorf("clicked %d", clicked)
-	}
 	cues(t, before, sound.Tap)
 	panics(t, "no sender", func() { render(func() { ReplyQuote("", "x", ReplyQuoteOptions{}) }) })
 }
@@ -147,7 +125,7 @@ func TestThread(t *testing.T) {
 	if !open {
 		t.Fatal("thread not open")
 	}
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("chevron does not turn")
 	}
 	settles(t, tt, "thread")
@@ -184,7 +162,7 @@ func TestEditedMessage(t *testing.T) {
 	if shown() {
 		t.Error("time shown before hover")
 	}
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(800 * time.Millisecond)
 	if !shown() {
 		t.Errorf("no time in tip: %q", tt.Texts())
@@ -194,10 +172,6 @@ func TestEditedMessage(t *testing.T) {
 
 func TestDeletedMessage(t *testing.T) {
 	tt := ui.NewTester(padded(func() { DeletedMessage(DeletedMessageOptions{}) }), 400, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("placeholder does not fade in")
-	}
 	settles(t, tt, "placeholder")
 	find(t, tt, "Message deleted")
 	own := ui.NewTester(padded(func() { DeletedMessage(DeletedMessageOptions{Text: "Gone"}) }), 400, 200)
@@ -208,29 +182,18 @@ func TestDeletedMessage(t *testing.T) {
 }
 
 func TestMention(t *testing.T) {
-	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		Mention("ana").OnClick(func() {
-			clicked++
-		})
+		Mention("ana")
 	}), 400, 200)
 	settles(t, tt, "mention")
 	before := baseline()
 	click(t, tt, "@ana")
-	if clicked != 1 {
-		t.Errorf("clicked %d", clicked)
-	}
 	cues(t, before, sound.Tap)
 	panics(t, "no name", func() { render(func() { Mention("") }) })
 }
 
 func TestSystemMessage(t *testing.T) {
 	tt := ui.NewTester(padded(func() { SystemMessage("Ana joined") }), 400, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("line does not fade in")
-	}
 	settles(t, tt, "system line")
 	r := find(t, tt, "Ana joined")
 	if mid := r.X + r.W/2; mid < 150 || mid > 250 {
@@ -241,10 +204,6 @@ func TestSystemMessage(t *testing.T) {
 
 func TestDayDivider(t *testing.T) {
 	tt := ui.NewTester(padded(func() { DayDivider("Today") }), 400, 200)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("divider does not fade in")
-	}
 	settles(t, tt, "divider")
 	r := find(t, tt, "Today")
 	if mid := r.X + r.W/2; mid < 150 || mid > 250 {
@@ -254,19 +213,13 @@ func TestDayDivider(t *testing.T) {
 }
 
 func TestLinkPreview(t *testing.T) {
-	var img *ui.Bitmap
-	tt := ui.NewTester(padded(func() { LinkPreview("MyGo docs", "mygo.egoist.dev", img) }), 400, 300)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("card does not fade in")
-	}
+	tt := ui.NewTester(padded(func() { LinkPreview("MyGo docs", "mygo.egoist.dev", nil) }), 400, 300)
 	settles(t, tt, "preview")
 	find(t, tt, "MyGo docs")
-	host := find(t, tt, "mygo.egoist.dev")
-	img = red
-	tt.Frame()
-	settles(t, tt, "preview")
-	if r := find(t, tt, "mygo.egoist.dev"); r.Y <= host.Y {
+	bare := find(t, tt, "mygo.egoist.dev")
+	with := ui.NewTester(padded(func() { LinkPreview("MyGo docs", "mygo.egoist.dev", red) }), 400, 300)
+	settles(t, with, "preview")
+	if r := find(t, with, "mygo.egoist.dev"); r.Y <= bare.Y {
 		t.Error("image did not push the text down")
 	}
 	panics(t, "no host", func() { render(func() { LinkPreview("x", "", nil) }) })

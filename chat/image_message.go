@@ -23,35 +23,36 @@ func ImageMessage(label string, image *ui.Bitmap, open *bool, o ImageMessageOpti
 	if label == "" || image == nil || open == nil {
 		panic(fmt.Sprintf("chat: ImageMessage %q needs a label, an image and open", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("ImageMessage", &o.Width, t.Space(60))
 	def(&o.Back, "Previous")
 	def(&o.Forth, "Next")
 	def(&o.Close, "Close")
 	w, h := image.Size()
-	// TODO(mygo 1.0): .Width(o.Width) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Width(o.Width), s.Radius(t.Radius*2), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
+	rootHot := kit.Hover(root)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
-	var large ui.Element
-	root.Children(func() {
-		// TODO(mygo 1.0): .AspectRatio(float32(w) / float32(h)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		img := ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.AspectRatio(float32(w)/float32(h)))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		k := 1 + 0.04*img.AnimateTo("zoom", unit(root.Hovered()), ui.Snappy)
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		img.Style(s.ScaleX(k), s.ScaleY(k))
-		large = overlay.Lightbox(label, []*ui.Bitmap{image}, nil, new(int), open, overlay.LightboxOptions{Back: o.Back, Forth: o.Forth, Close: o.Close})
+	// 放大时轻轻推近：补间值跟着 hover 走。
+	zoom := ui.AnimateTo(func() float32 { return 1 + 0.04*unit(rootHot.Get()) }, ui.Snappy)
+	// 大图那层自己关自己：它把 open 写回 false，这里听镜像信号补上收场的提示。
+	showing := host(open)
+	ui.Watch(showing.Get, func(v, was bool) {
+		if was && !v {
+			sound.Play(sound.Close)
+			kit.Log("ImageMessage", "open", false)
+		}
 	})
-	switch {
-	case !*open && kit.Clicked(root, sound.Open):
-		*open = true
-		root.SetChanged()
+	root.Children(func() {
+		ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.AspectRatio(float32(w)/float32(h)), s.ScaleX(zoom.Get), s.ScaleY(zoom.Get))
+		overlay.Lightbox(label, []*ui.Bitmap{image}, nil, new(int), open, overlay.LightboxOptions{Back: o.Back, Forth: o.Forth, Close: o.Close})
+	})
+	root.OnClick(func() {
+		if showing.Peek() {
+			return
+		}
+		showing.Set(true)
+		sound.Play(sound.Open)
 		kit.Log("ImageMessage", "open", true)
-	case large.Changed():
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("ImageMessage", "open", *open)
-	}
+	})
 	return root
 }

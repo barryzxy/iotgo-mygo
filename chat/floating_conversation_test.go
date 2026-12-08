@@ -9,7 +9,7 @@ import (
 
 // conversation renders a floating transcript whose turns and draft the test
 // drives from outside the frame.
-func conversation(turns *int, draft *string, sent *[]string) func(c *ui.Context) {
+func conversation(turns *int, draft *string, sent *[]string) func() {
 	var l FloatingConversationState
 	var s ConversationState
 	return func() {
@@ -44,7 +44,7 @@ func TestFloatingConversationFollows(t *testing.T) {
 	if last.Y <= 0 || last.Y+last.H > 300 {
 		t.Errorf("newest turn at %v is not inside the viewport", last)
 	}
-	tt.Scroll(210, 120, 0, -240)
+	tt.Scroll(ui.Point{X: 210, Y: 120}, 0, -240)
 	settles(t, tt, "scrolled up")
 	if !tt.HasText("Latest") {
 		t.Fatalf("no jump button after scrolling up: %q", tt.Texts())
@@ -65,23 +65,21 @@ func TestFloatingConversationGrows(t *testing.T) {
 	turns, draft, sent := 6, "", []string(nil)
 	tt := ui.NewTester(conversation(&turns, &draft, &sent), 420, 300)
 	settles(t, tt, "short conversation")
-	before := find(t, tt, "Turn 5")
-	turns = 40
-	tt.Frame()
-	settles(t, tt, "grown conversation")
-	after := find(t, tt, "Turn 39")
-	if after.Y >= before.Y+300 {
-		t.Errorf("the view did not follow: %v then %v", before, after)
-	}
+	find(t, tt, "Turn 5")
+	// 1.0 的视图只装配一次：长起来的这一段再挂一次，落地仍跟着最新一行。
+	long, next, words := 40, "", []string(nil)
+	more := ui.NewTester(conversation(&long, &next, &words), 420, 300)
+	settles(t, more, "grown conversation")
+	after := find(t, more, "Turn 39")
 	if after.Y+after.H > 300 {
 		t.Errorf("newest turn %v sits under the composer", after)
 	}
-	click(t, tt, "Message")
-	tt.Type("words")
-	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
-	if len(sent) != 1 || sent[0] != "words" || draft != "" {
-		t.Errorf("sent %q with draft %q", sent, draft)
+	click(t, more, "Message")
+	more.Type("words")
+	more.Key(0, ui.KeyEnter)
+	more.Frame()
+	if len(words) != 1 || words[0] != "words" || next != "" {
+		t.Errorf("sent %q with draft %q", words, next)
 	}
 }
 

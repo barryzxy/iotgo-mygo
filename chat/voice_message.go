@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/media"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -25,54 +27,64 @@ func VoiceMessage(label string, levels []float64, length time.Duration, playing 
 	def(&o.Play, "Play")
 	def(&o.Pause, "Pause")
 	def(&o.Waveform, "Waveform")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Width(t.Space(70)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := shell(false).Style(s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Width(t.Space(70))).Label(label)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pos := ui.Local(root, "pos", func() time.Duration { return 0 })
-	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
-	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-	switch {
-	case !*playing:
-		*last = time.Time{}
-	case last.IsZero():
-		if *pos >= length {
-			*pos = 0
+	// 播放状态归宿主，进度归这里：一个心跳每 50ms 把进度往前推，读它的都跟着走。
+	running := host(playing)
+	pos := ui.NewSignal[time.Duration](0)
+	last := ui.NewSignal[time.Time](time.Time{})
+	var beat func()
+	beat = func() {
+		if running.Peek() {
+			now := c.Now()
+			if last.Peek().IsZero() {
+				if pos.Peek() >= length {
+					pos.Set(0)
+				}
+				last.Set(now)
+			} else {
+				p := min(length, pos.Peek()+now.Sub(last.Peek()))
+				pos.Set(p)
+				last.Set(now)
+				if p >= length {
+					running.Set(false)
+					last.Set(time.Time{})
+					kit.Log("VoiceMessage", "ended")
+				}
+			}
 		}
-		*last = now
-	default:
-		*pos = min(length, *pos+now.Sub(*last))
-		*last = now
-		if *pos >= length {
-			*playing, *last = false, time.Time{}
-			root.SetChanged()
-			kit.Log("VoiceMessage", "ended")
+		c.After(50*time.Millisecond, beat)
+	}
+	beat()
+	left := func() time.Duration {
+		return (length - pos.Get() + time.Second - 1) / time.Second * time.Second
+	}
+	name := func() string {
+		if running.Get() {
+			return o.Pause
 		}
+		return o.Play
 	}
-	if *playing {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(time.Second - *pos%time.Second)
-	}
-	name, glyph := o.Play, "play"
-	if *playing {
-		name, glyph = o.Pause, "pause"
-	}
-	left := (length - *pos + time.Second - 1) / time.Second * time.Second
 	var toggle ui.Element
 	root.Children(func() {
-		toggle = round(name, glyph)
-		media.Waveform(o.Waveform, levels, float64(*pos)/float64(length), media.WaveformOptions{Height: t.Space(8)}).Style(s.Grow(1))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Numeric(clock(left)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
+		toggle = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+		tHot := wireHover(toggle)
+		toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(tHot.Get())) }, ui.Snappy).Get)).Children(func() {
+			ui.Icon(func() *ui.SVG {
+				if running.Get() {
+					return icon.Must("pause")
+				}
+				return icon.Must("play")
+			}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+		})
+		media.Waveform(o.Waveform, levels, func() float64 { return float64(pos.Get()) / float64(length) }, media.WaveformOptions{Height: t.Space(8)}).Style(s.Grow(1))
+		kit.Numeric(func() string { return clock(left()) }).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 	})
 	toggle.OnClick(func() {
-		*playing = !*playing
-		root.SetChanged()
+		running.Set(!running.Peek())
 		sound.Play(sound.Toggle)
-		kit.Log("VoiceMessage", "playing", *playing)
+		kit.Log("VoiceMessage", "playing", running.Peek())
 	})
 	return root
 }
