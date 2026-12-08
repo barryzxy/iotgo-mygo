@@ -89,13 +89,15 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 				// board's repaints, as the one below does a node's pose.
 				ui.Effect(func() { picked.Get(); board.Repaint() })
 				board.Draw(func(p *ui.Painter, r ui.Rect) {
-					at := picked.Get()
+					// Painting reads without following: the effects above are what
+					// ask for this frame, so both readings are peeks.
+					at := picked.Peek()
 					for _, e := range edges {
 						ink := s.Palette.Border
 						if at == e.From || at == e.To {
 							ink = s.Palette.Accent
 						}
-						from, to := offs[e.From].Get(), offs[e.To].Get()
+						from, to := offs[e.From].Peek(), offs[e.To].Peek()
 						var line ui.Path
 						line.MoveTo(mc.X(r, ps[e.From][0])+from.X, mc.Y(r, ps[e.From][1])+from.Y).
 							LineTo(mc.X(r, ps[e.To][0])+to.X, mc.Y(r, ps[e.To][1])+to.Y)
