@@ -30,7 +30,6 @@ func FileGrid(label string, list []FileItem, selected *int, o FileGridOptions) u
 	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		for i, f := range list {
-
 			on := func() bool { return sel.Get() == i }
 			tile := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(fileKey(f))
 			tileHot := kit.Hover(tile)

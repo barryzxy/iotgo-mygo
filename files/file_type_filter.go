@@ -37,7 +37,6 @@ func FileTypeFilter(label string, types []TypeCount, selected *int) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		for i, it := range types {
-
 			on := i == *selected
 			f := FileItem{Name: it.Sample}
 			ink := kindInk(t, f)

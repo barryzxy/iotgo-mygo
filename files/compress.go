@@ -39,7 +39,7 @@ func Compress(label string, before, after int64, o CompressOptions) ui.Element {
 			bar := func(key, name string, bytes int64, ink s.Color) {
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 					kit.Muted(name).Style(s.FontSize(t.Rem(0.8)), s.Width(t.Space(14)), s.NoShrink(true))
-					ui.Box().Style(s.Grow(1)).Children(func() { progressBar(func() float64 { return float64(bytes)/float64(biggest) }, ink) })
+					ui.Box().Style(s.Grow(1)).Children(func() { progressBar(func() float64 { return float64(bytes) / float64(biggest) }, ink) })
 					sizeText(bytes).Style(s.Width(t.Space(16)), s.NoShrink(true), s.TextAlign(s.End))
 				}).Key(key)
 			}

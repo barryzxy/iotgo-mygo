@@ -87,7 +87,6 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 				sort  FileSort
 				width float32
 			}{{o.Name, SortName, 0}, {o.Size, SortSize, sizeW}, {o.Date, SortDate, dateW}} {
-
 				// 表头一共三颗，永增永删，所以这里保留普通 for；「这一列是不是当前排序」
 				// 才是要跟着信号走的东西，收成取值函数，选中态、字色、箭头透明度都读它。
 				on := func() bool { return by.Get() == h.sort }
