@@ -80,6 +80,10 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 [`docs/native-parity.md`](docs/native-parity.md)；mygo 升级时按该文的对照表与
 流程补齐本库，新增或换名锚点后同步更新那张表。
 
+跨代升级（如 v0.11.1 → v1.0）时的逐包口径——读数改信号、绘制只 Peek、`TODO` 标注的
+判定表、以及提交前的闸门顺序——写在 [`更新说明.md`](更新说明.md)，迁完一包就照它的
+第四节把包名加进 `internal/archtest` 的 `migrated1_0`。
+
 ## 版式约定
 
 下面几条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
