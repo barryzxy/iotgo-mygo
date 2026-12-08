@@ -13,46 +13,35 @@ type TerminalWindowOptions struct{ Prompt string }
 
 // TerminalWindow is a terminal window with a blinking caret.
 func TerminalWindow(title string, lines []string, o TerminalWindowOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Prompt, "$")
 	if strings.TrimSpace(title) == "" {
 		panic("desktop: TerminalWindow needs a title")
 	}
-	t := c.Theme()
-	bg, fg := s.Palette.Text, s.Palette.Background
+	t := theme()
+	bg, fg := t.Text, t.Background
 	root := window().Role(ui.RoleGroup).Label(title)
 	return root.Children(func() {
 		titleBar(title, true, nil)
-		// TODO(mygo 1.0): .MaxHeight(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		view := ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(64)), s.Background(bg))
 		view.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(3), t.Space(4))).Children(func() {
 				for i, line := range lines {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
 					if cmd, ok := strings.CutPrefix(line, o.Prompt+" "); ok {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.RichText(func() {
-							ui.Text(o.Prompt+" ").Style(s.TextColor(s.Palette.Success), s.FontWeight(700))
+							ui.Text(o.Prompt+" ").Style(s.TextColor(t.Success), s.FontWeight(700))
 							ui.Text(cmd).Style(s.TextColor(fg), s.FontWeight(600))
 						}).
-							Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true))
+							Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true)).Key(i)
 						continue
 					}
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(fg.Alpha(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(line).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.LineHeight(1.5), s.TextColor(fg.Alpha(0.72)), s.Width(s.Fill))
+					ui.Text(line).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.LineHeight(1.5), s.TextColor(fg.Alpha(0.72)), s.Width(s.Fill)).Key(i)
 				}
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(o.Prompt).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
+					ui.Text(o.Prompt).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(t.Success))
 					caret := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(4)))
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-					blink := caret.Loop("blink", 1100*time.Millisecond, ui.Linear)
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					caret.Style(s.Background(fg.Alpha(unit(blink < 0.5))))
+					// 闪烁交给一条循环动画：光标每帧读它的相位，半周之后翻面。
+					blink := ui.Loop(1100*time.Millisecond, ui.Linear)
+					caret.Style(s.Background(func() s.Color { return fg.Alpha(unit(blink.Get() < 0.5)) }))
 				}).Key("caret")
 			})
 		})

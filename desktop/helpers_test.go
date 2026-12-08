@@ -12,8 +12,28 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
+// buildOf is the last padded view's build signal: a 1.0 view draws once, its
+// props plain values, so a test that changes one bumps this to draw again.
+var buildOf *ui.Signal[int]
+
+func padded(view func()) func() {
+	return func() {
+		build := ui.NewSignal(0)
+		buildOf = build
+		ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() {
+			ui.DynamicOn(build.Get, func(int) { view() })
+		})
+	}
+}
+
+// rebuilt draws the padded view again, for a prop a test changed.
+func rebuilt(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if buildOf == nil {
+		t.Fatal("rebuilt before any padded view")
+	}
+	buildOf.Set(buildOf.Peek() + 1)
+	tt.Frame()
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
@@ -59,7 +79,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -78,19 +98,21 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 	return r
 }
 
-// swapUnderPress presses name, reorders, then releases there.
+// swapUnderPress presses name, reorders, then releases there. The reorder
+// needs the host to draw again: a 1.0 view is made once, so nothing moves
+// under the pointer until the test rebuilds it.
 func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 	t.Helper()
 	r := rectOf(t, tt, name)
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	at := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.Press(at, 0)
 	reorder()
-	tt.Frame()
-	tt.Release(x, y)
+	rebuilt(t, tt)
+	tt.Release(at)
 	tt.Frame()
 }
 
-func within(w float32, view func(c *ui.Context)) func(c *ui.Context) {
+func within(w float32, view func()) func() {
 	return func() { ui.Column().Style(style.Width(w)).Children(func() { view() }) }
 }
 

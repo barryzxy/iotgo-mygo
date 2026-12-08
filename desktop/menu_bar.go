@@ -22,7 +22,6 @@ type Menu struct {
 
 // MenuBar is an app menu bar; opening reports; cue Open.
 func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
-	c := ui.Current()
 	titles, labels := make([]string, len(menus)), []string{}
 	for i, m := range menus {
 		if len(m.Items) == 0 {
@@ -39,84 +38,66 @@ func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 	if strings.TrimSpace(app) == "" || chosen == nil {
 		panic(fmt.Sprintf("desktop: MenuBar %q needs an app name and a chosen command", app))
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Background(s.Palette.
-		SurfaceHover), s.BorderColor(s.Palette.
+	t := theme()
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Background(t.
+		SurfaceHover), s.BorderColor(t.
 		Border), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleMenuBar)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	opens := ui.NewSignal(map[string]*bool{})
+	// 每张菜单一个开关信号：弹层要收起来时由 PopoverBase 写它，外观与图标都读它。
+	// 开着另一张菜单时，这一张要自己收掉——视图不再每帧重建，没人替它做。
+	opens := make([]*ui.Signal[bool], len(menus))
+	for i := range opens {
+		opens[i] = ui.NewSignal(false)
+	}
 	root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(app).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(2)), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
-		for _, m := range menus {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(strconv.Quote(m.Title))
-			open := (*opens)[m.Title]
-			if open == nil {
-				open = new(bool)
-				(*opens)[m.Title] = open
-			}
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			trigger := ui.ButtonBase().Label(m.Title).Role(ui.RoleMenuButton).Expanded(*open).Style(s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius))
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+		for i, m := range menus {
+			open := opens[i]
+			trigger := ui.ButtonBase().Label(m.Title).Role(ui.RoleMenuButton).Expanded(open.Get).Style(s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Key(strconv.Quote(m.Title))
+			triggerHot := kit.Hover(trigger)
 			trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				return s.Palette.Border.Alpha(0.6 * max(unit(trigger.Hovered()), unit(*open)))
+				return t.Border.Alpha(0.6 * max(unit(triggerHot.Get()), unit(open.Get())))
 			}, ui.Snappy).Get))
 			trigger.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(m.Title).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
 			})
-			// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			trigger.OnClick(func() {
-				*open = !*open
-				if *open {
+				if !open.Peek() {
+					for j, other := range opens {
+						if j != i {
+							other.Set(false)
+						}
+					}
 					root.SetChanged()
 					sound.Play(sound.Open)
 					kit.Log("MenuBar", "opened")
 				}
+				open.Set(!open.Peek())
 			})
 			ui.PopoverBase(trigger, open, func(panel ui.Element) {
-				panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(52))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0, 0))
+				panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(52))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(t.Background)).Style(s.BorderWidth(1), s.BorderColor(t.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0, 0))
 				kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
-				// TODO(mygo 1.0): .MaxHeight(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(72)), s.Gap(t.Space(0.5))).Role(ui.RoleMenu).Children(func() {
 					for _, it := range m.Items {
 						item := ui.ButtonBase().Label(it.Label).Role(ui.RoleMenuItem).Style(s.Width(s.Fill), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Key(strconv.Quote(it.Label))
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+						itemHot := kit.Hover(item)
 						item.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-							// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-							return s.Palette.Accent.Alpha(unit(item.Hovered()))
+							return t.Accent.Alpha(unit(itemHot.Get()))
 						}, ui.Snappy).Get))
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						fg := t.Text.Mix(t.AccentText, unit(item.Hovered()))
+						// 前景随悬停走，所以给的是取色函数而不是这一刻的颜色。
+						fg := func(alpha float32) func() s.Color {
+							return func() s.Color { return t.Text.Mix(t.AccentText, unit(itemHot.Get())).Alpha(alpha) }
+						}
 						item.Children(func() {
-							// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Align(s.Center)).Children(func() {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								ui.Text(it.Label).Style(s.FontSize(t.Rem(0.8)), s.TextColor(fg), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+								ui.Text(it.Label).Style(s.FontSize(t.Rem(0.8)), s.TextColor(fg(1)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 								if it.Shortcut != "" {
-									// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-									// TODO(mygo 1.0): .TextColor(fg.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-									// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-									ui.Text(it.Shortcut).Style(s.FontSize(t.Rem(0.74)), s.TextColor(fg.Alpha(0.6)), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
+									ui.Text(it.Shortcut).Style(s.FontSize(t.Rem(0.74)), s.TextColor(fg(0.6)), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
 								}
 							})
 						})
-						// TODO(mygo 1.0): this handler changes *chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 						item.OnClick(func() {
-							*open = false
+							open.Set(false)
 							*chosen = it.Label
 							root.SetChanged()
 							sound.Play(sound.Tap)

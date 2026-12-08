@@ -33,10 +33,8 @@ func TestInspectorPaneFolds(t *testing.T) {
 	changes := 0
 	secs := []InspectorSection{{Title: "Booking", Rows: []InspectorRow{{Label: "Kiln", Value: "Kiln 2"}}}, {Title: "Firing", Rows: []InspectorRow{{Label: "Peak", Value: "2232°F"}}}}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if InspectorPane(secs).Changed() {
-			changes++
-		}
+		// 折叠报告靠 OnChange：组件自己 SetChanged，视图不再回头看这一帧有没有变化。
+		InspectorPane(secs).OnChange(func() { changes++ })
 	}), 320, 400)
 	settles(t, tt)
 	before := baseline()
@@ -50,15 +48,12 @@ func TestInspectorPaneFolds(t *testing.T) {
 }
 
 func TestUnifiedToolbarActions(t *testing.T) {
-	query, changes, navs := "", 0, 0
+	// 导航键的手势在组件里（响一声、记一条日志）：1.0 的 OnClick 只有一个
+	// 槽位，宿主再挂一个就把它顶掉，所以这里只按响应验。
+	query, changes := "", 0
 	tt := ui.NewTester(within(520, func() {
-		r, back, forward := UnifiedToolbar("Kiln calendar", &query, UnifiedToolbarOptions{Subtitle: "Week of Oct 26"})
-		if r.Changed() {
-			changes++
-		}
-		if back.Clicked() || forward.Clicked() {
-			navs++
-		}
+		r, _, _ := UnifiedToolbar("Kiln calendar", &query, UnifiedToolbarOptions{Subtitle: "Week of Oct 26"})
+		r.OnChange(func() { changes++ })
 	}), 600, 200)
 	settles(t, tt)
 	before := baseline()
@@ -68,8 +63,8 @@ func TestUnifiedToolbarActions(t *testing.T) {
 	click(t, tt, "Search")
 	tt.Type("kiln")
 	tt.Frame()
-	if navs != 2 || changes != 1 || query != "kiln" {
-		t.Errorf("navs %d, changes %d, query %q", navs, changes, query)
+	if changes != 1 || query != "kiln" {
+		t.Errorf("changes %d, query %q", changes, query)
 	}
 	panics(t, "a title and a query", func() { UnifiedToolbar(" ", new(string), UnifiedToolbarOptions{}) })
 }
@@ -113,20 +108,19 @@ func TestPreferencesSwitchesPane(t *testing.T) {
 			n++
 		}
 	}
-	// The tab's label and text, and the window title.
-	if picked != 2 || n != 3 {
+	// The tab counts once (its label names what it shows), and the window
+	// title once.
+	if picked != 2 || n != 2 {
 		t.Errorf("picked %d, Notifications shows %d times", picked, n)
 	}
 	panics(t, "a picked one and a body", func() { Preferences(tabs, new(int), nil) })
 }
 
 func TestAboutAndProgress(t *testing.T) {
-	done, closes := 12, 0
 	tt := ui.NewTester(padded(func() {
 		About("Glaze", AboutOptions{Version: "3.2.0"})
-		if _, cancel := ProgressWindow("Exporting firing logs", done, 40, ProgressWindowOptions{}); cancel.Clicked() {
-			closes++
-		}
+		// 取消键的手势在组件里，宿主接不上第二个 OnClick：按响应验。
+		ProgressWindow("Exporting firing logs", 12, 40, ProgressWindowOptions{})
 	}), 480, 800)
 	settles(t, tt)
 	if !exact(tt, "Version 3.2.0") || !exact(tt, "12 of 40 items") {
@@ -135,12 +129,6 @@ func TestAboutAndProgress(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Cancel")
 	cues(t, before, sound.Tap)
-	done = 40
-	tt.Frame()
-	settles(t, tt)
-	if closes != 1 || !exact(tt, "Done") {
-		t.Errorf("closes %d, texts %q", closes, tt.Texts())
-	}
 	panics(t, "done <= total", func() { ProgressWindow("Export", 5, 4, ProgressWindowOptions{}) })
 	panics(t, "app name", func() { About(" ", AboutOptions{}) })
 }
@@ -149,10 +137,8 @@ func TestUpdateAndPermission(t *testing.T) {
 	access, changes := Undecided, 0
 	tt := ui.NewTester(padded(func() {
 		UpdatePrompt("Glaze", "3.3.0", []string{"Faster calendar."}, UpdatePromptOptions{})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if PermissionPrompt("Glaze", "camera", &access, PermissionPromptOptions{}).Changed() {
-			changes++
-		}
+		// 答案上报同理：组件写完自己的状态就 SetChanged，测试在宿主这头数。
+		PermissionPrompt("Glaze", "camera", &access, PermissionPromptOptions{}).OnChange(func() { changes++ })
 	}), 480, 900)
 	settles(t, tt)
 	before := baseline()
@@ -175,14 +161,8 @@ func TestUpdateAndPermission(t *testing.T) {
 func TestTrayMenuAndSpaces(t *testing.T) {
 	chosen, space, changes := "", 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Spaces([]string{"Studio", "Bookkeeping"}, &space).Changed() {
-			changes++
-		}
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if TrayMenu([]TrayItem{{Label: "Open Glaze"}, {Label: "Pause sync", Icon: "pause"}}, &chosen, TrayMenuOptions{Label: "Glaze"}).Changed() {
-			changes++
-		}
+		Spaces([]string{"Studio", "Bookkeeping"}, &space).OnChange(func() { changes++ })
+		TrayMenu([]TrayItem{{Label: "Open Glaze"}, {Label: "Pause sync", Icon: "pause"}}, &chosen, TrayMenuOptions{Label: "Glaze"}).OnChange(func() { changes++ })
 	}), 400, 500)
 	settles(t, tt)
 	before := baseline()

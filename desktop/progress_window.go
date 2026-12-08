@@ -15,7 +15,6 @@ type ProgressWindowOptions struct{ Detail, Count, Cancel, Done, Icon string }
 
 // ProgressWindow shows a task's progress with a cancel; cue Tap.
 func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (root, cancel ui.Element) {
-	c := ui.Current()
 	def(&o.Count, "%d of %d items")
 	def(&o.Cancel, "Cancel")
 	def(&o.Done, "Done")
@@ -23,52 +22,44 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 	if strings.TrimSpace(title) == "" || total <= 0 || done < 0 || done > total {
 		panic(fmt.Sprintf("desktop: ProgressWindow %q needs 0 <= done <= total and total > 0, got %d of %d", title, done, total))
 	}
-	t := c.Theme()
+	t := theme()
 	finished := done == total
 	root = window().Role(ui.RoleGroup)
 	root.Children(func() {
 		titleBar(title, true, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Start), s.Padding(t.Space(4))).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(finished)
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Start), s.Padding(t.Space(4))).Key(finished).Children(func() {
 			mark := o.Icon
 			if finished {
 				mark = "check"
 			}
 			ink := t.Accent.Mix(t.Success, unit(finished))
 			kit.Arrive(tile(mark, ink, t.Space(10)), s.Transform{Scale: 0.7}, 0)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if o.Detail != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Detail).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
-				bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(999), s.Background(s.Palette.SurfaceHover)).Key("bar")
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				fill := ui.AnimateTo(func() float32 { return float32(done) / float32(total) }, ui.Smooth).Get()
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				paint := ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.Success, unit(finished)) }, ui.Snappy).Get()
+				bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(999), s.Background(t.SurfaceHover)).Key("bar")
+				// 进度是装配时的定值：Draw 每帧照画，读的是闭包里的数，不碰信号。
+				part := float32(done) / float32(total)
+				barInk := t.Accent.Mix(t.Success, unit(finished))
 				bar.Draw(func(p *ui.Painter, r ui.Rect) {
-					if fill > 0 {
-						p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, paint, r.H/2)
+					if part > 0 {
+						p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * part, H: r.H}, barInk, r.H/2)
 					}
 				})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Numeric(fmt.Sprintf(o.Count, done, total)).Style(s.FontSize(t.Rem(0.74)), s.TextColor(s.Palette.TextMuted), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					kit.Numeric(fmt.Sprintf(o.Count, done, total)).Style(s.FontSize(t.Rem(0.74)), s.TextColor(t.TextMuted), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					label := o.Cancel
 					if finished {
 						label = o.Done
 					}
-					cancel = kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))).Key("cancel")
-					cancel.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(cancel.Hovered())) }, ui.Snappy).Get))
+					cancel = kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(t.Border))).Key("cancel")
+					cancelHot := kit.Hover(cancel)
+					cancel.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(cancelHot.Get()))
+					}, ui.Snappy).Get))
 					cancel.Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(label).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 					})
 					cancel.OnClick(func() {

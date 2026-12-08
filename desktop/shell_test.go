@@ -10,13 +10,11 @@ import (
 )
 
 func TestWindowFrameAndLights(t *testing.T) {
-	presses := 0
+	// 三颗灯的手势在组件里：1.0 的 OnClick 只有一个槽位，宿主再挂一个就把它
+	// 顶掉，所以两下点击只按响的声验。
 	tt := ui.NewTester(padded(func() {
 		WindowFrame("Kiln calendar", WindowFrameOptions{}, func() { ui.Text("Kiln 2 · cone 6") })
-		_, close, _, zoom := TrafficLights(TrafficLightsOptions{})
-		if close.Clicked() || zoom.Clicked() {
-			presses++
-		}
+		TrafficLights(TrafficLightsOptions{})
 	}), 480, 400)
 	settles(t, tt)
 	if !exact(tt, "Kiln 2 · cone 6") {
@@ -26,18 +24,14 @@ func TestWindowFrameAndLights(t *testing.T) {
 	click(t, tt, "Close")
 	click(t, tt, "Zoom")
 	cues(t, before, sound.Tap, sound.Tap)
-	if presses != 2 {
-		t.Errorf("presses %d", presses)
-	}
 	panics(t, "a title and a body", func() { WindowFrame("Kiln", WindowFrameOptions{}, nil) })
 }
 
 func TestTitleTabsPickAndReorder(t *testing.T) {
-	tabs, picked, adds := []string{"Kiln calendar", "Members", "Invoices"}, 0, 0
+	// 加号的手势在组件里，宿主再挂 OnClick 会顶掉它：按响的那一声验。
+	tabs, picked := []string{"Kiln calendar", "Members", "Invoices"}, 0
 	tt := ui.NewTester(padded(func() {
-		if _, add := TitleTabs(tabs, &picked, TitleTabsOptions{}); add.Clicked() {
-			adds++
-		}
+		TitleTabs(tabs, &picked, TitleTabsOptions{})
 	}), 520, 300)
 	settles(t, tt)
 	before := baseline()
@@ -45,8 +39,8 @@ func TestTitleTabsPickAndReorder(t *testing.T) {
 	click(t, tt, "Members")
 	click(t, tt, "New tab")
 	cues(t, before, sound.Select, sound.Tap)
-	if picked != 1 || adds != 1 {
-		t.Errorf("picked %d, adds %d", picked, adds)
+	if picked != 1 {
+		t.Errorf("picked %d", picked)
 	}
 	swapUnderPress(t, tt, "Invoices", func() { tabs[0], tabs[2] = tabs[2], tabs[0] })
 	if picked != 1 {
@@ -66,10 +60,7 @@ func menus() []Menu {
 func TestMenuBarOpensOneAndChooses(t *testing.T) {
 	chosen, changes := "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MenuBar("Glaze", menus(), &chosen).Changed() {
-			changes++
-		}
+		MenuBar("Glaze", menus(), &chosen).OnChange(func() { changes++ })
 	}), 480, 400)
 	settles(t, tt)
 	before := baseline()
@@ -105,10 +96,7 @@ func TestDockReportsEveryClick(t *testing.T) {
 	apps := []DockApp{{Name: "Glaze", Icon: "flame", Badge: 3}, {Name: "Mail", Icon: "mail", Badge: 120}, {Name: "Calendar", Icon: "calendar"}}
 	opened, changes := "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Dock(apps, &opened).Changed() {
-			changes++
-		}
+		Dock(apps, &opened).OnChange(func() { changes++ })
 	}), 480, 300)
 	settles(t, tt)
 	if !exact(tt, "99") {
@@ -126,7 +114,7 @@ func TestDockReportsEveryClick(t *testing.T) {
 	settles(t, tt)
 	still := bytes.Clone(tt.Image().Pix)
 	r := rectOf(t, tt, "Glaze")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	tt.Advance(time.Second)
 	if bytes.Equal(still, tt.Image().Pix) {
@@ -185,22 +173,16 @@ func TestWindowSwitcherCycles(t *testing.T) {
 func TestDesktopIconSelectsThenOpens(t *testing.T) {
 	selected, opened, changes := false, 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DesktopIcon("Firing logs", "folder", &selected, &opened).Changed() {
-			changes++
-		}
+		DesktopIcon("Firing logs", "folder", &selected, &opened).OnChange(func() { changes++ })
 	}), 300, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Firing logs")
 	tt.Advance(time.Second)
 	r := rectOf(t, tt, "Firing logs")
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Release(x, y)
-	tt.Press(x, y)
-	tt.Release(x, y)
-	tt.Frame()
+	at := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	// 双击是按下事件自带的点击数，两次单击不会连成一次双击。
+	tt.ClickCount(at, 2)
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
 	cues(t, before, sound.Select, sound.Open, sound.Open)
@@ -214,9 +196,9 @@ func TestNotificationCenterGroupsAndClears(t *testing.T) {
 	notes := []DesktopNote{{ID: "a", App: "Glaze", Icon: "flame", Title: "Kiln 2 is cooling"}, {ID: "b", App: "Glaze", Icon: "flame", Title: "Waitlist"},
 		{ID: "c", App: "Mail", Icon: "mail", Title: "Daniel Okafor"}}
 	tt := ui.NewTester(padded(func() {
-		if _, clear := NotificationCenter(notes, NotificationCenterOptions{}); clear.Clicked() {
-			notes = nil
-		}
+		// 清空的手势在组件里（响一声、记一条日志），宿主接不上第二个 OnClick；
+		// 列表怎么收由调用者决定，这里看组件报的那一声。
+		NotificationCenter(notes, NotificationCenterOptions{})
 	}), 480, 600)
 	settles(t, tt)
 	if !exact(tt, "2") || !exact(tt, "1") {
@@ -226,6 +208,8 @@ func TestNotificationCenterGroupsAndClears(t *testing.T) {
 	click(t, tt, "Clear all")
 	settles(t, tt)
 	cues(t, before, sound.Delete)
+	tt = ui.NewTester(padded(func() { NotificationCenter(nil, NotificationCenterOptions{}) }), 480, 600)
+	settles(t, tt)
 	if !exact(tt, "No notifications") {
 		t.Errorf("no empty state: %q", tt.Texts())
 	}
@@ -251,11 +235,11 @@ func TestControlCenterToggles(t *testing.T) {
 }
 
 func TestHUDFadesAfterChange(t *testing.T) {
-	level := float32(0.5)
+	level := ui.NewSignal(float32(0.5))
 	tt := ui.NewTester(padded(func() { VolumeHUD(level, VolumeHUDOptions{}) }), 300, 300)
 	tt.Advance(3 * time.Second)
 	gone := bytes.Clone(tt.Image().Pix)
-	level = 0.6
+	level.Set(0.6)
 	tt.Frame()
 	tt.Advance(300 * time.Millisecond)
 	if bytes.Equal(gone, tt.Image().Pix) {
@@ -265,7 +249,7 @@ func TestHUDFadesAfterChange(t *testing.T) {
 	if !bytes.Equal(gone, tt.Image().Pix) {
 		t.Error("the overlay did not fade")
 	}
-	panics(t, "level 0 to 1", func() { BrightnessHUD(2, BrightnessHUDOptions{}) })
+	panics(t, "level 0 to 1", func() { BrightnessHUD(ui.NewSignal(float32(2)), BrightnessHUDOptions{}) })
 }
 
 func TestBatteryPercent(t *testing.T) {
@@ -286,10 +270,7 @@ func TestWifiItemJoins(t *testing.T) {
 	nets := []Network{{Name: "Kiln Studio", Bars: 3, Secure: true}, {Name: "Kiln Guest", Bars: 1}}
 	current, changes := "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if WifiItem(nets, &current, WifiItemOptions{}).Changed() {
-			changes++
-		}
+		WifiItem(nets, &current, WifiItemOptions{}).OnChange(func() { changes++ })
 	}), 400, 400)
 	settles(t, tt)
 	before := baseline()

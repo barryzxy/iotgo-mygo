@@ -18,7 +18,6 @@ type TrayMenuOptions struct{ Label, Icon string }
 
 // TrayMenu is a tray command menu; opening reports; cue Open.
 func TrayMenu(items []TrayItem, chosen *string, o TrayMenuOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Label, "Tray")
 	def(&o.Icon, "app-window")
 	labels := make([]string, len(items))
@@ -29,66 +28,52 @@ func TrayMenu(items []TrayItem, chosen *string, o TrayMenuOptions) ui.Element {
 	if len(items) == 0 || chosen == nil {
 		panic(fmt.Sprintf("desktop: TrayMenu %q needs items and a chosen command", o.Label))
 	}
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(s.Align(s.Start)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.NewSignal(false)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		trigger := kit.Press(ui.ButtonBase().Label(o.Label).Role(ui.RoleMenuButton).Expanded(*open).Style(s.Padding(t.Space(1.5)), s.Radius(t.Radius)))
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0.6 * max(unit(trigger.Hovered()), unit(*open))) }, ui.Snappy).Get))
+		trigger := kit.Press(ui.ButtonBase().Label(o.Label).Role(ui.RoleMenuButton).Expanded(open.Get).Style(s.Padding(t.Space(1.5)), s.Radius(t.Radius)))
+		triggerHot := kit.
+			Hover(trigger)
+
+		trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Border.Alpha(0.6 * max(unit(triggerHot.Get()), unit(open.Get()))) }, ui.Snappy).Get))
 		trigger.Children(func() { glyph(o.Icon, 16) })
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		trigger.OnClick(func() {
-			*open = !*open
-			if *open {
+			open.Set(!open.Peek())
+			if open.Peek() {
 				root.SetChanged()
 				sound.Play(sound.Open)
 				kit.Log("TrayMenu", "opened")
 			}
 		})
 		ui.PopoverBase(trigger, open, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(56))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0, 0))
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(56))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(t.Background)).Style(s.BorderWidth(1), s.BorderColor(t.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
-			// TODO(mygo 1.0): .MaxHeight(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(72)), s.Gap(t.Space(0.5))).Role(ui.RoleMenu).Children(func() {
 				for _, it := range items {
 					item := ui.ButtonBase().Label(it.Label).Role(ui.RoleMenuItem).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Key(strconv.Quote(it.Label))
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					itemHot := kit.Hover(
+						item)
+
 					item.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						return s.Palette.Accent.Alpha(unit(item.Hovered()))
+						return t.Accent.Alpha(unit(itemHot.Get()))
 					}, ui.Snappy).Get))
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					fg := t.Text.Mix(t.AccentText, unit(item.Hovered()))
+					// 悬停变色交给取色函数：装配时读一次的话，颜色就停在初始值上。
+					fg := func() s.Color { return t.Text.Mix(t.AccentText, unit(itemHot.Get())) }
 					item.Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 							if it.Icon != "" {
-								// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								glyph(it.Icon, 14).Style(s.TextColor(fg))
 							}
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(it.Label).Style(s.FontSize(t.Rem(0.8)), s.TextColor(fg), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 							if it.Shortcut != "" {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .TextColor(fg.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								ui.Text(it.Shortcut).Style(s.FontSize(t.Rem(0.74)), s.TextColor(fg.Alpha(0.6)), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
+								ui.Text(it.Shortcut).Style(s.FontSize(t.Rem(0.74)), s.TextColor(func() s.Color { return fg().Alpha(0.6) }), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
 							}
 						})
 					})
-					// TODO(mygo 1.0): this handler changes *open, *chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					item.OnClick(func() {
-						*open = false
+						open.Set(false)
 						*chosen = it.Label
 						root.SetChanged()
 						sound.Play(sound.Tap)

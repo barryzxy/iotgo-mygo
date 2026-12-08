@@ -145,6 +145,10 @@ var migrated1_0 = map[string]bool{
 	// 信号读在 Dynamic 自己那段（Children 闭包里读会被 vet 拦），测试按点击
 	// 后断言状态改写。
 	"devtools": true,
+	// 桌面件：主题经 theme() 的 Untrack 读一次，宿主指针经 host/bind 镜像成
+	// 信号；绘制里的进度条按定值画，折叠转角绑信号本身，测试按 1.0 的点击、
+	// 双击与「宿主重画后按下落空」改写。
+	"desktop": true,
 }
 
 // checkImports enforces downward imports between module packages.

@@ -5,13 +5,19 @@ import "github.com/egoist/mygo/ui"
 // BrightnessHUDOptions name the overlay.
 type BrightnessHUDOptions struct{ Label string }
 
-// BrightnessHUD shows brightness, fading after a change.
-func BrightnessHUD(level float32, o BrightnessHUDOptions) ui.Element {
+// BrightnessHUD shows brightness, fading after a change. level is a signal: the
+// overlay comes back each time the app writes a new one.
+func BrightnessHUD(level *ui.Signal[float32], o BrightnessHUDOptions) ui.Element {
 	def(&o.Label, "Brightness")
-	share("BrightnessHUD", o.Label, level)
-	mark := "sun-medium"
-	if level < 0.5 {
-		mark = "sun"
+	if level == nil {
+		panic("desktop: BrightnessHUD needs a level")
 	}
-	return hud(o.Label, mark, level)
+	share("BrightnessHUD", o.Label, level.Peek())
+	mark := func() string {
+		if level.Get() < 0.5 {
+			return "sun"
+		}
+		return "sun-medium"
+	}
+	return hud(o.Label, mark, level.Get)
 }

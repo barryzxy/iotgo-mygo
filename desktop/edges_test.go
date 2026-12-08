@@ -3,45 +3,41 @@ package desktop
 import (
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// focusHolds clicks name, shows optional copy, then presses Space.
-func focusHolds(t *testing.T, what, name string, more *bool, hits *int, view func(c *ui.Context)) {
+// focusHolds clicks name, makes room above the view, then presses Space:
+// the press must reach the same action, so the two clicks play two cues.
+func focusHolds(t *testing.T, what, name string, more *ui.Signal[bool], view func()) {
 	t.Helper()
-	tt := ui.NewTester(padded(view), 520, 700)
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(style.Fill)).Children(func() {
+			// Room above pushes the view down without remaking it, as a
+			// line of copy above it does: the elements stay.
+			ui.Show(more.Get, func() { ui.Box().Style(style.Width(style.Fill), style.Height(120)) })
+			view()
+		})
+	}), 520, 700)
 	settles(t, tt)
+	before := baseline()
 	click(t, tt, name)
-	*more = true
+	more.Set(true)
 	tt.Frame()
 	settles(t, tt)
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
-	if *hits != 2 {
-		t.Errorf("%s: %d activations after copy appeared, want 2", what, *hits)
+	if got := heard(before); len(got) != 2 {
+		t.Errorf("%s: %d activations after copy appeared, want 2", what, len(got))
 	}
 }
 
 func TestActionsKeepFocus(t *testing.T) {
-	more, hits := false, 0
-	focusHolds(t, "ProgressWindow", "Cancel", &more, &hits, func() {
-		o := ProgressWindowOptions{}
-		if more {
-			o.Detail = "Exporting kiln logs to the studio drive"
-		}
-		if _, cancel := ProgressWindow("Export", 3, 10, o); cancel.Clicked() {
-			hits++
-		}
+	focusHolds(t, "ProgressWindow", "Cancel", ui.NewSignal(false), func() {
+		ProgressWindow("Export", 3, 10, ProgressWindowOptions{})
 	})
-	more, hits = false, 0
-	focusHolds(t, "UpdatePrompt", "Install update", &more, &hits, func() {
-		var notes []string
-		if more {
-			notes = []string{"Faster kiln calendar"}
-		}
-		if _, install, _ := UpdatePrompt("Glaze", "3.2", notes, UpdatePromptOptions{}); install.Clicked() {
-			hits++
-		}
+	focusHolds(t, "UpdatePrompt", "Install update", ui.NewSignal(false), func() {
+		UpdatePrompt("Glaze", "3.2", nil, UpdatePromptOptions{})
 	})
 }
 
