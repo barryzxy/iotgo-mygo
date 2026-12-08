@@ -74,7 +74,6 @@ func TestIconButtons(t *testing.T) {
 func TestFab(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		kit.Click(Fab("Add", "plus"), sound.Pop, func() {
 			clicks++
 		})
