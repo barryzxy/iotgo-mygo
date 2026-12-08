@@ -15,7 +15,7 @@ func LevelMeter(label string, level func() float64) ui.Element {
 	if label == "" {
 		panic("feedback: LevelMeter needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	const n = 12
 	// 校验留给下面那几条 compute：level 读的是信号，视图体里调一次就成了没有 watcher
 	// 的读。Range 收 FloatValue，把 getter 交出去才跟着变。

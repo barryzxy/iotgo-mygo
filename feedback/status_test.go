@@ -41,7 +41,7 @@ func TestQuotaAndStorage(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Gap(8), style.Width(300)).Children(func() {
 			QuotaBar("Seats", used.Get, 100, QuotaBarOptions{})
 			StorageBar("Disk", []StoragePart{{"Photos", 40, th.Accent}, {"Apps", 20, th.Success}}, 128, StorageBarOptions{})

@@ -13,7 +13,7 @@ func BarsLoader(label string) ui.Element {
 	if label == "" {
 		panic("feedback: BarsLoader needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w := t.Space(1)
 	return ui.Box().Style(style.Width(w*9), style.Height(t.Space(6))).Style(style.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()

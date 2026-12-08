@@ -18,7 +18,7 @@ func UnlockToast(title, text string, open *ui.Signal[bool]) ui.Element {
 	if title == "" || open == nil {
 		panic("feedback: UnlockToast needs a title and open state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Align(s.Start))
 	return root.Children(func() {
 		ui.Show(open, func() {
@@ -44,10 +44,8 @@ func UnlockToast(title, text string, open *ui.Signal[bool]) ui.Element {
 				card.Repaint()
 			})
 			card.Children(func() {
-				// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.TextColor(s.Palette.
 					Warning)).Children(func() { ui.Icon(icon.Must("trophy")).Style(s.Width(t.Space(5)), s.Height(t.Space(5))) })
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
 					ui.Text(title).Style(s.FontWeight(s.Bold))
 					if text != "" {

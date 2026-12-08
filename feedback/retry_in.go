@@ -56,7 +56,7 @@ func RetryIn(at time.Time, o RetryInOptions) ui.Element {
 			cancel()
 		}
 	})
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.ButtonBase().Label(func() string { return label.Get() }).Disabled(func() bool { return waiting.Get() }).Style(
 		s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 		s.Background(s.Palette.Surface), s.Hover(s.Background(s.Palette.SurfaceHover)),

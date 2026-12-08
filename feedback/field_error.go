@@ -14,7 +14,7 @@ import (
 // 的那个计数再也不会第二次变动：删掉它，留下挂载这一次抖动，就是这一版能做的事。
 func FieldError(message string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		if message == "" {

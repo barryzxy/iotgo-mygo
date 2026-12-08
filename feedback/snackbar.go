@@ -14,7 +14,7 @@ func Snackbar(message, action string, open *ui.Signal[bool]) (root, act ui.Eleme
 	if message == "" || open == nil {
 		panic("feedback: Snackbar needs a message and open state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	fill, ink := s.Palette.Inverse, s.Palette.InverseText
 	if fill.A == 0 {
 		fill = s.Palette.Text

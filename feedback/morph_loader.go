@@ -16,7 +16,7 @@ func MorphLoader(label string) ui.Element {
 	if label == "" {
 		panic("feedback: MorphLoader needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := t.Space(6)
 	return ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()

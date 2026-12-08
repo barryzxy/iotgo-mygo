@@ -14,7 +14,7 @@ func StripedProgress(label string, value func() float64) ui.Element {
 		panic("feedback: StripedProgress needs a label")
 	}
 	fraction("StripedProgress", value())
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	h := t.Space(2.5)
 	root := ui.Box().Style(s.Width(s.Fill), s.Height(h), s.Radius(h/2), s.Background(s.Palette.Border), s.Overflow(s.Clip)).
 		Role(ui.RoleProgress).Label(label).Range(0, 1, value())

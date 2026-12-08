@@ -29,21 +29,15 @@ func NotFound(o NotFoundOptions) (root, home ui.Element) {
 	if o.Home == "" {
 		o.Home = "Go home"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.AlignSelf(s.Center), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(theme.InsetSection.Pad())).
 		Role(ui.RoleStatus).Label(o.Title)
 	kit.Arrive(root, s.Transform{Y: t.Space(3)}, 0)
 	root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(s.Palette.Accent.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		code := ui.Text(o.Code).Style(s.FontSize(t.Rem(4)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent.Alpha(0.85)))
 		kit.Arrive(code, s.Transform{Scale: 0.8}, 0)
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)))
 		kit.Muted(o.Text).Style(s.TextAlign(s.Center))
-		// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		home = button(o.Home, true).Style(s.Margin(t.Space(2), 0, 0, 0))
 		kit.Click(home, sound.Tap, func() {
 			kit.Log("NotFound", "home")

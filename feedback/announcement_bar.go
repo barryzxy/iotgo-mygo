@@ -31,7 +31,7 @@ func AnnouncementBar(messages []string, o AnnouncementBarOptions) ui.Element {
 	if o.Every < 0 {
 		panic("feedback: AnnouncementBar needs a positive Every")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	h := t.Space(9)
 	root := ui.Box().Style(s.Width(s.Fill), s.Height(h), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.Overflow(s.ClipY)).Role(ui.RoleStatus)
 	index := ui.NewSignal(0)

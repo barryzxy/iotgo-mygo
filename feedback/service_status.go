@@ -55,7 +55,7 @@ func ServiceStatus(services []Service, o ServiceStatusOptions) ui.Element {
 	if o.Uptime == "" {
 		o.Uptime = "%.2f%%"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	tints := [3]style.Color{style.Palette.Success, style.Palette.Warning, style.Palette.Danger}
 	root := kit.Card().Style(style.Width(style.Fill), style.Gap(1)).Dividers(style.Rule{Width: 1, Color: style.Palette.Border})
 	return root.Children(func() {
@@ -63,14 +63,9 @@ func ServiceStatus(services []Service, o ServiceStatusOptions) ui.Element {
 			row := ui.Row().Style(style.Gap(t.Space(3)), style.Padding(t.Space(2.5), t.Space(3))).Role(ui.RoleStatus).Label(s.Name).Key(s.Name)
 			kit.Arrive(row, style.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				dot := ui.Box().Style(style.Width(t.Space(2)), style.Height(t.Space(2))).Style(style.Radius(999))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				dot.Style(style.Background(ui.AnimateColorTo(func() style.Color { return tints[s.State] }, quick).Get))
 				ui.Text(s.Name).Style(style.Grow(1))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.States[s.State]).Style(style.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MinWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf(o.Uptime, s.Uptime*100)).Style(style.FontSize(t.Rem(0.85)), style.MinWidth(t.Space(16)), style.TextAlign(style.End))
 			})
 		}

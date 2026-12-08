@@ -25,7 +25,7 @@ func QuotaBar(label string, used func() float64, limit float64, o QuotaBarOption
 	if o.Format == "" {
 		o.Format = "%.0f of %.0f"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	rad := t.Space(0.75)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
 	return root.Children(func() {

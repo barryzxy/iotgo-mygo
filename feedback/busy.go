@@ -13,7 +13,7 @@ func Busy(busy func() bool, working, done string) ui.Element {
 	if working == "" || done == "" {
 		panic("feedback: Busy needs working and done text")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start)).Role(ui.RoleStatus).
 		Label(func() string {
 			if busy() {

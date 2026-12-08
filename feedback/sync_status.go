@@ -49,7 +49,7 @@ func SyncStatus(state func() SyncState, o SyncStatusOptions) ui.Element {
 	if o.Failed == "" {
 		o.Failed = "Sync failed"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.AlignSelf(s.Start)).Role(ui.RoleStatus).
 		Label(func() string { text, _, _ := syncLook(state(), o); return text })
 	return root.Children(func() {

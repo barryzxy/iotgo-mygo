@@ -22,7 +22,7 @@ func SaveStatus(saving func() bool, o SaveStatusOptions) ui.Element {
 	if o.Saved == "" {
 		o.Saved = "Saved"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.AlignSelf(s.Start), s.TextColor(s.Palette.TextMuted)).Role(ui.RoleStatus).
 		Label(func() string {
 			if saving() {

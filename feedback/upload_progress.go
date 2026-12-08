@@ -31,7 +31,7 @@ func validateUploads(uploads []Upload) {
 // UploadProgress is file rows with bars that come and go.
 func UploadProgress(uploads func() []Upload) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	validateUploads(uploads())
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	return root.Children(func() {

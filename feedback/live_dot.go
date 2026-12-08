@@ -20,25 +20,19 @@ func LiveDot(o LiveDotOptions) ui.Element {
 	if o.Text == "" {
 		o.Text = "LIVE"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.AlignSelf(s.Start), s.Padding(theme.InsetChip.Pad()), s.Radius(999), s.Background(s.Palette.
 		Danger.Alpha(0.12))).Role(ui.RoleStatus).Label(o.Text)
 	return root.Children(func() {
 		d := t.Space(2)
 		ui.Box().Style(s.Width(d), s.Height(d)).Children(func() {
 			halo := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Radius(999))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			pulse := ui.Loop(1200*time.Millisecond, ui.EaseOut)
 			halo.Style(s.Background(func() s.Color {
 				return s.Palette.Danger.Alpha(0.5 * (1 - pulse.Get()))
 			}), s.ScaleX(func() float32 { return 1 + 1.2*pulse.Get() }), s.ScaleY(func() float32 { return 1 + 1.2*pulse.Get() }))
 			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Radius(999), s.Background(s.Palette.Danger))
 		})
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .LetterSpacing(t.Rem(0.04)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.LetterSpacing(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Text).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.75)), s.LetterSpacing(t.Rem(0.04)), s.TextColor(s.Palette.Danger))
 	})
 }

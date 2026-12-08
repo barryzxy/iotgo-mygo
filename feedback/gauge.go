@@ -25,7 +25,7 @@ func Gauge(label string, value func() float64, lo, hi float64, o GaugeOptions) u
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w := t.Space(1.5)
 	// value 可能读的是信号，视图体里调一次就成了没有 watcher 的读：Range 收
 	// FloatValue，把 getter 交出去才跟着变。

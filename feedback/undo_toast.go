@@ -34,7 +34,7 @@ func UndoToast(message string, open *ui.Signal[bool], o UndoToastOptions) (root,
 	if o.For == 0 {
 		o.For = 5 * time.Second
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Align(s.Start))
 	root.Children(func() {
 		ui.Show(open, func() {

@@ -25,7 +25,7 @@ func LoadingVeil(loading func() bool, o LoadingVeilOptions, content func()) ui.E
 	if o.Label == "" {
 		o.Label = "Loading"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Radius(t.Radius), s.Overflow(s.Clip))
 	if o.Lines > 0 || o.Avatar {
 		return root.Children(func() {

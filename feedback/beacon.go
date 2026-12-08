@@ -16,7 +16,7 @@ func Beacon(label, tip string) ui.Element {
 	if label == "" || tip == "" {
 		panic("feedback: Beacon needs a label and a tip")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	d := t.Space(3)
 	open := ui.NewSignal(false)
 	root := ui.ButtonBase().Label(label).Style(s.Width(d*2), s.Height(d*2), s.NoShrink(true))

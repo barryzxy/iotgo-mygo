@@ -14,7 +14,7 @@ func Signal(label string, strength func() int) ui.Element {
 	if label == "" || s0 < 0 || s0 > 4 {
 		panic("feedback: Signal needs a label and a strength from 0 to 4")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(0.5)), s.Height(t.Space(4)), s.Align(s.End), s.AlignSelf(s.Start)).
 		Role(ui.RoleMeter).Label(label).Range(0, 4, float64(s0))
 	return root.Children(func() {

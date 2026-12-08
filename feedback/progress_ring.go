@@ -23,7 +23,7 @@ func ProgressRing(label string, value func() float64, o ProgressRingOptions) ui.
 	if o.Format == "" {
 		o.Format = "%.0f%%"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size, w := t.Space(16), t.Space(1.5)
 	// Range 收 FloatValue：把 getter 交出去才跟着变，视图体里调一次是白读。
 	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleProgress).Label(label).

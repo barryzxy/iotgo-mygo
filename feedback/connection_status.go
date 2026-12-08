@@ -47,7 +47,7 @@ func ConnectionStatus(state func() Connection, o ConnectionStatusOptions) ui.Ele
 	if o.Offline == "" {
 		o.Offline = "Offline"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start)).Role(ui.RoleStatus).
 		Label(func() string { text, _ := connectionLook(state(), o); return text })
 	return root.Children(func() {

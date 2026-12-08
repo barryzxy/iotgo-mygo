@@ -27,7 +27,7 @@ func Spinner(label string, o SpinnerOptions) ui.Element {
 	if label == "" {
 		panic("feedback: Spinner needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	var size float32
 	switch o.Size {
 	case SpinSmall:

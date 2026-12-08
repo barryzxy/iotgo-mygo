@@ -193,7 +193,7 @@ func TestSnackbarInk(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		th.Inverse = th.Accent
 		c.SetTheme(&th)
 		Snackbar("MMMM", "", open)

@@ -24,7 +24,7 @@ func StepCount(step func() int, total int, o StepCountOptions) ui.Element {
 	if o.Format == "" {
 		o.Format = "Step %d of %d"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
 	return root.Children(func() {
 		kit.Numeric(func() string { return fmt.Sprintf(o.Format, step(), total) }).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(t.Rem(0.85)))

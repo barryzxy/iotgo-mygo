@@ -23,7 +23,7 @@ func Strength(label string, score func() int, o StrengthOptions) ui.Element {
 	if o.Words == ([4]string{}) {
 		o.Words = [4]string{"Weak", "Fair", "Good", "Strong"}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	tints := [4]s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.Accent, s.Palette.Success}
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleMeter).Label(label).
 		Value(func() string {

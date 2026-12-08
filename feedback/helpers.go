@@ -95,8 +95,7 @@ func fraction(component string, v float64) float32 {
 // button is a quiet action button that presses in.
 func button(label string, primary bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))
 	if primary {
 		b.Style(
@@ -121,7 +120,7 @@ func closer(label string) ui.Element { return cross(ui.ButtonBase().Label(label)
 // cross styles b as a small cross button.
 func cross(b ui.Element) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b.Style(s.Width(t.Space(7)), s.Height(t.Space(7)), s.Radius(t.Radius), s.TextColor(s.Palette.TextMuted),
 		s.Hover(s.Background(s.Palette.Text.Alpha(0.08))))
 	return kit.Press(b).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
@@ -130,7 +129,7 @@ func cross(b ui.Element) ui.Element {
 // sheen paints a skeleton block with a band sweeping by.
 func sheen(e ui.Element, radius float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	base := s.Palette.Text.Alpha(0.07)
 	shine := s.Palette.Text.Alpha(0.13)
 	return e.Role(ui.RoleNone).Draw(func(p *ui.Painter, r ui.Rect) {

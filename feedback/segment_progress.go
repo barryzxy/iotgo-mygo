@@ -14,7 +14,7 @@ func SegmentProgress(label string, n int, done func() int) ui.Element {
 	if label == "" || n < 1 || d0 < 0 || d0 > n {
 		panic("feedback: SegmentProgress needs a label, n >= 1 and 0 <= done <= n")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Role(ui.RoleProgress).Label(label).Range(0, float64(n), float64(d0))
 	return root.Children(func() {
 		for i := range n {

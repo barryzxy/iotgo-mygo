@@ -26,7 +26,7 @@ func Banner(message, action string, open *ui.Signal[bool], o BannerOptions) (roo
 	if o.Close == "" {
 		o.Close = "Dismiss"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	col, glyph := look(t, o.Tone)
 	root = ui.Column().Style(s.Width(s.Fill), s.Overflow(s.ClipY))
 	root.Children(func() {

@@ -13,7 +13,7 @@ func Attention(on func() bool, content func()) ui.Element {
 	if content == nil {
 		panic("feedback: Attention needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		content()

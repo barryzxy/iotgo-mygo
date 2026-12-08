@@ -13,7 +13,7 @@ func DotsLoader(label string) ui.Element {
 	if label == "" {
 		panic("feedback: DotsLoader needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	d := t.Space(2)
 	return ui.Box().Style(s.Width(d*5), s.Height(d*3)).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
