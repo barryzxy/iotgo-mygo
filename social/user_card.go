@@ -14,7 +14,7 @@ func UserCard(user User, open *bool) ui.Element {
 	if open == nil {
 		panic("social: UserCard " + user.Name + " needs state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	shown := ptrBool(open)
 	//// The card follows the pointer as much as the click, so hover needs
 	//// a signal of its own for the branch below to read it each

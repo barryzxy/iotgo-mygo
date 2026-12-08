@@ -20,7 +20,7 @@ func VoteArrows(score, vote *int, o VoteArrowsOptions) ui.Element {
 	}
 	def(&o.Up, "Upvote")
 	def(&o.Down, "Downvote")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// Both numbers are mirrored in signals: the arrows, the ink and the count all
 	// have to move when a vote lands, and the view is assembled only once.
 	cast := ptrInt(vote)

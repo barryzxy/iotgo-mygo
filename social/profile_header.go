@@ -19,13 +19,12 @@ func ProfileHeader(user User, following *bool, o ProfileHeaderOptions) ui.Elemen
 	}
 	def(&o.Follow, "Follow")
 	def(&o.Following, "Following")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// Made once: the pill's word, icon, fill and label all follow it, and it writes
 	// *following back so the caller keeps its own bool.
 	on := ptrBool(following)
 	root := card()
 	root.Children(func() {
-		// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		cover := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Overflow(s.Clip))
 		cover.Children(func() {
 			if user.Cover != nil {
@@ -40,8 +39,6 @@ func ProfileHeader(user User, following *bool, o ProfileHeaderOptions) ui.Elemen
 		}
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(0, t.Space(4), t.Space(4), t.Space(4))).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Align(s.End)).Children(func() {
-				// TODO(mygo 1.0): .Margin(-t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				face := ui.Box().Style(s.NoShrink(true), s.Margin(-t.Space(9), 0, 0, 0), s.Radius(999), s.Background(s.Palette.Background), s.Padding(t.Space(1)))
 				face.Children(func() { avatar(user, t.Space(18)) })
 				ui.Box().Style(s.Grow(1))
@@ -53,15 +50,11 @@ func ProfileHeader(user User, following *bool, o ProfileHeaderOptions) ui.Elemen
 					kit.Log("ProfileHeader", "following", on.Get())
 				})
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.25))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(user.Name).Style(s.FontSize(t.Rem(1.15)), s.FontWeight(s.Bold), s.Width(s.Fill))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(user.Handle).Style(s.FontSize(t.Rem(0.8)))
 			})
 			if user.Bio != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(user.Bio).Style(s.FontSize(t.Rem(0.88)), s.Width(s.Fill))
 			}
 		}).Key("profile")

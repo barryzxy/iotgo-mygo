@@ -47,7 +47,7 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 		texts[i] = choice.Text
 	}
 	unique("PollPost", texts)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := localeNow()
 	//// A poll answers while it is up, so what it shows cannot be
 	//// read once: each choice's votes and the caller's voted are signals mirroring them
@@ -87,16 +87,11 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 	tick()
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
 				glyph("chart-bar", 16).Style(s.TextColor(s.Palette.Accent))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(question).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
 			list.Children(func() {
 				for i := range *choices {
@@ -113,9 +108,7 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 						Disabled(func() bool { return over() || full() || count[i].Get() == math.MaxInt })).Key(text)
 					hovered := ui.NewSignal(false)
 					b.OnHover(hovered.Set)
-					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.Border, unit(over())) }, ui.Snappy).Get))
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(hovered.Get() && !over())) }, ui.Snappy).Get))
 					fill := ui.AnimateTo(func() float32 { return share() * unit(over()) }, ui.Smooth)
 					ui.Watch(fill.Get, func(_, _ float32) { b.Repaint() })
@@ -132,11 +125,7 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 						p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill.Get(), H: r.H}, ink(), 0)
 					}))
 					kit.Stagger(list, b, i).Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3))).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 							label := ui.Text(text).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 							label.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.Text, unit(over())) }, ui.Snappy).Get))
 							label.Style(s.FontWeight(func() s.Weight {
@@ -150,7 +139,6 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 								kit.Arrive(glyph("circle-check", 16).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0)
 							})
 							ui.Show(over, func() {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric(func() string { return fmt.Sprintf("%.0f%%", share()*100) }).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 							})
 						})
@@ -165,9 +153,7 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 					})
 				}
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(func() string {
 					word := o.Votes
 					if votes() == 1 {
@@ -177,7 +163,6 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 				}).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				ui.Box().Style(s.Width(t.Space(0.75)), s.Height(t.Space(0.75))).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.TextMuted))
 				glyph("clock", 12)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(func() string {
 					if d := left(); d > 0 {
 						return fmt.Sprintf(o.Left, o.Remaining(d))

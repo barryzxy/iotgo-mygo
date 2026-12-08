@@ -18,7 +18,7 @@ func Bookmark(saved *bool, o BookmarkOptions) ui.Element {
 	}
 	def(&o.Save, "Save")
 	def(&o.Saved, "Saved")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// The view is assembled once, so the pill's word, glyph and ink follow this
 	// mirror of the host bool rather than a value read while building.
 	on := ptrBool(saved)

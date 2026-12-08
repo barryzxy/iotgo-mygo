@@ -87,7 +87,7 @@ func avatar(u User, size float32) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Overflow(style.Clip))
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
@@ -180,7 +180,7 @@ func ptrMap(m map[string]bool, id string) *ui.Signal[bool] {
 // rather than a bool read at build time.
 func follow(labelFmt, name, off, onText, mark string, on *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hovered := ui.NewSignal(false)
 	// The shown word is a binding, so the same pill reads Follow then Following.
 	text := func() string {
@@ -220,21 +220,15 @@ func follow(labelFmt, name, off, onText, mark string, on *ui.Signal[bool]) ui.El
 // byline is an author's avatar, name, handle and time.
 func byline(u User, when string, size float32) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
 		avatar(u, size)
-		// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.25))).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(u.Name).Style(style.FontSize(t.Rem(0.88)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.TextColor(style.Palette.TextMuted)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(u.Handle).Style(style.FontSize(t.Rem(0.75)), style.MinWidth(0), style.SingleLine(true))
 				if when != "" {
 					ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(when).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				}
 			})
@@ -265,8 +259,7 @@ func star(r ui.Rect) *ui.Path {
 // stars draws five stars, rating of them filled.
 func stars(rating int, size float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	row := ui.Row().Style(style.Gap(t.Space(0.5)), style.NoShrink(true))
 	return row.Children(func() {
 		for i := range 5 {

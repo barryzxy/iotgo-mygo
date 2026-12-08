@@ -19,9 +19,8 @@ func MediaPost(images []ui.ImageSource) ui.Element {
 			panic(fmt.Sprintf("social: MediaPost image %d is nil", i))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	gap := t.Space(1)
-	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.AspectRatio(16.0/10), s.Gap(gap), s.Align(s.Stretch), s.Radius(t.Radius), s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	cell := func(i int) {
 		box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.MinHeight(0), s.Background(s.Palette.SurfaceHover), s.Overflow(s.Clip)).Key(i)

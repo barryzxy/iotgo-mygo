@@ -31,47 +31,34 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 	def(&o.Joined, "Joined")
 	def(&o.Members, "%s members")
 	def(&community.Icon, "users")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// Made once, above the view: the pill's word, icon and fill all follow it, and
 	// it writes *joined back so the host still reads its own bool.
 	on := ptrBool(joined)
 	root := card()
 	root.Children(func() {
-		// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		band := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(16)), s.Overflow(s.Clip), s.Background(s.Palette.Accent.Alpha(0.18)))
 		band.Children(func() {
 			if community.Cover != nil {
 				ui.Image(func() ui.ImageSource { return community.Cover }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(0, t.Space(3.5), t.Space(3.5), t.Space(3.5))).Children(func() {
-			// TODO(mygo 1.0): .Margin(-t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Border(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Shadow(s.Palette.Text.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			tile := ui.Box().Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Margin(-t.Space(6), 0, 0, 0), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(s.Palette.
 				Background), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.
 				Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: s.Palette.
 				Text.Alpha(0.12)}))
 			kit.Arrive(tile, s.Transform{Scale: 0.6}, 0).Children(func() {
-				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Accent)).Children(func() {
 					glyph(community.Icon, 22)
 				})
 			})
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(community.Name).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(community.Description).Style(s.FontSize(t.Rem(0.82)), s.Wrap(true), s.Width(s.Fill))
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), 0, 0, 0)).Children(func() {
 				if len(community.Faces) > 0 {
 					display.AvatarGroup(community.Faces, display.AvatarGroupOptions{})
 				}
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf(o.Members, number(community.Members))).Style(s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.TextMuted), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				// No name to word the label with, so the pill's own word is the label.
 				b := follow("", "", o.Join, o.Joined, "plus", on).Key("join")

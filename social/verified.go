@@ -16,7 +16,7 @@ func Verified(label string, o VerifiedOptions) ui.Element {
 		panic("social: Verified needs a label")
 	}
 	def(&o.Tooltip, "Verified account")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.
 		Accent)).Label(label).Focusable().Tooltip(o.Tooltip)
 

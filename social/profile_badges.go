@@ -27,9 +27,8 @@ func ProfileBadges(badges []Badge) ui.Element {
 		ids[i] = badge.ID
 	}
 	unique("ProfileBadges", ids)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	inks := []s.Color{s.Palette.Accent, s.Palette.Warning, s.Palette.Success, s.Palette.Danger}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, badge := range badges {
@@ -38,15 +37,10 @@ func ProfileBadges(badges []Badge) ui.Element {
 				Border), s.Background(s.Palette.
 				Background), s.MinWidth(0)).Key(badge.ID)
 			kit.Stagger(root, tile, i).Children(func() {
-				// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Border(ink.Alpha(0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				medal := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.35)))
 				kit.Arrive(medal, s.Transform{Scale: 0.5, Rotate: -20}, 0).Children(func() { glyph(badge.Icon, 20) })
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(badge.Name).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))
 				if badge.Detail != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(badge.Detail).Style(s.FontSize(t.Rem(0.68)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))
 				}
 			})

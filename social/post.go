@@ -25,7 +25,7 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 	def(&o.Likes, "%s")
 	def(&o.Comments, "%s")
 	def(&o.Shares, "%s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// The counts and the heart follow the same signals the action row writes, and
 	// the locale is read now because a binding runs where ui.Current panics.
 	liked, saved := ptrBool(&state.Liked), ptrBool(&state.Saved)
@@ -33,8 +33,6 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 	locale := localeNow()
 	root := card()
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3), t.Space(3), t.Space(1.5), t.Space(3))).Children(func() {
 			postBody(post)
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
@@ -73,9 +71,8 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 // postBody is a post's byline, text and media.
 func postBody(post PostData) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	byline(post.Author, post.Time, t.Space(10))
-	// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(post.Text).Style(s.FontSize(t.Rem(0.9)), s.Width(s.Fill))
 	if post.Media != nil {
 		media := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover)).Key("media")

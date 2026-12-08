@@ -33,7 +33,7 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 	def(&o.Invite, "Invite")
 	def(&o.Invited, "Invited")
 	def(&o.Label, "%s %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = card().Role(ui.RoleGroup)
 	copied := ui.NewSignal[string]("")
 	// done follows the signal instead of a bool read once, so the button turns from
@@ -48,11 +48,7 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 	copyHovered := ui.NewSignal(false)
 	root.Children(func() {
 		kit.CardHead("user-plus", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(3), t.Space(1), t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.
 				Surface), s.TextColor(s.Palette.
 				TextMuted)).Children(func() {
@@ -82,8 +78,6 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 				kit.Log("Invite", "copied")
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, user := range contacts {
@@ -96,9 +90,7 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 				kit.Stagger(list, row, i).Children(func() {
 					avatar(user, t.Space(9))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(user.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(user.Handle).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					})
 					// One signal per row mirrors that key of the host's map, so the pill

@@ -20,7 +20,7 @@ func Repost(action *string, o RepostOptions) ui.Element {
 	def(&o.Quote, "Quote")
 	def(&o.RepostHint, "Share it with your followers")
 	def(&o.QuoteHint, "Add your thoughts")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// ui.Local is gone: the menu's open flag and the picked action are signals made
 	// with the component, and ptrString keeps the caller's string in step.
 	open := ui.NewSignal(false)

@@ -27,7 +27,7 @@ func postActions(liked *ui.Signal[bool], saved *ui.Signal[bool], picked *ui.Sign
 	def(&o.Comment, "Comment")
 	def(&o.Share, "Share")
 	def(&o.Save, "Save")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Justify(s.SpaceBetween)).Role(ui.RoleGroup)
 	root.Children(func() {
 		actions := []struct {

@@ -31,7 +31,7 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 	unique("Mentions", ids)
 	def(&o.Placeholder, "Write with @mentions")
 	def(&o.Empty, "No one matches")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// ui.Local is gone, so the two pieces of editor state are signals made with the
 	// component. caret is where the cursor stood and outlives focus, which a
 	// suggestion click takes away; pendingCaret is a caret the click asked for and

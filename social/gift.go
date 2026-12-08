@@ -46,7 +46,7 @@ func Gift(gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
 	unique("Gift", ids)
 	def(&o.Send, "Send")
 	def(&o.Count, "×%s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := localeNow()
 	inks := []s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.Accent, s.Palette.Success}
 	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)

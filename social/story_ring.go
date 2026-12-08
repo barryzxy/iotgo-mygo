@@ -26,15 +26,13 @@ func StoryRing(stories []Story, opened *string) ui.Element {
 		ids[i] = story.ID
 	}
 	unique("StoryRing", ids)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	//// The opened story is owned by the caller as a plain string; mirror
 	//// it into a signal so the checked state and the hover ink recompute,
 	//// and write it back.
 	on := ptrString(opened)
 	root := ui.ScrollView().Style(s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		strip := ui.Row().Style(s.Gap(t.Space(3)), s.Padding(t.Space(1)))
 		strip.Children(func() {
 			for i, story := range stories {
@@ -60,9 +58,6 @@ func StoryRing(stories []Story, opened *string) ui.Element {
 						}
 					}))
 					frame.Children(func() { avatar(story.User, t.Space(14)) })
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .MaxWidth(t.Space(17)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(story.Seen))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(story.User.Name).Style(s.FontSize(t.Rem(0.72)), s.MaxWidth(t.Space(17)), s.SingleLine(true), s.TextColor(t.Text.Mix(t.TextMuted, unit(story.Seen))))
 				})
 				// The click writes the signal; ptrString mirrors it back into the

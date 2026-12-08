@@ -31,7 +31,7 @@ func ReactionBar(reactions *[]Reaction) ui.Element {
 		ids[i] = reaction.ID
 	}
 	unique("ReactionBar", ids)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := localeNow()
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	root.Children(func() {

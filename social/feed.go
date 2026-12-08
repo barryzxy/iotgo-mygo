@@ -23,7 +23,7 @@ func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
 	}
 	unique("Feed", ids)
 	def(&o.New, "New posts")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	freshness := ptrBool(fresh)
 	pillHovered := ui.NewSignal(false)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)

@@ -38,12 +38,10 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 	def(&o.Title, "Complete your profile")
 	def(&o.Complete, "%d/%d complete")
 	def(&o.Done, "All set")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	share := float32(done) / float32(len(steps))
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3.5))).Children(func() {
 			meter := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 			//// The arc eases to the share the steps add up to; the watch
@@ -59,14 +57,10 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 				}
 			}))
 			meter.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf("%d%%", done*100/len(steps))).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf(o.Complete, done, len(steps))).Style(s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.TextMuted))
 			})
 			// How many steps came in cannot move after the view is made, so the chip
@@ -75,8 +69,6 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 				kit.Arrive(kit.Chip(o.Done, s.Palette.Success).Key("done"), s.Transform{Scale: 0.6}, 0)
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(0, t.Space(1.5), t.Space(1.5), t.Space(1.5)))
 		list.Children(func() {
 			for i, step := range steps {
@@ -93,7 +85,6 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 						mark, ink = "circle-check-big", s.Palette.Success
 					}
 					glyph(mark, 18).Style(s.TextColor(ink))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					title := ui.Text(step.Title).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if step.Done {
 						title.Style(s.TextColor(s.Palette.TextMuted), s.Strikethrough(true))

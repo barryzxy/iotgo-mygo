@@ -28,7 +28,7 @@ func SocialLinks(links []SocialLink, opened *string) ui.Element {
 		ids[i] = link.ID
 	}
 	unique("SocialLinks", ids)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// One signal mirrors the host's opened URL for the whole row; each button is lit
 	//// while it holds that link's URL, so the row needs no rebuild to
 	//// move the glow.

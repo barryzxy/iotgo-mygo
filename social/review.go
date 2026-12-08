@@ -29,21 +29,16 @@ func Review(review ReviewData) ui.Element {
 			panic(fmt.Sprintf("social: Review %q photo %d is nil", review.ID, i))
 		}
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(2.5)), s.Padding(t.Space(3.5)))
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
 			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() { byline(review.Author, review.Time, t.Space(10)) })
 			stars(review.Rating, t.Space(4))
 		})
 		if review.Title != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(review.Title).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill))
 		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(review.Text).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill))
 		if len(review.Photos) == 0 {
 			return
@@ -56,9 +51,7 @@ func Review(review ReviewData) ui.Element {
 				kit.Stagger(strip, thumb, i).Children(func() {
 					ui.Image(func() ui.ImageSource { return photo }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 					if i == shown-1 && len(review.Photos) > shown {
-						// TODO(mygo 1.0): .Background(s.Palette.Text.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Text.Alpha(0.5)), s.TextColor(s.Palette.Background)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Textf("+%d", len(review.Photos)-shown).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.NoShrink(true))
 						})
 					}

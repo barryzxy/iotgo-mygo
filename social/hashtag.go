@@ -19,7 +19,7 @@ func Hashtag(tag string, count int, opened *bool, o HashtagOptions) ui.Element {
 		panic(fmt.Sprintf("social: Hashtag %q needs a count and state", tag))
 	}
 	def(&o.Posts, "%s posts")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	on := ptrBool(opened)
 	hovered := ui.NewSignal(false)
 	root := ui.Row().Style(s.Width(s.Fill))
