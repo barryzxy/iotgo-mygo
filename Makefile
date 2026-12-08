@@ -40,7 +40,7 @@ help:
 	@echo make migrate-check      list files affected by the pinned mygo, write nothing
 	@echo make migrate-apply      the same with -write, after you read the migration notes
 	@echo make upgrade-mygo       go get $(MYGO_MOD)@latest + tidy, library only
-	@echo make check              build + test + gen-check, the gate before a commit
+	@echo make check              build + test + gen-check + vet, the gate before a commit
 	@echo make upgrade            upgrade-mygo + check; migrate steps are manual, see above
 	@echo make version            show which $(MYGO_MOD) this module resolves to
 
@@ -102,12 +102,15 @@ upgrade-mygo:
 # 提交前的闸门。库这边不需要 CGO：全仓没有 import "C"，MyGo 在 Windows 上走 purego；
 # 宿主 Makefile 里那句 export CGO_ENABLED := 1 是为 sherpa 的 DLL，不适用于本文件。
 #
-# vet 故意不在这个闸门里：它当前报 5 条 HEAD 既有项（navigation/tabs_engine.go:103、
-# components/tabs.go:34-35、examples/demo/seed.go:62,65），都是「同一构建轮里的返回形状」
-# 这类有意为之的结构，工具按「struct 字段里有 ui.Element」一律报警，分不清是跨帧保存还是
-# 一轮内传递。闸门开箱即红就没人当真跑它，所以先让 vet 单独一条，等这 5 条分诊完（改形状
-# 或确认无误后想办法让工具认）再把它接回 check。
-check: build test gen-check
+# vet 曾经被放在闸门外：beta 期它按「装配期读窗口值与信号 Get」报到近百条，闸门开箱即红
+# 就没人当真跑它。那批报的是真事——视图体只跑一次，在那里读 c.Theme()/sig.Get() 是把值读死，
+# 之后主题或信号再变也没有人回来重读。逐包改成 ui.Untrack/Peek（值由宿主在别处重画带来）
+# 或 ui.Dynamic/Effect（跟着信号重画）之后，全仓归零，于是接回 check 钉住；再有人写回那套
+# 读法，这里当场红。剩下那 5 条「同一构建轮里的返回形状」随 navigation/components/examples
+# 的迁移一并消失（TabsResult 不再背着元素的字段），不用再想办法让工具认。
+#
+# 和 gen-check 一样按目录全扫，别人在飞未提交的包也会被带进来；红了先认是不是自己那份。
+check: build test gen-check vet
 
 # 版本漂移的最后一步。app 与库的 go.mod 各自 require $(MYGO_MOD)，宿主又直接 import ui，
 # 所以 MVS 取高者：只升一侧不会报错，会静默按高版本编库、按低版本的期望编宿主。
