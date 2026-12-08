@@ -106,7 +106,7 @@ func orbInk(tt *ui.Tester) style.Color {
 		panic("voice orb missing")
 	}
 	p := tt.Image().RGBAAt(int(r.X+r.W/2), int(r.Y+r.H/2))
-	return style.Color{R: p.R, G: p.G, B: p.B}
+	return style.RGB(p.R, p.G, p.B)
 }
 
 // sync waits one frame so external state read through onFrame can update the view.

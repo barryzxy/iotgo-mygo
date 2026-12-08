@@ -2,10 +2,11 @@ package agent
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"

@@ -2,8 +2,9 @@ package agent
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"

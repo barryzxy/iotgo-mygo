@@ -3,11 +3,12 @@ package agent
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
