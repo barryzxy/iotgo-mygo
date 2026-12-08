@@ -49,8 +49,11 @@ func TestActionButtonSharesOneRunWithTheKey(t *testing.T) {
 
 // 动作说做不了时按钮必须真的点不动：脸上灰着、处理器照跑，是表驱动最容易漏的洞。
 func TestActionButtonGreysOutWithTheAction(t *testing.T) {
-	runs, on := 0, false
-	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Enabled: func() bool { return on }, Run: func() { runs++ }})
+	// 能不能做是会变的值，1.0 里就得是信号：按钮把它绑在 Disabled 上，
+	// 翻一下当场生效，而不是等下一次重建才跟上。
+	runs := 0
+	on := ui.NewSignal(false)
+	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Enabled: on.Get, Run: func() { runs++ }})
 	tt := ui.NewTester(func() {
 		ActionButton(b, "comm", ActionButtonOptions{})
 	}, 300, 200)
@@ -61,7 +64,7 @@ func TestActionButtonGreysOutWithTheAction(t *testing.T) {
 	if runs != 0 {
 		t.Fatalf("an unavailable action ran %d times, want 0", runs)
 	}
-	on = true
+	on.Set(true)
 	tt.Frame()
 	if err := tt.Click("Comm"); err != nil {
 		t.Fatal(err)
@@ -117,9 +120,12 @@ func TestActionButtonRejectsUnknownAction(t *testing.T) {
 // describe reads what a control tells a screen reader.
 func describe(t *testing.T, tt *ui.Tester, name string) string {
 	t.Helper()
-	info, ok := tt.Access(name)
-	if !ok {
-		t.Fatalf("%s is not in the tree: %v", name, tt.Texts())
+	// 描述在整棵树的节点上，按名字找一遍就够，不必再自带一个查询器。
+	for _, n := range tt.Access().Nodes {
+		if n.Label == name {
+			return n.Description
+		}
 	}
-	return info.Description
+	t.Fatalf("%s is not in the tree: %v", name, tt.Texts())
+	return ""
 }

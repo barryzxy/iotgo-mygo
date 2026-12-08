@@ -23,18 +23,16 @@ type QRCodeOptions struct {
 	Alt string
 }
 
-// qrCache 缓存已生成的位图，避免每帧重复编码（编码是 CPU 活且结果只取决于文本）。
-type qrCache struct {
-	text string
-	bmp  *ui.Bitmap
-}
-
 // QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。
 //
-// 位图按文本缓存在 ui.Local 中，仅当文本变化时重新编码。调用前应 c.Key 给予稳定身份。
+// 编码就地做一次：1.0 的视图不再每帧重跑，也就没有「每帧重编码」要躲，
+// 原来那份 ui.Local 缓存成了第二个真相，反而不如没有。要让二维码跟着文本变，
+// 把 QRCode 放进 ui.Dynamic——文本一变，它整个重建，顺带重新编码。
+//
+// 调用前应给元素 .Key——身份落在返回的 box 上。
 func QRCode(text string, p QRCodeOptions) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := orDefault(p.Size, 200)
 	alt := orDefaultStr(p.Alt, "QR code")
 	dark := p.Dark
@@ -45,23 +43,16 @@ func QRCode(text string, p QRCodeOptions) ui.Element {
 	if light == (s.Color{}) {
 		light = s.RGB(255, 255, 255)
 	}
-	// TODO(mygo 1.0): .Background(light) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	box := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.Radius(t.Radius), s.Background(light), s.Overflow(s.Clip)).Label(alt)
+	box := ui.Box().Style(s.Width(size), s.Height(size), s.Radius(t.Radius), s.Background(light), s.Overflow(s.Clip)).Label(alt)
 	if text == "" {
 		return box
 	}
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cache := ui.Local(box, "qr", func() qrCache { return qrCache{} })
-	if cache.text != text || cache.bmp == nil {
-		cache.bmp = renderQR(text, p, dark, light)
-		cache.text = text
+	// 编码失败（文本过长、等级非法）时留一个空的浅色方块：位图是 nil 就什么都不画。
+	if bmp := renderQR(text, p, dark, light); bmp != nil {
+		box.Children(func() {
+			ui.Image(bmp).Style(s.Width(s.Fill), s.Height(s.Fill))
+		})
 	}
-	box.Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if cache.bmp != nil {
-			ui.Image(cache.bmp).Style(s.Width(s.Fill), s.Height(s.Fill))
-		}
-	})
 	return box
 }
 

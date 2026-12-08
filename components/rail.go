@@ -16,8 +16,9 @@ const railItemSize = 24
 //
 // 整条 rail 用 `layout.Rail`；这里只画其中一行，因为宿主的 rail 由自己的
 // 路由渲染，行与行之间插得进分组、分隔与徽标。key 由调用方给，label 仍是
-// 无障碍名与 tooltip；选中态不带点击语义，点击由调用方读 `.Clicked()`，
-// 音效却由行自己发——侧栏的行发声，与 `navigation.NavRail` 一致。
+// 无障碍名与 tooltip；选中态不带点击语义，点击由调用方挂 `.OnClick(...)`，
+// 音效却由行自己发——侧栏的行发声，与 `navigation.NavRail` 一致。那一声音效
+// 落在按下时播，因为 1.0 的 OnClick 只有一个槽位，要留给宿主的路由。
 //
 // 不复用 `navigation.NavRail` 的行绘制：那一行是「图标在上、文字在下」的
 // 宽行（t.Space(20) 里还要摆下 label），宿主折栏那档只有 24 见方、文字全部
@@ -29,11 +30,10 @@ func RailItem(key, label, iconName string, selected bool) ui.Element {
 // RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。
 func RailItemTip(key, label, tip, iconName string, selected bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(railItemSize), s.Height(railItemSize)).
 		Style(s.Radius(t.Radius), s.Justify(s.Center), s.Background(s.Transparent), s.TextColor(s.Palette.Text)).Selected(selected)
 	if selected {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 	if tip == "" {
@@ -43,8 +43,11 @@ func RailItemTip(key, label, tip, iconName string, selected bool) ui.Element {
 	b.Children(func() {
 		ui.Icon(icon.Must(iconName)).Style(s.Width(t.Space(4.5)), s.Height(t.Space(4.5))).Style(s.TextColor(s.Palette.Accent))
 	})
-	b.OnClick(func() {
-		sound.Play(sound.Select)
+	// 按下出声，OnClick 留给宿主的路由——理由同 navRow。
+	b.OnPress(func(down bool) {
+		if !down {
+			sound.Play(sound.Select)
+		}
 	})
 	return b
 }
@@ -80,21 +83,17 @@ func navGlide(id uint64) s.Attr {
 // 选中色沿用 `navigation` 侧栏行那套（Accent 淡化底 + Accent 文字）；
 // groupID 非零时带滑动胶囊——底色 Box 用 navGlide 标记为同一元素，
 // 选中切换时 MyGo 自动把它从旧位置滑到新位置。
-func navRow(key, label, iconName string, selected bool, groupID uint64, cue sound.Cue, trailing func(c *ui.Context)) ui.Element {
+func navRow(key, label, iconName string, selected bool, groupID uint64, cue sound.Cue, trailing func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Key(key).Label(label).Style(s.Width(s.Fill), s.MinWidth(0), s.Radius(t.Radius)))
 	fg := s.Palette.TextMuted
 	if selected {
 		fg = s.Palette.Accent
 	}
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
 	b.Children(func() {
 		face := func() {
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center))
 			if trailing == nil {
 				row.Children(func() {
@@ -115,7 +114,6 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 			if selected {
 				bg = s.Palette.Accent.Alpha(0.12)
 			}
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get))
 			face()
 			return
@@ -123,15 +121,17 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 		// 有滑动胶囊：Grid 叠两层，选中底色是独立 Box，靠 Transition 滑位置。
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 			if selected {
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Box().Key("mark").Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.ColumnStart(1), s.RowStart(1), navGlide(groupID))
 			}
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Children(face).Key("face")
 		})
 	})
-	// 查询不消耗点击：宿主随后读 .Clicked() 仍然拿得到这一次。
-	b.OnClick(func() {
-		sound.Play(cue)
+	// 那一声挂在按下上：1.0 的 OnClick 只有一个槽位，宿主要拿它做路由，
+	// 行若占着就把它顶掉；按下这一路没人抢，声音与路由因此各走各的。
+	b.OnPress(func(down bool) {
+		if !down {
+			sound.Play(cue)
+		}
 	})
 	return b
 }
@@ -149,30 +149,27 @@ func navChildIndent(t *ui.Theme) float32 {
 // key 来自调用方而不是 label，因为两行完全可能同名（两台都还没命名的机器）。
 func NavChildRow(key, label, note string, selected bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if note == label {
 		note = ""
 	}
-	// TODO(mygo 1.0): .Padding(t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(s.Fill), s.MinWidth(0), s.Justify(s.Start), s.Padding(t.Space(1.75), t.Space(2), t.Space(1.75), navChildIndent(t)), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Transparent), s.TextColor(s.Palette.
 		Text)).Selected(selected)
 	if selected {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 	b.Children(func() {
 		text := ui.Text(label).Style(s.SingleLine(true))
 		if note != "" {
-			// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			text.Style(s.Grow(1)).Style(s.Shrink(1)).Style(s.MinWidth(0))
 			ui.Text(note).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 		}
 	})
-	b.OnClick(func() {
-		sound.Play(sound.Select)
+	// 按下出声，OnClick 留给宿主的路由——理由同 navRow。
+	b.OnPress(func(down bool) {
+		if !down {
+			sound.Play(sound.Select)
+		}
 	})
 	return b
 }
@@ -183,7 +180,7 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 func NavMarkRow(el ui.Element, marked bool) {
 	c := ui.Current()
 	if marked {
-		el.Style(s.Radius(c.Theme().Radius)).Style(s.Background(s.Palette.Text.Alpha(.1)))
+		el.Style(s.Radius(ui.Untrack(c.Theme).Radius)).Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 }
 

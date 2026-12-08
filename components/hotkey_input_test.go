@@ -46,9 +46,17 @@ func TestHotkeyInputResetClearCues(t *testing.T) {
 		t.Fatalf("value %q, want empty", value)
 	}
 	cues(t, before, sound.Close)
-	value = "mod+shift+k"
+}
+
+// 恢复默认也要出声。1.0 的视图只装配一次，宿主在别处改 *value 不会让件重画，
+// 所以这里重新挂一件：初值是 mod+shift+k，按一下复位键就该是 mod+k。
+func TestHotkeyInputResetCue(t *testing.T) {
+	value := "mod+shift+k"
+	tt := ui.NewTester(func() {
+		HotkeyInput(&value, HotkeyInputOptions{ResetValue: "mod+k", AllowClear: true})
+	}, 320, 120)
 	tt.Frame()
-	before = baseline()
+	before := baseline()
 	click(t, tt, "Reset shortcut")
 	if value != "mod+k" {
 		t.Fatalf("value %q, want mod+k", value)

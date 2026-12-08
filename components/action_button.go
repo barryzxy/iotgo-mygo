@@ -41,17 +41,16 @@ type ActionButtonOptions struct {
 // 键串怎么显示由 button.Button 按键形分档：裸单键贴在脸左上角，组合键只并进
 // tooltip 并在按住揭示键时浮出。本件不判断键形，也就不再抄一套分档规则。
 //
-// 元素以动作 ID 定身份，宿主不必再 c.Key(...)。返回的元素只在当前绘制轮有效，
-// 要跨帧的状态放模型字段，别存这个元素。
+// 元素以动作 ID 定身份（.Key(id)），宿主不必再自己给一遍。1.0 的元素是保留式的，
+// 宿主要在别处引用它就 .Ref(&el) 取一个跨帧可用的句柄，而不是把返回值抄进字段。
 //
 // Usage:
 //
-//	btn := components.ActionButton(c, a.bindings, "comm.toggle", components.ActionButtonOptions{
+//	btn := components.ActionButton(a.bindings, "comm.toggle", components.ActionButtonOptions{
 //		Variant: button.ButtonSolid, Icon: "plug",
 //	})
 //	btn.Grow(1)
 func ActionButton(b *hotkey.Bindings, id string, o ActionButtonOptions) ui.Element {
-	c := ui.Current()
 	if b == nil {
 		panic("components: ActionButton needs a *hotkey.Bindings to read the action from")
 	}
@@ -60,31 +59,28 @@ func ActionButton(b *hotkey.Bindings, id string, o ActionButtonOptions) ui.Eleme
 		// 打错的 ID 不该安静地画出一个空位：界面上凭空少一个按钮，比崩在这里难查得多。
 		panic("components: no action is registered under " + id)
 	}
-	keys := b.KeysOf(id)
-	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-	el := button.Button(c.Key(id), a.Label, button.ButtonOptions{
-		Variant:  o.Variant,
-		Icon:     o.Icon,
-		Busy:     o.Busy,
-		Disabled: o.Disabled || !a.Available(),
+	// 键串走闭包：Revision 把这段读落在键位表上，设置页录一次键，按钮的
+	// tooltip 与键帽就跟着换，不必等这一页重建。
+	keys := func() string {
+		_ = b.Revision()
+		return b.KeysOf(id)
+	}
+	tip := o.Tip
+	if tip == "" {
+		tip = a.Hint // 没补充说明时，让清单里那句话来当 tooltip
+	}
+	el := button.Button(a.Label, button.ButtonOptions{
+		Variant: o.Variant,
+		Icon:    o.Icon,
+		Busy:    o.Busy,
+		// 能不能点也交给绑定：动作的 Enabled 读的是信号时，翻一下按钮当场灰/亮，
+		// 而不是等到下一次重建才跟上。
+		Disabled: func() bool { return o.Disabled || !a.Available() },
 		Full:     o.Full,
 		Dense:    o.Dense,
 		Keys:     keys,
-	})
-	// Button 绑了键就自带「动作名 (F1)」，这里只补它说不出来的那半句：为什么不能点。
-	tip := o.Tip
-	switch {
-	case tip == "" && keys != "":
-		// 有键串就够了，Button 已经说过。
-	case tip == "":
-		tip = a.Hint // 没绑键也没补充说明时，让清单里那句话来当 tooltip
-	case keys != "":
-		tip = hotkey.Tip(a.Label, keys, hotkey.Auto) + " · " + tip
-	}
-	if tip != "" {
-		el.Tooltip(tip)
-	}
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		Tip:      tip,
+	}).Key(id)
 	el.OnClick(func() {
 		if a.Run != nil {
 			a.Run()

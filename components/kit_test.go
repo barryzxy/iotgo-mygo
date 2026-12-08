@@ -48,9 +48,7 @@ func TestHoldDangerTwoPresses(t *testing.T) {
 	var armed time.Time
 	acted := 0
 	tt := ui.NewTester(func() {
-		if HoldDanger("del", "Write", "Press again", &armed, false, false, "") {
-			acted++
-		}
+		HoldDanger("del", "Write", "Press again", &armed, false, false, "", func() { acted++ })
 	}, 260, 120)
 	click(t, tt, "Write")
 	if armed.IsZero() || acted != 0 {
@@ -75,9 +73,7 @@ func TestChooseReportsChange(t *testing.T) {
 	picked, sel := "", "one"
 	tt := ui.NewTester(func() {
 		words := []string{"one", "two", "three"}
-		if Choose("port", "port", &sel, words, nil) {
-			picked = sel
-		}
+		Choose("port", "port", &sel, words, nil, func(v string) { picked = v })
 	}, 260, 260)
 	click(t, tt, "port")
 	click(t, tt, "two")
@@ -86,18 +82,18 @@ func TestChooseReportsChange(t *testing.T) {
 	}
 }
 
-// 页签门面把回调事件收进结果结构。
+// 页签门面把回调事件直通宿主：1.0 里返回的结构体在回调发生前就交出去了。
 func TestTabsResult(t *testing.T) {
 	selected, changed, closed, added := 0, false, -1, false
 	tt := ui.NewTester(func() {
-		res := Tabs(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabsOptions{
-			TabBarOptions: navigation.TabBarOptions{Closable: true, Addable: true},
+		Tabs(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabsOptions{
+			TabBarOptions: navigation.TabBarOptions{
+				Closable: true, Addable: true,
+				Changed: func(int) { changed = true },
+				Closed:  func(i int) { closed = i },
+				Added:   func() { added = true },
+			},
 		})
-		changed = changed || res.Changed
-		added = added || res.Added
-		if res.Closed >= 0 {
-			closed = res.Closed
-		}
 	}, 460, 120)
 	click(t, tt, "Two")
 	if !changed || selected != 1 {
@@ -117,9 +113,7 @@ func TestTabsResult(t *testing.T) {
 func TestRailItemClicks(t *testing.T) {
 	hit := false
 	tt := ui.NewTester(func() {
-		b := RailItem("rail-1", "Trend", "trending-up", hit)
-		// TODO(mygo 1.0): this handler changes hit, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		b.OnClick(func() {
+		RailItem("rail-1", "Trend", "trending-up", false).OnClick(func() {
 			hit = true
 		})
 	}, 120, 80)
@@ -134,15 +128,10 @@ func TestRailItemClicks(t *testing.T) {
 func TestSidebarRowsMakeTheirCue(t *testing.T) {
 	hit := false
 	tt := ui.NewTester(func() {
-		for _, b := range []ui.Element{
-			NavItem("nav-1", "Trend", "trending-up", hit, 0),
-			NavChildRow("child-1", "10.0.0.7", "", hit),
-			RailItem("rail-1", "Alarms", "bell", false),
-		} {
-			if b.Clicked() {
-				hit = true
-			}
-		}
+		// 三行各自挂上宿主的路由回调：库只负责发声，点击归调用方。
+		NavItem("nav-1", "Trend", "trending-up", false, 0).OnClick(func() { hit = true })
+		NavChildRow("child-1", "10.0.0.7", "", false).OnClick(func() { hit = true })
+		RailItem("rail-1", "Alarms", "bell", false).OnClick(func() { hit = true })
 	}, 260, 200)
 	before := baseline()
 	click(t, tt, "Trend")

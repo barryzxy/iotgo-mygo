@@ -23,10 +23,9 @@ func facesRow(spacing float32, s, sel *string) *ui.Tester {
 			}
 		}
 		ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			input.TextInput(c.Key("face-field"), s, input.TextInputOptions{}).Label("face-field")
-			ChooseFixed[string]("face-list", "face-list", 120, sel,
-				[]string{"cloud"}, func(v string) string { return v })
+			input.TextInput(s, input.TextInputOptions{}).Key("face-field").Label("face-field")
+			ChooseFixed[string]("face-list", "face-list", 120, sel, []string{"cloud"},
+				func(v string) string { return v }, nil)
 			button.Button("face-go", button.ButtonOptions{}).Label("face-go")
 			button.IconButton("face-icon", "search", button.IconButtonOptions{}).Label("face-icon")
 			button.Button("face-dense", button.ButtonOptions{Dense: true}).Label("face-dense")
@@ -40,11 +39,12 @@ func facesRow(spacing float32, s, sel *string) *ui.Tester {
 // faceHeight reads a face's settled height from the accessibility tree.
 func faceHeight(t *testing.T, tt *ui.Tester, name string) float32 {
 	t.Helper()
-	info, ok := tt.Access(name)
-	if !ok {
-		t.Fatalf("%s is not in the tree", name)
+	// 1.0 里 Access 交回整棵树，单个节点的盒子改问 Find。
+	if rect, ok := tt.Find(name); ok {
+		return rect.H
 	}
-	return info.Bounds.H
+	t.Fatalf("%s is not in the tree", name)
+	return 0
 }
 
 // TestToolbarFacesShareOneHeight is the toolbar contract at the default density:

@@ -26,46 +26,22 @@ type TabsOptions struct {
 	Words TabWords
 }
 
-// TabsResult 是宿主习惯的返回形状。
+// TabsResult 是宿主习惯的返回形状：页签条的两颗根元素。
 //
-// navigation.TabBar 受类目层签名约束只能返回 `(root, panel)` 并用回调汇报事件；
-// 宿主从 tabsx 迁移过来时读的是 struct 字段，这一层就是把两者对上。
+// 1.0 之后这里只剩元素。原来的 Changed/Closed/Added 收在返回的结构体里，
+// 但回调是在之后某一次点击里跑的，那时结构体早就被复制出去返回了——宿主
+// 永远只能读到零值。三件事因此原样交给 navigation.TabBar 的回调，
+// 宿主在自己的 Changed/Closed/Added 里改状态。
 type TabsResult struct {
-	Root    ui.Element
-	List    ui.Element
-	Changed bool
-	Closed  int
-	Added   bool
+	Root ui.Element
+	List ui.Element
 }
 
-// Tabs 画一页页签并把事件收进 TabsResult。
-//
-// 三个布尔/整数字段是在调用方自己的回调之后再置位的：宿主既可能只读结果，
-// 也可能像 ClosableTabs 那样在回调里改页签数组，两条路都得留通。
+// Tabs 画一页页签，事件直通宿主给的回调。
 func Tabs(selected *int, items []TabItem, o TabsOptions) TabsResult {
-	res := TabsResult{Closed: -1}
-	changed, closed, added := o.TabBarOptions.Changed, o.TabBarOptions.Closed, o.TabBarOptions.Added
 	o.TabBarOptions.Close = orDefaultStr(o.Words.Close, o.TabBarOptions.Close)
 	o.TabBarOptions.Add = orDefaultStr(o.Words.Add, o.TabBarOptions.Add)
 	o.TabBarOptions.More = orDefaultStr(o.Words.More, o.TabBarOptions.More)
-	o.TabBarOptions.Changed = func(i int) {
-		if changed != nil {
-			changed(i)
-		}
-		res.Changed = true
-	}
-	o.TabBarOptions.Closed = func(i int) {
-		if closed != nil {
-			closed(i)
-		}
-		res.Closed = i
-	}
-	o.TabBarOptions.Added = func() {
-		if added != nil {
-			added()
-		}
-		res.Added = true
-	}
-	res.Root, res.List = navigation.TabBar(selected, items, o.TabBarOptions)
-	return res
+	root, list := navigation.TabBar(selected, items, o.TabBarOptions)
+	return TabsResult{Root: root, List: list}
 }

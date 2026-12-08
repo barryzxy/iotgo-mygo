@@ -13,37 +13,72 @@ import (
 // 操作，控件不该无限期等一次永远不会来的确认，过期后自动回到静止文字。
 const holdWindow = 5 * time.Second
 
-// HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。
+// HoldDanger 是需要两段式确认的高危按钮，确认那一次调 onConfirm。
 //
 // 它不等价于 `button.HoldButton`：后者是「按住直到填充满格才触发」（同 Onevra
 // HoldToConfirm），而这里是「两次点击 + 武装过期」，交互语义不同，不得静默替换。
-// armedAt 指向调用方结构体里的时间而不是元素，控件才能跨帧记住自己是否已武装；
-// disabled 与 busy 直接透传——干不成的动作压根不该被武装，否则一次注定被拒绝的
-// 点击会启动一场完不成的确认。tip 是可选提示，用来解释为何禁用或将会做什么。
-func HoldDanger(key, label, armedLabel string, armedAt *time.Time, disabled, busy bool, tip string) bool {
+//
+// 1.0 之后视图只跑一次，「我武装了没有」不能再靠每帧读 *armedAt 反映到脸上：
+// 武装态是本件自己的信号，两个分支由 ui.Show 换脸；armedAt 仍回写给宿主，
+// 让宿主能查、能清（例如换了选中项就当场收回确认）。
+//
+// disabled 与 busy 直接透传给 LoadingButton（它的 Disabled 是绑定的，
+// 读的是函数），干不成的动作压根不该被武装——否则一次注定被拒绝的点击会启动
+// 一场完不成的确认。tip 是可选提示，用来解释为何禁用或将会做什么。
+func HoldDanger(key, label, armedLabel string, armedAt *time.Time, disabled, busy bool, tip string, onConfirm func()) {
+	if armedAt == nil {
+		panic("components: HoldDanger needs a *time.Time to remember its armed state")
+	}
 	c := ui.Current()
-	now := c.Now()
-	if !armedAt.IsZero() && now.Sub(*armedAt) >= holdWindow {
+	armed := ui.NewSignal(!armedAt.IsZero())
+	// 计时器要在武装那一刻才排：视图只跑一次，没有「每帧看看过期没有」这条线了。
+	var cancel func()
+	disarm := func() {
+		if !armed.Get() {
+			return
+		}
+		armed.Set(false)
 		*armedAt = time.Time{}
 	}
-	if armedAt.IsZero() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		b := button.LoadingButton(c.Key(key), label, busy, button.LoadingButtonOptions{Variant: button.ButtonSolid})
+	arm := func() {
+		armed.Set(true)
+		*armedAt = c.Now()
+		// 上一次的计时器先撤：第二次武装不该被第一次的期限提前打回原形。
+		if cancel != nil {
+			cancel()
+		}
+		cancel = c.After(holdWindow, disarm)
+	}
+	// 元素被换掉（或窗口关了）时把计时器一起收掉，别让一次过期回调去碰已经没了的状态。
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+	ui.Show(armed, func() {
+		b := button.LoadingButton(armedLabel, busy, button.LoadingButtonOptions{Variant: button.ButtonDestructive}).Key(key)
 		b.Disabled(disabled || busy)
 		b.Tooltip(tip)
-		// TODO(mygo 1.0): this handler changes *armedAt, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
-			*armedAt = now
+			if cancel != nil {
+				cancel()
+				cancel = nil
+			}
+			armed.Set(false)
+			*armedAt = time.Time{}
+			if onConfirm != nil {
+				onConfirm()
+			}
 		})
-		return false
-	}
-	b := button.LoadingButton(c.Key(key), armedLabel, busy, button.LoadingButtonOptions{Variant: button.ButtonDestructive})
-	b.Disabled(disabled || busy)
-	b.Tooltip(tip)
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
-	if b.Clicked() {
-		*armedAt = time.Time{}
-		return true
-	}
-	return false
+	}, func() {
+		b := button.LoadingButton(label, busy, button.LoadingButtonOptions{Variant: button.ButtonSolid}).Key(key)
+		b.Disabled(disabled || busy)
+		b.Tooltip(tip)
+		b.OnClick(func() {
+			if disabled || busy {
+				return
+			}
+			arm()
+		})
+	})
 }

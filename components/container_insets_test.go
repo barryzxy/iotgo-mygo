@@ -13,7 +13,8 @@ import (
 // insetProbe 是容器包住的内容：内容往右下角偏移多少，容器就往里缩多少。
 // 量数值而不是扫像素，因为档位要管的是内衬，不是颜色。
 func insetProbe(name string) {
-	ui.Box().Size(10, 10).Label(name)
+	// 1.0 的 Size() 是量尺寸的读，不再是写：边长走样式。
+	ui.Box().Style(s.Width(10), s.Height(10)).Label(name)
 }
 
 // insets reads each container's own padding by comparing it with its content.
@@ -23,12 +24,13 @@ func insets(t *testing.T, tt *ui.Tester, pairs [][2]string) map[string][2]float3
 	t.Helper()
 	out := make(map[string][2]float32, len(pairs))
 	for _, p := range pairs {
-		outer, okOuter := tt.Access(p[0])
-		inner, okInner := tt.Access(p[1])
+		// Access 交回整棵树，按名字找一个节点的盒子改用 Find。
+		outer, okOuter := tt.Find(p[0])
+		inner, okInner := tt.Find(p[1])
 		if !okOuter || !okInner {
 			t.Fatalf("%s or %s is not in the tree", p[0], p[1])
 		}
-		out[p[0]] = [2]float32{inner.Bounds.Y - outer.Bounds.Y, inner.Bounds.X - outer.Bounds.X}
+		out[p[0]] = [2]float32{inner.Y - outer.Y, inner.X - outer.X}
 	}
 	return out
 }
