@@ -97,7 +97,7 @@ func wireChanged(root ui.Element, input any, then func()) {
 // numberBase is the row holding a number and its arrows.
 func numberBase() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background))
 }
 
@@ -122,7 +122,8 @@ func wireStepper[N int | float64](root ui.Element, decrease, increase ui.Element
 //	every(c, time.Second, func() bool { left.Set(left.Peek() - 1); return left.Peek() > 0 })
 //
 // Call it while the branch is being made, so its cleanup can cancel the timer.
-func every(c *ui.Context, d time.Duration, tick func() bool) {
+func every(d time.Duration, tick func() bool) {
+	c := ui.Current()
 	var cancel func()
 	var step func()
 	step = func() {

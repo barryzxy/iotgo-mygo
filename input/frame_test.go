@@ -43,7 +43,7 @@ func TestFieldsDrawOneFrame(t *testing.T) {
 		var th *ui.Theme
 		tt := ui.NewTester(func() {
 			c := ui.Current()
-			th = c.Theme()
+			th = ui.Untrack(c.Theme)
 			ui.Column().Style(style.Width(400), style.Padding(10)).Children(func() { field() })
 		}, 420, 160)
 		tt.Frame()

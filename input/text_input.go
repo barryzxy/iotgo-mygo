@@ -45,7 +45,7 @@ func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	if value == nil {
 		panic("input: TextInput needs a value")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sig_value := ptrString(value)
 	in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder)
 	if o.Password {

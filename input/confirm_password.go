@@ -30,8 +30,7 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 	if o.Error == "" {
 		o.Error = "Passwords do not match."
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
@@ -58,13 +57,11 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 		matched := func() bool {
 			return sig_password.Get() != "" && sig_password.Get() == sig_confirm.Get()
 		}
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 			ui.Show(matched, func() {
 				kit.Arrive(ui.Icon(icon.Must("check-circle")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.5}, 0)
 			}, func() {
 				ui.Show(func() bool { return sig_confirm.Get() != "" }, func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85)))
 				})
 			})

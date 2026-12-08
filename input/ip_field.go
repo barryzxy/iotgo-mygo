@@ -30,8 +30,7 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 	if o.Error == "" {
 		o.Error = "Each octet must be 0 through 255."
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	// pendingCaret holds where to put the caret once the field has the text the
@@ -39,7 +38,6 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 	pendingCaret := ui.NewSignal[int](-1)
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_value := ptrString(value)
 		in := ui.TextInput(sig_value)
 		in.Placeholder(o.Placeholder)
@@ -65,7 +63,6 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 			text := sig_value.Get()
 			return text != "" && !validIPv4(text)
 		}, func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Arrive(ui.Text(o.Error).Style(style.TextColor(style.Palette.Danger), style.FontSize(t.Rem(0.85))), style.Transform{}, 0)
 		})
 	})

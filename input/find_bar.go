@@ -65,7 +65,7 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 	if opt.NoMatches == "" {
 		opt.NoMatches = "No matches"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// The bar comes and goes with open, which a view that runs once cannot decide
 	// by itself: the branch reads the signal, as ui.FindBar does.
 	root := ui.Box()
@@ -85,8 +85,6 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 	}
 	return root.Children(func() {
 		ui.Show(open, func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Row().Style(s.NoShrink(true), s.Align(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.
 				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border), s.Padding(theme.InsetChip.Pad()))
@@ -97,7 +95,6 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 				}
 			})
 			bar.Label("Find").Children(func() {
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				field := ui.TextInputBase(query)
 				field.Placeholder(opt.Placeholder)
 				field.Style(s.Grow(1), s.Basis(0), s.Padding(0, t.Space(1)))
@@ -158,7 +155,7 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 // removing it, so the row never jitters as matches come and go.
 func findStepper(label, glyph string, off func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).
 		Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.TextColor(s.Palette.TextMuted)).Disabled(off))
 	b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })

@@ -29,8 +29,7 @@ func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 	if o.Item == "" {
 		o.Item = "Item"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
@@ -42,10 +41,8 @@ func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 			for i := range *items {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true})).Key(i)
 				row.Children(func() {
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					in := ui.TextInput(ptrString(&(*items)[i])).Placeholder(o.Item).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 					wireChanged(root, in, nil)
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					remove := ui.ButtonBase().Label("Remove "+o.Item).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 					kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 					kit.Click(remove, sound.Delete, func() {
@@ -57,8 +54,6 @@ func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 				})
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		add := ui.ButtonBase().Label(o.Add).Style(s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		kit.Press(add).Children(func() {
 			ui.Icon(icon.Must("plus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

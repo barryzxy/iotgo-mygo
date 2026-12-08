@@ -15,7 +15,7 @@ func MultiCombo(label string, chosen *[]string, options []string) ui.Element {
 	if chosen == nil || len(options) == 0 {
 		panic("input: MultiCombo needs chosen items and options")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	draft := ui.NewSignal("")
 	// revised counts every chip added or dropped; the row is redrawn from it,

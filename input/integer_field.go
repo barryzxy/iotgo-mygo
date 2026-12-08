@@ -31,8 +31,7 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 	if o.Step == 0 {
 		o.Step = 1
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	text := ui.NewSignal(strconv.Itoa(*value))
 	focused := ui.NewSignal[bool](false)
@@ -50,7 +49,6 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 			kit.Log("IntegerField", "changed", "value", n)
 		}
 		field.Children(func() {
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			decrease := ui.ButtonBase()
 			decrease.Label("Decrease " + label)
 			decrease.Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
@@ -65,7 +63,6 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 					*value = n
 				}
 			})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			increase := ui.ButtonBase()
 			increase.Label("Increase " + label)
 			increase.Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
@@ -79,8 +76,6 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 				text.Set(strconv.Itoa(*value))
 			}
 		})
-		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 		field.Style(s.Width(s.Fill))
 		field.Style(s.BorderWidth(1), s.BorderColor(func() s.Color {
 			if o.Error != "" {
@@ -92,10 +87,8 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 			return s.Palette.Border
 		}))
 		if o.Error != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		} else if o.Help != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Help).Style(s.FontSize(t.Rem(0.85)))
 		}
 	})

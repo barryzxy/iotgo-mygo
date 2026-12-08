@@ -63,15 +63,13 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 	if o.Step == 0 {
 		o.Step = 1
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	format := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	root := numberBase()
 	border := style.Palette.Border
 	if root.FocusWithin() {
 		border = style.Palette.Accent
 	}
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return border }, ui.Snappy).Get))
 	text := ui.NewSignal(format(value.Peek()))
 	// carried is the number the field's own text last stood for, so a value the
@@ -122,7 +120,6 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		if !o.NoStepper {
 			arrow("Decrease", "−", -o.Step, func() bool { return value.Get() <= o.Min })
 		}
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		field := ui.TextInputBase(text)
 		field.Placeholder(o.Placeholder)
 		field.Style(style.Grow(1), style.MinWidth(0), style.Padding(theme.ControlPadY(), t.Space(2)))
@@ -155,7 +152,6 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 			// what the number means. It is padded rather than left flush, since the
 			// number it follows and the arrow that comes after it are both drawn
 			// without a gap of their own.
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Suffix).Style(style.NoShrink(true), style.Padding(0, t.Space(1), 0, t.Space(1)))
 		}
 		if !o.NoStepper {

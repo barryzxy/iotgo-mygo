@@ -27,20 +27,17 @@ func QuantityInput(label string, value *int, o QuantityInputOptions) ui.Element 
 	if o.Min > o.Max || *value < o.Min || *value > o.Max {
 		panic("input: QuantityInput needs a valid range")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := numberBase().Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.AlignSelf(s.Start))
 	return root.Children(func() {
 		num := ptrInt(value)
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		decrease := ui.ButtonBase()
 		decrease.Label("Decrease " + label)
 		decrease.Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 		kit.Press(decrease).Children(func() { ui.Text("−") })
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Dynamic(func() {
 			kit.Numeric(strconv.Itoa(num.Get())).Style(s.Padding(t.Space(1), t.Space(2)))
 		})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		increase := ui.ButtonBase()
 		increase.Label("Increase " + label)
 		increase.Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))

@@ -27,12 +27,10 @@ func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 	if o.Error == "" {
 		o.Error = "Use a month from 01 to 12."
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_value := ptrString(value)
 		in := ui.TextInput(sig_value).Placeholder("MM/YY").Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
 			Background), style.BorderWidth(1), style.BorderColor(style.Palette.
@@ -45,7 +43,6 @@ func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 			text := sig_value.Get()
 			return len(text) == 5 && !validExpiry(text)
 		}, func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Arrive(ui.Text(o.Error).Style(style.TextColor(style.Palette.Danger), style.FontSize(t.Rem(0.85))), style.Transform{}, 0)
 		})
 	})

@@ -14,5 +14,5 @@ func EditableTitle(value *string, o EditableTitleOptions) ui.Element {
 	if o.Placeholder == "" {
 		o.Placeholder = "Untitled"
 	}
-	return inlineEdit(value, c.Theme().Rem(1.5), true, o.Placeholder)
+	return inlineEdit(value, ui.Untrack(c.Theme).Rem(1.5), true, o.Placeholder)
 }

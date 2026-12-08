@@ -36,16 +36,13 @@ func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 	if o.Countdown < 0 {
 		panic("input: VerifyField countdown must be positive")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	sent := ui.NewSignal[bool](false)
 	secs := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			sig_code := ptrString(code)
 			in := ui.TextInput(sig_code)
 			in.Placeholder(o.Placeholder)
@@ -55,7 +52,7 @@ func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 			// armed once and cancelled when it ends or the field goes; the old
 			// code got its tick by re-measuring due every frame.
 			ui.Show(sent, func() {
-				every(c, time.Second, func() bool {
+				every(time.Second, func() bool {
 					left := secs.Peek() - 1
 					secs.Set(left)
 					if left <= 0 {
@@ -71,7 +68,6 @@ func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 				}
 				return o.Send
 			}
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			button := ui.ButtonBase()
 			button.Label(text)
 			button.Disabled(sent)

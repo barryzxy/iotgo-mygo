@@ -19,15 +19,15 @@ func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 		panic("input: AutosizeInput needs a value")
 	}
 	if o.MinWidth == 0 {
-		o.MinWidth = c.Theme().Rem(8)
+		o.MinWidth = ui.Untrack(c.Theme).Rem(8)
 	}
 	if o.MaxWidth == 0 {
-		o.MaxWidth = c.Theme().Rem(40)
+		o.MaxWidth = ui.Untrack(c.Theme).Rem(40)
 	}
 	if !finite(float64(o.MinWidth)) || !finite(float64(o.MaxWidth)) || o.MinWidth <= 0 || o.MaxWidth < o.MinWidth {
 		panic("input: AutosizeInput needs valid width bounds")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		sig_value := ptrString(value)
@@ -42,7 +42,6 @@ func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 			textWidth := ui.ShapeText(text, s.Of(), 0).Width
 			return min(o.MaxWidth, max(o.MinWidth, textWidth+t.Space(6)))
 		}, ui.Snappy)
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextInputBase(sig_value)
 		in.Placeholder(o.Placeholder)
 		in.Style(s.Width(width.Get), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))

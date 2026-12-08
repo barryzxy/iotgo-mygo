@@ -27,13 +27,11 @@ func PortField(label string, value *int, o PortFieldOptions) ui.Element {
 	if o.Error == "" {
 		o.Error = "Use a port from 1 through 65535."
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	text := ui.NewSignal(strconv.Itoa(*value))
 	return root.Children(func() {
 		ui.Text(o.Label).Style(s.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_text := text
 		in := ui.TextInput(sig_text)
 		in.Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
@@ -60,7 +58,6 @@ func PortField(label string, value *int, o PortFieldOptions) ui.Element {
 			parsed, err := strconv.Atoi(text.Get())
 			return err != nil || parsed < 1 || parsed > 65535
 		}, func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		})
 	})

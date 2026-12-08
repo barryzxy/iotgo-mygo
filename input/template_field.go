@@ -22,12 +22,10 @@ func TemplateField(label string, value *string, variables []string, o TemplateFi
 	if o.Insert == "" {
 		o.Insert = "Insert variable"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_value := ptrString(value)
 		in := ui.TextArea(sig_value).Lines(3, 8).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		wireChanged(root, in, nil)
@@ -43,7 +41,6 @@ func TemplateField(label string, value *string, variables []string, o TemplateFi
 				})
 			}
 		})
-		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
 		menu.Style(s.AlignSelf(s.Start))
 	})
 }

@@ -16,12 +16,10 @@ func RichEditor(doc *richtext.Document) ui.Element {
 	if doc == nil {
 		panic("input: RichEditor needs a document")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1))).Children(func() {
 			// doc.Formatting is a binding reads, so the toolbar is rebuilt as it moves
 			ui.Dynamic(func() {
@@ -36,12 +34,10 @@ func RichEditor(doc *richtext.Document) ui.Element {
 					{"Underline", "underline", format.Underline == richtext.FormatOn, doc.ToggleUnderline},
 				} {
 					on := action.on
-					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					button := ui.ButtonBase()
 					button.Label(action.label)
 					button.Style(s.Padding(t.Space(1)), s.Radius(t.Radius))
 					button.Checked(on)
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					kit.Press(button).Style(s.Background(ui.AnimateColorTo(func() s.Color {
 						if on {
 							return s.Palette.Accent.Alpha(0.14)

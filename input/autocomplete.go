@@ -15,12 +15,10 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 	if value == nil || len(suggestions) == 0 {
 		panic("input: Autocomplete needs a value and suggestions")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_value := ptrString(value)
 		// 1.0's own field filters the list under the input and follows it as the
 		// text changes, which is the popover, dismissal signal and match loop

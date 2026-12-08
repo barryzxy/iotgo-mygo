@@ -24,8 +24,7 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 	if o.Placeholder == "" {
 		o.Placeholder = "Write Markdown"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Start))
 	sig_source := ptrString(source)
 	last := ui.NewSignal(*source)
@@ -42,8 +41,6 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 		fade.Animate(1, ui.Animation{Duration: 160 * time.Millisecond, Ease: ui.EaseOut})
 	})
 	return root.Children(func() {
-		// TODO(mygo 1.0): .MinHeight(t.Rem(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		editor := ui.TextAreaBase(sig_source)
 		editor.Placeholder(o.Placeholder)
 		editor.Style(s.Grow(1), s.Basis(0), s.MinHeight(t.Rem(10)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
@@ -51,8 +48,6 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 			root.SetChanged()
 			sound.Play(sound.Tick)
 		})
-		// TODO(mygo 1.0): .MinHeight(t.Rem(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		preview := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinHeight(t.Rem(10)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface))
 		preview.Children(func() {
 			current := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill))

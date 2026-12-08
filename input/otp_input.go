@@ -17,7 +17,7 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 	if value == nil || length <= 0 || length > 12 {
 		panic("input: code input needs a value and 1-12 boxes")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	root.Style(s.AlignSelf(s.Start))
 	wasFull := ui.NewSignal[bool](utf8.RuneCountInString(*value) == length)
@@ -52,15 +52,12 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 			}
 			wasFull.Set(full)
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			for i := range length {
 				box := ui.Box()
 				box.Key(i)
 				box.Style(s.Width(t.Space(10)), s.Height(t.Space(10)))
 				box.Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
 					if focused.Get() && i == min(len([]rune(sig_value.Get())), length-1) {
 						return s.Palette.Accent

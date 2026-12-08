@@ -24,8 +24,7 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 	if value == nil {
 		panic("input: PasswordField needs a value")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	visible := ui.NewSignal(false)
@@ -39,13 +38,11 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 		row := ui.Row()
 		row.Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextInputBase(sig_value)
 			in.Placeholder(o.Placeholder)
 			in.Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
 			in.Password(func() bool { return !visible.Get() })
 			wireChanged(root, in, nil)
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			button := ui.ButtonBase()
 			button.Label("Reveal " + label)
 			button.Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
@@ -65,15 +62,11 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 				kit.Log("PasswordField", "toggled", "visible", visible.Get())
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1))).Children(func() {
 			for i := range 4 {
-				// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				bar := ui.Box()
 				bar.Key(i)
 				bar.Style(style.Grow(1), style.Basis(0), style.Height(t.Space(1)), style.Radius(999))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				bar.Style(style.Background(ui.AnimateColorTo(func() style.Color {
 					if i < score.Get() {
 						return style.Palette.Success

@@ -15,8 +15,7 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 	if value == nil || len(items) == 0 {
 		panic("input: " + component + " needs a value and items")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	open := ui.NewSignal(false)
 	dismissed := ui.NewSignal[string]("")
@@ -45,7 +44,6 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 	}
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_value := ptrString(value)
 		in := ui.TextInput(sig_value)
 		in.Label(label)
@@ -77,7 +75,6 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 			}
 		})
 		ui.Popover(in.Element, open, func(panel ui.Element) {
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 				ui.For(func() []string { return mentionMatches(sig_value.Get()) }, func(item string) string { return item }, func(item string) {
 					row := ui.Button(item)

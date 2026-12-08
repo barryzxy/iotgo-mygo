@@ -33,14 +33,12 @@ func DebouncedSearch(label string, query, reported *string, o DebouncedSearchOpt
 	if o.Delay < 0 {
 		panic("input: DebouncedSearch delay must be positive")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	pending := ui.NewSignal[bool](false)
 	typed := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		sig_query := ptrString(query)
 		in := ui.TextInput(sig_query)
 		in.Placeholder(o.Placeholder)

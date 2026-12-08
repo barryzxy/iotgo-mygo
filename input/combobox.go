@@ -16,7 +16,7 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 	if selected == nil || !slices.Contains(options, *selected) {
 		panic("input: Combobox needs a selected option")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	root.Style(s.Width(s.Fill))
 	return root.Children(func() {
@@ -54,8 +54,6 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 				}
 				return matchingOptions(options, combo.Filter())
 			}, func(option string) string { return option }, func(option string) {
-				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 				item := combo.Item(option)
 				item.Style(s.Padding(t.Space(2), t.Space(3)))
 				item.Style(s.Radius(t.Radius - t.Space(0.5)))

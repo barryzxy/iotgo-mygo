@@ -28,10 +28,10 @@ type signatureStroke struct {
 func SignaturePad(o SignaturePadOptions) ui.Element {
 	c := ui.Current()
 	if o.Width == 0 {
-		o.Width = c.Theme().Rem(20)
+		o.Width = ui.Untrack(c.Theme).Rem(20)
 	}
 	if o.Height == 0 {
-		o.Height = c.Theme().Rem(12)
+		o.Height = ui.Untrack(c.Theme).Rem(12)
 	}
 	if o.Clear == "" {
 		o.Clear = "Clear signature"
@@ -39,8 +39,7 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 	if !finite(float64(o.Width)) || !finite(float64(o.Height)) || o.Width <= 0 || o.Height <= 0 {
 		panic("input: SignaturePad needs a positive size")
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)))
 	// A slice of strokes is not something a signal can hold; the pad is repainted
 	// whenever a stroke is added, extended or cleared.
@@ -102,8 +101,6 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 				}
 			})
 		}))
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		clear := ui.ButtonBase().Label(o.Clear).Style(s.Gap(t.Space(1)), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		kit.Press(clear).Children(func() {
 			ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
