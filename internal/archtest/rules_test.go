@@ -140,6 +140,11 @@ var migrated1_0 = map[string]bool{
 	// Dynamic 跟随折叠，腾挪与跳动的位姿势交给 LivePose，测试按 1.0 的按键、
 	// 双击与「按下即选中」改写。
 	"data": true,
+	// 开发工具件：主题走 Untrack，宿主指针经 ptr* 镜像成信号；Draw 里的入场
+	// 进度一律 Peek，再由 follow 的 Effect 要重绘；选中项与页签走 Dynamic，
+	// 信号读在 Dynamic 自己那段（Children 闭包里读会被 vet 拦），测试按点击
+	// 后断言状态改写。
+	"devtools": true,
 }
 
 // checkImports enforces downward imports between module packages.

@@ -38,68 +38,65 @@ func Events(events []Event, filter *string, o EventsOptions) ui.Element {
 	def(&o.Title, "Events")
 	def(&o.Filter, "Filter events")
 	def(&o.Empty, "No matching events")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	inks := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
-	var shown []Event
-	for _, e := range events {
-		if lo, _ := kit.IndexFold(e.Name, *filter); *filter == "" || lo >= 0 {
-			shown = append(shown, e)
+	// 过滤词照宿主指针镜像成信号：输入改信号，计数与行跟着它重建。
+	f := ptrString(filter)
+	shown := func(fv string) []Event {
+		var out []Event
+		for _, e := range events {
+			if lo, _ := kit.IndexFold(e.Name, fv); fv == "" || lo >= 0 {
+				out = append(out, e)
+			}
 		}
+		return out
 	}
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead("radio", o.Title, func() { kit.Chip(fmt.Sprint(len(shown)), s.Palette.Accent) })
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.CardHead("radio", o.Title, func() {
+			ui.Dynamic(func() { kit.Chip(fmt.Sprint(len(shown(f.Get()))), s.Palette.Accent) })
+		})
 		frame := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(0, 0, 1, 0))
 		frame.Children(func() {
 			glyph("filter", 14).Style(s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(filter).Placeholder(o.Filter).Label(o.Filter).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0))
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			in := ui.TextInputBase(f).Placeholder(o.Filter).Label(o.Filter).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0))
 			in.OnChange(func() {
 				root.SetChanged()
 				sound.Play(sound.Tick)
-				kit.Log("Events", "filtered", "runes", utf8.RuneCountInString(*filter))
+				kit.Log("Events", "filtered", "runes", utf8.RuneCountInString(f.Peek()))
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
-		list.Children(func() {
-			if len(shown) == 0 {
-				empty("radio", o.Empty)
-			}
-			for i, e := range shown {
-				h := fnv.New32a()
-				h.Write([]byte(e.Name))
-				ink := inks[h.Sum32()%uint32(len(inks))]
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Key(e.ID)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered()))
-				}, ui.Snappy).Get))
-				kit.Stagger(list, row, i).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(e.Time).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.NoShrink(true))
-					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Style(s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(t.Radius*0.6), s.Background(ink.Alpha(0.12)), s.TextColor(ink), s.NoShrink(true)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(e.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
+		// 行跟着过滤词重建：不衬的词当场退场，容器也一起重建，别往旧的孩子上再叠。
+		ui.Dynamic(func() {
+			rows := shown(f.Get())
+			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
+			list.Children(func() {
+				if len(rows) == 0 {
+					empty("radio", o.Empty)
+				}
+				for i, e := range rows {
+					h := fnv.New32a()
+					h.Write([]byte(e.Name))
+					ink := inks[h.Sum32()%uint32(len(inks))]
+					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Key(e.ID)
+					rowHot := kit.
+						Hover(row)
+
+					row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
+					}, ui.Snappy).Get))
+					kit.Stagger(list, row, i).Children(func() {
+						kit.Muted(e.Time).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.NoShrink(true))
+						ui.Box().Style(s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(t.Radius*0.6), s.Background(ink.Alpha(0.12)), s.TextColor(ink), s.NoShrink(true)).Children(func() {
+							ui.Text(e.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
+						})
+						if e.Detail != "" {
+							kit.Muted(e.Detail).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+						}
 					})
-					if e.Detail != "" {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Muted(e.Detail).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-					}
-				})
-			}
+				}
+			})
 		})
 	})
 	return root

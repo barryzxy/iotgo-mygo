@@ -71,7 +71,9 @@ func ServiceMap(services []Service, calls []Call, selected *string, o ServiceMap
 	for _, n := range rows {
 		most = max(most, n)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 选中项照宿主指针镜像成信号：点哪颗由信号改，高亮与调用清单跟着它重建。
+	sel := ptrString(selected)
 	nodeH, rowGap, colGap, pad := t.Space(10), t.Space(3), t.Space(6), t.Space(3)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
@@ -89,18 +91,18 @@ func ServiceMap(services []Service, calls []Call, selected *string, o ServiceMap
 				}
 				return x, pad + float32(pos[i])*(nodeH+rowGap)
 			}
-			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Height(2*pad + float32(most)*nodeH + float32(most-1)*rowGap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			canvas := ui.Box().Style(style.Width(w), style.Height(2*pad+float32(most)*nodeH+float32(most-1)*rowGap))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			draw := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				// 描边进度与选中项都在绘制这一轮再读：进度用 Peek，靠 follow 重画。
+				drawn := draw.Peek()
+				picked := sel.Peek()
 				for _, k := range calls {
 					x0, y0 := at(index[k.From])
 					x1, y1 := at(index[k.To])
 					x0, y0, x1, y1 = r.X+x0+nodeW, r.Y+y0+nodeH/2, r.X+x1, r.Y+y1+nodeH/2
 					ink, width := style.Palette.TextMuted.Alpha(0.35), t.Space(0.25)
-					if k.From == *selected || k.To == *selected {
+					if k.From == picked || k.To == picked {
 						ink, width = style.Palette.Accent, t.Space(0.5)
 					}
 					if k.Failing {
@@ -109,56 +111,57 @@ func ServiceMap(services []Service, calls []Call, selected *string, o ServiceMap
 					var edge ui.Path
 					mid := (x0 + x1) / 2
 					edge.MoveTo(x0, y0).CubeTo(mid, y0, mid, y1, x1, y1)
-					p.StrokePath(edge.Trim(0, draw), width, ink)
-					if draw >= 1 {
+					p.StrokePath(edge.Trim(0, drawn), width, ink)
+					if drawn >= 1 {
 						p.FillPath(ring(x1, y1, t.Space(0.75)), ink)
 					}
 				}
 			}))
+			// 选中变化要重画边线：Draw 只读 Peek，得请它重画一次。
+			follow(canvas, draw)
+			ui.Watch(sel.Get, func(_, _ string) { canvas.Repaint() })
 			canvas.Children(func() {
 				for i, s := range services {
 					x, y := at(i)
-					serviceNode(root, s, x, y, nodeW, nodeH, i, selected)
+					serviceNode(root, s, x, y, nodeW, nodeH, i, sel)
 				}
 			})
 		})
-		serviceCalls(services, calls, *selected, o)
+		// 调用清单跟着选中项重建：换一颗服务就整段换掉。
+		ui.Dynamic(func() { serviceCalls(services, calls, sel.Get(), o) })
 	})
 	return root
 }
 
 // serviceNode is one pickable service box.
-func serviceNode(root ui.Element, s Service, x, y, w, h float32, i int, selected *string) {
+func serviceNode(root ui.Element, s Service, x, y, w, h float32, i int, sel *ui.Signal[string]) {
 	c := ui.Current()
-	t := c.Theme()
-	on := *selected == s.Name
+	t := ui.Untrack(c.Theme)
 	ink := healthInk(t, s.State)
+	// 勾选与高亮读选中信号：点了谁，谁就亮，别在装配时把布尔读死。
 	b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Position(style.Absolute), style.Left(x), style.Top(y), style.Padding(0, t.Space(2)), style.Radius(t.Radius), style.Align(style.Stretch)).Style(style.Width(w), style.Height(h)).
-		Checked(on)).Key(s.Name)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+		Checked(func() bool { return sel.Get() == s.Name })).Key(s.Name)
+	bHot := kit.
+		Hover(b)
+
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-		return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on))
+		return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(style.Palette.Accent.Alpha(0.1), unit(sel.Get() == s.Name))
 	}, ui.Snappy).Get))
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+		return t.Border.Mix(t.Accent, unit(sel.Get() == s.Name))
+	}, ui.Snappy).Get))
 	kit.Arrive(b, style.Transform{Scale: 0.9}, time.Duration(i)*50*time.Millisecond).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Height(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(style.Width(t.Space(2)), style.Height(t.Space(2))).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
 			if s.Icon != "" {
 				glyph(s.Icon, 14).Style(style.TextColor(style.Palette.TextMuted))
 			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 		})
 	})
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	b.OnClick(func() {
-		if !on {
-			*selected = s.Name
+		if sel.Peek() != s.Name {
+			sel.Set(s.Name)
 			root.SetChanged()
 			sound.Play(sound.Select)
 			kit.Log("ServiceMap", "selected", "index", i)
@@ -169,9 +172,7 @@ func serviceNode(root ui.Element, s Service, x, y, w, h float32, i int, selected
 // serviceCalls lists calls into and out of the pick.
 func serviceCalls(services []Service, calls []Call, name string, o ServiceMapOptions) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2.5), t.Space(3)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
 		Children(func() {
 			picked := -1
@@ -181,13 +182,11 @@ func serviceCalls(services []Service, calls []Call, name string, o ServiceMapOpt
 				}
 			}
 			if picked < 0 {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Hint).Style(style.FontSize(t.Rem(0.75)))
 				return
 			}
 			s := services[picked]
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(0, 0, t.Space(1), 0)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 				kit.Chip(o.States[s.State], healthInk(t, s.State))
 			}).Key(strconv.Quote(s.Name))
@@ -199,18 +198,15 @@ func serviceCalls(services []Service, calls []Call, name string, o ServiceMapOpt
 				if k.To == name {
 					other, mark = k.From, "arrow-left"
 				}
-				c.Key(strconv.Quote(k.From) + ">" + strconv.Quote(k.To))
 				ink := style.Palette.TextMuted
 				if k.Failing {
 					ink = style.Palette.Danger
 				}
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+				// 一条调用一个 key：按起止服务认行，重复渲染也不会串。
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Key(strconv.Quote(k.From) + ">" + strconv.Quote(k.To)).Children(func() {
 					glyph(mark, 14).Style(style.TextColor(ink))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(other).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 					if k.Rate != "" {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(k.Rate).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.TextColor(ink), style.NoShrink(true))
 					}
 				})

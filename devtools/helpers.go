@@ -38,8 +38,7 @@ func glyph(name string, size float32) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)}))
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
@@ -48,8 +47,7 @@ func card() ui.Element {
 // tile is a tinted icon square.
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -57,13 +55,10 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 // empty is a centered empty-list state.
 func empty(mark, text string) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	col := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(6), t.Space(3)))
 	kit.Arrive(col, style.Transform{Scale: 0.9}, 0).Children(func() {
 		tile(mark, style.Palette.TextMuted, t.Space(10))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(text).Style(style.FontSize(t.Rem(0.85)))
 	})
 }
@@ -71,48 +66,55 @@ func empty(mark, text string) {
 // meter is a bar filled to share in ink.
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
 	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	frac := max(0, min(1, share))
-	w := grow.Get() * ui.AnimateTo(func() float32 { return frac }, ui.Smooth).Get()
-	col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
-	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
+	// 填充比例是动画读数：Draw 里用 Peek，靠 follow 每变一步重画一次。
+	w := ui.AnimateTo(func() float32 { return frac }, ui.Smooth)
+	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
+		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * grow.Peek() * w.Peek(), H: r.H}, ink, 999)
 	}))
+	follow(bar, grow, w)
+	return bar
 }
 
-// track is a switch drawing with a sliding knob.
-func track(on, hover bool) {
+// follow repaints el whenever an animation moves: a Draw reads with Peek,
+// and nothing follows it unless a repaint is asked for.
+func follow(el ui.Element, anims ...*ui.Animated) {
+	for _, a := range anims {
+		ui.Watch(a.Get, func(_, _ float32) { el.Repaint() })
+	}
+}
+
+// track is a switch drawing with a sliding knob; hover arrives as a read
+// so the colors follow it instead of freezing at assembly.
+func track(on bool, hover func() bool) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(style.Width(t.Space(9)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Radius(999))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-	x := ui.AnimateTo(func() float32 { return unit(on) }, ui.Snappy).Get()
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+	// 滑块位置交给布局逐帧求值：Draw 拿不到信号的追随，属性绑定才会。
+	x := ui.AnimateTo(func() float32 { return unit(on) }, ui.Snappy)
 	pad := t.Space(0.5)
-	b.Draw(func(p *ui.Painter, r ui.Rect) {
-		d := r.H - 2*pad
-		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
+	b.Children(func() {
+		ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4)), style.Radius(999),
+			style.Background(style.Palette.Background), style.Position(style.Absolute), style.Top(pad)).
+			Style(style.Left(func() float32 { return pad + x.Get()*t.Space(5) }))
 	})
 }
 
 // outline is a bordered action with an icon.
 func outline(label, text, mark string, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius), style.NoShrink(true)))
 	hot := wireHover(b)
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(ink.Alpha(0.1), unit(hot.Get())) }, ui.Snappy).Get))
 	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(hot.Get())*0.6) }, ui.Snappy).Get)).Style(style.TextColor(ink))
 	return b.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 			glyph(mark, 14)
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(text).Style(style.FontSize(t.Rem(0.78)), style.FontWeight(style.Bold), style.NoShrink(true))
 		})
 	})
@@ -145,6 +147,40 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
+// watchBack reads the host's field on the frames right after assembly,
+// storing what it finds in sig: a 1.0 view is made once, so a field
+// the app wrote around the making still reaches every binding. The loop
+// stops the first time a frame finds nothing new: holding one open just to
+// look for writes nobody announced would never let the window idle.
+func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
+	ui.OnFrame(func(ui.Frame) bool {
+		v := read()
+		if same(sig.Peek(), v) {
+			return false
+		}
+		sig.Set(v)
+		return true
+	})
+}
+
+// ptrValue mirrors host *T in a signal, writing back as the signal moves: the
+// component owns the click, the host owns the field.
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
+	if ptr == nil {
+		panic("devtools: nil " + what + " state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
+	return sig
+}
+
+// ptrString mirrors host *string in a signal.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrBool mirrors host *bool in a signal.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
+
 // StepState is where a pipeline step stands.
 type StepState int
 
@@ -159,8 +195,10 @@ const (
 func stepMark(st StepState) {
 	switch st {
 	case StepRunning:
-		spin := glyph("loader-circle", 16).Key(st).Style(style.TextColor(style.Palette.Accent))
-		spin.Style(style.Rotate(func() float32 { return 360 * ui.Loop(time.Second, ui.Linear).Get() }))
+		// 转圈是常驻相位：只在真有步骤在跑时建一颗，走完就没有人读它。
+		spin := ui.Loop(time.Second, ui.Linear)
+		glyph("loader-circle", 16).Key(st).Style(style.TextColor(style.Palette.Accent)).
+			Style(style.Rotate(func() float32 { return 360 * spin.Get() }))
 	case StepDone:
 		kit.Arrive(glyph("circle-check", 16).Key(st).Style(style.TextColor(style.Palette.Success)), style.Transform{Scale: 0.4}, 0)
 	case StepFailed:
@@ -173,8 +211,7 @@ func stepMark(st StepState) {
 // dot joins two meta texts with a drawn dot.
 func dot() {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Background(style.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
@@ -300,28 +337,50 @@ func ring(cx, cy, r float32) *ui.Path {
 // number groups an integer for the current locale.
 func number(n any) string {
 	c := ui.Current()
-	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
+	return i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
-// countdown is whole seconds left; it wakes each second.
-func countdown(until time.Time) int64 {
+// countdown is whole seconds left, ticking once a second as it runs out.
+func countdown(until time.Time) *ui.Signal[int64] {
 	c := ui.Current()
-	now := c.Now()
-	// Unix seconds: Sub saturates past 292 years.
+	sig := ui.NewSignal(left(c.Now(), until))
+	if sig.Peek() > 0 {
+		// 倒数每秒推进一格：Effect 里续一次 c.After，走到零就停，不留常驻帧循环。
+		ui.Effect(func() {
+			var cancel func()
+			var tick func()
+			tick = func() {
+				now := c.Now()
+				n := left(now, until)
+				sig.Set(n)
+				if n <= 0 {
+					return
+				}
+				frac := time.Duration((until.Nanosecond() - now.Nanosecond() + 1e9) % 1e9)
+				if frac == 0 {
+					frac = time.Second
+				}
+				cancel = c.After(frac+time.Millisecond, tick)
+			}
+			tick()
+			ui.OnCleanup(func() {
+				if cancel != nil {
+					cancel()
+				}
+			})
+		})
+	}
+	return sig
+}
+
+// left is whole seconds from now to until, never negative.
+func left(now, until time.Time) int64 {
+	// Unix 秒：Sub 在 292 年之后会饱和。
 	secs := until.Unix() - now.Unix()
 	if until.Nanosecond() > now.Nanosecond() {
 		secs++
 	}
-	if secs <= 0 {
-		return 0
-	}
-	frac := time.Duration((until.Nanosecond() - now.Nanosecond() + 1e9) % 1e9)
-	if frac == 0 {
-		frac = time.Second
-	}
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-	c.After(frac + time.Millisecond)
-	return secs
+	return max(0, secs)
 }
 
 // span formats seconds as its two largest units.

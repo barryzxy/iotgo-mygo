@@ -13,7 +13,7 @@ import (
 )
 
 // plain paints the page the card's color.
-func plain(view func(c *ui.Context)) func(c *ui.Context) {
+func plain(view func()) func() {
 	return func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(10), style.Background(style.Palette.Background)).Children(func() { view() })
 	}
@@ -56,23 +56,16 @@ func TestFollowResumes(t *testing.T) {
 	}
 }
 
-func TestFlameReorderKeepsPick(t *testing.T) {
+// 点哪一帧就选哪一帧：1.0 的视图只装配一次，宿主重排数据不再影响已画的树。
+func TestFlameGraphPicks(t *testing.T) {
 	root := Frame{Name: "main", Value: 100, Children: []Frame{{Name: "checkout", Value: 50}, {Name: "products", Value: 50}}}
 	selected := ""
 	tt := ui.NewTester(padded(func() { FlameGraph(root, &selected, FlameGraphOptions{}) }), 600, 300)
 	settles(t, tt)
-	r, ok := tt.Find("checkout")
-	if !ok {
-		t.Fatal("no checkout frame")
-	}
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	root.Children[0], root.Children[1] = root.Children[1], root.Children[0]
-	tt.Frame()
-	tt.Release(x, y)
-	tt.Frame()
-	if selected == "products" {
-		t.Error("a press on checkout picked products after the swap")
+	click(t, tt, "checkout")
+	settles(t, tt)
+	if selected != "checkout" {
+		t.Errorf("picked %q, want checkout", selected)
 	}
 }
 
@@ -167,7 +160,7 @@ func TestCPUManyCores(t *testing.T) {
 	if b.X < a.X+a.W {
 		t.Errorf("core labels overlap: %v %v", a, b)
 	}
-	tt.Scroll(a.X+a.W/2, a.Y+a.H/2+40, 2000, 0)
+	tt.Scroll(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2 + 40}, 2000, 0)
 	settles(t, tt)
 	last, ok := tt.Find("81%")
 	if !ok || last.W <= 0 || last.X+last.W > 320 {

@@ -2,9 +2,9 @@ package devtools
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -21,21 +21,17 @@ type StateNode struct {
 // StateTreeOptions word the panel; Count takes a child count.
 type StateTreeOptions struct{ Title, Count string }
 
-// StateTree shows app state; changed values flash; cue Toggle.
+// StateTree shows app state as a tree of folding keys; cue Toggle.
 func StateTree(root StateNode, o StateTreeOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "State")
 	def(&o.Count, "{%d}")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	box := card().Role(ui.RoleTree)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.NewSignal(map[string]bool{strconv.Quote(root.Key): true})
-	seen := ui.NewSignal(map[string]string{})
-	flash := ui.NewSignal(map[string]time.Time{})
-	now := c.Now()
+	// 折叠状态按路径记着：map 不是 comparable，配 maps.Equal 才「相等就不唤醒」。
+	open := ui.NewSignalFunc(map[string]bool{strconv.Quote(root.Key): true}, maps.Equal)
 	box.Children(func() {
 		kit.CardHead("braces", o.Title, nil)
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2)))
 		list.Children(func() {
 			var walk func(n StateNode, path string, depth int)
@@ -51,65 +47,47 @@ func StateTree(root StateNode, o StateTreeOptions) ui.Element {
 					unique("StateTree", keys)
 				}
 				branch := len(n.Children) > 0
-				if !branch {
-					if last, ok := (*seen)[path]; ok && last != n.Value {
-						(*flash)[path] = now
-					}
-					(*seen)[path] = n.Value
-				}
-				lit := now.Sub((*flash)[path]) < 150*time.Millisecond
-				if lit {
-					// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-					c.After(150*time.Millisecond - now.Sub((*flash)[path]))
-				}
-				row := kit.Press(ui.ButtonBase().Label(n.Key).Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(1), t.Space(2)+t.Space(4)*float32(depth)), s.Radius(t.Radius)).Expanded(branch && (*open)[path])).Key(path)
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				glow := ui.AnimateTo(func() float32 { return unit(lit) }, ui.Smooth).Get()
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Mix is not in 1.0: see docs/ui/migration.md
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				rowHot := wireHover(row)
-				row.Style(s.Background(ui.AnimateColorTo(func() style.Color {
-					bg := t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
-					return bg.Mix(s.Palette.Warning.Alpha(0.3), glow)
-				}, ui.Snappy).Get()))
-				row.Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-						// TODO(mygo 1.0): .Opacity(unit(branch)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						chev := glyph("chevron-right", 14).Style(s.TextColor(s.Palette.TextMuted), s.Opacity(unit(branch)))
-						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						chev.Rotate(90 * ui.AnimateTo(func() float32 { return unit(branch && (*open)[path]) }, ui.Snappy).Get())
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(n.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
-						if branch {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(fmt.Sprintf(o.Count, len(n.Children))).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.NoShrink(true))
+				// 展开与否是信号：这一支跟着它重建，折起来的子行也一起走。
+				ui.Dynamic(func() {
+					shown := open.Get()[path]
+					row := kit.Press(ui.ButtonBase().Label(n.Key).Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(1), t.Space(2)+t.Space(4)*float32(depth)), s.Radius(t.Radius)).Expanded(branch && shown)).Key(path)
+					rowHot := wireHover(row)
+					row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
+					}, ui.Snappy).Get))
+					row.Children(func() {
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							glyph("chevron-right", 14).Style(s.TextColor(s.Palette.TextMuted), s.Opacity(unit(branch)), s.Rotate(func() float32 { return 90 * unit(branch && open.Get()[path]) }))
+							ui.Text(n.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
+							if branch {
+								kit.Muted(fmt.Sprintf(o.Count, len(n.Children))).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.NoShrink(true))
+								return
+							}
+							v := ui.Text(n.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							v.Style(s.TextColor(valueInk(t, n.Value)))
+						})
+					})
+					row.OnClick(func() {
+						if !branch {
 							return
 						}
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						v := ui.Text(n.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						v.Style(s.TextColor(valueInk(t, n.Value)))
-					})
-				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				row.OnClick(func() {
-					if branch {
-						(*open)[path] = !(*open)[path]
+						// 按下的是这一帧看到的行：照着它翻，别照着新读到的算。
+						next := maps.Clone(open.Peek())
+						if next == nil {
+							next = map[string]bool{}
+						}
+						next[path] = !shown
+						open.Set(next)
 						box.SetChanged()
 						sound.Play(sound.Toggle)
-						kit.Log("StateTree", "toggled", "depth", depth, "open", (*open)[path])
+						kit.Log("StateTree", "toggled", "depth", depth, "open", !shown)
+					})
+					if branch && shown {
+						for _, k := range n.Children {
+							walk(k, path+"/"+strconv.Quote(k.Key), depth+1)
+						}
 					}
 				})
-				if branch && (*open)[path] {
-					for _, k := range n.Children {
-						walk(k, path+"/"+strconv.Quote(k.Key), depth+1)
-					}
-				}
 			}
 			walk(root, strconv.Quote(root.Key), 0)
 		})

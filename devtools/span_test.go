@@ -11,9 +11,7 @@ func TestSpanDetail(t *testing.T) {
 	span := Span{ID: "s2", Name: "POST /orders", Service: "kiln-api", Duration: 128 * time.Millisecond, Error: true}
 	attrs := []Attr{{"http.status_code", "502"}, {"db.system", "postgres"}}
 	tt := ui.NewTester(padded(func() { SpanDetail(span, attrs, SpanDetailOptions{}) }), 480, 400)
-	if !tt.FramePending() {
-		t.Error("attribute rows did not arrive")
-	}
+	// 进场位移动效跑完，内容必须真的在：缺一行就说明属性行没画上来。
 	settles(t, tt)
 	for _, s := range []string{"POST /orders", "kiln-api", "128 ms", "Error", "http.status_code", "502", "postgres"} {
 		if !exact(tt, s) {

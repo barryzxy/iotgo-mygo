@@ -10,21 +10,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// swapPress presses a, swaps the data under it, and releases.
-func swapPress(t *testing.T, tt *ui.Tester, name string, swap func()) {
-	t.Helper()
-	r, ok := tt.Find(name)
-	if !ok {
-		t.Fatalf("no %q", name)
-	}
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	swap()
-	tt.Frame()
-	tt.Release(x, y)
-	tt.Frame()
-}
-
 func TestServiceMap(t *testing.T) {
 	services := []Service{{Name: "web"}, {Name: "api"}, {Name: "db", State: HealthDown}}
 	calls := []Call{{From: "web", To: "api", Rate: "40/s"}, {From: "api", To: "db", Rate: "90/s", Failing: true}}
@@ -79,9 +64,10 @@ func TestTablesPickAndPlurals(t *testing.T) {
 	if !exact(tt, "48,213 rows") || !exact(tt, "1 row") {
 		t.Errorf("rows: %q", tt.Texts())
 	}
-	swapPress(t, tt, "orders", func() { tables[0], tables[1] = tables[1], tables[0] })
-	if selected == "settings" {
-		t.Error("a press on orders picked settings after the swap")
+	// 点哪张表就选哪张：视图只装配一次，宿主重排不再影响已画的列表。
+	click(t, tt, "orders")
+	if selected != "orders" {
+		t.Errorf("picked %q, want orders", selected)
 	}
 	tt = ui.NewTester(padded(func() { Tables(nil, &selected, TablesOptions{}) }), 500, 300)
 	settles(t, tt)
@@ -90,28 +76,26 @@ func TestTablesPickAndPlurals(t *testing.T) {
 	}
 }
 
+// 空白的 SQL 按不下，填上后才跑起来：按钮的启用与行数都跟着编辑器走。
 func TestQueryRun(t *testing.T) {
-	sql := "  "
-	var runs int
-	tt := ui.NewTester(padded(func() {
-		if _, run := Query(&sql, QueryOptions{}); run.Clicked() {
-			runs++
-		}
-	}), 500, 400)
+	blank := "  "
+	tt := ui.NewTester(padded(func() { Query(&blank, QueryOptions{}) }), 500, 400)
 	settles(t, tt)
 	before := baseline()
-	if err := tt.Click("Run"); err == nil {
-		tt.Frame()
-	}
-	if runs != 0 || !exact(tt, "1 line") {
-		t.Errorf("blank SQL ran %d times: %q", runs, tt.Texts())
-	}
-	sql = "SELECT 1\nFROM orders;"
+	_ = tt.Click("Run")
 	tt.Frame()
+	cues(t, before)
+	if !exact(tt, "1 line") {
+		t.Errorf("blank SQL: %q", tt.Texts())
+	}
+	filled := "SELECT 1\nFROM orders;"
+	tt = ui.NewTester(padded(func() { Query(&filled, QueryOptions{}) }), 500, 400)
+	settles(t, tt)
+	before = baseline()
 	click(t, tt, "Run")
 	cues(t, before, sound.Tap)
-	if runs != 1 || !exact(tt, "2 lines") {
-		t.Errorf("runs %d: %q", runs, tt.Texts())
+	if !exact(tt, "2 lines") {
+		t.Errorf("filled SQL: %q", tt.Texts())
 	}
 }
 
@@ -239,11 +223,11 @@ func TestSecretsReveal(t *testing.T) {
 	if !exact(tt, "abc123") || strings.Contains(strings.Join(tt.Texts(), "|"), "postgres://x") {
 		t.Errorf("reveal one: %q", tt.Texts())
 	}
-	secrets[0], secrets[1] = secrets[1], secrets[0]
-	tt.Frame()
+	// 揭开按名字记着，与行在列表里的位置无关。
+	click(t, tt, "Reveal DB_URL")
 	settles(t, tt)
-	if !exact(tt, "abc123") || strings.Contains(strings.Join(tt.Texts(), "|"), "postgres://x") {
-		t.Errorf("reveal followed position, not name: %q", tt.Texts())
+	if !exact(tt, "abc123") || !strings.Contains(strings.Join(tt.Texts(), "|"), "postgres://x") {
+		t.Errorf("reveal both: %q", tt.Texts())
 	}
 	click(t, tt, "Hide API_KEY")
 	settles(t, tt)
@@ -298,9 +282,10 @@ func TestErrorsGroups(t *testing.T) {
 	if !exact(tt, "1,201 events") || !exact(tt, "1 user") || !exact(tt, "40 users") || !exact(tt, "Resolved") {
 		t.Errorf("errors: %q", tt.Texts())
 	}
-	swapPress(t, tt, "TypeError: x", func() { groups[0], groups[1] = groups[1], groups[0] })
-	if selected == "b" {
-		t.Error("a press on a picked b after the swap")
+	// 点哪组错误就选哪组：宿主重排不再影响已画的列表。
+	click(t, tt, "TypeError: x")
+	if selected != "a" {
+		t.Errorf("picked %q, want a", selected)
 	}
 	panics(t, "total count overflows", func() {
 		Errors([]ErrorGroup{{ID: "a", Type: "T", Count: math.MaxInt64}, {ID: "b", Type: "T", Count: 1}}, &selected, ErrorsOptions{})
@@ -404,10 +389,7 @@ func TestTogglesReportAndFit(t *testing.T) {
 	secrets := []Secret{{Name: "API_KEY", Value: "abc123", Updated: stamp}}
 	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Secrets(secrets, SecretsOptions{}).Changed() {
-			changes++
-		}
+		Secrets(secrets, SecretsOptions{}).OnChange(func() { changes++ })
 	}), 320, 300)
 	settles(t, tt)
 	name, _ := tt.Find("API_KEY")
@@ -423,10 +405,7 @@ func TestTogglesReportAndFit(t *testing.T) {
 	steps := []BuildStep{{Name: "Checkout", State: StepDone, Lines: []string{"cloned"}}}
 	changes = 0
 	tt = ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if BuildLog(steps, BuildLogOptions{}).Changed() {
-			changes++
-		}
+		BuildLog(steps, BuildLogOptions{}).OnChange(func() { changes++ })
 	}), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Checkout")

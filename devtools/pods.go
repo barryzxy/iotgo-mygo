@@ -60,7 +60,7 @@ func Pods(pods []Pod, o PodsOptions) ui.Element {
 	for i, name := range [...]string{"Running", "Pending", "Failed", "Terminating"} {
 		def(&o.Statuses[i], name)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	inks := [...]s.Color{s.Palette.Success, s.Palette.Warning, s.Palette.Danger, s.Palette.TextMuted}
 	load := func(v float64) s.Color {
 		switch {
@@ -72,50 +72,46 @@ func Pods(pods []Pod, o PodsOptions) ui.Element {
 		return s.Palette.Accent
 	}
 	root := card().Role(ui.RoleList)
+	// 只在真有 pending 的 pod 时起一颗脉冲循环：没有它读，就不该有帧循环常驻。
+	var beat *ui.Animated
+	for _, p := range pods {
+		if p.Status == PodPending {
+			beat = ui.Loop(1200*time.Millisecond, ui.EaseInOut)
+			break
+		}
+	}
 	root.Children(func() {
 		tone := s.Palette.Success
 		if ready < len(pods) {
 			tone = s.Palette.Warning
 		}
 		kit.CardHead("box", o.Title, func() { kit.Chip(fmt.Sprintf(o.Ready, ready, len(pods)), tone) })
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, p := range pods {
 				ink := inks[p.Status]
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(p.Name)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				rowHot := kit.
+					Hover(row)
+
 				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered()))
+					return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
 				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					d := ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.NoShrink(true), s.Radius(999))
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					d.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
-					if p.Status == PodPending {
-						// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-						d.Style(ui.LiveOpacity(0.4 + 0.6*float32(d.Loop("pulse", 1200*time.Millisecond, ui.EaseInOut))))
+					if p.Status == PodPending && beat != nil {
+						// 呼吸相位由上面那颗共享的 Loop 给，透明度只在绘制层按读数改。
+						d.Style(ui.LiveOpacity(func() float32 { return 0.4 + 0.6*beat.Get() }))
 					}
-					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(p.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(o.Statuses[p.Status]).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))
 							dot()
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(p.Age).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 							if p.Restarts > 0 {
 								dot()
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Textf(o.Restarts, p.Restarts).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.Warning), s.MinWidth(0), s.SingleLine(true))
 							}
 						})
@@ -124,16 +120,11 @@ func Pods(pods []Pod, o PodsOptions) ui.Element {
 						name string
 						v    float64
 					}{{o.CPU, p.CPU}, {o.Memory, p.Memory}} {
-						// TODO(mygo 1.0): .Width(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Column().Style(s.Width(t.Space(16)), s.NoShrink(true), s.Gap(t.Space(0.75))).Children(func() {
 							ui.Row().Style(s.Width(s.Fill)).Children(func() {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Muted(m.name).Style(s.FontSize(t.Rem(0.62)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric(fmt.Sprintf("%.0f%%", m.v*100)).Style(s.FontSize(t.Rem(0.62)), s.NoShrink(true))
 							})
-							// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							meter(float32(m.v), load(m.v)).Style(s.Height(t.Space(1)))
 						})
 					}

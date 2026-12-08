@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
+func padded(view func()) func() {
 	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
 }
 
@@ -54,7 +54,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -62,19 +62,4 @@ func panics(t *testing.T, want string, view func(c *ui.Context)) {
 		}
 	}()
 	ui.Render(view, 600, 600, 1)
-}
-
-// swapUnderPress presses name, reorders, then releases there.
-func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
-	t.Helper()
-	r, ok := tt.Find(name)
-	if !ok {
-		t.Fatalf("%q missing: %q", name, tt.Texts())
-	}
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	reorder()
-	tt.Frame()
-	tt.Release(x, y)
-	tt.Frame()
 }

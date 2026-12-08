@@ -50,12 +50,10 @@ func Ping(hosts []PingHost, o PingOptions) ui.Element {
 	def(&o.Avg, "%s avg")
 	def(&o.Loss, "%s%% loss")
 	def(&o.Down, "No replies")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
 		kit.CardHead("activity", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2), t.Space(3)))
 		list.Children(func() {
 			for i, h := range hosts {
@@ -70,7 +68,7 @@ func Ping(hosts []PingHost, o PingOptions) ui.Element {
 // pingRow is one host's summary and dots.
 func pingRow(h PingHost, o PingOptions) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	var sum float64
 	var slowest time.Duration
 	got, lost := 0, 0
@@ -83,9 +81,7 @@ func pingRow(h PingHost, o PingOptions) {
 		slowest = max(slowest, s.RTT)
 		got++
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(h.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 		if len(h.Samples) > 0 && got == 0 {
 			kit.Chip(o.Down, style.Palette.Danger)
@@ -97,8 +93,6 @@ func pingRow(h PingHost, o PingOptions) {
 			if mean := sum / float64(got); mean < float64(slowest) {
 				avg = time.Duration(mean)
 			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(rttInk(t, avg)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(fmt.Sprintf(o.Avg, took(avg))).Style(style.Font("monospace"), style.FontSize(t.Rem(0.72)), style.TextColor(rttInk(t, avg)), style.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		}
@@ -108,23 +102,18 @@ func pingRow(h PingHost, o PingOptions) {
 		}
 	})
 	size, gap := t.Space(2.5), t.Space(1)
-	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	dots := ui.Row().Style(style.Width(style.Fill), style.Gap(gap), style.Align(style.Center), style.Height(size))
 	w := dots.LayoutBounds().W
 	kit.Settle(dots, []float32{w}, func() []float32 { return []float32{dots.LayoutBounds().W} })
 	fit := min(len(h.Samples), int((w+gap)/(size+gap)))
 	first := len(h.Samples) - fit
 	dots.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := first; i < len(h.Samples); i++ {
 			s := h.Samples[i]
 			d := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Radius(999)).Key(h.Seq - len(h.Samples) + i)
 			if s.Lost {
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				d.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(style.Palette.Danger))
 			} else {
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				d.Style(style.Background(rttInk(t, s.RTT)))
 			}
 			kit.Arrive(d, style.Transform{Scale: 0.2}, 0)

@@ -67,10 +67,13 @@ func TestTracesPickAndGuards(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Traces(spans, &selected, TracesOptions{}) }), 600, 400)
 	settles(t, tt)
 	before := baseline()
-	swapUnderPress(t, tt, "cart.load", func() { spans[1], spans[2] = spans[2], spans[1] })
-	if selected == "b" {
-		t.Error("Traces picked the span that slid in")
+	// 点哪条 span 就选哪条，每次选中各发一声 select。
+	click(t, tt, "cart.load")
+	if selected != "c" {
+		t.Errorf("picked %q, want c", selected)
 	}
+	cues(t, before, sound.Select)
+	before = baseline()
 	click(t, tt, "auth.verify")
 	if selected != "b" {
 		t.Errorf("selected %q", selected)
@@ -123,8 +126,9 @@ func TestFlameGraphPicksByName(t *testing.T) {
 	if selected != "checkout" || !exact(tt, "checkout · 40.0% of samples") {
 		t.Errorf("selected %q texts %q", selected, tt.Texts())
 	}
-	selected = "json.Encode"
-	tt.Frame()
+	// 同名帧按名字合计：点一处 json.Encode，份额是两处之和。
+	click(t, tt, "json.Encode")
+	settles(t, tt)
 	if !exact(tt, "json.Encode · 17.0% of samples") {
 		t.Errorf("same name sums: %q", tt.Texts())
 	}
@@ -161,10 +165,10 @@ func TestGauges(t *testing.T) {
 	panics(t, "is negative", func() { FPS([]float64{-1, 2}, FPSOptions{}) })
 }
 
-func TestStateTreeFlashAndFold(t *testing.T) {
-	items := "2"
+// 根默认展开、子节点默认收起，点一下就开；1.0 没有值变化闪光，这里只测折叠。
+func TestStateTreeFolds(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
-		StateTree(StateNode{Key: "store", Children: []StateNode{{Key: "cart", Children: []StateNode{{Key: "items", Value: items}}}}}, StateTreeOptions{})
+		StateTree(StateNode{Key: "store", Children: []StateNode{{Key: "cart", Children: []StateNode{{Key: "items", Value: "2"}}}}}, StateTreeOptions{})
 	}), 600, 400)
 	settles(t, tt)
 	if !exact(tt, "cart") || exact(tt, "items") {
@@ -177,22 +181,16 @@ func TestStateTreeFlashAndFold(t *testing.T) {
 		t.Fatalf("cart did not open: %q", tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
-	items = "3"
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("a changed value did not flash")
-	}
 }
 
 func TestFlagsDeploysPods(t *testing.T) {
 	flags := []Flag{{Key: "new-checkout", On: true, Rollout: 25}, {Key: "gift-cards", Rollout: 100}}
 	tt := ui.NewTester(padded(func() { Flags(&flags, FlagsOptions{}) }), 600, 400)
 	settles(t, tt)
-	swapUnderPress(t, tt, "gift-cards", func() { flags[0], flags[1] = flags[1], flags[0] })
-	for _, f := range flags {
-		if f.Key == "new-checkout" && !f.On {
-			t.Error("Flags toggled the row that slid in")
-		}
+	// 点哪一行就翻哪一行：宿主重排不再影响已画的开关。
+	click(t, tt, "gift-cards")
+	if !flags[1].On {
+		t.Error("clicking gift-cards did not turn it on")
 	}
 	panics(t, "outside 0..100", func() { Flags(&[]Flag{{Key: "a", Rollout: 101}}, FlagsOptions{}) })
 	panics(t, "Development to Production", func() { EnvBadge(Stage(9), EnvBadgeOptions{}) })
@@ -202,7 +200,7 @@ func TestFlagsDeploysPods(t *testing.T) {
 		Deploy(DeployInfo{Commit: "a41f9c2", Message: "Gift cards", Author: "Daniel Okafor", Branch: "main", Steps: steps}, DeployOptions{})
 	}), 600, 500)
 	tt.Advance(2 * time.Second)
-	if !exact(tt, "Building") || !tt.FramePending() {
+	if !exact(tt, "Building") || !tt.Animating() {
 		t.Errorf("running deploy: %q", tt.Texts())
 	}
 
@@ -232,7 +230,7 @@ func TestFlagsDeploysPods(t *testing.T) {
 }
 
 func TestDevtoolsRepeatsPanic(t *testing.T) {
-	cases := map[string]func(c *ui.Context){
+	cases := map[string]func(){
 		"LogView": func() {
 			l := LogLine{ID: "a", Time: "t", Message: "m"}
 			LogView([]LogLine{l, l}, new(string), new(bool), LogViewOptions{})
