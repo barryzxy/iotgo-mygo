@@ -15,7 +15,7 @@ func TestStackGapsAndResizes(t *testing.T) {
 	var gap float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		gap = c.Theme().Space(4)
+		gap = ui.Untrack(c.Theme).Space(4)
 		Stack(4, func() {
 			ui.Text("Alpha")
 			ui.Text("Beta")
@@ -37,7 +37,7 @@ func TestInlineWraps(t *testing.T) {
 	var gap float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		gap = c.Theme().Space(2)
+		gap = ui.Untrack(c.Theme).Space(2)
 		Inline(2, func() {
 			for _, s := range []string{"Alpha", "Beta", "Gamma", "Delta", "Epsilon"} {
 				ui.Text(s)
@@ -84,7 +84,7 @@ func TestContainerWidth(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// 从档位取，不写死数字：Container 的横向留白就是 InsetSection 那一档。
 		c := ui.Current()
-		pad, rem = theme.InsetSection.Pad(), c.Theme().Rem(64)
+		pad, rem = theme.InsetSection.Pad(), ui.Untrack(c.Theme).Rem(64)
 		Container(ContainerOptions{MaxWidthFrom: maxW.Get}, func() { ui.Text("Edge") })
 	}, 1200, 200)
 	if x := find(t, tt, "Edge").X; abs(x-((1200-maxW.Get())/2+pad)) > 0.5 {
@@ -135,7 +135,7 @@ func TestSurfaces(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Gap(10)).Children(func() {
 			Panel(func() { ui.Box().Style(style.Width(100), style.Height(40)) })
 			Inset(func() { ui.Box().Style(style.Width(100), style.Height(40)) })
@@ -177,10 +177,9 @@ func TestFrameClips(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			Frame(func() {
-				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(style.Width(100), style.Height(60)).Style(style.Background(th.Accent))
 			})
 		})
@@ -196,10 +195,9 @@ func TestAspectBox(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Width(300)).Children(func() {
 			AspectBox(2, func() {
-				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(th.Accent))
 			})
 		})

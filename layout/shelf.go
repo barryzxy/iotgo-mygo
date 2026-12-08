@@ -21,7 +21,7 @@ func Shelf(title string, o ShelfOptions, content func()) (root, seeAll ui.Elemen
 	if o.Action == "" {
 		o.Action = "See all"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hot := ui.NewSignal(false)
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	root.Children(func() {

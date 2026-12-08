@@ -30,7 +30,7 @@ func dockMotion(x, y float32) s.Attr {
 
 // Dock slides an open panel from its parent's side.
 func Dock(side DockSide, open func() bool, content func()) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	w, h := t.Rem(16), t.Rem(12)
 	root := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0)).PassThrough(true)
 	var enterX, enterY float32

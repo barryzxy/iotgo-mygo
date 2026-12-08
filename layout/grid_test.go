@@ -88,7 +88,7 @@ func TestColumnsEqual(t *testing.T) {
 	n := ui.NewSignal(2)
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		gap = c.Theme().Space(4)
+		gap = ui.Untrack(c.Theme).Space(4)
 		items := []func(){func() { ui.Text("C0") }, func() { ui.Text("C1") }, func() { ui.Text("C2") }}
 		ui.DynamicOn(n.Get, func(count int) { Columns(items[:count]) })
 	}, 400, 100)

@@ -15,7 +15,7 @@ func AutoGrid(minWidth float32, items []func()) ui.Element {
 	if !finite(minWidth) || minWidth <= 0 {
 		panic("layout: AutoGrid minWidth must be finite and positive")
 	}
-	gap := c.Theme().Space(3)
+	gap := ui.Untrack(c.Theme).Space(3)
 	root := ui.Box().Style(s.Width(s.Fill), s.Gap(gap))
 	w := ui.NewSignal(root.LayoutBounds().W)
 	// Settle compares a measurement against the last one it saw as the element

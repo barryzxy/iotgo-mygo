@@ -19,7 +19,7 @@ type ContainerOptions struct {
 // Container is a centered, padded page column; its width animates.
 func Container(o ContainerOptions, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	limit := func() float32 {
 		w := o.MaxWidth
 		if o.MaxWidthFrom != nil {

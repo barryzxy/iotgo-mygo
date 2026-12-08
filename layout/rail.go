@@ -18,7 +18,7 @@ func Rail(items []RailItem, active *int) ui.Element {
 	if len(items) == 0 || active == nil || *active < 0 || *active >= len(items) {
 		panic("layout: Rail needs items and an active index in range")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	slot, gap, pad := t.Space(10), t.Space(1), t.Space(2)
 	// The active index comes in as a plain pointer, which nothing can follow,
 	// so the rail keeps its own signal and hands the change back to the app.

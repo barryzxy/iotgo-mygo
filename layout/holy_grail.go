@@ -17,7 +17,7 @@ func HolyGrail(slots HolyGrailSlots) ui.Element {
 	if slots.Main == nil {
 		panic("layout: HolyGrail needs Main")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	slot := func(key string, fn func()) ui.Element {
 		return ui.Column().Key(key).Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), collapseMotion).Children(fn)
 	}

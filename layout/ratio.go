@@ -21,11 +21,9 @@ func Ratio(weights []float32, items []func()) ui.Element {
 	if sum == 0 {
 		panic("layout: Ratio weights sum to zero")
 	}
-	// TODO(mygo 1.0): .Gap(c.Theme().Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	return ui.Row().Style(s.Width(s.Fill), s.Gap(c.Theme().Space(3)), s.Align(s.Stretch)).Children(func() {
+	return ui.Row().Style(s.Width(s.Fill), s.Gap(ui.Untrack(c.Theme).Space(3)), s.Align(s.Stretch)).Children(func() {
 		for i, it := range items {
 			b := ui.Column().Key(i).Style(s.Basis(0), s.Overflow(s.ClipX))
-			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			// The weights come in as a plain slice, so a different share means
 			// this row was built again: a tween of a value the element is
 			// never told differently about would wait on a change that cannot

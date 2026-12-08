@@ -15,7 +15,7 @@ func SidebarLayout(open *bool, side, main func()) ui.Element {
 	if open == nil {
 		panic("layout: SidebarLayout needs open")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	show := ui.NewSignal(*open)
 	ui.Watch(show.Get, func(v, _ bool) { *open = v })
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch))

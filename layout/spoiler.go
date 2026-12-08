@@ -20,7 +20,7 @@ const spoilerSlack = 0.5
 // Spoiler cuts body at MaxHeight with a show-more control when content overflows.
 func Spoiler(o SpoilerOptions, body func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Start))
 	show := ui.NewSignal(o.Expanded != nil && *o.Expanded)
 	open := ui.AnimateTo(func() float32 { return unit(show.Get()) }, theme.Anim(theme.MotionReveal))

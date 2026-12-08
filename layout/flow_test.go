@@ -87,7 +87,7 @@ func TestGutter(t *testing.T) {
 	var gap float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		gap = c.Theme().Space(n)
+		gap = ui.Untrack(c.Theme).Space(n)
 		ui.Row().Children(func() {
 			ui.Text("Left")
 			Gutter(n)

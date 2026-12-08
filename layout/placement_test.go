@@ -58,7 +58,7 @@ func TestRail(t *testing.T) {
 	items := []RailItem{{Icon: "house", Label: "Home"}, {Icon: "search", Label: "Search"}}
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		pad = c.Theme().Space(2)
+		pad = ui.Untrack(c.Theme).Space(2)
 		Rail(items, &active).OnChange(func() { changed++ })
 	}, 300, 200)
 	if home := find(t, tt, "Home"); abs(home.X-pad) > 0.5 {
@@ -148,18 +148,15 @@ func TestBreakpoint(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		Breakpoint(
 			func() {
-				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Label("Compact").Style(s.Width(100), s.Height(100)).Style(s.Background(th.Accent))
 			},
 			func() {
-				// TODO(mygo 1.0): .Background(th.Danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Label("Regular").Style(s.Width(100), s.Height(100)).Style(s.Background(th.Danger))
 			},
 			func() {
-				// TODO(mygo 1.0): .Background(th.Success) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Label("Wide").Style(s.Width(100), s.Height(100)).Style(s.Background(th.Success))
 			},
 		)
@@ -197,10 +194,9 @@ func TestStage(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(s.Width(400), s.Height(300)).Children(func() {
 			Stage(200, 100, func() {
-				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(th.Accent))
 			})
 		})

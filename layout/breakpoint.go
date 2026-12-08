@@ -9,7 +9,7 @@ import (
 // Breakpoint shows compact under 40 rem, regular under 64.
 func Breakpoint(compact, regular, wide func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sz := c.Size()
 	return ui.Box().Style(s.Width(s.Fill)).Children(func() {
 		ui.DynamicOn(func() string {

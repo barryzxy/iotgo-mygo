@@ -16,7 +16,7 @@ func AccordionItem(title string, open *bool, fn func()) ui.Element {
 	if title == "" || open == nil {
 		panic("layout: AccordionItem needs a title and open")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	show := ui.NewSignal(*open)
 	ui.Watch(show.Get, func(v, _ bool) { *open = v })
 	root := ui.Column().Style(s.Width(s.Fill))

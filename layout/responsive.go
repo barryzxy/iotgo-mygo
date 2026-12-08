@@ -14,7 +14,7 @@ func Responsive(minWidth float32, items []func()) ui.Element {
 	if !finite(minWidth) || minWidth <= 0 {
 		panic("layout: Responsive minWidth must be finite and positive")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Width(s.Fill))
 	w := ui.NewSignal(float32(0))
 	// Both reads are Settle's own, made as the element paints: the width that

@@ -12,7 +12,7 @@ func Stage(w, h float32, content func()) ui.Element {
 	if !finite(w) || !finite(h) || w <= 0 || h <= 0 {
 		panic("layout: Stage size must be finite and positive")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Grow(1), style.Basis(0), style.Align(style.Center), style.Justify(style.Center), style.Overflow(style.Clip), style.Radius(t.Radius), style.Background(style.Palette.Surface))
 	sz := func() float32 {
 		b := root.LayoutBounds()

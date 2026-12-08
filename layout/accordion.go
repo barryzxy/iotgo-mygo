@@ -9,7 +9,7 @@ import (
 // The caller owns exclusivity: keep one index and pass open by pointer.
 func Accordion(fn func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(t.Radius), s.Overflow(s.Clip))
 	return root.Children(fn)
 }

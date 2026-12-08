@@ -12,7 +12,7 @@ import (
 // Scroller scrolls sideways; arrows move it a page.
 func Scroller(content func()) (root, back, forward ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 	st := ui.NewScrollState()
 	// A scroll state is read reactively, so the arrows below follow it on

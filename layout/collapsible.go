@@ -15,7 +15,7 @@ func Collapsible(title string, open *bool, content func()) ui.Element {
 	if open == nil {
 		panic("layout: Collapsible needs open")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	show := ui.NewSignal(*open)
 	ui.Watch(show.Get, func(v, _ bool) { *open = v })
 	root := ui.Column().Style(s.Width(s.Fill), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(t.Radius), s.Overflow(s.Clip), ui.Animate(&ui.Transition{Animation: collapseSpring, Size: true}))

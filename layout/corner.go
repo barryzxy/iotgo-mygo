@@ -20,24 +20,16 @@ const (
 // Corner places content at a parent's corner; content pops in.
 func Corner(spot CornerSpot, content func()) ui.Element {
 	c := ui.Current()
-	in := c.Theme().Space(2)
+	in := ui.Untrack(c.Theme).Space(2)
 	b := ui.Box().Style(s.Position(s.Absolute))
 	switch spot {
 	case CornerTopLeft:
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Top(in)).Style(s.Left(in))
 	case CornerTopRight:
-		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Top(in)).Style(s.Right(in))
 	case CornerBottomLeft:
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Bottom(in)).Style(s.Left(in))
 	case CornerBottomRight:
-		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Bottom(in)).Style(s.Right(in))
 	default:
 		panic("layout: Corner spot out of range")

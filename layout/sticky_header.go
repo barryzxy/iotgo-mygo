@@ -10,7 +10,7 @@ import (
 // StickyHeader tops a scroll; its shadow fades in once scrolled.
 func StickyHeader(header, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Overflow(s.Clip))
 	st := ui.NewScrollState()
 	// The shadow below reads the scroll state, which is reactive: as the user

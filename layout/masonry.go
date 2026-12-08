@@ -14,7 +14,7 @@ func Masonry(columns int, items []func()) ui.Element {
 	if columns < 1 {
 		panic("layout: Masonry needs a column")
 	}
-	gap := c.Theme().Space(3)
+	gap := ui.Untrack(c.Theme).Space(3)
 	root := ui.Box().Style(s.Width(s.Fill))
 	// What a masonry lays out is what it measured, and a measurement is asked
 	// of the engine as the element paints rather than sent by a signal: these
