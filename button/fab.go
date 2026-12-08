@@ -16,7 +16,7 @@ func fabBase(label, iconName string) ui.Element {
 
 func fabBaseDyn(label string, iconName func() string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return kit.Press(ui.ButtonBase().Label(label).Style(
 		s.Width(t.Space(14)), s.Height(t.Space(14)),
 		s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText),

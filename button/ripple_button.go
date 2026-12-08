@@ -14,7 +14,7 @@ var rippleFrames = []ui.Keyframe{{At: 0, Value: 0}, {At: 400 * time.Millisecond,
 // RippleButton grows a ripple from the press point.
 func RippleButton(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := ui.NewSignal(float32(0))
 	y := ui.NewSignal(float32(0))
 	ripple := ui.Keyframes(rippleFrames)

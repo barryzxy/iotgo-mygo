@@ -15,7 +15,7 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 	if label == "" || len(items) == 0 || open == nil || selected == nil || *selected < -1 || *selected >= len(items) {
 		panic("button: DropdownButton needs a label, items and state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	openSig := ui.NewSignal(*open)
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Expanded(openSig)

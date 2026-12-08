@@ -25,7 +25,7 @@ func VoiceButton(recording *bool, o VoiceButtonOptions) ui.Element {
 	if o.Label == "" {
 		o.Label = "Voice"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	on := ptrBool(recording)
 	phase := ui.Loop(1600*time.Millisecond, ui.Linear)
 	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(t.Space(10)), s.Height(t.Space(10)))).

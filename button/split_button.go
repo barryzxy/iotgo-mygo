@@ -15,7 +15,7 @@ func SplitButton(label string, targets []string, selected *int) (root, main ui.E
 	if len(targets) == 0 || selected == nil || *selected < -1 || *selected >= len(targets) {
 		panic("button: SplitButton needs targets and valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Stretch))
 	root.Children(func() {
 		main = Solid(label).Style(s.Radius(t.Radius, 0, 0, t.Radius))

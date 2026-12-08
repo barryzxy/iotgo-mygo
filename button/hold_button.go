@@ -24,7 +24,7 @@ func HoldButton(label string, o HoldButtonOptions) ui.Element {
 	if o.Duration == 0 {
 		o.Duration = time.Second
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	pressed := ui.NewSignal(false)
 	started := ui.NewSignal(time.Time{})
 	fired := ui.NewSignal(false)

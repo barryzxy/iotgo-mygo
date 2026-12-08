@@ -20,7 +20,7 @@ func progressButton(label string, progress any) ui.Element {
 		}
 		return p
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	shown := ui.AnimateTo(func() float32 { return float32(validateProgress()) }, ui.Snappy)
 
 	// Crossing full is heard once, which is what an edge is for: the watch

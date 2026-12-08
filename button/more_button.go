@@ -15,7 +15,7 @@ func MoreButton(label string, targets []string, selected *int) ui.Element {
 	if label == "" || len(targets) == 0 || selected == nil || *selected < -1 || *selected >= len(targets) {
 		panic("button: MoreButton needs a label, targets and selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(t.Space(10)), s.Height(t.Space(10))))
 	root.Children(func() { ui.Icon(icon.Must("ellipsis")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 	root.Menu(func(m *ui.Menu) {

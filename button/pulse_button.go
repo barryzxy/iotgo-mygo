@@ -11,7 +11,7 @@ import (
 // PulseButton pulses a ring until clicked.
 func PulseButton(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	clicked := ui.NewSignal(false)
 	phase := ui.Loop(time.Second, ui.Linear)
 

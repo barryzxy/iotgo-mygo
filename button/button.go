@@ -50,7 +50,12 @@ type ButtonOptions struct {
 	// 本件只听鼠标，不轮询键盘：c.Shortcut 是消费式的，控件各自听同一个键时
 	// 后画的永远拿不到。听键要么集中在 hotkey.Bindings.Dispatch，要么留给宿主
 	// 的 OnWindowShortcut，不能两处各听一半。
-	Keys string
+	//
+	// 可以给 string，也可以给 func() string：闭包在绑定里求值，键位表一改，
+	// tooltip 与键帽自己就换，不必等宿主重建按钮。
+	Keys any
+	// Tip 是键串之外的补充说明，排在「动作名 (F1)」之后；没绑键时它就是全部。
+	Tip string
 }
 
 // Button is the text button every variant delegates to.
@@ -68,19 +73,15 @@ type ButtonOptions struct {
 // breaks the row's equal-height contract.
 func Button(label string, o ButtonOptions) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := textBase(label)
 	if o.Variant == ButtonText {
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Padding(t.Space(1), t.Space(1)))
 	}
 	if o.Dense {
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.Padding(t.Space(1), t.Space(2.5)))
 	}
 	if o.Full {
-		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
 		b.Style(s.AlignSelf(s.Stretch)).Style(s.Width(s.Fill))
 	}
 	b.Style(s.Dynamic(func() s.Attr {
@@ -90,13 +91,22 @@ func Button(label string, o ButtonOptions) ui.Element {
 		return s.Of()
 	}))
 	b.Disabled(func() bool { return readBool(o.Disabled) || readBool(o.Busy) })
+	// 键串在最外层收成一个闭包：tooltip 与键帽都从它取，传进来的是字面键串
+	// （装配时读一次）还是函数（跟着键位表走）就不必各写一遍。
+	keys := func() string { return readString(o.Keys) }
+	_, literal := o.Keys.(string)
 	// 一个裸键才十来 DIP，贴在角上不碍事；三五个组合键帽近一百 DIP，会把工具条
 	// 的等高契约撑破，所以只说在 tooltip 里。Busy 时脸上归 spinner，角标让位。
 	// 键串不分键形都要并进 tooltip。按钮在无障碍树里是一个叶子，脸上的键帽不会
 	// 被单独读出来（MyGo 把 tooltip 落到 Description 上，读名字之后念）；少了这一句，
 	// 靠读屏的人只听到一个「保存」，不知道这个键本来就能按。
-	if o.Keys != "" {
-		b.Tooltip(hotkey.Tip(label, o.Keys, hotkey.Auto))
+	if literal {
+		// 字面键串：装配时算一次就行，不给每个普通按钮都挂一条不会再跑的绑定。
+		if tip := buttonTip(label, keys(), o.Tip); tip != "" {
+			b.Tooltip(tip)
+		}
+	} else {
+		b.Tooltip(func() string { return buttonTip(label, keys(), o.Tip) })
 	}
 	dangerHover := t.Danger.Mix(t.Text, 0.08)
 	dangerPress := t.Danger.Mix(t.Text, 0.16)
@@ -143,10 +153,29 @@ func Button(label string, o ButtonOptions) ui.Element {
 	// 角标既然进了脸，墨色就得跟脸的前景走——实心那几档的底色深，主题的次要色
 	// 沉在里面读不出；没底的那几档仍用次要色，它本来就在页面底色上。
 	ui.Show(func() bool {
-		return hotkey.Kind(o.Keys) == hotkey.ShapeBare && !readBool(o.Busy)
+		return hotkey.Kind(keys()) == hotkey.ShapeBare && !readBool(o.Busy)
 	}, func() {
-		hotkey.Badge(b, o.Keys, hotkey.Options{Color: faceInk(t, o.Variant)})
+		cap := func() { hotkey.Badge(b, keys(), hotkey.Options{Color: faceInk(t, o.Variant)}) }
+		if literal {
+			cap()
+			return
+		}
+		// 键串可跟随：改了键，角上那一颗跟着换，不必重建按钮。
+		ui.Dynamic(cap)
 	})
-	chordFloat(b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
+	chordFloat(b, keys, literal, hotkey.Options{Variant: hotkey.Outlined})
 	return b
+}
+
+// buttonTip is what a screen reader hears for a button: its name with the
+// key it answers to, then the caller's note. No key and no note is no
+// tooltip at all.
+func buttonTip(label, keys, tip string) string {
+	if keys == "" {
+		return tip
+	}
+	if tip == "" {
+		return hotkey.Tip(label, keys, hotkey.Auto)
+	}
+	return hotkey.Tip(label, keys, hotkey.Auto) + " · " + tip
 }

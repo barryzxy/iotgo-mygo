@@ -24,8 +24,7 @@ import (
 // and Full is how a face crosses its host.
 func textBase(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	return kit.Press(ui.ButtonBase().Label(label).Style(style.AlignSelf(style.Start), style.Gap(t.Space(1.5)), style.Padding(theme.ControlPadY(), theme.ControlPadX()), style.MinHeight(theme.ControlMinHeight()), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Transparent)))
 }
 
@@ -98,6 +97,25 @@ func readBool(v any) bool {
 	return false
 }
 
+// readString samples a StringValue: a literal, or a function or signal a
+// rebind changes without the button being made anew.
+func readString(v any) string {
+	if v == nil {
+		return ""
+	}
+	switch x := any(v).(type) {
+	case string:
+		return x
+	case func() string:
+		return x()
+	case *ui.Signal[string]:
+		return x.Get()
+	case *ui.Memo[string]:
+		return x.Get()
+	}
+	return ""
+}
+
 // readFloat samples a FloatValue.
 func readFloat(v any) float64 {
 	if v == nil {
@@ -136,12 +154,16 @@ func togglePtr(sig *ui.Signal[bool], ptr *bool) {
 }
 
 // chordFloat 在揭示态通过 Show 挂上 AttachTo；anchor 须已挂载，不能放在 OnFrame。
-func chordFloat(anchor ui.Element, keys string, p hotkey.Options) {
-	if hotkey.Kind(keys) != hotkey.ShapeChord {
-		return
-	}
-	ui.Show(func() bool { return hotkey.Revealed() }, func() {
-		hotkey.Float(anchor, keys, p)
+func chordFloat(anchor ui.Element, keys func() string, literal bool, p hotkey.Options) {
+	ui.Show(func() bool {
+		return hotkey.Kind(keys()) == hotkey.ShapeChord && hotkey.Revealed()
+	}, func() {
+		if literal {
+			// 字面键串不会变：浮层画一次就够，不给这层加一条永远不再跑的 Effect。
+			hotkey.Float(anchor, keys(), p)
+			return
+		}
+		ui.Dynamic(func() { hotkey.Float(anchor, keys(), p) })
 	})
 }
 

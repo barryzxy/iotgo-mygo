@@ -20,7 +20,7 @@ func SlideConfirm(label string, o SlideConfirmOptions) ui.Element {
 	if o.Width == 0 {
 		o.Width = 256
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	thumbSize, inset := t.Space(8), t.Space(1)
 	limit := o.Width - 2*inset - thumbSize
 	if limit <= 0 {

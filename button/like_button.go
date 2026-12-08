@@ -32,7 +32,7 @@ func LikeButton(liked *bool, count *int, o LikeButtonOptions) ui.Element {
 	if o.Label == "" {
 		o.Label = "Like"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	burst := ui.Keyframes(likeBurstFrames)
 
 	root := textBase(o.Label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))

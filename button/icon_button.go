@@ -30,7 +30,7 @@ func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
 	if label == "" {
 		panic("button: IconButton needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	slot, glyph := t.Space(8), t.Space(4)
 	if o.Dense {
 		slot, glyph = t.Space(5), t.Space(3.5)
@@ -57,6 +57,7 @@ func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
 	}))
 	b.Children(func() { ui.Icon(icon.Must(iconName)).Style(s.Width(glyph), s.Height(glyph)) })
 	kit.Click(b, sound.Tap, nil)
-	chordFloat(b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
+	// 方格按钮的键串是装配时给的常量，走字面分支：浮层画一次就够。
+	chordFloat(b, func() string { return o.Keys }, true, hotkey.Options{Variant: hotkey.Outlined})
 	return b
 }

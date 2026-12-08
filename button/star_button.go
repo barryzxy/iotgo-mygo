@@ -23,7 +23,7 @@ func StarButton(on *bool, o StarButtonOptions) ui.Element {
 	if o.Label == "" {
 		o.Label = "Star"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrBool(on)
 	spin := ui.AnimateTo(func() float32 { return 180 * unit(state.Get()) }, ui.Snappy)
 	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)))

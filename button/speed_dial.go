@@ -27,7 +27,7 @@ func SpeedDial(open *bool, actions []SpeedDialAction, selected *int, o SpeedDial
 	if o.Label == "" {
 		o.Label = "Actions"
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	openOn := ptrBool(open)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.End), s.Gap(t.Space(2)))
 	return root.Children(func() {

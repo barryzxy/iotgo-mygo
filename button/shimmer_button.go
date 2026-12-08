@@ -12,7 +12,7 @@ import (
 // ShimmerButton sweeps a sheen across itself in a loop.
 func ShimmerButton(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	phase := ui.Loop(1400*time.Millisecond, ui.Linear)
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
