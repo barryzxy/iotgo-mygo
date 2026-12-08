@@ -9,6 +9,6 @@ import (
 // Display is hero text fading up on arrival.
 func Display(text string) ui.Element {
 	c := ui.Current()
-	e := ui.Text(text).Style(s.FontWeight(s.Bold), s.FontSize(c.Theme().Rem(3)))
+	e := ui.Text(text).Style(s.FontWeight(s.Bold), s.FontSize(ui.Untrack(c.Theme).Rem(3)))
 	return kit.Arrive(e, s.Transform{Y: 8}, 0)
 }

@@ -9,7 +9,7 @@ import (
 // PullQuote is large centered quoted text fading up.
 func PullQuote(quote, attribution string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 		ui.Text(quote).Style(s.FontSize(t.Rem(1.5)), s.TextAlign(s.Center))
 		kit.Muted(attribution)

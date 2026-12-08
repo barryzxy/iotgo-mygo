@@ -10,7 +10,7 @@ import (
 // LoadingDots cycles three dots beside a label.
 func LoadingDots(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)))
 	// 循环做一次，谁亮由相位算；透明度绑在 LiveOpacity 上，绘制时套用，不重排也不比样式。
 	// 旧写法每帧重跑视图才换得 active 前进，1.0 的组件体只跑一次，只能把比较挪进绑定。

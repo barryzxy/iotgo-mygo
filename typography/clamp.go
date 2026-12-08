@@ -25,7 +25,7 @@ func Clamp(text string, lines int, open *ui.Signal[bool], o ClampOptions) ui.Ele
 	if o.Less == "" {
 		o.Less = "Less"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	spring := ui.Snappy
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: spring, Size: true}))
 	return root.Children(func() {

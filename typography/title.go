@@ -11,5 +11,5 @@ import (
 // 注释里那句「changes cross-fade」也就无从发生。
 func Title[V ui.StringValue](text V) ui.Element {
 	c := ui.Current()
-	return ui.Text(text).Style(s.FontWeight(s.Bold), s.FontSize(c.Theme().Rem(1.25))).ContentTransition(ui.ContentTransition{})
+	return ui.Text(text).Style(s.FontWeight(s.Bold), s.FontSize(ui.Untrack(c.Theme).Rem(1.25))).ContentTransition(ui.ContentTransition{})
 }

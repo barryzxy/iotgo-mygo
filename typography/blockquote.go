@@ -10,7 +10,7 @@ import (
 // Blockquote is a quote beside a growing accent bar.
 func Blockquote(quote string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Children(func() {
 		// 强调条从上往下长，是一次性入场相位：挂进只设姿态的小绑定，
 		// 途中不重排也不重算样式（ui.LivePose 收 func() s.Transform）。

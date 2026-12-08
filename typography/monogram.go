@@ -30,7 +30,7 @@ func Monogram(name string) ui.Element {
 			break
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	palette := [...]s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning}
 	color := palette[hash%uint32(len(palette))]
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(color.Alpha(0.16)), s.TextColor(color), s.FontWeight(s.Bold)).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).

@@ -38,7 +38,7 @@ func TestMark(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		Mark("match")
 	}, 300, 200)
 	// 同 Highlight：淡入首帧已有值，判的是「离背景更远」这一步，不是「有没有变」。

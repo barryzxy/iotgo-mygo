@@ -15,7 +15,7 @@ func Footnote(number int, note string, open *ui.Signal[bool]) ui.Element {
 	if number <= 0 || open == nil {
 		panic("typography: Footnote needs a number and open state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		anchor := ui.ButtonBase().Label("Footnote " + strconv.Itoa(number)).Style(s.TextColor(s.Palette.Accent))

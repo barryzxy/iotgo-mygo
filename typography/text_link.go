@@ -15,7 +15,7 @@ func link(label, url string, external bool) ui.Element {
 	if label == "" || url == "" {
 		panic("typography: link needs a label and URL")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.ButtonBase().Role(ui.RoleLink).Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.TextColor(s.Palette.Accent))
 	// 悬停不再是每帧的询问：把它记成信号，动画值跟着它走，元素再跟着动画值走。
 	over := ui.NewSignal(false)

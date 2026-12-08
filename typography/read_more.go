@@ -24,7 +24,7 @@ func ReadMore(text string, lines int, open *ui.Signal[bool], o ReadMoreOptions) 
 	if o.Label == "" {
 		o.Label = "Read more"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	spring := ui.Snappy
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: spring, Size: true}))
 	return root.Children(func() {

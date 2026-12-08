@@ -18,7 +18,7 @@ type LabelOptions struct {
 // 它跟的是选项而不是内容，不需要绑定。
 func Label[V ui.StringValue](text V, o LabelOptions) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(s.Gap(t.Space(1)), s.FontWeight(500)).Children(func() {
 		ui.Text(text).ContentTransition(ui.ContentTransition{})
 		if o.Required {

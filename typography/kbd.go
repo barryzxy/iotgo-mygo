@@ -39,7 +39,7 @@ func onKeyPress(pressed *ui.Signal[bool], delay time.Duration, press *ui.Animate
 // keyCap draws one cap and replays its press.
 func keyCap(label string, delay time.Duration, pressed *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 键帽静止在 0，只有 onKeyPress 用关键帧推它；这里不用 Keyframes 起播，
 	// 免得挂载那一轮就多跑一次没人看的补间。
 	press := ui.NewAnimated(0, ui.Snappy)

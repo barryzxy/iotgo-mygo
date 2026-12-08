@@ -9,7 +9,7 @@ import (
 // Prose spaces long-form paragraphs and fades in.
 func Prose(paragraphs []string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Children(func() {
 		for i, paragraph := range paragraphs {
 			ui.Text(paragraph).Key(i).ContentTransition(ui.ContentTransition{})

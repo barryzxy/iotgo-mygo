@@ -13,7 +13,7 @@ func AnchorHeading(text, anchor string) (root, copyAnchor ui.Element) {
 	if anchor == "" {
 		panic("typography: AnchorHeading needs an anchor")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)))
 	root.Children(func() {
 		Heading(text, 2)

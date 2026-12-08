@@ -11,7 +11,7 @@ import (
 // BulletList staggers bulleted items into view.
 func BulletList(items []string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 		for i, item := range items {
 			row := ui.Row().Key(i).Style(s.Gap(t.Space(2)))

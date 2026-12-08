@@ -12,7 +12,7 @@ import (
 // 「一段是信号、一段是字面量」的调用点也能推断出来，老调用点传两个字面量照样编译。
 func DiffText[D, I ui.StringValue](deleted D, inserted I) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Children(func() {
 		ui.Text(deleted).Style(s.MinWidth(1), s.MinHeight(t.FontSize), s.TextColor(s.Palette.Danger), s.Strikethrough(true)).
 			ContentTransition(ui.ContentTransition{})

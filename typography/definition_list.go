@@ -14,7 +14,7 @@ type Definition struct{ Term, Description string }
 // DefinitionList fades term and description rows in.
 func DefinitionList(items []Definition) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
 		for i, item := range items {
 			row := ui.Row().Key(i).Style(s.Gap(t.Space(3)))

@@ -14,7 +14,7 @@ func KeyCombo(labels []string, matched *ui.Signal[bool]) ui.Element {
 	if len(labels) == 0 {
 		panic("typography: KeyCombo needs labels")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(1)))
 	// 每颗键帽盯着同一个信号，各自带递增的 Delay，于是一起按下时排成一道波浪。
 	return root.Children(func() {

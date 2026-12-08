@@ -9,7 +9,7 @@ import (
 // Ruby places a fading annotation over base text.
 func Ruby(base, annotation string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center)).Children(func() {
 		note := kit.Muted(annotation).Style(s.FontSize(t.Rem(0.75)))
 		kit.Arrive(note, s.Transform{}, 0)
