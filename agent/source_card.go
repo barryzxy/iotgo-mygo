@@ -19,7 +19,7 @@ func SourceCard(n int, src Source) ui.Element {
 		panic(fmt.Sprintf("agent: SourceCard %d needs a number from 1", n))
 	}
 	validSource("SourceCard", src)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Press(ui.ButtonBase().Label(src.Title).Role(ui.RoleLink).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.MinWidth(0), s.Align(s.Stretch), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})))

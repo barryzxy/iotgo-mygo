@@ -23,7 +23,7 @@ func VoiceOrb(level func() float64, o VoiceOrbOptions) ui.Element {
 		panic(fmt.Sprintf("agent: VoiceOrb needs a level from 0 to 1, got %v", lv))
 	}
 	def(&o.Label, "Voice level")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	side := t.Space(24)
 	live := ui.NewSignal(lv)
 	ui.OnFrame(func(ui.Frame) bool {

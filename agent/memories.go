@@ -39,7 +39,7 @@ func Memories(label string, facts *[]Memory, o MemoriesOptions) ui.Element {
 	def(&o.Count, "%d remembered")
 	def(&o.Empty, "Nothing remembered yet")
 	def(&o.Remove, "Forget")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleList).Label(label)
 	gen := listGen()
 	root.Children(func() {

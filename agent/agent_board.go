@@ -49,7 +49,7 @@ func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Eleme
 	def(&o.Status.Blocked, "Blocked")
 	def(&o.Status.Done, "Done")
 	def(&o.Empty, "None")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	names := [4]string{o.Status.Idle, o.Status.Working, o.Status.Blocked, o.Status.Done}
 	root := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2))).Role(ui.RoleGroup).Label(label)
 	gen := listGen()

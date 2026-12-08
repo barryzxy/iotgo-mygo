@@ -28,7 +28,7 @@ func TaskProgress(label string, steps []string, current func() int, o TaskProgre
 	}
 	def(&o.Format, "Step %d of %d")
 	def(&o.Finished, "Finished")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Role(ui.RoleGroup).Label(label)
 	gen := extGen(current)

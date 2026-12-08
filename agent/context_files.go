@@ -54,7 +54,7 @@ func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.
 	}
 	def(&o.Remove, "Remove")
 	def(&o.Empty, "No files attached")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	gen := listGen()
 	root.Children(func() {

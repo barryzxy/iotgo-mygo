@@ -23,7 +23,7 @@ func ContextMeter(used func() int, limit int, o ContextMeterOptions) ui.Element 
 	def(&o.Label, "Context window")
 	def(&o.Tokens, "%s of %s tokens")
 	def(&o.Warning, "Older messages will be summarized")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.

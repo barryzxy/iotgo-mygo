@@ -18,7 +18,7 @@ func AgentAvatar(name string, image *ui.Bitmap, working func() bool) ui.Element 
 	if name == "" {
 		panic(fmt.Sprintf("agent: AgentAvatar %q needs a name", name))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w := t.Space(0.75)
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Padding(t.Space(1.25))).Label(name).Role(ui.RoleImage)
 	on := ui.AnimateTo(func() float32 { return unit(working()) }, ui.Smooth)

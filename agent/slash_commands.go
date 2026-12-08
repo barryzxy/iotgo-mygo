@@ -37,7 +37,7 @@ func SlashCommands(label string, commands []Command, query *string, chosen *stri
 		seen[cmd.Name] = true
 	}
 	def(&o.Empty, "No matching commands")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	gen := listGen()
 	onFrame(func() string { return *query }, func(_, _ string) { bumpList(gen) })
 	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -62,13 +62,13 @@ func SlashCommands(label string, commands []Command, query *string, chosen *stri
 				kit.Arrive(b, s.Transform{Y: t.Space(1)}, time.Duration(n)*25*time.Millisecond)
 				n++
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				bg := s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
-				if on {
-					bg = s.Palette.Accent.Alpha(0.12)
-				}
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
+				// 选中压过悬停：底色写成绑定，让 AnimateColorTo 自己去读 bHot，而不是建件时取一次。
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					if on {
+						return s.Palette.Accent.Alpha(0.12)
+					}
+					return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
+				}, ui.Snappy).Get)).Children(func() {
 					tile(cmd.Icon, s.Palette.Accent, t.Space(7))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

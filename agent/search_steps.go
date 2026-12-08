@@ -30,7 +30,7 @@ func SearchSteps(label string, steps []SearchStep) ui.Element {
 		}
 		seen[s.Label] = true
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(1.5)), style.Align(style.Center)).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
@@ -43,7 +43,7 @@ func SearchSteps(label string, steps []SearchStep) ui.Element {
 // searchStep draws one phase pill, after a rule unless first.
 func searchStep(i int, s SearchStep) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if i > 0 {
 		ui.Box().Style(style.Width(t.Space(4)), style.Height(1)).Style(style.Background(style.Palette.Border))
 	}

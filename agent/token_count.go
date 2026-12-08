@@ -27,7 +27,7 @@ func TokenCount(used func() int, limit int, o TokenCountOptions) ui.Element {
 	def(&o.Label, "Tokens")
 	def(&o.Left, "%d left")
 	def(&o.Over, "%d over")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleMeter).Label(o.Label)
 	ugen := extGen(used)
 	return root.Children(func() {

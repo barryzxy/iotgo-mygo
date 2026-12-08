@@ -17,7 +17,9 @@ func ImageGenerating(prompt string, progress func() float64) ui.Element {
 	if prompt == "" || !(p0 >= 0 && p0 <= 1) {
 		panic(fmt.Sprintf("agent: ImageGenerating %q needs a prompt and progress from 0 to 1", prompt))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 减少动效是窗口偏好，建件读一次：整块占位图要么闪要么不闪，跟帧无关。
+	reduce := ui.Untrack(c.Preferences).ReduceMotion
 	gen := extGen(progress)
 	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius*2), s.Overflow(s.Clip), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleProgress).Range(0, 1, p0)
@@ -28,10 +30,11 @@ func ImageGenerating(prompt string, progress func() float64) ui.Element {
 			canvas := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(1.5), s.Align(s.Center), s.Justify(s.Center)).Style(s.Opacity(func() float32 {
 				return 0.88 + 0.12*shimmer.Get()
 			}))
-			if progress < 1 && !c.Preferences().ReduceMotion {
+			if progress < 1 && !reduce {
 				sheen := ui.Loop(1600*time.Millisecond, ui.Linear)
-				ph := float64(sheen.Get())
 				canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+					// 画笔不订阅信号：斜光的位置由 Loop 自己的帧循环推着走，这里只取现值。
+					ph := float64(sheen.Peek())
 					band := r.W / 3
 					x := r.X - band + float32(ph)*(r.W+2*band)
 					for i, a := range []float32{0.08, 0.14, 0.08} {

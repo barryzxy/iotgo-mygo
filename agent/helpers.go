@@ -108,18 +108,11 @@ func searchField(value *ui.Signal[string], placeholder string) ui.Element {
 	if placeholder == "" {
 		placeholder = "Search"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(t.Space(2)), style.Padding(0, t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
-	cleared := ui.NewSignal(false)
 	return root.Children(func() {
 		ui.Icon(icon.Must("search")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
 		ui.TextInput(value).Placeholder(placeholder).Style(style.Grow(1), style.Padding(t.Space(2), 0))
-		if cleared.Peek() {
-			cleared.Set(false)
-			root.SetChanged()
-			sound.Play(sound.Close)
-			kit.Log("SearchField", "cleared")
-		}
 		ui.Show(func() bool { return value.Get() != "" }, func() {
 			clear := ui.ButtonBase().Key("clear").Label("Clear search").Style(style.Padding(t.Space(1)), style.TextColor(style.Palette.TextMuted))
 			kit.Arrive(kit.Press(clear), style.Transform{Scale: 0.5}, 0).Children(func() {
@@ -159,7 +152,7 @@ func validSource(component string, s Source) {
 // mark draws a state: dashed, spinning, checked or crossed.
 func mark(s StepState) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(t.Space(5)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 	return box.Children(func() {
 		switch s {
@@ -193,7 +186,7 @@ func stateBadge(s StepState, pending, running, done, failed string) ui.Element {
 // tile is a tinted rounded square holding an icon.
 func tile(glyph string, ink style.Color, side float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).
 		Children(func() { ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)) })
@@ -202,7 +195,7 @@ func tile(glyph string, ink style.Color, side float32) ui.Element {
 // hostTile is a site's first letter in a tinted square.
 func hostTile(host string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	r, _ := utf8.DecodeRuneInString(host)
 	// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -227,7 +220,7 @@ func meterInk(share float64) style.Color {
 // bar is a thin track filled to share in ink.
 func bar(key string, share float64, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	_ = key
 	track := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
@@ -243,7 +236,7 @@ func bar(key string, share float64, ink style.Color) ui.Element {
 // round is an icon button; the caller plays its cue.
 func round(name, glyph string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
 	bHot := wireHover(b)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
@@ -258,7 +251,7 @@ func round(name, glyph string) ui.Element {
 // tag is a small muted pill of text.
 func tag(text string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return kit.Muted(text).Style(style.FontSize(t.Rem(0.75)), style.Padding(t.Space(0.5), t.Space(1.5)), style.Radius(999), style.Background(style.Palette.Surface))
@@ -277,7 +270,8 @@ func clock(d time.Duration) string {
 func ends() (back, forth string) {
 	c := ui.Current()
 	back, forth = "chevron-left", "chevron-right"
-	if c.Direction() == ui.RightToLeft {
+	// 方向是窗口属性，取一次即可：字形对调建件时定下，不随帧变。
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		back, forth = forth, back
 	}
 	return back, forth

@@ -28,7 +28,7 @@ func ToolCall(name, args string, state func() StepState, open *bool, o ToolCallO
 	def(&o.Done, "Done")
 	def(&o.Failed, "Failed")
 	def(&o.Input, "Input")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sgen := extGen(state)
 	ogen := extGen(func() bool { return *open })
 	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))

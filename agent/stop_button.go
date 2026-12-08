@@ -19,7 +19,7 @@ type StopButtonOptions struct {
 func StopButton(running func() bool, o StopButtonOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Stop")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	side := t.Space(10)
 	pulse := ui.Loop(1200*time.Millisecond, ui.Linear)
 	extGen(running)
@@ -31,7 +31,7 @@ func StopButton(running func() bool, o StopButtonOptions) ui.Element {
 	}, ui.Snappy).Get))
 	root.Children(func() {
 		sq := t.Space(3.5)
-		ui.Box().Draw(func(p *ui.Painter, r ui.Rect) { p.RepaintNext() }).Style(style.Width(sq), style.Height(sq)).Style(style.Radius(t.Space(0.75)), style.Background(t.Background.Mix(t.TextMuted, 1-on.Get()))).Style(style.ScaleX(func() float32 {
+		ui.Box().Draw(func(p *ui.Painter, r ui.Rect) { p.RepaintNext() }).Style(style.Width(sq), style.Height(sq)).Style(style.Radius(t.Space(0.75)), style.Background(func() style.Color { return t.Background.Mix(t.TextMuted, 1-on.Get()) })).Style(style.ScaleX(func() float32 {
 			if !running() {
 				return 1
 			}

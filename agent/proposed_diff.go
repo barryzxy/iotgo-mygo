@@ -39,7 +39,7 @@ func ProposedDiff(path, diff string, decision *Decision, o ProposedDiffOptions) 
 			removed++
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	dgen := extGen(func() Decision { return *decision })
 	root = kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(path)
 	root.Children(func() {

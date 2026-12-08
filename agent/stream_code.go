@@ -26,10 +26,12 @@ func StreamCode(lang, code string, done func() bool, o StreamCodeOptions) (root,
 		panic(fmt.Sprintf("agent: StreamCode %q needs a language and code", lang))
 	}
 	def(&o.Copy, "Copy")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(lang)
 	tick := ui.NewSignal(0)
-	if !done() && !c.Preferences().ReduceMotion {
+	// 减少动效是窗口偏好，建件读一次：代码要么逐行敲出来要么一次给全。
+	reduce := ui.Untrack(c.Preferences).ReduceMotion
+	if !done() && !reduce {
 		start := c.Now()
 		const step = 60 * time.Millisecond
 		ui.Effect(func() {
@@ -52,10 +54,11 @@ func StreamCode(lang, code string, done func() bool, o StreamCodeOptions) (root,
 	dgen := extGen(done)
 	root.Children(func() {
 		ui.DynamicOn(func() int { _ = dgen.Get(); return tick.Get() }, func(int) {
-			streaming := !done() && !c.Preferences().ReduceMotion
+			streaming := !done() && !reduce
 			shown := code
 			if streaming {
-				shown = prefixLines(code, tick.Get())
+				// 值由上面的 DynamicOn 盯着，这里取现值即可。
+				shown = prefixLines(code, tick.Peek())
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

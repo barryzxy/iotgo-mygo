@@ -23,7 +23,7 @@ func AnswerActions(text string, vote *int, o AnswerActionsOptions) (root, copy, 
 	def(&o.Retry, "Retry")
 	def(&o.Like, "Like")
 	def(&o.Dislike, "Dislike")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5))).Role(ui.RoleGroup)
 	var like, dislike ui.Element

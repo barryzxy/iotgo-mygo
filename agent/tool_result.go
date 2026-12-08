@@ -27,7 +27,7 @@ func ToolResult(name, body string, open *bool, o ToolResultOptions) (root, copy 
 	}
 	def(&o.Lines, "%d lines")
 	def(&o.Copy, "Copy")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ogen := extGen(func() bool { return *open })
 	lines := strings.Count(strings.TrimRight(body, "\n"), "\n") + 1
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))

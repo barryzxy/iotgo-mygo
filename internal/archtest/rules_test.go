@@ -83,6 +83,9 @@ var migrated1_0 = map[string]bool{
 	// 类目件续：shop 的主题读法、装配期读数与动画绑定按 1.0 收口，
 	// CartIcon 的 count 改走 *int（视图只跑一次，数字得从信号进来）。
 	"shop": true,
+	// 会话件：agent 的主题/方向/动效偏好读法、DynamicOn 体里的取现值与
+	// hover 底色绑定按 1.0 收口。
+	"agent": true,
 }
 
 // checkImports enforces downward imports between module packages.

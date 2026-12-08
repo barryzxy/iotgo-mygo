@@ -38,7 +38,7 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 	}
 	def(&o.Placeholder, "Search prompts")
 	def(&o.Empty, "No prompts match")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	qsig := ui.NewSignal(*query)
 	ui.Watch(qsig.Get, func(_, _ string) { *query = qsig.Get() })
 	onFrame(func() string { return *query }, func(v, _ string) {
@@ -70,7 +70,7 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 		field = searchField(qsig, o.Placeholder)
 		ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(72)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
 			ui.DynamicOn(func() string { return qsig.Get() + fmt.Sprint(gen.Get()) + fmt.Sprint(*chosen) }, func(string) {
-				q := strings.ToLower(strings.TrimSpace(qsig.Get()))
+				q := strings.ToLower(strings.TrimSpace(qsig.Peek()))
 				var hits []int
 				for i, p := range prompts {
 					hay := strings.ToLower(p.Title + "\n" + p.Body + "\n" + p.Tag)

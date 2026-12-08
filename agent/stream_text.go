@@ -12,9 +12,10 @@ import (
 // StreamText shows text token by token with a caret.
 func StreamText(text string, done bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(1)), style.Align(style.End))
-	streaming := !done && !c.Preferences().ReduceMotion
+	// 减少动效是窗口偏好，建件读一次：这行字要么逐字出来要么直接给全。
+	streaming := !done && !ui.Untrack(c.Preferences).ReduceMotion
 	tick := ui.NewSignal(0)
 	if streaming {
 		start := c.Now()
@@ -40,7 +41,7 @@ func StreamText(text string, done bool) ui.Element {
 		ui.DynamicOn(tick.Get, func(int) {
 			shown := text
 			if streaming {
-				shown = prefixTokens(text, tick.Get())
+				shown = prefixTokens(text, tick.Peek())
 			}
 			ui.Text(shown)
 			if streaming {

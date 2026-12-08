@@ -27,7 +27,7 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 	def(&o.Attach, "Attach")
 	def(&o.Send, "Send")
 	def(&o.Hint, "Enter to send · Shift+Enter for a new line")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))
@@ -60,8 +60,8 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 			root.SetChanged()
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.DynamicOn(draftSig.Get, func(string) {
-			blank := strings.TrimSpace(draftSig.Get()) == ""
+		ui.DynamicOn(draftSig.Get, func(v string) {
+			blank := strings.TrimSpace(v) == ""
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 				attach = round(o.Attach, "paperclip")
 				kit.Click(attach, sound.Tap, func() {

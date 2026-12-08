@@ -24,13 +24,13 @@ func SystemPrompt(label string, text *string, o SystemPromptOptions) ui.Element 
 	def(&o.Placeholder, "You are a helpful assistant.")
 	def(&o.Tokens, "≈ %d tokens")
 	def(&o.Hint, "Sent before every message")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	textSig := ui.NewSignal(*text)
 	ui.Watch(textSig.Get, func(_, _ string) { *text = textSig.Get() })
 	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Background), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(label)
 	var in ui.Element
 	root.Children(func() {
-		ui.DynamicOn(textSig.Get, func(string) {
+		ui.DynamicOn(textSig.Get, func(v string) {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
@@ -41,7 +41,7 @@ func SystemPrompt(label string, text *string, o SystemPromptOptions) ui.Element 
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 				})
-				tokens := (utf8.RuneCountInString(textSig.Get()) + 3) / 4
+				tokens := (utf8.RuneCountInString(v) + 3) / 4
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

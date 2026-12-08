@@ -38,7 +38,7 @@ func AgentStatus(state func() RunState, o AgentStatusOptions) ui.Element {
 	def(&o.Working, "Working")
 	def(&o.Blocked, "Blocked")
 	def(&o.Done, "Done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	names := [4]string{o.Idle, o.Working, o.Blocked, o.Done}
 	inks := [4]s.Color{s.Palette.TextMuted, s.Palette.Accent, s.Palette.Warning, s.Palette.Success}
 	sgen := extGen(state)

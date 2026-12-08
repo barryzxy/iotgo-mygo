@@ -32,7 +32,7 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 	def(&o.Dislike, "Not helpful")
 	def(&o.Send, "Send feedback")
 	def(&o.Thanks, "Thanks for the feedback")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	rgen := listGen()
 	refresh := func() { bumpList(rgen) }
 	onFrame(func() int { return *rating }, func(_, _ int) { refresh() })

@@ -37,7 +37,7 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 		panic(fmt.Sprintf("agent: Artifact %q needs a name and a known kind", name))
 	}
 	def(&o.Open, "Open")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = kit.Card().Style(style.Width(style.Fill), style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(name)
 	rootHot := wireHover(root)
 	kit.Lift(root)

@@ -32,7 +32,7 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 		}
 	}
 	def(&o.Format, "%d of %d done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(3), t.Space(4)), style.Radius(t.Radius), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Role(ui.RoleList).Label(label)

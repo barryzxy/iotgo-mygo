@@ -30,7 +30,7 @@ func Suggestions(label string, prompts []Suggestion, draft *string) ui.Element {
 		}
 		seen[p.Text] = true
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	return root.Children(func() {

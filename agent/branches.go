@@ -24,7 +24,7 @@ func Branches(current *int, total int, o BranchesOptions) (root, back, forth ui.
 	def(&o.Format, "%d / %d")
 	def(&o.Back, "Previous")
 	def(&o.Forth, "Next")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	backGlyph, forthGlyph := ends()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleGroup).
