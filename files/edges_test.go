@@ -45,9 +45,9 @@ func TestRecentFilesSelectionAnimates(t *testing.T) {
 	opened := -1
 	tt := ui.NewTester(padded(func() { RecentFiles("Recent", sampleFiles(), &opened, RecentFilesOptions{}) }), 500, 250)
 	settles(t, tt)
-	opened = 1
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("the selection color snaps")
+	// 选中要经点击：宿主改 opened 在 1.0 里推不动视图，颜色不会重新补间。
+	click(t, tt, "a.go")
+	if opened != 1 || !moves(tt, 100*time.Millisecond) {
+		t.Errorf("opened %d, the selection color snaps", opened)
 	}
 }

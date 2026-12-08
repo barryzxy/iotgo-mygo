@@ -43,47 +43,39 @@ func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu 
 	if o.FormatDate == nil {
 		o.FormatDate = shortDate
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink := kindInk(t, item)
 	root = kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(item.Name))
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(ink.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Align(s.Center), s.Justify(s.Center), s.Background(ink.Alpha(0.08))).Children(func() {
 			fileTile(item, t.Space(14))
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(2), t.Space(2.5), t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(item.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(item.Size).Style(s.FontSize(t.Rem(0.75)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted("·").Style(s.FontSize(t.Rem(0.75)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.FormatDate(item.Modified)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			})
 			menu = kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-			menu.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())) }, ui.Snappy).Get)).
+			menuHot := kit.Hover(menu)
+			menu.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(menuHot.Get())) }, ui.Snappy).Get)).
 				Children(func() { ui.Icon(icon.Must("ellipsis")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			menu.Menu(func(m *ui.Menu) {
 				for _, it := range []struct {
 					name   string
 					action FileAction
 				}{{o.Open, FileActionOpen}, {o.Rename, FileActionRename}, {o.Delete, FileActionDelete}} {
-					if m.Item(it.name).Chosen() {
+					// 1.0 的项自己带 OnClick：谁被点谁干活，不再靠打开时回头问「谁被选中」。
+					m.Item(it.name).OnClick(func() {
 						*action = it.action
 						root.SetChanged()
 						sound.Play(sound.Tap)
 						kit.Log("FileCard", "menu", "action", int(it.action))
-					}
+					})
 				}
 			})
 		})

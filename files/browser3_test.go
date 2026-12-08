@@ -3,8 +3,10 @@ package files
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -19,7 +21,7 @@ func TestColumnBrowserScrollsLongColumns(t *testing.T) {
 	tt := ui.NewTester(padded(func() { ColumnBrowser("Browse", [][]string{names}, &selected) }), 500, 400)
 	settles(t, tt)
 	first := find(t, tt, names[0])
-	tt.Scroll(first.X+first.W/2, first.Y+first.H/2, 0, 2000)
+	tt.Scroll(ui.Point{X: first.X + first.W/2, Y: first.Y + first.H/2}, 0, 2000)
 	settles(t, tt)
 	if r := find(t, tt, names[19]); r.H == 0 {
 		t.Fatal("the last row has no height after scrolling")
@@ -31,25 +33,33 @@ func TestColumnBrowserScrollsLongColumns(t *testing.T) {
 }
 
 func TestColumnBrowserKeysWholePaths(t *testing.T) {
+	// 宿主换祖先在 1.0 只能经信号重挂一次：视图体不回来，写切片没人看得见。
+	// 重挂后旧行卸载，松手时同一坐标下已经是新祖先的列，不该被认成刚才按下的那一行。
 	columns := [][]string{{"Finance", "Marketing"}, {"Reports"}, {"budget.xlsx"}}
-	selected := []int{0, 0, -1}
-	tt := ui.NewTester(padded(func() { ColumnBrowser("Browse", columns, &selected) }), 600, 300)
+	picked := ui.NewSignalFunc([]int{0, 0, -1}, func(a, b []int) bool { return slices.Equal(a, b) })
+	selected := picked.Peek()
+	tt := ui.NewTester(padded(func() {
+		ui.Dynamic(func() {
+			selected = picked.Get()
+			ColumnBrowser("Browse", columns, &selected)
+		})
+	}), 600, 300)
 	settles(t, tt)
 	r := find(t, tt, "budget.xlsx")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tt.Frame()
-	selected[0] = 1
+	picked.Set([]int{1, -1, -1})
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
-	if selected[2] != -1 {
-		t.Errorf("a file under a new ancestor took the held click: %v", selected)
+	if picked.Peek()[2] != -1 {
+		t.Errorf("a file under a new ancestor took the held click: %v", picked.Peek())
 	}
 }
 
 func TestCopyNeverBecomesAKey(t *testing.T) {
-	render := func(view func(c *ui.Context)) { ui.Render(view, 500, 400, 1) }
+	render := func(view func()) { ui.Render(view, 500, 400, 1) }
 	render(func() {
 		Storage("Storage", []StoragePart{{Name: "Free", Bytes: 1}}, 10, StorageOptions{})
 	})
@@ -106,9 +116,8 @@ func TestChipsStayInsideAndHover(t *testing.T) {
 	if tag.X+tag.W > 311 || kind.X+kind.W > 311 {
 		t.Errorf("chips run to %v and %v past 310", tag.X+tag.W, kind.X+kind.W)
 	}
-	tt.Move(tag.X+tag.W/2, tag.Y+tag.H/2)
-	tt.Frame()
-	if !tt.FramePending() {
+	tt.MoveTo(ui.Point{X: tag.X + tag.W/2, Y: tag.Y + tag.H/2})
+	if !moves(tt, 100*time.Millisecond) {
 		t.Error("a tag does not answer hover")
 	}
 }

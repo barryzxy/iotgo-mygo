@@ -42,69 +42,62 @@ func UploadList(label string, uploads *[]UploadItem, o UploadListOptions) ui.Ele
 		panic(fmt.Sprintf("files: UploadList %q needs a label and uploads", label))
 	}
 	seen := map[string]bool{}
-	total := 0.0
 	for _, u := range *uploads {
 		if u.Name == "" || seen[u.Name] || u.Size < 0 || !(u.Progress >= 0 && u.Progress <= 1) || math.IsInf(u.Progress, 0) {
 			panic(fmt.Sprintf("files: UploadList %q upload %q needs a unique name, a size and progress in [0,1]", label, u.Name))
 		}
 		seen[u.Name] = true
-		total += u.Progress
 	}
 	def(&o.Cancel, "Cancel")
 	def(&o.Empty, "No uploads")
 	def(&o.Of, "of")
 	def(&o.Done, "Done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 列表本身是信号：取消一项要让它重新排，宿主那个切片只是同一份数据的镜像。
+	list := ptrSlice(uploads, "upload")
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleList).Label(label)
-	cancel := -1
 	root.Children(func() {
 		kit.CardHead("cloud-upload", label, func() {
-			if n := len(*uploads); n > 0 {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Numeric(strconv.Itoa(int(total/float64(n)*100+0.5))+"%").Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent)).
+			// 平均完成度跟着列表算：空列表时整颗数字不出现，所以包一层 Dynamic。
+			ui.Dynamic(func() {
+				items := list.Get()
+				if len(items) == 0 {
+					return
+				}
+				total := 0.0
+				for _, u := range items {
+					total += u.Progress
+				}
+				kit.Numeric(strconv.Itoa(int(total/float64(len(items))*100+0.5))+"%").Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-			}
+			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2))).Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if len(*uploads) == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(3))).Transition(kit.Enter).Children(func() {
+			ui.Show(func() bool { return len(list.Get()) == 0 }, func() {
+				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(3))).Style(kit.Enter).Children(func() {
 					ui.Icon(icon.Must("cloud-upload")).Style(s.Width(20), s.Height(20)).Style(s.TextColor(s.Palette.TextMuted))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 				})
-			}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, u := range *uploads {
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5)), s.Radius(t.Radius)).Transition(rowExit).Key(u.Name)
-				kit.Stagger(root, row, i).Children(func() {
+			})
+			// 行按名字认领：取消一行只拆那一根，留下的行不重建。
+			ui.For(list, func(u UploadItem) string { return u.Name }, func(u UploadItem) {
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5)), s.Radius(t.Radius)).Style(rowExit)
+				kit.Arrive(row, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 					fileTile(FileItem{Name: u.Name}, t.Space(8))
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(u.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Numeric(strconv.Itoa(int(u.Progress*100))+"%").Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 						})
 						ink := s.Palette.Accent
 						if u.Progress == 1 {
 							ink = s.Palette.Success
 						}
-						progressBar(u.Progress, ink)
-						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// 进度是这一轮装配时的快照：宿主想让它动，得推一个新的列表。
+						progressBar(func() float64 { return u.Progress }, ink)
 						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							sizeText(uploaded(u)).Style(s.FontSize(t.Rem(0.7)))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(o.Of).Style(s.FontSize(t.Rem(0.7)))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							sizeText(u.Size).Style(s.FontSize(t.Rem(0.7)))
 						})
 					})
@@ -114,25 +107,20 @@ func UploadList(label string, uploads *[]UploadItem, o UploadListOptions) ui.Ele
 					}
 					name := o.Cancel + " " + u.Name
 					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.12 * unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(b.Hovered())) }, ui.Snappy).Get)).
+					bHot := kit.Hover(b)
+
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.12 * unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(bHot.Get())) }, ui.Snappy).Get)).
 						Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)) })
-					// TODO(mygo 1.0): this handler changes cancel, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					// 取消就地删：1.0 的视图不再回来收尾，删除得写在点下去的那一刻。
 					b.OnClick(func() {
-						cancel = i
+						left := slices.DeleteFunc(slices.Clone(list.Peek()), func(x UploadItem) bool { return x.Name == u.Name })
+						list.Set(left)
+						sound.Play(sound.Close)
+						kit.Log("UploadList", "canceled", "left", len(left))
 					})
 				})
-			}
+			})
 		})
 	})
-	if cancel >= 0 {
-		*uploads = slices.Delete(slices.Clone(*uploads), cancel, cancel+1)
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("UploadList", "canceled", "left", len(*uploads))
-	}
 	return root
 }

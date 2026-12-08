@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -29,44 +30,57 @@ func Dropzone(label string, paths *[]string, o DropzoneOptions) ui.Element {
 	def(&o.Detail, "Files keep their full paths")
 	def(&o.One, "%d file added")
 	def(&o.Many, "%d files added")
-	t := c.Theme()
+	// 宿主仍拿着 *[]string，界面读的是它的镜像信号：丢进来的文件要能把计数那颗
+	// 从「没有」点亮成「有」，而 1.0 的视图体只跑一轮，写切片本身推不动任何人。
+	added := ptrSlice(paths, "paths")
+	t := ui.Untrack(c.Theme)
 	dimension("Dropzone", &o.Height, t.Space(36))
-	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	// TODO(mygo 1.0): FileDragOver() is gone: use .OnFileDragOver(func(over bool) { … })
-	over := root.AnimateTo("over", unit(root.FileDragOver()), ui.Snappy)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	root.Style(s.Background(t.Surface.Mix(s.Palette.Accent.Alpha(0.08), over)))
-	line := t.Border.Mix(t.Accent, over)
+	// 拖入状态不再有逐帧轮询的 root.FileDragOver()：OnFileDragOver 把它写进信号，
+	// over 跟着信号补间。底色与边框都读 over，拖进来才看得见那层唤醒。
+	dragging := ui.NewSignal(false)
+	root.OnFileDragOver(dragging.Set)
+	over := ui.AnimateTo(func() float32 { return unit(dragging.Get()) }, ui.Snappy)
+	// 混色一律用主题字段：s.Palette.* 是调色板里的引用，拿它做 Mix 会被当成黑色算。
+	root.Style(s.Background(func() s.Color { return t.Surface.Mix(t.Accent.Alpha(0.08), over.Get()) }))
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
-		p.StrokeDashed(ui.Rect{X: r.X + 0.5, Y: r.Y + 0.5, W: r.W - 1, H: r.H - 1}, line, t.Radius, 1+over)
+		k := over.Peek()
+		p.StrokeDashed(ui.Rect{X: r.X + 0.5, Y: r.Y + 0.5, W: r.W - 1, H: r.H - 1}, t.Border.Mix(t.Accent, k), t.Radius, 1+k)
 	}))
 	root.Children(func() {
-		// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		tile := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))
-		lift := float32(0)
-		if over > 0 {
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			lift = over * (1 - 2*abs(tile.Loop("bob", 900*time.Millisecond, ui.EaseInOut)-0.5))
+		// 起伏也不再是「元素上挂一个 loop」。ui.Loop 是一条会自己走相位的 Animated，
+		// 抬升和缩放各绑一个读它的取值函数，图标才继续上下；ReduceMotion 下它停在 1，
+		// 于是 1-2*abs(1-0.5) 归零，自动不bob。位移不能再写 s.Translate——那个件收死数，
+		// 只有 s.X/s.Y/s.ScaleX 这类属性接受函数，绑得住后续的变化。
+		bob := ui.Loop(900*time.Millisecond, ui.EaseInOut)
+		lift := func() float32 {
+			o := over.Get()
+			if o <= 0 {
+				return 0
+			}
+			return o * (1 - 2*abs(bob.Get()-0.5))
 		}
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		tile.Style(s.Translate(0, -t.Space(1)*lift)).Style(s.ScaleX(1+0.08*over), s.ScaleY(1+0.08*over))
+		tile.Style(s.Y(func() float32 { return -t.Space(1) * lift() }),
+			s.ScaleX(func() float32 { return 1 + 0.08*over.Get() }),
+			s.ScaleY(func() float32 { return 1 + 0.08*over.Get() }))
 		tile.Children(func() { ui.Icon(icon.Must("cloud-upload")).Style(s.Width(20), s.Height(20)) })
 		ui.Text(o.Prompt).Style(s.FontWeight(s.Bold))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(o.Detail).Style(s.FontSize(t.Rem(0.8)))
-		if n := len(*paths); n > 0 {
-			format := o.Many
-			if n == 1 {
-				format = o.One
-			}
-			kit.Chip(fmt.Sprintf(format, n), s.Palette.Success).Key("count")
-		}
+		// 计数那颗是「有文件才出现」的分支，所以整块交给 ui.Show；数字本身再绑一次
+		// 取值函数，因为分支只在真假切换时重建，从 1 个变 2 个时它不会重跑。
+		ui.Show(func() bool { return len(added.Get()) > 0 }, func() {
+			kit.Chip(func() string {
+				n := len(added.Get())
+				format := o.Many
+				if n == 1 {
+					format = o.One
+				}
+				return fmt.Sprintf(format, n)
+			}, s.Palette.Success).Key("count")
+		})
 	})
-	// TODO(mygo 1.0): DroppedFiles() is gone: use .OnFileDrop(func(files []string) { … })
-	appendDrop(root, paths, root.DroppedFiles())
+	root.OnFileDrop(func(dropped []string) { appendDrop(added, dropped) })
 	return root
 }
 
@@ -77,12 +91,14 @@ func abs(v float32) float32 {
 	return v
 }
 
-func appendDrop(root ui.Element, paths *[]string, dropped []string) {
+// appendDrop 把丢进来的路径接在列表尾部。写的是信号而不是宿主切片：1.0 里
+// root.SetChanged() 只通知元素自己的 OnChange，不再重渲染视图，计数因此永远不会
+// 变——信号一改，绑着它的 ui.Show 与 Chip 才会跟上。
+func appendDrop(paths *ui.Signal[[]string], dropped []string) {
 	if len(dropped) == 0 {
 		return
 	}
-	*paths = append(*paths, dropped...)
-	root.SetChanged()
+	paths.Set(append(slices.Clone(paths.Get()), dropped...))
 	sound.Play(sound.Drop)
 	kit.Log("Dropzone", "dropped", "count", len(dropped))
 }

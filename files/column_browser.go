@@ -2,6 +2,8 @@ package files
 
 import (
 	"fmt"
+	"slices"
+
 	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -10,6 +12,17 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+// colRef is one column to show: its depth and the folder path it hangs under.
+//
+// 列要「按整条路径认身份」而不是按深度认：换祖先时同深度的列其实是另一个文件夹，
+// 深度当 key 会让新列复用旧列的选中态。路径随它一起交给 ui.For，键就直接是路径，
+// 不必在 key 函数里再读信号；选中项不进 memo，否则点一行也会白重排整排列，
+// 行的高亮本来就绑在信号上。
+type colRef struct {
+	depth int
+	path  string
+}
 
 // ColumnBrowser shows Finder-style folder columns that slide in; cue Select.
 func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element {
@@ -29,59 +42,71 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 			panic(fmt.Sprintf("files: ColumnBrowser %q column %d needs items and a selection or -1", label, i))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 选中项镜像成信号：1.0 的视图体只跑一轮，点行之后「下一列露不露、哪一行是亮的」
+	// 都得跟着信号走，写宿主切片推不动任何人。
+	sel := ptrIntSlice(selected)
+	// 露出哪几列是结构，做成 memo 交给 ui.For：选中项一变它就重算，For 按路径认列，
+	// 新的那一列因此是「挂上去」而不是整排重建，退场的深度也自然消失。
+	shown := ui.NewMemoFunc(func() []colRef {
+		picked := sel.Get()
+		out := make([]colRef, 0, len(columns))
+		for i := range columns {
+			if i > 0 && picked[i-1] < 0 {
+				break
+			}
+			// Keyed by its folder path: a new one slides in.
+			path := make([]string, i)
+			for k := range i {
+				path[k] = columns[k][picked[k]]
+			}
+			out = append(out, colRef{depth: i, path: fmt.Sprintf("%q", path)})
+		}
+		return out
+	}, func(a, b []colRef) bool { return slices.Equal(a, b) })
 	root := kit.Card().Style(style.Width(style.Fill), style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Height(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(style.Fill), style.Height(t.Space(56))).Children(func() {
-			for i, column := range columns {
-				if i > 0 && (*selected)[i-1] < 0 {
-					break
-				}
-				// Keyed by its folder path: a new one slides in.
-				path := make([]string, i)
-				for k := range i {
-					path[k] = columns[k][(*selected)[k]]
-				}
+			ui.For(shown.Get, func(ref colRef) string { return ref.path }, func(ref colRef) {
+				i, column := ref.depth, columns[ref.depth]
 				col := ui.ScrollView().Style(style.Width(t.Space(42)), style.Height(style.Fill), style.NoShrink(true), style.Padding(t.Space(1)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 1, 0, 0)).
-					FocusGroup(ui.Vertical).Role(ui.RoleList).Key(fmt.Sprintf("%q", path))
+					FocusGroup(ui.Vertical).Role(ui.RoleList).Key(ref.path)
 				kit.Arrive(col, style.Transform{X: t.Space(4)}, 0).Children(func() {
 					for j, name := range column {
-						on := (*selected)[i] == j
+						// 行的选中态读信号：这一列按路径留着，换了选中项重画的是高亮，不是整列。
+						on := func() bool { return sel.Get()[i] == j }
 						last := i == len(columns)-1
-						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						row := kit.Press(ui.ButtonBase().Label(name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(1.5)), style.Radius(t.Radius)).Checked(on)).Key(name)
+						rowHot := kit.Hover(
+							row)
 
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-							return style.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent, unit(on))
+							return style.Palette.SurfaceHover.Alpha(unit(rowHot.Get())).Mix(t.Accent, unit(on()))
 						}, ui.Snappy).Get))
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						row.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(t.AccentText, unit(on)) }, ui.Snappy).Get))
+						row.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(t.AccentText, unit(on())) }, ui.Snappy).Get))
 						row.Children(func() {
-							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 								glyph := "folder"
 								if last {
 									glyph = glyphFor(name)
 								}
 								ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true))
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(name).Style(style.FontSize(t.Rem(0.8)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 								if !last {
 									ui.Icon(icon.Must("chevron-right")).Style(style.Width(12), style.Height(12)).Style(style.NoShrink(true), style.Opacity(0.6))
 								}
 							})
 						})
-						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						row.OnClick(func() {
-							if !on {
-								(*selected)[i] = j
-								for k := i + 1; k < len(*selected); k++ {
-									(*selected)[k] = -1
+							if !on() {
+								// 先克隆再设：就地改数组信号看不见（判等按元素），
+								// 深一层的选中项也要一起作废。
+								next := slices.Clone(sel.Peek())
+								next[i] = j
+								for k := i + 1; k < len(next); k++ {
+									next[k] = -1
 								}
+								sel.Set(next)
 								root.SetChanged()
 								sound.Play(sound.Select)
 								kit.Log("ColumnBrowser", "selected", "column", i, "index", j)
@@ -89,7 +114,7 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 						})
 					}
 				})
-			}
+			})
 		})
 	})
 	return root

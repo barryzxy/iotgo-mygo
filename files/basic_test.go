@@ -15,10 +15,7 @@ func TestFileList(t *testing.T) {
 	list := sampleFiles()
 	selected, sort, changed := -1, SortName, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if FileList("Files", list, &selected, &sort, FileListOptions{}).Changed() {
-			changed++
-		}
+		FileList("Files", list, &selected, &sort, FileListOptions{}).OnChange(func() { changed++ })
 	}), 600, 300)
 	settles(t, tt)
 	before := baseline()
@@ -43,33 +40,32 @@ func TestFileGrid(t *testing.T) {
 	selected := 0
 	tt := ui.NewTester(padded(func() { FileGrid("Grid", list, &selected, FileGridOptions{}) }), 500, 300)
 	settles(t, tt)
+	// 选中要经点击：宿主写 selected 在 1.0 里推不动视图，画面上看不出变化。
 	beforeImage := bytes.Clone(tt.Image().Pix)
-	selected = 1
-	tt.Frame()
-	settles(t, tt)
-	if bytes.Equal(beforeImage, tt.Image().Pix) {
-		t.Error("selection has no visible change")
-	}
 	before := baseline()
 	click(t, tt, "a.go")
-	if selected != 1 {
-		t.Errorf("selected %d", selected)
+	settles(t, tt)
+	if selected != 1 || bytes.Equal(beforeImage, tt.Image().Pix) {
+		t.Errorf("selected %d, selection has no visible change", selected)
 	}
-	cues(t, before)
+	cues(t, before, sound.Select)
 }
 
 func TestFileIcon(t *testing.T) {
 	if glyph("main.go") != "file-code" || glyph("photo.png") != "image" || glyph("unknown") != "file" {
 		t.Error("wrong extension icons")
 	}
-	name := "main.go"
-	tt := ui.NewTester(padded(func() { FileIcon(name, FileIconOptions{}) }), 100, 100)
+	// 图标跟着名字走，所以名字得是信号：1.0 的件只在装配那一轮读参数，
+	// Dynamic 里读信号才会在换名时重画。
+	name := ui.NewSignal("main.go")
+	tt := ui.NewTester(padded(func() {
+		ui.Dynamic(func() { FileIcon(name.Get(), FileIconOptions{}) })
+	}), 100, 100)
 	settles(t, tt)
 	if !tt.HasText("GO") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	name = "photo.png"
-	tt.Frame()
+	name.Set("photo.png")
 	if !moves(tt, 100*time.Millisecond) || !tt.HasText("PNG") {
 		t.Errorf("icon does not swap: %q", tt.Texts())
 	}
@@ -90,9 +86,8 @@ func TestDropzone(t *testing.T) {
 	before := baseline()
 	called := false
 	ui.Render(func() {
-		root := ui.Box()
 		if !called {
-			appendDrop(root, &paths, []string{"/tmp/a", "/tmp/b"})
+			appendDrop(ptrSlice(&paths, "paths"), []string{"/tmp/a", "/tmp/b"})
 			called = true
 		}
 	}, 100, 100, 1)
@@ -103,26 +98,32 @@ func TestDropzone(t *testing.T) {
 }
 
 func TestUploadList(t *testing.T) {
-	uploads := []UploadItem{{Name: "a.txt", Size: 1000, Progress: 0.4}, {Name: "b.go", Size: 2000, Progress: 0.8}, {Name: "c.md", Size: 10, Progress: 1}}
+	uploads := []UploadItem{{Name: "a.txt", Size: 1000, Progress: 0.4}, {Name: "b.go", Size: 2000, Progress: 0.8}}
 	tt := ui.NewTester(padded(func() { UploadList("Uploads", &uploads, UploadListOptions{}) }), 500, 300)
 	settles(t, tt)
-	if !tt.HasText("40%") || !tt.HasText("400 B") || !tt.HasText("Done c.md") || tt.HasText("Cancel c.md") {
+	if !tt.HasText("40%") || !tt.HasText("400 B") || !tt.HasText("80%") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Cancel b.go")
-	if len(uploads) != 2 || uploads[0].Name != "a.txt" || uploads[1].Name != "c.md" {
+	if len(uploads) != 1 || uploads[0].Name != "a.txt" {
 		t.Errorf("uploads %v", uploads)
 	}
 	cues(t, before, sound.Close)
 	settles(t, tt)
 	before = baseline()
 	click(t, tt, "Cancel a.txt")
-	uploads = nil
-	tt.Frame()
 	settles(t, tt)
 	if len(uploads) != 0 || !tt.HasText("No uploads") {
 		t.Errorf("empty uploads %v texts %q", uploads, tt.Texts())
 	}
 	cues(t, before, sound.Close)
+
+	// 已完成的一项自己不给取消键，只有宿主能把它移走：完成态另挂一棵看。
+	done := []UploadItem{{Name: "c.md", Size: 10, Progress: 1}}
+	fin := ui.NewTester(padded(func() { UploadList("Uploads", &done, UploadListOptions{}) }), 500, 300)
+	settles(t, fin)
+	if !fin.HasText("Done c.md") || fin.HasText("Cancel c.md") || !fin.HasText("100%") {
+		t.Errorf("done texts %q", fin.Texts())
+	}
 }

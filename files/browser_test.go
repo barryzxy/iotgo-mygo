@@ -3,6 +3,7 @@ package files
 import (
 	"image"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -21,8 +22,9 @@ func TestSyncRow(t *testing.T) {
 	item := sampleFiles()[0]
 	tt := ui.NewTester(padded(func() { SyncRow(item, Syncing, SyncRowOptions{}) }), 500, 150)
 	tt.Frame()
-	if !tt.FramePending() || !tt.HasText("Syncing") {
-		t.Errorf("pending %v texts %q", tt.FramePending(), tt.Texts())
+	// 转圈是常驻动画：1.0 的 Tester 不再报待跑帧，只能看画面还在不在动。
+	if !tt.HasText("Syncing") || !moves(tt, 100*time.Millisecond) {
+		t.Errorf("mark does not spin, texts %q", tt.Texts())
 	}
 	done := ui.NewTester(padded(func() { SyncRow(item, Synced, SyncRowOptions{}) }), 500, 150)
 	settles(t, done)
@@ -119,10 +121,7 @@ func TestFileSearchNoopFilter(t *testing.T) {
 	query, kind := "", ""
 	selected, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if FileSearch("Search", sampleFiles(), &query, &kind, &selected, FileSearchOptions{}).Changed() {
-			changed++
-		}
+		FileSearch("Search", sampleFiles(), &query, &kind, &selected, FileSearchOptions{}).OnChange(func() { changed++ })
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()

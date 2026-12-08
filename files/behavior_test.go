@@ -24,7 +24,7 @@ func TestFileListPutsFoldersFirstAndSlidesOnSort(t *testing.T) {
 		t.Fatalf("folders do not lead: %q", texts)
 	}
 	click(t, tt, "Size")
-	if !tt.FramePending() {
+	if !moves(tt, 50*time.Millisecond) {
 		t.Error("rows jump to their new order")
 	}
 	settles(t, tt)
@@ -42,9 +42,8 @@ func TestNewFolderRefusesSlashes(t *testing.T) {
 	name := ""
 	submitted := 0
 	tt := ui.NewTester(padded(func() {
-		if _, create := NewFolder(&name, NewFolderOptions{}); create.Changed() {
-			submitted++
-		}
+		_, create := NewFolder(&name, NewFolderOptions{})
+		create.OnChange(func() { submitted++ })
 	}), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Folder name")
@@ -67,8 +66,8 @@ func TestRenameRowGlowsOnSave(t *testing.T) {
 	}
 	rest := px()
 	before := baseline()
-	tt.ClickAt(r.X+5, r.Y+5)
-	tt.ClickAt(r.X+5, r.Y+5)
+	// 双击进入编辑：1.0 的 EditableText 认 ev.Clicks == 2，两次独立 ClickAt 合不成双击。
+	tt.ClickCount(ui.Point{X: r.X + 5, Y: r.Y + 5}, 2)
 	tt.Type("final")
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -90,11 +89,18 @@ func TestDropzoneCountsFiles(t *testing.T) {
 	if !tt.HasText("1 file added") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	paths = append(paths, "/Users/ana/q4.pdf")
-	tt.Frame()
+	// 第二个文件走真实拖放：1.0 里宿主 append 自己的切片推不动画面，计数长在
+	// OnFileDrop 的接收端上，只有丢进去才会变。
+	r := find(t, tt, "Upload")
+	if !tt.DropFiles(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, "/Users/ana/q4.pdf") {
+		t.Fatal("the dropzone took no drop")
+	}
 	settles(t, tt)
 	if !tt.HasText("2 files added") {
 		t.Errorf("texts %q", tt.Texts())
+	}
+	if len(paths) != 2 || paths[1] != "/Users/ana/q4.pdf" {
+		t.Errorf("paths %q", paths)
 	}
 }
 
@@ -117,17 +123,21 @@ func TestMoveDialogNamesTarget(t *testing.T) {
 }
 
 func TestPathBarKeepsIdentityAcrossPaths(t *testing.T) {
-	parts := []string{"Home", "Projects", "Billing"}
+	// 换整条路径在 1.0 只能经信号重挂一次：视图体不回来，宿主换切片本身没人看得见。
+	// 按住的旧段随重挂卸载，松手落在新路径的第 1 段上也不该认领。
+	parts := ui.NewSignalFunc([]string{"Home", "Projects", "Billing"}, func(a, b []string) bool { return slices.Equal(a, b) })
 	at := 2
-	tt := ui.NewTester(padded(func() { PathBar("Path", parts, &at) }), 500, 200)
+	tt := ui.NewTester(padded(func() {
+		ui.Dynamic(func() { PathBar("Path", parts.Get(), &at) })
+	}), 500, 200)
 	settles(t, tt)
 	r := find(t, tt, "Projects")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tt.Frame()
-	parts = []string{"Home", "Photos", "2026"}
+	parts.Set([]string{"Home", "Photos", "2026"})
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
 	if at != 2 {
 		t.Errorf("a new folder under the pointer fired: at %d", at)

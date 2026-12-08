@@ -56,16 +56,20 @@ func TestFileTagsAndThumbsMove(t *testing.T) {
 	tags := ui.NewTester(padded(func() { FileTags("Tags", []string{"Invoices", "Urgent"}, &flags) }), 500, 150)
 	settles(t, tags)
 	click(t, tags, "Urgent")
-	if !tags.FramePending() {
+	// 勾上之后的弹跳是补间：1.0 的 Tester 不报待跑帧，只能看画面还在不在变。
+	if !moves(tags, 100*time.Millisecond) {
 		t.Error("the tag check does not pop")
 	}
 	zoom, chosen := 1.0, -1
 	thumbs := ui.NewTester(padded(func() { Thumbs("Thumbs", sampleFiles(), &zoom, &chosen, ThumbsOptions{}) }), 500, 400)
 	settles(t, thumbs)
 	before := find(t, thumbs, "a.go")
-	zoom = 2
-	thumbs.Frame()
-	if !thumbs.FramePending() {
+	// 宿主直接写 zoom 推不动 1.0 的视图，拖滑块才是用户走的那条路。
+	track := find(t, thumbs, "Zoom")
+	at := ui.Point{X: track.X + track.W*0.9, Y: track.Y + track.H/2}
+	thumbs.Press(at, 0)
+	thumbs.Release(at)
+	if !moves(thumbs, 100*time.Millisecond) {
 		t.Error("tiles jump to the new zoom")
 	}
 	settles(t, thumbs)

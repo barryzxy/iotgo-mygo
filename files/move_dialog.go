@@ -35,50 +35,49 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 	def(&o.Title, "Choose a destination")
 	def(&o.Move, "Move")
 	def(&o.To, "Move to %s")
-	t := c.Theme()
+	// 目标索引是宿主的整数指针，镜像成信号：每行自判选中，页脚跟着它重画。
+	sel := ptrInt(target)
+	t := ui.Untrack(c.Theme)
 	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleDialog).Label(label)
 	kit.Arrive(root, s.Transform{Y: t.Space(2), Scale: 0.98}, 0)
 	root.Children(func() {
 		kit.CardHead("folder-input", o.Title, nil)
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleTree).Children(func() {
 			for i, folder := range folders {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
-				depth := strings.Count(folder, "/").Key(folder)
+				i, folder := i, folder
+				depth := strings.Count(folder, "/")
 
 				name := folder[strings.LastIndex(folder, "/")+1:]
-				on := i == *target
-				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				on := func() bool { return sel.Get() == i }
 				row := kit.Press(ui.ButtonBase().Label(folder).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Radius(t.Radius), s.Padding(t.Space(1.25), t.Space(2), t.Space(1.25), t.Space(2)+float32(depth)*t.Space(5))).Checked(on).
-					Role(ui.RoleTreeItem))
+					Role(ui.RoleTreeItem)).Key(folder)
+				rowHot := kit.Hover(row)
 				kit.Stagger(root, row, i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on))
+					return s.Palette.SurfaceHover.Alpha(unit(rowHot.Get())).Mix(s.Palette.Accent.Alpha(0.12), unit(on()))
 				}, ui.Snappy).Get))
 				row.Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						glyph, ink := "folder", s.Palette.Warning
-						if on {
-							glyph, ink = "folder-open", s.Palette.Accent
-						}
-						ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(ink)).ContentTransition(ui.ContentTransition{})
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// 图标与字重都随选中变，交给 Dynamic 在信号变化时重画。
+						ui.Dynamic(func() {
+							glyph, ink := "folder", s.Palette.Warning
+							if on() {
+								glyph, ink = "folder-open", s.Palette.Accent
+							}
+							ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(ink)).ContentTransition(ui.ContentTransition{})
+						})
 						txt := ui.Text(name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						if on {
-							// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-							txt.Style(s.FontWeight(s.Bold))
-						}
+						txt.Style(s.Dynamic(func() s.Attr {
+							if on() {
+								return s.FontWeight(s.Bold)
+							}
+							return s.Attr{}
+						}))
 					})
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				row.OnClick(func() {
-					if !on {
-						*target = i
+					if !on() {
+						sel.Set(i)
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("MoveDialog", "target", "index", i)
@@ -86,26 +85,26 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 				})
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			to := ""
-			if *target >= 0 {
-				to = fmt.Sprintf(o.To, folders[*target])
-			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(to).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-			move = kit.Press(ui.ButtonBase().Label(o.Move).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(*target < 0).Key("move")
-			move.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(move.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
+			ui.Dynamic(func() {
+				to := ""
+				if i := sel.Get(); i >= 0 {
+					to = fmt.Sprintf(o.To, folders[i])
+				}
+				kit.Muted(to).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+			})
+			move = kit.Press(ui.ButtonBase().Label(o.Move).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(func() bool { return sel.Get() < 0 }).Key("move")
+			moveHot := kit.Hover(move)
+			move.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(moveHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 				Children(func() { ui.Text(o.Move).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 		})
 	})
 	move.OnClick(func() {
-		if *target >= 0 {
+		if i := sel.Peek(); i >= 0 {
 			root.SetChanged()
 			sound.Play(sound.Drop)
-			kit.Log("MoveDialog", "moved", "target", *target)
+			kit.Log("MoveDialog", "moved", "target", i)
 		}
 	})
 	return root, move

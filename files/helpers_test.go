@@ -11,14 +11,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() { view() }) }
+func padded(view func()) func() {
+	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(view) }
 }
 
+// settles jumps two seconds ahead and then checks the picture holds still:
+// 1.0's Tester has no FramePending, so a running animation shows up as pixels
+// that keep changing after the jump.
 func settles(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if moves(tt, 100*time.Millisecond) {
 		t.Error("animation did not settle")
 	}
 }

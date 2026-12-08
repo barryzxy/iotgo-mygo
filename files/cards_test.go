@@ -14,9 +14,7 @@ func TestFileCard(t *testing.T) {
 	action := FileActionNone
 	tt := ui.NewTester(padded(func() {
 		root, _ := FileCard(item, &action, FileCardOptions{})
-		if root.Changed() {
-			changed++
-		}
+		root.OnChange(func() { changed++ })
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -85,9 +83,7 @@ func TestNewFolderEnter(t *testing.T) {
 	submitted := 0
 	tt := ui.NewTester(padded(func() {
 		_, create := NewFolder(&name, NewFolderOptions{})
-		if create.Changed() {
-			submitted++
-		}
+		create.OnChange(func() { submitted++ })
 	}), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Folder name")
@@ -108,8 +104,9 @@ func TestRenameRow(t *testing.T) {
 		t.Fatal("old name missing")
 	}
 	before := baseline()
-	tt.ClickAt(r.X+5, r.Y+5)
-	tt.ClickAt(r.X+5, r.Y+5)
+	// 双击进入编辑：1.0 的 EditableText 认的是 ev.Clicks == 2，两次独立的
+	// ClickAt 各自带着 1 次点击，合不成双击。
+	tt.ClickCount(ui.Point{X: r.X + 5, Y: r.Y + 5}, 2)
 	tt.Type("new")
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -127,8 +124,7 @@ func TestRenameRowRejectsEmpty(t *testing.T) {
 	if !ok {
 		t.Fatal("old name missing")
 	}
-	tt.ClickAt(r.X+5, r.Y+5)
-	tt.ClickAt(r.X+5, r.Y+5)
+	tt.ClickCount(ui.Point{X: r.X + 5, Y: r.Y + 5}, 2)
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Key(0, ui.KeyBackspace)
 	tt.Key(0, ui.KeyTab)
@@ -139,23 +135,30 @@ func TestRenameRowRejectsEmpty(t *testing.T) {
 }
 
 func TestRenameRowExternalUpdate(t *testing.T) {
-	name := "old.txt"
-	tt := ui.NewTester(padded(func() { RenameRow(&name) }), 500, 200)
+	// 外部改名在 1.0 只能经信号推：视图体只跑一轮，写给宿主字符串没人看得见，
+	// 所以这里把它包进 DynamicOn，换名字就重建那一行（真实调用点也是这么接的）。
+	name := ui.NewSignal("old.txt")
+	cur := "old.txt"
+	tt := ui.NewTester(padded(func() {
+		ui.DynamicOn(name.Get, func(v string) {
+			cur = v
+			RenameRow(&cur)
+		})
+	}), 500, 200)
 	settles(t, tt)
-	name = "new.txt"
+	name.Set("new.txt")
 	tt.Frame()
 	r, ok := tt.Find("new.txt")
 	if !ok {
 		t.Fatal("new name missing")
 	}
-	tt.ClickAt(r.X+5, r.Y+5)
-	tt.ClickAt(r.X+5, r.Y+5)
+	tt.ClickCount(ui.Point{X: r.X + 5, Y: r.Y + 5}, 2)
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Key(0, ui.KeyBackspace)
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
-	if name != "new.txt" {
-		t.Errorf("rollback restored %q", name)
+	if !tt.HasText("new.txt") {
+		t.Errorf("rollback restored %q", tt.Texts())
 	}
 }
 

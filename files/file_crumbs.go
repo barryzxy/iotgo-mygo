@@ -26,51 +26,53 @@ func FileCrumbs(label string, parts []string, at *int, o FileCrumbsOptions) ui.E
 		}
 	}
 	def(&o.Open, "Open")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 主题只取一次：装配期读数不进信号图，免得 Untracked 守卫报红。
+	t := ui.Untrack(c.Theme)
+	// 当前层级镜像成信号：面包屑由菜单点开，视图体只跑一轮，只有钉在信号上的
+	// 属性才看得见高亮挪位；写入仍回灌宿主的 *at。
+	pos := ptrInt(at)
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(0.5)), s.Align(s.Center)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		for i, part := range parts {
 			ui.Row().Style(s.Gap(t.Space(0.5)), s.Align(s.Center)).Children(func() {
 				if i > 0 {
-					// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
 				}
-				on := i == *at
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// 「这一节是不是当前所在」要跟着 pos 走。
+				on := func() bool { return pos.Get() == i }
 				b := kit.Press(ui.ButtonBase().Label(part).Style(s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)).Checked(on))
+				bHot := kit.Hover(b)
 				kit.Stagger(root, b, i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				// 混色改读主题字段：s.Palette.* 的引用参与 Mix 会被当成黑色。
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on))
+					return t.SurfaceHover.Alpha(unit(bHot.Get())).Mix(t.Accent.Alpha(0.1), unit(on()))
 				}, ui.Snappy).Get))
 				b.Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 						ui.Icon(icon.Must("folder")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Warning))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						txt := ui.Text(part).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
-						if on {
-							// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-							txt.Style(s.FontWeight(s.Bold))
-						}
+						// 当前那节的加粗同理，字重绑到层级信号上。
+						ui.Text(part).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true),
+							s.FontWeight(func() s.Weight {
+								if on() {
+									return s.Bold
+								}
+								return s.Regular
+							}))
 						ch := ui.Icon(icon.Must("chevron-down")).Style(s.Width(12), s.Height(12)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
-						// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						ch.Style(ui.LiveOpacity(ch.AnimateTo("hover", 0.4+0.6*unit(b.Hovered()), ui.Snappy)))
+						// 箭头不再是元素上挂的补间，而是一条跟着悬停信号走的 Animated。
+						ch.Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return 0.4 + 0.6*unit(bHot.Get()) }, ui.Snappy)))
 					})
 				})
+				// 菜单项不再靠 Chosen() 轮询「这轮被点了没」：OnClick 才是 1.0 的入口。
 				b.Menu(func(m *ui.Menu) {
-					if m.Item(o.Open).Chosen() && *at != i {
-						*at = i
-						root.SetChanged()
+					m.Item(o.Open).OnClick(func() {
+						if pos.Peek() == i {
+							return
+						}
+						pos.Set(i)
 						sound.Play(sound.Open)
 						kit.Log("FileCrumbs", "opened", "depth", i)
-					}
+					})
 				})
 			}).Key(fmt.Sprintf("%q", parts[:i+1]))
 		}

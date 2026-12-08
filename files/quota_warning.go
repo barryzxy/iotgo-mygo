@@ -27,65 +27,65 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 	def(&o.Of, "of")
 	def(&o.Upgrade, "Upgrade")
 	def(&o.Upgraded, "Plan upgraded")
-	t := c.Theme()
-	ink := s.Palette.Warning
-	if *upgraded {
-		ink = s.Palette.Success
+	// 是否已升级是宿主的布尔指针，镜像成信号：配色、图标、标题和那颗按钮都随它变。
+	done := ptrBool(upgraded)
+	ink := func() s.Color {
+		if done.Get() {
+			return s.Palette.Success
+		}
+		return s.Palette.Warning
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius)).Role(ui.RoleStatus).Label(o.Title)
-	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.08) }, ui.Smooth).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.4) }, ui.Smooth).Get))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink().Alpha(0.08) }, ui.Smooth).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ink().Alpha(0.4) }, ui.Smooth).Get))
 	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
-			glyph := "triangle-alert"
-			if *upgraded {
-				glyph = "circle-check"
-			}
-			// TODO(mygo 1.0): .Background(ink.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.16)), s.TextColor(ink)).
-				Children(func() {
-					ui.Icon(icon.Must(glyph)).Style(s.Width(18), s.Height(18)).ContentTransition(ui.ContentTransition{})
-				})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				title := o.Title
-				if *upgraded {
-					title = o.Upgraded
+			// 图标与标题成对换：都放在绑定里，升级过的瞬间整块重画。
+			ui.Dynamic(func() {
+				glyph := "triangle-alert"
+				if done.Get() {
+					glyph = "circle-check"
 				}
-				ui.Text(title).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(func() s.Color { return ink().Alpha(0.16) }), s.TextColor(ink)).
+					Children(func() {
+						ui.Icon(icon.Must(glyph)).Style(s.Width(18), s.Height(18)).ContentTransition(ui.ContentTransition{})
+					})
+			})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				ui.Dynamic(func() {
+					title := o.Title
+					if done.Get() {
+						title = o.Upgraded
+					}
+					ui.Text(title).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{})
+				})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(used).Style(s.FontSize(t.Rem(0.8)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Of).Style(s.FontSize(t.Rem(0.8)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(total).Style(s.FontSize(t.Rem(0.8)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted("·").Style(s.FontSize(t.Rem(0.8)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf(o.Format, 100*float64(used)/float64(total))).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			})
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if !*upgraded {
-				upgrade = kit.Press(ui.ButtonBase().Label(o.Upgrade).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Transition(kit.Pop).Key("upgrade")
-				upgrade.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Text, 0.15*unit(upgrade.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Background)).
+			// 按钮只在不曾升级时存在；升级后它连同提示一起收掉。
+			ui.Dynamic(func() {
+				if done.Get() {
+					return
+				}
+				upgrade = kit.Press(ui.ButtonBase().Label(o.Upgrade).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Style(kit.Pop).Key("upgrade")
+				upgradeHot := kit.Hover(upgrade)
+				upgrade.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Text, 0.15*unit(upgradeHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Background)).
 					Children(func() { ui.Text(o.Upgrade).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
-			}
+				upgrade.OnClick(func() {
+					done.Set(true)
+					root.SetChanged()
+					sound.Play(sound.Warning)
+					kit.Log("QuotaWarning", "upgraded")
+				})
+			})
 		})
-		progressBar(float64(used)/float64(total), ink)
-	})
-	upgrade.OnClick(func() {
-		if !*upgraded {
-			*upgraded = true
-			root.SetChanged()
-			sound.Play(sound.Warning)
-			kit.Log("QuotaWarning", "upgraded")
-		}
+		progressBar(func() float64 { return float64(used) / float64(total) }, ink())
 	})
 	return root, upgrade
 }
