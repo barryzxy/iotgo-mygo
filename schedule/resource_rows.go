@@ -34,7 +34,7 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 		panic(fmt.Sprintf("schedule: ResourceRows window %d-%d is invalid", o.From, o.To))
 	}
 	def(&o.Title, "Rooms")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	n := float32(o.To - o.From)
 	root := card()
 	root.Children(func() {

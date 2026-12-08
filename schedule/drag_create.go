@@ -19,10 +19,8 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 		panic("schedule: DragCreate needs start and state")
 	}
 	def(&o.Label, "Drag to create")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hourH := t.Space(12)
-	// TODO(mygo 1.0): .Height(2 * hourH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(2*hourH), s.Gap(t.Space(2)), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(o.Label)
 	// The drag is read from the pointer. visualY is how far the pointer has carried
 	// the selection since it pressed, and the end of it is mirrored in a signal
@@ -75,12 +73,9 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 		}
 	})
 	root.Children(func() {
-		// TODO(mygo 1.0): .Width(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(t.Space(11)), s.NoShrink(true)).Children(func() {
 			for h := range 2 {
-				// TODO(mygo 1.0): .Height(hourH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Height(hourH)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(start.Add(time.Duration(h) * time.Hour).Format("15:04")).Style(s.FontSize(t.Rem(0.65)))
 				})
 			}
@@ -97,25 +92,17 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 		area.Children(func() {
 			ui.Show(func() bool { return grow.Get() < 1 },
 				func() {
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(0), s.Bottom(0), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1.5)), s.TextColor(s.Palette.TextMuted)).Children(func() {
 						glyph("mouse-pointer-2", 14)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(o.Label).Style(s.FontSize(t.Rem(0.75)))
 					})
 				},
 				func() {
-					// TODO(mygo 1.0): .Left(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Right(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ghost := ui.Column().Style(s.Position(s.Absolute), s.Left(t.Space(1)), s.Right(t.Space(1)), s.Top(0), s.Height(func() float32 { return grow.Get() }), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Space(1)), s.BorderWidth(1), s.BorderColor(s.Palette.
 						Accent), s.Background(s.Palette.
 						Accent.Alpha(0.16)), s.TextColor(s.Palette.
 						Accent))
 					ghost.Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(func() string { return start.Format("15:04") + "–" + until.Get().Format("15:04") }).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 					})
 				})

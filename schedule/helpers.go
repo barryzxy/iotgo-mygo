@@ -68,7 +68,7 @@ func inks(t *ui.Theme) []style.Color { return []style.Color{t.Accent, t.Success,
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
@@ -80,7 +80,7 @@ func card() ui.Element {
 // while building it.
 func pill(label string, on func() bool, ink style.Color, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hovered := ui.NewSignal(false)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.NoShrink(true)).Checked(on))
 	b.OnHover(hovered.Set)
@@ -104,7 +104,7 @@ func glyph(name string, size float32) ui.Element {
 // tile is a tinted rounded icon square.
 func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
@@ -171,7 +171,7 @@ func lanes(events []Event, day time.Time, least float32) [][]Event {
 // branch follow the clock instead of the instant the view was built.
 func dayColumn(day time.Time, events []Event, now func() time.Time, hourH float32, block func(e Event, top, height float32)) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	col := ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(24*hourH), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 0, 1))
 	col.Draw(func(p *ui.Painter, r ui.Rect) {
 		for h := 1; h < 24; h++ {
@@ -211,7 +211,7 @@ func dayColumn(day time.Time, events []Event, now func() time.Time, hourH float3
 // hovered both move its fill each frame instead of at build time.
 func eventBox(e Event, loc *time.Location, b ui.Element, on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink := inks(t)[e.Tint]
 	hovered := ui.NewSignal(false)
 	b.OnHover(hovered.Set)

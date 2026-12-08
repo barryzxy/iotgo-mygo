@@ -36,7 +36,7 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 	def(&o.Confirm, "Book")
 	def(&o.DayFormat, "Mon 02")
 	def(&o.Done, "Booked for %s at %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// The three pieces of the caller's state are mirrored, so a pill can report
 	// being the chosen day or slot on every frame and the banner can appear when
 	// the booking lands, with no pass asked to rebuild the card.
@@ -118,7 +118,10 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 					Success)).Key("done")
 				kit.Arrive(banner, s.Transform{Y: t.Space(1), Scale: 0.97}, 0).Children(func() {
 					glyph("circle-check", 16)
-					ui.Textf(o.Done, days[dayBy.Get()].Format(o.DayFormat), slotBy.Get()).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
+					// The banner is built as the booking lands, so its two readings
+					// are taken once, on purpose: Show hands the branch back only when
+					// the booking flips, and picking another day or slot flips it.
+					ui.Textf(o.Done, days[dayBy.Peek()].Format(o.DayFormat), slotBy.Peek()).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 				})
 			})
 		})

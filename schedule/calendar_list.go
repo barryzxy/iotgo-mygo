@@ -26,7 +26,7 @@ func CalendarList(calendars []Calendar, visible *[]bool, o CalendarListOptions) 
 	}
 	def(&o.Title, "My calendars")
 	def(&o.Shown, "%d of %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	seen := map[string]bool{}
 	for _, calendar := range calendars {
 		if calendar.Name == "" || calendar.Tint < 0 || calendar.Tint > 3 || seen[calendar.Name] {

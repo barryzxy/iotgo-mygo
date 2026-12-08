@@ -20,7 +20,7 @@ func NextEvent(event Event, o NextEventOptions) ui.Element {
 	def(&o.In, "in %s")
 	def(&o.Started, "Happening now")
 	def(&o.DateFormat, "Mon, Jan 2")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink := inks(t)[event.Tint]
 	// The card keeps a second clock of its own until the event starts, then stops
 	// re-arming: a countdown that has run out has nothing left to count, and waking
@@ -30,20 +30,12 @@ func NextEvent(event Event, o NextEventOptions) ui.Element {
 	root := kit.Card().Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Align(s.Stretch), s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Width(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Width(t.Space(1.5)), s.NoShrink(true), s.Background(ink))
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(ink)).Children(func() {
 				glyph("calendar-clock", 14)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Label).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(event.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
 			meta("clock", event.Start.Format(o.DateFormat)+" · "+eventText(event, event.Start.Location()))
 			if event.Place != "" {
@@ -54,8 +46,6 @@ func NextEvent(event Event, o NextEventOptions) ui.Element {
 			// for the chip when the clock gets there, not when the view was made.
 			ui.Show(func() bool { return left() > 0 },
 				func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(func() string { return fmt.Sprintf(o.In, countdown(left())) }).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.TextColor(ink))
 				},
 				func() {

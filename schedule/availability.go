@@ -35,7 +35,7 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 	def(&o.Free, "Free")
 	def(&o.Busy, "Busy")
 	def(&o.Mine, "Your pick")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cols := 7
 	if headed {
 		cols = len(o.Days)
@@ -48,33 +48,23 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 	for i := range *cells {
 		picks[i] = ptrFlag(selected, i)
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 			if headed {
-				// TODO(mygo 1.0): .Width(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(t.Space(11)), s.NoShrink(true), s.Gap(t.Space(1)), s.Padding(t.Space(6), 0, 0, 0)).Children(func() {
 					for _, hour := range o.Hours {
-						// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Height(t.Space(7)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(hour).Style(s.FontSize(t.Rem(0.65)))
 						})
 					}
 				})
 			}
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			grid := ui.Box().Style(s.Columns(s.Repeat(cols, s.Fr(1))), s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1)))
 			grid.Children(func() {
 				if headed {
 					for _, day := range o.Days {
-						// TODO(mygo 1.0): .Height(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Height(t.Space(5)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(day).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 						})
 					}
@@ -88,18 +78,13 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 				}
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(3))).Children(func() {
 			for _, item := range []struct {
 				name string
 				ink  s.Color
 			}{{o.Free, s.Palette.Success.Alpha(0.35)}, {o.Busy, s.Palette.Border}, {o.Mine, s.Palette.Accent}} {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-					// TODO(mygo 1.0): .Radius(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Background(item.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.Radius(t.Space(0.5)), s.Background(item.ink))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(item.name).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 				})
 			}
@@ -115,7 +100,7 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 // building.
 func availCell(grid ui.Element, cells *[]bool, picks []*ui.Signal[bool], i, row int, o AvailabilityOptions) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	free, on := (*cells)[i], picks[i]
 	label := o.Busy
 	if free {

@@ -34,7 +34,7 @@ func SlotCalendar(days []SlotDay, picked *int, o SlotCalendarOptions) ui.Element
 		}
 		seen[day.Date] = true
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// The picked index is mirrored so the card that becomes chosen and the one it
 	// replaced both read the answer on the frame they draw.
 	pick := ptrInt(picked)
