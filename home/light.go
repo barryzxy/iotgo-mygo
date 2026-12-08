@@ -34,7 +34,7 @@ func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.
 	for i, s := range [...]string{"Warm", "Daylight", "Cool"} {
 		def(&o.Tones[i], s)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	onSig := ptr(on)
 	levelSig := ptr(level)
 	toneSig := ptr(tone)

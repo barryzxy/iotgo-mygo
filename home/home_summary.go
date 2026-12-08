@@ -42,7 +42,7 @@ func HomeSummary(s HomeStatus, o HomeSummaryOptions) ui.Element {
 	def(&o.Locked, "All doors locked")
 	def(&o.Unlocked, "A door is unlocked")
 	def(&o.Alerts, "%d alerts")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	status, mark, ink := o.Locked, "shield-check", style.Palette.Success
 	switch {
 	case s.Alerts > 0:

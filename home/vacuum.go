@@ -39,7 +39,7 @@ func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) u
 	for i, s := range [...]string{"Docked", "Cleaning", "Returning"} {
 		def(&o.States[i], s)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	stateSig := ptr(state)
 	inks := [3]style.Color{style.Palette.TextMuted, style.Palette.Accent, style.Palette.Warning}
 	charge := style.Palette.Success

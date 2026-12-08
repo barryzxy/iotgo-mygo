@@ -36,7 +36,7 @@ func Rooms(rooms []Room, picked *string, o RoomsOptions) ui.Element {
 		panic(fmt.Sprintf("home: Rooms %q needs rooms and a picked name among them", o.Label))
 	}
 	unique("Rooms", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	pickedSig := ptr(picked)
 	root := ui.ScrollView().Style(s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill)).Role(ui.RoleGroup).Label(o.Label)
 	root.Children(func() {

@@ -24,7 +24,7 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 	def(&o.Closed, "Closed")
 	def(&o.Level, "%d%% open")
 	def(&o.Position, "Position")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	openSig := ptr(open)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {

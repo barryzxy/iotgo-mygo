@@ -41,7 +41,7 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 		panic(fmt.Sprintf("home: Sprinklers %q needs zones and a running name among them", o.Title))
 	}
 	unique("Sprinklers", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleList)
 	// runningSig mirrors *running; endSig is when the running zone stops.
 	// One poll tick keeps both in step with the host and retires a finished run,

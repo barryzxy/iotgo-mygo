@@ -22,7 +22,7 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 	def(&o.Live, "LIVE")
 	def(&o.Offline, "Offline")
 	def(&o.Format, "15:04:05")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	root.Children(func() {
 		view := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Overflow(s.Clip), s.Background(t.Text.Mix(t.Background, 0.15)))
@@ -43,7 +43,8 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 				pulse := ui.Loop(1200*time.Millisecond, ui.EaseInOut)
 				dot := ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5)), s.NoShrink(true), s.Radius(999))
 				dot.Draw(func(p *ui.Painter, r ui.Rect) {
-					p.Fill(r, s.Palette.AccentText.Alpha(0.35+0.65*(1-pulse.Get())), 999)
+					// Paint follows no signal; the loop asks the frames it needs.
+					p.Fill(r, s.Palette.AccentText.Alpha(0.35+0.65*(1-pulse.Peek())), 999)
 				})
 				ui.Text(o.Live).Style(s.FontSize(t.Rem(0.68)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})

@@ -22,7 +22,7 @@ func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 	def(&o.On, "On")
 	def(&o.Off, "Off")
 	def(&o.Switch, "Switch %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	onSig := ptr(on)
 	b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Switch, name)).Checked(onSig.Get).Style(
 		s.Direction(s.Vertical), s.MinWidth(0), s.Gap(t.Space(3)), s.Padding(t.Space(3.5)),
@@ -48,7 +48,8 @@ func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 			pad := t.Space(0.5)
 			track.Draw(func(p *ui.Painter, r ui.Rect) {
 				d := r.H - 2*pad
-				p.Fill(ui.Rect{X: r.X + pad + knob.Get()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, s.Palette.Background, d/2)
+				// Paint follows no signal; the spring asks its own frames.
+				p.Fill(ui.Rect{X: r.X + pad + knob.Peek()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, s.Palette.Background, d/2)
 			})
 		})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {

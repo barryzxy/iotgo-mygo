@@ -32,7 +32,7 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 	def(&o.Unlock, "Unlock %s")
 	def(&o.HoldLock, "Hold to lock")
 	def(&o.HoldOpen, "Hold to unlock")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	lockedSig := ptr(locked)
 	// The press lives in closure state, not ui.Local: handlers move it and the
 	// build pass runs once. done ends the current press, early or not.

@@ -38,7 +38,7 @@ func Energy(use []float64, o EnergyOptions) ui.Element {
 		total += v
 	}
 	top := math.Max(use[peak], 1e-9)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	kwh := func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) }
 	// hovered is the bar under the cursor, -1 for none; the footer readout follows it.
 	hovered := ui.NewSignal(-1)

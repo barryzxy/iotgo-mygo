@@ -30,7 +30,7 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 	if !(percent >= 0 && percent <= 100) || !(o.Low >= 0 && o.Low < o.High && o.High <= 100) {
 		panic(fmt.Sprintf("home: Humidity %q needs 0 to 100 percent and a band inside it", o.Title))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state, ink := o.Comfortable, s.Palette.Success
 	switch {
 	case percent < o.Low:

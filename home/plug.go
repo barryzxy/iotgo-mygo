@@ -26,13 +26,14 @@ func Plug(name string, on *bool, watts float64, o PlugOptions) ui.Element {
 	def(&o.Watts, "%s W")
 	def(&o.Used, "%s kWh today")
 	def(&o.Switch, "Switch %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	onSig := ptr(on)
 	root := card().Style(s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			tile(func() string {
-				if onSig.Get() {
+				// The starting mark; lit below is the binding that follows on.
+				if onSig.Peek() {
 					return "plug-zap"
 				}
 				return "plug"

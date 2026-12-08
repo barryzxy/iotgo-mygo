@@ -97,7 +97,7 @@ func glyph(name string, size float32) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(
 		style.Width(style.Fill),
 		style.Radius(t.Radius*1.5),
@@ -114,7 +114,7 @@ func card() ui.Element {
 // // or tint without a rebuild.
 func tile[M ui.StringValue, C style.ColorValue](mark M, ink C, size float32, lit func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	tint := inkOf(ink)
 	readMark := kit.Read(mark)
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(
@@ -137,7 +137,7 @@ func tile[M ui.StringValue, C style.ColorValue](mark M, ink C, size float32, lit
 // share accepts a binding, so a running countdown keeps the fill moving.
 func meter[S ui.FloatValue, C style.ColorValue](share S, ink C) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	bar := ui.Box().Style(
 		style.Width(style.Fill), style.Height(t.Space(1.5)),
 		style.Radius(999), style.Background(style.Palette.SurfaceHover),
@@ -152,7 +152,8 @@ func meter[S ui.FloatValue, C style.ColorValue](share S, ink C) ui.Element {
 	w := ui.AnimateTo(func() float32 { return max(0, min(1, float32(read()))) }, ui.Smooth)
 	col := ui.AnimateColorTo(tint, ui.Snappy)
 	return bar.Draw(func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * grow.Get() * w.Get(), H: r.H}, col.Get(), 999)
+		// Paint follows no signal; the entrance and the spring ask their frames.
+		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * grow.Peek() * w.Peek(), H: r.H}, col.Peek(), 999)
 	})
 }
 
@@ -170,13 +171,14 @@ func unique(component string, items []string) {
 // number groups a number for the current locale.
 func number(n any) string {
 	c := ui.Current()
-	return i18n.FormatNumber(c.Region().Get().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
+	// Formats are attributes of the window, not of the number: read once.
+	return i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
 // toggle is a labeled switch with a sliding knob, following the reactive on.
 func toggle(label string, on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(
 		style.Width(t.Space(9)), style.Height(t.Space(5)),
 		style.NoShrink(true), style.Radius(999),
@@ -190,7 +192,8 @@ func toggle(label string, on func() bool) ui.Element {
 	pad := t.Space(0.5)
 	return b.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		x := pad + knob.Get()*(r.W-r.H)
+		// Paint follows no signal; the knob's spring asks its own frames.
+		x := pad + knob.Peek()*(r.W-r.H)
 		p.Fill(ui.Rect{X: r.X + x, Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
@@ -199,7 +202,7 @@ func toggle(label string, on func() bool) ui.Element {
 // label and mark accept reactive values, so a play/pause button can re-word itself in place.
 func round[L, M ui.StringValue](label L, mark M, size float32, bg, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	readMark := kit.Read(mark)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(
 		style.Width(size), style.Height(size),

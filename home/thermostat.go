@@ -42,7 +42,7 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 	def(&o.Idle, "Idle")
 	def(&o.Warmer, "Warmer")
 	def(&o.Cooler, "Cooler")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	targetSig := ptr(target)
 	deg := func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) }
 	// The mode follows the target against the (static) current reading.

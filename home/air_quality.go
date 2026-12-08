@@ -39,7 +39,7 @@ func AirQuality(aqi int, o AirQualityOptions) ui.Element {
 	for i, s := range [...]string{"Good", "Moderate", "Poor", "Hazardous"} {
 		def(&o.Bands[i], s)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	band := 0
 	switch {
 	case aqi > 200:

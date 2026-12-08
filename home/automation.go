@@ -27,7 +27,7 @@ func Automation(r Rule, on *bool, o AutomationOptions) ui.Element {
 	def(&o.When, "When")
 	def(&o.Then, "Then")
 	def(&o.Switch, "Switch %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	onSig := ptr(on)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {

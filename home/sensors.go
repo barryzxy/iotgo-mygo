@@ -45,7 +45,7 @@ func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
 		names[i] = s.Name
 	}
 	unique("Sensors", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleList)
 	// The slice is host data reassigned wholesale, so poll a fingerprint of it;
 	// when it moves, the Dynamic below redraws the list from the current sensors.

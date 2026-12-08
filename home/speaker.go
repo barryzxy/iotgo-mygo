@@ -31,7 +31,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 	def(&o.Play, "Play")
 	def(&o.Pause, "Pause")
 	def(&o.Volume, "Volume")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	playingSig := ptr(playing)
 	volumeSig := ptr(volume)
 	// The equalizer's beat loops only while playing, so a paused speaker asks for no frames.

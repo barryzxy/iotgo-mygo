@@ -77,6 +77,9 @@ var migrated1_0 = map[string]bool{
 	"sound": true, "brand": true, "icon": true, "ansi": true, "series": true,
 	"tonal": true, "fuzzy": true, "formula": true, "mdstream": true,
 	"tileproj": true, "packager": true,
+	// 类目件：按 1.0 收口（主题走 Untrack、装配期读数走 Peek、Draw 里只 Peek），
+	// 三条守卫与 mygo vet 全绿。
+	"home": true,
 }
 
 // checkImports enforces downward imports between module packages.

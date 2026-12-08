@@ -44,7 +44,7 @@ func Scene(scenes []SceneItem, active *string, o SceneOptions) ui.Element {
 	if o.Runs != nil {
 		runsSig = ptr(o.Runs)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		kit.CardHead("sparkles", o.Title, nil)

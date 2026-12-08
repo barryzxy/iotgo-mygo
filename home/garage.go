@@ -27,7 +27,7 @@ func Garage(name string, open *bool, o GarageOptions) ui.Element {
 	def(&o.Closing, "Closing…")
 	def(&o.OpenDoor, "Open %s")
 	def(&o.CloseDoor, "Close %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	openSig := ptr(open)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {

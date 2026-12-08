@@ -27,7 +27,7 @@ func Fan(name string, speed *int, o FanOptions) ui.Element {
 	for i, s := range [...]string{"Off", "Low", "Medium", "High"} {
 		def(&o.Speeds[i], s)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	speedSig := ptr(speed)
 	// The blades loop while a speed is set; faster speeds turn in less time.
 	turn := ui.NewAnimated(0, ui.Animation{})
