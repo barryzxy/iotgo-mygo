@@ -28,14 +28,15 @@ func StatList(label string, stats []Stat) ui.Element {
 		names = append(names, s.Label)
 	}
 	unique("StatList", label, names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := frame(label).Dividers(style.Rule{Width: 1, Color: style.Palette.Border})
 	return root.Children(func() {
 		for _, s := range stats {
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(theme.InsetRow.Pad())).Children(func() {
 				kit.Muted(s.Label).Style(style.Grow(1))
-				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				motion.RollingDigits(s.Value).Style(style.FontSize(t.Rem(1)))
+				// The digits roll to the value as it paints: 1.0's rolling
+				// digits read a function, so a stat the app changes still turns.
+				motion.RollingDigits(func() int64 { return s.Value }).Style(style.FontSize(t.Rem(1)))
 				if s.Unit != "" {
 					kit.Muted(s.Unit)
 				}

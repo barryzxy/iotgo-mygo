@@ -36,44 +36,49 @@ func Paginated(label string, cols []Column, n int, cell func(row, col int), page
 	def(&o.Prev, "Previous page")
 	def(&o.Next, "Next page")
 	def(&o.Of, "Page %d of %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := frame(label)
-	shown := *page
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
+	// shown follows the page either way: the arrows write it, and a page the
+	// app set from the outside reaches the view a tick later.
+	shown := host(page)
 	return root.Children(func() {
 		head(root, "Paginated", cols, nil, nil)
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		ui.Column().Style(s.Width(s.Fill)).Transition(fade).Children(func() {
-			for i := shown * o.Size; i < min(n, (shown+1)*o.Size); i++ {
-				line(hovered(false), cols, nil, func(col int) { cell(i, col) }).Key(i)
-			}
-		}).Key(shown)
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// The page's rows are made anew for the page, entering as they arrive:
+		// 1.0's view is assembled once, so the page swap is a keyed rebuild.
+		ui.DynamicOn(shown.Get, func(at int) {
+			ui.Column().Style(s.Width(s.Fill), kit.Enter).Children(func() {
+				for i := at * o.Size; i < min(n, (at+1)*o.Size); i++ {
+					i := i
+					line(hovered(nil), cols, nil, func(col int) { cell(i, col) }).Key(i)
+				}
+			})
+		})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.End), s.Padding(theme.InsetBar.Pad()), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			kit.Numeric(fmt.Sprintf(o.Of, shown+1, pages)).Style(s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			// The count and the arrows read the page as they paint: a frozen
+			// page would leave the footer naming the old one.
+			kit.Numeric(func() string { return fmt.Sprintf(o.Of, shown.Get()+1, pages) }).Style(s.TextColor(s.Palette.TextMuted))
 			for i, step := range []struct {
 				name, glyph string
-				to          int
-			}{{o.Prev, "chevron-left", shown - 1}, {o.Next, "chevron-right", shown + 1}} {
-				b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).
-					Disabled(!valid(step.to, pages)).Key(i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+				by          int
+			}{{o.Prev, "chevron-left", -1}, {o.Next, "chevron-right", 1}} {
+				step := step
+				b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).
+					Disabled(func() bool { return !valid(shown.Get()+step.by, pages) })).Key(i)
+				bHot := kit.
+					Hover(b)
+
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get)).Children(func() {
 					ui.Icon(icon.Must(step.glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
-				// TODO(mygo 1.0): this handler changes *page, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				b.OnClick(func() {
-					*page = step.to
-					root.SetChanged()
+					to := shown.Get() + step.by
+					if !valid(to, pages) {
+						return
+					}
+					shown.Set(to)
 					sound.Play(sound.Tick)
-					kit.Log("Paginated", "page", "index", step.to)
+					kit.Log("Paginated", "page", "index", to)
 				})
 			}
 		})

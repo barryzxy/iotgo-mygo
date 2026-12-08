@@ -15,15 +15,13 @@ type Node struct {
 	Children []Node
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // CheckTree cascades checks; checked holds leaf paths.
-func CheckTree(label string, nodes []Node, checked *ui.Selection[string]) ui.Element {
+func CheckTree(label string, nodes []Node, checked *ui.Set[string]) ui.Element {
 	c := ui.Current()
 	if label == "" || len(nodes) == 0 || checked == nil {
 		panic(fmt.Sprintf("data: CheckTree %q needs nodes and checks", label))
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Role(ui.RoleTree).Label(label)
 	// leaves lists the leaf paths under n.
 	var leaves func(n Node, path string) []string
@@ -47,29 +45,32 @@ func CheckTree(label string, nodes []Node, checked *ui.Selection[string]) ui.Ele
 		for _, n := range ns {
 			path := at + n.Label
 			all := leaves(n, path)
-			got := 0
-			for _, p := range all {
-				if checked.Has(p) {
-					got++
+			// Every box counts its own leaves as the set changes, so a parent
+			// under a child the user ticked turns mixed on its own: a view is
+			// built once in 1.0 and nothing re-reads the set for it.
+			got := ui.NewMemo(func() int {
+				k := 0
+				for _, p := range all {
+					if checked.Has(p) {
+						k++
+					}
 				}
-			}
-			on := got == len(all)
+				return k
+			})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), 0, t.Space(1), t.Space(5)*float32(depth))).Children(func() {
-					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					checkbox(n.Label, &on, got > 0 && got < len(all)).OnChange(func() {
+					on := mirror(func() bool { return got.Get() == len(all) })
+					triBox(n.Label, on, func() bool { return got.Get() > 0 && got.Get() < len(all) }).OnChange(func() {
 						for _, p := range all {
-							if on {
+							if on.Get() {
 								checked.Add(p)
 							} else {
-								checked.Remove(p)
+								checked.Delete(p)
 							}
 						}
 						root.SetChanged()
 						sound.Play(sound.Toggle)
-						kit.Log("CheckTree", "checked", "leaves", len(all), "on", on)
+						kit.Log("CheckTree", "checked", "leaves", len(all), "on", on.Get())
 					})
 					ui.Text(n.Label)
 				})

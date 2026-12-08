@@ -19,12 +19,11 @@ type DirTreeOptions struct {
 	Expand string
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // DirTree is a folder tree; paths join with "/". It is a Tree whose rows
 // are all folders, named apart because asking "which folder" is one
 // question and asking "which entry" another. The paths it hands back are
 // built from the names it was given.
-func DirTree(label string, dirs []Dir, open *ui.Selection[string], chosen *string, o DirTreeOptions) ui.Element {
+func DirTree(label string, dirs []Dir, open *ui.Set[string], chosen *string, o DirTreeOptions) ui.Element {
 	if label == "" || len(dirs) == 0 || open == nil || chosen == nil {
 		panic(fmt.Sprintf("data: DirTree %q needs folders, open folders and a choice", label))
 	}

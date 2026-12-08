@@ -36,14 +36,15 @@ func TestLetters(t *testing.T) {
 func TestMarked(t *testing.T) {
 	th := ui.LightTheme()
 	spans := marked(th, "Go is not GOLANG", "go")
-	var hits []string
+	var runs []string
 	for _, s := range spans {
-		if s.Background.A > 0 {
-			hits = append(hits, s.Text)
-		}
+		runs = append(runs, s.Text)
 	}
-	if !slices.Equal(hits, []string{"Go", "GO"}) {
-		t.Errorf("hits %q", hits)
+	// A span carries its look as style attributes in 1.0, which are not
+	// compared, so the test reads the run boundaries the highlight cuts:
+	// a matched word is its own run, and nothing else splits the text.
+	if !slices.Equal(runs, []string{"Go", " is not ", "GO", "LANG"}) {
+		t.Errorf("runs %q", runs)
 	}
 	if len(marked(th, "İstanbul straße", "STRASSE")) == 0 {
 		t.Error("no spans for unicode text")

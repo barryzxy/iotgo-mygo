@@ -19,66 +19,66 @@ type CSVPreviewOptions struct {
 	Height float32
 }
 
-// CSVPreview tables CSV text; a switch sets the header.
-func CSVPreview(label, text string, header *bool, o CSVPreviewOptions) ui.Element {
+// CSVPreview tables CSV text; a switch sets the header. The text is the
+// host's, read again as it changes: a preview handed its text as a value
+// would keep showing the first text in 1.0, where a view is built once.
+func CSVPreview(label string, text *string, header *bool, o CSVPreviewOptions) ui.Element {
 	c := ui.Current()
-	if label == "" || header == nil {
+	if label == "" || text == nil || header == nil {
 		panic("data: CSVPreview needs a label and a header switch")
 	}
 	def(&o.Header, "First row is a header")
 	def(&o.Column, "Column %d")
 	def(&o.Empty, "No rows")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup).Label(label)
-	recs, err := csv.NewReader(strings.NewReader(text)).ReadAll()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.NewSignal[string]("")
-	if text != last.Peek() {
-		last.Set(text)
-		kit.Log("CSVPreview", "parsed", "rows", len(recs), "failed", err != nil)
+	// heads and body read the switch and the text as they paint: the table is
+	// made anew when the first row either names the columns or becomes a row,
+	// and when the text itself changes.
+	heads, bodySig := host(header), host(text)
+	type preview struct {
+		text  string
+		named bool
 	}
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		choice.Switch(o.Header, header).OnChange(func() {
-			root.SetChanged()
 			kit.Log("CSVPreview", "header", "on", *header)
 		})
-		switch {
-		case err != nil:
-			ui.Text(err.Error()).Style(s.TextColor(s.Palette.Danger))
-			return
-		case len(recs) == 0:
-			kit.Muted(o.Empty)
-			return
-		}
-		var cols []Column
-		for i, name := range recs[0] {
-			if !*header || name == "" {
-				name = fmt.Sprintf(o.Column, i+1)
+		ui.DynamicOn(func() preview { return preview{bodySig.Get(), heads.Get()} }, func(p preview) {
+			recs, err := csv.NewReader(strings.NewReader(p.text)).ReadAll()
+			kit.Log("CSVPreview", "parsed", "rows", len(recs), "failed", err != nil)
+			if err != nil {
+				ui.Text(err.Error()).Style(s.TextColor(s.Palette.Danger))
+				return
 			}
-			cols = append(cols, Column{Title: name})
-		}
-		rows := recs
-		if *header {
-			rows = recs[1:]
-		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		table := frame(label).Transition(fade)
-		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		list := ui.NewSignal(ui.ListState{}).Key(*header)
-
-		table.Children(func() {
-			head(table, "CSVPreview", cols, nil, nil)
-			body(table, list, len(rows), o.Height, func(i int) {
-				line(hovered(false), cols, nil, func(col int) { ui.Text(rows[i][col]).Style(s.SingleLine(true)) })
+			if len(recs) == 0 {
+				kit.Muted(o.Empty)
+				return
+			}
+			var cols []Column
+			for i, name := range recs[0] {
+				if !p.named || name == "" {
+					name = fmt.Sprintf(o.Column, i+1)
+				}
+				cols = append(cols, Column{Title: name})
+			}
+			rows := recs
+			if p.named {
+				rows = recs[1:]
+			}
+			table := frame(label).Style(kit.Enter)
+			table.Children(func() {
+				head(table, "CSVPreview", cols, nil, nil)
+				bodyRows(table, len(rows), o.Height, rows, cols)
 			})
 		})
+	})
+}
+
+// bodyRows lays the preview's rows out: the body of a table, its cells read
+// from the parsed records.
+func bodyRows(table ui.Element, n int, h float32, rows [][]string, cols []Column) {
+	body(table, n, h, picks{}, func(i int) {
+		line(hovered(nil), cols, nil, func(col int) { ui.Text(rows[i][col]).Style(s.SingleLine(true)) })
 	})
 }

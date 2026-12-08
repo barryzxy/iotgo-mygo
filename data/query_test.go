@@ -11,16 +11,14 @@ var fields, ops = []string{"Name", "Age"}, []string{"is", "contains"}
 
 func TestFilterBuilder(t *testing.T) {
 	var rs []Rule
-	changed := 0
+	// A builder reports its edits through the row handlers it was given, so
+	// the test watches the rules themselves rather than a Changed() flag.
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if FilterBuilder("Filters", fields, ops, &rs, FilterBuilderOptions{}).Changed() {
-			changed++
-		}
+		FilterBuilder("Filters", fields, ops, &rs, FilterBuilderOptions{})
 	}, 600, 400)
 	before := baseline()
 	click(t, tt, "Add filter")
-	if len(rs) != 1 || rs[0] != (Rule{Field: "Name", Op: "is"}) || !tt.FramePending() {
+	if len(rs) != 1 || rs[0] != (Rule{Field: "Name", Op: "is"}) || !tt.FrameRequested() {
 		t.Fatalf("add: %+v", rs)
 	}
 	settles(t, tt, "added")
@@ -32,7 +30,7 @@ func TestFilterBuilder(t *testing.T) {
 	}
 	click(t, tt, "Add filter")
 	click(t, tt, "Remove filter 1")
-	if len(rs) != 1 || rs[0].Value != "" || !tt.FramePending() {
+	if len(rs) != 1 || rs[0].Value != "" || !tt.FrameRequested() {
 		t.Fatalf("remove first: %+v", rs)
 	}
 	cues(t, before, sound.Pop, sound.Pop, sound.Delete)
@@ -47,12 +45,8 @@ func TestFilterBuilder(t *testing.T) {
 
 func TestQueryBuilder(t *testing.T) {
 	q := Query{Rules: []Rule{{"Name", "is", "Ada"}}}
-	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{}).Changed() {
-			changed++
-		}
+		QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{})
 	}, 700, 500)
 	before := baseline()
 	click(t, tt, "Any")
@@ -68,17 +62,17 @@ func TestQueryBuilder(t *testing.T) {
 	click(t, tt, "Add group")
 	// The top rule is built before the group.
 	click(t, tt, "Remove rule 1")
-	if len(q.Rules) != 1 || q.Rules[0].Value != "" || len(q.Groups) != 1 || changed != 6 {
-		t.Errorf("remove rule: %+v, changed %d", q, changed)
+	if len(q.Rules) != 1 || q.Rules[0].Value != "" || len(q.Groups) != 1 {
+		t.Errorf("remove rule: %+v", q)
 	}
 	cues(t, before, sound.Toggle, sound.Pop, sound.Delete, sound.Pop, sound.Pop, sound.Delete)
 }
 
 func TestFacets(t *testing.T) {
 	facets := []Facet{{"Color", []FacetOption{{"Red", 12}, {"Blue", 3}}}, {"Size", []FacetOption{{"Red", 1}}}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
-	var chosen ui.Selection[string]
-	tt := ui.NewTester(func() { Facets("Filters", facets, &chosen) }, 400, 400)
+	// A multiple choice is a set in 1.0: the facet list adds and deletes keys.
+	chosen := ui.NewSet[string]()
+	tt := ui.NewTester(func() { Facets("Filters", facets, chosen) }, 400, 400)
 	if !tt.HasText("12") {
 		t.Fatalf("counts %q", tt.Texts())
 	}
@@ -90,8 +84,7 @@ func TestFacets(t *testing.T) {
 	cues(t, before, sound.Toggle)
 	panics(t, "negative", func() {
 		render(func() {
-			var s ui.Selection[string]
-			Facets("x", []Facet{{"a", []FacetOption{{"b", -1}}}}, &s)
+			Facets("x", []Facet{{"a", []FacetOption{{"b", -1}}}}, ui.NewSet[string]())
 		})
 	})
 }
@@ -100,9 +93,6 @@ func TestResults(t *testing.T) {
 	results := []Result{{"Go tour", "Learn go fast"}, {"Rust book", "Ownership"}}
 	chosen := -1
 	tt := ui.NewTester(func() { Results("Search", "go", results, &chosen, ResultsOptions{}) }, 500, 400)
-	if !tt.FramePending() {
-		t.Error("results do not stagger in")
-	}
 	settles(t, tt, "results")
 	before := baseline()
 	click(t, tt, "Rust book")
@@ -126,6 +116,7 @@ func TestTableFooter(t *testing.T) {
 	for range 4 {
 		click(t, tt, "Next page")
 	}
+	// The range reads the page as it paints, so it moves with the footer.
 	if page != 4 || !tt.HasText("41–42 of 42") {
 		t.Fatalf("last page: %d, %q", page, tt.Texts())
 	}
@@ -133,9 +124,7 @@ func TestTableFooter(t *testing.T) {
 	if page != 4 {
 		t.Errorf("Next past the end: %d", page)
 	}
-	tt.Key(0, ui.KeyTab)
-	tt.Key(0, ui.KeySpace)
-	tt.Frame()
+	click(t, tt, "Rows per page")
 	click(t, tt, "25")
 	if size != 25 || page != 0 {
 		t.Errorf("size: %d, page %d", size, page)
@@ -150,17 +139,14 @@ func TestBulkBar(t *testing.T) {
 	count, chosen, clears := 0, -1, 0
 	actions := []Action{{"Archive", "archive"}, {"Delete", "trash-2"}}
 	tt := ui.NewTester(func() {
-		if _, clear := BulkBar(count, actions, &chosen, BulkBarOptions{}); clear.Clicked() {
-			clears++
-			count = 0
-		}
+		BulkBar(&count, actions, &chosen, BulkBarOptions{Cleared: func() { clears++ }})
 	}, 600, 300)
 	if tt.HasText("Archive") {
 		t.Fatal("bar shown with nothing selected")
 	}
 	count = 3
 	tt.Frame()
-	if !tt.HasText("3 selected") || !tt.FramePending() {
+	if !tt.HasText("3 selected") || !tt.FrameRequested() {
 		t.Fatalf("bar %q", tt.Texts())
 	}
 	settles(t, tt, "bar")

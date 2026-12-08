@@ -10,12 +10,8 @@ import (
 
 func TestCSVPreview(t *testing.T) {
 	text, header := "name,age\nAda,36\nGrace,45", true
-	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CSVPreview("Import", text, &header, CSVPreviewOptions{}).Changed() {
-			changed++
-		}
+		CSVPreview("Import", &text, &header, CSVPreviewOptions{})
 	}, 600, 400)
 	settles(t, tt, "preview")
 	if !tt.HasText("Grace") || tt.HasText("Column 1") {
@@ -23,8 +19,8 @@ func TestCSVPreview(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "First row is a header")
-	if header || changed != 1 || !tt.HasText("Column 1") || !tt.FramePending() {
-		t.Fatalf("header %v, changed %d, %q", header, changed, tt.Texts())
+	if header || !tt.HasText("Column 1") || !tt.FrameRequested() {
+		t.Fatalf("header %v, %q", header, tt.Texts())
 	}
 	settles(t, tt, "fade")
 	cues(t, before, sound.Toggle)
@@ -84,28 +80,21 @@ func TestExportMenu(t *testing.T) {
 
 func TestTableToolbarAndDensity(t *testing.T) {
 	query, d := "", DensityDefault
-	changed := 0
 	var hits int
 	tt := ui.NewTester(func() {
-		root, filters, _ := TableToolbar("People", &query, &d, TableToolbarOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if filters.Clicked() {
-			hits++
-		}
+		TableToolbar("People", &query, &d, TableToolbarOptions{OnFilters: func() { hits++ }})
 	}, 900, 200)
 	before := baseline()
 	click(t, tt, "Filters")
 	click(t, tt, "Roomy")
-	if hits != 1 || d != DensityRoomy || changed != 1 {
-		t.Fatalf("filters %d, density %v, changed %d", hits, d, changed)
+	if hits != 1 || d != DensityRoomy {
+		t.Fatalf("filters %d, density %v", hits, d)
 	}
 	click(t, tt, "Search")
 	tt.Type("ada")
 	tt.Frame()
-	if query != "ada" || changed != 2 {
-		t.Errorf("query %q, changed %d", query, changed)
+	if query != "ada" {
+		t.Errorf("query %q", query)
 	}
 	cues(t, before, sound.Tap, sound.Select)
 	th := ui.LightTheme()

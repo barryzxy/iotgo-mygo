@@ -36,20 +36,21 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 			panic(fmt.Sprintf("data: TableFooter size %d is not positive", s))
 		}
 	}
-	pages := max(1, (total+*size-1) / *size)
-	if !valid(*page, pages) {
-		panic(fmt.Sprintf("data: TableFooter page %d is not among %d", *page, pages))
+	p, sz := host(page), host(size)
+	pages := func() int { return max(1, (total+sz.Get()-1)/sz.Get()) }
+	if !valid(*page, pages()) {
+		panic(fmt.Sprintf("data: TableFooter page %d is not among %d", *page, pages()))
 	}
 	def(&o.Rows, "Rows per page")
 	def(&o.Range, "%d–%d of %d")
 	def(&o.Prev, "Previous page")
 	def(&o.Next, "Next page")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center), style.Justify(style.End), style.Padding(theme.InsetBar.Pad()))
 	turn := func(to int) {
-		*page = to
+		// The page goes through the signal as well as the pointer, so the
+		// range text and the end stops follow it in the same frame.
+		p.Set(to)
 		root.SetChanged()
 		sound.Play(sound.Tap)
 		kit.Log("TableFooter", "page", "index", to)
@@ -61,30 +62,38 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 			names = append(names, strconv.Itoa(s))
 		}
 		pick := strconv.Itoa(*size)
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		choice.Dropdown(o.Rows, names, &pick).OnChange(func() {
-			*size, _ = strconv.Atoi(pick)
-			*page = 0
+		// The choice reaches the host through Changed: the pointer a choice
+		// writes lands a tick after the handler runs, so reading *pick in
+		// OnChange would still see the old size.
+		choice.Select(o.Rows, choice.SelectOptions[string]{Items: names, Selected: &pick, Changed: func(v string) {
+			n, _ := strconv.Atoi(v)
+			sz.Set(n)
+			p.Set(0)
 			root.SetChanged()
-			kit.Log("TableFooter", "size", "rows", *size)
-		})
-		first, last := min(total, *page**size+1), min(total, (*page+1)**size)
-		kit.Numeric(fmt.Sprintf(o.Range, first, last, total)).Style(style.TextColor(style.Palette.TextMuted))
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			kit.Log("TableFooter", "size", "rows", n)
+		}})
+		// The range reads the page and the size as it paints: a view is
+		// built once in 1.0, so a range frozen at build would keep saying
+		// "1–10 of 42" however far the user pages.
+		kit.Numeric(func() string {
+			pg, n := p.Get(), sz.Get()
+			return fmt.Sprintf(o.Range, min(total, pg*n+1), min(total, (pg+1)*n), total)
+		}).Style(style.TextColor(style.Palette.TextMuted))
 		for i, step := range []struct {
 			name, glyph string
-			to          int
-		}{{o.Prev, "chevron-left", *page - 1}, {o.Next, "chevron-right", *page + 1}} {
+			delta       int
+		}{{o.Prev, "chevron-left", -1}, {o.Next, "chevron-right", 1}} {
+			delta := step.delta
 			b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).
-				Disabled(!valid(step.to, pages)).Key(i)
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+				Disabled(func() bool { return !valid(p.Get()+delta, pages()) }).Key(i)
+			bHot := kit.
+				Hover(b)
+
+			b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get)).Children(func() {
 				ui.Icon(icon.Must(step.glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 			})
 			b.OnClick(func() {
-				turn(step.to)
+				turn(p.Peek() + delta)
 			})
 		}
 	})

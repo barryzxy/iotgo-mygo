@@ -34,7 +34,7 @@ func columns(component, label string, cols []Column) {
 // line lays a row of cells after lead.
 func line(e ui.Element, cols []Column, lead func(), cell func(col int)) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return e.Style(style.Width(style.Fill)).Style(style.Gap(t.Space(3))).Style(style.Align(style.Center)).Style(style.Padding(theme.InsetRow.Pad())).Children(func() {
 		if lead != nil {
 			lead()
@@ -42,15 +42,11 @@ func line(e ui.Element, cols []Column, lead func(), cell func(col int)) ui.Eleme
 		for i, col := range cols {
 			box := ui.Row().Style(style.Align(style.Center)).Key(i)
 			if col.Width > 0 {
-				// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 				box.Style(style.Width(col.Width)).Style(style.Shrink(0))
 			} else {
-				// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 				box.Style(style.Grow(1))
 			}
 			if col.End {
-				// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 				box.Style(style.Justify(style.End))
 			}
 			box.Children(func() { cell(i) })
@@ -61,50 +57,54 @@ func line(e ui.Element, cols []Column, lead func(), cell func(col int)) ui.Eleme
 // frame is a table's bordered box.
 func frame(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(label)
 }
 
-// hovered is a row tinting on hover or lit.
-func hovered(lit bool) ui.Element {
+// hovered is a row tinting on hover, or lit while lit says so. lit
+// reads the state it stands for rather than the value it had when
+// the row was built: a view is assembled once in 1.0, so a row that
+// froze its look would never show the choice landing on it. nil
+// leaves it to the hover alone.
+func hovered(lit func() bool) ui.Element {
 	r := ui.Row()
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	bg := style.Palette.SurfaceHover.Alpha(unit(r.Hovered()))
-	if lit {
-		bg = style.Palette.Accent.Alpha(0.1)
-	}
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return r.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get))
+	rHot := kit.
+		Hover(r)
+
+	tint := ui.AnimateColorTo(func() style.Color {
+		if lit != nil && lit() {
+			return style.Palette.Accent.Alpha(0.1)
+		}
+		return style.Palette.SurfaceHover.Alpha(unit(rHot.Get()))
+	}, ui.Snappy)
+	return r.Style(style.Background(tint.Get))
 }
 
 // head shows column titles, sorting when sort is set.
 func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, lead func()) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	line(ui.Row().Style(style.Background(style.Palette.Surface)), cols, lead, func(i int) {
 		title := cols[i].Title
 		if sort == nil {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8)), style.SingleLine(true))
 			return
 		}
-		on := sort.Column == title
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// on reads the order as the arrow paints: a table rebuilt on a sort
+		// keeps the pose it shows, and one the host keeps still turns.
+		on := func() bool { return sort.Column == title }
 		b := kit.Press(ui.ButtonBase().Label(title).Style(style.Gap(t.Space(1)), style.Align(style.Center), style.Radius(t.Radius)))
 		b.Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
 			arrow := ui.Icon(icon.Must("arrow-up")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			arrow.Style(style.Rotate(180 * ui.AnimateTo(func() float32 { return unit(on && sort.Descending) }, ui.Snappy).Get())).
-				Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return 0.25 + 0.75*unit(on) }, ui.Snappy).Get()))
+			// The turn and the fade are animated values handed to the paint
+			// rather than read as the element is made: a view is built once,
+			// and what it read then would be the pose it kept.
+			arrow.Style(style.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(on() && sort.Descending) }, ui.Snappy).Get)).
+				Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return 0.25 + 0.75*unit(on()) }, ui.Snappy)))
 		})
-		// TODO(mygo 1.0): this handler changes *sort, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
-			*sort = ui.SortOrder{Column: title, Descending: on && !sort.Descending}
+			*sort = ui.SortOrder{Column: title, Descending: on() && !sort.Descending}
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log(component, "sorted", "column", i, "descending", sort.Descending)
@@ -112,16 +112,14 @@ func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, 
 	})
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // branch is a tree row: indent, arrow, content. decorate gets the row
-// itself before its content is built, to mark it as a drag source or a
-// drop target; nil leaves the row as it is.
-func branch(root ui.Element, component, expand, path string, depth int, kids bool, open *ui.Selection[string],
+// itself before its content is built, to mark it as a drag source or
+// a drop target; nil leaves the row as it is. open is the host's set
+// of the paths it folded out.
+func branch(root ui.Element, component, expand, path string, depth int, kids bool, open *ui.Set[string],
 	decorate func(ui.Element), content func()) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(0, t.Space(1), 0, t.Space(1)+t.Space(4)*float32(depth)))
 	if decorate != nil {
 		decorate(row)
@@ -130,26 +128,30 @@ func branch(root ui.Element, component, expand, path string, depth int, kids boo
 		if !kids {
 			ui.Box().Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true))
 		} else {
-			on := open.Has(path)
-			b := kit.Press(ui.ButtonBase().Label(expand).Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(on)
-			b.Children(func() { chevron(on) })
+			// The arrow's state is the set's, not the value it had at build
+			// time: a branch opened elsewhere still turns its own arrow.
+			folded := func() bool { return open.Has(path) }
+			b := kit.Press(ui.ButtonBase().Label(expand).Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(folded)
+			b.Children(func() { chevron(folded) })
 			b.OnClick(func() {
+				was := folded()
 				toggle(open, path)
 				root.SetChanged()
 				sound.Play(sound.Toggle)
-				kit.Log(component, "toggled", "depth", depth, "open", !on)
+				kit.Log(component, "toggled", "depth", depth, "open", !was)
 			})
 		}
 		content()
 	})
 }
 
-// kids springs open a branch's children.
-func kids(open bool, children func()) {
-	if open {
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		ui.Column().Key("kids").Style(style.Width(style.Fill), style.Overflow(style.Clip)).Transition(spring).Children(children)
-	}
+// kids folds a branch's children in and out as open says. 1.0 keeps the
+// column alive while it is out, so the height it leaves from and returns to
+// is the transition's own: ui.Show builds it the first time open is true.
+func kids(open func() bool, children func()) {
+	ui.Show(open, func() {
+		ui.Column().Key("kids").Style(style.Width(style.Fill), style.Overflow(style.Clip), folds).Children(children)
+	})
 }
 
 // named checks sibling names are distinct, without "/".
@@ -163,50 +165,113 @@ func named(component, label string, names []string) {
 	}
 }
 
-// chevron is an arrow turning open.
-func chevron(open bool) {
-	c := ui.Current()
-	ch := ui.Icon(icon.Must("chevron-right")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
+// chevron is an arrow turning open. open reads again each frame, since a view
+// is built once in 1.0 and the turn would otherwise stay where it started.
+func chevron(open func() bool) {
 	turn := float32(90)
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(ui.Current().Direction) == ui.RightToLeft {
 		turn = -90
 	}
-	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	ch.Style(style.Rotate(turn * ui.AnimateTo(func() float32 { return unit(open) }, ui.Snappy).Get()))
+	ui.Icon(icon.Must("chevron-right")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted)).
+		Style(style.Rotate(ui.AnimateTo(func() float32 { return turn * unit(open()) }, ui.Snappy).Get))
 }
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-// spring bounces a row's height open and shut.
-var spring = ui.ElementTransition{Animation: &ui.Bouncy, Enter: &ui.Motion{Collapse: true}, Exit: &ui.Motion{Collapse: true}}
+// folds is the bounce a branch's children arrive and leave with: they
+// collapse from nothing rather than being cut off at the fold's edge.
+var folds = style.Of(
+	style.Enter(style.Collapse(true)),
+	style.Exit(style.Collapse(true)),
+	ui.Animate(&ui.Transition{Animation: ui.Bouncy, Size: true}),
+)
 
-// checkbox is a box whose mark pops in.
+// unfold is how a detail drops in and collapses out: the rows under it move
+// rather than jump, which is what a 0.x transition with Enter and Exit named
+// did. drop is the height it starts above its place.
+func unfold(drop float32) style.Attr {
+	return style.Of(
+		style.Enter(style.Y(-drop)),
+		style.Exit(style.Collapse(true)),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true, Size: true}),
+	)
+}
+
+// checkbox is a box whose mark pops in. mixed says the box stands
+// for a set that is neither all in nor all out: the mark is a
+// minus, and assistive technology hears the third state rather
+// than a plain off.
 func checkbox(label string, on *bool, mixed bool) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
-	b := ui.CheckboxBase(on).Label(label)
 	if mixed {
-		// TODO(mygo 1.0): Mixed is .AccessMixed(v); a check box of three states is ui.CheckboxState(sig, label) with ui.CheckMixed
-		b.Mixed()
+		return triBox(label, bind(on), func() bool { return true })
 	}
-	lit := *on || mixed
+	return triBox(label, bind(on), nil)
+}
+
+// triBox is a check box over a state the component keeps elsewhere: on
+// is the signal the box writes, and mixed, when given, says the box
+// stands for part of a set. Both read again as the mark paints, since
+// a view is built once in 1.0 and a mark frozen at build time would
+// never show what the rows around it did.
+func triBox(label string, on *ui.Signal[bool], mixed func() bool) ui.Element {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	b := ui.CheckboxBase(on).Label(label)
+	any := func() bool { return mixed != nil && mixed() }
+	if mixed != nil {
+		b.AccessMixed(any)
+	}
+	lit := func() float32 {
+		if on.Get() || any() {
+			return 1
+		}
+		return 0
+	}
+	tint := ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.Accent, lit()) }, ui.Snappy)
+	pop := ui.AnimateTo(lit, ui.Bouncy)
 	b.Children(func() {
-		mark := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius/2), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		mark.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.Accent, unit(lit)) }, ui.Snappy).Get)).Children(func() {
-			glyph := "check"
-			if mixed {
-				glyph = "minus"
-			}
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			k := ui.AnimateTo(func() float32 { return unit(lit) }, ui.Bouncy).Get()
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Icon(icon.Must(glyph)).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.AccentText)).Style(style.ScaleX(k), style.ScaleY(k)).ContentTransition(ui.ContentTransition{})
+		mark := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).
+			Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius/2), style.BorderWidth(1)).
+			Style(style.Background(tint.Get)).
+			Style(style.Dynamic(func() style.Attr {
+				edge := t.Border
+				if lit() > 0 {
+					edge = t.Accent
+				}
+				return style.Of(style.BorderColor(edge))
+			}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
+		mark.Children(func() {
+			// The glyph is the icon's own value now, so the mark swaps from a
+			// check to a dash instead of keeping the one the build chose.
+			ui.Icon(func() *ui.SVG {
+				if any() {
+					return icon.Must("minus")
+				}
+				return icon.Must("check")
+			}).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.AccentText)).
+				Style(style.ScaleX(pop.Get), style.ScaleY(pop.Get)).ContentTransition(ui.ContentTransition{})
 		})
 	})
 	return b
+}
+
+// mirror follows state the component works out from elsewhere — a
+// set's membership, a row's count — as the signal the box writes. get
+// reads again as what it reads changes, so a click in the box and a
+// change outside it meet in one place.
+func mirror(get func() bool) *ui.Signal[bool] {
+	sig := ui.NewSignal(get())
+	ui.Watch(get, func(v, _ bool) { sig.Set(v) })
+	return sig
+}
+
+// mark puts a box's new value into the set the box stands for: the
+// box sets its signal before its change is reported, so the signal
+// already holds what the user just did.
+func mark[T comparable](set *ui.Set[T], k T, sig *ui.Signal[bool]) {
+	if sig.Get() {
+		set.Add(k)
+	} else {
+		set.Delete(k)
+	}
 }
 
 // height is h, or the default for zero.
@@ -248,14 +313,9 @@ func move(items []string, rows []int, to int) []string {
 	return slices.Concat(rest[:k], picked, rest[k:])
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // toggle flips k in s.
-func toggle[K comparable](s *ui.Selection[K], k K) {
-	if s.Has(k) {
-		s.Remove(k)
-	} else {
-		s.Add(k)
-	}
+func toggle[K comparable](s *ui.Set[K], k K) {
+	s.Toggle(k)
 }
 
 // def fills an empty copy field.
@@ -308,31 +368,41 @@ func letters(i int) string {
 // ruleCopy names a rule row's parts.
 type ruleCopy struct{ field, op, value, remove string }
 
-// ruleRow edits one rule, reporting edits and removal.
-func ruleRow(fields, ops []string, r *Rule, n int, say ruleCopy) (edited, remove bool) {
+// ruleRow edits one rule, telling the caller what happened: 1.0's handlers
+// run the caller's code, so a row reports an edit or a removal rather than
+// answering with a bool the caller reads after the fact.
+func ruleRow(fields, ops []string, r *Rule, n int, say ruleCopy, edited, removed func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		edited = choice.Dropdown(fmt.Sprintf(say.field, n), fields, &r.Field).Changed()
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		edited = choice.Dropdown(fmt.Sprintf(say.op, n), ops, &r.Op).Changed() || edited
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep r.Value in a *ui.Signal and pass it
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		edited = ui.TextInput(&r.Value).Label(fmt.Sprintf(say.value, n)).Style(style.Grow(1)).Changed() || edited
+	t := ui.Untrack(c.Theme)
+	return ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+		// A choice reports the pick it made: the pointer it also writes lands
+		// a tick after the handler, so the row writes the value it is told
+		// before telling the caller the rule changed.
+		pick := func(label string, options []string, into *string) {
+			choice.Select(label, choice.SelectOptions[string]{Items: options, Selected: into, Changed: func(v string) {
+				*into = v
+				edited()
+			}})
+		}
+		pick(fmt.Sprintf(say.field, n), fields, &r.Field)
+		pick(fmt.Sprintf(say.op, n), ops, &r.Op)
+		value := bind(&r.Value)
+		ui.TextInput(value).Label(fmt.Sprintf(say.value, n)).Style(style.Grow(1)).OnChange(func() {
+			// The field's signal already holds what was typed; the pointer it
+			// mirrors lands a tick later.
+			r.Value = value.Get()
+			edited()
+		})
 		name := fmt.Sprintf(say.remove, n)
 		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+		bHot := kit.
+			Hover(b)
+
+		b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get)).Children(func() {
 			ui.Icon(icon.Must("x")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
 		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		remove = b.Clicked()
+		b.OnClick(removed)
 	})
-	return edited, remove
 }
 
 // rules checks rules use offered fields and operators.
@@ -378,7 +448,9 @@ func marked(t *ui.Theme, s, query string) []ui.Span {
 		}
 		sp := ui.Span{Text: string(rs[i:j])}
 		if hit[i] {
-			sp.Background, sp.Weight, sp.Radius = t.Warning.Alpha(0.3), 600, t.Space(0.5)
+			// A span carries its look as style attributes in 1.0: the
+			// highlight, the weight and the rounding that the 0.x fields set.
+			sp.Style = style.Of(style.Background(t.Warning.Alpha(0.3)), style.FontWeight(600), style.Radius(t.Space(0.5)))
 		}
 		spans = append(spans, sp)
 		i = j
@@ -386,23 +458,24 @@ func marked(t *ui.Theme, s, query string) []ui.Span {
 	return spans
 }
 
-// pill is a small ghost button; caller cues.
-func pill(label string) bool {
+// pill is a small ghost button; caller cues. on runs on the click: 1.0's
+// click handler is the caller's code, so the button tells it rather than
+// answering what it saw.
+func pill(label string, on func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Key(label).Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(t.Radius)))
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.Accent)).
+	bHot := kit.
+		Hover(b)
+
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.Accent)).
 		Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(style.FontSize(t.Rem(0.85)))
 		})
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	return b.Clicked()
+	if on != nil {
+		b.OnClick(on)
+	}
+	return b
 }
 
 // actionsValid checks actions have labels and known icons.
@@ -418,115 +491,202 @@ func actionsValid(component string, actions []Action) {
 	}
 }
 
-// slides glides a list row from its old index i.
-func slides(row ui.Element, i int) ui.Element {
-	c := ui.Current()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	slot := ui.NewSignal(i)
-	from := ui.NewSignal(0)
-	start := ui.NewSignal(time.Time{})
-	h := row.LayoutBounds().H
-	kit.Settle(row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })
-	off := float32(0)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if k := float32(c.Now().Sub(*start)) / float32(260*time.Millisecond); k < 1 && !c.Preferences().ReduceMotion {
-		off = *from * (1 - ui.EaseOut(k))
-	}
-	if *slot != i {
-		// Start from where the row shows now.
-		*from, *start, *slot = off+float32(*slot-i)*h, c.Now(), i
-		off = *from
-	}
-	if off != 0 {
-		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-		c.AnimationFrame()
-	}
-	return row.Style(style.Translate(0, off))
-}
+// settle is the glide a reordered row takes to its new place. 1.0 lists move
+// keyed rows themselves (MoveAnimation), so a list that reorders gives this
+// to its own MoveAnimation rather than moving rows by hand.
+var settle = ui.Snappy
 
-// menu toggles a panel of actions under trigger b.
+// menu toggles a panel of actions under trigger b. open is the host's flag;
+// the popover owns the dismissals, so a close from the outside or from
+// Escape is heard through the same signal the button writes.
 func menu(root, b ui.Element, component, label string, actions []Action, open *bool, pick func(i int)) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	shown := host(open)
+	ui.Watch(shown.Get, func(v, was bool) {
+		if was && !v {
+			root.SetChanged()
+			kit.Log(component, "dismissed")
+		}
+	})
 	b.OnClick(func() {
 		*open = !*open
+		shown.Set(*open)
 		root.SetChanged()
 		if *open {
 			sound.Play(sound.Open)
 		}
 		kit.Log(component, "toggled", "open", *open)
 	})
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if ui.PopoverBase(b, open, func(panel ui.Element) {
+	ui.PopoverBase(b, shown, func(panel ui.Element) {
 		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)
 		kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 		ui.Column().Style(style.Width(style.Fill)).FocusGroup(ui.Vertical).Children(func() {
 			for i, a := range actions {
 				item := kit.Press(ui.ButtonBase().Label(a.Label).Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius))).Key(i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				item.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(item.Hovered())) }, ui.Snappy).Get)).Children(func() {
+				itemHot := kit.
+					Hover(item)
+
+				item.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(itemHot.Get())) }, ui.Snappy).Get)).Children(func() {
 					ui.Icon(icon.Must(a.Icon)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 					ui.Text(a.Label)
 				})
-				// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				item.OnClick(func() {
 					*open = false
+					shown.Set(false)
 					root.SetChanged()
 					pick(i)
 				})
 			}
 		})
-	}).Dismissed() {
-		root.SetChanged()
-		kit.Log(component, "dismissed")
-	}
+	})
 }
 
 // bar is a pill filled to frac; it grows in.
 func bar(label string, frac float32, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	rad := t.Space(0.75)
-	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Radius(rad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	track := ui.Box().Style(style.Grow(1), style.Height(t.Space(1.5)), style.Radius(rad), style.Background(style.Palette.Border), style.Overflow(style.Clip)).
 		Role(ui.RoleProgress).Label(label).Range(0, 1, float64(frac))
 	return track.Children(func() {
-		// TODO(mygo 1.0): .Radius(rad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		fill := ui.Box().Style(style.Position(style.Absolute), style.InsetStart(0), style.Top(0), style.Bottom(0), style.Radius(rad))
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		grow := fill.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-		// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)).Style(style.Width(style.Percent(100 * grow * ui.AnimateTo(func() float32 { return frac }, ui.Smooth).Get())))
+		// 1.0 的关键帧属于值不属于元素：做一次，读出来的每一帧都跟着走，
+		// 宽度按它和目标的补间合成，栏就从空长到 frac。
+		grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+		reach := ui.AnimateTo(func() float32 { return frac }, ui.Smooth)
+		fill.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)).
+			Style(style.Width(func() style.Length { return style.Percent(100 * grow.Get() * reach.Get()) }))
 	})
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-// body builds n rows, scrolling within h if set.
-func body(root ui.Element, list *ui.ListState, n int, h float32, row func(i int)) ui.Element {
+// track mirrors a slice the app and the component both rewrite: a 1.0 list
+// takes its items from a signal, so a row moved or added outside the component
+// reaches the list as a change of its items, carried here by a tick.
+func track[T comparable](p *[]T) *ui.Signal[[]T] {
+	if p == nil {
+		panic("data: nil rows")
+	}
 	c := ui.Current()
-	if h < 0 || !finite(h) {
-		panic("data: Height must be finite and not negative")
+	sig := ui.NewSignalFunc(slices.Clone(*p), slices.Equal)
+	last, alive := slices.Clone(*p), true
+	ui.OnCleanup(func() { alive = false })
+	ui.WatchFunc(sig.Get, func(v, _ []T) { last = slices.Clone(v); *p = slices.Clone(v) }, slices.Equal)
+	var poll func()
+	poll = func() {
+		if !alive {
+			return
+		}
+		if v := slices.Clone(*p); !slices.Equal(v, last) {
+			last = v
+			sig.Set(v)
+		}
+		c.After(16*time.Millisecond, poll)
 	}
-	if h > 0 {
-		root.Style(style.Height(h))
-		return ui.List(list, n, row).Style(style.Width(style.Fill), style.Grow(1))
+	c.After(16*time.Millisecond, poll)
+	return sig
+}
+
+// body builds n rows: within h when it is above zero, in the room
+// it is given when it is below, and all of them in a column when
+// it is zero. p is what the rows of a list tell the component, a
+// column taking no choice.
+func body(root ui.Element, n int, h float32, p picks, row func(i int)) {
+	if h != 0 {
+		if h > 0 {
+			root.Style(style.Height(h))
+		}
+		// A list scrolls the rows it is given, building only the ones in
+		// view; the choice and the keys are its own.
+		l := ui.List(index(n), func(i int) int { return i }, func(i int, _ ui.ListRow) { row(i) }).Style(style.Width(style.Fill), style.Grow(1))
+		if h < 0 {
+			l.Style(style.MinHeight(0))
+		}
+		if p.chosen != nil {
+			l.Select(p.chosen)
+		}
+		if p.activate != nil {
+			l.OnActivate(p.activate)
+		}
+		return
 	}
-	// An unsized ui.List clips rows it has not measured yet.
-	return ui.Column().Style(style.Width(style.Fill)).Children(func() {
+	// An unsized list clips rows it has not measured yet, so the rows stand
+	// in a column of their own and every one of them shows.
+	ui.Column().Style(style.Width(style.Fill)).Children(func() {
 		for i := range n {
-			if list.Key != nil {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(list.Key(i))
-			} else {
-				c.Key(i)
-			}
-			ui.Column().Style(style.Width(style.Fill)).Children(func() { row(i) })
+			ui.Column().Key(i).Style(style.Width(style.Fill)).Children(func() { row(i) })
 		}
 	})
+}
+
+// rowsIn is body for rows the component works out itself: within h
+// when it is above zero, and all of them in a column when it is
+// zero. The items carry the keys, so a row that folds or moves keeps
+// its place.
+func rowsIn[T any, K comparable, V ui.ListValue[T]](items V, key func(T) K, h float32, row func(T)) {
+	if h != 0 {
+		l := ui.List(items, key, func(it T, _ ui.ListRow) { row(it) })
+		if h > 0 {
+			l.Style(style.Height(h))
+		} else {
+			l.Style(style.Grow(1), style.MinHeight(0))
+		}
+		return
+	}
+	ui.Column().Style(style.Width(style.Fill)).Children(func() {
+		ui.For(items, key, func(it T) {
+			ui.Column().Style(style.Width(style.Fill)).Children(func() { row(it) })
+		})
+	})
+}
+
+// index is the rows of a list built by count: the list keys them
+// by the place they take, which is what the caller's row function
+// names.
+func index(n int) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = i
+	}
+	return out
+}
+
+// bind mirrors what a widget writes into the pointer the component reads, as
+// a check box or a list sets the signal it was given: 1.0 的绑定只认信号，
+// 组件自己的字段要跟着走，才读得到用户刚做的改动。A field the app writes
+// from the outside needs host, which follows both ways.
+func bind[T comparable](p *T) *ui.Signal[T] {
+	if p == nil {
+		panic("data: nil state")
+	}
+	sig := ui.NewSignal(*p)
+	ui.Watch(sig.Get, func(v, _ T) { *p = v })
+	return sig
+}
+
+// host mirrors a field either side writes, so a binding and the host agree:
+// the widget's change lands in the pointer, and a value the app set from the
+// outside reaches the view a tick later. A view is assembled once in 1.0, so
+// nothing else would carry that write across.
+func host[T comparable](p *T) *ui.Signal[T] {
+	if p == nil {
+		panic("data: nil state")
+	}
+	c := ui.Current()
+	sig := ui.NewSignal(*p)
+	last, alive := *p, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
+	var poll func()
+	poll = func() {
+		if !alive {
+			return
+		}
+		if v := *p; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
+	return sig
 }

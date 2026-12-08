@@ -22,14 +22,15 @@ func TotalsRow(label string, cols []Column, sums []int64, o TotalsRowOptions) ui
 		panic(fmt.Sprintf("data: TotalsRow %q needs a sum per column after the first", label))
 	}
 	def(&o.Total, "Total")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Background(s.Palette.Surface), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Role(ui.RoleGroup).Label(label)
 	return line(root, cols, nil, func(col int) {
 		if col == 0 {
 			ui.Text(o.Total).Style(s.FontWeight(s.Bold))
 			return
 		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		motion.RollingDigits(sums[col-1]).Style(s.FontSize(t.Rem(1)))
+		// The digits roll to the sum as it paints, so a footer the app
+		// updates from the outside still turns.
+		motion.RollingDigits(func() int64 { return sums[col-1] }).Style(s.FontSize(t.Rem(1)))
 	})
 }

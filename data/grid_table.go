@@ -2,7 +2,6 @@ package data
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -17,7 +16,12 @@ type GridTableOptions struct {
 	// Fill takes the room the table is offered rather than the height its
 	// rows happen to need, so the rows have a box to scroll in.
 	Fill bool
-	// Picked reports the row chosen in this frame.
+	// Sort is the order the header writes when clicked, and the one the
+	// caller may set itself: both sides meet in this field.
+	Sort *ui.SortOrder
+	// Chosen is the row the table stands on, or -1 while it has none.
+	Chosen *int
+	// Picked reports the row chosen by the user.
 	Picked func(row int)
 	// Sorted reports the header the rows now follow.
 	Sorted func()
@@ -25,7 +29,6 @@ type GridTableOptions struct {
 	Submitted func(row int)
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // GridTable is the data grid: the kernel's ui.Table in the library's frame.
 // Where Table lays every row out by hand, GridTable hands the rows to the
 // kernel, so only the ones in view are built, columns wider than the table
@@ -38,79 +41,100 @@ type GridTableOptions struct {
 // cell draws a cell, its font and color included, and is handed the column as
 // it was declared rather than as it now stands.
 //
-// state is the table's, kept outside the frame as a Table's is. Its Selected
-// is the chosen row; its Sort, or SortBy, is what clicking a header writes,
-// named by that column's ID. GridTable hears either: a new order costs a tick
-// and Sorted, a new choice a select and Picked. Ordering the rows stays the
-// caller's, since the table only names the column chosen. Call a GridTable
-// through c.Key when the rows belong to something else now - another
-// connection, another page - so its scroll starts afresh with them.
+// Sort and Chosen are the table's, kept outside the frame as a Table's are: a
+// click writes the order into Sort, named by that column's ID, and the row
+// into Chosen. Ordering the rows stays the caller's, since the table only
+// names the column chosen. Call a GridTable through c.Key when the rows belong
+// to something else now — another connection, another page — so its scroll
+// starts afresh with them.
 //
 // Changed reports a new order, a new choice, and the width or place the user
 // gave a column, so an app that saves a table's shape has one notice to
 // answer rather than three.
-func GridTable(label string, state *ui.ListState, cols []ui.TableColumn, n int, cell func(row, col int), o GridTableOptions) ui.Element {
+func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col int), o GridTableOptions) ui.Element {
 	c := ui.Current()
 	headings("GridTable", label, cols)
 	if n < 0 || cell == nil {
 		panic(fmt.Sprintf("data: GridTable %q needs a row count and cells", label))
 	}
 	def(&o.Empty, "No rows")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := frame(label)
-	order, row := weigh(state), chosen(state)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	weighed, lit := ui.NewSignal(order), ui.NewSignal(row)
 	filled := o.Fill && n > 0
 	if filled {
 		// The frame takes its share of the room rather than the height its
 		// rows happen to need, so its border ends where the page does.
-		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		root.Grow(1).MinHeight(0)
+		root.Style(style.Grow(1), style.MinHeight(0))
+	}
+	var sort *ui.Signal[ui.SortOrder]
+	if o.Sort != nil {
+		sort = host(o.Sort)
+	}
+	var chosen *ui.Signal[int]
+	if o.Chosen != nil {
+		chosen = host(o.Chosen)
 	}
 	root.Children(func() {
-		list := ui.Table(state, cols, n, cell)
+		list := ui.Table(index(n), func(i int) int { return i }, cols, func(i int, col int) { cell(i, col) })
 		if filled {
-			// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-			list.Style(style.Grow(1)).Style(style.MinHeight(0))
+			list.Style(style.Grow(1), style.MinHeight(0))
+		}
+		if sort != nil {
+			list.Sort(sort)
+		}
+		if chosen != nil {
+			list.Select(chosen)
+		}
+		if chosen != nil && o.Submitted != nil {
+			list.OnActivate(func(i int) { o.Submitted(i) })
 		}
 		if n == 0 {
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Empty).Style(style.Padding(t.Space(3)))
 		}
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		if list.Submitted() && row >= 0 && o.Submitted != nil {
-			o.Submitted(row)
+		// What the header wrote is read back from the signal rather than
+		// caught in the act, so an order the caller set itself is heard the
+		// same as one the user clicked. The first read is the table being
+		// made under the order it already has: a Watch reports it with a
+		// zero for what came before, which is no news to anyone.
+		if sort != nil {
+			fresh := true
+			ui.Watch(sort.Get, func(v, was ui.SortOrder) {
+				if fresh {
+					fresh = false
+					return
+				}
+				if v == was {
+					return
+				}
+				sound.Play(sound.Tick)
+				kit.Log("GridTable", "sorted", "order", turned(v))
+				root.SetChanged()
+				if o.Sorted != nil {
+					o.Sorted()
+				}
+			})
 		}
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		list.OnChange(func() {
-			root.SetChanged()
-		})
-		// What the header last chose is read back rather than caught in the
-		// act, so an order the caller set itself is heard the same as one the
-		// user clicked.
-		if order != *weighed {
-			*weighed = order
-			sound.Play(sound.Tick)
-			kit.Log("GridTable", "sorted", "order", order)
-			root.SetChanged()
-			if o.Sorted != nil {
-				o.Sorted()
-			}
-		}
-		if row != *lit {
-			*lit = row
-			if row >= 0 {
+		if chosen != nil {
+			fresh := true
+			ui.Watch(chosen.Get, func(v, was int) {
+				if fresh {
+					fresh = false
+					return
+				}
+				if v == was || !valid(v, n) {
+					return
+				}
 				sound.Play(sound.Select)
-				kit.Log("GridTable", "chose", "index", row)
+				kit.Log("GridTable", "chose", "index", v)
 				root.SetChanged()
 				if o.Picked != nil {
-					o.Picked(row)
+					o.Picked(v)
 				}
-			}
+			})
 		}
+		// The kernel also changes what the user resized or moved, which reads
+		// as a change of the table rather than of the choice or the order.
+		list.OnChange(func() { root.SetChanged() })
 	})
 	return root
 }
@@ -138,26 +162,6 @@ func headings(component, label string, cols []ui.TableColumn) {
 	}
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-// weigh names the order a table's rows follow, so a change is heard.
-// SortBy is the kernel's when both it and Sort are set, keeping Sort its first.
-func weigh(s *ui.ListState) string {
-	if s == nil {
-		return ""
-	}
-	var b strings.Builder
-	if s.SortBy != nil {
-		for _, o := range *s.SortBy {
-			b.WriteString(turned(o))
-		}
-		return b.String()
-	}
-	if s.Sort != nil {
-		return turned(*s.Sort)
-	}
-	return ""
-}
-
 // turned names one column's place in the order: its ID, and which way.
 func turned(o ui.SortOrder) string {
 	if o.Column == "" {
@@ -167,13 +171,4 @@ func turned(o ui.SortOrder) string {
 		return o.Column + "^"
 	}
 	return o.Column + "v"
-}
-
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-// chosen is a table's chosen row, or -1 while it has none.
-func chosen(s *ui.ListState) int {
-	if s == nil || s.Selected == nil {
-		return -1
-	}
-	return *s.Selected
 }

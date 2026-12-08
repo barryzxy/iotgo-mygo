@@ -26,11 +26,11 @@ func TestTreeTableVirtual(t *testing.T) {
 	for i := range rows {
 		rows[i] = TreeRow{Cells: []string{fmt.Sprintf("Node %d", i)}}
 	}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
-	var open ui.Selection[string]
+	// The open set is a ui.Set in 1.0: paths the user folded out.
+	open := ui.NewSet[string]()
 	cols := []Column{{Title: "Name"}}
 	tt := ui.NewTester(func() {
-		TreeTable("Tree", cols, rows, &open, TreeTableOptions{Height: 240})
+		TreeTable("Tree", cols, rows, open, TreeTableOptions{Height: 240})
 	}, 360, 320)
 	tt.Frame()
 	if !tt.HasText("Node 0") || tt.HasText("Node 4999") {

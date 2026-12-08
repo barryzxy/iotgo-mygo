@@ -39,13 +39,12 @@ type Item struct {
 	// Trailing draws what the host wants after the name: a badge, a time, a
 	// hit. It runs inside the row's pass, so it may read Clicked for its own
 	// taps and needs the frame's context to draw anything at all.
-	Trailing func(c *ui.Context)
+	Trailing func()
 	// Children are the rows one level down, in whatever order the host
 	// wants them. Filtering and sorting stay the host's business.
 	Children []Item
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // TreeOptions tune a Tree.
 type TreeOptions struct {
 	// Expand names the arrow; it takes the name.
@@ -82,9 +81,6 @@ type TreeOptions struct {
 	RowHeight float32
 	// Height of the whole tree; zero gives the default.
 	Height float32
-	// State keeps the scroll, the row identity and the cursor in the host,
-	// so a tree rebuilt for another filter still stands on the same row.
-	State *ui.ListState
 	// KeepAccent paints the chosen row in the accent whatever holds the
 	// keyboard — what a tree beside an editor needs, since the editor
 	// keeps the keys and the row would otherwise fall back to grey.
@@ -92,7 +88,7 @@ type TreeOptions struct {
 	// Empty draws the column when there is no row at all. Saying why is the
 	// host's business: nothing found and nothing ever written are two
 	// different news.
-	Empty func(c *ui.Context)
+	Empty func()
 }
 
 // treeRow is a flattened row and how deep it stands.
@@ -105,10 +101,10 @@ type treeRow struct {
 // inside it, or the host says there is more than it brought this frame.
 func (it Item) foldable() bool { return it.Kids || len(it.Children) > 0 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // Tree is a folder tree that scrolls: rows flatten depth-first, a folder's
 // children show only while it is open, and one row at a time is chosen.
-func Tree(label string, items []Item, open *ui.Selection[string], chosen *string, o TreeOptions) ui.Element {
+// open holds the keys the host folded out; chosen is the key it stands on.
+func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o TreeOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || open == nil || chosen == nil {
 		panic(fmt.Sprintf("data: Tree %q needs rows, open keys and a choice", label))
@@ -120,169 +116,184 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 	if o.RowPadding == 0 {
 		o.RowPadding = theme.InsetBar
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleTree).Label(label)
-	var rows []treeRow
-	seen := map[string]bool{}
-	// walk drops the folds as it goes: a shut folder's children are not rows
-	// this frame, so they cost nothing and the list never scrolls past them.
-	var walk func(is []Item, depth int)
-	walk = func(is []Item, depth int) {
-		for _, it := range is {
-			if it.Key == "" || seen[it.Key] {
-				panic(fmt.Sprintf("data: Tree %q keys need text and no twins", label))
-			}
-			if it.Count < 0 {
-				panic(fmt.Sprintf("data: Tree %q counts must not be negative", label))
-			}
-			seen[it.Key] = true
-			rows = append(rows, treeRow{it, depth})
-			if it.Folder && open.Has(it.Key) {
-				walk(it.Children, depth+1)
-			}
-		}
-	}
-	walk(items, 0)
-	// Rows are keys to the tree and indices to the list, so the identity
-	// moves across here: a column rebuilt for another filter must still
-	// stand the cursor on the row it was standing on.
-	if o.State != nil {
-		o.State.Key = func(i int) any { return rows[i].item.Key }
-		o.State.Label = func(i int) string { return rows[i].item.Name }
-	}
-	root.Children(func() {
-		if len(rows) == 0 {
-			// No list when there is nothing to list: it grows into the box and
-			// pushes the empty state's sentence to the bottom of it.
-			o.Empty()
-			return
-		}
-		// The cursor follows the choice, and a choice that fell out of the rows —
-		// the note got deleted, the folder shut, the filter moved on — lands on
-		// none. Zero would sit the cursor on the first row instead, so the first
-		// click there changes nothing and the row answers nobody.
-		at := -1
+	// The rows follow the folds: an open set is reactive, so ui.Dynamic lays
+	// the column out again when a folder is folded or opened, where 1.0 builds
+	// a view once and rows walked at build time would leave every folder shut.
+	// The choice is peeked at and never read, because a click that built the
+	// column again would make a new list and take the keyboard focus with the
+	// old one: the rows after it would answer the pointer alone.
+	sel := host(chosen)
+	// idx is the cursor of the column the last build laid out. The
+	// folds move the rows and build a new list, so the cursor is made
+	// with it, stood on the row the choice shows at; the choice is
+	// peeked and never read, since a click that built the column again
+	// would take the keyboard focus with the old list.
+	var idx *ui.Signal[int]
+	// rowAt is the cursor's place in this build's column: the choice, or
+	// none when it fell out of the rows — the note got deleted, the
+	// folder shut, the filter moved on. Zero would sit the cursor on the
+	// first row instead, so the first click there would change nothing
+	// and the row answer nobody.
+	rowAt := func(rows []treeRow, key string) int {
 		for i, r := range rows {
-			if r.item.Key == *chosen {
-				at = i
-				break
+			if r.item.Key == key {
+				return i
 			}
 		}
-		// A row is a target: the kernel gives a dragged value to the
-		// innermost element that asked for its type, so both DragOver and
-		// Drop are read every frame, hover or no hover. The source is not
-		// here: it goes on the list's own row through DragRows, because a
-		// draggable element inside a row takes the press and the row then
-		// stops choosing what it is clicked on. A context menu takes no such
-		// risk: its flag is outside the set a press looks for, so the row
-		// keeps answering a click and the list keeps its cursor.
-		decorate := func(it Item) func(ui.Element) {
-			if o.Drop == nil && o.Menu == nil {
-				return nil
-			}
-			return func(row ui.Element) {
-				if o.Drop != nil {
-					// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
-					over, held := ui.DragOver[any](row)
-					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
-					if held && wants(over) {
-						row.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Style(s.Radius(t.Radius))
+		return -1
+	}
+	// rows is the column of this build, kept for the watch below: a choice the
+	// host makes itself has to move the cursor over the rows that are showing.
+	var rows []treeRow
+	root.Children(func() {
+		ui.Dynamic(func() {
+			rows = rows[:0]
+			seen := map[string]bool{}
+			var walk func(is []Item, depth int)
+			walk = func(is []Item, depth int) {
+				for _, it := range is {
+					if it.Key == "" || seen[it.Key] {
+						panic(fmt.Sprintf("data: Tree %q keys need text and no twins", label))
 					}
-					// The kernel hands a value to the innermost row asking for
-					// its type, so a row's own refusal is checked here: the drag
+					if it.Count < 0 {
+						panic(fmt.Sprintf("data: Tree %q counts must not be negative", label))
+					}
+					seen[it.Key] = true
+					rows = append(rows, treeRow{it, depth})
+					if it.Folder && open.Has(it.Key) {
+						walk(it.Children, depth+1)
+					}
+				}
+			}
+			walk(items, 0)
+			if len(rows) == 0 {
+				// No list when there is nothing to list: it grows into the box
+				// and pushes the empty state's sentence to the bottom of it.
+				o.Empty()
+				return
+			}
+			idx = ui.NewSignal(rowAt(rows, sel.Peek()))
+			// A row is a target: the kernel gives a dragged value to the
+			// innermost element that asked for its type, so both DragOver and
+			// Drop are read every frame, hover or no hover. The source is not
+			// here: it goes on the list's own row through DragRows, because a
+			// draggable element inside a row takes the press and the row then
+			// stops choosing what it is clicked on.
+			decorate := func(it Item) func(ui.Element) {
+				if o.Drop == nil {
+					return nil
+				}
+				return func(row ui.Element) {
+					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
+					// 1.0 hands a drag over and a drop to the row's own handlers
+					// rather than letting the row read them each frame. A row
+					// that refuses what is carried never lights up, and the drag
 					// ends as the miss it was instead of landing on it.
-					// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
-					if v, ok := ui.Drop[any](row); ok && wants(v) {
+					hot := ui.NewSignal(false)
+					row.OnDragOver(func(v any, over bool) { hot.Set(over && wants(v)) })
+					row.Style(s.When(func() bool { return hot.Get() }, s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Radius(t.Radius)))
+					row.OnDrop(func(v any, _ ui.Point) {
+						if !wants(v) {
+							return
+						}
 						o.Drop(it.Key, v)
 						root.SetChanged()
 						sound.Play(sound.Drop)
+					})
+				}
+			}
+			// Dragged rows come by index into the flattened list, which is this
+			// frame's; the guard is for the input handled after a rebuild moved
+			// rows out from under it.
+			var dragRows func([]int) any
+			if o.Drag != nil {
+				dragRows = func(rs []int) any {
+					if len(rs) == 0 || rs[0] < 0 || rs[0] >= len(rows) {
+						return nil
+					}
+					return o.Drag(rows[rs[0]].item.Key)
+				}
+			}
+			list := VirtualList(label, len(rows), idx, func(i int, r ui.ListRow) {
+				it := rows[i].item
+				glyph := it.Icon
+				if glyph == "" {
+					if it.Folder {
+						glyph = "folder"
+					} else {
+						glyph = "file"
 					}
 				}
+				// The menu goes on the list's own row and not on what the row
+				// holds: the menu key opens the menu of the row the list chose,
+				// and asks that row for it, so a menu set on the text inside
+				// answers the pointer alone and leaves the key mute.
 				if o.Menu != nil {
 					if build := o.Menu(it.Key); build != nil {
-						row.ContextMenu(build)
+						r.Element().ContextMenu(build)
 					}
 				}
-			}
-		}
-		// Dragged rows come by index into the flattened list, which is this
-		// frame's; the guard is for the input handled after a rebuild moved
-		// rows out from under it.
-		var dragRows func([]int) any
-		if o.Drag != nil {
-			dragRows = func(rs []int) any {
-				if len(rs) == 0 || rs[0] < 0 || rs[0] >= len(rows) {
-					return nil
-				}
-				return o.Drag(rows[rs[0]].item.Key)
-			}
-		}
-		// TODO(mygo 1.0): VirtualList no longer takes a context: give the key to the element it makes with .Key
-		list := VirtualList(label, len(rows), &at, func(i int) {
-			it := rows[i].item
-			glyph := it.Icon
-			if glyph == "" {
-				if it.Folder {
-					glyph = "folder"
-				} else {
-					glyph = "file"
-				}
-			}
-			// Kids counts as well: a shut folder whose children the host did
-			// not carry this frame still has to say it can be opened. A row
-			// borrows its indent and arrow from the helper every tree here
-			// uses; everything after the arrow belongs to the row itself.
-			branch(root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
-				it.foldable(), open, decorate(it), func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					text := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center))
-					if o.RowHeight > 0 {
-						// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-						text.Style(s.Height(o.RowHeight))
-					}
-					text.Children(func() {
-						ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent), s.NoShrink(true))
-						ui.Text(it.Name).Style(s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						if it.ShowCount {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Numeric(fmt.Sprint(it.Count)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
+				// Kids counts as well: a shut folder whose children the host did
+				// not carry this frame still has to say it can be opened. A row
+				// borrows its indent and arrow from the helper every tree here
+				// uses; everything after the arrow belongs to the row itself.
+				branch(root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
+					it.foldable(), open, decorate(it), func() {
+						text := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center))
+						if o.RowHeight > 0 {
+							text.Style(s.Height(o.RowHeight))
 						}
-						if it.Trailing != nil {
-							it.Trailing()
-						}
+						text.Children(func() {
+							ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent), s.NoShrink(true))
+							ui.Text(it.Name).Style(s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							if it.ShowCount {
+								kit.Numeric(fmt.Sprint(it.Count)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
+							}
+							if it.Trailing != nil {
+								it.Trailing()
+							}
+						})
 					})
-				})
-		}, VirtualListOptions{
-			Height:     o.Height,
-			State:      o.State,
-			RowPadding: o.RowPadding,
-			KeepAccent: o.KeepAccent,
-			DragRows:   dragRows,
-		})
-		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		list.Style(s.Grow(1)).Style(s.MinHeight(0))
-		// The list reports the cursor; the key is what the host keeps. Reading
-		// Changed here costs nothing — it is a non-consuming read, and the
-		// arrow's own tap was handled inside the row.
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		list.OnChange(func() {
-			if valid(at, len(rows)) {
-				it := rows[at].item
-				*chosen = it.Key
-				// The arrow springs a fold; a row's click answers another question.
-				// A browser opens the folder it lands on, and only a host that
-				// knows what a folder means to it can say so — hence Tap.
-				if it.Folder {
-					if o.Tap != nil {
-						o.Tap(it.Key)
-					} else if it.foldable() {
-						toggle(open, it.Key)
+			}, VirtualListOptions{
+				Height:     o.Height,
+				RowPadding: o.RowPadding,
+				KeepAccent: o.KeepAccent,
+				DragRows:   dragRows,
+				// The list reports the row the user chose; the key is what the
+				// host keeps, so a column rebuilt for another filter stands the
+				// cursor on the same row again.
+				Picked: func(i int) {
+					if !valid(i, len(rows)) {
+						return
 					}
-					root.SetChanged()
-				}
-				kit.Log("Tree", "chose", "key", it.Key, "depth", rows[at].depth)
+					it := rows[i].item
+					sel.Set(it.Key)
+					// The arrow folds a branch; a row's click answers another question.
+					// A browser opens the folder it lands on, and only a host that
+					// knows what a folder means to it can say so — hence Tap.
+					if it.Folder {
+						if o.Tap != nil {
+							o.Tap(it.Key)
+						} else if it.foldable() {
+							toggle(open, it.Key)
+						}
+						root.SetChanged()
+					}
+					kit.Log("Tree", "chose", "key", it.Key, "depth", rows[i].depth)
+				},
+			})
+			list.Style(s.Grow(1), s.MinHeight(0))
+		})
+		// A choice the host made itself moves the cursor too, without building
+		// the column again: the rows are this build's, and the key they hold
+		// is what the host keeps.
+		ui.Watch(sel.Get, func(v, was string) {
+			if v == was || idx == nil {
+				return
 			}
+			idx.Set(rowAt(rows, v))
 		})
 	})
 	return root

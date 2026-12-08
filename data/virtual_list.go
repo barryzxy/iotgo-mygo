@@ -10,15 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // VirtualListOptions tune a VirtualList.
 type VirtualListOptions struct {
 	// Height of the list; zero gives the default.
 	Height float32
-	// State keeps the list's own scroll, row identity and selection in the
-	// host, so a list that is rebuilt for another page can be restored to the
-	// row it stood on. Zero uses a state held under the element's key.
-	State *ui.ListState
 	// RowPadding overrides the per-row inset (default theme.InsetRow).
 	// Dense trees and file lists use theme.InsetBar or theme.InsetChip to
 	// tighten vertical space.
@@ -37,51 +32,63 @@ type VirtualListOptions struct {
 	// (a source set on an element inside the row takes the press, and the
 	// row stops choosing). Return nil for rows that stay put.
 	DragRows func(rows []int) any
+	// Picked reports the row the user chose, as the index it stands at
+	// this frame: a host keeps what the row means to it, a key or an
+	// id, rather than the place a filter happens to give it.
+	Picked func(row int)
 }
 
-// VirtualList builds rows in view; chosen may be nil.
-func VirtualList(label string, n int, chosen *int, row func(i int), o VirtualListOptions) ui.Element {
+// VirtualList builds rows in view. chosen may be nil, and the signal
+// holds the row chosen, -1 for none: it is the list's own, so moving
+// it moves the cursor without building the rows again, and a row the
+// user takes writes it back. row draws a row, and is handed the list's
+// own row element as well, which is where a context menu goes: the
+// menu key opens the menu of the row the list chose, and the kernel
+// asks that row, not what it holds.
+func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r ui.ListRow), o VirtualListOptions) ui.Element {
 	c := ui.Current()
-	if label == "" || n < 0 || row == nil || (chosen != nil && (*chosen < -1 || *chosen >= n)) {
+	at := -1
+	if chosen != nil {
+		at = chosen.Peek()
+	}
+	if label == "" || n < 0 || row == nil || (chosen != nil && (at < -1 || at >= n)) {
 		panic(fmt.Sprintf("data: VirtualList %q needs a row count, rows and a choice in range", label))
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Height(height(o.Height)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
-	list := o.State
-	if list == nil {
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-		list = ui.NewSignal(ui.ListState{})
-	}
-	list.Selected, list.RoundRows = chosen, true
-	// The knob belongs to the list, not to whatever wraps it:
-	// a host that paints a chosen row itself, on top of what
-	// the list paints, gives the choice two looks, and the
-	// focus picks which one shows. Set it here so State stays
-	// an escape hatch rather than the main road.
-	list.KeepAccent = o.KeepAccent
-	// Same reason as KeepAccent: the row's drag is the list's business, so
-	// a host passing its own State cannot lose the option by accident, and
-	// a list built without one must not keep a value maker from before.
-	list.DragRows = o.DragRows
 	root.Children(func() {
-		l := ui.List(list, n, func(i int) {
+		l := ui.List(index(n), func(i int) int { return i }, func(i int, listRow ui.ListRow) {
 			pad := o.RowPadding
 			if pad == 0 {
 				pad = theme.InsetRow
 			}
-			// TODO(mygo 1.0): .Padding(pad.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			r := ui.Row().Style(s.Width(s.Fill), s.Padding(pad.Pad()))
-			kit.Arrive(r, s.Transform{Y: t.Space(2)}, 0).Children(func() { row(i) })
+			kit.Arrive(r, s.Transform{Y: t.Space(2)}, 0).Children(func() { row(i, listRow) })
 		}).Label(label).Style(s.Grow(1))
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// The knob belongs to the list, not to whatever wraps it: a host that
+		// paints a chosen row itself, on top of what the list paints, gives the
+		// choice two looks, and the focus picks which one shows.
+		if chosen != nil {
+			l.Select(chosen)
+		}
+		if o.KeepAccent {
+			l.KeepAccent()
+		}
+		if o.DragRows != nil {
+			l.DragRows(o.DragRows)
+		}
 		l.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Select)
-			// chosen may be nil, so the index is only read when there is one.
+			// chosen may be nil, so the index is only read when there is one:
+			// the signal holds the row the user just took, where the pointer
+			// it mirrors lands a tick after this handler.
 			if chosen != nil {
-				kit.Log("VirtualList", "chose", "index", *chosen)
+				at := chosen.Peek()
+				kit.Log("VirtualList", "chose", "index", at)
+				if o.Picked != nil {
+					o.Picked(at)
+				}
 			} else {
 				kit.Log("VirtualList", "moved")
 			}

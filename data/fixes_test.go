@@ -46,9 +46,8 @@ func TestJSONTreeSlashKeys(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"a":{"b":{"x":1}},"a/b":{"y":2}}`), &v); err != nil {
 		t.Fatal(err)
 	}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
-	var open ui.Selection[string]
-	tt := ui.NewTester(func() { JSONTree("Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
+	open := ui.NewSet[string]()
+	tt := ui.NewTester(func() { JSONTree("Payload", v, open, JSONTreeOptions{}) }, 400, 400)
 	for _, k := range []string{"$", "a", "b"} {
 		click(t, tt, "Expand "+k)
 		settles(t, tt, k)
@@ -99,7 +98,7 @@ func TestReorderListRowsSlide(t *testing.T) {
 	}
 	tt.Advance(60 * time.Millisecond)
 	mid := find(t, tt, "d").Y
-	if !tt.FramePending() || mid <= slot+1 || mid > old+1 {
+	if !tt.FrameRequested() || mid <= slot+1 || mid > old+1 {
 		t.Errorf("mid-slide d at %v, want between %v and %v", mid, slot, old)
 	}
 	settles(t, tt, "slide")
@@ -111,25 +110,27 @@ func TestReorderListRowsSlide(t *testing.T) {
 	before := find(t, tt, "d").Y
 	tt.Key(ui.Alt, ui.KeyUp)
 	tt.Frame()
-	if y := find(t, tt, "d").Y; y < before-6 || y > before+6 {
+	// The row goes on from where it showed rather than starting the new slide
+	// over: it keeps moving up, and no further in one frame than a row's
+	// height, which is what a jump back to either place would cost it.
+	if y := find(t, tt, "d").Y; y > before-1 || y < before-(old-slot) {
 		t.Errorf("interrupted slide jumped from %v to %v", before, y)
 	}
 	settles(t, tt, "second slide")
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Key(ui.Alt, ui.KeyDown)
 	tt.Frame()
-	if a := find(t, tt, "a"); tt.FramePending() || find(t, tt, "d").Y != a.Y+old-slot {
-		t.Errorf("reduced motion: pending %v, a %v, d %v", tt.FramePending(), a, find(t, tt, "d"))
+	if a := find(t, tt, "a"); tt.FrameRequested() || find(t, tt, "d").Y != a.Y+old-slot {
+		t.Errorf("reduced motion: pending %v, a %v, d %v", tt.FrameRequested(), a, find(t, tt, "d"))
 	}
 }
 
 func TestColumnPickerRowsSlide(t *testing.T) {
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
-	order, hidden := []string{"Name", "Age", "Role"}, ui.Selection[string]{}
-	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, &hidden) }, 400, 400)
+	order, hidden := []string{"Name", "Age", "Role"}, ui.NewSet[string]()
+	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, hidden) }, 400, 400)
 	settles(t, tt, "list")
 	r, slot := find(t, tt, "Role"), find(t, tt, "Age").Y
-	tt.ClickAt(r.X+r.W+40, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W + 40, Y: r.Y + r.H/2})
 	tt.Key(ui.Alt, ui.KeyUp)
 	tt.Advance(60 * time.Millisecond)
 	mid := find(t, tt, "Role").Y

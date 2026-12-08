@@ -24,6 +24,26 @@ func caught(fn func()) (s string) {
 	return s
 }
 
+// weighed orders rows by an order's column, as an app does when the table
+// reports one: the component names the column and the app sorts.
+func weighed(rows [][]string, o ui.SortOrder) [][]string {
+	out := slices.Clone(rows)
+	slices.SortStableFunc(out, func(a, b []string) int {
+		n := 0
+		switch o.Column {
+		case "name":
+			n = compare(a[0], b[0])
+		case "size":
+			n = compare(a[1], b[1])
+		}
+		if o.Descending {
+			return -n
+		}
+		return n
+	})
+	return out
+}
+
 // TestGridTableWeighsByColumnID is why a grid table takes the kernel's
 // columns: a header click names the column by its ID, which is what the app
 // weighs its rows by, and not by the heading's text.
@@ -34,30 +54,21 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	sort, sorted, changed := ui.SortOrder{}, 0, 0
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.ListState{Sort: &sort}
+	// The rows follow the order the table reports. A view is made
+	// once in 1.0, so the app keeps the order it was told in a signal
+	// and shows the table again under it.
+	order := ui.NewSignal(ui.SortOrder{})
 	tt := ui.NewTester(func() {
-		rows := slices.Clone(files)
-		slices.SortStableFunc(rows, func(a, b []string) int {
-			n := 0
-			switch sort.Column {
-			case "name":
-				n = compare(a[0], b[0])
-			case "size":
-				n = compare(a[1], b[1])
-			}
-			if sort.Descending {
-				return -n
-			}
-			return n
+		ui.DynamicOn(order.Get, func(o ui.SortOrder) {
+			sort = o
+			rows := weighed(files, o)
+			GridTable("Files", cols, len(rows), func(r, col int) {
+				ui.Text(rows[r][col])
+			}, GridTableOptions{Sort: &sort, Sorted: func() {
+				sorted++
+				order.Set(sort)
+			}}).OnChange(func() { changed++ })
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if GridTable("Files", &list, cols, len(rows), func(r, col int) {
-			ui.Text(rows[r][col])
-		}, GridTableOptions{Sorted: func() { sorted++ }}).Changed() {
-			changed++
-		}
 	}, 500, 300)
 	settles(t, tt, "rows")
 	if changed != 0 {
@@ -95,12 +106,12 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	// nothing else about it.
 	heard, moved := baseline(), changed
 	r := find(t, tt, "Name")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
+	tt.PressButton(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 1)
 	for i := 1; i <= 8; i++ {
-		tt.Move(r.X+r.W/2+5*float32(i), r.Y+r.H/2)
+		tt.MoveTo(ui.Point{X: r.X + r.W/2 + 5*float32(i), Y: r.Y + r.H/2})
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.Release(r.X+r.W/2+40, r.Y+r.H/2)
+	tt.ReleaseButton(ui.Point{X: r.X + r.W/2 + 40, Y: r.Y + r.H/2}, 0)
 	tt.Frame()
 	if moved == changed {
 		t.Errorf("a column dragged past another left the frame silent")
@@ -118,10 +129,12 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 func TestGridTableSortable(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name", Sortable: true}, {Title: "Note", ID: "note"}}
 	sort := ui.SortOrder{}
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.ListState{Sort: &sort}
+	order := ui.NewSignal(ui.SortOrder{})
 	tt := ui.NewTester(func() {
-		GridTable("Files", &list, cols, 1, func(r, col int) { ui.Text("Ada") }, GridTableOptions{})
+		ui.DynamicOn(order.Get, func(o ui.SortOrder) {
+			sort = o
+			GridTable("Files", cols, 1, func(r, col int) { ui.Text("Ada") }, GridTableOptions{Sort: &sort, Sorted: func() { order.Set(sort) }})
+		})
 	}, 500, 300)
 	settles(t, tt, "rows")
 	if a, ok := tt.AccessByRole(ui.RoleColumnHeader, "Note"); !ok || a.Sort != ui.SortNone {
@@ -139,7 +152,7 @@ func TestGridTableSortable(t *testing.T) {
 func TestGridTableFrame(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}}
 	tt := ui.NewTester(func() {
-		GridTable("Files", nil, cols, 0, func(int, int) {}, GridTableOptions{})
+		GridTable("Files", cols, 0, func(int, int) {}, GridTableOptions{})
 	}, 400, 200)
 	settles(t, tt, "empty")
 	if !tt.HasText("No rows") {
@@ -153,8 +166,6 @@ func TestGridTableFrame(t *testing.T) {
 	}
 	// The room a table is given is its own: rows scroll inside it instead of
 	// pushing the toolbar off the page.
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.ListState{}
 	rows := make([][]string, 500)
 	for i := range rows {
 		rows[i] = []string{strconv.Itoa(i)}
@@ -164,7 +175,7 @@ func TestGridTableFrame(t *testing.T) {
 			// A toolbar above: the table gets the room left, which is the
 			// only box its rows can scroll in.
 			ui.Text("Toolbar").Style(style.NoShrink(true))
-			GridTable("Rows", &list, cols, len(rows), func(r, col int) {
+			GridTable("Rows", cols, len(rows), func(r, col int) {
 				ui.Text(rows[r][col])
 			}, GridTableOptions{Fill: true})
 		})
@@ -178,11 +189,10 @@ func TestGridTableFrame(t *testing.T) {
 	}
 	// Two rows are no tall table, but the room it was offered is its own:
 	// the frame ends where the page does, rather than under the last row.
-	short := ui.ListState{}
 	room := ui.NewTester(func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			ui.Text("Toolbar").Style(style.NoShrink(true))
-			GridTable("Few", &short, cols, 2, func(r, col int) {
+			GridTable("Few", cols, 2, func(r, col int) {
 				ui.Text(rows[r][col])
 			}, GridTableOptions{Fill: true})
 		})
@@ -193,7 +203,7 @@ func TestGridTableFrame(t *testing.T) {
 	}
 	panics(t, "no columns", func() {
 		render(func() {
-			GridTable("x", nil, nil, 0, func(int, int) {}, GridTableOptions{})
+			GridTable("x", nil, 0, func(int, int) {}, GridTableOptions{})
 		})
 	})
 	// Two columns sharing an ID would share the width, the place and the order
@@ -203,7 +213,7 @@ func TestGridTableFrame(t *testing.T) {
 	twins := []ui.TableColumn{{Title: "A"}, {Title: "B", ID: "A"}}
 	if got := caught(func() {
 		render(func() {
-			GridTable("x", nil, twins, 0, func(int, int) {}, GridTableOptions{})
+			GridTable("x", twins, 0, func(int, int) {}, GridTableOptions{})
 		})
 	}); !strings.Contains(got, "by ID") {
 		t.Errorf("twin columns: %q, want the complaint about their ID", got)
@@ -216,14 +226,11 @@ func TestGridTablePicks(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}, {Title: "Size", ID: "size", Width: 60}}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	choice, picked, submitted := -1, 0, 0
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.ListState{Selected: &choice}
 	tt := ui.NewTester(func() {
-		list.Label = func(i int) string { return files[i][0] }
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
-			GridTable("Files", &list, cols, len(files), func(r, col int) {
+			GridTable("Files", cols, len(files), func(r, col int) {
 				ui.Text(files[r][col])
-			}, GridTableOptions{Fill: true, Picked: func(int) { picked++ },
+			}, GridTableOptions{Fill: true, Chosen: &choice, Picked: func(int) { picked++ },
 				Submitted: func(int) { submitted++ }})
 		})
 	}, 500, 300)
@@ -245,11 +252,12 @@ func TestGridTablePicks(t *testing.T) {
 	}
 	cues(t, before)
 	// The same row twice is a double click, which submits as Enter does and
-	// reports no choice that never moved.
+	// reports no choice that never moved. The tester counts the presses of
+	// a double click itself; two presses a frame apart are two single ones.
 	before = baseline()
 	r := find(t, tt, "beta")
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.PressButton(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 2)
+	tt.ReleaseButton(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
 	tt.Frame()
 	if submitted != 2 || picked != 1 {
 		t.Fatalf("double click: submitted %d, picked %d", submitted, picked)

@@ -17,19 +17,20 @@ type Column struct {
 	End bool
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // TableOptions tune a Table.
 type TableOptions struct {
 	// Empty shows while there are no rows.
 	Empty string
 	// Height scrolls the rows within it; zero shows them all.
 	Height float32
-	// State keeps the choice and the offset outside the frame, e.g. across
-	// routes. Its Selected is the chosen row, Label names it for the keyboard.
-	State *ui.ListState
+	// Chosen is the chosen row, -1 for none: the scroll box keeps the
+	// arrow keys on it and the caller keeps it across frames. The view
+	// follows it both ways, so a row chosen by the user lands here and
+	// a row the app picks lights up.
+	Chosen *int
 	// Fill virtualizes rows into the room the table is given. Height wins.
 	Fill bool
-	// Picked reports the row chosen in this frame.
+	// Picked reports the row chosen.
 	Picked func(row int)
 	// Submitted reports Enter or a double click on the chosen row.
 	Submitted func(row int)
@@ -43,59 +44,61 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 		panic(fmt.Sprintf("data: Table %q needs a row count and cells", label))
 	}
 	def(&o.Empty, "No rows")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := frame(label)
-	list := o.State
-	if list == nil {
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-		list = ui.NewSignal(ui.ListState{})
+	var chosen *ui.Signal[int]
+	if o.Chosen != nil {
+		chosen = host(o.Chosen)
 	}
+	sized := o.Fill && o.Height == 0 || o.Height > 0
 	row := func(i int) {
-		line(hovered(false), cols, nil, func(col int) { cell(i, col) })
+		// A scroll box paints the chosen row itself; a table showing every
+		// row has no list to ask, so its rows carry the choice instead.
+		var lit func() bool
+		if chosen != nil && !sized {
+			lit = func() bool { return chosen.Get() == i }
+		}
+		r := line(hovered(lit), cols, nil, func(col int) { cell(i, col) })
+		if chosen != nil && !sized {
+			r.OnClick(func() { chosen.Set(i) })
+		}
 	}
-	if o.Fill && o.Height == 0 {
+	if sized {
 		// A list needs a box to scroll in, so the table takes its share
 		// of the room rather than the height its rows happen to need.
-		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Grow(1)).Style(s.MinHeight(0))
+		root.Style(s.Grow(1), s.MinHeight(0))
 	}
 	root.Children(func() {
 		head(root, "Table", cols, sort, nil)
-		var rows ui.Element
+		p := picks{chosen: chosen, activate: o.Submitted}
+		h := o.Height
 		if o.Fill && o.Height == 0 {
 			// The rows come and go as the box scrolls, rather than every one of
 			// them being built at once.
-			rows = ui.List(list, n, row).Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
-		} else {
-			rows = body(root, list, n, o.Height, row)
+			h = -1
 		}
-		picks(rows, root, list, o)
+		body(root, n, h, p, row)
+		if chosen != nil && o.Picked != nil {
+			ui.Watch(chosen.Get, func(v, was int) {
+				if v == was || !valid(v, n) {
+					return
+				}
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("Table", "chose", "index", v)
+				o.Picked(v)
+			})
+		}
 		if n == 0 {
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Empty).Style(s.Padding(t.Space(3)))
 		}
 	})
 	return root
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-// picks turns the list's notices into the options' callbacks. A table that
-// shows every row has no list to ask, so it reports nothing.
-func picks(rows, root ui.Element, list *ui.ListState, o TableOptions) {
-	if o.Picked == nil && o.Submitted == nil || list.Selected == nil {
-		return
-	}
-	rows.OnChange(func() {
-		root.SetChanged()
-		sound.Play(sound.Select)
-		kit.Log("Table", "chose", "index", *list.Selected)
-		if o.Picked != nil {
-			o.Picked(*list.Selected)
-		}
-	})
-	if rows.Submitted() && o.Submitted != nil {
-		o.Submitted(*list.Selected)
-	}
+// picks is what a scrolled list's rows tell the component: the row chosen,
+// and the row activated by Enter or a double click.
+type picks struct {
+	chosen   *ui.Signal[int]
+	activate func(row int)
 }

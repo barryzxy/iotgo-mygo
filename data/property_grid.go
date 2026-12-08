@@ -36,27 +36,28 @@ func PropertyGrid(label string, props []Property) ui.Element {
 		}
 	}
 	unique("PropertyGrid", label, names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := frame(label)
 	root.Children(func() {
 		for i, p := range props {
-			row := hovered(false).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Key(i)
+			row := hovered(nil).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Key(i)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*30*time.Millisecond).Children(func() {
-				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(p.Name).Style(s.Width(t.Space(36)), s.NoShrink(true), s.SingleLine(true))
+				// The editor writes a signal in 1.0, so the property it stands
+				// for is bridged both ways: the edit lands in the host's pointer
+				// and a value the app sets reaches the input.
 				var e ui.Element
 				switch v := p.Value.(type) {
 				case *string:
-					e = ui.TextInput(v).Label(p.Name).Style(s.Grow(1))
+					e = ui.TextInput(host(v)).Label(p.Name).Style(s.Grow(1))
 				case *bool:
-					// TODO(mygo 1.0): ui.Switch takes a label in 1.0, as Checkbox does: ui.Switch(on, "Label")
-					e = ui.Switch(v).Label(p.Name)
+					e = ui.Switch(host(v), p.Name)
 				case *float64:
 					step := p.Step
 					if step == 0 {
 						step = 1
 					}
-					e = ui.NumberInput(v, p.Min, p.Max, step).Label(p.Name).Style(s.Grow(1))
+					e = ui.NumberInput(host(v), p.Min, p.Max, step).Label(p.Name).Style(s.Grow(1))
 				default:
 					panic(fmt.Sprintf("data: PropertyGrid %q cannot edit %T", label, p.Value))
 				}

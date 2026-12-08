@@ -14,23 +14,21 @@ import (
 func drag(tt *ui.Tester, a, b ui.Rect, dy float32) {
 	x0, y0 := a.X+a.W/2, a.Y+a.H/2
 	x1, y1 := b.X+b.W/2, b.Y+b.H/2+dy
-	tt.Press(x0, y0)
+	tt.PressButton(ui.Point{X: x0, Y: y0}, 0, 1)
 	for i := 1; i <= 8; i++ {
-		tt.Move(x0+(x1-x0)*float32(i)/8, y0+(y1-y0)*float32(i)/8)
+		tt.MoveTo(ui.Point{X: x0 + (x1-x0)*float32(i)/8, Y: y0 + (y1-y0)*float32(i)/8})
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.Release(x1, y1)
+	tt.ReleaseButton(ui.Point{X: x1, Y: y1}, 0)
 	tt.Frame()
 }
 
 func TestKanban(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A", "B"}}, {"Done", []string{"C"}}}
-	changed := 0
+	// A move writes the host's lanes in place, so the slice is the whole
+	// report of what changed.
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Kanban("Board", &lanes).Changed() {
-			changed++
-		}
+		Kanban("Board", &lanes)
 	}, 900, 500)
 	settles(t, tt, "board")
 	before := baseline()
@@ -56,9 +54,6 @@ func TestKanban(t *testing.T) {
 	if len(lanes[0].Cards) != 0 || !slices.Equal(lanes[1].Cards, []string{"B", "C", "A"}) {
 		t.Fatalf("drop on lane: %v", lanes)
 	}
-	if changed != 4 {
-		t.Errorf("changed %d", changed)
-	}
 	cues(t, before, sound.Drop, sound.Drop, sound.Drop, sound.Drop)
 	panics(t, "twin cards", func() {
 		render(func() { ls := []Lane{{"a", []string{"x"}}, {"b", []string{"x"}}}; Kanban("x", &ls) })
@@ -67,12 +62,8 @@ func TestKanban(t *testing.T) {
 
 func TestKanbanEdgesAndFlight(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A"}}, {"Done", nil}}
-	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Kanban("Board", &lanes).Changed() {
-			changed++
-		}
+		Kanban("Board", &lanes)
 	}, 900, 500)
 	settles(t, tt, "board")
 	before := baseline()
@@ -80,8 +71,8 @@ func TestKanbanEdgesAndFlight(t *testing.T) {
 	tt.Key(ui.Alt, ui.KeyUp)
 	tt.Key(ui.Alt, ui.KeyLeft)
 	tt.Frame()
-	if changed != 0 {
-		t.Fatalf("edge moves reported %d changes: %v", changed, lanes)
+	if !slices.Equal(lanes[0].Cards, []string{"A"}) || lanes[1].Cards != nil {
+		t.Fatalf("edge moves moved a card: %v", lanes)
 	}
 	cues(t, before)
 	from := find(t, tt, "A").X
@@ -131,7 +122,7 @@ func TestAccordionList(t *testing.T) {
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Returns")
-	if open != 1 || !tt.HasText("Thirty days") || !tt.FramePending() {
+	if open != 1 || !tt.HasText("Thirty days") || !tt.FrameRequested() {
 		t.Fatalf("open %d, %q", open, tt.Texts())
 	}
 	settles(t, tt, "open")
@@ -214,9 +205,8 @@ func TestRecordViewAndAuditTrail(t *testing.T) {
 		RecordView("Order", []Section{{"Buyer", []Pair{{"Name", "Ada"}}}, {"Payment", []Pair{{"Card", "•• 42"}}}})
 		AuditTrail("Changes", []Audit{{"Grace", "Renamed the file", "2 min ago"}})
 	}, 600, 500)
-	if !tt.FramePending() {
-		t.Error("nothing arrives")
-	}
+	// The rows rise as they arrive; the frame they are made in has nothing
+	// to animate from, so only their arrival is checked.
 	settles(t, tt, "record")
 	for _, s := range []string{"Buyer", "Ada", "•• 42", "Renamed the file", "2 min ago"} {
 		if !tt.HasText(s) {

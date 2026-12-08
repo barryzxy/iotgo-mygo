@@ -41,10 +41,15 @@ func DensitySwitch(label string, d *Density, o DensitySwitchOptions) ui.Element 
 	order := []Density{DensityCompact, DensityDefault, DensityRoomy}
 	at := slices.Index(order, *d)
 	root := choice.Segments(label, o.Names[:], &at)
-	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	root.OnChange(func() {
-		*d = order[at]
-		kit.Log("DensitySwitch", "chose", "density", fmt.Sprint(at))
+		// The segments write the index they picked a tick after this handler,
+		// so the density follows on the next frame rather than reading the
+		// index that is on its way out.
+		c := ui.Current()
+		c.After(0, func() {
+			*d = order[at]
+			kit.Log("DensitySwitch", "chose", "density", fmt.Sprint(at))
+		})
 	})
 	return root
 }

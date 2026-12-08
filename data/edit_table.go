@@ -30,62 +30,71 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 		}
 	}
 	def(&o.Edit, "Edit %s, row %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := frame(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.NewSignal(ui.ListState{})
-	draft := ui.NewSignal("")
-	drafted := ui.NewSignal([2]int{-1, -1})
-	if *at != *drafted {
-		*drafted = *at
-		if at[0] >= 0 {
-			*draft = rows[at[0]][at[1]]
-		}
+	// where the editor is follows the field either way: opening a cell writes
+	// it, and a cell the app chose from the outside reaches the view a tick
+	// later.
+	where := host(at)
+	// The draft starts at the cell that is open, given to the signal
+	// as it is made: a write while the view is built would only
+	// report, never start one.
+	start := ""
+	if at[0] >= 0 {
+		start = rows[at[0]][at[1]]
 	}
+	draft := ui.NewSignal(start)
+	// Opening a cell copies its text into the draft, so Escape throws the edit
+	// away without touching the row.
+	ui.Watch(where.Get, func(v, was [2]int) {
+		if v != was && v[0] >= 0 {
+			draft.Set(rows[v[0]][v[1]])
+		}
+	})
 	root.Children(func() {
 		head(root, "EditTable", cols, nil, nil)
-		body(root, list, len(rows), o.Height, func(i int) {
-			line(hovered(false), cols, nil, func(col int) {
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if *at == [2]int{i, col} {
-					in := ui.TextInput(draft).Label(cols[col].Title).Style(s.Width(s.Fill)).AutoFocus().Key(*at)
-					// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-					// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-					switch {
-					case in.Submitted():
-						rows[i][col], *at = *draft, [2]int{-1, -1}
-						root.SetChanged()
+		body(root, len(rows), o.Height, picks{}, func(i int) {
+			line(hovered(nil), cols, nil, func(col int) {
+				// Each cell shows its text or its editor as where says: 1.0's
+				// view is assembled once, so the choice of the two is a bound
+				// branch rather than a build-time test.
+				ui.Show(func() bool { return where.Get() == [2]int{i, col} }, func() {
+					in := ui.TextInput(draft)
+					in.Label(cols[col].Title)
+					in.OnSubmit(func() {
+						rows[i][col] = draft.Peek()
+						where.Set([2]int{-1, -1})
 						sound.Play(sound.Success)
 						kit.Log("EditTable", "saved", "row", i, "column", col)
-					case in.Shortcut(0, ui.KeyEscape):
-						*at = [2]int{-1, -1}
-						root.SetChanged()
+					})
+					in.OnShortcut(0, ui.KeyEscape, func() {
+						where.Set([2]int{-1, -1})
 						// The editor leaves with the change discarded.
 						sound.Play(sound.Close)
 						kit.Log("EditTable", "cancelled")
+					})
+					in.AutoFocus()
+					in.Style(s.Width(s.Fill))
+				}, func() {
+					side := s.Start
+					if cols[col].End {
+						side = s.End
 					}
-					return
-				}
-				side := s.Start
-				if cols[col].End {
-					side = s.End
-				}
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := ui.ButtonBase().Label(fmt.Sprintf(o.Edit, cols[col].Title, i+1)).Style(s.Width(s.Fill), s.Justify(side), s.Padding(t.Space(1), 0), s.Radius(t.Radius/2))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					return s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
-				}, ui.Snappy).Get)).Children(func() {
-					ui.Text(rows[i][col]).Style(s.SingleLine(true))
-				})
-				kit.Click(b, sound.Open, func() {
-					*at, *draft, *drafted = [2]int{i, col}, rows[i][col], [2]int{i, col}
-					root.SetChanged()
-					kit.Log("EditTable", "editing", "row", i, "column", col)
+					b := ui.ButtonBase().Label(fmt.Sprintf(o.Edit, cols[col].Title, i+1)).Style(s.Width(s.Fill), s.Justify(side), s.Padding(t.Space(1), 0), s.Radius(t.Radius/2))
+					bHot := kit.
+						Hover(b)
+
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
+					}, ui.Snappy).Get)).Children(func() {
+						// The text reads the row as it paints, so a save shows
+						// the new cell without the table being made again.
+						ui.Text(func() string { return rows[i][col] }).Style(s.SingleLine(true))
+					})
+					kit.Click(b, sound.Open, func() {
+						where.Set([2]int{i, col})
+						kit.Log("EditTable", "editing", "row", i, "column", col)
+					})
 				})
 			})
 		})

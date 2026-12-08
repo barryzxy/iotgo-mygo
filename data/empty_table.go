@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -15,10 +16,14 @@ import (
 type EmptyTableOptions struct {
 	// Icon is a Lucide name; "inbox" when empty.
 	Icon string
+	// Act is what the action asks for, once the button is pressed.
+	// The button keeps its own press — the cue and the note — so a
+	// host that only needs the sentence to go away still hears the tap.
+	Act func()
 }
 
 // EmptyTable is a table head over a message and action.
-func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOptions) (root, act ui.Element) {
+func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOptions) ui.Element {
 	c := ui.Current()
 	columns("EmptyTable", label, cols)
 	if text == "" || action == "" {
@@ -26,21 +31,26 @@ func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOp
 	}
 	def(&o.Icon, "inbox")
 	icon.Must(o.Icon)
-	t := c.Theme()
-	root = frame(label)
+	t := ui.Untrack(c.Theme)
+	root := frame(label)
 	root.Children(func() {
 		head(root, "EmptyTable", cols, nil, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		box := ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(theme.InsetSection.Pad()))
 		kit.Arrive(box, s.Transform{Y: t.Space(2)}, 0).Children(func() {
 			ui.Icon(icon.Must(o.Icon)).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.TextColor(s.Palette.TextMuted))
 			kit.Muted(text)
-			act = button.Solid(action).Style(s.AlignSelf(s.Center))
+			act := button.Solid(action).Style(s.AlignSelf(s.Center))
+			// 1.0 builds the view once, so the handler lives on the button the
+			// component makes instead of on one handed back: the tap plays even
+			// when the host has nothing to do but forget the table.
+			act.OnClick(func() {
+				sound.Play(sound.Tap)
+				kit.Log("EmptyTable", "action")
+				if o.Act != nil {
+					o.Act()
+				}
+			})
 		})
 	})
-	act.OnClick(func() {
-		kit.Log("EmptyTable", "action")
-	})
-	return root, act
+	return root
 }

@@ -36,12 +36,12 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 400, 600, 1) }
+func render(view func()) { ui.Render(view, 400, 600, 1) }
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Errorf("%s still moving", what)
 	}
 }

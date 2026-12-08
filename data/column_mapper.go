@@ -38,33 +38,29 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 			panic(fmt.Sprintf("data: ColumnMapper %q maps to %q, not a field", label, m))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	options := append([]string{o.Skip}, fields...)
 	root := frame(label).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
 	return root.Children(func() {
 		for i, src := range sources {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
-			mapped := (*mapping)[i] != ""
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Children(func() {
 				ui.Text(src).Style(s.Grow(1), s.SingleLine(true))
 				arrow := ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				arrow.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(mapped)) }, ui.Snappy).Get))
+				// The arrow reads the mapping each frame it moves, so a row
+				// mapped after the view was made still turns accent.
+				arrow.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit((*mapping)[i] != "")) }, ui.Snappy).Get))
 				pick := (*mapping)[i]
 				if pick == "" {
 					pick = o.Skip
 				}
-				// TODO(mygo 1.0): .Width(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				choice.Dropdown(fmt.Sprintf(o.Map, src), options, &pick).Style(s.Width(t.Space(44))).OnChange(func() {
-					(*mapping)[i] = pick
-					if pick == o.Skip {
-						(*mapping)[i] = ""
+				// The arrow follows the mapping as it is written, and the
+				// choice reports the pick it made: the pointer it also writes
+				// lands a tick after this handler.
+				choice.Select(fmt.Sprintf(o.Map, src), choice.SelectOptions[string]{Items: options, Selected: &pick, Changed: func(v string) {
+					if v == o.Skip {
+						v = ""
 					}
+					(*mapping)[i] = v
 					root.SetChanged()
 					n := 0
 					for _, m := range *mapping {
@@ -73,7 +69,7 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 						}
 					}
 					kit.Log("ColumnMapper", "mapped", "index", i, "mapped", n)
-				})
+				}}).Style(s.Width(t.Space(44)))
 			}).Key(src)
 
 		}

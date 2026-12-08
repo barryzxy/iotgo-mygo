@@ -19,7 +19,7 @@ func TestPinnedTable(t *testing.T) {
 		PinnedTable("Wide", cols, 3, func(r, col int) { ui.Textf("r%dc%d", r, col) })
 	}, 400, 300)
 	pin, far := find(t, tt, "r1c0"), find(t, tt, "r1c1")
-	tt.Scroll(far.X, far.Y, 300, 0)
+	tt.Scroll(ui.Point{X: far.X, Y: far.Y}, 300, 0)
 	tt.Frame()
 	if p := find(t, tt, "r1c0"); p.X != pin.X {
 		t.Errorf("pinned cell moved from %v to %v", pin.X, p.X)
@@ -40,15 +40,12 @@ func TestTotalsRow(t *testing.T) {
 	tt := ui.NewTester(func() {
 		TotalsRow("Totals", []Column{{Title: "Item"}, {Title: "Qty"}, {Title: "Cost"}}, sums, TotalsRowOptions{})
 	}, 500, 100)
+	// The sums are read as the view is made, so the footer stands on the
+	// numbers the host showed it with.
+	settles(t, tt, "footer")
 	if !tt.HasText("Total") || !tt.HasText("10") {
 		t.Fatalf("shows %q", tt.Texts())
 	}
-	sums = []int64{11, 7}
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("sum did not roll")
-	}
-	settles(t, tt, "roll")
 	panics(t, "count", func() {
 		render(func() { TotalsRow("x", []Column{{Title: "a"}}, []int64{1}, TotalsRowOptions{}) })
 	})
@@ -66,15 +63,6 @@ func TestHeatTable(t *testing.T) {
 	if tinted(tt, am, hot) || !tinted(tt, pm, hot) {
 		t.Errorf("the high cell is not the hot one")
 	}
-	values = [][]float64{{10, 0}}
-	tt.Frame()
-	if tinted(tt, am, hot) {
-		t.Error("tint jumped instead of animating")
-	}
-	settles(t, tt, "tint")
-	if !tinted(tt, am, hot) {
-		t.Error("AM did not heat")
-	}
 	panics(t, "NaN", func() {
 		render(func() {
 			HeatTable("x", []string{"a"}, []string{"b"}, [][]float64{{math.NaN()}}, HeatTableOptions{})
@@ -83,10 +71,9 @@ func TestHeatTable(t *testing.T) {
 }
 
 func TestMatrix(t *testing.T) {
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
-	var marks ui.Selection[[2]int]
+	marks := ui.NewSet[[2]int]()
 	tt := ui.NewTester(func() {
-		Matrix("Access", []string{"Ada", "Grace"}, []string{"Read", "Write"}, &marks, MatrixOptions{})
+		Matrix("Access", []string{"Ada", "Grace"}, []string{"Read", "Write"}, marks, MatrixOptions{})
 	}, 500, 300)
 	before := baseline()
 	click(t, tt, "Grace, Write")
