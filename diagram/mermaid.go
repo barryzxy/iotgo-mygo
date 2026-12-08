@@ -46,7 +46,7 @@ func Mermaid(source string, o MermaidOptions) ui.Element {
 		report(&d, len(source))
 		return d
 	}, func(a, b drawn) bool { return a.in == b.in })
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	// 淡入由 kit.Arrive 的 Enter+Opacity 承担（1.0 的 Transform 没有 Fade 字段）。
 	return kit.Arrive(root.Children(func() {
 		ui.DynamicOn(func() string {
 			t := c.Theme()
@@ -67,8 +67,7 @@ func Mermaid(source string, o MermaidOptions) ui.Element {
 			if label == "" {
 				label = "Diagram"
 			}
-			// TODO(mygo 1.0): .MaxWidth(sc.w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .AspectRatio(sc.w / sc.h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// 尺寸属性挂在 DynamicOn 上：键一变这层就重建，sc 换了新宽高也跟着重读。
 			ui.Box().Style(s.Width(s.Fill), s.MaxWidth(sc.w), s.AspectRatio(sc.w/sc.h)).Role(ui.RoleImage).Label(label).
 				Draw(kit.Inside(0, sc.paint))
 		})

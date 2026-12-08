@@ -19,8 +19,7 @@ type scene struct {
 	runs  []run
 }
 
-// TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
-// run is ink under one transform.
+// run is ink under one transform, its matrix from ui.Identity: zero collapses the plane.
 type run struct {
 	t     ui.Matrix
 	marks []mark
