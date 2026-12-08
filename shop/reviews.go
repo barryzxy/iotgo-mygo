@@ -42,7 +42,7 @@ func Reviews(reviews []Review, o ReviewsOptions) ui.Element {
 	}
 	def(&o.Count, "%d reviews")
 	mean := float64(total) / float64(len(reviews))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(fmt.Sprintf("%.1f", mean))
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

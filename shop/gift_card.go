@@ -21,7 +21,7 @@ func GiftCard(amount float64, currency, message string, o GiftCardOptions) ui.El
 		panic(fmt.Sprintf("shop: GiftCard needs an amount, a currency and a message, got %v", amount))
 	}
 	def(&o.Title, "Gift card")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.MinHeight(t.Space(50)), s.Justify(s.SpaceBetween), s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Radius(t.Radius), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.12)})).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Rotate: -3, Scale: 0.94}, 0)
 	// 光泽扫过改成一次性 ui.Keyframes：旧代码挂在 root 上的按帧动画收进动画值，Draw 每帧读它的进度。

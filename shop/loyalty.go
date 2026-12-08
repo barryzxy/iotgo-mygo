@@ -22,7 +22,7 @@ func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
 	def(&o.Next, "%d points to the next tier")
 	def(&o.Top, "Top tier reached")
 	def(&o.Points, "points")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	share := 1.0
 	if next > 0 {
 		share = float64(points) / (float64(points) + float64(next))

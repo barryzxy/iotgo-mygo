@@ -20,7 +20,7 @@ func FreeShipping(amount, threshold float64, currency string, o FreeShippingOpti
 	}
 	def(&o.Remaining, "%s away from free shipping")
 	def(&o.Free, "Free shipping unlocked")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	done := amount >= threshold
 	// done 由建件参数算出，整张脸只排一次：ink 直接是定色，无需再挂元素动画。
 	ink := t.Accent.Mix(t.Success, unit(done))

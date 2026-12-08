@@ -80,6 +80,9 @@ var migrated1_0 = map[string]bool{
 	// 类目件：按 1.0 收口（主题走 Untrack、装配期读数走 Peek、Draw 里只 Peek），
 	// 三条守卫与 mygo vet 全绿。
 	"home": true,
+	// 类目件续：shop 的主题读法、装配期读数与动画绑定按 1.0 收口，
+	// CartIcon 的 count 改走 *int（视图只跑一次，数字得从信号进来）。
+	"shop": true,
 }
 
 // checkImports enforces downward imports between module packages.

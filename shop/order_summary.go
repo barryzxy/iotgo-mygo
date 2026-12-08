@@ -32,7 +32,7 @@ func OrderSummary(lines []SummaryLine, currency string, o OrderSummaryOptions) u
 	}
 	def(&o.Title, "Order summary")
 	def(&o.Total, "Total")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(o.Title)
 	root.Children(func() {
 		kit.CardHead("receipt", o.Title, nil)

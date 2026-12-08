@@ -36,7 +36,7 @@ func Tracking(events []TrackEvent, o TrackingOptions) ui.Element {
 		}
 	}
 	def(&o.Time, "Jan 2, 15:04")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	rail := func(i int) s.Color {
 		if i <= 0 || i >= len(events) {
 			return s.Palette.Border.Alpha(0)

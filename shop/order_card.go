@@ -36,7 +36,7 @@ func OrderCard(number string, when time.Time, total float64, currency string, st
 	def(&o.Date, "Jan 2, 2006")
 	def(&o.More, "+%d")
 	names := stageNames(&OrderStatusOptions{Placed: o.Placed, Packed: o.Packed, Shipped: o.Shipped, Delivered: o.Delivered})
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink := stageInk(t, status)
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -102,7 +102,7 @@ func OrderCard(number string, when time.Time, total float64, currency string, st
 // track is four segments, filled through the order's stage.
 func track(status OrderStage) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 		for i := range 4 {

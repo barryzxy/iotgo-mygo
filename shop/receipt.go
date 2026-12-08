@@ -29,7 +29,7 @@ func Receipt(number string, items []CartItem, currency string, o ReceiptOptions)
 	def(&o.Title, "Receipt")
 	def(&o.Total, "Total")
 	def(&o.Each, "%d × %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	rule := func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(0), s.BorderColor(s.Palette.Border), s.BorderStyle(s.Dashed), s.BorderWidth(1, 0, 0, 0))
 	}

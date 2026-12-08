@@ -29,7 +29,7 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 	}
 	def(&o.Add, "Add %s")
 	def(&o.Added, "Added %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 每款的“已加入”标志住切片信号：加号变勾、按钮名、弹跳缩放都跟着点选反应，写回宿主 *[]bool。
 	flags := ptrBoolSlice(added)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2.5))).Role(ui.RoleGroup)

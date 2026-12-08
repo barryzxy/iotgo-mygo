@@ -35,7 +35,7 @@ func Returns(items []Product, currency string, reasons []string, selected *int, 
 		panic(fmt.Sprintf("shop: Returns reason %q is not offered", *reason))
 	}
 	def(&o.Reason, "Reason for return")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中项与原因住信号：脸随 sel/reason 反应式换底色、边框与勾。
 	sel := ptrInt(selected)
 	reasonSig := ptrString(reason)

@@ -23,7 +23,7 @@ func Recently(label string, products []Product, currency string) ui.Element {
 			panic(fmt.Sprintf("shop: Recently %q product %q needs an image and a unique name", label, p.Name))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {

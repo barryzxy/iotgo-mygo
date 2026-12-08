@@ -30,7 +30,7 @@ func Categories(categories []Category, selected *int, o CategoriesOptions) ui.El
 	}
 	def(&o.Item, "%d item")
 	def(&o.Items, "%d items")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选择态住信号：点中某块时其余块的选中样式（描边、底色、徽标）随之反应，
 	// ptrInt 把信号写回宿主的 *int。
 	sel := ptrInt(selected)

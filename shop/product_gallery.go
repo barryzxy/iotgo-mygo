@@ -33,7 +33,7 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 	def(&o.Item, "Image %d")
 	def(&o.Previous, "Previous image")
 	def(&o.Next, "Next image")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中的下标住信号：主图、计数、箭头禁用态、缩略图勾选都随它变。
 	sel := ptrInt(selected)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)

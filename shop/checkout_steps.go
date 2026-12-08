@@ -35,7 +35,7 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 	def(&o.Shipping, "Shipping")
 	def(&o.Payment, "Payment")
 	def(&o.Done, "Done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	names := [...]string{o.Cart, o.Shipping, o.Payment, o.Done}
 	// 当前步骤住信号，连接线填充、圆点描边、名称粗细都随点击反应，并写回宿主的 *CheckoutStep。
 	cur := ui.NewSignal(*current)

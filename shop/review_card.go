@@ -25,7 +25,7 @@ func ReviewCard(review Review, helpful *bool, o ReviewCardOptions) ui.Element {
 		panic(fmt.Sprintf("shop: ReviewCard by %q needs bound state", review.Author))
 	}
 	def(&o.Helpful, "Helpful (%d)")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// helpful 住信号：票数、按钮脸与拇指抬起动画都随它变。
 	helpfulSig := ptrBool(helpful)
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Role(ui.RoleGroup).Label(review.Author)

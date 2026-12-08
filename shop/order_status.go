@@ -49,7 +49,7 @@ func OrderStatus(current OrderStage, o OrderStatusOptions) ui.Element {
 		panic(fmt.Sprintf("shop: OrderStatus needs a stage up to Delivered, got %d", current))
 	}
 	names := stageNames(&o)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.Width(style.Fill), style.Align(style.Start)).Role(ui.RoleGroup)
 	root.Children(func() {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

@@ -39,7 +39,7 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 	def(&o.Color, "Color")
 	def(&o.Size, "Size")
 	def(&o.Stock, "%d left")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 两组选择各住一个信号，写回宿主的 color/size；按钮高亮与页脚名称都跟着它反应。
 	pick := [2]*ui.Signal[int]{ptrInt(color), ptrInt(size)}
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Role(ui.RoleGroup)

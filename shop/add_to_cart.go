@@ -26,7 +26,7 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 	}
 	def(&o.Label, "Add to cart")
 	def(&o.Added, "Added")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start))
 	// 1.0 的组件只跑一次：飞行次数与起点放信号里，flying 做成 memo 让脸跟着变。
 	flight := ui.NewSignal(0)
@@ -109,7 +109,7 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 		})
 		ui.Show(flying.Get, func() {
 			dot = ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).
-				Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Key(flight.Get())
+				Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Key(flight.Peek())
 			dotMade = true
 			// 关键帧值走绑定：位移/缩放/透明度都在绘制期读 fly，不再挂在元素上。
 			dot.Style(s.X(func() float32 { return t.Space(20) * fly.Get() }), s.Y(func() float32 { return -t.Space(10) * fly.Get() * (2 - fly.Get()) }),

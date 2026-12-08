@@ -26,7 +26,7 @@ func FlashSale(title string, ends time.Time, o FlashSaleOptions) ui.Element {
 	def(&o.Hours, "hrs")
 	def(&o.Minutes, "min")
 	def(&o.Seconds, "sec")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 1.0 的视图只跑一次，倒计时靠“当前时间”信号驱动：沿用 display.CountdownTo 的
 	// tick 递归——每跳把 clock 推进到 c.Now()，再 c.After 到下一个整点秒续订；到点即停跳并置 ended。
 	clock := ui.NewSignal(c.Now())

@@ -35,7 +35,7 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 	def(&o.None, "No questions yet. Be the first to ask.")
 	def(&o.Q, "Q")
 	def(&o.A, "A")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 草稿与问题表都住信号：草稿框直接绑定 draftSig，提问后表随信号重建。
 	draftSig := ptrString(draft)
 	qs := ui.NewSignalFunc(slices.Clone(*questions), slices.Equal[[]Question])

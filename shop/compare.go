@@ -36,7 +36,7 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 			panic(fmt.Sprintf("shop: Compare spec %q needs one value per product", s.Name))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	lead := t.Space(22)
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Card().Style(style.Width(style.Fill), style.Padding(0, 0, t.Space(2), 0)).Role(ui.RoleGroup)

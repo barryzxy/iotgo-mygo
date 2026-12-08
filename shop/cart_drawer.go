@@ -39,7 +39,7 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 	def(&o.Subtotal, "Subtotal")
 	def(&o.Checkout, "Checkout")
 	def(&o.Note, "Shipping and taxes are added at checkout")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleDialog).Label(o.Title)
 	kit.Arrive(root, s.Transform{X: t.Space(4)}, 0)
 	root.Children(func() {

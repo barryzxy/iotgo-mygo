@@ -88,7 +88,8 @@ func TestAddToCartReplay(t *testing.T) {
 }
 
 func TestCartIcon(t *testing.T) {
-	tt := ui.NewTester(padded(func() { CartIcon(3, CartIconOptions{}) }), 200, 120)
+	n := 3
+	tt := ui.NewTester(padded(func() { CartIcon(&n, CartIconOptions{}) }), 200, 120)
 	settles(t, tt)
 	if !tt.HasText("3") {
 		t.Errorf("texts %q", tt.Texts())

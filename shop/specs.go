@@ -37,7 +37,7 @@ func Specs(groups []SpecGroup) ui.Element {
 			}
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {

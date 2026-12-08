@@ -21,7 +21,7 @@ func Stock(count int, o StockOptions) ui.Element {
 	def(&o.In, "In stock")
 	def(&o.Low, "Low stock")
 	def(&o.Out, "Out of stock")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	text, ink := o.In, s.Palette.Success
 	switch {
 	case count == 0:

@@ -31,7 +31,7 @@ func SortBar(count int, sort *string, choices []string, o SortBarOptions) ui.Ele
 	}
 	def(&o.Count, "%d products")
 	def(&o.Sort, "Sort by")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, 0, t.Space(2), 0), s.BorderColor(s.Palette.
 		Border), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)

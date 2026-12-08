@@ -20,7 +20,7 @@ func SaleBadge(percent int, o SaleBadgeOptions) ui.Element {
 		panic(fmt.Sprintf("shop: SaleBadge percent %d is outside 1..100", percent))
 	}
 	def(&o.Format, "-%d%%")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	text := fmt.Sprintf(o.Format, percent)
 	badge := ui.Row().Style(s.AlignSelf(s.Start), s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.75), t.Space(2.5)), s.Radius(999), s.Background(s.Palette.Danger), s.TextColor(s.Palette.AccentText)).Role(ui.RoleStatus).Label(text)
 	kit.Arrive(badge, s.Transform{Scale: 0.6}, 0)

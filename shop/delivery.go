@@ -33,7 +33,7 @@ func Delivery(label string, choices []DeliveryOption, currency string, selected 
 		}
 	}
 	def(&o.Free, "Free")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中的配送方式住信号，卡片底色/描边/单选点都随点击反应，并写回宿主的 *int。
 	sel := ptrInt(selected)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).FocusGroup(ui.Vertical).Role(ui.RoleRadioGroup).Label(label)

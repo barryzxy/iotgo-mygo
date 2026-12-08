@@ -54,7 +54,7 @@ func Bundle(items []Product, selected *[]bool, currency string, o BundleOptions)
 		}
 		return n
 	})
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -104,9 +104,12 @@ func Bundle(items []Product, selected *[]bool, currency string, o BundleOptions)
 					}
 					return 0
 				}, func(a, b float64) bool { return a == b })
-				kit.Chip(fmt.Sprintf(o.Save, moneyText(sum.Get()*off.Get(), currency)), s.Palette.Success)
-				money(sum.Get(), currency).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted), s.Strikethrough(true), s.NoShrink(true))
-				money(sum.Get()*(1-off.Get()), currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+				// 省下的金额也随勾选变：Chip 收绑定，换数时原地换字。
+				saved := ui.NewMemoFunc(func() string { return fmt.Sprintf(o.Save, moneyText(sum.Get()*off.Get(), currency)) }, func(a, b string) bool { return a == b })
+				kit.Chip(saved, s.Palette.Success)
+				moneyLive(sum, currency).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted), s.Strikethrough(true), s.NoShrink(true))
+				discounted := ui.NewMemoFunc(func() float64 { return sum.Get() * (1 - off.Get()) }, func(a, b float64) bool { return a == b })
+				moneyLive(discounted, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			ui.Show(func() bool { return nSel.Get() < 2 }, func() {
 				moneyLive(sum, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})

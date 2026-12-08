@@ -29,7 +29,7 @@ func CartRow(item *CartItem, currency string, removed *bool, o CartRowOptions) u
 	def(&o.Increase, "Increase")
 	def(&o.Remove, "Remove")
 	def(&o.Each, "%s each")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 数量与移除态都住信号：stepper 的禁用、行尾金额、退场都跟着它们走；
 	// 变更经 Watch 镜像回宿主的 *CartItem / *bool，保持旧 API 的指针语义。
 	qty := ui.NewSignal(item.Quantity)

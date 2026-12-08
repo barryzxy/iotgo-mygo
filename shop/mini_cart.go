@@ -40,7 +40,7 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 	if count.Cmp(big.NewInt(99)) > 0 {
 		badge = o.More
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 开合住信号：ptrBool 写回宿主 *open，PopoverBase 靠它显隐并处理外部关闭（Esc/点击外部）。
 	openSig := ptrBool(open)
 	// 无论从按钮还是外部关闭，落回 false 时都补一声 Close，与旧 Dismissed 行为一致。

@@ -22,7 +22,7 @@ func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Ele
 	}
 	def(&o.Save, "Save")
 	def(&o.Saved, "Saved")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// saved 收进信号并镜像回宿主 *bool：底色、字色、弹跳都跟着它走。
 	savedSig := ptrBool(saved)
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2))).Role(ui.RoleGroup).Label(p.Name)

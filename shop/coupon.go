@@ -28,7 +28,7 @@ func Coupon(code *string, codes []string, applied *string, o CouponOptions) (roo
 	def(&o.Apply, "Apply")
 	def(&o.Invalid, "Invalid coupon")
 	def(&o.Applied, "%s applied")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 输入与两枚状态都住信号：code 镜像宿主 *string 供 TextInputBase 绑定，
 	// bad 管红框与提示行的进出，shaking 是抖动弹簧的一次性开关。
 	codeSig := ptrString(code)
@@ -67,7 +67,8 @@ func Coupon(code *string, codes []string, applied *string, o CouponOptions) (roo
 		ui.Show(func() bool { return appliedSig.Get() != "" }, func() {
 			ui.Row().Key("applied").Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Style(kit.Enter).Children(func() {
 				ui.Icon(icon.Must("circle-check")).Style(s.Width(12), s.Height(12)).Style(s.TextColor(s.Palette.Success))
-				ui.Textf(o.Applied, appliedSig.Get()).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
+				// 码是信号，交给 Textf 自己跟：换码时提示行原地换字，不再等重绘。
+				ui.Textf(o.Applied, appliedSig).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
 			})
 		})
 	})

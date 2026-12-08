@@ -41,7 +41,7 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 		active += int(unit(on))
 	}
 	active += int(unit(*rating > 0)) + int(unit(*low > o.Min || *high < o.Max))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// chosen/rating 住信号并写回宿主指针：复选/单选脸与勾选随信号变。
 	chosenSig := ptrBoolSlice(chosen)
 	ratingSig := ptrInt(rating)

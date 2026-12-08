@@ -32,7 +32,7 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 	def(&o.Added, "Added")
 	def(&o.SoldOut, "Sold out")
 	def(&o.Sale, "-%d%%")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// added 住信号：点击后卡片不重建，按钮的脸随信号换字形与配色。
 	addedSig := ptrBool(added)
 	root = kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(p.Name))

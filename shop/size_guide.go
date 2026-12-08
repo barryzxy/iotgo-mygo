@@ -35,7 +35,7 @@ func SizeGuide(rows []SizeRow, open *bool, o SizeGuideOptions) ui.Element {
 	def(&o.Size, "Size")
 	def(&o.Chest, "Chest")
 	def(&o.Waist, "Waist")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 开合住信号并写回宿主 *open；外部（Esc/点击别处）关闭时补一声 Close。
 	openSig := ptrBool(open)
 	ui.Watch(openSig.Get, func(v, prev bool) {

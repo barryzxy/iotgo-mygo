@@ -27,7 +27,7 @@ func Seller(name string, rating float64, followed *bool, o SellerOptions) ui.Ele
 	}
 	def(&o.Follow, "Follow")
 	def(&o.Following, "Following")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// followed 收进信号并镜像回宿主 *bool：配色、勾字、图标都跟着它走。
 	fol := ptrBool(followed)
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)

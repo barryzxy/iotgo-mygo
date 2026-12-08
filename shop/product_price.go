@@ -20,7 +20,7 @@ func ProductPrice(current, old float64, currency string, o ProductPriceOptions) 
 	}
 	def(&o.Save, "%d%% off")
 	def(&o.Saving, "You save %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1))).Role(ui.RoleGroup).Label(moneyText(current, currency))
 	root.Children(func() {

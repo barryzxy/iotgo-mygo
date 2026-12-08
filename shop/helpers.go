@@ -162,7 +162,7 @@ func starPath(p *ui.Path, x, y, radius float32) {
 // 1.0 的组件只跑一次，数量必须住信号里，禁用态与数字才跟着点击滚动。
 func stepper(qty *ui.Signal[int], maxQty func() int, less, more string) (dec, inc ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(style.NoShrink(true), style.Align(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
 		side := func(name, glyph string, off func() bool) ui.Element {
 			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.Width(t.Space(7)), style.Height(t.Space(7))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))).Disabled(off)
@@ -228,7 +228,7 @@ func moneyText(value float64, currency string) string {
 // s.Hover instead of the old per-frame Hovered() poll.
 func addButton(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius), style.TextColor(style.Palette.AccentText)))
 	return b.Style(style.Background(style.Palette.Accent), style.Hover(style.Background(t.AccentHover)), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 }
@@ -236,7 +236,7 @@ func addButton(label string) ui.Element {
 // radio is a ring whose dot pops in when on.
 func radio(on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ring := ui.Box().Style(style.Width(t.Space(4.5)), style.Height(t.Space(4.5))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
 	ring.Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	ring.Style(style.Dynamic(func() style.Attr {
@@ -252,7 +252,7 @@ func radio(on func() bool) ui.Element {
 // thumb is a square product image or a package tile.
 func thumb(img *ui.Bitmap, side float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// img 是建件时传入的静态参数，if 跑一次没有问题。
 	if img == nil {
 		return ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Surface), style.TextColor(style.Palette.TextMuted)).
@@ -266,7 +266,7 @@ func thumb(img *ui.Bitmap, side float32) ui.Element {
 // checkbox is a square that fills and pops a check.
 func checkbox(on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(t.Space(4.5)), style.Height(t.Space(4.5))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Space(1)), style.TextColor(style.Palette.AccentText))
 	box.Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	box.Style(style.Dynamic(func() style.Attr {

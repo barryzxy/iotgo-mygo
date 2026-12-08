@@ -46,7 +46,7 @@ func StoreHours(now time.Time, hours []DayHours, o StoreHoursOptions) ui.Element
 	def(&o.Shut, "Closed")
 	def(&o.Closes, "Closes at %s")
 	def(&o.Opens, "Opens %s at %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	open, next := openAt(hours, now)
 	today := int(now.Weekday())
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
