@@ -62,25 +62,30 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 		rows[depth[i]]++
 		deepest = max(deepest, depth[i])
 	}
-	has := func(id string) bool { return slices.Contains(*learned, id) }
+	// 已学列表与剩余点数住进信号：节点、点数药丸、连线都跟着它们变。
+	learnt := ui.NewSignalFunc(*learned, slices.Equal)
+	pts := ui.NewSignal(*points)
+	has := func(id string) bool { return slices.Contains(learnt.Get(), id) }
 	open := func(s Skill) bool {
 		for _, r := range s.Requires {
 			if !has(r) {
 				return false
 			}
 		}
-		return !has(s.ID) && *points >= s.Cost
+		return !has(s.ID) && pts.Get() >= s.Cost
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	node, rowH := t.Space(13), t.Space(26)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		kit.CardHead("git-fork", o.Title, func() {
-			tone := style.Palette.TextMuted
-			if *points > 0 {
-				tone = style.Palette.Warning
-			}
-			kit.Chip(fmt.Sprintf(o.Points, *points), tone)
+			ui.DynamicOn(pts.Get, func(left int) {
+				tone := style.Palette.TextMuted
+				if left > 0 {
+					tone = style.Palette.Warning
+				}
+				kit.Chip(fmt.Sprintf(o.Points, left), tone)
+			})
 		})
 		view := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(style.Fill))
 		seen := view.LayoutBounds().W
@@ -96,18 +101,21 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 			return w * (float32(slot[i]) + 0.5) / float32(n), t.Space(4) + float32(depth[i])*rowH + node/2
 		}
 		view.Children(func() {
-			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Height(float32(deepest+1)*rowH + t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			canvas := ui.Box().Style(style.Width(w), style.Height(float32(deepest+1)*rowH+t.Space(4)))
+			// 连线按已学状态重画：画布只取快照，状态一动就请一帧。
+			ui.Effect(func() {
+				learnt.Get()
+				canvas.Repaint()
+			})
 			canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for i, s := range skills {
 					for _, req := range s.Requires {
 						x0, y0 := at(index[req])
 						x1, y1 := at(i)
 						ink := style.Palette.Border
-						if has(req) && has(s.ID) {
+						if slices.Contains(learnt.Peek(), req) && slices.Contains(learnt.Peek(), s.ID) {
 							ink = style.Palette.Accent
-						} else if has(req) {
+						} else if slices.Contains(learnt.Peek(), req) {
 							ink = style.Palette.Accent.Alpha(0.4)
 						}
 						var link ui.Path
@@ -122,54 +130,48 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 			canvas.Children(func() {
 				for i, s := range skills {
 					x, y := at(i)
-					learnedNow, can := has(s.ID), open(s)
-					label := fmt.Sprintf(o.Learn, s.Name)
-					if learnedNow {
-						label = fmt.Sprintf(o.Learned, s.Name)
-					}
-					b := kit.Press(ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(x-node/2), style.Top(y-node/2), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Style(style.Width(node), style.Height(node)).
-						Disabled(!can && !learnedNow)).Key(s.ID)
-					ink := style.Palette.TextMuted
-					switch {
-					case learnedNow:
-						ink = style.Palette.Accent
-					case can:
-						ink = style.Palette.Warning
-					}
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-						return t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can))
-					}, ui.Snappy).Get))
-					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(learnedNow || can)) }, ui.Snappy).Get))
-					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
-						g := glyph(s.Icon, 20)
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						g.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(learnedNow)).Mix(t.Warning, unit(can)) }, ui.Snappy).Get)
-					})
-					// TODO(mygo 1.0): .Left(x - t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Top(y + node/2 + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Width(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Column().Style(style.Position(style.Absolute), style.Left(x-t.Space(14)), style.Top(y+node/2+t.Space(1)), style.Width(t.Space(28)), style.Align(style.Center)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))), style.Width(style.Fill), style.TextAlign(style.Center), style.SingleLine(true))
-						if !learnedNow {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(fmt.Sprintf(o.Cost, s.Cost)).Style(style.FontSize(t.Rem(0.6)), style.NoShrink(true))
+					// 一个节点的三副面孔（可学、已学、未开）各是一段入场：换脸就重建它。
+					ui.DynamicOn(func() [2]bool { return [2]bool{has(s.ID), open(s)} }, func(st [2]bool) {
+						learnedNow, can := st[0], st[1]
+						label := fmt.Sprintf(o.Learn, s.Name)
+						if learnedNow {
+							label = fmt.Sprintf(o.Learned, s.Name)
 						}
-					})
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					b.OnClick(func() {
-						if can {
+						b := kit.Press(ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(x-node/2), style.Top(y-node/2), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Style(style.Width(node), style.Height(node)).
+							Disabled(!can && !learnedNow))
+						ink := style.Palette.TextMuted
+						switch {
+						case learnedNow:
+							ink = style.Palette.Accent
+						case can:
+							ink = style.Palette.Warning
+						}
+						b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+							return t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(t.Warning.Alpha(0.15), unit(can))
+						}, ui.Snappy).Get))
+						b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(learnedNow || can)) }, ui.Snappy).Get))
+						kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
+							glyph(s.Icon, 20).Style(style.TextColor(
+								ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(learnedNow)).Mix(t.Warning, unit(can)) }, ui.Snappy).Get))
+						})
+						ui.Column().Style(style.Position(style.Absolute), style.Left(x-t.Space(14)), style.Top(y+node/2+t.Space(1)), style.Width(t.Space(28)), style.Align(style.Center)).Children(func() {
+							ui.Text(s.Name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))), style.Width(style.Fill), style.TextAlign(style.Center), style.SingleLine(true))
+							if !learnedNow {
+								kit.Muted(fmt.Sprintf(o.Cost, s.Cost)).Style(style.FontSize(t.Rem(0.6)), style.NoShrink(true))
+							}
+						})
+						b.OnClick(func() {
+							if !open(s) {
+								return
+							}
 							*learned = append(*learned, s.ID)
 							*points -= s.Cost
+							learnt.Set(slices.Clone(*learned))
+							pts.Set(*points)
 							root.SetChanged()
 							sound.Play(sound.Success)
 							kit.Log("SkillTree", "learned", "index", i, "left", *points)
-						}
+						})
 					})
 				}
 			})

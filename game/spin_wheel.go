@@ -35,7 +35,7 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 	if o.Rand == nil {
 		o.Rand = pick
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	step := 2 * math.Pi / float64(n)
 	land := func(i int) float64 { return mod(-(float64(i)+0.5)*step, 2*math.Pi) }
 	under := func(phi float64) int { return int(mod(-phi, 2*math.Pi)/step) % n }
@@ -46,46 +46,52 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 		}
 		return inks[i%len(inks)]
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(5), t.Space(4)), style.Align(style.Center)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	spins := ui.NewSignal(0)
-	angle := ui.Local(root, "angle", func() float64 {
-		if *picked >= 0 {
-			return land(*picked)
-		}
-		return 0
-	})
-	from := ui.NewSignal(*angle)
-	last := ui.NewSignal(under(*angle))
-	seen := ui.NewSignal([2]int{*picked, n})
-	// A new pick or count turns the wheel there.
-	if *seen != [2]int{*picked, n} {
-		if *picked >= 0 {
-			*angle = land(*picked)
-		}
-		*from, *last, *seen = *angle, under(*angle), [2]int{*picked, n}
+	// 这一转从哪到哪、停下哪格、是否已落地都住进信号：画布、文字、按钮跟着它们走。
+	start := 0.0
+	if *picked >= 0 {
+		start = land(*picked)
 	}
-	spinning := false
+	spinFrom := ui.NewSignal(start)
+	spinTo := ui.NewSignal(start)
+	done := ui.NewSignal(true)
+	pickedNow := ui.NewSignal(*picked)
+	// turn 从 0 走到 1 是一整转，换算成角度时再缓出，收尾才像真转盘。
+	turn := ui.NewAnimated(1, ui.Snappy)
+	phi := func() float64 {
+		f, to := spinFrom.Get(), spinTo.Get()
+		return f + (to-f)*(1-math.Pow(1-float64(turn.Get()), 3))
+	}
+	phiAt := func(u float64) float64 {
+		f, to := spinFrom.Peek(), spinTo.Peek()
+		return f + (to-f)*(1-math.Pow(1-u, 3))
+	}
+	// 转过的格号与落地各挂一个 Watch：跨格响一下，转到底才放下 done。
+	// turn 每帧在变，所以这两条 Watch 每个转身帧都重算，不必另找地方记账。
+	ui.Watch(func() int { return under(phiAt(float64(turn.Get()))) }, func(at, was int) {
+		if at != was {
+			sound.Play(sound.Tick)
+		}
+	})
+	ui.Watch(func() bool { return turn.Get() >= 1 }, func(over, was bool) {
+		if over && !was {
+			done.Set(true)
+		}
+	})
 	root.Children(func() {
 		size := t.Space(60)
-		wheel := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true)).Key(*spins)
-		phi := *angle
-		if *spins > 0 {
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			u := float64(wheel.Keyframes("spin", []ui.Keyframe{{Value: 0}, {At: 3 * time.Second, Value: 1}}))
-			phi = *from + (*angle-*from)*(1-math.Pow(1-u, 3))
-			spinning = u < 1 && *from != *angle
-			if at := under(phi); spinning && at != *last {
-				*last = at
-				sound.Play(sound.Tick)
+		wheel := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
+		// 画布自己读角度：转身期间每帧请一帧重画，停下就不再要帧。
+		ui.Effect(func() {
+			if turn.Get() < 1 {
+				wheel.Repaint()
 			}
-		}
+		})
 		wheel.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-t.Space(1)
+			ang := phiAt(float64(turn.Peek()))
 			for i := range n {
-				a := float64(i)*step + phi
+				a := float64(i)*step + ang
 				p.FillPath(wedge(cx, cy, rr, a, a+step), ink(i).Alpha(0.85))
 			}
 			p.StrokePath(ring(cx, cy, rr), t.Space(0.75), style.Palette.Background)
@@ -97,60 +103,61 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 		}))
 		wheel.Children(func() {
 			for i, s := range slices {
-				mid := (float64(i)+0.5)*step + phi
+				mid := func() float64 { return (float64(i)+0.5)*step + phi() }
 				w := t.Space(18)
-				x := size/2 + 0.6*size/2*float32(math.Sin(mid))
-				y := size/2 - 0.6*size/2*float32(math.Cos(mid))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Left(x - w/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Top(y - t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(s).Style(style.FontSize(t.Rem(0.68)), style.FontWeight(style.Bold), style.TextColor(style.Palette.AccentText), style.Position(style.Absolute), style.Left(x-w/2), style.Top(y-t.Space(2)), style.Width(w), style.TextAlign(style.Center), style.SingleLine(true))
+				ui.Text(s).Style(style.FontSize(t.Rem(0.68)), style.FontWeight(style.Bold), style.TextColor(style.Palette.AccentText), style.Position(style.Absolute),
+					style.Left(func() float32 { return size/2 + 0.6*size/2*float32(math.Sin(mid())) - w/2 }),
+					style.Top(func() float32 { return size/2 - 0.6*size/2*float32(math.Cos(mid())) - t.Space(2) }),
+					style.Width(w), style.TextAlign(style.Center), style.SingleLine(true))
 			}
 		})
-		c.Key("result")
-		text := ""
-		if *picked >= 0 {
-			text = fmt.Sprintf(o.Result, slices[*picked])
-		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		res := ui.Text(text).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.NoShrink(true))
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		res.Style(ui.LiveOpacity(res.AnimateTo("shown", unit(*picked >= 0 && !spinning), ui.Smooth)))
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		b := kit.Press(ui.ButtonBase().Label(o.Spin).Style(style.Padding(t.Space(2), t.Space(5)), style.Radius(999), style.NoShrink(true)).Disabled(spinning))
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.AccentText))
+		res := ui.Text(func() string {
+			if i := pickedNow.Get(); i >= 0 {
+				return fmt.Sprintf(o.Result, slices[i])
+			}
+			return ""
+		}).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.NoShrink(true))
+		// 落地那一刻才淡进来：转的中途不预告结果。
+		res.Style(ui.LiveOpacity(ui.AnimateTo(func() float32 {
+			if pickedNow.Get() >= 0 && done.Get() {
+				return 1
+			}
+			return 0
+		}, ui.Smooth)))
+		b := kit.Press(ui.ButtonBase().Label(o.Spin).Style(style.Padding(t.Space(2), t.Space(5)), style.Radius(999), style.NoShrink(true)).Disabled(func() bool { return !done.Get() }))
+		bHot := kit.
+			Hover(b)
+
+		b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(bHot.Get())) }, ui.Snappy).Get)).Style(style.TextColor(style.Palette.AccentText))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 				glyph("rotate-ccw", 16)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Spin).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true))
 			})
 		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		b.OnClick(func() {
-			if !spinning {
-				i := o.Rand(n)
-				if i < 0 || i >= n {
-					panic(fmt.Sprintf("game: SpinWheel %q Rand gave %d for %d slices", o.Spin, i, n))
-				}
-				*from = mod(*angle, 2*math.Pi)
-				to := land(i)
-				for to < *from+8*math.Pi {
-					to += 2 * math.Pi
-				}
-				*angle, *picked, *last, *seen = to, i, under(*from), [2]int{i, n}
-				*spins++
-				root.SetChanged()
-				sound.Play(sound.Tick)
-				kit.Log("SpinWheel", "spun", "slice", i)
+			if !done.Peek() {
+				return
 			}
+			i := o.Rand(n)
+			if i < 0 || i >= n {
+				panic(fmt.Sprintf("game: SpinWheel %q Rand gave %d for %d slices", o.Spin, i, n))
+			}
+			from := mod(spinTo.Peek(), 2*math.Pi)
+			to := land(i)
+			for to < from+8*math.Pi {
+				to += 2 * math.Pi
+			}
+			spinFrom.Set(from)
+			spinTo.Set(to)
+			*picked = i
+			pickedNow.Set(i)
+			done.Set(false)
+			// 先把 turn 按回 0 再播：Play 的第一段从现值起，停在 1 播出去就是一条平线。
+			turn.Jump(0)
+			turn.Play([]ui.Keyframe{{Value: 0}, {At: 3 * time.Second, Value: 1}})
+			sound.Play(sound.Tick)
+			kit.Log("SpinWheel", "spun", "slice", i)
 		})
 	})
 	return root

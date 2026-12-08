@@ -31,75 +31,64 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 	def(&o.Claim, "Claim")
 	def(&o.Done, "All claimed")
 	def(&o.Streak, "%d-day streak")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleGroup)
+	day := ui.NewSignal(*claimed)
 	root.Children(func() {
-		kit.CardHead("gift", o.Title, func() {
-			if *claimed > 0 {
-				kit.Chip(fmt.Sprintf(o.Streak, *claimed), s.Palette.Warning)
-			}
-		})
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			grid := ui.Box().Style(s.Columns(s.Repeat(min(7, len(rewards)), s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1.5)))
-			grid.Children(func() {
-				for i, r := range rewards {
-					got, today := i < *claimed, i == *claimed
-					cell := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(1)), s.Radius(t.Radius)).Key(i)
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					cell.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-						return s.Palette.SurfaceHover.Alpha(0.6).Mix(s.Palette.Warning.Alpha(0.14), unit(today)).
-							Mix(s.Palette.Success.Alpha(0.1), unit(got))
-					}, ui.Snappy).Get))
-					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					cell.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0).Mix(t.Warning, unit(today)) }, ui.Snappy).Get))
-					kit.Stagger(grid, cell, i).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Muted(fmt.Sprintf(o.Day, i+1)).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
-						ui.Box().Style(s.Width(22), s.Height(22)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-							c.Key(got)
-							if got {
-								kit.Arrive(glyph("circle-check", 22).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.4}, 0)
-							} else {
-								// TODO(mygo 1.0): .TextColor(t.Warning.Mix(t.TextMuted, unit(!today))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								glyph(r.Icon, 22).Style(s.TextColor(t.Warning.Mix(t.TextMuted, unit(!today))))
-							}
+		ui.DynamicOn(day.Get, func(have int) {
+			kit.CardHead("gift", o.Title, func() {
+				if have > 0 {
+					kit.Chip(fmt.Sprintf(o.Streak, have), s.Palette.Warning)
+				}
+			})
+			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Children(func() {
+				grid := ui.Box().Style(s.Columns(s.Repeat(min(7, len(rewards)), s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1.5)))
+				grid.Children(func() {
+					for i, r := range rewards {
+						got, today := i < have, i == have
+						cell := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(1)), s.Radius(t.Radius)).Key(i)
+						cell.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+							return t.SurfaceHover.Alpha(0.6).Mix(t.Warning.Alpha(0.14), unit(today)).
+								Mix(t.Success.Alpha(0.1), unit(got))
+						}, ui.Snappy).Get))
+						cell.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Alpha(0).Mix(t.Warning, unit(today)) }, ui.Snappy).Get))
+						kit.Stagger(grid, cell, i).Children(func() {
+							kit.Muted(fmt.Sprintf(o.Day, i+1)).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
+							ui.Box().Style(s.Width(22), s.Height(22)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+								if got {
+									kit.Arrive(glyph("circle-check", 22).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.4}, 0).Key(got)
+								} else {
+									glyph(r.Icon, 22).Style(s.TextColor(t.Warning.Mix(t.TextMuted, unit(!today)))).Key(got)
+								}
+							})
+							ui.Text(r.Amount).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 						})
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(r.Amount).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
-					})
-				}
-			})
-			all := *claimed == len(rewards)
-			label := o.Claim
-			if all {
-				label = o.Done
-			}
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Disabled(all))
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Warning.Mix(t.Text, 0.15), unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Background))
-			b.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					glyph("gift", 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
+					}
 				})
-			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			b.OnClick(func() {
-				if !all {
-					*claimed++
-					root.SetChanged()
-					sound.Play(sound.Success)
-					kit.Log("DailyReward", "claimed", "day", *claimed)
+				all := have == len(rewards)
+				label := o.Claim
+				if all {
+					label = o.Done
 				}
+				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Disabled(all))
+				bHot := kit.
+					Hover(b)
+
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Warning.Mix(t.Text, 0.15), unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.Background))
+				b.Children(func() {
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						glyph("gift", 16)
+						ui.Text(label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
+					})
+				})
+				b.OnClick(func() {
+					if !all {
+						*claimed++
+						day.Set(*claimed)
+						sound.Play(sound.Success)
+						kit.Log("DailyReward", "claimed", "day", *claimed)
+					}
+				})
 			})
 		})
 	})

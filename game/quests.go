@@ -43,12 +43,12 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 	def(&o.Untrack, "Stop tracking %s")
 	def(&o.Done, "Complete")
 	def(&o.Steps, "%d of %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 被追踪的标题住进信号：边框、底色、按钮都跟着它走。
+	trk := ui.NewSignal(*tracked)
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
 		kit.CardHead("scroll", o.Title, func() { kit.Chip(fmt.Sprint(len(quests)), style.Palette.Accent) })
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)))
 		list.Children(func() {
 			for i, q := range quests {
@@ -59,86 +59,74 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 					}
 				}
 				whole := done == len(q.Steps)
-				on := *tracked == q.Title
+				on := func() bool { return trk.Get() == q.Title }
 				box := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius)).Key(q.Title)
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				box.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				box.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(style.Palette.Accent.Alpha(0.05), unit(on)) }, ui.Snappy).Get))
+				box.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
+				box.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.Accent.Alpha(0.05), unit(on())) }, ui.Snappy).Get))
 				kit.Stagger(list, box, i).Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
 						ink := style.Palette.Accent
 						if whole {
 							ink = style.Palette.Success
 						}
 						tile("scroll", ink, t.Space(8))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(q.Title).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 						if whole {
 							kit.Chip(o.Done, style.Palette.Success)
 						} else {
 							kit.Chip(fmt.Sprintf(o.Steps, done, len(q.Steps)), style.Palette.Accent)
 						}
-						label := fmt.Sprintf(o.Track, q.Title)
-						if on {
-							label = fmt.Sprintf(o.Untrack, q.Title)
+						label := func() string {
+							if on() {
+								return fmt.Sprintf(o.Untrack, q.Title)
+							}
+							return fmt.Sprintf(o.Track, q.Title)
 						}
 						b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(on))
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+						bHot := kit.Hover(
+							b)
+
 						b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-							return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.15), unit(on))
+							return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(t.Accent.Alpha(0.15), unit(on()))
 						}, ui.Snappy).Get))
 						b.Children(func() {
-							g := glyph("map-pin", 16)
-							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-							g.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.Accent, unit(on)) }, ui.Snappy).Get)
+							glyph("map-pin", 16).Style(style.TextColor(
+								ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
 						})
-						// TODO(mygo 1.0): this handler changes *tracked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 						b.OnClick(func() {
-							if on {
+							if on() {
 								*tracked = ""
 							} else {
 								*tracked = q.Title
 							}
+							trk.Set(*tracked)
 							root.SetChanged()
 							sound.Play(sound.Select)
-							kit.Log("Quests", "tracked", "index", i, "on", !on)
+							kit.Log("Quests", "tracked", "index", i, "on", on())
 						})
 					})
 					if q.Text != "" {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(q.Text).Style(style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.Wrap(true))
 					}
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 						for _, s := range q.Steps {
-							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-								c.Key(s.Done)
+							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Key(s.Done).Children(func() {
 								if s.Done {
 									kit.Arrive(glyph("circle-check", 14).Style(style.TextColor(style.Palette.Success)), style.Transform{Scale: 0.5}, 0)
 								} else {
 									glyph("circle", 14).Style(style.TextColor(style.Palette.TextMuted))
 								}
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								text := ui.Text(s.Text).Style(style.FontSize(t.Rem(0.75)), style.Grow(1), style.MinWidth(0))
 								if s.Done {
-									// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 									text.Style(style.TextColor(style.Palette.TextMuted))
 								}
 							})
 						}
 					})
-					// TODO(mygo 1.0): .Height(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					meter(float32(done)/float32(len(q.Steps)), t.Accent.Mix(t.Success, unit(whole))).Style(style.Height(t.Space(1.25)))
 					if q.Reward != "" {
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 							glyph("gift", 14).Style(style.TextColor(style.Palette.Warning))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(q.Reward).Style(style.FontSize(t.Rem(0.72)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Warning), style.MinWidth(0))
 						})
 					}

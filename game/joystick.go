@@ -21,60 +21,88 @@ func Joystick(x, y *float32, o JoystickOptions) ui.Element {
 	if x == nil || y == nil || !(*x >= -1 && *x <= 1 && *y >= -1 && *y <= 1) {
 		panic(fmt.Sprintf("game: Joystick %q needs x and y in -1..1", o.Label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size, thumb := t.Space(36), t.Space(14)
 	reach := (size - thumb) / 2
 	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	off := ui.NewSignal([2]float32{*x * reach, *y * reach})
+	held := ui.NewSignal(false)
+	// 位移按窗口坐标算：拇指自己在动，用它自己的盒子量会自我抵消。
+	var last ui.Point
+	set := func(nx, ny float32) {
+		if d := float32(math.Hypot(float64(nx), float64(ny))); d > reach {
+			nx, ny = nx*reach/d, ny*reach/d
+		}
+		off.Set([2]float32{nx, ny})
+		*x, *y = nx/reach, ny/reach
+		root.SetChanged()
+	}
 	root.Children(func() {
 		k := ui.ButtonBase().Label(o.Label).Style(s.Position(s.Absolute), s.Radius(999), s.Cursor(s.CursorGrab)).Style(s.Width(thumb), s.Height(thumb))
-		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-		dx, dy, held := k.Dragged()
-		if held && (dx != 0 || dy != 0) {
-			nx, ny := off[0]+dx, off[1]+dy
-			if d := float32(math.Hypot(float64(nx), float64(ny))); d > reach {
-				nx, ny = nx*reach/d, ny*reach/d
+		kHot := kit.
+			Hover(k)
+
+		k.OnPointer(func(ev ui.PointerEvent) {
+			switch ev.Kind {
+			case ui.PointerPress:
+				if ev.Button != 0 {
+					return
+				}
+				held.Set(true)
+				last = ev.Window
+			case ui.PointerMove:
+				if !held.Peek() {
+					return
+				}
+				dx, dy := ev.Window.X-last.X, ev.Window.Y-last.Y
+				last = ev.Window
+				if dx == 0 && dy == 0 {
+					return
+				}
+				cur := off.Peek()
+				set(cur[0]+dx, cur[1]+dy)
+			case ui.PointerRelease, ui.PointerCancel:
+				if !held.Peek() {
+					return
+				}
+				held.Set(false)
+				if cur := off.Peek(); cur[0] != 0 || cur[1] != 0 {
+					set(0, 0)
+					sound.Play(sound.Tick)
+					kit.Log("Joystick", "released")
+				}
 			}
-			*off = [2]float32{nx, ny}
-			*x, *y = nx/reach, ny/reach
-			root.SetChanged()
-		}
-		moved := off[0] != 0 || off[1] != 0
-		if !held && moved {
-			*off = [2]float32{}
-			*x, *y = 0, 0
-			root.SetChanged()
-			sound.Play(sound.Tick)
-			kit.Log("Joystick", "released")
-		}
-		spring := ui.Bouncy
-		if held {
-			spring = ui.Snappy
-		}
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		px := k.AnimateTo("x", off[0], spring)
-		py := k.AnimateTo("y", off[1], spring)
-		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		k.Style(s.Left(reach + px)).Style(s.Top(reach + py))
-		lift := k.AnimateTo("lift", unit(held), ui.Snappy)
-		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+		})
+		px := ui.NewAnimated(off.Peek()[0], ui.Snappy)
+		py := ui.NewAnimated(off.Peek()[1], ui.Snappy)
+		// 跟手要硬，回中要弹：同一对动画换曲线，不换动画本身。
+		ui.Watch(off.Get, func(v [2]float32, _ [2]float32) {
+			spring := ui.Bouncy
+			if held.Peek() {
+				spring = ui.Snappy
+			}
+			px.Animate(v[0], spring)
+			py.Animate(v[1], spring)
+		})
+		lift := ui.AnimateTo(func() float32 { return unit(held.Get()) }, ui.Snappy)
+		k.Style(s.Left(func() float32 { return reach + px.Get() })).Style(s.Top(func() float32 { return reach + py.Get() }))
 		k.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			return t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered())))
-		}, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 6*lift, Spread: 0, Color: s.Palette.Text.Alpha(0.12 + 0.08*lift)}))
+			return t.Accent.Mix(t.AccentHover, max(lift.Get(), unit(kHot.Get())))
+		}, ui.Snappy).Get)).Style(s.Shadow(func() s.BoxShadow {
+			l := lift.Get()
+			return s.BoxShadow{X: 0, Y: 1 + 3*l, Blur: 3 + 6*l, Spread: 0, Color: s.Palette.Text.Alpha(0.12 + 0.08*l)}
+		}))
+		// 画布读两个动画值，值一动就要请一帧重画。
+		ui.Effect(func() { px.Get(); py.Get(); root.Repaint() })
 		root.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
 			p.FillPath(ring(cx, cy, r.W/2), s.Palette.SurfaceHover)
 			p.StrokePath(ring(cx, cy, r.W/2-t.Space(0.5)), t.Space(0.5), s.Palette.Border)
 			p.StrokePath(ring(cx, cy, reach*0.5), t.Space(0.25), s.Palette.Border.Alpha(0.6))
-			if px != 0 || py != 0 {
+			ax, ay := px.Peek(), py.Peek()
+			if ax != 0 || ay != 0 {
 				var arm ui.Path
-				arm.MoveTo(cx, cy).LineTo(cx+px, cy+py)
+				arm.MoveTo(cx, cy).LineTo(cx+ax, cy+ay)
 				p.StrokePath(&arm, t.Space(1.5), s.Palette.Accent.Alpha(0.3))
 			}
 		}))

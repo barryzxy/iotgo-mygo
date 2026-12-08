@@ -14,20 +14,16 @@ import (
 
 func TestDiceRoll(t *testing.T) {
 	faces := []int{1, 2}
-	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Dice(&faces, DiceOptions{Rand: fixed(5)}).Changed() {
-			changes++
-		}
+		Dice(&faces, DiceOptions{Rand: fixed(5)})
 	}), 400, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Roll")
 	cues(t, before, sound.Drop)
 	settles(t, tt)
-	if !slices.Equal(faces, []int{6, 6}) || changes != 1 || !exact(tt, "Total 12") {
-		t.Errorf("faces %v, changes %d: %q", faces, changes, tt.Texts())
+	if !slices.Equal(faces, []int{6, 6}) || !exact(tt, "Total 12") {
+		t.Errorf("faces %v: %q", faces, tt.Texts())
 	}
 	func() {
 		defer func() {
@@ -112,13 +108,13 @@ func TestLeaderboardMoves(t *testing.T) {
 
 func TestHealthBarTrail(t *testing.T) {
 	hp := 96
-	tt := ui.NewTester(padded(func() { HealthBar(hp, 120, HealthBarOptions{}) }), 420, 120)
+	tt := ui.NewTester(padded(func() { HealthBar(&hp, 120, HealthBarOptions{}) }), 420, 120)
 	settles(t, tt)
 	r, _ := tt.Find("HP")
 	x, y := int(r.X+r.W*0.65), int(r.Y+r.H-10)
 	calm := tt.Image().RGBAAt(x, y)
 	hp = 60
-	tt.Frame()
+	// 血量归宿主，件靠 50 毫秒的轮询跟上：不再需要 rebuilt。
 	tt.Advance(150 * time.Millisecond)
 	trail := tt.Image().RGBAAt(x, y)
 	settles(t, tt)
@@ -129,24 +125,28 @@ func TestHealthBarTrail(t *testing.T) {
 	if !exact(tt, "60 / 120") {
 		t.Errorf("count: %q", tt.Texts())
 	}
-	panics(t, "0 <= hp <= max", func() { HealthBar(5, 4, HealthBarOptions{}) })
+	panics(t, "0 <= hp <= max", func() {
+		h := 5
+		HealthBar(&h, 4, HealthBarOptions{})
+	})
 }
 
 func TestXPBarLevelUpOnce(t *testing.T) {
 	level, xp := 11, int64(2900)
-	tt := ui.NewTester(padded(func() { XPBar(level, xp, 3000, XPBarOptions{}) }), 440, 200)
+	tt := ui.NewTester(padded(func() { XPBar(&level, &xp, 3000, XPBarOptions{}) }), 440, 200)
 	settles(t, tt)
 	before := baseline()
 	level, xp = 12, 500
-	for range 5 {
-		tt.Frame()
-	}
+	tt.Advance(200 * time.Millisecond)
 	settles(t, tt)
 	cues(t, before, sound.Success)
 	if !exact(tt, "Level 12") || !exact(tt, "500 / 3,000 XP") {
 		t.Errorf("xp: %q", tt.Texts())
 	}
-	panics(t, "0 <= xp < need", func() { XPBar(1, 10, 10, XPBarOptions{}) })
+	panics(t, "0 <= xp < need", func() {
+		l, x := 1, int64(10)
+		XPBar(&l, &x, 10, XPBarOptions{})
+	})
 }
 
 func TestInventoryDragSwaps(t *testing.T) {

@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -33,7 +34,7 @@ func Hand(cards []Card, picked *int, o HandOptions) ui.Element {
 	for i, name := range [...]string{"spades", "hearts", "diamonds", "clubs"} {
 		def(&o.Suits[i], name)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w, h := t.Space(18), t.Space(26)
 	n := len(cards)
 	step := min(t.Space(10), w*0.6)
@@ -51,40 +52,45 @@ func Hand(cards []Card, picked *int, o HandOptions) ui.Element {
 		bottom = max(bottom, t.Space(8)+h/2+float32(off*off)*t.Space(0.6)+hh)
 	}
 	left := t.Space(2) - lo
-	// TODO(mygo 1.0): .Width(hi - lo + t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(bottom + t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Width(hi-lo+t.Space(4)), s.Height(bottom+t.Space(2))).Role(ui.RoleGroup)
+	pick := ui.NewSignal(*picked)
 	root.Children(func() {
 		for i, k := range cards {
 			off := float64(i) - mid
 			angle := float32(off * 6)
 			drop := float32(off*off) * t.Space(0.6)
-			on := *picked == i
+			on := func() bool { return pick.Get() == i }
 			b := ui.ButtonBase().Label(fmt.Sprintf(o.Label, k.Rank, o.Suits[k.Suit])).Style(s.Position(s.Absolute), s.Left(left+float32(i)*step), s.Top(t.Space(8)), s.Radius(t.Radius)).Style(s.Width(w), s.Height(h)).Checked(on).Key(names[i])
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			lift := b.AnimateTo("lift", max(unit(b.Hovered())*0.6, unit(on)), ui.Snappy)
-			// One transform: Arrive would overwrite the lift.
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			deal := b.Keyframes("deal", []ui.Keyframe{{Value: 1}, {At: 300 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
+			bHot := kit.
+				Hover(b)
+
+			lift := ui.AnimateTo(func() float32 { return max(unit(bHot.Get())*0.6, unit(on())) }, ui.Snappy)
+			// The deal runs once, when the hand is made.
+			deal := ui.Keyframes([]ui.Keyframe{{Value: 1}, {At: 300 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
 				ui.KeyframeOptions{Delay: time.Duration(i) * 50 * time.Millisecond})
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			b.Style(s.Translate(0, drop-lift*t.Space(7)+deal*t.Space(10))).Style(s.Rotate(angle*(1-lift*0.7) - float32(off)*12*deal)).Style(ui.LiveOpacity(1 - deal))
-			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 6*lift, Spread: 0, Color: s.Palette.Text.Alpha(0.08 + 0.06*lift)}))
+			// One transform: Arrive would overwrite the lift.
+			b.Style(s.Dynamic(func() s.Attr {
+				return s.Translate(0, drop-lift.Get()*t.Space(7)+deal.Get()*t.Space(10))
+			}))
+			b.Style(s.Rotate(func() float32 { return angle*(1-lift.Get()*0.7) - float32(off)*12*deal.Get() }))
+			b.Style(s.Opacity(func() float32 { return 1 - deal.Get() }))
+			b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
+			b.Style(s.Dynamic(func() s.Attr {
+				return s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift.Get(), Blur: 3 + 6*lift.Get(), Spread: 0, Color: s.Palette.Text.Alpha(0.08 + 0.06*lift.Get())})
+			}))
 			b.Children(func() { face(k, w) })
-			// TODO(mygo 1.0): this handler changes *picked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
-				if on {
+				// 按牌面（不是建卡时的下标）找现在的位子：按下之后牌可能被重新发过。
+				at := slices.IndexFunc(cards, func(x Card) bool { return x == k })
+				if at < 0 {
+					return
+				}
+				if on() {
 					*picked = -1
 				} else {
-					*picked = i
+					*picked = at
 				}
-				root.SetChanged()
+				pick.Set(*picked)
 				sound.Play(sound.Swipe)
 				kit.Log("Hand", "picked", "index", *picked)
 			})

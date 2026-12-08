@@ -35,96 +35,110 @@ func SlotMachine(symbols []string, reels *[3]int, o SlotMachineOptions) ui.Eleme
 	if o.Rand == nil {
 		o.Rand = pick
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cell := t.Space(16)
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	spins := ui.NewSignal(0)
+	// 转了第几次、停了几格、上一轮停在哪都住进信号：三只轮子与按钮跟着它们走。
+	spin := ui.NewSignal(0)
 	from := ui.NewSignal(*reels)
 	stopped := ui.NewSignal(3)
+	// 轮面归宿主：外部改 *reels 也要落到画上，所以轮子读信号，50 毫秒一轮回灌。
+	reelsSig := hostLive(func() [3]int { return *reels })
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(t.Text.Mix(t.Background, 0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		frame := ui.Row().Style(s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius*1.5), s.Background(t.Text.Mix(t.Background, 0.12)))
 		frame.Children(func() {
-			for i := range 3 {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key([2]int{i, *spins})
-				reel(symbols, (*from)[i], reels[i], *spins > 0, i, cell, stopped)
+			// 键带上轮面的三个数：宿主换了题面（不按旋转键）也重画一次，且仍是静态轮子。
+			ui.DynamicOn(func() [2]int {
+				r := reelsSig.Get()
+				return [2]int{spin.Get(), r[0]*100 + r[1]*10 + r[2]}
+			}, func(k [2]int) {
+				prev := from.Peek()
+				to := reelsSig.Peek()
+				moving := k[0] > 0 && stopped.Peek() < 3
+				for i := range 3 {
+					reel(symbols, prev[i], to[i], moving, i, cell, stopped).Key(i)
+				}
+			})
+		})
+		ui.DynamicOn(func() bool {
+			r := reelsSig.Get()
+			return stopped.Get() == 3 && r[0] == r[1] && r[1] == r[2]
+		}, func(win bool) {
+			if win {
+				kit.Arrive(kit.Chip(o.Win, s.Palette.Success), s.Transform{Scale: 0.6}, 0)
 			}
 		})
-		win := *stopped == 3 && reels[0] == reels[1] && reels[1] == reels[2]
-		if win {
-			kit.Arrive(kit.Chip(o.Win, s.Palette.Success), s.Transform{Scale: 0.6}, 0).Key("win")
-		}
-		busy := *stopped < 3
-		b := kit.Press(ui.ButtonBase().Label(o.Spin).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)).Disabled(busy)).Key("spin")
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
+		b := kit.Press(ui.ButtonBase().Label(o.Spin).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)).Disabled(func() bool { return stopped.Get() < 3 })).Key("spin")
+		bHot := kit.
+			Hover(b)
+
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				glyph("cherry", 16)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Spin).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		b.OnClick(func() {
-			if !busy {
-				*from = *reels
-				for i := range reels {
-					r := o.Rand(n)
-					if r < 0 || r >= n {
-						panic(fmt.Sprintf("game: SlotMachine %q Rand gave %d for %d symbols", o.Spin, r, n))
-					}
-					reels[i] = r
-				}
-				*spins++
-				*stopped = 0
-				root.SetChanged()
-				kit.Log("SlotMachine", "spun", "reels", *reels)
+			if stopped.Peek() < 3 {
+				return
 			}
+			prev := *reels
+			for i := range *reels {
+				r := o.Rand(n)
+				if r < 0 || r >= n {
+					panic(fmt.Sprintf("game: SlotMachine %q Rand gave %d for %d symbols", o.Spin, r, n))
+				}
+				(*reels)[i] = r
+			}
+			from.Set(prev)
+			reelsSig.Set(*reels)
+			stopped.Set(0)
+			spin.Set(spin.Peek() + 1)
+			kit.Log("SlotMachine", "spun", "reels", *reels)
 		})
 	})
 	return root
 }
 
 // reel rolls between symbols; its stop plays Tick.
-func reel(symbols []string, from, to int, moving bool, i int, cell float32, stopped *int) {
+func reel(symbols []string, from, to int, moving bool, i int, cell float32, stopped *ui.Signal[int]) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	n := len(symbols)
 	window := ui.Box().Style(s.Width(cell), s.Height(cell*1.25)).Style(s.NoShrink(true), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background))
-	pos := 0.0
-	if moving {
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		u := float64(window.Keyframes("roll", []ui.Keyframe{{Value: 0}, {At: time.Duration(900+350*i) * time.Millisecond, Value: 1}}))
-		travel := float64((2+i)*n + (to-from+n)%n)
-		pos = travel * (1 - math.Pow(1-u, 3))
-		if u >= 1 && *stopped == i {
-			*stopped = i + 1
-			sound.Play(sound.Tick)
-		}
-	}
-	whole := int(pos)
-	frac := float32(pos - float64(whole))
-	top := (from + whole) % n
 	if !moving {
-		top, frac = to, 0
+		window.Children(func() {
+			for k := range 2 {
+				ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Top(cell*0.125+float32(k)*cell), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(cell), s.Height(cell)).Children(func() {
+					glyph(symbols[(to+k)%n], cell*0.55).Style(s.TextColor(s.Palette.Text))
+				})
+			}
+		})
+		return window
+	}
+	roll := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: time.Duration(900+350*i) * time.Millisecond, Value: 1}})
+	// 转满一圈落地：停稳这一格时计数往前进，最后一格停下时结果才亮出来。
+	ui.Watch(func() bool { return roll.Get() >= 1 }, func(done, was bool) {
+		if !done || was || stopped.Peek() != i {
+			return
+		}
+		stopped.Set(i + 1)
+		sound.Play(sound.Tick)
+	})
+	// 整条符号带只上移不换字形：走满整数圈后按圈长回卷，画面看不出接缝。
+	travel := float64((2+i)*n + (to-from+n)%n)
+	pos := func() float64 {
+		u := float64(roll.Get())
+		return math.Mod(travel*(1-math.Pow(1-u, 3)), float64(n))
 	}
 	window.Children(func() {
-		for k := range 2 {
-			// TODO(mygo 1.0): .Top(cell*0.125 + (float32(k)-frac)*cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Top(cell*0.125+(float32(k)-frac)*cell), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(cell), s.Height(cell)).Children(func() {
-				glyph(symbols[(top+k)%n], cell*0.55).Style(s.TextColor(s.Palette.Text))
+		for k := range 2 * n {
+			ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(cell), s.Height(cell)).
+				Style(s.Y(func() float32 { return cell*0.125 + (float32(k)-float32(pos()))*cell })).Children(func() {
+				glyph(symbols[(from+k)%n], cell*0.55).Style(s.TextColor(s.Palette.Text))
 			})
 		}
 	})
+	return window
 }

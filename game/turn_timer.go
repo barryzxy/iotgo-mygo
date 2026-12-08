@@ -28,68 +28,89 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 	if o.Warn == 0 {
 		o.Warn = min(10*time.Second, total)
 	}
-	t := c.Theme()
-	left := countdown(deadline)
-	share := float32(min(1, float64(left)/total.Seconds()))
-	warn := left > 0 && left <= int64(o.Warn/time.Second)
-	ink := style.Palette.Success
-	switch {
-	case left == 0:
-		ink = style.Palette.Danger
-	case warn:
-		ink = style.Palette.Warning
-	}
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleStatus).Label(fmt.Sprintf(o.Turn, player))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	t := ui.Untrack(c.Theme)
+	warnSecs := int64(o.Warn / time.Second)
+	// 计时靠一个自续的 effect 对表：每次整秒到点就加一拍，
+	// 需要随秒变化的那几支跟着这个信号重建。
+	tick := ui.NewSignal(0)
+	// 剩余秒数建好那一刻就算得出来；之后由 Watch 按拍改写，Effect 只管续下一拍。
+	first, _ := countdown(deadline, c.Now())
+	left := ui.NewSignal(first)
 	warned := ui.NewSignal(time.Time{})
-	// TODO(mygo 1.0): .Equal is not in 1.0: see docs/ui/migration.md
-	if warn && !warned.Equal(deadline) {
-		*warned = deadline
-		sound.Play(sound.Warning)
-		kit.Log("TurnTimer", "warned", "left", left)
-	}
+	ui.Effect(func() {
+		tick.Get()
+		secs, wait := countdown(deadline, c.Now())
+		if secs == 0 {
+			return
+		}
+		ui.OnCleanup(c.After(wait, func() { tick.Set(tick.Peek() + 1) }))
+	})
+	ui.Watch(func() int64 {
+		tick.Get()
+		secs, _ := countdown(deadline, c.Now())
+		return secs
+	}, func(secs, _ int64) {
+		left.Set(secs)
+		if secs > 0 && secs <= warnSecs && warned.Peek() != deadline {
+			warned.Set(deadline)
+			sound.Play(sound.Warning)
+			kit.Log("TurnTimer", "warned", "left", secs)
+		}
+	})
+	hot := func() bool { return left.Get() > 0 && left.Get() <= warnSecs }
+	// 圆弧与颜色在组件级建一次：重建分支会从目标值重新起跳，眼睛看着是硬跳。
+	arc := ui.AnimateTo(func() float32 {
+		return min(1, float32(float64(left.Get())/total.Seconds()))
+	}, ui.Smooth)
+	col := ui.AnimateColorTo(func() style.Color {
+		switch {
+		case left.Get() == 0:
+			return t.Danger
+		case hot():
+			return t.Warning
+		}
+		return t.Success
+	}, ui.Snappy)
+	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleStatus).Label(fmt.Sprintf(o.Turn, player))
 	root.Children(func() {
 		size := t.Space(24)
-		dial := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		arc := dial.AnimateTo("left", share, ui.Smooth)
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		col := dial.AnimateColor("ink", ink, ui.Snappy)
-		if warn {
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			s := 1 + 0.06*float32(dial.Loop("pulse", time.Second, ui.EaseInOut))
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			dial.Style(style.ScaleX(s), style.ScaleY(s))
-		}
-		dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-			w := t.Space(2)
-			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
-			p.StrokePath(ring(cx, cy, rr), w, style.Palette.SurfaceHover)
-			if arc > 0 {
-				p.StrokePath(ring(cx, cy, rr).Trim(0, arc), w, col)
+		// 指针与心跳一起随告警状态重建：不告警时不该留一个永动的循环。
+		ui.DynamicOn(hot, func(warn bool) {
+			dial := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+			if warn {
+				beat := ui.Loop(time.Second, ui.EaseInOut)
+				dial.Style(style.ScaleX(func() float32 { return 1 + 0.06*beat.Get() }), style.ScaleY(func() float32 { return 1 + 0.06*beat.Get() }))
 			}
-		}))
-		dial.Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			n := kit.Numeric(clock(left)).Style(style.Font("monospace"), style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.NoShrink(true)).
-				ContentTransition(ui.ContentTransition{Numeric: true})
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			n.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(ink, unit(left == 0 || warn)) }, ui.Snappy).Get))
+			// 画布读两个动画值，值一动就要请一帧重画。
+			ui.Effect(func() { arc.Get(); col.Get(); dial.Repaint() })
+			dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				w := t.Space(2)
+				cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
+				p.StrokePath(ring(cx, cy, rr), w, style.Palette.SurfaceHover)
+				if a := arc.Peek(); a > 0 {
+					p.StrokePath(ring(cx, cy, rr).Trim(0, a), w, col.Peek())
+				}
+			}))
+			dial.Children(func() {
+				ui.DynamicOn(tick.Get, func(int) {
+					n := kit.Numeric(clock(left.Peek())).Style(style.Font("monospace"), style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.NoShrink(true)).
+						ContentTransition(ui.ContentTransition{Numeric: true})
+					ink := ui.AnimateColorTo(func() style.Color {
+						return t.Text.Mix(t.Danger, unit(left.Peek() == 0 || warn))
+					}, ui.Snappy)
+					n.Style(style.TextColor(ink.Get))
+				})
+			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Textf(o.Turn, player).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(left == 0)
-			if left == 0 {
-				kit.Arrive(kit.Chip(o.Over, style.Palette.Danger), style.Transform{Scale: 0.7}, 0)
-			} else {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Muted(clock(int64(total/time.Second))).Style(style.Font("monospace"), style.FontSize(t.Rem(0.72)), style.NoShrink(true))
-			}
+			ui.DynamicOn(left.Get, func(int64) {
+				if left.Peek() == 0 {
+					kit.Arrive(kit.Chip(o.Over, style.Palette.Danger), style.Transform{Scale: 0.7}, 0).Key(true)
+				} else {
+					kit.Muted(clock(int64(total/time.Second))).Style(style.Font("monospace"), style.FontSize(t.Rem(0.72)), style.NoShrink(true)).Key(false)
+				}
+			})
 		})
 	})
 	return root

@@ -14,59 +14,61 @@ import (
 type XPBarOptions struct{ Level, XP, Up string }
 
 // XPBar shows level progress; a new level plays Success.
-func XPBar(level int, xp, need int64, o XPBarOptions) ui.Element {
+func XPBar(level *int, xp *int64, need int64, o XPBarOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Level, "Level %d")
-	if level < 1 || need <= 0 || xp < 0 || xp >= need {
-		panic(fmt.Sprintf("game: XPBar %q needs a level of 1 or more and 0 <= xp < need", fmt.Sprintf(o.Level, level)))
+	if level == nil || xp == nil {
+		panic("game: XPBar needs a level and xp")
+	}
+	if *level < 1 || need <= 0 || *xp < 0 || *xp >= need {
+		panic(fmt.Sprintf("game: XPBar %q needs a level of 1 or more and 0 <= xp < need", fmt.Sprintf(o.Level, *level)))
 	}
 	def(&o.XP, "%s / %s XP")
 	def(&o.Up, "Level up!")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(4))).Role(ui.RoleMeter).
-		Label(fmt.Sprintf(o.Level, level))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.NewSignal[int](level)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	upAt := ui.NewSignal(time.Time{})
-	now := c.Now()
-	if level > last.Peek() {
-		*upAt = now
-		sound.Play(sound.Success)
-		kit.Log("XPBar", "levelled", "level", level)
-	}
-	last.Set(level)
-	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-	fresh := !upAt.IsZero() && now.Sub(*upAt) < 2*time.Second
-	if fresh {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(2*time.Second - now.Sub(*upAt))
-	}
+		Label(fmt.Sprintf(o.Level, *level))
+	// 等级与经验归宿主：信号跟着指针走，升级与否看信号的上一帧。
+	lvl := hostLive(func() int { return *level })
+	got := hostLive(func() int64 { return *xp })
+	// "刚升级"住进信号：升级亮两秒，计时器到点自己熄掉。
+	lit := ui.NewSignal(false)
+	ui.Watch(lvl.Get, func(v, was int) {
+		if v > was {
+			lit.Set(true)
+			sound.Play(sound.Success)
+			kit.Log("XPBar", "levelled", "level", v)
+		}
+	})
+	ui.Effect(func() {
+		if !lit.Get() {
+			return
+		}
+		ui.OnCleanup(c.After(2*time.Second, func() { lit.Set(false) }))
+	})
 	root.Children(func() {
-		badge := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.15)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
-			Warning), s.TextColor(t.Warning.Mix(t.Text, 0.3))).Key(level)
-		kit.Arrive(badge, s.Transform{Scale: 0.5, Rotate: -30}, 0).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(fmt.Sprint(level)).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.MaxWidth(t.Space(9)), s.SingleLine(true))
-		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Textf(o.Level, level).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
-				up := kit.Chip(o.Up, s.Palette.Warning).Key("up")
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				up.Style(ui.LiveOpacity(up.AnimateTo("shown", unit(fresh), ui.Smooth)))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Muted(fmt.Sprintf(o.XP, number(xp), number(need))).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.Grow(1), s.MinWidth(0), s.TextAlign(s.End), s.SingleLine(true))
+		// 每升一级整块换新：徽章弹进来，进度条从空处长。
+		ui.DynamicOn(lvl.Get, func(int) {
+			level := lvl.Peek()
+			badge := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.15)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
+				Warning), s.TextColor(t.Warning.Mix(t.Text, 0.3))).Key(level)
+			kit.Arrive(badge, s.Transform{Scale: 0.5, Rotate: -30}, 0).Children(func() {
+				kit.Numeric(fmt.Sprint(level)).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.MaxWidth(t.Space(9)), s.SingleLine(true))
 			})
-			// Each level gets a fresh bar that grows from empty.
-			meter(float32(float64(xp)/float64(need)), s.Palette.Warning).Style(s.Height(t.Space(2.5))).Key(level)
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					ui.Textf(o.Level, level).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
+					up := kit.Chip(o.Up, s.Palette.Warning).Key("up")
+					// 提示不重建：透明度跟着信号走，熄灭时才动起来。
+					up.Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return unit(lit.Get()) }, ui.Smooth)))
+					// 经验是宿主随时会写的数：这一行跟着它重建。
+					ui.DynamicOn(got.Get, func(int64) {
+						kit.Muted(fmt.Sprintf(o.XP, number(got.Peek()), number(need))).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.Grow(1), s.MinWidth(0), s.TextAlign(s.End), s.SingleLine(true))
+					})
+				})
+				// Each level gets a fresh bar that grows from empty.
+				liveMeter(func() float32 { return float32(float64(got.Get()) / float64(need)) }, s.Palette.Warning).Style(s.Height(t.Space(2.5))).Key(level)
+			})
 		})
 	})
 	return root

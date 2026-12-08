@@ -12,12 +12,8 @@ import (
 func TestMemoryPairs(t *testing.T) {
 	faces := []string{"cat", "moon", "cat", "moon"}
 	matched := make([]bool, 4)
-	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Memory(faces, &matched, MemoryOptions{}).Changed() {
-			changes++
-		}
+		Memory(faces, &matched, MemoryOptions{})
 	}), 400, 300)
 	settles(t, tt)
 	before := baseline()
@@ -36,8 +32,8 @@ func TestMemoryPairs(t *testing.T) {
 	click(t, tt, "Card 4")
 	cues(t, before, sound.Swipe, sound.Swipe, sound.Swipe, sound.Success, sound.Swipe, sound.Success)
 	settles(t, tt)
-	if !slices.Equal(matched, []bool{true, true, true, true}) || changes != 2 || !exact(tt, "All pairs in 3 moves") {
-		t.Errorf("matched %v, changes %d: %q", matched, changes, tt.Texts())
+	if !slices.Equal(matched, []bool{true, true, true, true}) || !exact(tt, "All pairs in 3 moves") {
+		t.Errorf("matched %v: %q", matched, tt.Texts())
 	}
 	panics(t, "appears 3 times", func() {
 		m := make([]bool, 4)
@@ -69,20 +65,20 @@ func TestHeartsBreak(t *testing.T) {
 	lives := 3
 	tt := ui.NewTester(padded(func() { Hearts(lives, 5, HeartsOptions{}) }), 300, 120)
 	settles(t, tt)
-	if tt.FramePending() {
+	if tt.Animating() {
 		t.Fatal("hearts at rest still animate")
 	}
 	if _, ok := tt.Find("3 of 5 lives"); !ok {
 		t.Errorf("not named: %q", tt.Texts())
 	}
 	lives = 2
-	tt.Frame()
+	rebuilt(tt)
 	tt.Advance(100 * time.Millisecond)
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("a lost heart did not break")
 	}
 	settles(t, tt)
-	if tt.FramePending() {
+	if tt.Animating() {
 		t.Error("the break never ends")
 	}
 	panics(t, "0 <= lives <= max", func() { Hearts(6, 5, HeartsOptions{}) })
@@ -90,20 +86,24 @@ func TestHeartsBreak(t *testing.T) {
 
 func TestComboBest(t *testing.T) {
 	count := 9
-	tt := ui.NewTester(padded(func() { Combo(count, ComboOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { Combo(&count, ComboOptions{}) }), 400, 200)
 	settles(t, tt)
 	count = 12
-	tt.Frame()
-	if !tt.FramePending() {
+	// 连击数归宿主，件靠 50 毫秒的轮询跟上：弹跳在涨的那一拍起。
+	tt.Advance(100 * time.Millisecond)
+	if !tt.Animating() {
 		t.Error("a rising combo did not bounce")
 	}
 	count = 0
-	tt.Frame()
+	tt.Advance(300 * time.Millisecond)
 	settles(t, tt)
 	if !exact(tt, "Best 12") || !exact(tt, "×0") {
 		t.Errorf("combo: %q", tt.Texts())
 	}
-	panics(t, "is negative", func() { Combo(-1, ComboOptions{}) })
+	panics(t, "is negative", func() {
+		c := -1
+		Combo(&c, ComboOptions{})
+	})
 }
 
 func TestLevelPickPicks(t *testing.T) {
@@ -310,13 +310,13 @@ func TestJoystickSprings(t *testing.T) {
 	r, _ := tt.Find("Joystick")
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
 	before := baseline()
-	tt.Press(cx, cy)
-	tt.Move(cx+200, cy)
+	tt.Press(ui.Point{X: cx, Y: cy}, 0)
+	tt.MoveTo(ui.Point{X: cx + 200, Y: cy})
 	tt.Frame()
 	if x < 0.99 || x > 1 || y != 0 {
 		t.Errorf("held far right: x %v y %v", x, y)
 	}
-	tt.Release(cx+200, cy)
+	tt.Release(ui.Point{X: cx + 200, Y: cy})
 	tt.Frame()
 	cues(t, before, sound.Tick)
 	if x != 0 || y != 0 {

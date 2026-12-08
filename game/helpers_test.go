@@ -12,8 +12,28 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
+// buildOf is the build signal of the padded view made last: a 1.0 view
+// draws once and its props are plain values, so a test that changes one
+// bumps this to draw again, its own view only.
+var buildOf *ui.Signal[int]
+
+func padded(view func()) func() {
+	return func() {
+		build := ui.NewSignal(0)
+		buildOf = build
+		ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() {
+			ui.DynamicOn(build.Get, func(int) { view() })
+		})
+	}
+}
+
+// rebuilt draws the padded view again, for a prop a test changed.
+func rebuilt(tt *ui.Tester) {
+	if buildOf == nil {
+		panic("game: rebuilt before any padded view")
+	}
+	buildOf.Set(buildOf.Peek() + 1)
+	tt.Frame()
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
@@ -58,7 +78,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -76,17 +96,15 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 		t.Fatalf("%q missing: %q", name, tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
 }
 
 func drag(tt *ui.Tester, from, to ui.Rect) {
-	tt.Press(from.X+from.W/2, from.Y+from.H/2)
-	tt.Move(to.X+to.W/2, to.Y+to.H/2)
-	tt.Release(to.X+to.W/2, to.Y+to.H/2)
+	tt.Drag(from.Center(), to.Center())
 	tt.Frame()
 }
 

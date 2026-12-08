@@ -32,9 +32,11 @@ func TestChessClockKeepsUsedTime(t *testing.T) {
 	turn := 0
 	tt := ui.NewTester(padded(func() { ChessClock(&left, &turn, ChessClockOptions{}) }), 420, 300)
 	tt.Advance(10 * time.Second)
+	// 宿主的换手靠 250 毫秒的轮询才被看见：用掉的时间最多多算四分之一秒，
+	// 显示按秒向上取整，仍是 4:50。
 	turn = -1
-	tt.Frame()
-	if left[0] != 4*time.Minute+50*time.Second || !exact(tt, "4:50") {
+	tt.Advance(300 * time.Millisecond)
+	if left[0] > 5*time.Minute || left[0] < 5*time.Minute-10*time.Second-500*time.Millisecond || !exact(tt, "4:50") {
 		t.Errorf("paused by the caller: %v, %q", left[0], tt.Texts())
 	}
 }
@@ -45,7 +47,7 @@ func TestSpinWheelFollowsPick(t *testing.T) {
 	tt := ui.NewTester(padded(func() { SpinWheel(names, &picked, SpinWheelOptions{}) }), 400, 500)
 	settles(t, tt)
 	picked = 2
-	tt.Frame()
+	rebuilt(tt)
 	settles(t, tt)
 	top, at := "", float32(math.Inf(1))
 	for _, n := range names {
@@ -58,7 +60,7 @@ func TestSpinWheelFollowsPick(t *testing.T) {
 	}
 	names = append(names, "Potion", "Sword")
 	picked = 1
-	tt.Frame()
+	rebuilt(tt)
 	settles(t, tt)
 	top, at = "", float32(math.Inf(1))
 	for _, n := range names {
@@ -70,7 +72,7 @@ func TestSpinWheelFollowsPick(t *testing.T) {
 		t.Errorf("after two more slices %s sits under the pointer, want Silver", top)
 	}
 	names = names[:4]
-	tt.Frame()
+	rebuilt(tt)
 	settles(t, tt)
 	top, at = "", float32(math.Inf(1))
 	for _, n := range names {
@@ -90,7 +92,7 @@ func TestStatPointsRefundCap(t *testing.T) {
 	settles(t, tt)
 	click(t, tt, "Raise Strength")
 	points = math.MaxInt
-	tt.Frame()
+	rebuilt(tt)
 	_ = tt.Click("Lower Strength")
 	tt.Frame()
 	if points != math.MaxInt || stats[0].Value != 6 {
@@ -122,8 +124,9 @@ func TestSlotMachineSpinKeepsFocus(t *testing.T) {
 	settles(t, tt)
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
+	// 换一套轮面（不再是豹子）：件靠轮询跟上，不重建，焦点还在旋转键上。
 	reels = [3]int{0, 1, 0}
-	tt.Frame()
+	tt.Advance(60 * time.Millisecond)
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
 	if reels != [3]int{3, 3, 3} {
@@ -209,7 +212,8 @@ func TestBigNumbersStayInside(t *testing.T) {
 		t.Errorf("movement %v runs into the score %v", m, s)
 	}
 	tt = ui.NewTester(padded(func() {
-		ui.Column().Style(style.Width(300)).Children(func() { XPBar(math.MaxInt, 1, 2, XPBarOptions{}) })
+		lv, xp := math.MaxInt, int64(1)
+		ui.Column().Style(style.Width(300)).Children(func() { XPBar(&lv, &xp, 2, XPBarOptions{}) })
 	}), 320, 400)
 	settles(t, tt)
 	n, xp := rectOf(t, tt, fmt.Sprint(math.MaxInt)), rectOf(t, tt, "1 / 2 XP")
@@ -223,7 +227,7 @@ func TestHeartsBreakInside(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Hearts(lives, 3, HeartsOptions{}) }), 300, 200)
 	settles(t, tt)
 	lives = 2
-	tt.Frame()
+	rebuilt(tt)
 	row := rectOf(t, tt, "2 of 3 lives")
 	for _, at := range []time.Duration{100, 100, 100, 100} {
 		tt.Advance(at * time.Millisecond)

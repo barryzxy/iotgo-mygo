@@ -13,77 +13,70 @@ import (
 type HealthBarOptions struct{ Label, Count string }
 
 // HealthBar shows hit points; damage leaves a trail that drains.
-func HealthBar(hp, most int, o HealthBarOptions) ui.Element {
+func HealthBar(hp *int, most int, o HealthBarOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "HP")
-	if most <= 0 || hp < 0 || hp > most {
+	if hp == nil {
+		panic("game: HealthBar needs hp")
+	}
+	if most <= 0 || *hp < 0 || *hp > most {
 		panic(fmt.Sprintf("game: HealthBar %q needs 0 <= hp <= max and a positive max", o.Label))
 	}
 	def(&o.Count, "%d / %d")
-	t := c.Theme()
-	share := float32(float64(hp) / float64(most))
-	ink := style.Palette.Success
-	switch {
-	case share <= 0.25:
-		ink = style.Palette.Danger
-	case share <= 0.5:
-		ink = style.Palette.Warning
-	}
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Role(ui.RoleMeter).Label(o.Label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	prev := ui.NewSignal[float32](share)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	held := ui.NewSignal(share)
-	hit := ui.NewSignal(time.Time{})
-	now := c.Now()
-	if share < prev.Peek() {
-		// The trail holds where the bar was, then drains.
-		*held = max(*held, prev.Peek())
-		if now.Sub(*hit) > 450*time.Millisecond {
-			*held = prev.Peek()
+	t := ui.Untrack(c.Theme)
+	// 血量归宿主：信号跟着指针走，条宽、颜色和数量都从信号上取。
+	cur := hostLive(func() int { return *hp })
+	// live 供动画与 Watch 绑定（Get 会订阅）；share 是不订阅的同一份读法，
+	// 只给视图体与画布用——在视图体里 Get 会让整块跟着血量重建。
+	live := func() float32 { return float32(float64(cur.Get()) / float64(most)) }
+	share := func() float32 { return float32(float64(cur.Peek()) / float64(most)) }
+	inkOf := func(share float32) style.Color {
+		switch {
+		case share <= 0.25:
+			return style.Palette.Danger
+		case share <= 0.5:
+			return style.Palette.Warning
 		}
-		*hit = now
+		return style.Palette.Success
 	}
-	prev.Set(share)
-	trail := share
-	if wait := 450*time.Millisecond - now.Sub(*hit); wait > 0 {
-		trail = *held
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(wait)
-	}
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Role(ui.RoleMeter).Label(o.Label)
+	fill := ui.AnimateTo(live, ui.Snappy)
+	lag := ui.NewAnimated(share(), ui.Smooth)
+	low := ui.NewSignal(share() <= 0.25 && cur.Peek() > 0)
+	// 掉血时残影停在原处，450 毫秒后再往新血量排：只在数变了的时候动。
+	ui.Watch(live, func(v, was float32) {
+		if v < was {
+			lag.Jump(was)
+			c.After(450*time.Millisecond, func() { lag.Set(share()) })
+		}
+		low.Set(v <= 0.25 && cur.Peek() > 0)
+	})
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-			g := glyph("heart", 14)
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			g.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)
-			if share <= 0.25 && hp > 0 {
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-				s := 1 + 0.15*float32(g.Loop("beat", 900*time.Millisecond, ui.EaseInOut))
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				g.Scale(s, s)
-			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// 心跳只在低血时有：阈值一跨过就换一颗心，不让循环在满血时空转。
+			ui.DynamicOn(low.Get, func(bool) {
+				g := glyph("heart", 14)
+				g.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return inkOf(live()) }, ui.Snappy).Get))
+				if low.Peek() {
+					beat := ui.Loop(900*time.Millisecond, ui.EaseInOut)
+					g.Style(style.ScaleX(func() float32 { return 1 + 0.15*beat.Get() }), style.ScaleY(func() float32 { return 1 + 0.15*beat.Get() }))
+				}
+			})
 			ui.Text(o.Label).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(fmt.Sprintf(o.Count, hp, most)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true)).
-				ContentTransition(ui.ContentTransition{Numeric: true})
+			ui.DynamicOn(cur.Get, func(int) {
+				kit.Numeric(fmt.Sprintf(o.Count, cur.Peek(), most)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true)).
+					ContentTransition(ui.ContentTransition{Numeric: true})
+			})
 		})
-		// TODO(mygo 1.0): .Height(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(3.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill := bar.AnimateTo("fill", share, ui.Snappy)
-		lag := bar.AnimateTo("trail", trail, ui.Smooth)
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		col := bar.AnimateColor("ink", ink, ui.Snappy)
+		// The bar paints from the two values, so it repaints as they move.
+		ui.Effect(func() { fill.Get(); lag.Get(); bar.Repaint() })
 		bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-			if lag > fill {
-				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * lag, H: r.H}, style.Palette.Danger.Alpha(0.35), 999)
+			if lag.Peek() > fill.Peek() {
+				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * lag.Peek(), H: r.H}, style.Palette.Danger.Alpha(0.35), 999)
 			}
-			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, col, 999)
-			p.Fill(ui.Rect{X: r.X + r.H/2, Y: r.Y + r.H*0.18, W: max(0, r.W*fill-r.H), H: r.H * 0.22}, style.Palette.Background.Alpha(0.3), 999)
+			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill.Peek(), H: r.H}, inkOf(share()), 999)
+			p.Fill(ui.Rect{X: r.X + r.H/2, Y: r.Y + r.H*0.18, W: max(0, r.W*fill.Peek()-r.H), H: r.H * 0.22}, style.Palette.Background.Alpha(0.3), 999)
 		}))
 	})
 	return root
