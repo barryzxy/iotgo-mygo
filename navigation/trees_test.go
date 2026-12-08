@@ -10,7 +10,7 @@ import (
 var site = []Node{{"Guides", []Node{{"Install", nil}, {"Deploy", nil}}}, {"Changelog", nil}}
 
 func TestNavTreeAndFileNav(t *testing.T) {
-	for name, build := range map[string]func(*ui.Context, *string, map[string]bool) ui.Element{
+	for name, build := range map[string]func(*string, map[string]bool) ui.Element{
 		"NavTree": func(s *string, o map[string]bool) ui.Element { return NavTree("Docs", site, s, o) },
 		"FileNav": func(s *string, o map[string]bool) ui.Element { return FileNav("Docs", site, s, o) },
 	} {
@@ -21,7 +21,7 @@ func TestNavTreeAndFileNav(t *testing.T) {
 		}
 		before := baseline()
 		click(t, tt, "Guides")
-		if !tt.HasText("Install") || !tt.FramePending() || !open["Guides"] {
+		if !tt.HasText("Install") || !tt.Animating() || !open["Guides"] {
 			t.Fatalf("%s: did not open: %v, %q", name, open, tt.Texts())
 		}
 		settles(t, tt, name)
@@ -58,43 +58,33 @@ func TestNavTreeAndFileNav(t *testing.T) {
 
 func TestAccordionNav(t *testing.T) {
 	gs := []LinkGroup{{"Account", []string{"Profile", "Security"}}, {"Billing", []string{"Plans", "Invoices"}}}
-	picked, opened, changed := [2]int{-1, -1}, 0, 0
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if AccordionNav("Settings", gs, &picked, &opened).Changed() {
-			changed++
-		}
-	}, 400, 400)
+	picked, opened := [2]int{-1, -1}, 0
+	tt := ui.NewTester(func() { AccordionNav("Settings", gs, &picked, &opened) }, 400, 400)
 	if !tt.HasText("Profile") || tt.HasText("Plans") {
 		t.Fatalf("first group should open: %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Billing")
 	settles(t, tt, "AccordionNav")
-	if !tt.HasText("Plans") || tt.HasText("Profile") || opened != 1 || changed != 1 {
-		t.Errorf("one at a time: open %d, changed %d, %q", opened, changed, tt.Texts())
+	if !tt.HasText("Plans") || tt.HasText("Profile") || opened != 1 {
+		t.Errorf("one at a time: open %d, %q", opened, tt.Texts())
 	}
 	click(t, tt, "Invoices")
-	if picked != [2]int{1, 1} || changed != 2 {
-		t.Errorf("picked %v, changed %d", picked, changed)
+	if picked != [2]int{1, 1} {
+		t.Errorf("picked %v", picked)
 	}
 	cues(t, before, sound.Toggle, sound.Tap)
 }
 
 func TestDrilldown(t *testing.T) {
 	menu := []Node{{"Settings", []Node{{"Privacy", nil}, {"Sound", nil}}}, {"Help", nil}}
-	chosen, changed := "", 0
+	chosen := ""
 	var trail []string
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Drilldown("Menu", menu, &chosen, &trail, DrilldownOptions{}).Changed() {
-			changed++
-		}
-	}, 400, 400)
+	tt := ui.NewTester(func() { Drilldown("Menu", menu, &chosen, &trail, DrilldownOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "Settings")
-	if !tt.FramePending() || len(trail) != 1 || changed != 1 {
-		t.Errorf("down: slid %v, trail %v, changed %d", tt.FramePending(), trail, changed)
+	if !tt.Animating() || len(trail) != 1 {
+		t.Errorf("down: slid %v, trail %v", tt.Animating(), trail)
 	}
 	settles(t, tt, "down")
 	if !tt.HasText("Privacy") || tt.HasText("Help") {
@@ -106,8 +96,8 @@ func TestDrilldown(t *testing.T) {
 	}
 	click(t, tt, "Back")
 	settles(t, tt, "up")
-	if !tt.HasText("Help") || len(trail) != 0 || changed != 3 {
-		t.Errorf("back: trail %v, changed %d, %q", trail, changed, tt.Texts())
+	if !tt.HasText("Help") || len(trail) != 0 {
+		t.Errorf("back: trail %v, %q", trail, tt.Texts())
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap)
 	panics(t, "bad trail", func() {

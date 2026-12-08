@@ -40,11 +40,12 @@ func IconToolbar(label string, groups [][]NavItem, used *[2]int) ui.Element {
 				ui.Box().Style(s.Width(1), s.Height(t.Space(5)), s.Background(s.Palette.Border)).Key(fmt.Sprint("gap", g))
 			}
 			for i, tool := range tools {
-				b := kit.Press(ui.ButtonBase().Label(tool.Label).Tooltip(tool.Label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Key(fmt.Sprint(g, "/", i))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+				// Hover fills via s.Hover + a color transition, not a Hovered() poll.
+				b := kit.Press(ui.ButtonBase().Label(tool.Label).Tooltip(tool.Label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius),
+					s.Background(s.Palette.SurfaceHover.Alpha(0)),
+					s.Hover(s.Background(s.Palette.SurfaceHover)),
+					ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))).Key(fmt.Sprint(g, "/", i))
+				b.Children(func() {
 					ui.Icon(icon.Must(tool.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
 				kit.Click(b, sound.Tap, func() {

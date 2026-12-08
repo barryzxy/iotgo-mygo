@@ -21,6 +21,10 @@ type PaginationOptions struct {
 }
 
 // Pagination lists pages with gaps; the current pops.
+//
+// In 1.0 the page is a signal mirroring *page; the slot row is redrawn with
+// ui.Dynamic because which pages show depends on the current one, and each
+// button's tint/check reads the signal through a binding.
 func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || page == nil || pages < 1 || *page < 1 || *page > pages {
@@ -30,58 +34,78 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 	def(&o.Next, "Next")
 	def(&o.Page, "Page %d")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(1))).FocusGroup(ui.Horizontal).Label(label)
-	shown := *page
+	sel := ptrInt(page)
 	to := func(p int) {
-		*page = p
-		root.SetChanged()
+		sel.Set(p)
 		sound.Play(sound.Tick)
 		kit.Log("Pagination", "paged", "page", p)
 	}
 	return root.Children(func() {
-		pageButton(o.Prev, "chevron-left", false, shown == 1).OnClick(func() {
-			to(shown - 1)
-		})
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for n, p := range slots(shown, pages) {
-			if p == 0 {
-				ui.Text("…").Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(6)), s.TextAlign(s.Center)).Key(-n)
-				continue
+		pageButton(o.Prev, "chevron-left", nil, func() bool { return sel.Peek() == 1 }).OnClick(func() {
+			if p := sel.Peek() - 1; p >= 1 {
+				to(p)
 			}
-			b := pageButton(fmt.Sprintf(o.Page, p), "", p == shown, false).Checked(p == shown).Key(p)
-			pop(b, p == shown)
-			b.Children(func() { kit.Numeric(strconv.Itoa(p)) })
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			b.OnClick(func() {
-				if p != shown {
-					to(p)
+		})
+		// Which pages show (and where the gaps fall) depends on the current one,
+		// so the run of buttons is redrawn whenever the page signal moves.
+		ui.Dynamic(func() {
+			for n, p := range slots(sel.Get(), pages) {
+				if p == 0 {
+					ui.Text("…").Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(6)), s.TextAlign(s.Center)).Key(-n)
+					continue
 				}
-			})
-		}
-		pageButton(o.Next, "chevron-right", false, shown == pages).OnClick(func() {
-			to(shown + 1)
+				on := func() bool { return sel.Get() == p }
+				b := pageButton(fmt.Sprintf(o.Page, p), "", on, nil).Checked(on).Key(p)
+				// The current page springs in; on a redraw only the page that just
+				// became current is built with a pop, the rest stay put.
+				if p == sel.Peek() {
+					pop(b)
+				}
+				b.Children(func() { kit.Numeric(strconv.Itoa(p)) })
+				b.OnClick(func() {
+					if p != sel.Peek() {
+						to(p)
+					}
+				})
+			}
+		})
+		pageButton(o.Next, "chevron-right", nil, func() bool { return sel.Peek() == pages }).OnClick(func() {
+			if p := sel.Peek() + 1; p <= pages {
+				to(p)
+			}
 		})
 	})
 }
 
-// pageButton is a square page or arrow button.
-func pageButton(name, glyph string, on, off bool) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
-	bg, fg := s.Palette.SurfaceHover.Alpha(0), s.Palette.Text
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	switch {
-	case on:
-		bg, fg = s.Palette.Accent, s.Palette.AccentText
-	case b.Hovered():
-		bg = s.Palette.SurfaceHover
+// pageButton is a square page or arrow button. on/off are bindings so the tint
+// and the disabled look follow the current page after the single build pass;
+// hover darkens via a tracked signal instead of polling Hovered().
+func pageButton(name, glyph string, on, off func() bool) ui.Element {
+	t := ui.Current().Theme()
+	b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
+	if off != nil {
+		b = b.Disabled(off)
 	}
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
+	hot := wireHover(b)
+	isOn := func() bool { return on != nil && on() }
+	bg := func() s.Color {
+		switch {
+		case isOn():
+			return s.Palette.Accent
+		case hot.Get():
+			return s.Palette.SurfaceHover
+		default:
+			return s.Palette.SurfaceHover.Alpha(0)
+		}
+	}
+	fg := func() s.Color {
+		if isOn() {
+			return s.Palette.AccentText
+		}
+		return s.Palette.Text
+	}
+	b = b.Style(s.Background(bg), s.TextColor(fg), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 	if glyph != "" {
 		b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 	}
@@ -117,19 +141,9 @@ func slots(page, pages int) []int {
 	return out
 }
 
-// pop springs e from small whenever on turns true.
-func pop(e ui.Element, on bool) {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	run := ui.NewSignal(0)
-	was := ui.NewSignal[bool](on)
-	if on && !was.Peek() {
-		*run++
-	}
-	was.Set(on)
-	if *run == 0 {
-		return
-	}
-	k := e.Keyframes("crychic.pop", []ui.Keyframe{{Value: 1}, {At: time.Millisecond, Value: 0.8},
-		{At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: *run})
-	e.Style(s.ScaleX(k), s.ScaleY(k))
+// pop springs e from small once, as it is built: ui.Keyframes starts playing on
+// creation and holds its last value, so the button dips and settles (crychic.pop).
+func pop(e ui.Element) {
+	k := ui.Keyframes([]ui.Keyframe{{At: 0, Value: 1}, {At: time.Millisecond, Value: 0.8}, {At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	e.Style(s.ScaleX(k.Get), s.ScaleY(k.Get))
 }

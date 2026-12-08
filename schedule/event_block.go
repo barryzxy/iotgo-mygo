@@ -23,24 +23,38 @@ func EventBlock(event *Event) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(height), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2), t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(event.Title)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	dragY := ui.NewSignal(0)
-	visualY := ui.NewSignal(0)
-	moved := ui.NewSignal[bool](false)
-	held := ui.NewSignal[bool](false)
-	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	root.AnimatePose(s.Transform{Y: *visualY, Scale: 1 + 0.02*unit(held.Peek())}, ui.Snappy)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	// The drag is read from the pointer and its two numbers are signals the face
+	// binds: dragY is how far the block has moved within the hour it is being
+	// dragged out of, visualY how far the pointer has carried it since it pressed.
+	// The whole hours go back into the event's times, so the printed hours read the
+	// event through a function too.
+	hourH := t.Space(12)
+	dragY := ui.NewSignal(float32(0))
+	visualY := ui.NewSignal(float32(0))
+	anchor := ui.NewSignal(float32(0))
+	pressed := ui.NewSignal(false)
+	moved := ui.NewSignal(false)
+	held := ui.NewSignal(false)
+	hovered := ui.NewSignal(false)
+	// The pose is live rather than styled: a drag moves the block at paint and
+	// lays
+	// nothing out, which is what the old per-frame AnimatePose did.
+	root.Style(ui.LivePose(ui.AnimatedPose{
+		Y:     ui.AnimateTo(visualY.Get, ui.Snappy),
+		Scale: ui.AnimateTo(func() float32 { return 1 + 0.02*unit(held.Get()) }, ui.Snappy),
+	}))
+	root.OnHover(hovered.Set)
 	root.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		return ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(held.Peek() || root.Hovered()))
+		return ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(held.Get() || hovered.Get()))
 	}, ui.Snappy).Get))
-	if held.Peek() {
-		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 16, Spread: 0, Color: kit.Shade(0.14)}))
-	}
+	// The block lifts a shadow while the pointer holds it, as the build-time branch
+	// did on the frames it was dragged.
+	root.Style(s.Shadow(func() []s.BoxShadow {
+		if !held.Get() {
+			return nil
+		}
+		return []s.BoxShadow{{X: 0, Y: 6, Blur: 16, Spread: 0, Color: kit.Shade(0.14)}}
+	}))
 	root.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(1), H: r.H}, ink, 0) })
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -49,7 +63,7 @@ func EventBlock(event *Event) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(event.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(eventText(*event, event.Start.Location())).Style(s.FontSize(t.Rem(0.7)))
+			kit.Numeric(func() string { return eventText(*event, event.Start.Location()) }).Style(s.FontSize(t.Rem(0.7)))
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if event.Place != "" {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -59,28 +73,55 @@ func EventBlock(event *Event) ui.Element {
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		glyph("grip-vertical", 14).Style(s.TextColor(ink), s.AlignSelf(s.Center))
 	})
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-	_, dy, drag := root.Dragged()
-	held.Set(drag)
-	if drag {
-		*dragY += dy
-		*visualY += dy
-		steps := int(*dragY / t.Space(12))
-		if steps != 0 {
-			delta := time.Duration(steps) * time.Hour
-			event.Start, event.End = event.Start.Add(delta), event.End.Add(delta)
-			*dragY -= float32(steps) * t.Space(12)
-			moved.Set(true)
-			root.SetChanged()
+	// The block answers the pointer itself: a press waits for a move to become a
+	// drag, a move carries the event by whole hours and keeps the remainder, and a
+	// release drops what is left and says so once, as the old frame pass did
+	// with
+	// Dragged(). The deltas are taken in window coordinates because the block moves
+	// under the pointer as it drags: in its own box a drag would read no
+	// movement
+	// at all.
+	root.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 {
+				return
+			}
+			pressed.Set(true)
+			anchor.Set(ev.Window.Y)
+		case ui.PointerMove:
+			// A move that no press leads is the pointer passing over the block.
+			if !pressed.Get() {
+				return
+			}
+			dy := ev.Window.Y - anchor.Get()
+			anchor.Set(ev.Window.Y)
+			if dy == 0 {
+				return
+			}
+			held.Set(true)
+			dragY.Set(dragY.Get() + dy)
+			visualY.Set(visualY.Get() + dy)
+			if steps := int(dragY.Get() / hourH); steps != 0 {
+				delta := time.Duration(steps) * time.Hour
+				event.Start, event.End = event.Start.Add(delta), event.End.Add(delta)
+				dragY.Set(dragY.Get() - float32(steps)*hourH)
+				moved.Set(true)
+			}
+		case ui.PointerRelease, ui.PointerCancel:
+			pressed.Set(false)
+			if !held.Get() {
+				return
+			}
+			held.Set(false)
+			dragY.Set(0)
+			visualY.Set(0)
+			if moved.Get() {
+				moved.Set(false)
+				sound.Play(sound.Drop)
+				kit.Log("EventBlock", "moved", "start", event.Start.Format("15:04"))
+			}
 		}
-	} else {
-		*dragY = 0
-		*visualY = 0
-		if moved.Peek() {
-			moved.Set(false)
-			sound.Play(sound.Drop)
-			kit.Log("EventBlock", "moved", "start", event.Start.Format("15:04"))
-		}
-	}
+	})
 	return root
 }

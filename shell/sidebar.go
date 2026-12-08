@@ -21,16 +21,17 @@ type SidebarOptions struct {
 	Width, Height, MinWidth, MinHeight int
 	// StateKey has MyGo remember the window's bounds. Use one key per window kind.
 	StateKey string
-	// Side builds the sidebar's body, which owns its top inset: use Header(c).
-	Side func(*ui.Context)
+	// Side builds the sidebar's body, which owns its top inset: start it with
+	// Header to clear the floating header.
+	Side func()
 	// SideHeader builds the sidebar's head, inside the floating header.
-	SideHeader func(*ui.Context)
+	SideHeader func()
 	// SideToolbar builds a fixed bar under Side.
-	SideToolbar func(*ui.Context)
+	SideToolbar func()
 	// Content builds the main page.
-	Content func(*ui.Context)
+	Content func()
 	// ContentTitle builds the header's leading area over Content.
-	ContentTitle func(*ui.Context)
+	ContentTitle func()
 	// ContentGutter is the left inset the pages pad their content by. The header
 	// lines its title up with it. Zero uses Gutter.
 	ContentGutter int
@@ -47,9 +48,10 @@ type SidebarOptions struct {
 	SideResized func(width float32)
 	// Toasts places the window's toast stack.
 	Toasts feedback.ToasterOptions
-	// Theme returns this frame's theme and runs every frame, before anything is
-	// built, so views need no SetTheme call of their own.
-	Theme func(*ui.Context) *ui.Theme
+	// Theme returns this frame's theme. It is asked for before anything is
+	// built, and again whenever what it reads changes, so views need no
+	// SetTheme call of their own.
+	Theme func() *ui.Theme
 }
 
 // Frame owns window chrome, the sidebar's state and the page on show.
@@ -59,22 +61,33 @@ type Frame struct {
 	host    host
 	options SidebarOptions
 	// leading, actions and behind belong to a plain window's header.
-	leading func(*ui.Context)
-	actions func(*ui.Context)
+	leading func()
+	actions func()
 	behind  bool
-	page    func(*ui.Context)
-	open    bool
-	width   float32
+	// 覆盖页是一个闭包，Go 比不了它，装不进 Signal：闭包留在字段里，
+	// 「换了一页」记成代号让 DynamicOn 重画子树，「现在是不是覆盖页」另存
+	// 一个 bool，好让外层的 ui.Show 订阅得到——只换代号不足以叫醒它。
+	pageFn  func()
+	pageGen *ui.Signal[int]
+	pageOn  *ui.Signal[bool]
+	// 1.0 的视图只装配一轮，靠 Invalidate 重跑是旧写法：状态一律进信号，
+	// 写信号就更新了读它的那一小片。
+	open      *ui.Signal[bool]
+	maximized *ui.Signal[bool]
+	width     *ui.Signal[float32]
+	title     *ui.Signal[string]
+	toastGen  *ui.Signal[int]
 }
 
 // host is the part of a MyGo window a Frame drives; tests supply a fake.
+// 没有 Title()：窗口不广播标题的改动，改名只能走 Frame.SetTitle，
+// 由 Frame 自己记住并同步头部那颗文本。
 type host interface {
-	Invalidate()
 	Minimize()
 	ToggleMaximize()
 	IsMaximized() bool
 	Close()
-	Title() string
+	SetTitle(string)
 }
 
 // NewSidebar opens a window with the given sidebar and installs the page.
@@ -91,8 +104,10 @@ func (f *Frame) attach() {
 	f.window = mygo.NewWindow(f.nativeOptions())
 	f.host = f.window
 	if runtime.GOOS == "windows" {
-		f.window.OnMaximize(f.refresh)
-		f.window.OnUnmaximize(f.refresh)
+		// 最大化按钮、拖窗边都可能改状态，所以听原生回调而不是猜；
+		// 按钮点完也会再问一次 IsMaximized，两边不会走岔。
+		f.window.OnMaximize(func() { f.maximized.Set(true) })
+		f.window.OnUnmaximize(func() { f.maximized.Set(false) })
 	}
 }
 
@@ -112,7 +127,16 @@ func newFrame(o SidebarOptions) *Frame {
 	if o.SideRailWidth > 0 {
 		o.SideRailWidth = min(max(o.SideRailWidth, 1), o.SideWidth)
 	}
-	return &Frame{options: o, open: true, width: float32(o.SideWidth)}
+	return &Frame{
+		options:   o,
+		pageGen:   ui.NewSignal(0),
+		pageOn:    ui.NewSignal(false),
+		open:      ui.NewSignal(true),
+		maximized: ui.NewSignal(false),
+		width:     ui.NewSignal(float32(o.SideWidth)),
+		title:     ui.NewSignal(o.Title),
+		toastGen:  ui.NewSignal(0),
+	}
 }
 
 // windowSize lifts sizes to defaults, then the pair to the floor it carries.
@@ -161,23 +185,21 @@ func vibrancy() mygo.Vibrancy {
 func (f *Frame) Window() *mygo.Window { return f.window }
 
 // SetPage replaces the whole page, sidebar included. Nil restores the default.
-// A replacement page owns its top inset, so use Header(c) inside it.
-func (f *Frame) SetPage(page func(*ui.Context)) {
-	f.page = page
-	f.refresh()
+// A replacement page owns its top inset, so use Header() inside it.
+func (f *Frame) SetPage(page func()) {
+	f.pageFn = page
+	f.pageOn.Set(page != nil)
+	f.pageGen.Set(f.pageGen.Peek() + 1)
 }
 
 // SideExpanded reports the requested state, which an animation may still follow.
-func (f *Frame) SideExpanded() bool { return f.open }
+func (f *Frame) SideExpanded() bool { return f.open.Peek() }
 
 // SetSideExpanded folds the sidebar to its rail, or opens it to its width.
-func (f *Frame) SetSideExpanded(open bool) {
-	f.open = open
-	f.refresh()
-}
+func (f *Frame) SetSideExpanded(open bool) { f.open.Set(open) }
 
 // SideWidth reports the chosen opened width in DIPs, ignoring clipping.
-func (f *Frame) SideWidth() float32 { return f.width }
+func (f *Frame) SideWidth() float32 { return f.width.Peek() }
 
 // SetSideWidth sets that width within the configured bounds. Non-finite values
 // are ignored, and this never changes the double-click default.
@@ -185,8 +207,18 @@ func (f *Frame) SetSideWidth(width float32) {
 	if math.IsNaN(float64(width)) || math.IsInf(float64(width), 0) {
 		return
 	}
-	f.width = clampSide(f.options, width)
-	f.refresh()
+	f.width.Set(clampSide(f.options, width))
+}
+
+// SetTitle renames the window and the header's title together. The window does
+// not tell anyone when it is renamed behind our back, so a host that renames it
+// itself has to come through here as well.
+func (f *Frame) SetTitle(title string) {
+	f.title.Set(title)
+	f.options.Title = title
+	if f.host != nil {
+		f.host.SetTitle(title)
+	}
 }
 
 // clampSide holds a width between the option's bounds.
@@ -198,90 +230,97 @@ func clampSide(o SidebarOptions, width float32) float32 {
 	return width
 }
 
-func (f *Frame) refresh() {
-	if f.host != nil {
-		// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
-		f.host.Invalidate()
-	}
-}
-
 const sidebarDuration = 220 * time.Millisecond
+
+// installTheme 把宿主给的主题装到窗口上，并在它变化时装第二次。主题的来源先做成
+// memo：宿主可能返回一个常量主题，直接 ui.Watch 它就会被判成「首轮没读到信号、
+// 再也不会跑第二次」的静态 effect，而 memo 节点本身就是一个可订阅的来源。
+func (f *Frame) installTheme(c *ui.Context) {
+	theme := ui.NewMemo(f.options.Theme)
+	ui.Watch(theme.Get, func(t, _ *ui.Theme) {
+		if t != nil {
+			c.SetTheme(t)
+		}
+	})
+}
 
 // view installs the theme, then the chrome, then the toast stack.
 func (f *Frame) view() {
 	c := ui.Current()
 	if f.options.Theme != nil {
-		c.SetTheme(f.options.Theme())
+		f.installTheme(c)
 	}
-	header := Header()
-	f.build(header)
-	drawToasts(f.options.Toasts, header)
+	g := newChrome()
+	f.build(g)
+	// SetToasts 换的是整个 ToasterOptions，里头有闭包比不了，所以跟着代号重画整块。
+	ui.DynamicOn(f.toastGen.Get, func(int) { drawToasts(f.options.Toasts, g) })
 }
 
 // build lays the sidebar and content out, then floats the header over them.
-func (f *Frame) build(header float32) {
-	c := ui.Current()
-	page := f.page
-	t := c.Theme()
-	// TODO(mygo 1.0): c.Vibrancy() returns a ui.Reader[bool] in 1.0: read it with Get in a binding to follow it
-	vibrant := c.Vibrancy()
+func (f *Frame) build(g chrome) {
+	// 折叠动画跟着 open 信号走；桌面要求减少动效时 MyGo 自己会一步到位，
+	// 不再需要读 Preferences 兜底。
+	progress := ui.AnimateTo(func() float32 { return unit(f.open.Get()) }, ui.Animation{Duration: sidebarDuration})
+	// 侧栏可见宽度是窗口尺寸与动画的乘积，做成 memo 让绑定的它能跟着走。
+	shown := ui.NewMemo(func() float32 { return f.sideWidth(g.size.Get().Width, progress.Get()) })
 	// MyGo paints the theme's background on the root unless told otherwise, which
 	// would cover the material whole and leave the sidebar the content's colour.
 	// The content column below stays opaque, so only the sidebar's strip and the
 	// header let the desktop through.
-	if vibrant {
-		c.Root().Style(s.Background(s.Transparent))
-	}
+	g.c.Root().Style(s.Background(func() s.Color {
+		if g.mat.Get() {
+			return s.Transparent
+		}
+		return s.Palette.Background.Alpha(1)
+	}))
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
-	if !vibrant {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Background(s.Palette.Background.Alpha(1)))
-	}
-	target := unit(f.open)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	progress := root.Animate("side", target, sidebarDuration)
-	if c.Preferences().ReduceMotion {
-		progress = target
-	}
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	width, _ := c.Size()
-	shown := f.sideWidth(width, progress)
-	flip := page != nil
 	root.Children(func() {
-		ui.Column().Key(flip).Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip)).Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if flip {
-				// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background.Alpha(1))).Children(func() { page() })
-				return
-			}
-			drawSide := f.options.Side != nil && shown > 1
-			ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-				if drawSide {
-					f.side(shown, t)
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip)).Children(func() {
+			// 换页要重建整块，但页面读到的窗口尺寸不该连带重建它，所以跟代号。
+			ui.DynamicOn(f.pageGen.Get, func(int) {
+				if f.pageFn != nil {
+					f.pageBody()
+					return
 				}
-				// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(f.inset(header)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Key("content").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Overflow(s.Clip), s.Background(s.Palette.
-					Background.Alpha(1)), s.Padding(f.inset(header), 0, 0, 0)).Children(func() {
-					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-						if f.options.Content != nil {
-							f.options.Content()
-						}
-					})
-					// Drawn last, over the content, and relative to this column: at
-					// the row's left it would mark the window's edge instead.
-					if drawSide {
-						divider()
-					}
-				})
+				f.panesBody(g, shown)
 			})
 		})
 		// The header keeps its own layer so content can run under it.
-		f.header(shown, header)
-		if !flip && f.open && progress == 1 && f.options.Side != nil {
-			f.resizeHandle(shown)
-		}
+		f.header(g, shown)
+		// 把手盖在侧栏边上，只在默认页、展开且动画停稳后才要：拖动中它自己会跑位。
+		ui.Show(func() bool {
+			return !f.pageOn.Get() && f.options.Side != nil && f.open.Get() && progress.Settled()
+		}, func() { f.resizeHandle(shown) })
+	})
+}
+
+// pageBody draws a page that replaced the shell whole, opaque so the desktop
+// stays behind it.
+func (f *Frame) pageBody() {
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background.Alpha(1))).
+		Children(func() { f.pageFn() })
+}
+
+// panesBody draws the sidebar next to the content, with the divider riding on
+// their meeting point.
+func (f *Frame) panesBody(g chrome, shown *ui.Memo[float32]) {
+	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		f.side(g, shown)
+		ui.Column().Key("content").Style(
+			s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Overflow(s.Clip),
+			s.Background(s.Palette.Background.Alpha(1)),
+			// 头部浮在两栏之上，纯内容的窗口要把第一行垫到它下面。
+			s.PaddingTop(func() float32 { return f.inset(g.height()) }),
+		).Children(func() {
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+				if f.options.Content != nil {
+					f.options.Content()
+				}
+			})
+			// Drawn last, over the content, and relative to this column: at
+			// the row's left it would mark the window's edge instead.
+			ui.Show(func() bool { return f.options.Side != nil && shown.Get() > 1 }, divider)
+		})
 	})
 }
 
@@ -295,8 +334,9 @@ func (f *Frame) inset(header float32) float32 {
 }
 
 // sideWidth works out this frame's shown sidebar slice, bounded by the window.
+// 读 f.width 用 Get，好让拖宽时这里跟着重算；测试在图外直接调它，Get 不订阅也不报。
 func (f *Frame) sideWidth(width, progress float32) float32 {
-	full := min(f.width, max(0, width-3))
+	full := min(f.width.Get(), max(0, width-3))
 	if f.options.SideMaxWidth > 0 {
 		full = min(full, float32(f.options.SideMaxWidth))
 	}
@@ -304,28 +344,33 @@ func (f *Frame) sideWidth(width, progress float32) float32 {
 	return rail + (full-rail)*progress
 }
 
-// side draws the sidebar column clipped to its shown width.
-func (f *Frame) side(shown float32, t *ui.Theme) {
-	c := ui.Current()
-	column := ui.Column().Key("side").Style(s.Width(shown), s.NoShrink(true), s.Height(s.Fill), s.Overflow(s.Clip))
-	// TODO(mygo 1.0): c.Vibrancy() returns a ui.Reader[bool] in 1.0: read it with Get in a binding to follow it
-	if !c.Vibrancy() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		column.Style(s.Background(t.Surface.Alpha(1)))
-	}
-	column.Children(func() {
-		inner := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.NoShrink(true)).Disabled(shown <= 1)
-		inner.Children(func() {
-			ui.Column().Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Overflow(s.Clip)).Children(func() {
-				if f.options.Side != nil {
+// side draws the sidebar column clipped to its shown width. It is gone from the
+// accessibility tree once nothing of it shows, so a folded sidebar with no rail
+// stops announcing its items.
+func (f *Frame) side(g chrome, shown *ui.Memo[float32]) {
+	ui.Show(func() bool { return f.options.Side != nil && shown.Get() > 1 }, func() {
+		ui.Column().Key("side").Style(
+			s.Width(shown), s.NoShrink(true), s.Height(s.Fill), s.Overflow(s.Clip),
+			// 材质在时这一栏什么都不画，桌面从侧面透进来；否则取主题的表色。
+			s.Background(func() s.Color {
+				if g.mat.Get() {
+					return s.Transparent
+				}
+				return s.Palette.Surface.Alpha(1)
+			}),
+		).Children(func() {
+			inner := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.NoShrink(true)).
+				Disabled(func() bool { return shown.Get() <= 1 })
+			inner.Children(func() {
+				ui.Column().Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Overflow(s.Clip)).Children(func() {
 					f.options.Side()
+				})
+				// SideToolbar 是构造时定下的字段，不是信号，这里的 if 只跑一轮也没关系。
+				if f.options.SideToolbar != nil {
+					ui.Toolbar(func() { f.options.SideToolbar() }).Style(
+						s.Width(s.Fill), s.NoShrink(true), s.Padding(g.space(2)))
 				}
 			})
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if f.options.SideToolbar != nil {
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Toolbar(func() { f.options.SideToolbar() }).Style(s.Width(s.Fill), s.NoShrink(true), s.Padding(t.Space(2)))
-			}
 		})
 	})
 }

@@ -21,6 +21,12 @@ type RecentNavOptions struct {
 type seen struct{ loc, title string }
 
 // RecentNav is back, forward and a menu of recent pages.
+//
+// In 1.0 the current page lives in a signal so the trigger title and the
+// check
+// follow router moves; the recent list is a plain slice rebuilt on each pop-open.
+// arrowButton now takes an off binding and an onClick callback instead of
+// returning whether it fired, and hover rides a signal feeding an animated bg.
 func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || r == nil || open == nil {
@@ -30,22 +36,25 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 	def(&o.Forward, "Forward")
 	def(&o.Recent, "Recent pages")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(1)), style.Align(style.Center)).FocusGroup(ui.Horizontal).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	recent := ui.NewSignal(nil)
-	now := seen{r.Location(), r.Title()}
-	if now.title == "" {
-		now.title = r.Path()
+	sig := ptrBool(open)
+	var recent []seen
+	cur := ui.NewSignal(seen{})
+	refresh := func() {
+		title := r.Title()
+		if title == "" {
+			title = r.Path()
+		}
+		now := seen{r.Location(), title}
+		if len(recent) == 0 || recent[0] != now {
+			rest := slices.DeleteFunc(slices.Clone(recent), func(s seen) bool { return s.loc == now.loc })
+			recent = append([]seen{now}, rest[:min(len(rest), 7)]...)
+		}
+		cur.Set(now)
 	}
-	// Newest first; a page seen again moves up.
-	if len(*recent) == 0 || (*recent)[0] != now {
-		rest := slices.DeleteFunc(*recent, func(s seen) bool { return s.loc == now.loc })
-		*recent = append([]seen{now}, rest[:min(len(rest), 7)]...)
-	}
-	was, list := *open, slices.Clone(*recent)
+	refresh()
 	moved := func(event string) {
-		root.SetChanged()
+		refresh()
 		kit.Log("RecentNav", event)
 	}
 	root.Children(func() {
@@ -53,37 +62,27 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 		if c.Direction() == ui.RightToLeft {
 			back, forth = forth, back
 		}
-		if arrowButton(o.Back, back, !r.CanGoBack(), sound.Tap) {
-			r.Back()
-			moved("back")
-		}
-		if arrowButton(o.Forward, forth, !r.CanGoForward(), sound.Tap) {
-			r.Forward()
-			moved("forward")
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		trigger := kit.Press(ui.ButtonBase().Label(o.Recent).Style(style.Gap(t.Space(1.5)), style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius))).Expanded(*open)
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		trigger.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())) }, ui.Snappy).Get)).Children(func() {
-			ui.Text(now.title).Style(style.FontWeight(style.Bold), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-			chev := ui.Icon(icon.Must("chevron-down")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			chev.Style(style.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy)))
+		arrowButton(o.Back, back, func() bool { return !r.CanGoBack() }, sound.Tap, func() { r.Back(); moved("back") })
+		arrowButton(o.Forward, forth, func() bool { return !r.CanGoForward() }, sound.Tap, func() { r.Forward(); moved("forward") })
+		hot := ui.NewSignal(false)
+		trigger := kit.Press(ui.ButtonBase().Label(o.Recent).Style(style.Gap(t.Space(1.5)), style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius),
+			style.Background(func() style.Color {
+				return style.Palette.SurfaceHover.Alpha(unit(sig.Get()) + (1-unit(sig.Get()))*unit(hot.Get()))
+			}),
+			ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))).Expanded(sig)
+		trigger.OnHover(hot.Set)
+		trigger.Children(func() {
+			ui.Text(func() string { return cur.Get().title }).Style(style.FontWeight(style.Bold), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+			turn := ui.AnimateTo(func() float32 { return unit(sig.Get()) }, ui.Snappy)
+			ui.Icon(icon.Must("chevron-down")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).
+				Style(style.Rotate(func() float32 { return 180 * turn.Get() }))
 		})
-		popup(trigger, open, func() {
-			// TODO(mygo 1.0): .Width(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		popup(trigger, sig, func() {
 			ui.Column().Style(style.Width(t.Space(56)), style.Gap(t.Space(0.5))).Children(func() {
-				for _, s := range list {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(s.loc)
-					kit.Click(checked(s.title, s.loc == now.loc, nil), sound.Tap, func() {
-						*open = false
-						if s.loc != now.loc {
+				for _, s := range recent {
+					kit.Click(checked(s.title, s.loc == cur.Peek().loc, nil).Key(s.loc), sound.Tap, func() {
+						sig.Set(false)
+						if s.loc != cur.Peek().loc {
 							r.Push(s.loc)
 							moved("opened recent")
 						}
@@ -92,6 +91,5 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 			})
 		})
 	})
-	reopened(root, was, *open, "RecentNav")
 	return root
 }

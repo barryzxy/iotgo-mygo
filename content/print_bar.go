@@ -54,10 +54,11 @@ func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
 			sound.Play(sound.Tap)
 			kit.Log("PrintBar", "print")
 		})
-		c.Key("share")
+
 		share = pill(o.Share)
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		until := ui.NewSignal(time.Time{})
+		until := ui.NewSignal(time.Time{}).Key("share")
+
 		held := ui.NewSignal("")
 		share.OnClick(func() {
 			c.WriteClipboard(link)

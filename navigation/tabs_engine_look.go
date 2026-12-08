@@ -20,89 +20,136 @@ func (cfg tabsConfig) scale() float32 {
 	}
 }
 
-// tabPaintItem reads state during the build round.
-func tabPaintItem(tab ui.Element, active bool, cfg tabsConfig) {
-	c := ui.Current()
-	t := c.Theme()
-	color := s.Palette.TextMuted
-	background := s.Color{}
-	if active {
-		color = s.Palette.Text
-		if cfg.look == lookLine || cfg.look == lookBar {
-			color = s.Palette.Accent
+// tabPaintItem styles one tab. The mark, colour and card border all read the
+// shadow signal, so the look follows a selection without the bar rebuilding.
+func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig) {
+	t := ui.Current().Theme()
+	on := func() bool { return st.shadow.Get() == i }
+	hot := wireHover(tab)
+	color := func() s.Color {
+		if on() {
+			if cfg.look == lookLine || cfg.look == lookBar {
+				return s.Palette.Accent
+			}
+			return s.Palette.Text
 		}
+		return s.Palette.TextMuted
 	}
-	if tab.Hovered() {
-		background = s.Palette.Text.Alpha(.05)
+	background := func() s.Color {
+		if !on() {
+			return s.Color{}
+		}
+		if cfg.look == lookCard {
+			return s.Palette.Surface
+		}
+		if cfg.noSlide || cfg.flow == flowWrap {
+			switch cfg.look {
+			case lookSegment:
+				return s.Palette.Surface
+			case lookHighlight:
+				return s.Palette.Text.Alpha(.08)
+			}
+		}
+		return s.Color{}
 	}
-	if tab.Pressed() {
-		background = s.Palette.Text.Alpha(.1)
+	// A pointer over an inactive tab still lifts its ground a touch.
+	lift := func() s.Color {
+		if hot.Get() && !on() {
+			return s.Palette.Text.Alpha(.05)
+		}
+		return background()
 	}
+	tab.Style(s.Background(lift), s.TextColor(color), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 	if cfg.look == lookCard {
-		tab.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		if active {
-			background = s.Palette.Surface
-			tab.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent))
+		border := func() s.Color {
+			if on() {
+				return s.Palette.Accent
+			}
+			return s.Palette.Border
 		}
+		tab.Style(s.BorderWidth(1), s.BorderColor(border))
 	}
-	if active && (cfg.noSlide || cfg.flow == flowWrap) {
-		switch cfg.look {
-		case lookSegment:
-			background = s.Palette.Surface
-		case lookHighlight:
-			background = s.Palette.Text.Alpha(.08)
-		}
-	}
-	tab.Style(s.Background(background)).Style(s.TextColor(color))
-	if active && (cfg.noSlide || cfg.flow == flowWrap) && (cfg.look == lookLine || cfg.look == lookBar) {
+	if (cfg.noSlide || cfg.flow == flowWrap) && (cfg.look == lookLine || cfg.look == lookBar) {
 		thickness := t.Space(.5)
 		tab.DrawOver(func(p *ui.Painter, r ui.Rect) {
-			p.Fill(tabEdge(r, cfg.axis, thickness), s.Palette.Accent, thickness/2)
+			if on() {
+				p.Fill(tabEdge(r, cfg.axis, thickness), s.Palette.Accent, thickness/2)
+			}
 		})
+	}
+	if cfg.tabStyle != nil {
+		cfg.tabStyle(tab, i, i == st.shadow.Peek())
 	}
 }
 
-// tabPaintEdge slides the indicator between items.
-func tabPaintEdge(list, active ui.Element, cfg tabsConfig) {
+// tabPaintEdge slides the indicator between items. It runs once but paints from
+// a DrawOver that follows the shadow signal, easing the box toward the tab now
+// chosen with a handful of animated scalars.
+func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsConfig) {
 	c := ui.Current()
 	if cfg.look == lookCard || cfg.noSlide || cfg.flow == flowWrap {
 		return
 	}
-	lr, ar := list.LayoutBounds(), active.LayoutBounds()
-	if ar.W <= 0 || ar.H <= 0 || lr.W <= 0 || lr.H <= 0 {
-		return
-	}
-	d := 180 * time.Millisecond
-	x := list.Animate("indicator-x", ar.X-lr.X, d)
-	y := list.Animate("indicator-y", ar.Y-lr.Y, d)
-	w := list.Animate("indicator-w", ar.W, d)
-	h := list.Animate("indicator-h", ar.H, d)
+	a := ui.Animation{Duration: 180 * time.Millisecond, Ease: ui.EaseOut}
+	xa, ya, wa, ha := ui.NewAnimated(0, a), ui.NewAnimated(0, a), ui.NewAnimated(0, a), ui.NewAnimated(0, a)
 	t := c.Theme()
 	ink, radius := s.Palette.Text.Alpha(.08), t.Radius
 	if cfg.look == lookSegment {
 		ink = s.Palette.Surface
 	}
-	if cfg.look == lookLine || cfg.look == lookBar {
+	line := cfg.look == lookLine || cfg.look == lookBar
+	if line {
 		ink = s.Palette.Accent
-		thickness, inset := t.Space(.5), float32(0)
-		if cfg.look == lookBar {
-			inset = t.Space(2)
+	}
+	thickness, inset := t.Space(.5), float32(0)
+	if cfg.look == lookBar {
+		inset = t.Space(2)
+	}
+	// target is the chosen tab's box relative to the list, or false before it has
+	// a layout; the animated scalars hold the box while it glides.
+	target := func() (ui.Rect, bool) {
+		at := st.shadow.Get()
+		if at < 0 || at >= len(tabs) {
+			return ui.Rect{}, false
 		}
-		list.DrawOver(func(p *ui.Painter, r ui.Rect) {
-			bar := tabEdge(ui.Rect{X: r.X + x, Y: r.Y + y, W: w, H: h}, cfg.axis, thickness)
-			if cfg.axis == axisLeft || cfg.axis == axisRight {
-				bar.Y += inset
-				bar.H = max(0, bar.H-2*inset)
-			} else {
-				bar.X += inset
-				bar.W = max(0, bar.W-2*inset)
+		lr, ar := list.LayoutBounds(), tabs[at].LayoutBounds()
+		if ar.W <= 0 || ar.H <= 0 || lr.W <= 0 || lr.H <= 0 {
+			return ui.Rect{}, false
+		}
+		return ui.Rect{X: ar.X - lr.X, Y: ar.Y - lr.Y, W: ar.W, H: ar.H}, true
+	}
+	if !line {
+		list.Draw(func(p *ui.Painter, r ui.Rect) {
+			tr, ok := target()
+			if !ok {
+				return
 			}
-			p.Fill(bar, ink, thickness/2)
+			xa.Set(tr.X)
+			ya.Set(tr.Y)
+			wa.Set(tr.W)
+			ha.Set(tr.H)
+			p.Fill(ui.Rect{X: r.X + xa.Get(), Y: r.Y + ya.Get(), W: wa.Get(), H: ha.Get()}, ink, radius)
 		})
 		return
 	}
-	list.Draw(func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X + x, Y: r.Y + y, W: w, H: h}, ink, radius)
+	list.DrawOver(func(p *ui.Painter, r ui.Rect) {
+		tr, ok := target()
+		if !ok {
+			return
+		}
+		xa.Set(tr.X)
+		ya.Set(tr.Y)
+		wa.Set(tr.W)
+		ha.Set(tr.H)
+		bar := tabEdge(ui.Rect{X: r.X + xa.Get(), Y: r.Y + ya.Get(), W: wa.Get(), H: ha.Get()}, cfg.axis, thickness)
+		if cfg.axis == axisLeft || cfg.axis == axisRight {
+			bar.Y += inset
+			bar.H = max(0, bar.H-2*inset)
+		} else {
+			bar.X += inset
+			bar.W = max(0, bar.W-2*inset)
+		}
+		p.Fill(bar, ink, thickness/2)
 	})
 }
 
@@ -123,15 +170,17 @@ func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 	return r
 }
 
-// tabPlaceClose parks a button over its slot this round.
+// tabPlaceClose parks a button over its slot. The offset reads the slot and list
+// bounds live, so the button follows the strip as it scrolls.
 func tabPlaceClose(button, slot, list ui.Element) {
-	c := ui.Current()
-	r, parent, previous := slot.LayoutBounds(), list.LayoutBounds(), button.LayoutBounds()
-	button.Style(s.Position(s.Absolute)).Style(s.Left(r.X - parent.X)).Style(s.Top(r.Y - parent.Y)).Hidden(r.W <= 0 || r.H <= 0)
-	if r != previous {
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-		c.Invalidate()
-	}
+	button.Style(
+		s.Position(s.Absolute),
+		s.Left(func() float32 { return slot.LayoutBounds().X - list.LayoutBounds().X }),
+		s.Top(func() float32 { return slot.LayoutBounds().Y - list.LayoutBounds().Y }),
+	).Hidden(func() bool {
+		r := slot.LayoutBounds()
+		return r.W <= 0 || r.H <= 0
+	})
 }
 
 // tabSymbol picks a self-drawn operation glyph.
@@ -154,13 +203,7 @@ func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig
 	c := ui.Current()
 	t := c.Theme()
 	size, ink := tabOperationSize(cfg), s.Palette.TextMuted
-	button.Style(s.Width(size), s.Height(size)).Style(s.Shrink(0)).Style(s.Radius(t.Radius)).Label(label).Tooltip(label)
-	if button.Hovered() {
-		button.Style(s.Background(s.Palette.Text.Alpha(.08)))
-	}
-	if button.Pressed() {
-		button.Style(s.Background(s.Palette.Text.Alpha(.15)))
-	}
+	button.Style(s.Width(size), s.Height(size), s.Shrink(0), s.Radius(t.Radius), s.Hover(s.Background(s.Palette.Text.Alpha(.08)))).Label(label).Tooltip(label)
 	button.Draw(func(p *ui.Painter, r ui.Rect) {
 		x, y := r.X+r.W/2, r.Y+r.H/2
 		d, stroke := min(r.W, r.H)*.25, max(1, size/16)

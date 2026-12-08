@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+
 	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -11,7 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuickLinks is a grid of lifting icon tiles.
+// QuickLinks is a grid of lifting icon tiles. A tile lifts and deepens its shadow
+// on hover: a wireHover signal feeds an animated value read through s.Y/s.Shadow
+// bindings, so it stays reactive after the one-pass view.
 func QuickLinks(label string, links []NavItem, picked *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(links) == 0 || picked == nil || *picked < -1 || *picked >= len(links) {
@@ -24,18 +27,19 @@ func QuickLinks(label string, links []NavItem, picked *int) ui.Element {
 		icon.Must(l.Icon)
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		for i, l := range links {
 			tile := kit.Press(ui.ButtonBase().Label(l.Label).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))).Key(i)
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			k := tile.AnimateTo("lift", unit(tile.Hovered()), ui.Snappy)
-			// TODO(mygo 1.0): .Shadow(1 + 3*k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			tile.Style(s.Translate(0, -k*t.Space(1))).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*k, Blur: 2 + 6*k, Spread: 0, Color: kit.Shade(0.06 + 0.08*k)})).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			hot := wireHover(tile)
+			k := ui.AnimateTo(func() float32 { return unit(hot.Get()) }, ui.Snappy)
+			tile.Style(
+				s.Y(func() float32 { return -k.Get() * t.Space(1) }),
+				s.Shadow(func() s.BoxShadow {
+					d := k.Get()
+					return s.BoxShadow{X: 0, Y: 1 + 3*d, Blur: 2 + 6*d, Spread: 0, Color: kit.Shade(0.06 + 0.08*d)}
+				}),
+			).Children(func() {
 				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
 					ui.Icon(icon.Must(l.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 					ui.Text(l.Label).Style(s.SingleLine(true))

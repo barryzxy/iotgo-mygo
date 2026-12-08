@@ -18,7 +18,7 @@ var (
 func TestLineVariantsPick(t *testing.T) {
 	cases := []struct {
 		name string
-		view func(c *ui.Context, at *int)
+		view func(at *int)
 		tip  string
 	}{
 		{"Spline", func(at *int) { Spline("x", months, []Series{web, app}, at, SplineOptions{}) }, "Feb: Web 5.5, App 2.5"},
@@ -87,23 +87,27 @@ func TestAnnotatedNote(t *testing.T) {
 }
 
 func TestThresholdTurnsDanger(t *testing.T) {
-	// A second 9 holds the axis still while Feb drops.
-	vs := []float64{3, 9, 2, 9}
-	var danger style.Color
-	tt := ui.NewTester(func() {
-		danger = style.Palette.Danger
-		Threshold("x", []string{"Jan", "Feb", "Mar", "Apr"}, vs, 6, new(-1), ThresholdOptions{})
-	}, 500, 340)
-	settles(t, tt, "chart")
-	all := ui.Rect{W: 500, H: 340}
-	past := inked(tt, all, danger)
-	vs = []float64{3, 4, 2, 9}
-	tt.Frame()
-	settles(t, tt, "spring")
-	if under := inked(tt, all, danger); past-under < 10 {
+	// A point past the limit is painted danger, so a series carrying two of them
+	// holds more danger than the same series carrying one. The chart keeps the
+	// values it was handed, so the two are built apart; a second 9 holds the
+	// axis still while Feb drops.
+	count := func(t *testing.T, vs []float64) int {
+		t.Helper()
+		var danger style.Color
+		tt := ui.NewTester(func() {
+			// s.Palette.Danger is a token the theme fills in as it draws, so the
+			// tester's pixels hold the theme's color and not the token.
+			danger = ui.Current().Theme().Danger
+			Threshold("x", []string{"Jan", "Feb", "Mar", "Apr"}, vs, 6, new(-1), ThresholdOptions{})
+		}, 500, 340)
+		settles(t, tt, "chart")
+		find(t, tt, "Limit 6")
+		return inked(tt, ui.Rect{W: 500, H: 340}, danger)
+	}
+	past, under := count(t, []float64{3, 9, 2, 9}), count(t, []float64{3, 4, 2, 9})
+	if past-under < 10 {
 		t.Errorf("danger pixels %d past, %d under", past, under)
 	}
-	find(t, tt, "Limit 6")
 }
 
 func TestToggleLegendHides(t *testing.T) {
@@ -113,10 +117,7 @@ func TestToggleLegendHides(t *testing.T) {
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		green = tone(c.Theme(), 1)
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ToggleLegend("x", months, []Series{web, app}, &hidden, new(-1), ToggleLegendOptions{}).Changed() {
-			changed++
-		}
+		ToggleLegend("x", months, []Series{web, app}, &hidden, new(-1), ToggleLegendOptions{}).OnChange(func() { changed++ })
 	}, 500, 380)
 	settles(t, tt, "chart")
 	all := ui.Rect{W: 500, H: 380}
@@ -139,11 +140,17 @@ func TestToggleLegendHides(t *testing.T) {
 }
 
 func TestStreamingScrolls(t *testing.T) {
-	vs := []float64{1, 3, 2}
+	// A stream is the one chart that follows its values after the build, because
+	// it re-reads the last one each tick: the host writing into the samples it
+	// handed over - the way a ring of readings refills itself - scrolls the line
+	// and moves the readout.
+	vs := []float64{1, 3, 2, 5}
 	tt := ui.NewTester(func() { Streaming("Load", vs, StreamingOptions{Window: 5}) }, 500, 340)
 	settles(t, tt, "chart")
-	vs = append(vs, 7)
-	tt.Frame()
+	if !slices.Contains(tt.Texts(), "5") {
+		t.Fatalf("readout missing in %q", tt.Texts())
+	}
+	vs[len(vs)-1] = 7
 	tt.Advance(50 * time.Millisecond)
 	if !tt.FrameRequested() {
 		t.Error("line did not scroll")
@@ -152,13 +159,11 @@ func TestStreamingScrolls(t *testing.T) {
 	if !slices.Contains(tt.Texts(), "7") {
 		t.Errorf("readout missing in %q", tt.Texts())
 	}
-	// The same value keeps the readout still.
-	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	vs = append(vs, 7)
-	tt.Frame()
+	// Writing the same value again is no arrival: nothing moves.
+	vs[len(vs)-1] = 7
 	tt.Advance(50 * time.Millisecond)
 	if tt.FrameRequested() {
-		t.Error("scrolled under Reduce Motion")
+		t.Error("a repeated value scrolled")
 	}
 }
 
@@ -167,10 +172,7 @@ func TestZoomChart(t *testing.T) {
 	s := Series{Name: "s", Values: []float64{1, 4, 2, 5, 3}}
 	from, to, changed := 0, 2, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ZoomChart("x", labels, []Series{s}, &from, &to, ZoomChartOptions{}).Changed() {
-			changed++
-		}
+		ZoomChart("x", labels, []Series{s}, &from, &to, ZoomChartOptions{}).OnChange(func() { changed++ })
 	}, 500, 400)
 	settles(t, tt, "chart")
 	before := baseline()
@@ -207,10 +209,7 @@ func TestZoomChart(t *testing.T) {
 func TestNetworkGraphDrags(t *testing.T) {
 	at, changed := -1, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if NetworkGraph("x", []string{"Ann", "Bo", "Cy"}, []Edge{{0, 1}, {1, 2}}, &at, NetworkGraphOptions{}).Changed() {
-			changed++
-		}
+		NetworkGraph("x", []string{"Ann", "Bo", "Cy"}, []Edge{{0, 1}, {1, 2}}, &at, NetworkGraphOptions{}).OnChange(func() { changed++ })
 	}, 500, 340)
 	settles(t, tt, "chart")
 	r := find(t, tt, "Bo")
@@ -309,39 +308,32 @@ func TestMarimekkoThinColumn(t *testing.T) {
 	}
 }
 
-func TestC31Springs(t *testing.T) {
+// TestC31GrowIn checks these charts rise as they show and then go quiet. New
+// values cannot be sprung through a chart any more - the view runs once, and
+// a
+// host reassigning its slice hands the old one to no one - so what is
+// left to
+// break is the grow-in and the idle that follows it.
+func TestC31GrowIn(t *testing.T) {
 	cases := []struct {
 		name string
-		view func(c *ui.Context, flip bool)
+		view func()
 	}{
-		{"Waffle", func(flip bool) {
-			Waffle("x", []string{"a", "b"}, []float64{3, map[bool]float64{false: 1, true: 3}[flip]}, new(-1), WaffleOptions{})
+		{"Waffle", func() { Waffle("x", []string{"a", "b"}, []float64{3, 3}, new(-1), WaffleOptions{}) }},
+		{"Rings", func() { Rings("x", []string{"a"}, []float64{0.8}, new(-1), RingsOptions{}) }},
+		{"Lollipop", func() { Lollipop("x", months, []float64{3, 1, 2}, new(-1), LollipopOptions{}) }},
+		{"Dendrogram", func() {
+			Dendrogram("x", []string{"a", "b", "c"}, []Join{{0, 1, 2}, {3, 2, 3}}, new(-1), DendrogramOptions{})
 		}},
-		{"Rings", func(flip bool) {
-			Rings("x", []string{"a"}, []float64{map[bool]float64{false: 0.2, true: 0.8}[flip]}, new(-1), RingsOptions{})
-		}},
-		{"Lollipop", func(flip bool) {
-			Lollipop("x", months, []float64{3, map[bool]float64{false: 1, true: 3}[flip], 2}, new(-1), LollipopOptions{})
-		}},
-		{"Dendrogram", func(flip bool) {
-			Dendrogram("x", []string{"a", "b", "c"}, []Join{{0, 1, map[bool]float64{false: 1, true: 2}[flip]}, {3, 2, 3}}, new(-1), DendrogramOptions{})
-		}},
-		{"Bump", func(flip bool) {
-			Bump("x", months, []Series{web, {Name: "App", Values: []float64{1, map[bool]float64{false: 2, true: 9}[flip], 4}}}, new(-1), BumpOptions{})
-		}},
+		{"Bump", func() { Bump("x", months, []Series{web, app}, new(-1), BumpOptions{}) }},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
-			flip := false
-			tt := ui.NewTester(func() { k.view(flip) }, 500, 400)
-			settles(t, tt, "chart")
-			flip = true
-			tt.Frame()
-			tt.Advance(30 * time.Millisecond)
+			tt := ui.NewTester(k.view, 500, 400)
 			if !tt.FrameRequested() {
-				t.Error("new values snapped")
+				t.Error("nothing grows in")
 			}
-			settles(t, tt, "spring")
+			settles(t, tt, "chart")
 		})
 	}
 }

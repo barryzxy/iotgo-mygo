@@ -2,6 +2,8 @@ package navigation
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -11,7 +13,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RelatedNav is a titled list of links after content.
+// RelatedNav is a titled list of links after content. Each row nudges its arrow
+// on hover: a wireHover signal feeds a spring, read through an s.X binding, so it
+// stays reactive after the one-pass view (no b.Hovered()/AnimateTo poll).
 func RelatedNav(title string, links []string, picked *int) ui.Element {
 	c := ui.Current()
 	if title == "" || len(links) == 0 || picked == nil || *picked < -1 || *picked >= len(links) {
@@ -22,24 +26,18 @@ func RelatedNav(title string, links []string, picked *int) ui.Element {
 	if c.Direction() == ui.RightToLeft {
 		nudge = -nudge
 	}
-	// TODO(mygo 1.0): .Width(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(t.Space(80)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Label(title)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)), s.Padding(t.Space(1), t.Space(3)))
 		for i, l := range links {
 			b := rowBase(l).Key(i)
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			k := b.AnimateTo("nudge", unit(b.Hovered()), ui.Snappy)
+			hot := wireHover(b)
+			k := ui.Spring(func() float32 { return unit(hot.Get()) }, ui.SpringOptions{Duration: 200 * time.Millisecond})
 			b.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 					ui.Text(l).Style(s.Grow(1), s.SingleLine(true), s.TextColor(s.Palette.Accent))
-					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent)).Style(s.Translate(k*nudge, 0))
+					ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent)).
+						Style(s.X(func() float32 { return k.Get() * nudge }))
 				})
 			})
 			kit.Click(b, sound.Tap, func() {

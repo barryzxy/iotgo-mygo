@@ -41,12 +41,13 @@ func ReportExport(format *string, formats []string, exported *bool, o ReportExpo
 			grid.Children(func() {
 				for i, choice := range formats {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(choice)
+
 					on := choice == *format
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(choice).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Padding(t.Space(2.5), t.Space(1)), s.MinWidth(0), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
-						Border)).Checked(on))
+						Border)).Checked(on)).Key(choice)
+
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state

@@ -29,11 +29,12 @@ func FileGrid(label string, list []FileItem, selected *int, o FileGridOptions) u
 	root.Children(func() {
 		for i, f := range list {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(fileKey(f))
+
 			on := i == *selected
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			tile := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+			tile := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(fileKey(f))
+
 			kit.Lift(tile)
 			kit.Stagger(root, tile, i)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state

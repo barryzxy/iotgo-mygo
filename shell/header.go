@@ -1,12 +1,12 @@
 package shell
 
 import (
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"runtime"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -14,10 +14,20 @@ import (
 // Header is the floating header's height in DIPs for this frame, clearing
 // native window controls and the theme's font size. Content builders pad
 // themselves by it; the header itself stays above content for window dragging.
+//
+// 它是一次性读数，故用 Peek 而不是 Get：宿主拿它去算一个 padding，1.0 的视图
+// 只装配一轮，在体内订阅一个没人跟的读者只会让 Untracked 守卫报红。要让头部
+// 高度跟随标题栏，得把它写成绑定，见 chrome.height。
 func Header() float32 {
-	c := ui.Current()
-	return max(48, c.TitleBar().Height, c.Theme().Rem(3))
+	bar := ui.Current().TitleBar()
+	return max(48, bar.Peek().Height, bodyTheme().Rem(3))
 }
+
+// bodyTheme 是装配轮取一次的主题。视图体内直接 c.Theme() 读的是个快照，1.0 会把
+// 这种「读了不会跟」的窗口值报成 untracked；包一层 Untrack 是明说「我只要现在这个
+// 值」，Header、CaptionRoom 与 toast 的内衬都这么问。要跟着主题变的写法是把它放进
+// 绑定或 memo，见 chrome.space。
+func bodyTheme() *ui.Theme { return ui.Untrack(ui.Current().Theme) }
 
 // Gutter is the shell's one left inset: the room a page leaves between itself
 // and the window's edge. The header lines its title up with the same number,
@@ -25,141 +35,177 @@ func Header() float32 {
 // that pads its pages differently says so with SidebarOptions.ContentGutter.
 func Gutter() float32 { return 16 }
 
-// header floats one unpainted row over the columns, then the caption layer.
-func (f *Frame) header(shown, height float32) {
+// chrome 收着外壳要向窗口问的三件事：原生标题栏让出的边、窗口尺寸、有没有材质。
+// 1.0 里它们都是 ui.Reader，只能在绑定里 Get——装配轮抓一次就成了过期快照。
+// c 是装配轮的上下文，绑定期（样式求解那趟）照样能用，本库到处这么写。
+type chrome struct {
+	c    *ui.Context
+	bar  ui.Reader[ui.TitleBar]
+	size ui.Reader[ui.Size]
+	mat  ui.Reader[bool]
+}
+
+// newChrome 取好这三个 reader，必须在视图里调用。
+func newChrome() chrome {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): c.TitleBar() returns a ui.Reader[ui.TitleBar] in 1.0: read it with Get in a binding to follow it
-	bar := c.TitleBar()
-	left, captions := leadInset(), runtime.GOOS == "windows"
-	right := max(8, bar.Right)
-	if captions {
-		right += captionWidth()
+	return chrome{c: c, bar: c.TitleBar(), size: c.Size(), mat: c.Vibrancy()}
+}
+
+// height 是浮动头部的高度：不低于 48，也要容得下原生按钮与主题字号。
+// 只在绑定里调，标题栏与字号的变动才带得动它。
+func (g chrome) height() float32 {
+	return max(48, g.bar.Get().Height, g.c.Theme().Rem(3))
+}
+
+// lead 是头部左边要让开的宽度：mac 的红黄绿在左边，位置由标题栏报。
+func (g chrome) lead() float32 {
+	left := g.bar.Get().Left
+	inset := max(8, left)
+	if runtime.GOOS == "darwin" && left > 0 {
+		inset += 16
 	}
-	page := f.page
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(right) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Row().Key("header").Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(height), s.Align(s.Center), s.Gap(t.Space(1)), s.Padding(6, right, 6, left)).DragWindow().Children(func() {
-		if page != nil {
-			return
+	return inset
+}
+
+// trail 是头部右侧要避让的宽度，Windows 上还要加上自绘的三颗窗口按钮。
+func (g chrome) trail() float32 {
+	right := max(8, g.bar.Get().Right)
+	if runtime.GOOS == "windows" {
+		right += captionWidth(g.c.Theme())
+	}
+	return right
+}
+
+// space 是主题间距，写成绑定好让字号变化时一起挪。
+func (g chrome) space(n float32) float32 { return g.c.Theme().Space(n) }
+
+// headerRow 把头部那一行画出来：绝对定位浮在两栏之上，兼作拖窗区。
+// shown 是侧栏当前可见宽度，room/inset 都从它推出来，三处共用一次计算。
+func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
+	height := ui.NewMemo(g.height)
+	left := ui.NewMemo(g.lead)
+	gap := ui.NewMemo(func() float32 { return g.space(1) })
+	// 侧栏头能占的宽度：可见宽度扣掉头部的左衬与一格间隙。
+	room := ui.NewMemo(func() float32 { return max(0, shown.Get()-left.Get()-8) })
+	// 标题的左衬：content-title 这行从侧栏头结束处起，gutter 那截要补回来，
+	// 页面第一行和它上面的标题才站在同一条边线上（见 TestHeaderTitleSitsOnTheGutter）。
+	inset := ui.NewMemo(func() float32 {
+		gutter := float32(f.options.ContentGutter)
+		if gutter <= 0 {
+			gutter = Gutter()
 		}
-		if f.options.Side == nil {
-			f.plainHead()
-			return
-		}
-		room := max(0, shown-left-8)
-		f.sideHead(room)
-		// TODO(mygo 1.0): .Padding(f.titleInset(shown, left+room+t.Space(1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Row().Key("content-title").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Overflow(s.Clip), s.Padding(0, 8, 0, f.titleInset(shown, left+room+t.Space(1)))).Children(func() {
-			if f.options.ContentTitle != nil {
-				f.options.ContentTitle()
+		return max(8, shown.Get()+gutter-left.Get()-room.Get()-gap.Get())
+	})
+	ui.Row().Key("header").Style(
+		s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0),
+		s.Height(height), s.Align(s.Center), s.Gap(gap),
+		s.Padding(6), s.PaddingLeft(left), s.PaddingRight(g.trail),
+	).DragWindow().Children(func() {
+		// 换页要重画头部，但头部读的那些尺寸不该连带重画它，所以跟代号而非跟值。
+		ui.DynamicOn(f.pageGen.Get, func(int) {
+			if f.pageFn != nil {
+				return
 			}
+			if f.options.Side == nil {
+				f.plainHead(g)
+				return
+			}
+			f.sideHead(g, room, gap)
+			ui.Row().Key("content-title").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Overflow(s.Clip),
+				s.Padding(0, 8, 0), s.PaddingLeft(inset)).Children(func() {
+				if f.options.ContentTitle != nil {
+					f.options.ContentTitle()
+				}
+			})
 		})
 	})
-	if captions {
-		f.captionButtons(height, bar.Right)
+	if runtime.GOOS == "windows" {
+		f.captionButtons(g, height)
 	}
 }
 
 // plainHead is a plain window's header: its own leading, or the window title.
-func (f *Frame) plainHead() {
-	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+func (f *Frame) plainHead(g chrome) {
+	// leading/actions 是构造时定下的字段，不是信号，这里的 if 只跑一轮也没关系。
 	if f.leading != nil {
 		ui.Row().Key("head-leading").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), s.Overflow(s.Clip)).
 			Children(func() { f.leading() })
 	} else {
-		f.title()
+		f.windowTitle()
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if f.actions != nil {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Row().Key("head-actions").Style(s.NoShrink(true), s.Gap(t.Space(1))).Children(func() { f.actions() })
+		ui.Row().Key("head-actions").Style(s.NoShrink(true), s.Gap(g.space(1))).Children(func() { f.actions() })
 	}
 }
 
-// title names the window, following a later SetTitle call.
-func (f *Frame) title() {
-	name := f.options.Title
-	if f.host != nil {
-		name = f.host.Title()
-	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if name == "" {
-		ui.Spacer()
-		return
-	}
-	ui.Row().Key("head-title").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), s.Overflow(s.Clip)).Children(func() {
-		ui.Text(name).Style(s.FontWeight(s.Bold), s.SingleLine(true), s.Ellipsis("…"))
-	})
-}
-
-// titleInset pads the header's title so it lands on the page's own left
-// margin rather than on the sidebar's edge: the row starts where the
-// sidebar's head ends, and this is what the gutter leaves past it.
-func (f *Frame) titleInset(shown, start float32) float32 {
-	gutter := float32(f.options.ContentGutter)
-	if gutter <= 0 {
-		gutter = Gutter()
-	}
-	return max(8, shown+gutter-start)
+// windowTitle names the window, following a later Frame.SetTitle call.
+func (f *Frame) windowTitle() {
+	ui.Show(func() bool { return f.title.Get() != "" }, func() {
+		ui.Row().Key("head-title").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), s.Overflow(s.Clip)).
+			Children(func() {
+				ui.Text(f.title).Style(s.FontWeight(s.Bold), s.SingleLine(true), s.Ellipsis("…"))
+			})
+	}, func() { ui.Spacer() })
 }
 
 // sideHead keeps the sidebar's own head inside the header, clipped to its room.
-func (f *Frame) sideHead(room float32) {
-	c := ui.Current()
-	t := c.Theme()
-	if room <= 0 {
-		return
-	}
+func (f *Frame) sideHead(g chrome, room, gap *ui.Memo[float32]) {
 	toggle := f.options.ShowToggle && f.options.Side != nil
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Row().Key("side-head").Style(s.Width(room), s.NoShrink(true), s.Height(s.Fill), s.Align(s.Center), s.Gap(t.Space(1)), s.Overflow(s.Clip)).Children(func() {
-		if toggle {
-			label := f.options.ToggleLabel
-			if label == "" {
-				label = "Toggle sidebar"
+	ui.Row().Key("side-head").Style(s.Width(room), s.NoShrink(true), s.Height(s.Fill), s.Align(s.Center), s.Gap(gap), s.Overflow(s.Clip)).
+		Children(func() {
+			if toggle {
+				label := f.options.ToggleLabel
+				if label == "" {
+					label = "Toggle sidebar"
+				}
+				// One button holds the panel both ways, so it sounds like a flip.
+				kit.Click(f.toggleButton(g, label), sound.Toggle, func() {
+					f.SetSideExpanded(!f.open.Peek())
+				})
 			}
-			// One button holds the panel both ways, so it sounds like a flip.
-			kit.Click(f.toggleButton(label, f.open), sound.Toggle, func() {
-				f.SetSideExpanded(!f.open)
-			})
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if f.options.SideHeader != nil {
-			ui.Row().Key("side-head-content").Style(s.Gap(6), s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), s.Overflow(s.Clip)).
-				Children(func() { f.options.SideHeader() })
-		} else if !toggle {
-			ui.Spacer()
-		}
-	})
+			if f.options.SideHeader != nil {
+				ui.Row().Key("side-head-content").Style(s.Gap(6), s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), s.Overflow(s.Clip)).
+					Children(func() { f.options.SideHeader() })
+			} else if !toggle {
+				ui.Spacer()
+			}
+		})
 }
 
 // toggleButton is the shell's own fold control. Words come from the host, so
 // labels may be empty; the tooltip only names the action when there is one.
-func (f *Frame) toggleButton(label string, open bool) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
-	name := "panel-left-close"
-	if !open {
-		name = "panel-left-open"
-	}
-	size := max(28, t.Rem(2))
-	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(size), s.Height(size)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get))
-	b.Children(func() { ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
+func (f *Frame) toggleButton(g chrome, label string) ui.Element {
+	closed, open := icon.Must("panel-left-close"), icon.Must("panel-left-open")
+	// 边长与圆角做成 memo 而不是就地读主题：这颗按钮画在 DynamicOn 的体内，
+	// 那里不跟踪读数，直接 c.Theme() 会被 Untracked 守卫报红，而它两个数本来
+	// 就该跟着字号变。
+	square := ui.NewMemo(func() float32 { return max(28, g.c.Theme().Rem(2)) })
+	corner := ui.NewMemo(func() float32 { return g.c.Theme().Radius })
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(
+		s.Width(square), s.Height(square), s.Align(s.Center), s.Justify(s.Center), s.Radius(corner),
+		// 悬停底色走 s.Hover：交互态是属性，不再每帧轮询 Hovered()。
+		s.Background(s.Palette.SurfaceHover.Alpha(0)),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})))
+	// 图标跟着开合状态换：折叠时给「展开」那个，反之亦然。
+	b.Children(func() {
+		ui.Icon(func() *ui.SVG {
+			if f.open.Get() {
+				return closed
+			}
+			return open
+		}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+	})
 	return b
 }
 
-// leadInset clears the native window controls at the header's start.
+// leadInset clears the native window controls at the header's start. 和 Header
+// 一样是一次性读数，供宿主在自己页面里避让原生按钮用。
 func leadInset() float32 {
 	c := ui.Current()
-	inset := max(8, c.TitleBar().Left)
-	if runtime.GOOS == "darwin" && c.TitleBar().Left > 0 {
+	left := c.TitleBar().Peek().Left
+	inset := max(8, left)
+	if runtime.GOOS == "darwin" && left > 0 {
 		inset += 16
 	}
 	return inset

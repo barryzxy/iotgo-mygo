@@ -59,7 +59,7 @@ func Bump(label string, labels []string, series []Series, at *int, o BumpOptions
 	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: left, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			aims, ys := make([][]float32, n), make([][]float32, n)
 			for s := range ranks {
 				for _, r := range ranks[s] {
@@ -67,21 +67,24 @@ func Bump(label string, labels []string, series []Series, at *int, o BumpOptions
 				}
 				ys[s] = eased(fmt.Sprint("r", s), aims[s])
 			}
+			// The paths are painted, so a pick styles nothing: this effect is what
+			// turns a choice into a repaint, and the draw reads it from the signal
+			// the effect follows.
+			ui.Effect(func() { picked.Get(); area.Repaint() })
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				e := ramp(p)
 				for s := range ys {
 					ink := tone(t, s)
-					if *at >= 0 && *at != s {
+					if at := picked.Peek(); at >= 0 && at != s {
 						ink = ink.Alpha(0.25)
 					}
-					// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
-					p.StrokePath(mc.Line(r, xs, ys[s], mc.CurveMonotone).Trim(0, g), 3, ink)
+					p.StrokePath(mc.Line(r, xs, ys[s], mc.CurveMonotone).Trim(0, e), 3, ink)
 				}
 			}))
 			for s := range series {
 				for i := range labels {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					tip := fmt.Sprintf(o.Tip, names[s], int(ranks[s][i]), labels[i])
-					dot(root, picked, s, xs[i], aims[s][i], t.Space(3)*g, tone(t, s), tip, "Bump")
+					dot(root, picked, s, num(xs[i]), num(aims[s][i]), growBy(g, t.Space(3)), tone(t, s), tip, "Bump")
 				}
 			}
 		})

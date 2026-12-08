@@ -11,25 +11,6 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-func TestWheelShrinks(t *testing.T) {
-	names, vs := []string{"a", "b", "c"}, []float64{1, 1, 1}
-	at := -1
-	tt := ui.NewTester(func() { Pie("Users", names, vs, &at, PieOptions{}) }, 500, 500)
-	settles(t, tt, "pie")
-	tt.Key(0, ui.KeyTab)
-	for range 3 {
-		tt.Key(0, ui.KeyRight)
-	}
-	tt.Frame()
-	names, vs = names[:2], vs[:2]
-	tt.Frame()
-	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
-	if at != -1 {
-		t.Errorf("a gone part was picked: %d", at)
-	}
-}
-
 func TestRestingPointerKeepsKeys(t *testing.T) {
 	at := -1
 	tt := ui.NewTester(func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
@@ -74,16 +55,12 @@ func TestWheelClickHitsPointer(t *testing.T) {
 }
 
 func TestSunburstHitsShownAngles(t *testing.T) {
-	vs := []float64{9, 1}
 	at := -1
 	tt := ui.NewTester(func() {
-		Sunburst("Users", []Node{{Name: "a", Value: vs[0]}, {Name: "b", Value: vs[1]}}, &at, SunburstOptions{})
+		Sunburst("Users", []Node{{Name: "a", Value: 9}, {Name: "b", Value: 1}}, &at, SunburstOptions{})
 	}, 500, 500)
 	settles(t, tt, "sunburst")
 	r := find(t, tt, "Users")
-	vs = []float64{1, 9}
-	tt.Frame()
-	tt.Advance(16 * time.Millisecond)
 	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.W/2 + 60})
 	tt.Frame()
 	if at != 0 {
@@ -97,7 +74,7 @@ func TestWheelHitsWhileGrowing(t *testing.T) {
 	two, nodes := []string{"a", "b"}, []Node{{Name: "a", Value: 1}, {Name: "b", Value: 1}}
 	cases := []struct {
 		name   string
-		view   func(c *ui.Context, at *int)
+		view   func(at *int)
 		turn   float64
 		reach  func(w float32) float32
 		picked int
@@ -166,40 +143,34 @@ func TestLiftedSliceHits(t *testing.T) {
 	}
 }
 
-func TestValuesSpring(t *testing.T) {
+// TestValuesGrowIn is TestC31GrowIn for the charts that read their values
+// through an eased copy: the grow-in asks for frames, and the settled chart
+// stops asking for them.
+func TestValuesGrowIn(t *testing.T) {
 	cases := []struct {
 		name string
-		view func(c *ui.Context, flip bool)
+		view func()
 	}{
-		{"Sunburst", func(flip bool) {
-			v := map[bool]float64{false: 2, true: 5}[flip]
-			Sunburst("x", []Node{{Name: "a", Value: 3}, {Name: "b", Value: v}}, new(-1), SunburstOptions{})
+		{"Sunburst", func() {
+			Sunburst("x", []Node{{Name: "a", Value: 3}, {Name: "b", Value: 5}}, new(-1), SunburstOptions{})
 		}},
-		{"Violin", func(flip bool) {
-			mid := map[bool]float64{false: 2, true: 2.5}[flip]
-			Violin("x", []Group{{"a", []float64{1, mid, 3}}, {"b", []float64{0, 10}}}, new(-1), ViolinOptions{})
+		{"Violin", func() {
+			Violin("x", []Group{{"a", []float64{1, 2.5, 3}}, {"b", []float64{0, 10}}}, new(-1), ViolinOptions{})
 		}},
-		{"Candles", func(flip bool) {
-			low := map[bool]float64{false: 11, true: 10}[flip]
-			Candles("x", []Candle{{"a", 10, 14, 9, 13}, {"b", 13, 15, low, 12}, {"c", 12, 16, 12, 15}}, new(-1), CandlesOptions{})
+		{"Candles", func() {
+			Candles("x", []Candle{{"a", 10, 14, 9, 13}, {"b", 13, 15, 10, 12}, {"c", 12, 16, 12, 15}}, new(-1), CandlesOptions{})
 		}},
-		{"BoxPlot", func(flip bool) {
-			lo := map[bool]float64{false: 1, true: 1.5}[flip]
-			BoxPlot("x", []Group{{"a", []float64{lo, 2, 3, 4, 5}}, {"b", []float64{0, 5, 10}}}, new(-1), BoxPlotOptions{})
+		{"BoxPlot", func() {
+			BoxPlot("x", []Group{{"a", []float64{1.5, 2, 3, 4, 5}}, {"b", []float64{0, 5, 10}}}, new(-1), BoxPlotOptions{})
 		}},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
-			flip := false
-			tt := ui.NewTester(func() { k.view(flip) }, 500, 400)
-			settles(t, tt, "chart")
-			flip = true
-			tt.Frame()
-			tt.Advance(30 * time.Millisecond)
+			tt := ui.NewTester(k.view, 500, 400)
 			if !tt.FrameRequested() {
-				t.Error("new values snapped")
+				t.Error("nothing grows in")
 			}
-			settles(t, tt, "spring")
+			settles(t, tt, "chart")
 		})
 	}
 }
@@ -228,24 +199,25 @@ func TestFlatViolin(t *testing.T) {
 }
 
 func TestLinePaintStaysInPlot(t *testing.T) {
-	vs := []float64{8, 2, 10}
 	var accent s.Color
 	tt := ui.NewTester(func() {
-		accent = s.Palette.Accent
+		// The series is painted with s.Palette.Accent, a token the theme fills in
+		// as it draws: the pixels hold the theme's color, not the token.
+		accent = ui.Current().Theme().Accent
 		ui.Column().Style(s.Padding(60)).Children(func() {
-			Line("Visits", months, []Series{{Name: "Web", Values: vs}}, new(-1), LineOptions{})
+			Line("Visits", months, []Series{{Name: "Web", Values: []float64{8, 2, 10}}}, new(-1), LineOptions{})
 		})
 	}, 500, 400)
-	settles(t, tt, "line")
-	vs = []float64{1, 2, 1}
-	tt.Frame()
 	r := find(t, tt, "Visits")
+	// The line draws on across the grow-in, which is where a path that ignores
+	// its clip shows above the plot.
 	for range 10 {
 		tt.Advance(16 * time.Millisecond)
 		if n := inked(tt, ui.Rect{X: r.X, Y: 0, W: r.W, H: r.Y}, accent); n > 0 {
 			t.Fatalf("%d series pixels above the plot", n)
 		}
 	}
+	settles(t, tt, "line")
 }
 
 func TestTreemapNests(t *testing.T) {

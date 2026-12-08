@@ -17,13 +17,15 @@ func NowLine(now time.Time) ui.Element {
 	t := c.Theme()
 	root := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{X: -t.Space(4)}, 0)
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-	c.After(time.Second - time.Duration(now.Nanosecond()))
+	// The clock starts at the instant handed in and steps on its own: the line's
+	// word is a binding over it, so seconds move without the view being rebuilt
+	// the way the old per-frame timer asked for.
+	clock := ticking(now, time.Second)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.NoShrink(true), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.Background(s.Palette.Danger)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(now.Format("15:04:05")).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText))
+			kit.Numeric(func() string { return clock.Get().Format("15:04:05") }).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText))
 		})
 		// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .MarginStart(-t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MarginStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

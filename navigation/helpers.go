@@ -61,7 +61,8 @@ func def(field *string, english string) {
 	}
 }
 
-// pip is a page dot that widens while on. on is a binding so the dot follows the
+// pip is a page dot that widens while on. on is a binding so the
+// dot follows the
 // current page after the view runs its single pass; the width and color animate
 // off one spring (ui.AnimateTo), read through func bindings.
 func pip(e ui.Element, on func() bool) ui.Element {
@@ -121,6 +122,16 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
+// ptrFloat mirrors host *float64 in a signal.
+func ptrFloat(ptr *float64) *ui.Signal[float64] {
+	if ptr == nil {
+		panic("navigation: nil float64 state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
+	return sig
+}
+
 // ptrString mirrors host *string in a signal.
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
@@ -139,6 +150,17 @@ func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
 	}
 	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]bool])
 	ui.WatchFunc(sig.Get, func(v, _ []bool) { *ptr = v }, slices.Equal[[]bool])
+	return sig
+}
+
+// ptrStringSlice mirrors host *[]string in a signal, for trails and stacks. Clone
+// the slice before Set so the equal check sees a distinct value.
+func ptrStringSlice(ptr *[]string) *ui.Signal[[]string] {
+	if ptr == nil {
+		panic("navigation: nil []string state")
+	}
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]string])
+	ui.WatchFunc(sig.Get, func(v, _ []string) { *ptr = v }, slices.Equal[[]string])
 	return sig
 }
 

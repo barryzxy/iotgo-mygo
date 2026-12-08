@@ -63,13 +63,14 @@ func RangeBand(label string, labels []string, mid, lo, hi []float64, at *int, o 
 	hover := ui.NewSignal(-1)
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			// The band is painted, so its grow-in rides the painter's clock.
+			ramp := rampOf()
 			aim := at32(mid)
 			ym, yl, yh := eased("m", aim), eased("l", at32(lo)), eased("h", at32(hi))
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
+				g := ramp(p)
 				p.FillPath(mc.Area(r, xs, yl, yh, mc.CurveMonotone), s.Palette.Accent.Alpha(0.18*g))
-				// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
 				p.StrokePath(mc.Line(r, xs, ym, mc.CurveMonotone).Trim(0, g), 2, s.Palette.Accent)
 			}))
 			// The chosen marker follows the choice through a dynamic, as the

@@ -70,7 +70,7 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 	return root.Children(func() {
 		shown := springs("v", vs)
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow()
+			g := growth()
 			b := area.LayoutBounds()
 			kit.Settle(area, []float32{b.W, b.H}, func() []float32 {
 				r := area.LayoutBounds()
@@ -82,40 +82,59 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 				}
 				return px / size
 			}
-			boxes := make([][2]mc.Span, len(cells))
-			var lay func(ids []int, x, y mc.Span)
-			lay = func(ids []int, x, y mc.Span) {
-				part := make([]float64, len(ids))
-				for j, id := range ids {
-					part[j] = shown[id]
+			// The insets are DIPs turned into fractions of the plot, so they can
+			// only be worked out once the plot has a size. The area is not laid
+			// out yet while the view runs, which is why the tiling waits until a
+			// tile asks for its span: by then the grow-in has asked for frames
+			// enough for the plot to be measured, and the tiles nest for real.
+			var (
+				boxes [][2]mc.Span
+				laid  ui.Rect
+			)
+			layOut := func() [][2]mc.Span {
+				b := area.LayoutBounds()
+				if boxes != nil && b == laid {
+					return boxes
 				}
-				for j, tl := range squarify(part) {
-					id := ids[j]
-					bx := mc.Span{Lo: x.Lo + tl[0].Lo*(x.Hi-x.Lo), Hi: x.Lo + tl[0].Hi*(x.Hi-x.Lo)}
-					by := mc.Span{Lo: y.Lo + tl[1].Lo*(y.Hi-y.Lo), Hi: y.Lo + tl[1].Hi*(y.Hi-y.Lo)}
-					boxes[id] = [2]mc.Span{bx, by}
-					if kids := cells[id].kids; len(kids) > 0 {
-						ix := mc.Span{Lo: bx.Lo + frac(pad, b.W), Hi: bx.Hi - frac(pad, b.W)}
-						iy := mc.Span{Lo: by.Lo + frac(pad, b.H), Hi: by.Hi - frac(head, b.H)}
-						ix.Hi, iy.Hi = max(ix.Hi, ix.Lo), max(iy.Hi, iy.Lo)
-						lay(kids, ix, iy)
+				boxes, laid = make([][2]mc.Span, len(cells)), b
+				var lay func(ids []int, x, y mc.Span)
+				lay = func(ids []int, x, y mc.Span) {
+					part := make([]float64, len(ids))
+					for j, id := range ids {
+						part[j] = shown[id]
+					}
+					for j, tl := range squarify(part) {
+						id := ids[j]
+						bx := mc.Span{Lo: x.Lo + tl[0].Lo*(x.Hi-x.Lo), Hi: x.Lo + tl[0].Hi*(x.Hi-x.Lo)}
+						by := mc.Span{Lo: y.Lo + tl[1].Lo*(y.Hi-y.Lo), Hi: y.Lo + tl[1].Hi*(y.Hi-y.Lo)}
+						boxes[id] = [2]mc.Span{bx, by}
+						if kids := cells[id].kids; len(kids) > 0 {
+							ix := mc.Span{Lo: bx.Lo + frac(pad, b.W), Hi: bx.Hi - frac(pad, b.W)}
+							iy := mc.Span{Lo: by.Lo + frac(pad, b.H), Hi: by.Hi - frac(head, b.H)}
+							ix.Hi, iy.Hi = max(ix.Hi, ix.Lo), max(iy.Hi, iy.Lo)
+							lay(kids, ix, iy)
+						}
 					}
 				}
+				lay(tops, mc.Span{Hi: 1}, mc.Span{Hi: 1})
+				return boxes
 			}
-			lay(tops, mc.Span{Hi: 1}, mc.Span{Hi: 1})
 			for i, cl := range cells {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				x, y := boxes[i][0], boxes[i][1]
-				x = mc.Span{Lo: x.Lo * g, Hi: x.Hi * g}
+				// Tiles widen out from the plot's start edge as the chart grows; the
+				// span is read each time the box is styled, so the growth is seen.
+				wide := func() mc.Span {
+					x := layOut()[i][0]
+					rise := g.Get()
+					return mc.Span{Lo: x.Lo * rise, Hi: x.Hi * rise}
+				}
+				narrow := func() mc.Span { return layOut()[i][1] }
 				tip := fmt.Sprintf("%s: "+o.Format, cl.name, cl.value)
 				ink, text := tone(t, cl.top).Mix(t.Background, 0.15*float32(cl.depth)), s.Palette.AccentText
 				if len(cl.kids) > 0 {
 					ink, text = tone(t, cl.top).Mix(t.Background, 0.75), s.Palette.Text
 				}
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				m := mark(root, picked, i, x, y, ink, tip, "Treemap").Style(s.Radius(t.Radius/2), s.Padding(t.Space(1)), s.Overflow(s.Clip))
+				m := mark(root, picked, i, wide, narrow, ink, tip, "Treemap").Style(s.Radius(t.Radius/2), s.Padding(t.Space(1)), s.Overflow(s.Clip))
 				m.Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(cl.name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(text), s.NoWrap(true))
 				})
 			}

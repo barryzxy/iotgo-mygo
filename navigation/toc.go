@@ -23,69 +23,67 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 	}
 	def(&o.Title, "On this page")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Align(s.Stretch), s.Gap(t.Space(4))).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.NewSignal(ui.ScrollState{})
+	st := ui.NewScrollState()
+	// active is the section the scroll has reached; it moves every frame the
+	// scroll settles, so the run of nav buttons redraws from this signal.
+	active := ui.NewSignal(0)
 	var tops func() []float32
-	active := 0
 	root.Children(func() {
 		tops = sectioned(st, headings, section)
-		active = reading(tops(), st)
-		// TODO(mygo 1.0): .Width(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		nav := ui.Column().Style(s.Width(t.Space(44)), s.NoShrink(true), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical)
 		id := nav.ID()
 		nav.Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(2.5)))
-			for i, h := range headings {
-				b := kit.Press(ui.ButtonBase().Label(h).Style(s.Width(s.Fill)).Checked(i == active)).Key(i)
-				fg := s.Palette.TextMuted
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				if i == active || b.Hovered() {
-					fg = s.Palette.Text
-				}
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Children(func() {
-					ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Children(func() {
-						bar := ui.Box().Style(s.Width(2), s.Radius(999))
-						if i == active {
-							// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-							bar.Style(s.Background(s.Palette.Accent)).Transition(glide(id))
+			// Which heading is active changes with scrolling; rebuilding the buttons
+			// lets the accent bar glide between them via the match on the nav id.
+			ui.Dynamic(func() {
+				cur := active.Get()
+				for i, h := range headings {
+					b := kit.Press(ui.ButtonBase().Label(h).Style(s.Width(s.Fill)).Checked(i == cur)).Key(i)
+					hot := wireHover(b)
+					fg := func() s.Color {
+						if i == cur || hot.Get() {
+							return s.Palette.Text
 						}
-						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(h).Style(s.SingleLine(true), s.Padding(t.Space(1), t.Space(2.5)))
+						return s.Palette.TextMuted
+					}
+					b.Style(s.TextColor(fg), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})).Children(func() {
+						ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Children(func() {
+							bar := ui.Box().Style(s.Width(2), s.Radius(999))
+							if i == cur {
+								bar.Style(s.Background(s.Palette.Accent)).Style(glide(id))
+							}
+							ui.Text(h).Style(s.SingleLine(true), s.Padding(t.Space(1), t.Space(2.5)))
+						})
 					})
-				})
-				kit.Click(b, sound.Tap, func() {
-					st.ScrollTo(0, min(tops()[i], st.MaxY), ui.Smooth)
-					root.SetChanged()
-					kit.Log("TOC", "jumped", "index", i)
-				})
-			}
+					kit.Click(b, sound.Tap, func() {
+						st.ScrollTo(0, min(tops()[i], st.MaxY()), ui.Smooth)
+						kit.Log("TOC", "jumped", "index", i)
+					})
+				}
+			})
 		})
 	})
-	kit.Settle(root, []float32{float32(active)}, func() []float32 { return []float32{float32(reading(tops(), st))} })
+	// Follow the scroll: recompute the active section whenever the position moves.
+	ui.Effect(func() { active.Set(reading(tops(), st.Y(), st.MaxY())) })
+	kit.Settle(root, []float32{float32(active.Get())}, func() []float32 { return []float32{float32(reading(tops(), st.Y(), st.MaxY()))} })
 	return root
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// reading is the section the scroll has reached.
-func reading(tops []float32, st *ui.ScrollState) int {
+// reading is the section the scroll has reached, given the current position y
+// and how far it can go maxY. It reads plain floats so it stays testable
+// without a laid-out scroll state.
+func reading(tops []float32, y, maxY float32) int {
 	if len(tops) > 1 && tops[len(tops)-1] == 0 {
 		return 0
 	}
-	if st.MaxY > 0 && st.Y >= st.MaxY-1 {
+	if maxY > 0 && y >= maxY-1 {
 		return len(tops) - 1
 	}
 	at := 0
 	for i, top := range tops {
-		if top <= st.Y+8 {
+		if top <= y+8 {
 			at = i
 		}
 	}

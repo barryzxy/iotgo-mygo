@@ -57,10 +57,11 @@ func SymbolSearch(label string, symbols []Symbol, query *string, chosen *int, o 
 					continue
 				}
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(ident(seen, fmt.Sprintf("%d %q %d", s.Kind, s.Name, s.Line)))
+
 				on := i == *chosen
 				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1.25), t.Space(2)), style.Radius(t.Radius)).Checked(on))
+				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1.25), t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(ident(seen, fmt.Sprintf("%d %q %d", s.Kind, s.Name, s.Line)))
+
 				kit.Stagger(root, b, hits)
 				hits++
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state

@@ -49,26 +49,26 @@ func ErrorBars(label string, labels []string, vs, errs []float64, at *int, o Err
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			var at0, hi0, lo0 []float32
 			for i, v := range vs {
 				at0, hi0, lo0 = append(at0, y.At(v)), append(hi0, y.At(v+errs[i])), append(lo0, y.At(v-errs[i]))
 			}
 			mids, his, los := eased("v", at0), eased("hi", hi0), eased("lo", lo0)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				e := ramp(p)
 				grid(t, ticks)(p, r)
 				for i, m := range mids {
 					mid, w := mc.X(r, x.At(i)), (mc.X(r, x.Band(i).Hi)-mc.X(r, x.Band(i).Lo))/4
-					top, bot := mc.Y(r, m+(his[i]-m)*g), mc.Y(r, m+(los[i]-m)*g)
+					top, bot := mc.Y(r, m+(his[i]-m)*e), mc.Y(r, m+(los[i]-m)*e)
 					p.Line(mid, top, mid, bot, 1, s.Palette.TextMuted)
 					p.Line(mid-w, top, mid+w, top, 1, s.Palette.TextMuted)
 					p.Line(mid-w, bot, mid+w, bot, 1, s.Palette.TextMuted)
 				}
 			}))
 			for i, v := range vs {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				tip := fmt.Sprintf(o.Tip, labels[i], fmt.Sprintf(o.Format, v), fmt.Sprintf(o.Format, errs[i]))
-				dot(root, picked, i, x.At(i), at0[i], t.Space(3)*g, tone(t, 0), tip, "ErrorBars")
+				dot(root, picked, i, num(x.At(i)), num(at0[i]), growBy(g, t.Space(3)), tone(t, 0), tip, "ErrorBars")
 			}
 		})
 	})

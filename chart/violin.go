@@ -67,7 +67,8 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 	hover := ui.NewSignal(-1)
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			// The body is painted, so its swell rides the painter's clock.
+			ramp := rampOf()
 			shown := make([][]float64, len(dens))
 			for i, ds := range dens {
 				shown[i] = springs(fmt.Sprint("d", i), ds)
@@ -77,7 +78,7 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 				grid(t, ticks)(p, r)
 				for i, ds := range shown {
 					mid := mc.X(r, x.At(i))
-					half := (mc.X(r, x.Band(i).Hi) - mc.X(r, x.Band(i).Lo)) / 2 * g
+					half := (mc.X(r, x.Band(i).Hi) - mc.X(r, x.Band(i).Lo)) / 2 * ramp(p)
 					var path ui.Path
 					for k, d := range ds {
 						px, py := mid+half*float32(d), mc.Y(r, y.At(grid32[k]))

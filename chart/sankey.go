@@ -93,7 +93,7 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			his, ws := make([]float64, n), make([]float64, len(flows))
 			for i := range n {
 				his[i] = float64(ys[i].Hi)
@@ -102,7 +102,11 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 				ws[j] = f.Value * k
 			}
 			his, ws = springs("hi", his), springs("w", ws)
+			// The ribbons are painted, so a pick styles nothing: this effect turns
+			// a choice into a repaint, and the draw reads the signal it follows.
+			ui.Effect(func() { picked.Get(); area.Repaint() })
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				e := ramp(p)
 				sOff, tOff := make([]float64, n), make([]float64, n)
 				for j, f := range flows {
 					w := ws[j]
@@ -119,20 +123,24 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 					if *at == f.From || *at == f.To {
 						alpha = 0.55
 					}
-					p.FillPath(&ribbon, tone(t, f.From).Alpha(alpha*g))
+					p.FillPath(&ribbon, tone(t, f.From).Alpha(alpha*e))
 				}
 			}))
 			for i, name := range nodes {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				tip := fmt.Sprintf("%s: "+o.Format, name, max(in[i], out[i]))
-				m, half := ys[i].Mid(), (ys[i].Hi-ys[i].Lo)/2*g
-				mark(root, picked, i, xs[i], mc.Span{Lo: m - half, Hi: m + half}, tone(t, i), tip, "Sankey")
+				m, wide := ys[i].Mid(), (ys[i].Hi-ys[i].Lo)/2
+				// The node grows from its middle, so both ends are read from the
+				// growth each time the box is styled.
+				body := func() mc.Span {
+					half := wide * g.Get()
+					return mc.Span{Lo: m - half, Hi: m + half}
+				}
+				mark(root, picked, i, static(xs[i]), body, tone(t, i), tip, "Sankey")
 				h, x := s.Start, xs[i].Hi+0.01
 				if layer[i] == cols-1 {
 					h, x = s.End, xs[i].Lo-0.01
 				}
 				mc.Anchor(x, ys[i].Mid(), h, s.Center, func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 				})
 			}

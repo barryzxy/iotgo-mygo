@@ -25,24 +25,23 @@ func Pager(label string, page *int, pages int, o PagerOptions) ui.Element {
 	def(&o.Next, "Next")
 	def(&o.Format, "Page %d of %d")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	down := ui.NewSignal(false)
-	shown := *page
+	sel := ptrInt(page)
 	to := func(p int) {
-		*down, *page = p < shown, p
-		root.SetChanged()
+		if p < 1 || p > pages {
+			return
+		}
+		sel.Set(p)
 		sound.Play(sound.Tick)
 		kit.Log("Pager", "paged", "page", p)
 	}
 	return root.Children(func() {
-		pageButton(o.Prev, "chevron-left", false, shown == 1).OnClick(func() {
-			to(shown - 1)
+		pageButton(o.Prev, "chevron-left", nil, func() bool { return sel.Peek() == 1 }).OnClick(func() {
+			to(sel.Peek() - 1)
 		})
-		kit.Numeric(fmt.Sprintf(o.Format, shown, pages)).ContentTransition(ui.ContentTransition{Numeric: true, Down: *down})
-		pageButton(o.Next, "chevron-right", false, shown == pages).OnClick(func() {
-			to(shown + 1)
+		kit.Numeric(func() string { return fmt.Sprintf(o.Format, sel.Get(), pages) })
+		pageButton(o.Next, "chevron-right", nil, func() bool { return sel.Peek() == pages }).OnClick(func() {
+			to(sel.Peek() + 1)
 		})
 	})
 }

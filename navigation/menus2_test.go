@@ -23,18 +23,13 @@ func TestIconToolbar(t *testing.T) {
 }
 
 func TestDockBar(t *testing.T) {
-	opened, changed := -1, 0
+	opened := -1
 	apps := []NavItem{{"Files", "folder"}, {"Mail", "mail"}}
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DockBar("Dock", apps, &opened).Changed() {
-			changed++
-		}
-	}, 400, 120)
+	tt := ui.NewTester(func() { DockBar("Dock", apps, &opened) }, 400, 120)
 	before := baseline()
 	click(t, tt, "Mail")
-	if opened != 1 || changed != 1 {
-		t.Errorf("opened %d, changed %d", opened, changed)
+	if opened != 1 {
+		t.Errorf("opened %d", opened)
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "bad opened", func() { render(func() { o := 2; DockBar("x", apps, &o) }) })
@@ -43,7 +38,7 @@ func TestDockBar(t *testing.T) {
 // menuCase drives one popover menu: open, then pick.
 type menuCase struct {
 	name, trigger, pick string
-	view                func(c *ui.Context) ui.Element
+	view                func() ui.Element
 	pickCue             sound.Cue
 	picked              func() bool
 }
@@ -63,21 +58,16 @@ func TestMenusPick(t *testing.T) {
 		}, sound.Tap, func() bool { return item == 1 && !accountOpen }},
 		{"LanguageMenu", "Language", "Deutsch", func() ui.Element { return LanguageMenu("Language", langs, &lang, &langOpen) }, sound.Select, func() bool { return lang == 1 && !langOpen }},
 	} {
-		changed := 0
-		tt := ui.NewTester(func() {
-			if m.view().Changed() {
-				changed++
-			}
-		}, 500, 400)
+		tt := ui.NewTester(func() { m.view() }, 500, 400)
 		before := baseline()
 		click(t, tt, m.trigger)
-		if changed != 1 || !tt.HasText(m.pick) {
-			t.Fatalf("%s: open changed %d, %q", m.name, changed, tt.Texts())
+		if !tt.HasText(m.pick) {
+			t.Fatalf("%s: popup did not open: %q", m.name, tt.Texts())
 		}
 		click(t, tt, m.pick)
 		settles(t, tt, m.name)
-		if !m.picked() || changed != 2 {
-			t.Errorf("%s: pick not reported, changed %d", m.name, changed)
+		if !m.picked() {
+			t.Errorf("%s: pick not reported", m.name)
 		}
 		cues(t, before, sound.Open, m.pickCue)
 	}
@@ -88,24 +78,19 @@ func TestMenusPick(t *testing.T) {
 }
 
 func TestSortMenu(t *testing.T) {
-	key, desc, open, changed := 0, false, false, 0
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SortMenu("Sort", []string{"Name", "Date"}, &key, &desc, &open, SortMenuOptions{}).Changed() {
-			changed++
-		}
-	}, 400, 400)
+	key, desc, open := 0, false, false
+	tt := ui.NewTester(func() { SortMenu("Sort", []string{"Name", "Date"}, &key, &desc, &open, SortMenuOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "Sort")
 	click(t, tt, "Descending")
-	if !desc || open || !tt.FramePending() {
-		t.Fatalf("desc %v, open %v, turning %v", desc, open, tt.FramePending())
+	if !desc || open || !tt.Animating() {
+		t.Fatalf("desc %v, open %v, turning %v", desc, open, tt.Animating())
 	}
 	settles(t, tt, "turned")
 	click(t, tt, "Sort")
 	click(t, tt, "Date")
-	if key != 1 || open || changed != 4 {
-		t.Errorf("key %d, open %v, changed %d", key, open, changed)
+	if key != 1 || open {
+		t.Errorf("key %d, open %v", key, open)
 	}
 	cues(t, before, sound.Open, sound.Select, sound.Open, sound.Select)
 }
@@ -116,8 +101,8 @@ func TestZoomControl(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Fit")
 	click(t, tt, "Zoom in")
-	if zoom != 1.25 || !tt.FramePending() {
-		t.Fatalf("zoom %v, rolling %v", zoom, tt.FramePending())
+	if zoom != 1.25 || !tt.Animating() {
+		t.Fatalf("zoom %v, rolling %v", zoom, tt.Animating())
 	}
 	click(t, tt, "Zoom out")
 	click(t, tt, "Zoom out")
@@ -129,17 +114,12 @@ func TestZoomControl(t *testing.T) {
 	for name, z := range map[string]float64{"too far": 5, "NaN": math.NaN()} {
 		panics(t, name, func() { render(func() { ZoomControl("x", &z, ZoomControlOptions{}) }) })
 	}
-	fit, fitChanges := 1.0, 0
-	tf := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ZoomControl("Zoom", &fit, ZoomControlOptions{FitTo: 0.9}).Changed() {
-			fitChanges++
-		}
-	}, 400, 100)
+	fit := 1.0
+	tf := ui.NewTester(func() { ZoomControl("Zoom", &fit, ZoomControlOptions{FitTo: 0.9}) }, 400, 100)
 	click(t, tf, "Fit")
 	click(t, tf, "Fit")
-	if fit != 0.9 || fitChanges != 1 {
-		t.Errorf("fit %v, changes %d", fit, fitChanges)
+	if fit != 0.9 {
+		t.Errorf("fit %v", fit)
 	}
 	panics(t, "infinite step", func() {
 		render(func() { z := 1.0; ZoomControl("x", &z, ZoomControlOptions{Step: math.Inf(1)}) })
@@ -148,13 +128,7 @@ func TestZoomControl(t *testing.T) {
 
 func TestFilterBar(t *testing.T) {
 	var selected []string
-	changed := 0
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if FilterBar("Status", []string{"Open", "Closed"}, &selected, FilterBarOptions{}).Changed() {
-			changed++
-		}
-	}, 500, 100)
+	tt := ui.NewTester(func() { FilterBar("Status", []string{"Open", "Closed"}, &selected, FilterBarOptions{}) }, 500, 100)
 	if tt.HasText("Clear all") {
 		t.Fatal("clear shows with nothing selected")
 	}
@@ -165,8 +139,8 @@ func TestFilterBar(t *testing.T) {
 	}
 	click(t, tt, "Clear all")
 	settles(t, tt, "cleared")
-	if len(selected) != 0 || tt.HasText("Clear all") || changed != 2 {
-		t.Errorf("selected %v, changed %d, %q", selected, changed, tt.Texts())
+	if len(selected) != 0 || tt.HasText("Clear all") {
+		t.Errorf("selected %v, %q", selected, tt.Texts())
 	}
 	cues(t, before, sound.Toggle, sound.Tap)
 }

@@ -119,13 +119,13 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 	}
 
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	spanX := max(lonHi-lonLo, 1e-9)
 	spanY := max(yHi-yLo, 1e-9)
 	root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow()
+			// Regions are painted, so the growth comes from the painter's clock.
+			ramp := rampOf()
 			// A uniform scale with a margin, centred: the map keeps its aspect.
 			// hot is the hovered region, which the pointer moves below; the
 			// draw reads it alongside the pick, so both wake a repaint.
@@ -166,11 +166,11 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 						}
 					}
 					path.FillRule(ui.EvenOdd)
-					p.FillPath(&path, ink.Alpha(alpha*g))
+					p.FillPath(&path, ink.Alpha(alpha*ramp(p)))
 					// Hairline seams, brightest on the chosen region.
-					stroke := s.Palette.Background.Alpha(0.5 * g)
+					stroke := s.Palette.Background.Alpha(0.5 * ramp(p))
 					if at == ri || hot.Peek() == ri {
-						stroke = s.Palette.Text.Alpha(0.8 * g)
+						stroke = s.Palette.Text.Alpha(0.8 * ramp(p))
 					}
 					p.StrokePath(&path, 1, stroke)
 				}
@@ -264,18 +264,13 @@ func pointInRing(x, y float64, ring []ui.Point) bool {
 func legendScale(lo, hi float64, format string) {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-		// TODO(mygo 1.0): .Width(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(2))).Draw(func(p *ui.Painter, r ui.Rect) {
 			p.FillGradient(r, ui.LinearGradient{Angle: 90, Stops: []ui.GradientStop{
 				{Color: t.Accent.Mix(t.Surface, 0.85), At: 0}, {Color: s.Palette.Accent, At: 1},
 			}}, 0)
 		})
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(fmt.Sprintf(format, lo)).Style(s.FontSize(t.Rem(0.7)), s.NoWrap(true))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(fmt.Sprintf(format, hi)).Style(s.FontSize(t.Rem(0.7)), s.NoWrap(true))
 	})
 }

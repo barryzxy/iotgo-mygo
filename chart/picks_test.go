@@ -12,7 +12,7 @@ func TestMarksPick(t *testing.T) {
 	candles := []Candle{{"Mon", 10, 14, 9, 13}, {"Tue", 13, 15, 11, 12}, {"Wed", 12, 16, 12, 15}}
 	cases := []struct {
 		name string
-		view func(c *ui.Context, at *int) ui.Element
+		view func(at *int) ui.Element
 		tip  string
 		want int
 	}{
@@ -59,9 +59,7 @@ func TestMarksPick(t *testing.T) {
 		t.Run(k.name, func(t *testing.T) {
 			at, changed := -1, 0
 			tt := ui.NewTester(func() {
-				if k.view(&at).Changed() {
-					changed++
-				}
+				k.view(&at).OnChange(func() { changed++ })
 			}, 600, 400)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")

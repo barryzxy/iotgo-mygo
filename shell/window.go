@@ -6,9 +6,11 @@ import (
 )
 
 // WindowOptions describes a single-content window: a draggable header over one
-// page, with no sidebar. Builders run on the UI thread, once per frame.
+// page, with no sidebar. Builders run on the UI thread, once as the window is
+// made; what they show follows the state they read through bindings.
 type WindowOptions struct {
-	// Title names the window and shows in the header until the window is renamed.
+	// Title names the window and shows in the header until Frame.SetTitle
+	// renames it.
 	Title string
 	// Hidden creates the window unseen, so handlers can be installed first.
 	Hidden bool
@@ -17,18 +19,19 @@ type WindowOptions struct {
 	// StateKey has MyGo remember the window's bounds. Use one key per window kind.
 	StateKey string
 	// Content builds the page, inset below the header by default.
-	Content func(*ui.Context)
+	Content func()
 	// ContentBehindHeader runs Content to the window's top, under the header.
 	ContentBehindHeader bool
 	// HeaderLeading replaces the header's title, e.g. with tabs or a breadcrumb.
-	HeaderLeading func(*ui.Context)
+	HeaderLeading func()
 	// HeaderActions builds trailing controls before the caption buttons.
-	HeaderActions func(*ui.Context)
+	HeaderActions func()
 	// Toasts places the window's toast stack.
 	Toasts feedback.ToasterOptions
-	// Theme returns this frame's theme and runs every frame, before anything is
-	// built, so views need no SetTheme call of their own.
-	Theme func(*ui.Context) *ui.Theme
+	// Theme returns this frame's theme. It is asked for before anything is built,
+	// and again whenever what it reads changes, so views need no SetTheme call of
+	// their own.
+	Theme func() *ui.Theme
 }
 
 // NewWindow opens a plain window. It hides the standard title bar, keeps the
@@ -60,6 +63,8 @@ func (o WindowOptions) frame() *Frame {
 		MinWidth: o.MinWidth, MinHeight: o.MinHeight, StateKey: o.StateKey,
 		Content: o.Content, Toasts: o.Toasts, Theme: o.Theme,
 	})
-	f.leading, f.actions, f.behind, f.width = o.HeaderLeading, o.HeaderActions, o.ContentBehindHeader, 0
+	f.leading, f.actions, f.behind = o.HeaderLeading, o.HeaderActions, o.ContentBehindHeader
+	// 纯内容的窗口没有侧栏，宽度归零，免得 SideWidth 报出一个用不上的 232。
+	f.width.Set(0)
 	return f
 }

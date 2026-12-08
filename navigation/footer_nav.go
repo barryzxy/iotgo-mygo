@@ -23,11 +23,12 @@ func FooterNav(label string, gs []LinkGroup, picked *[2]int) ui.Element {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(grp.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.SingleLine(true))
 				for i, l := range grp.Links {
-					b := kit.Press(ui.ButtonBase().Label(l).Style(s.Radius(t.Radius))).Key(i)
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+					// Hover tints via s.Hover + a color transition, not a per-frame Hovered() poll.
+					b := kit.Press(ui.ButtonBase().Label(l).Style(s.Radius(t.Radius),
+						s.TextColor(t.TextMuted),
+						s.Hover(s.TextColor(t.Text)),
+						ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))).Key(i)
+					b.Children(func() {
 						ui.Text(l).Style(s.SingleLine(true))
 					})
 					kit.Click(b, sound.Tap, func() {

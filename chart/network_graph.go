@@ -68,7 +68,7 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 	}
 	return root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			kit.Settle(area, []float32{0, 0}, func() []float32 {
 				r := area.LayoutBounds()
 				return []float32{r.W, r.H}
@@ -84,6 +84,10 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 				// Edges paint under the nodes, from the places plus the poses
 				// the nodes actually show at.
 				board := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0))
+				// The edge's ink depends on the choice, and the board reads it while
+				// painting, which wakes no signal: an effect carries a pick into the
+				// board's repaints, as the one below does a node's pose.
+				ui.Effect(func() { picked.Get(); board.Repaint() })
 				board.Draw(func(p *ui.Painter, r ui.Rect) {
 					at := picked.Get()
 					for _, e := range edges {
@@ -95,8 +99,7 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 						var line ui.Path
 						line.MoveTo(mc.X(r, ps[e.From][0])+from.X, mc.Y(r, ps[e.From][1])+from.Y).
 							LineTo(mc.X(r, ps[e.To][0])+to.X, mc.Y(r, ps[e.To][1])+to.Y)
-						// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
-						p.StrokePath(line.Trim(0, g), 1.5, ink)
+						p.StrokePath(line.Trim(0, ramp(p)), 1.5, ink)
 					}
 				})
 				for i, name := range nodes {
@@ -105,64 +108,74 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 					// A paint-time read wakes no signal, so an effect carries
 					// each node's pose into the edge board's repaints.
 					ui.Effect(func() { offs[nodeAt].Get(); board.Repaint() })
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
+					// The node carries the drag, and the label under it takes the
+					// same offset as a pose: the two go where the pointer puts
+					// them, and nothing rebuilds. A box over the whole area for
+					// each node would take every press, so only the topmost node
+					// could be dragged; what the pointer is after is the node's
+					// own face.
+					// Draggable reads the signal's bindings, so it goes to rest
+					// with the same spring an app would use.
+					// The node swells with the growth, so its size is read when
+					// the box is styled; mc.Point takes a plain number.
 					d := t.Space(4)
-					// One box carries the dot and its label, so the one pose
-					// moves both: the label rides the drag step for step.
-					// Draggable reads the signal's bindings, so it goes to
-					// rest with the same spring an app would use.
-					holder := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0))
-					holder.Draggable(offs[nodeAt], ui.DraggableOptions{Animation: ui.Snappy, OnSettle: func(ui.Point) { landed(nodeAt) }})
-					holder.Children(func() {
-						node := mc.Point(ps[nodeAt][0], ps[nodeAt][1], d*g, d*g).Style(s.Radius(999)).Focusable().Label(name).Tooltip(name)
-						for _, k := range []struct {
-							key    ui.Key
-							fx, fy float32
-						}{{ui.KeyLeft, -0.03, 0}, {ui.KeyRight, 0.03, 0}, {ui.KeyUp, 0, 0.03}, {ui.KeyDown, 0, -0.03}} {
-							key, fx, fy := k.key, k.fx, k.fy
-							node.OnShortcut(0, key, func() {
-								b := area.LayoutBounds()
-								if b.W <= 0 || b.H <= 0 {
-									return
-								}
-								// Nudge through the pose, the same route a drag
-								// takes: no rebuild, so focus stays on the node.
-								at := offs[nodeAt].Peek()
-								x := max(0.04*b.W, min(0.96*b.W, at.X+fx*b.W))
-								y := max(0.04*b.H, min(0.96*b.H, at.Y+fy*b.H))
-								offs[nodeAt].Set(ui.Point{X: x, Y: y})
-								landed(nodeAt)
-							})
-						}
-						// A press that drags the node is no click, so picking
-						// needs no guard against a finished drag.
-						node.OnClick(func() { choose(root, picked, nodeAt, "NetworkGraph") })
-						hover := ui.NewSignal(false)
-						node.OnHover(func(in bool) { hover.Set(in) })
-						// Ink dims the others while one is picked; the border
-						// lights on hover or pick. Both are bindings that read
-						// the signals, so a pick or a hover rides through
-						// without a rebuild.
-						ink := ui.AnimateColorTo(func() s.Color {
-							ink := tone(t, nodeAt)
-							if at := picked.Get(); at >= 0 && at != nodeAt {
-								ink = ink.Alpha(0.4)
+					size := func() float32 { return d * g.Get() }
+					node := mc.Point(ps[nodeAt][0], ps[nodeAt][1], d, d).
+						Style(s.Width(size), s.Height(size), s.Radius(999)).
+						Draggable(offs[nodeAt], ui.DraggableOptions{Animation: ui.Snappy, OnSettle: func(ui.Point) { landed(nodeAt) }}).
+						Focusable().Label(name).Tooltip(name).Key(name)
+					for _, k := range []struct {
+						key    ui.Key
+						fx, fy float32
+					}{{ui.KeyLeft, -0.03, 0}, {ui.KeyRight, 0.03, 0}, {ui.KeyUp, 0, 0.03}, {ui.KeyDown, 0, -0.03}} {
+						key, fx, fy := k.key, k.fx, k.fy
+						node.OnShortcut(0, key, func() {
+							b := area.LayoutBounds()
+							if b.W <= 0 || b.H <= 0 {
+								return
 							}
-							return ink
-						}, ui.Snappy)
-						node.Style(s.BorderWidth(2), s.BorderColor(func() s.Color {
-							if hover.Get() || picked.Get() == nodeAt {
-								return s.Palette.Text.Alpha(0.6)
-							}
-							return s.Color{}
-						}), s.Background(ink.Get))
-						mc.Anchor(ps[nodeAt][0], ps[nodeAt][1], s.Center, s.Start, func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Margin(d/2 + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.Margin(d/2+t.Space(1), 0, 0, 0)).Style(ui.LiveOpacity(g))
+							// Nudge through the pose, the same route a drag
+							// takes: no rebuild, so focus stays on the node.
+							at := offs[nodeAt].Peek()
+							x := max(0.04*b.W, min(0.96*b.W, at.X+fx*b.W))
+							y := max(0.04*b.H, min(0.96*b.H, at.Y+fy*b.H))
+							offs[nodeAt].Set(ui.Point{X: x, Y: y})
+							landed(nodeAt)
 						})
+					}
+					// A press that drags the node is no click, so picking
+					// needs no guard against a finished drag.
+					node.OnClick(func() { choose(root, picked, nodeAt, "NetworkGraph") })
+					hover := ui.NewSignal(false)
+					node.OnHover(func(in bool) { hover.Set(in) })
+					// Ink dims the others while one is picked; the border
+					// lights on hover or pick. Both are bindings that read
+					// the signals, so a pick or a hover rides through
+					// without a rebuild.
+					ink := ui.AnimateColorTo(func() s.Color {
+						ink := tone(t, nodeAt)
+						if at := picked.Get(); at >= 0 && at != nodeAt {
+							ink = ink.Alpha(0.4)
+						}
+						return ink
+					}, ui.Snappy)
+					node.Style(s.BorderWidth(2), s.BorderColor(func() s.Color {
+						if hover.Get() || picked.Get() == nodeAt {
+							return s.Palette.Text.Alpha(0.6)
+						}
+						return s.Color{}
+					}), s.Background(ink.Get))
+					mc.Anchor(ps[nodeAt][0], ps[nodeAt][1], s.Center, s.Start, func() {
+						// The label rides the drag as a pose of its own, reading
+						// the same offset the node's Draggable writes.
+						kit.Muted(name).Style(
+							s.NoWrap(true),
+							s.FontSize(t.Rem(0.75)),
+							s.Margin(d/2+t.Space(1), 0, 0, 0),
+							s.X(func() float32 { return offs[nodeAt].Get().X }),
+							s.Y(func() float32 { return offs[nodeAt].Get().Y }),
+						).Style(ui.LiveOpacity(g))
 					})
-					holder.Key(nodeAt)
 				}
 			})
 		})

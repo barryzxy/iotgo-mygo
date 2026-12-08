@@ -36,7 +36,7 @@ func FilterBar(label string, options []string, selected *[]string, o FilterBarOp
 			return
 		}
 		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		ui.Box().Style(s.NoShrink(true)).Transition(kit.Enter).Children(func() {
+		ui.Box().Style(s.NoShrink(true)).Style(kit.Enter).Children(func() {
 			button.Ghost(o.Clear).OnClick(func() {
 				*selected = nil
 				root.SetChanged()

@@ -38,19 +38,18 @@ func Waterfall(label string, labels []string, deltas []float64, at *int, o Water
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g := growth()
 			area.Draw(grid(t, ticks))
 			for i, d := range deltas {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				ink := s.Palette.Success
 				if d < 0 {
 					ink = s.Palette.Danger
 				}
 				from := ends[i]
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, d)
-				mark(root, picked, i, x.Band(i), y.Span(from, from+d*g), ink, tip, "Waterfall")
+				mark(root, picked, i, static(x.Band(i)), reaching(g, y, from, from+d), ink, tip, "Waterfall")
 			}
-			mark(root, picked, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall").Key("total")
+			mark(root, picked, len(deltas), static(x.Band(len(deltas))), risen(g, y, run), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall").Key("total")
 		})
 	})
 }

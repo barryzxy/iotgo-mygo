@@ -10,14 +10,18 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// mark is a focusable bar that tips, springs and picks. The choice rides a
+// mark is a focusable bar that tips, springs and picks. Its box arrives as a
+// function, because the view runs once: the element is styled from it each frame
+// the grow-in moves, so a bar rises without being made again. The choice rides a
 // sel signal, so a pick re-evaluates every mark's ink instead of rebuilding
 // the plot; the hover is a local signal for the same reason. root is the
 // element the component hands back, so a pick can tell its OnChange.
-func mark(root ui.Element, picked *ui.Signal[int], i int, x, y mc.Span, ink style.Color, tip, comp string) ui.Element {
+func mark(root ui.Element, picked *ui.Signal[int], i int, x, y func() mc.Span, ink style.Color, tip, comp string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := mc.Rect(x, y).Focusable().Label(tip).Tooltip(tip).Style(style.Radius(t.Radius / 2))
+	b := ui.Box().Style(style.Dynamic(func() style.Attr {
+		return mc.RectStyle(x(), y())
+	})).Focusable().Label(tip).Tooltip(tip).Style(style.Radius(t.Radius / 2))
 	hover := ui.NewSignal(false)
 	b.OnHover(hover.Set)
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
@@ -36,10 +40,30 @@ func mark(root ui.Element, picked *ui.Signal[int], i int, x, y mc.Span, ink styl
 	return b
 }
 
+// spot is chart.Point for a mark that moves: the place and the size are read
+// as
+// the element is styled, so a growing dot stays centered as it swells. The size
+// rides Style and not BaseStyle, which decodes its attributes as constants and
+// so refuses a function.
+func spot(x, y, d func() float32) ui.Element {
+	var mark ui.Element
+	ui.Row().Style(
+		style.Position(style.Absolute),
+		style.Left(func() style.Length { return style.Percent(100 * x()) }),
+		style.Top(func() style.Length { return style.Percent(100 * (1 - y())) }),
+		style.Width(0), style.Height(0), style.Align(style.Center),
+	).Children(func() {
+		ui.Column().Style(style.Width(0), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+			mark = ui.Box().Style(style.Width(d), style.Height(d), style.NoShrink(true))
+		})
+	})
+	return mark
+}
+
 // dot is a focusable point that tips, springs and picks. The ring lights on
 // hover or selection through an animated width rather than a restyled element.
-func dot(root ui.Element, picked *ui.Signal[int], i int, x, y, d float32, ink style.Color, tip, comp string) ui.Element {
-	b := mc.Point(x, y, d, d).Focusable().Label(tip).Tooltip(tip).Style(style.Radius(999))
+func dot(root ui.Element, picked *ui.Signal[int], i int, x, y, d func() float32, ink style.Color, tip, comp string) ui.Element {
+	b := spot(x, y, d).Focusable().Label(tip).Tooltip(tip).Style(style.Radius(999))
 	hover := ui.NewSignal(false)
 	b.OnHover(hover.Set)
 	lit := ui.AnimateTo(func() float32 {
@@ -79,7 +103,7 @@ func grouped(comp, label string, labels []string, series []Series, at *int, o Li
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g := growth()
 			area.Draw(grid(t, ticks))
 			for i := range labels {
 				band := x.Band(i)
@@ -87,7 +111,7 @@ func grouped(comp, label string, labels []string, series []Series, at *int, o Li
 				for s, vs := range vals {
 					span := mc.Span{Lo: band.Lo + w*float32(s), Hi: band.Lo + w*float32(s+1)}
 					tip := fmt.Sprintf("%s, %s: "+o.Format, labels[i], names[s], vs[i])
-					mark(root, picked, i, span, y.Span(0, vs[i]*g), tone(t, s), tip, comp).Key(fmt.Sprint(i, s))
+					mark(root, picked, i, static(span), risen(g, y, vs[i]), tone(t, s), tip, comp).Key(fmt.Sprint(i, s))
 				}
 			}
 		})
@@ -120,7 +144,7 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks(5)}, o.Height, func(area ui.Element) {
-			g := grow()
+			g := growth()
 			area.Draw(grid(t, ticks))
 			for i, pt := range points {
 				d := t.Space(3)
@@ -128,7 +152,7 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 					d = t.Space(3) + t.Space(9)*float32(math.Sqrt(pt.Size/top))
 				}
 				tip := fmt.Sprintf("%s: "+o.Format+", "+o.Format, pt.Name, pt.X, pt.Y)
-				b := dot(root, picked, i, x.At(pt.X), y.At(pt.Y), d*g, tone(t, i%4).Alpha(0.75), tip, comp)
+				b := dot(root, picked, i, num(x.At(pt.X)), num(y.At(pt.Y)), growBy(g, d), tone(t, i%4).Alpha(0.75), tip, comp)
 				b.Key(i)
 			}
 		})
@@ -231,12 +255,14 @@ func spark(label string, vs []float64, o SparklineOptions, comp string, draw fun
 	for i, v := range shown {
 		ys[i] = float32((v - lo) / (hi - lo))
 	}
-	g := grow()
+	// The path is painted, not styled, so no binding follows the growth for it:
+	// the painter's own clock carries the phase and asks for the next frame.
+	ramp := rampOf()
 	ui.Effect(func() {
 		hot.Get()
 		box.Repaint()
 	})
-	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { draw(p, r, ys, g, hot.Peek(), style.Palette.Accent) }))
+	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { draw(p, r, ys, ramp(p), hot.Peek(), style.Palette.Accent) }))
 }
 
 // values checks a value per label.

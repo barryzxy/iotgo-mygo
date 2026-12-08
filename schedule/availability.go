@@ -40,6 +40,13 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 	if headed {
 		cols = len(o.Days)
 	}
+	// Each cell's entry in the caller's slice gets a signal of its own: a slice is
+	// not comparable, so it cannot be one signal's value, while an entry of it can
+	// be. The grid and the legend then read the same state the click writes.
+	picks := make([]*ui.Signal[bool], len(*cells))
+	for i := range *cells {
+		picks[i] = ptrFlag(selected, i)
+	}
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
@@ -76,7 +83,7 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 					if headed {
 						i = (k%cols)*len(o.Hours) + k/cols
 					}
-					availCell(root, grid, cells, selected, i, k/cols, o)
+					availCell(grid, cells, picks, i, k/cols, o)
 				}
 			})
 		})
@@ -101,10 +108,13 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 }
 
 // availCell is cell i, built in grid row row.
-func availCell(root, grid ui.Element, cells, selected *[]bool, i, row int, o AvailabilityOptions) {
+//
+// picks holds one signal per cell, mirroring the caller's slice: the cell is made
+// once, so whether it is picked is a reading and not a value taken while building.
+func availCell(grid ui.Element, cells *[]bool, picks []*ui.Signal[bool], i, row int, o AvailabilityOptions) {
 	c := ui.Current()
 	t := c.Theme()
-	free, on := (*cells)[i], (*selected)[i]
+	free, on := (*cells)[i], picks[i]
 	label := o.Busy
 	if free {
 		label = o.Free
@@ -115,28 +125,25 @@ func availCell(root, grid ui.Element, cells, selected *[]bool, i, row int, o Ava
 		label, key = day+" "+hour, fmt.Sprintf("%q %q", day, hour)
 	}
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Height(t.Space(7)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1))).Checked(on).Disabled(!free)).Key(key)
-	bg := s.Palette.SurfaceHover
-	if free {
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		bg = s.Palette.Success.Alpha(0.12).Mix(s.Palette.Success.Alpha(0.24), unit(b.Hovered())).Mix(t.Accent, unit(on))
+	hovered := hover(b)
+	// A busy cell is shut and has nothing to warm; a free one warms under the
+	// pointer and deepens when picked, so one animated color reads both.
+	ink := func() s.Color {
+		if !free {
+			return s.Palette.SurfaceHover
+		}
+		return s.Palette.Success.Alpha(0.12).Mix(s.Palette.Success.Alpha(0.24), unit(hovered())).Mix(t.Accent, unit(on.Get()))
 	}
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
+	b.Style(s.Background(ui.AnimateColorTo(ink, ui.Snappy).Get), s.TextColor(s.Palette.AccentText))
 	kit.Stagger(grid, b, row)
 	b.Children(func() {
-		if on {
-			kit.Arrive(glyph("check", 14), s.Transform{Scale: 0.4}, 0).Key("check")
-		}
+		ui.Show(on, func() { kit.Arrive(glyph("check", 14), s.Transform{Scale: 0.4}, 0) })
 	})
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	b.OnClick(func() {
 		if free {
-			(*selected)[i] = !on
-			root.SetChanged()
+			on.Set(!on.Get())
 			sound.Play(sound.Toggle)
-			kit.Log("Availability", "toggled", "index", i, "selected", !on)
+			kit.Log("Availability", "toggled", "index", i, "selected", on.Get())
 		}
 	})
 }

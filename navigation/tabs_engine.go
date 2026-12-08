@@ -74,7 +74,6 @@ type tabItem struct {
 // tabWords holds host strings for operation buttons.
 type tabWords struct{ Close, Add, More string }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // tabsConfig holds data and builders, never elements.
 type tabsConfig struct {
 	look tabLook
@@ -100,23 +99,29 @@ type tabsConfig struct {
 	trailing    func(c *ui.Context, i int, size float32)
 	menu        func(i int) func(*ui.Menu)
 	beforeLeave func(from, to int) bool
-	words       tabWords
+	// onChanged, onClosed and onAdded report the user's actions; in the run-once
+	// view there is no polled result flag to read after the pass, so the facades
+	// hand their host callbacks straight to the engine.
+	onChanged func(selected int)
+	onClosed  func(i int)
+	onAdded   func()
+	words     tabWords
 }
 
 // tabsResult elements live one build round.
 type tabsResult struct {
 	root, list ui.Element
-	changed    bool
-	closed     int
-	added      bool
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// tabsState persists across frames, never an element.
+// tabsState persists across frames, never an element. The shadow index and the
+// menu open flag are signals so the native widgets bind to them; the scroll
+// is a
+// shared or internal ui.ScrollState; the rest are last-round caches for the
+// reveal-on-select pass.
 type tabsState struct {
-	shadow       int
-	menuOpen     bool
-	scroll       ui.ScrollState
+	shadow       *ui.Signal[int]
+	menuOpen     *ui.Signal[bool]
+	scroll       *ui.ScrollState
 	lastSelected int
 	lastCount    int
 	lastContent  ui.Rect
@@ -136,38 +141,63 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	def(&cfg.words.Add, "Add tab")
 	def(&cfg.words.More, "More tabs")
 	*selected = tabClampIndex(*selected, len(items))
-	before := *selected
 	root := ui.Row().Style(style.NoShrink(true), style.MinWidth(0), style.MinHeight(0), style.Align(style.Center))
 	if cfg.axis.vertical() {
-		// TODO(mygo 1.0): .Column is an attribute now: put s.Column(…) in the element's Style, given a signal or a function of the state
 		root.Style(style.Direction(style.Vertical))
 	}
-	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 	root.Style(style.Gap(c.Theme().Space(1)))
 	if cfg.layout != nil {
 		cfg.layout(root)
 	}
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	s := ui.NewSignal(tabsState{lastSelected: -1, lastCount: -1})
-	s.shadow = before
-	res := tabsResult{root: root, closed: -1}
+	s := &tabsState{shadow: ui.NewSignal(*selected), menuOpen: ui.NewSignal(false), lastSelected: -1, lastCount: -1}
+	if cfg.scroll != nil {
+		s.scroll = cfg.scroll
+	} else {
+		s.scroll = ui.NewScrollState()
+	}
+	res := tabsResult{root: root}
 	var view ui.Element
 	tabs := make([]ui.Element, len(items))
+	// One cue and one host callback per switch taken, and a veto honoured: a click
+	// on a tab, an arrow key through TabsBase and a pick out of the overflow
+	// menu
+	// all move the shadow signal, so they land in this one branch and the bars
+	// built on the engine need not each remember to add it.
+	ui.Watch(s.shadow.Get, func(to, from int) {
+		if to == from {
+			return
+		}
+		if to < 0 || to >= len(items) || items[to].Disabled {
+			s.shadow.Set(from)
+			return
+		}
+		if cfg.beforeLeave != nil && !cfg.beforeLeave(from, to) {
+			s.shadow.Set(from)
+			if from >= 0 && from < len(tabs) {
+				tabs[from].Focus()
+			}
+			return
+		}
+		*selected = to
+		sound.Play(sound.Select)
+		if cfg.onChanged != nil {
+			cfg.onChanged(to)
+		}
+	})
 	root.Children(func() {
 		tabBuildSlot("prefix", cfg.prefix)
 		view = tabViewport(s, cfg)
 		view.Children(func() {
-			// TODO(mygo 1.0): ui.TabsBase takes a signal in 1.0, not a pointer: keep s.shadow in a *ui.Signal and pass it
-			parts := ui.TabsBase(&s.shadow).Key("list")
-			res.list = parts.List
+			parts := ui.TabsBase(s.shadow)
+			res.list = parts.List.Key("list")
 			// The bar names itself here, not in each facade: a host drawing
 			// TabBar directly gets the same accessible tablist as the named
 			// bars, and a blank label leaves the list unnamed.
 			if cfg.label != "" {
 				res.list.Label(cfg.label)
 			}
-			tabConfigureList(parts.List, view.LayoutBounds(), cfg)
-			parts.List.Children(func() {
+			tabConfigureList(res.list, view.LayoutBounds(), cfg)
+			res.list.Children(func() {
 				for i, item := range items {
 					tab := parts.Tab().Label(item.Label).Disabled(item.Disabled).Key(i)
 					tabs[i] = tab
@@ -188,73 +218,44 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 						// RoleTab is a leaf; the button stays a sibling.
 						button := ui.ButtonBase().Key(fmt.Sprintf("close-%d", i)).Disabled(item.Disabled)
 						tabOperation(button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
-						tabPlaceClose(button, closeSlot, parts.List)
-						// TODO(mygo 1.0): this handler changes res.closed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						tabPlaceClose(button, closeSlot, res.list)
 						button.OnClick(func() {
-							res.closed = i
+							if cfg.onClosed != nil {
+								cfg.onClosed(i)
+							}
+						})
+						tab.OnShortcut(0, ui.KeyDelete, func() {
+							if !item.Disabled && cfg.onClosed != nil {
+								cfg.onClosed(i)
+							}
 						})
 					}
-					if cfg.closable && !item.NoClose && !item.Disabled && tab.Focused() && tab.Shortcut(0, ui.KeyDelete) {
-						res.closed = i
-					}
+					tabPaintItem(tab, i, s, cfg)
 				}
 			})
-			tabReserveOverflow(parts.List, tabs, cfg)
+			tabReserveOverflow(res.list, tabs, cfg)
+			if len(tabs) > 0 {
+				tabPaintEdge(res.list, tabs, s, cfg)
+			}
 		})
 		if cfg.addable {
 			button := ui.ButtonBase().Key("add").Disabled(cfg.addDisabled)
 			tabOperation(button, tabAddSym, cfg.words.Add, cfg)
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			res.added = button.Clicked()
+			button.OnClick(func() {
+				if cfg.onAdded != nil {
+					cfg.onAdded()
+				}
+			})
 		}
 		if cfg.flow == flowScroll && tabOverflowing(s, cfg) {
 			tabBuildMore(s, items, cfg)
-		} else {
-			s.menuOpen = false
 		}
 		if cfg.compactAdd() && cfg.suffix != nil {
 			ui.Spacer().Key("after-actions").Style(style.MinWidth(0), style.MinHeight(0))
 		}
 		tabBuildSlot("suffix", cfg.suffix)
 	})
-	if res.closed >= 0 {
-		// A close never changes the selection.
-		s.shadow = before
-	}
-	if s.shadow != before && s.shadow >= 0 && s.shadow < len(items) && !items[s.shadow].Disabled {
-		if cfg.beforeLeave == nil || cfg.beforeLeave(before, s.shadow) {
-			*selected = s.shadow
-			res.changed = true
-			// One cue per switch taken, played where the switch is taken.
-			// A click on a tab, an arrow key through TabsBase and a pick
-			// out of the overflow menu all land in this one branch, so the
-			// bars built on the engine need not each remember to add it -
-			// and a host calling TabBar directly is not left silent.
-			sound.Play(sound.Select)
-		} else if before >= 0 {
-			// Return focus when a switch is rejected.
-			tabs[before].Focus()
-		}
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-		c.Invalidate()
-	}
-	s.shadow = *selected
-	for i, tab := range tabs {
-		tab.Checked(i == *selected)
-		tabPaintItem(tab, i == *selected, cfg)
-		if cfg.tabStyle != nil {
-			cfg.tabStyle(tab, i, i == *selected)
-		}
-	}
-	if *selected >= 0 {
-		tabPaintEdge(res.list, tabs[*selected], cfg)
-	}
-	tabUpdateViewport(s, view, res.list, tabs, *selected, cfg)
-	// One changed mark for whatever the user did to the bar, so a host
-	// polling the root reads the same events the callbacks report.
-	if res.changed || res.closed >= 0 || res.added {
-		root.SetChanged()
-	}
+	tabUpdateViewport(s, view, res.list, tabs, cfg)
 	return res
 }
 
@@ -280,8 +281,7 @@ func tabBuildSlot(key string, build func(*ui.Context)) {
 	if build == nil {
 		return
 	}
-	// TODO(mygo 1.0): .Gap(c.Theme().Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(c.Theme().Space(1))).Children(func() { build() })
+	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(c.Theme().Space(1))).Children(func() { build(c) })
 }
 
 // tabConfigureList separates axis limits from content.
@@ -327,7 +327,7 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 		list.Style(style.Justify(align[cfg.just]))
 	}
 	if cfg.flow == flowWrap {
-		list.Wrap()
+		list.Style(style.Wrap(true))
 	}
 	if cfg.look == lookSegment {
 		list.Style(style.Padding(t.Space(.5))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Text.Alpha(.06)))
@@ -354,59 +354,52 @@ func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	t := c.Theme()
 	size := t.Space(3.5) * cfg.scale()
 	if cfg.leading != nil {
-		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(i, size) })
+		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(c, i, size) })
 	} else if item.Icon != nil {
 		ui.Icon(item.Icon).Key("icon").Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 	}
-	// TODO(mygo 1.0): .FontSize(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	text := ui.Text(item.Label).Key("label").Style(style.FontSize(size), style.SingleLine(true))
 	if cfg.just == justifyFill || cfg.tabLayout != nil {
-		// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 		text.Style(style.Grow(1)).Style(style.MinWidth(0))
 	} else {
-		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
 		text.Style(style.Shrink(0))
 	}
 	if cfg.trailing != nil {
-		ui.Row().Key("trailing").Style(style.NoShrink(true)).Children(func() { cfg.trailing(i, size) })
+		ui.Row().Key("trailing").Style(style.NoShrink(true)).Children(func() { cfg.trailing(c, i, size) })
 	} else if item.Badge != "" {
-		// TODO(mygo 1.0): .FontSize(size * .85) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(style.Palette.Text.Alpha(.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(item.Badge).Key("badge").Style(style.NoShrink(true), style.FontSize(size*.85), style.Padding(0, t.Space(1)), style.Radius(t.Radius), style.Background(style.Palette.
 			Text.Alpha(.08)))
 	}
 }
 
-// tabBuildMore keeps native menu keyboard semantics.
+// tabBuildMore keeps native menu keyboard semantics. The check on each entry
+// follows the shadow signal, and picking one moves the shadow, so the reveal,
+// the sound and the host callback all run through the same Watch in drawTabs.
 func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
 	c := ui.Current()
-	// TODO(mygo 1.0): ui.MenuBase takes a signal in 1.0, not a pointer: keep s.menuOpen in a *ui.Signal and pass it
-	m := ui.MenuBase(&s.menuOpen).Key("more")
-	tabOperation(m.Trigger, tabMoreSym, cfg.words.More, cfg)
+	m := ui.MenuBase(s.menuOpen)
+	tabOperation(m.Trigger.Key("more"), tabMoreSym, cfg.words.More, cfg)
 	m.Popup(func(panel ui.Element) {
 		t := c.Theme()
 		panel.Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Surface)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		ui.ScrollView().Key("menu-scroll").Style(style.MaxHeight(320), style.MinWidth(160)).Children(func() {
 			for i, item := range items {
-				entry := m.CheckItem(s.shadow == i).Disabled(item.Disabled).
+				checked := ui.NewSignal(s.shadow.Peek() == i)
+				ui.Watch(func() bool { return s.shadow.Get() == i }, func(v, _ bool) { checked.Set(v) })
+				entry := m.CheckItem(checked).Disabled(item.Disabled).
 					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).Style(style.Padding(t.Space(1.5), t.Space(2))).Style(style.Radius(t.Radius)).Key(i)
-				if entry.Highlighted() {
-					entry.Style(style.Background(style.Palette.Text.Alpha(.08)))
-				}
 				entry.Children(func() {
-					mark := ""
-					if s.shadow == i {
-						mark = "✓"
-					}
-					// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(mark).Style(style.Width(t.Space(4)), style.NoShrink(true))
+					ui.Text("✓").Style(style.Width(t.Space(4)), style.NoShrink(true), style.Opacity(func() float32 {
+						if s.shadow.Get() == i {
+							return 1
+						}
+						return 0
+					}))
 					ui.Text(item.Label).Style(style.SingleLine(true))
 				})
 				entry.OnClick(func() {
 					if !item.Disabled {
-						s.shadow = i
+						s.shadow.Set(i)
 					}
 				})
 			}

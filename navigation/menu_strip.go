@@ -17,48 +17,42 @@ func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.
 		panic(fmt.Sprintf("navigation: MenuStrip %q needs an open menu or -1", label))
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface)).
 		FocusGroup(ui.Horizontal).Label(label)
-	was := *opened
+	// One open-signal per menu so ui.Popover can drive each; a trigger click
+	// opens one and closes the rest, mirroring *opened for the host.
+	sigs := make([]*ui.Signal[bool], len(menus))
+	for g := range menus {
+		sigs[g] = ui.NewSignal(*opened == g)
+	}
+	openOne := func(g int, on bool) {
+		for j := range sigs {
+			sigs[j].Set(j == g && on)
+		}
+		if on {
+			sound.Play(sound.Open)
+			*opened = g
+		} else {
+			*opened = -1
+		}
+	}
 	root.Children(func() {
 		for g, m := range menus {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(g)
-			open := *opened == g
-			trigger := opener(m.Title, open, false)
-			toggled(trigger, &open)
-			// TODO(mygo 1.0): ui.Popover takes a signal in 1.0, not a pointer: keep open in a *ui.Signal and pass it
-			ui.Popover(trigger, &open, func() {
-				// TODO(mygo 1.0): .Width(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Style(s.Width(t.Space(44)), s.Gap(t.Space(0.5))).Children(func() {
+			sig := sigs[g]
+			trigger := opener(m.Title, sig, false).Key(g)
+			trigger.OnClick(func() { openOne(g, !sig.Peek()) })
+			ui.Popover(trigger, sig, func(panel ui.Element) {
+				kit.Arrive(ui.Column().Style(s.Width(t.Space(44)), s.Gap(t.Space(0.5)), s.Padding(t.Space(1))), s.Transform{Scale: 0.96}, 0).Children(func() {
 					for i, l := range m.Links {
-						c.Key(i)
-						// 选中即收起：0.11 是在回调位置写 open=false，再由本轮 build 末尾
-						// 那个 switch 把 *opened 拨回 -1；1.0 的点击要到事件时才跑，switch
-						// 早已执行完，所以收起这一步必须在回调里自己写出来。
-						// TODO(mygo 1.0): open 还是指针绑定（见上），收起要等它进信号后由
-						// ui.Popover 跟随；root.SetChanged() 只触发 OnChange，不会重绘。
-						kit.Click(row(l), sound.Tap, func() {
+						kit.Click(row(l).Key(i), sound.Tap, func() {
 							*picked = [2]int{g, i}
-							open = false
-							*opened = -1
-							root.SetChanged()
+							openOne(g, false)
 							kit.Log("MenuStrip", "picked", "menu", g, "index", i)
 						})
 					}
 				})
 			})
-			switch {
-			case open:
-				*opened = g
-			case *opened == g:
-				*opened = -1
-			}
 		}
 	})
-	reopened(root, was, *opened, "MenuStrip")
 	return root
 }

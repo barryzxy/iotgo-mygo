@@ -18,8 +18,7 @@ type ToTopOptions struct {
 	After float32
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// ToTop appears past a scroll and scrolls st back up.
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end) ToTop appears past a scroll and scrolls st back up.
 func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Element) {
 	c := ui.Current()
 	if label == "" || st == nil || o.After < 0 || math.IsNaN(float64(o.After)) || math.IsInf(float64(o.After), 0) {
@@ -30,23 +29,21 @@ func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Elemen
 		o.After = t.Space(60)
 	}
 	root = ui.Box()
-	shown := st.Y > o.After
 	root.Children(func() {
-		if !shown {
-			return
-		}
-		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-		up = kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
-			Transition(ui.ElementTransition{Enter: &ui.Motion{Y: t.Space(4)}, Exit: &ui.Motion{Y: t.Space(4)}}).Key("up")
-		up.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)})).Children(func() {
-			ui.Icon(icon.Must("arrow-up")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-		})
-		kit.Click(up, sound.Tap, func() {
-			st.ScrollTo(st.X, 0, ui.Smooth)
-			kit.Log("ToTop", "scrolled up")
+		ui.Show(func() bool { return st.Y() > o.After }, func() {
+			up = kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(10)), s.Height(t.Space(10)), s.Align(s.Center), s.Justify(s.Center), s.Radius(999),
+				s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)}),
+				s.Enter(s.Opacity(0), s.Y(t.Space(4))), s.Exit(s.Opacity(0), s.Y(t.Space(4))),
+				ui.Animate(&ui.Transition{Position: true, Colors: true, Animation: ui.Snappy}))).Key("up")
+			up.Children(func() {
+				ui.Icon(icon.Must("arrow-up")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+			})
+			kit.Click(up, sound.Tap, func() {
+				st.ScrollTo(st.X(), 0, ui.Smooth)
+				kit.Log("ToTop", "scrolled up")
+			})
 		})
 	})
-	kit.Settle(root, []float32{unit(shown)}, func() []float32 { return []float32{unit(st.Y > o.After)} })
+	kit.Settle(root, []float32{unit(st.Y() > o.After)}, func() []float32 { return []float32{unit(st.Y() > o.After)} })
 	return root, up
 }

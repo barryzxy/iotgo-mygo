@@ -30,9 +30,16 @@ func WeekView(days []time.Time, events []Event, selected *string, o WeekViewOpti
 	t := c.Theme()
 	hourH := t.Space(10)
 	root := card()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	scroll := ui.NewSignal(&ui.ScrollState{Y: firstHour(days, events) * hourH})
+	// The grid opens at the earliest event of the week. The state is told where
+	// to
+	// start before the scroll view binds it, which is when it gets read.
+	scroll := ui.NewScrollState()
+	scroll.ScrollTo(0, firstHour(days, events)*hourH)
+	// One mirror for the whole week: the seven columns write the caller's pointer
+	// through the same signal, so choosing a block restyles every column at once
+	// rather than only the one whose rebuild ran the click.
+	sel := ptrString(selected)
+	clock := ticking(now, time.Minute).Get
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
@@ -50,23 +57,22 @@ func WeekView(days []time.Time, events []Event, selected *string, o WeekViewOpti
 			}
 		})
 		// TODO(mygo 1.0): .Height(t.Space(90)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.ScrollView().TrackScroll(*scroll).Style(s.Width(s.Fill), s.Height(t.Space(90))).Children(func() {
+		ui.ScrollView().TrackScroll(scroll).Style(s.Width(s.Fill), s.Height(t.Space(90))).Children(func() {
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {
 				gutter(hourH)
-				for i, day := range days {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
-					dayColumn(day, events, now, hourH, func(e Event, top, height float32) {
-						on := *selected == e.ID
+				for _, day := range days {
+					// The column carries no state of its own, so it needs no key the
+					// old rebuild pass used to tell one column's children from the
+					// next; the day it shows is fixed for the life of the view.
+					dayColumn(day, events, clock, hourH, func(e Event, top, height float32) {
+						on := func() bool { return sel.Get() == e.ID }
 						// TODO(mygo 1.0): .Left(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Right(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						b := ui.ButtonBase().Label(e.Title).Style(s.Position(s.Absolute), s.Left(t.Space(0.5)), s.Right(t.Space(0.5)), s.Top(top), s.Height(height)).Checked(on)
 						kit.Press(eventBox(e, day.Location(), b, on))
-						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						b.OnClick(func() {
-							if *selected != e.ID {
-								*selected = e.ID
-								root.SetChanged()
+							if sel.Get() != e.ID {
+								sel.Set(e.ID)
 								sound.Play(sound.Select)
 								kit.Log("WeekView", "selected", "event", e.ID)
 							}

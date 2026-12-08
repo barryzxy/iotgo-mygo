@@ -17,8 +17,7 @@ type FloatingNavOptions struct {
 	After float32
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// FloatingNav is a pill nav sliding down past After.
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end) FloatingNav is a pill nav sliding down past After.
 func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, o FloatingNavOptions) ui.Element {
 	c := ui.Current()
 	tabs("FloatingNav", label, links, active)
@@ -30,39 +29,38 @@ func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, 
 		o.After = t.Space(40)
 	}
 	root := ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center))
-	shown, cur := st.Y > o.After, *active
+	sel := ptrInt(active)
 	root.Children(func() {
-		if !shown {
-			return
-		}
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-		pill := ui.Row().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).FocusGroup(ui.Horizontal).Label(label).
-			Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(4)}, Exit: &ui.Motion{Y: -t.Space(4)}}).Key("pill")
-		id := pill.ID()
-		pill.Children(func() {
-			for i, l := range links {
-				b := kit.Press(ui.ButtonBase().Label(l).Style(s.Radius(999)).Checked(i == cur)).Key(i)
-				b.Children(func() {
-					stack(i == cur, func() ui.Element {
-						// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						return ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12))).Transition(glide(id))
-					}, func() ui.Element {
-						// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						return ui.Box().Style(s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(l).Style(s.SingleLine(true)) })
-					})
-				})
-				kit.Click(b, sound.Tap, func() {
-					if i != *active {
-						*active = i
-						root.SetChanged()
-						kit.Log("FloatingNav", "picked", "index", i)
+		ui.Show(func() bool { return st.Y() > o.After }, func() {
+			pill := ui.Row().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)}),
+				s.Enter(s.Y(-t.Space(4))), s.Exit(s.Y(-t.Space(4))),
+				ui.Animate(&ui.Transition{Position: true, Colors: true, Animation: ui.Snappy})).FocusGroup(ui.Horizontal).Label(label).Key("pill")
+			id := pill.ID()
+			pill.Children(func() {
+				// The pill is built once per appearance, but which tab is active moves;
+				// the run of buttons redraws from the active signal so the marker glides.
+				ui.Dynamic(func() {
+					cur := sel.Get()
+					for i, l := range links {
+						b := kit.Press(ui.ButtonBase().Label(l).Key(i).Style(s.Radius(999)).Checked(i == cur))
+						b.Children(func() {
+							stack(i == cur, func() ui.Element {
+								return ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12))).Style(glide(id))
+							}, func() ui.Element {
+								return ui.Box().Style(s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(l).Style(s.SingleLine(true)) })
+							})
+						})
+						kit.Click(b, sound.Tap, func() {
+							if i != sel.Peek() {
+								sel.Set(i)
+								kit.Log("FloatingNav", "picked", "index", i)
+							}
+						})
 					}
 				})
-			}
+			})
 		})
 	})
-	kit.Settle(root, []float32{unit(shown)}, func() []float32 { return []float32{unit(st.Y > o.After)} })
+	kit.Settle(root, []float32{unit(st.Y() > o.After)}, func() []float32 { return []float32{unit(st.Y() > o.After)} })
 	return root
 }

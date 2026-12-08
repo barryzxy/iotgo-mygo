@@ -15,10 +15,7 @@ func TestBars(t *testing.T) {
 	th := ui.LightTheme()
 	vs, at, changed := []float64{4, 8, 2}, -1, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Bars("Sales", months, vs, &at, BarsOptions{}).Changed() {
-			changed++
-		}
+		Bars("Sales", months, vs, &at, BarsOptions{}).OnChange(func() { changed++ })
 	}, 500, 300)
 	whole := ui.Rect{W: 500, H: 300}
 	tt.Advance(150 * time.Millisecond)
@@ -35,13 +32,18 @@ func TestBars(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "dim")
-	vs = []float64{4, 8, 6}
-	tt.Frame()
+	// The pick bridge lets the host move the choice from outside, which reaches
+	// the marks; it is not the user, so OnChange stays quiet and the host's own
+	// value survives the Watch that mirrors the signal back.
+	at = 2
 	tt.Advance(40 * time.Millisecond)
-	if !tt.FrameRequested() {
-		t.Error("bar did not spring to its new value")
+	if changed != 1 {
+		t.Errorf("the host's write counted as a user change: %d", changed)
 	}
-	settles(t, tt, "spring")
+	if at != 2 {
+		t.Errorf("the pick bridge echoed over the host's write: %d", at)
+	}
+	settles(t, tt, "repick")
 	panics(t, "NaN", func() {
 		render(func() { n := -1; Bars("x", months, []float64{1, math.NaN(), 2}, &n, BarsOptions{}) })
 	})

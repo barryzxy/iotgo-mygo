@@ -30,6 +30,10 @@ func MeetingCard(title string, when time.Time, attendees []string, joined *bool,
 	def(&o.DateFormat, "Mon, Jan 2 · 15:04")
 	def(&o.People, "%d people")
 	t := c.Theme()
+	// The join flag is mirrored so the button can report being shut, and the row
+	// inside it can pick its glyph and word, on every frame instead of on a pass
+	// the old rebuild used to ask for.
+	joinedBy := ptrBool(joined)
 	root := card()
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,29 +45,32 @@ func MeetingCard(title string, when time.Time, attendees []string, joined *bool,
 				ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
 				meta("clock", when.Format(o.DateFormat))
 			})
-			b := kit.Press(ui.ButtonBase().Label(o.Join).Style(s.NoShrink(true), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius)).Disabled(*joined)).Key("join")
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			ink := t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(*joined))
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
+			b := kit.Press(ui.ButtonBase().Label(o.Join).Style(s.NoShrink(true), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius)).Disabled(joinedBy)).Key("join")
+			hovered := hover(b)
+			// Joined is a permanent state and hover is a passing one, so the ink
+			// mixes both readings: green once inside, brightening under the pointer
+			// while there is still a meeting to join.
+			ink := func() s.Color {
+				return t.Accent.Mix(t.AccentHover, unit(hovered())).Mix(t.Success, unit(joinedBy.Get()))
+			}
+			b.Style(s.Background(ui.AnimateColorTo(ink, ui.Snappy).Get), s.TextColor(s.Palette.AccentText))
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					name, text := "video", o.Join
-					if *joined {
-						name, text = "check", o.Joined
-					}
-					kit.Arrive(glyph(name, 14), s.Transform{Scale: 0.5}, 0).Key(name)
-					ui.Text(text).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
+					// The glyph and the word go together, and only one pair is ever
+					// on screen, so the branch that shows is the one that is made.
+					ui.Show(joinedBy, func() {
+						kit.Arrive(glyph("check", 14), s.Transform{Scale: 0.5}, 0).Key("check")
+						ui.Text(o.Joined).Style(s.FontWeight(s.Bold), s.NoShrink(true))
+					}, func() {
+						kit.Arrive(glyph("video", 14), s.Transform{Scale: 0.5}, 0).Key("video")
+						ui.Text(o.Join).Style(s.FontWeight(s.Bold), s.NoShrink(true))
+					})
 				})
 			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
-				if !*joined {
-					*joined = true
-					root.SetChanged()
+				if !joinedBy.Get() {
+					joinedBy.Set(true)
 					sound.Play(sound.Tap)
 					kit.Log("MeetingCard", "joined", "people", len(attendees))
 				}

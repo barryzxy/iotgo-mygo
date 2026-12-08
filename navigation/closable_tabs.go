@@ -23,30 +23,36 @@ func ClosableTabs(label string, names *[]string, active *int, o ClosableTabsOpti
 	def(&o.Add, "New tab")
 	def(&o.Close, "Close %s")
 	def(&o.Untitled, "Untitled %d")
-	items := tabItems(*names)
-	closed, added, picked := -1, false, false
-	root, _ := TabBar(active, items, TabBarOptions{
-		Label: label, Look: TabLookCard, Overflow: TabOverflowNone, Closable: true, Addable: true,
-		Close: o.Close, Add: o.Add,
-		// 回调只报事件，切片的增删留到这一轮画完再做。
-		Closed: func(i int) { closed = i }, Added: func() { added = true },
-		Changed: func(int) { picked = true },
+	// 视图只跑一遍，TabBar 又是从一份静态 items 建栏：增删标签要换脸，就得给
+	// ui.Dynamic 一个可比较的重建信号（切片不满足 comparable），点 add/close 时改
+	// host 的 *names 再 bump 它，Dynamic 于是按新名单重画。
+	rebuild := ui.NewSignal(0)
+	root := ui.Column()
+	root.Children(func() {
+		ui.Dynamic(func() {
+			_ = rebuild.Get()
+			TabBar(active, tabItems(*names), TabBarOptions{
+				Label: label, Look: TabLookCard, Overflow: TabOverflowNone, Closable: true, Addable: true,
+				Close: o.Close, Add: o.Add,
+				Closed: func(i int) {
+					*names = slices.Delete(*names, i, i+1)
+					if i < *active || *active >= len(*names) {
+						*active--
+					}
+					sound.Play(sound.Close)
+					kit.Log("ClosableTabs", "closed", "tabs", len(*names))
+					rebuild.Set(rebuild.Peek() + 1)
+				},
+				Added: func() {
+					*names = append(*names, fmt.Sprintf(o.Untitled, len(*names)+1))
+					*active = len(*names) - 1
+					sound.Play(sound.Pop)
+					kit.Log("ClosableTabs", "added", "tabs", len(*names))
+					rebuild.Set(rebuild.Peek() + 1)
+				},
+				Changed: func(int) { kit.Log("ClosableTabs", "picked", "index", *active) },
+			})
+		})
 	})
-	switch {
-	case closed >= 0:
-		*names = slices.Delete(*names, closed, closed+1)
-		if closed < *active || *active >= len(*names) {
-			*active--
-		}
-		sound.Play(sound.Close)
-		kit.Log("ClosableTabs", "closed", "tabs", len(*names))
-	case added:
-		*names = append(*names, fmt.Sprintf(o.Untitled, len(*names)+1))
-		*active = len(*names) - 1
-		sound.Play(sound.Pop)
-		kit.Log("ClosableTabs", "added", "tabs", len(*names))
-	case picked:
-		kit.Log("ClosableTabs", "picked", "index", *active)
-	}
 	return root
 }

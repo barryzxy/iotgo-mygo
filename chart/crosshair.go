@@ -28,8 +28,6 @@ func Crosshair(label string, labels []string, series []Series, at *int, o Crossh
 				for s := range series {
 					mc.RuleY(aims[s][i], 1).Style(style.Background(tone(t, s).Alpha(0.5)), spring).Key(fmt.Sprint("rule", s))
 					mc.Anchor(0, aims[s][i], style.Start, style.Center, func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Textf(o.Format, series[s].Values[i]).Style(style.NoWrap(true), style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.Padding(t.Space(0.25), t.Space(1)), style.Radius(t.Radius/2), style.Background(tone(t, s)), style.TextColor(style.Palette.
 							AccentText))
 					})

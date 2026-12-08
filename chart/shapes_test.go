@@ -14,7 +14,7 @@ func TestShapePicks(t *testing.T) {
 	day := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
 	cases := []struct {
 		name   string
-		view   func(c *ui.Context, at *int)
+		view   func(at *int)
 		x, y   float32
 		picked int
 	}{
@@ -66,7 +66,7 @@ func TestShapePicks(t *testing.T) {
 func TestSizesValidate(t *testing.T) {
 	n, v := []string{"a", "b"}, []float64{1, 2}
 	for _, size := range []float32{-1, float32(math.NaN())} {
-		for name, fn := range map[string]func(c *ui.Context){
+		for name, fn := range map[string]func(){
 			"Pie":        func() { Pie("x", n, v, new(-1), PieOptions{Size: size}) },
 			"Waffle":     func() { Waffle("x", n, v, new(-1), WaffleOptions{Size: size}) },
 			"Rings":      func() { Rings("x", n, []float64{0.1, 0.2}, new(-1), RingsOptions{Size: size}) },
@@ -99,7 +99,7 @@ func TestShares(t *testing.T) {
 func TestC31Panics(t *testing.T) {
 	day := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	s := Series{Name: "s", Values: []float64{1, 2, 3}}
-	for name, fn := range map[string]func(c *ui.Context){
+	for name, fn := range map[string]func(){
 		"venn counts": func() { Venn("x", []string{"a", "b"}, []float64{1, 2}, new(-1), VennOptions{}) },
 		"venn sets":   func() { Venn("x", []string{"a"}, []float64{1}, new(-1), VennOptions{}) },
 		"rings range": func() { Rings("x", []string{"a"}, []float64{1.5}, new(-1), RingsOptions{}) },

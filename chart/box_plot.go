@@ -45,7 +45,10 @@ func BoxPlot(label string, groups []Group, at *int, o BoxPlotOptions) ui.Element
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			// The whiskers are painted, so their phase comes from the painter; the
+			// boxes are elements, so theirs comes from an animated value the style
+			// binding follows. Both run 0 to 1 over the same 700 ms.
+			g, ramp := growth(), rampOf()
 			shown := make([][]float32, len(qs))
 			for i, q := range qs {
 				aim := make([]float32, len(q))
@@ -56,21 +59,24 @@ func BoxPlot(label string, groups []Group, at *int, o BoxPlotOptions) ui.Element
 			}
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
+				e := ramp(p)
 				for i, q := range shown {
 					mid, b := mc.X(r, x.At(i)), x.Band(i)
 					w := (mc.X(r, b.Hi) - mc.X(r, b.Lo)) / 4
 					for _, end := range []float32{q[0], q[4]} {
-						yv := mc.Y(r, q[2]+(end-q[2])*g)
+						yv := mc.Y(r, q[2]+(end-q[2])*e)
 						p.Line(mid, mc.Y(r, q[2]), mid, yv, 1, s.Palette.TextMuted)
 						p.Line(mid-w, yv, mid+w, yv, 1, s.Palette.TextMuted)
 					}
 				}
 			}))
 			for i, q := range qs {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				span := y.Span(q[2]-(q[2]-q[1])*float64(g), q[2]+(q[3]-q[2])*float64(g))
+				span := func() mc.Span {
+					k := float64(g.Get())
+					return y.Span(q[2]-(q[2]-q[1])*k, q[2]+(q[3]-q[2])*k)
+				}
 				tip := fmt.Sprintf(o.Tip, names[i], f(q[2]), f(q[1]), f(q[3]))
-				mark(root, picked, i, x.Band(i), span, tone(t, i), tip, "BoxPlot").
+				mark(root, picked, i, static(x.Band(i)), span, tone(t, i), tip, "BoxPlot").
 					DrawOver(func(p *ui.Painter, r ui.Rect) {
 						m := r.Y + r.H*float32((q[3]-q[2])/max(q[3]-q[1], 1e-9))
 						p.Line(r.X, m, r.X+r.W, m, 2, s.Palette.Background)

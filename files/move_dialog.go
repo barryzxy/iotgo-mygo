@@ -44,8 +44,9 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleTree).Children(func() {
 			for i, folder := range folders {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(folder)
-				depth := strings.Count(folder, "/")
+
+				depth := strings.Count(folder, "/").Key(folder)
+
 				name := folder[strings.LastIndex(folder, "/")+1:]
 				on := i == *target
 				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

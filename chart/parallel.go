@@ -40,11 +40,10 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 		xs[a] = x.At(a)
 	}
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			aims, ys := make([][]float32, len(rows)), make([][]float32, len(rows))
 			for s := range rows {
 				for a, v := range vals[s] {
@@ -52,30 +51,32 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 				}
 				ys[s] = eased(fmt.Sprint("v", s), aims[s])
 			}
+			// The paths are painted, so a pick styles nothing: this effect is what
+			// turns a choice into a repaint, and the draw reads the signal the
+			// effect follows.
+			ui.Effect(func() { picked.Get(); area.Repaint() })
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				e := ramp(p)
 				for _, xx := range xs {
 					p.Line(mc.X(r, xx), r.Y, mc.X(r, xx), r.Y+r.H, 1, style.Palette.Border)
 				}
 				for s := range ys {
 					ink := tone(t, s)
-					if *at >= 0 && *at != s {
+					if at := picked.Peek(); at >= 0 && at != s {
 						ink = ink.Alpha(0.2)
 					}
-					// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
-					p.StrokePath(mc.Line(r, xs, ys[s], mc.CurveLinear).Trim(0, g), 2, ink)
+					p.StrokePath(mc.Line(r, xs, ys[s], mc.CurveLinear).Trim(0, e), 2, ink)
 				}
 			}))
 			for a := range axes {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				mc.Anchor(xs[a], 1, style.Center, style.Start, func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(f(scales[a].Hi)).Style(style.NoWrap(true), style.FontSize(t.Rem(0.65)))
 				})
 			}
 			for s := range rows {
 				for a := range axes {
 					tip := fmt.Sprintf("%s, %s: %s", names[s], axes[a], f(vals[s][a]))
-					dot(root, picked, s, xs[a], aims[s][a], t.Space(2.5)*g, tone(t, s), tip, "Parallel")
+					dot(root, picked, s, num(xs[a]), num(aims[s][a]), growBy(g, t.Space(2.5)), tone(t, s), tip, "Parallel")
 				}
 			}
 		})

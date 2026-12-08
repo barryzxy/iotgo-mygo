@@ -74,7 +74,6 @@ func Venn(label string, sets []string, counts []float64, at *int, o VennOptions)
 		}
 		return ix, iy
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		wheel{label: label, comp: "Venn", n: len(masks), size: size,
@@ -110,12 +109,13 @@ func Venn(label string, sets []string, counts []float64, at *int, o VennOptions)
 				}
 			},
 		}.build(root, picked, func() {
-			g := grow()
+			// The count labels only fade in, and LiveOpacity follows the
+			// animation itself, so it wants the animation and not its number.
+			g := growth()
 			for i, m := range masks {
 				x, y := spot(m)
 				ui.Row().Style(style.Position(style.Absolute), style.Left(size/2+x), style.Top(size/2+y), style.Align(style.Center)).Style(style.Width(0), style.Height(0)).Children(func() {
 					ui.Column().Style(style.Width(0), style.Align(style.Center)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(fmt.Sprintf(o.Format, counts[i])).Style(style.NoWrap(true), style.FontWeight(style.Bold), style.FontSize(t.Rem(0.85))).Style(ui.LiveOpacity(g)).
 							ContentTransition(ui.ContentTransition{Numeric: true})
 					})

@@ -21,7 +21,7 @@ func Labels(labels []string, selected *[]bool) ui.Element {
 		for i, label := range labels {
 			ink, on := labelInk(t, label), (*selected)[i]
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(label)
+
 			b := pill(label, on, ink, func() {
 				// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
@@ -32,7 +32,8 @@ func Labels(labels []string, selected *[]bool) ui.Element {
 					kit.Arrive(glyph("check", 12), s.Transform{Scale: 0.4}, 0).Key("check")
 				}
 			})
-			kit.Stagger(root, b, i)
+			kit.Stagger(root, b, i).Key(label)
+
 			// TODO(mygo 1.0): this handler changes (*selected)[i], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
 				(*selected)[i] = !on

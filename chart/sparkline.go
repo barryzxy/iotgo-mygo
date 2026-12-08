@@ -21,7 +21,6 @@ func Sparkline(label string, vs []float64, o SparklineOptions) ui.Element {
 		for i := range ys {
 			xs[i] = float32(i) / float32(max(len(ys)-1, 1))
 		}
-		// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
 		p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone).Trim(0, g), 1.5, ink)
 		if hot >= 0 {
 			p.FillPath(new(ui.Path).Circle(mc.X(r, xs[hot]), mc.Y(r, ys[hot]), 2.5), ink)

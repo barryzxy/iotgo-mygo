@@ -59,9 +59,9 @@ func TestEventBlock(t *testing.T) {
 	}
 	before := baseline()
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Move(x, y+48)
-	tt.Release(x, y+48)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x, Y: y + 48})
+	tt.Release(ui.Point{X: x, Y: y + 48})
 	tt.Frame()
 	if event.Start.Hour() != 11 {
 		t.Errorf("start %v", event.Start)

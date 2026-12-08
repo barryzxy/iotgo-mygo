@@ -40,11 +40,10 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 	slices.Reverse(up)
 	y := mc.NewBand(up...).Padding(0.15, 0.05)
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g := growth()
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
@@ -53,8 +52,8 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 			for i, gr := range groups {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", gr, names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				band := y.Band(len(groups) - 1 - i)
-				mark(root, picked, i, x.Span(-vals[0][i]*g, 0), band, tone(t, 0), tip, "Population").Key(fmt.Sprint("l.", i))
-				mark(root, picked, i, x.Span(0, vals[1][i]*g), band, tone(t, 1), tip, "Population").Key(fmt.Sprint("r.", i))
+				mark(root, picked, i, grown(g, x, -vals[0][i], 0), static(band), tone(t, 0), tip, "Population").Key(fmt.Sprint("l.", i))
+				mark(root, picked, i, risen(g, x, vals[1][i]), static(band), tone(t, 1), tip, "Population").Key(fmt.Sprint("r.", i))
 			}
 		})
 		legend(names)

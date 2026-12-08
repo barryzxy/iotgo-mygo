@@ -20,9 +20,71 @@ func tone(t *ui.Theme, i int) s.Color {
 	return base[i%len(base)].Mix(t.Background, 0.35*float32(i/len(base)%3))
 }
 
-// grow rises 0 to 1 once, as marks first show.
-func grow() float32 {
-	return ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}).Get()
+// growth is the grow-in animation, read where a mark is styled. It is a value
+// to follow, not a number to take: the view runs once, so a mark that
+// wants to
+// rise asks for its span from a function reading this.
+func growth() *ui.Animated {
+	return ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+}
+
+// rampOf is the same rise for a Draw function: a path is painted, not styled,
+// so
+// nothing subscribes for it and the painter's clock drives the phase instead.
+// Both run 0 to 1 over 700 ms with the same easing, so marks and
+// paths rise
+// together.
+func rampOf() func(p *ui.Painter) float32 {
+	return kit.Ramp(700*time.Millisecond, ui.EaseOut)
+}
+
+// static is a span that holds its place while the chart grows: the band a
+// bar
+// stands in, or the row of a heat map.
+func static(s mc.Span) func() mc.Span { return func() mc.Span { return s } }
+
+// risen is a bar's span from the scale's zero up to value, stretched by the
+// growth. The value is scaled and not the fraction, so the bar lifts off the
+// scale's own zero line even when the domain dips below it, which is what
+// y.Span(0, v*g) did while the view still ran every frame.
+func risen(g *ui.Animated, y mc.Linear, value float64) func() mc.Span {
+	return grown(g, y, 0, value)
+}
+
+// grown is a span from lo to hi measured out from the scale's zero as
+// g rises:
+// a bar lifts off the zero line, and the segment of a stack lifts together
+// with
+// the segments under it.
+func grown(g *ui.Animated, y mc.Linear, lo, hi float64) func() mc.Span {
+	return func() mc.Span {
+		k := float64(g.Get())
+		return y.Span(lo*k, hi*k)
+	}
+}
+
+// reaching is a span from a fixed base toward a value, as far along as
+// the
+// growth has got: a waterfall step still falling to where it lands.
+func reaching(g *ui.Animated, y mc.Linear, base, value float64) func() mc.Span {
+	return func() mc.Span { return y.Span(base, base+(value-base)*float64(g.Get())) }
+}
+
+// num is a fraction that holds its place, for a mark that only fades.
+func num(v float32) func() float32 { return func() float32 { return v } }
+
+// stretching is a span whose far end runs out from its near one as g
+// rises, for
+// a mark that is not drawn from the scale's zero: a gantt task starting where
+// it
+// starts and reaching toward its end.
+func stretching(g *ui.Animated, s mc.Span) func() mc.Span {
+	return func() mc.Span { return mc.Span{Lo: s.Lo, Hi: s.Lo + (s.Hi-s.Lo)*g.Get()} }
+}
+
+// growBy is a size rising with g, for a dot's diameter.
+func growBy(g *ui.Animated, v float32) func() float32 {
+	return func() float32 { return v * g.Get() }
 }
 
 // spring moves marks to new values.

@@ -51,11 +51,12 @@ func ChatSearch(label string, list []Message, query *string, jump *int, o ChatSe
 		ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(60)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
 			for n, i := range hits {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
+
 				m := list[i]
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(m.Text).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)))
+				b := kit.Press(ui.ButtonBase().Label(m.Text).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius))).Key(i)
+
 				kit.Arrive(b, s.Transform{Y: t.Space(1)}, time.Duration(n)*20*time.Millisecond)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

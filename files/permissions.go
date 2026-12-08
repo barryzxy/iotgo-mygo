@@ -48,10 +48,11 @@ func Permissions(label string, role *PermissionRole, o PermissionsOptions) ui.El
 			name, note, glyph string
 		}{{Owner, o.Owner, o.OwnerNote, "crown"}, {Editor, o.Editor, o.EditorNote, "pencil"}, {Viewer, o.Viewer, o.ViewerNote, "eye"}} {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(it.role)
+
 			on := *role == it.role
 			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			row := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio))
+			row := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio)).Key(it.role)
+
 			kit.Stagger(root, row, i)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

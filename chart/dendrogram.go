@@ -72,20 +72,21 @@ func Dendrogram(label string, leaves []string, joins []Join, at *int, o Dendrogr
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			hs := springs("h", heights)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				e := ramp(p)
 				grid(t, ticks)(p, r)
 				for k, j := range joins {
 					ya, yb, yj := mc.Y(r, y.At(hs[j.A])), mc.Y(r, y.At(hs[j.B])), mc.Y(r, y.At(hs[n+k]))
 					xa, xb := mc.X(r, xs[j.A]), mc.X(r, xs[j.B])
 					var elbow ui.Path
 					elbow.MoveTo(xa, ya).LineTo(xa, yj).LineTo(xb, yj).LineTo(xb, yb)
-					p.StrokePath(elbow.Trim(0, g), 1.5, tone(t, 0))
+					p.StrokePath(elbow.Trim(0, e), 1.5, tone(t, 0))
 				}
 			}))
 			for i, name := range leaves {
-				dot(root, picked, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram").Key(i)
+				dot(root, picked, i, num(xs[i]), num(0), growBy(g, t.Space(3)), tone(t, 0), name, "Dendrogram").Key(i)
 			}
 		})
 	})

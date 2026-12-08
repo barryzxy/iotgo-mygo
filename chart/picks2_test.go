@@ -19,7 +19,7 @@ func TestMarkPicks(t *testing.T) {
 	}
 	cases := []struct {
 		name string
-		view func(c *ui.Context, at *int) ui.Element
+		view func(at *int) ui.Element
 		tip  string
 		want int
 	}{
@@ -68,9 +68,7 @@ func TestMarkPicks(t *testing.T) {
 		t.Run(k.name, func(t *testing.T) {
 			at, changed := -1, 0
 			tt := ui.NewTester(func() {
-				if k.view(&at).Changed() {
-					changed++
-				}
+				k.view(&at).OnChange(func() { changed++ })
 			}, 600, 400)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")

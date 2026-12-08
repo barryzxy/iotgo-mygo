@@ -78,10 +78,11 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 				width float32
 			}{{o.Name, SortName, 0}, {o.Size, SortSize, sizeW}, {o.Date, SortDate, dateW}} {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(h.sort)
+
 				on := *sort == h.sort
 				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(h.name).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(t.Radius)).Checked(on))
+				b := kit.Press(ui.ButtonBase().Label(h.name).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(t.Radius)).Checked(on)).Key(h.sort)
+
 				if h.width > 0 {
 					// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
@@ -123,12 +124,13 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for k, i := range ordered {
 				f := list[i]
-				c.Key(fileKey(f))
+
 				on := i == *selected
 				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				row := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Transition(rowSlide)
-				kit.Stagger(root, row, k)
+				kit.Stagger(root, row, k).Key(fileKey(f))
+
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {

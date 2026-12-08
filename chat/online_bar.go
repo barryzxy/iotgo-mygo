@@ -30,9 +30,10 @@ func OnlineBar(label string, names []string) ui.Element {
 	return root.Children(func() {
 		for _, n := range names {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(n)
+
 			_, was := (*known)[n]
-			row := ui.Box()
+			row := ui.Box().Key(n)
+
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *ui.Local(row, "fresh", func() bool { return !was }) {
 				kit.Arrive(row, s.Transform{Scale: 0.5}, 0)

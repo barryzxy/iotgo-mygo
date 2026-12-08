@@ -24,45 +24,37 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 	def(&o.Loading, "Loading")
 	t := c.Theme()
 	root := ui.ScrollView().Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.NewSignal(ui.ScrollState{})
+	st := ui.NewScrollState()
+	// asked names the count for which more() has already fired, so a scroll near
+	// the end only asks once; the scroll state is a signal the effect below reads.
 	asked := ui.NewSignal[int](-1)
-	laid := ui.NewSignal[int](-1)
 	root.TrackScroll(st)
 	var body ui.Element
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		body = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2)))
 		body.Children(func() {
 			for i := range count {
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				ui.Column().Style(s.Width(s.Fill)).Transition(kit.Enter).Children(func() { item(i) }).Key(i)
+				ui.Column().Style(s.Width(s.Fill)).Style(kit.Enter).Children(func() { item(i) }).Key(i)
 			}
 			if loading {
-				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.Align(s.Center)).Transition(kit.Enter).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.Align(s.Center)).Style(kit.Enter).Children(func() {
 					feedback.Spinner(o.Loading, feedback.SpinnerOptions{})
 					kit.Muted(o.Loading)
 				}).Key("loading")
 			}
 		})
 	})
-	// Paint follows the layout of the final build.
-	body.DrawOver(func(*ui.Painter, ui.Rect) {
-		if laid.Peek() != count {
-			laid.Set(count)
-			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-			c.Invalidate()
+	// Ask for more once the scroll nears the end: reading st.Y()/MaxY() tracks the
+	// scroll signal, so the effect re-runs as the view lays out and scrolls, and
+	// asked keeps it to a single call per count.
+	ui.Effect(func() {
+		at, max := st.Y(), st.MaxY()
+		if !loading && max > 0 && count != asked.Peek() && max-at < t.Space(30) {
+			asked.Set(count)
+			kit.Log("InfiniteList", "more", "count", count)
+			more()
 		}
 	})
-	measured := body.LayoutBounds().H
-	if measured > 0 && laid.Peek() == count && !loading && count != asked.Peek() && st.MaxY-st.Y < t.Space(30) {
-		asked.Set(count)
-		kit.Log("InfiniteList", "more", "count", count)
-		more()
-		c.Invalidate()
-	}
-	kit.Settle(root, []float32{st.Y, st.MaxY, measured}, func() []float32 { return []float32{st.Y, st.MaxY, body.LayoutBounds().H} })
+	kit.Settle(root, []float32{st.Y(), st.MaxY(), body.LayoutBounds().H}, func() []float32 { return []float32{st.Y(), st.MaxY(), body.LayoutBounds().H} })
 	return root
 }

@@ -7,13 +7,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // tabScrollState returns the shared or internal state.
 func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 	if cfg.scroll != nil {
 		return cfg.scroll
 	}
-	return &s.scroll
+	return s.scroll
 }
 
 // tabBarBand is the width a kept scrollbar needs.
@@ -36,7 +35,6 @@ func tabBarBand() float32 {
 // tabViewport keeps fixed slots outside the scroll.
 func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	var view ui.Element
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if cfg.flow != flowScroll {
 		view = ui.Row().Key("viewport").Style(style.Overflow(style.Clip))
 		if cfg.axis.vertical() {
@@ -73,12 +71,12 @@ func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 			view.Scrollbars(false)
 		}
 		if !cfg.axis.vertical() {
-			view.HandleInput(func(ev ui.InputEvent) bool {
-				// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-				if ev.Kind != ui.InputScroll || ev.DX != 0 || ev.DY == 0 || track.MaxX <= 0 {
+			view.OnScroll(func(ev ui.ScrollEvent) bool {
+				// A vertical wheel over a horizontal strip scrolls it sideways.
+				if ev.DX != 0 || ev.DY == 0 || track.MaxX() <= 0 {
 					return false
 				}
-				track.ScrollTo(track.X+ev.DY, 0, ui.Smooth)
+				track.ScrollTo(track.X()+ev.DY, 0, ui.Smooth)
 				return true
 			})
 		}
@@ -115,9 +113,9 @@ func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 func tabOverflowing(s *tabsState, cfg tabsConfig) bool {
 	track := tabScrollState(s, cfg)
 	if cfg.axis.vertical() {
-		return track.MaxY > .5
+		return track.MaxY() > .5
 	}
-	return track.MaxX > .5
+	return track.MaxX() > .5
 }
 
 // tabSizeChanged ignores rounding in scroll coords.
@@ -150,50 +148,43 @@ func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float3
 	return want, want != offset
 }
 
-// tabUpdateViewport reveals only when it may help.
-func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, selected int, cfg tabsConfig) {
+// tabUpdateViewport reveals the chosen tab as the selection moves and fades the
+// ends the strip can still scroll to.
+func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	c := ui.Current()
-	lr := tabContentBounds(list, tabs)
 	track := tabScrollState(s, cfg)
-	// 滚入理由：换页、内容增删变宽、窗口缩放；视口随按钮显隐不算。
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	width, height := c.Size()
-	changed := !s.warm || s.lastSelected != selected || s.lastCount != len(tabs) ||
-		tabSizeChanged(s.lastContent, lr) || s.lastAxis != cfg.axis ||
-		math.Abs(float64(s.lastWidth-width)) > .01 || math.Abs(float64(s.lastHeight-height)) > .01
-	if changed {
-		if selected >= 0 && cfg.flow == flowScroll {
-			vb, tb := view.LayoutBounds(), tabs[selected].LayoutBounds()
-			offset, limit := track.X, track.MaxX
-			if cfg.axis.vertical() {
-				offset, limit = track.Y, track.MaxY
-			}
-			if want, moved := tabRevealOffset(vb, tb, offset, cfg.axis.vertical(), limit); moved {
-				// 写偏移而非 ScrollIntoView：后者会停掉翻页按钮的 ScrollTo 滑行。
-				if cfg.axis.vertical() {
-					track.Y = want
-				} else {
-					track.X = want
-				}
-			}
-		}
-		// First layout changes get a follow-up frame.
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-		c.Invalidate()
-	}
-	s.warm, s.lastSelected, s.lastCount = true, selected, len(tabs)
-	s.lastContent, s.lastAxis = lr, cfg.axis
-	s.lastWidth, s.lastHeight = width, height
 	if cfg.flow != flowScroll {
 		return
 	}
-	offset, limit := track.X, track.MaxX
-	if cfg.axis.vertical() {
-		offset, limit = track.Y, track.MaxY
-	}
-	start, end := offset > .5, offset < limit-.5
+	// Reveal only when it may help: the selection moving is the case a host cares
+	// about, and reading the shadow signal fires it without a per-frame poll.
+	ui.Watch(s.shadow.Get, func(at, _ int) {
+		if at < 0 || at >= len(tabs) {
+			return
+		}
+		lr := tabContentBounds(list, tabs)
+		s.lastContent, s.lastAxis, s.lastSelected, s.lastCount = lr, cfg.axis, at, len(tabs)
+		vb, tb := view.LayoutBounds(), tabs[at].LayoutBounds()
+		offset, limit := track.X(), track.MaxX()
+		if cfg.axis.vertical() {
+			offset, limit = track.Y(), track.MaxY()
+		}
+		if want, moved := tabRevealOffset(vb, tb, offset, cfg.axis.vertical(), limit); moved {
+			// 写偏移而非 ScrollIntoView：后者会停掉翻页按钮的 ScrollTo 滑行。
+			if cfg.axis.vertical() {
+				track.ScrollTo(0, want, ui.Smooth)
+			} else {
+				track.ScrollTo(want, 0, ui.Smooth)
+			}
+		}
+	})
 	vertical, color, fade := cfg.axis.vertical(), style.Palette.Background, c.Theme().Space(3)
 	view.DrawOver(func(p *ui.Painter, r ui.Rect) {
+		offset, limit := track.X(), track.MaxX()
+		if cfg.axis.vertical() {
+			offset, limit = track.Y(), track.MaxY()
+		}
+		start, end := offset > .5, offset < limit-.5
 		if start {
 			box := r
 			angle := float32(90)

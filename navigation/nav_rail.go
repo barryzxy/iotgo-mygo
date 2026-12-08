@@ -9,51 +9,51 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NavRail is a narrow rail: icons with labels under them.
+// NavRail is a narrow rail: icons with labels under them. Selection lives in a
+// signal mirroring *active; a ui.Dynamic re-runs the keyed rows so the marker
+// glides and the colours follow, instead of the old per-frame shown/Hovered poll.
 func NavRail(label string, list []NavItem, active *int) ui.Element {
 	c := ui.Current()
 	items("NavRail", label, list, active)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(t.Space(20)), s.Gap(t.Space(3)), s.Padding(t.Space(3), 0), s.Align(s.Center)).
 		FocusGroup(ui.Vertical).Label(label)
-	id, shown := root.ID(), *active
+	id := root.ID()
+	sel := ptrInt(active)
 	root.Children(func() {
-		for i, it := range list {
-			b := kit.Press(ui.ButtonBase().Label(it.Label).Checked(i == shown)).Key(i)
-			fg := s.Palette.TextMuted
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if i == shown || b.Hovered() {
-				fg = s.Palette.Text
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-					stack(i == shown, func() ui.Element {
-						// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-						return ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.16))).Transition(glide(id))
-					}, func() ui.Element {
-						return ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-							ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-						})
-					})
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(it.Label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
-				})
-			})
-			kit.Click(b, sound.Select, func() {
-				if i != *active {
-					*active = i
-					root.SetChanged()
-					kit.Log("NavRail", "picked", "index", i)
+		ui.Dynamic(func() {
+			shown := sel.Get()
+			for i, it := range list {
+				selected := i == shown
+				fg := s.Palette.TextMuted
+				if selected {
+					fg = s.Palette.Text
 				}
-			})
-		}
+				b := kit.Press(ui.ButtonBase().Label(it.Label).Checked(selected).Style(
+					s.TextColor(fg),
+					s.Hover(s.TextColor(s.Palette.Text)),
+					ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}),
+				)).Key(i)
+				b.Children(func() {
+					ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+						stack(selected, func() ui.Element {
+							return ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.16))).Style(glide(id))
+						}, func() ui.Element {
+							return ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+								ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+							})
+						})
+						ui.Text(it.Label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
+					})
+				})
+				kit.Click(b, sound.Select, func() {
+					if sel.Peek() != i {
+						sel.Set(i)
+						kit.Log("NavRail", "picked", "index", i)
+					}
+				})
+			}
+		})
 	})
 	return root
 }

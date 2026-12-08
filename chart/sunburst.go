@@ -76,7 +76,6 @@ func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element
 	hole := size * 0.12
 	width := (size/2 - t.Space(1) - hole) / float32(deepest+1)
 	ring := func(d int) (float32, float32) { return hole + width*float32(d), hole + width*float32(d+1) - 1 }
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		starts, ends := make([]float64, len(parts)), make([]float64, len(parts))

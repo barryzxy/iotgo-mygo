@@ -51,18 +51,16 @@ func Marimekko(label string, cols []string, series []Series, at *int, o Marimekk
 		bottom = append(bottom, mc.Tick{At: from + w/2, Label: cols[i]})
 		from += w
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: left, Bottom: bottom}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g := growth()
 			for i, tot := range totals {
 				base := 0.0
 				for s, vs := range vals {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					share := 100 * vs[i] / tot
 					tip := fmt.Sprintf("%s, %s: "+o.Format+" (%.0f%%)", cols[i], names[s], vs[i], share)
-					mark(root, picked, i, spans[i], y.Span(base*g, (base+share)*g), tone(t, s), tip, "Marimekko")
+					mark(root, picked, i, static(spans[i]), grown(g, y, base, base+share), tone(t, s), tip, "Marimekko")
 					base += share
 				}
 			}

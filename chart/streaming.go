@@ -38,7 +38,6 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	}
 	def(&o.Format, "%g")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// An arrival moves k one step left along the window and wakes the readouts;
 	// shift is set to k and eases back to nought, which is what slides the
@@ -74,9 +73,7 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 		return float32(h)
 	}, ui.Snappy)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(label).Style(s.FontSize(t.Rem(0.8)))
 			kit.Numeric(func() string { return fmt.Sprintf(o.Format, last.Get()) }).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
@@ -87,7 +84,8 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 			lin := mc.NewLinear(float64(lo.Get()), float64(hi.Get())).Nice(4)
 			return lin.Ticks(4)
 		}}, o.Height, func(area ui.Element) {
-			g := grow()
+			// The trace is painted, so its grow-in rides the painter's clock.
+			ramp := rampOf()
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, mc.NewLinear(float64(lo.Get()), float64(hi.Get())).Nice(4).Ticks(4))(p, r)
 				vals := seen()
@@ -96,8 +94,7 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 					xs[j] = (float32(j-len(vals)) + float32(o.Window-1) + shift.Get()) / float32(o.Window-1)
 					ys[j] = (float32(v) - lo.Get()) / max(hi.Get()-lo.Get(), 1e-6)
 				}
-				// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
-				p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone).Trim(0, g), 2, s.Palette.Accent)
+				p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone).Trim(0, ramp(p)), 2, s.Palette.Accent)
 				tail := len(xs) - 1
 				p.FillPath(new(ui.Path).Circle(mc.X(r, xs[tail]), mc.Y(r, ys[tail]), t.Space(1.25)), s.Palette.Accent)
 			}))

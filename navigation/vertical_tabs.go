@@ -23,14 +23,12 @@ func VerticalTabs(label string, names []string, active *int, o VerticalTabsOptio
 	if placement == TabPlacementAuto {
 		placement = TabPlacementLeft
 	}
-	var picked bool
+	// Changed 在点击那一刻同步触发，日志直接写在回调里。
 	root, _ := TabBar(active, tabItems(names), TabBarOptions{
 		Label: label, Look: TabLookHighlight, Placement: placement, Justify: o.Justify,
 		Overflow: TabOverflowNone, NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix,
-		Leading: o.Leading, Trailing: o.Trailing, Changed: func(int) { picked = true },
+		Leading: o.Leading, Trailing: o.Trailing,
+		Changed: func(i int) { kit.Log("VerticalTabs", "picked", "index", i) },
 	})
-	if picked {
-		kit.Log("VerticalTabs", "picked", "index", *active)
-	}
 	return root
 }

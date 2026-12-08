@@ -31,11 +31,10 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 	x := mc.NewLinear(lo, hi).Nice(4)
 	ticks := x.Ticks(4)
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := grow()
+			g, ramp := growth(), rampOf()
 			aims := [2][]float32{}
 			for s := range aims {
 				for _, v := range vals[s] {
@@ -44,20 +43,21 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 			}
 			a, b := eased("a", aims[0]), eased("b", aims[1])
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				e := ramp(p)
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, style.Palette.Border)
 				}
 				for i := range a {
 					yy := mc.Y(r, y.At(len(a)-1-i))
 					x0, x1 := mc.X(r, a[i]), mc.X(r, b[i])
-					p.Line(min(x0, x1), yy, min(x0, x1)+(max(x0, x1)-min(x0, x1))*g, yy, 3, style.Palette.Border)
+					p.Line(min(x0, x1), yy, min(x0, x1)+(max(x0, x1)-min(x0, x1))*e, yy, 3, style.Palette.Border)
 				}
 			}))
 			for i := range labels {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", labels[i], names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				row := y.At(len(labels) - 1 - i)
 				for s := range 2 {
-					dot(root, picked, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell").Key(fmt.Sprint(s, ".", i))
+					dot(root, picked, i, num(aims[s][i]), num(row), growBy(g, t.Space(3.5)), tone(t, s), tip, "Dumbbell").Key(fmt.Sprint(s, ".", i))
 				}
 			}
 		})

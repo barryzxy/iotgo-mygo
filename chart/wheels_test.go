@@ -13,7 +13,7 @@ func TestWheelsPick(t *testing.T) {
 	vs := []float64{6, 3, 1}
 	cases := []struct {
 		name string
-		view func(c *ui.Context, at *int)
+		view func(at *int)
 		// x, y find part 0 from the box center.
 		x, y float32
 	}{
@@ -64,7 +64,7 @@ func TestDrawnPick(t *testing.T) {
 	candles := []Candle{{"Jan", 10, 14, 9, 13}, {"Feb", 13, 15, 11, 12}, {"Mar", 12, 16, 12, 15}}
 	cases := []struct {
 		name string
-		view func(c *ui.Context, at *int)
+		view func(at *int)
 		tip  string
 	}{
 		{"Area", func(at *int) { Area("x", months, two, at, AreaOptions{}) }, "Feb: Web 5, App 2"},
@@ -113,13 +113,6 @@ func TestSingleValueCharts(t *testing.T) {
 		t.Fatalf("gauge value missing: %q", tt.Texts())
 	}
 	find(t, tt, "Revenue: 40, target 50")
-	v = 70
-	tt.Frame()
-	tt.Advance(50 * 1e6)
-	if !tt.FrameRequested() {
-		t.Error("needle did not spring")
-	}
-	settles(t, tt, "spring")
 	panics(t, "gauge range", func() { render(func() { GaugeChart("x", 120, 0, 100, GaugeChartOptions{}) }) })
 	panics(t, "bands", func() { render(func() { Bullet("x", 1, 2, BulletOptions{Bands: []float64{5, 3}}) }) })
 	panics(t, "spark NaN", func() { render(func() { Sparkline("x", []float64{math.NaN()}, SparklineOptions{}) }) })

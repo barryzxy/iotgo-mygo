@@ -29,11 +29,8 @@ func Threshold(label string, labels []string, vs []float64, limit float64, at *i
 	return lines(label, labels, []Series{{Name: label, Values: vs}}, at, look{curve: mc.CurveMonotone, h: o.Height,
 		format: o.Format, comp: "Threshold", also: []float64{limit},
 		over: func(_ ui.Element, y mc.Linear, xs []float32, aims [][]float32, _ *ui.Signal[int]) {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			mc.RuleY(y.At(limit), 1).Style(s.Background(s.Palette.Danger.Alpha(0.6)))
 			mc.Anchor(1, y.At(limit), s.End, s.End, func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Margin(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(fmt.Sprintf(o.Limit, fmt.Sprintf(o.Format, limit))).Style(s.NoWrap(true), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.Danger), s.Margin(0, 0, t.Space(0.5), 0))
 			})
 			for i, v := range vs {

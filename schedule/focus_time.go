@@ -49,8 +49,9 @@ func FocusTime(blocks []FocusBlock, o FocusTimeOptions) ui.Element {
 			// TODO(mygo 1.0): .Height(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(8)), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover.Alpha(0.6)))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+			// The bars grow in once, from a keyframe value read per frame rather than
+			// a handle keyed on the element: the draw asks the sequence where it is.
+			grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			bar.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 				for h := 1; h < 24; h++ {
 					x := r.X + r.W*float32(h)/24
@@ -58,7 +59,7 @@ func FocusTime(blocks []FocusBlock, o FocusTimeOptions) ui.Element {
 				}
 				for _, block := range blocks {
 					x := r.X + r.W*float32(block.Start)
-					w := r.W * float32(block.End-block.Start) * grow
+					w := r.W * float32(block.End-block.Start) * grow.Get()
 					p.Fill(ui.Rect{X: x, Y: r.Y + t.Space(1), W: w, H: r.H - t.Space(2)}, s.Palette.Accent.Alpha(0.85), t.Space(1))
 				}
 			}))

@@ -39,25 +39,20 @@ func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Eleme
 	}
 	t := c.Theme()
 	b := ui.Box().Style(s.AlignSelf(s.Start))
-	was := *open
+	sig := ptrBool(open)
 	b.Children(func() {
-		trigger := opener(label, *open, false)
-		toggled(trigger, open)
-		ui.Popover(trigger, open, func() {
-			// TODO(mygo 1.0): .Gap(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			panel := ui.Row().Style(s.Gap(t.Space(8)), s.Padding(t.Space(2)))
-			kit.Arrive(panel, s.Transform{Scale: 0.96}, 0).Children(func() {
+		trigger := opener(label, sig, false)
+		toggled(trigger, sig)
+		ui.Popover(trigger, sig, func(panel ui.Element) {
+			wide := ui.Row().Style(s.Gap(t.Space(8)), s.Padding(t.Space(2)))
+			kit.Arrive(wide, s.Transform{Scale: 0.96}, 0).Children(func() {
 				for g, grp := range gs {
 					ui.Column().Style(s.Width(t.Space(40)), s.Gap(t.Space(0.5))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(grp.Title).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(3)))
 						for i, l := range grp.Links {
-							c.Key(i)
-							kit.Click(row(l), sound.Tap, func() {
-								*picked, *open = [2]int{g, i}, false
-								b.SetChanged()
+							kit.Click(row(l).Key(i), sound.Tap, func() {
+								*picked = [2]int{g, i}
+								sig.Set(false)
 								kit.Log("MegaMenu", "picked", "group", g, "index", i)
 							})
 						}
@@ -66,6 +61,5 @@ func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Eleme
 			})
 		})
 	})
-	reopened(b, was, *open, "MegaMenu")
 	return b
 }

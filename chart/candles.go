@@ -38,25 +38,31 @@ func Candles(label string, candles []Candle, at *int, o CandlesOptions) ui.Eleme
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g, ramp := growth(), rampOf()
 			shown := sprung(area, y, candles)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
+				gg := ramp(p)
 				for i, k := range shown {
-					mid, m, gg := mc.X(r, x.At(i)), (k[0]+k[3])/2, float32(g)
+					mid, m := mc.X(r, x.At(i)), (k[0]+k[3])/2
 					p.Line(mid, mc.Y(r, m+(k[1]-m)*gg), mid, mc.Y(r, m+(k[2]-m)*gg), 1, s.Palette.TextMuted)
 				}
 			}))
 			for i, k := range candles {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				ink := s.Palette.Success
 				if k.Close < k.Open {
 					ink = s.Palette.Danger
 				}
 				m := (k.Open + k.Close) / 2
-				span := y.Span(m+(min(k.Open, k.Close)-m)*g, m+(max(k.Open, k.Close)-m)*g)
-				span.Hi = max(span.Hi, span.Lo+0.004)
-				mark(root, picked, i, x.Band(i), span, ink, worded(o, k), "Candles")
+				// The body grows out of the middle of its range, as before, but is
+				// read each time the box is styled so the rise is seen.
+				span := func() mc.Span {
+					f := float64(g.Get())
+					body := y.Span(m+(min(k.Open, k.Close)-m)*f, m+(max(k.Open, k.Close)-m)*f)
+					body.Hi = max(body.Hi, body.Lo+0.004)
+					return body
+				}
+				mark(root, picked, i, static(x.Band(i)), span, ink, worded(o, k), "Candles")
 			}
 		})
 	})

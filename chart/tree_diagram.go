@@ -63,7 +63,8 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow()
+			// Links are painted, so their draw-on rides the painter's clock.
+			ramp := rampOf()
 			fx, fy := make([]float32, len(nodes)), make([]float32, len(nodes))
 			for i, b := range nodes {
 				fx[i], fy[i] = b.x/float32(leaves), y(b.depth)
@@ -78,7 +79,7 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 					x1, y1 := mc.X(r, ex[i]), mc.Y(r, ey[i])-bh/2
 					var link ui.Path
 					link.MoveTo(x0, y0).CubeTo(x0, (y0+y1)/2, x1, (y0+y1)/2, x1, y1)
-					p.StrokePath(link.Trim(0, g), 1.5, s.Palette.Border)
+					p.StrokePath(link.Trim(0, ramp(p)), 1.5, s.Palette.Border)
 				}
 			}))
 			for i, b := range nodes {
@@ -98,10 +99,8 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 					}
 					return fill
 				}, ui.Snappy).Get), s.BorderWidth(1), s.BorderColor(ink))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(box, s.Transform{Y: t.Space(2)}, time.Duration(b.depth)*90*time.Millisecond)
 				box.Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(b.name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)))
 				})
 				box.OnClick(func() {

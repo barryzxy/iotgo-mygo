@@ -90,16 +90,16 @@ func tabItems(names []string) []TabItem {
 
 // underlined styles one tab; extra, if set, follows the name.
 func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
+	t := ui.Current().Theme()
 	fg := s.Palette.TextMuted
-	if on || tab.Hovered() {
+	if on {
 		fg = s.Palette.Text
 	}
-	return tab.Style(s.Padding(t.Space(2), t.Space(3), 0, t.Space(3))).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return tab.Style(s.Padding(t.Space(2), t.Space(3), 0, t.Space(3)),
+		s.TextColor(fg),
+		s.Hover(s.TextColor(s.Palette.Text)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})).Children(func() {
 		ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Stretch)).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				ui.Text(name).Style(s.SingleLine(true))
 				if extra != nil {
@@ -108,9 +108,7 @@ func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) u
 			})
 			line := ui.Box().Style(s.Height(2), s.Radius(999))
 			if on {
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				line.Style(s.Background(s.Palette.Accent)).Transition(glide(id))
+				line.Style(s.Background(s.Palette.Accent)).Style(glide(id))
 			}
 		})
 	})

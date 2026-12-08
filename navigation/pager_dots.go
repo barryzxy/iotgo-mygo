@@ -23,14 +23,13 @@ func PagerDots(label string, page *int, n int, o PagerDotsOptions) ui.Element {
 	}
 	def(&o.Page, "Page %d")
 	t := c.Theme()
-	shown := *page
-	parts := ui.TabsBase(page)
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	sel := ptrInt(page)
+	parts := ui.TabsBase(sel)
 	root := parts.List.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center))
 	root.Children(func() {
 		for i := range n {
 			tab := parts.Tab().Label(fmt.Sprintf(o.Page, i+1)).Style(s.Padding(t.Space(1))).Key(i)
-			tab.Children(func() { pip(ui.Box(), i == shown) })
+			tab.Children(func() { pip(ui.Box(), func() bool { return i == sel.Get() }) })
 		}
 	})
 	kit.Change(root, sound.Tick, func() {

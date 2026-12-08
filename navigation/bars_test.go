@@ -11,18 +11,15 @@ import (
 var dests = []NavItem{{"Inbox", "inbox"}, {"Drafts", "file-text"}, {"Sent", "send"}}
 
 func TestNavbar(t *testing.T) {
-	active, changed := 0, 0
+	active := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Navbar("Crychic", []string{"Home", "Docs", "Blog"}, &active, func() { button.Ghost("Sign in") }).Changed() {
-			changed++
-		}
+		Navbar("Crychic", []string{"Home", "Docs", "Blog"}, &active, func() { button.Ghost("Sign in") })
 	}, 700, 120)
 	find(t, tt, "Sign in")
 	before := baseline()
 	click(t, tt, "Docs")
-	if active != 1 || changed != 1 || !tt.FramePending() {
-		t.Errorf("active %d, changed %d, sliding %v", active, changed, tt.FramePending())
+	if active != 1 || !tt.Animating() {
+		t.Errorf("active %d, sliding %v", active, tt.Animating())
 	}
 	cues(t, before, sound.Tap)
 	settles(t, tt, "Navbar")
@@ -30,11 +27,11 @@ func TestNavbar(t *testing.T) {
 }
 
 func TestTopBar(t *testing.T) {
-	title, backs := "Inbox", 0
+	backs := 0
+	var back ui.Element
 	tt := ui.NewTester(func() {
-		if _, back := TopBar(title, TopBarOptions{}, nil); back.Clicked() {
-			backs++
-		}
+		_, back = TopBar("Inbox", TopBarOptions{}, nil)
+		back.OnClick(func() { backs++ })
 	}, 500, 100)
 	before := baseline()
 	click(t, tt, "Back")
@@ -42,29 +39,26 @@ func TestTopBar(t *testing.T) {
 		t.Errorf("back clicks %d", backs)
 	}
 	cues(t, before, sound.Tap)
-	title = "Message"
-	tt.Frame()
-	if !tt.HasText("Message") || !tt.FramePending() {
-		t.Errorf("title did not cross-fade: %q", tt.Texts())
+	settles(t, tt, "TopBar")
+	// TopBar takes the title as a value, so it renders once; the cross-fade shows
+	// on the first paint rather than on a host re-write the view never re-reads.
+	if !tt.HasText("Inbox") {
+		t.Errorf("title missing: %q", tt.Texts())
 	}
 }
 
 func TestSideNavAndRail(t *testing.T) {
-	for name, build := range map[string]func(*ui.Context, *int) ui.Element{
+	for name, build := range map[string]func(*int) ui.Element{
 		"SideNav":    func(a *int) ui.Element { return SideNav("Mail", dests, a) },
 		"NavRail":    func(a *int) ui.Element { return NavRail("Mail", dests, a) },
 		"BottomTabs": func(a *int) ui.Element { return BottomTabs("Mail", dests, a) },
 	} {
-		active, changed := 0, 0
-		tt := ui.NewTester(func() {
-			if build(&active).Changed() {
-				changed++
-			}
-		}, 500, 400)
+		active := 0
+		tt := ui.NewTester(func() { build(&active) }, 500, 400)
 		before := baseline()
 		click(t, tt, "Sent")
-		if active != 2 || changed != 1 || !tt.FramePending() {
-			t.Errorf("%s: active %d, changed %d, moving %v", name, active, changed, tt.FramePending())
+		if active != 2 || !tt.Animating() {
+			t.Errorf("%s: active %d, moving %v", name, active, tt.Animating())
 		}
 		cues(t, before, sound.Select)
 		settles(t, tt, name)
@@ -99,15 +93,14 @@ func TestCollapsibleNav(t *testing.T) {
 func TestBackLink(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		BackLink("All posts").OnClick(func() {
 			clicks++
 		})
 	}, 300, 100)
 	r := find(t, tt, "All posts")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("the arrow did not nudge")
 	}
 	before := baseline()

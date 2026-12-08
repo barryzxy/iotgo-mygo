@@ -31,20 +31,24 @@ func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreO
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	sel := ptrInt(shown)
 	start := ui.NewSignal(0)
 	return root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for i := range *shown {
-			kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: 6}, time.Duration(min(max(i-*start, 0), 10))*40*time.Millisecond).
-				Children(func() { item(i) }).Key(i)
-		}
-		if *shown < total {
-			button.Outline(o.More).Style(s.AlignSelf(s.Center)).Transition(kit.Enter).OnClick(func() {
-				*start, *shown = *shown, min(total, *shown+o.Step)
-				root.SetChanged()
-				kit.Log("LoadMore", "more", "shown", *shown)
-			}).Key("more")
-		}
+		// How many items show depends on the shown signal, so the list and the
+		// "more" button are redrawn when it moves; start marks the first item of
+		// the newest batch so their arrival staggers from there.
+		ui.Dynamic(func() {
+			for i := range sel.Get() {
+				kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: 6}, time.Duration(min(max(i-start.Get(), 0), 10))*40*time.Millisecond).
+					Children(func() { item(i) }).Key(i)
+			}
+			if sel.Get() < total {
+				button.Outline(o.More).Style(s.AlignSelf(s.Center)).Style(kit.Enter).OnClick(func() {
+					start.Set(sel.Peek())
+					sel.Set(min(total, sel.Peek()+o.Step))
+					kit.Log("LoadMore", "more", "shown", sel.Peek())
+				}).Key("more")
+			}
+		})
 	})
 }

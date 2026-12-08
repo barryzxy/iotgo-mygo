@@ -112,14 +112,12 @@ func TestTabBarSwitchCue(t *testing.T) {
 func TestTabBarNamesAndMarksItself(t *testing.T) {
 	selected, marks := 0, 0
 	tt := ui.NewTester(func() {
-		root, _ := TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Label: "Connection modes", Overflow: TabOverflowNone,
+			Changed: func(int) { marks++ },
 		})
-		if root.Changed() {
-			marks++
-		}
 	}, 400, 100)
-	if _, ok := tt.Access("Connection modes"); !ok {
+	if _, ok := tt.AccessNamed("Connection modes"); !ok {
 		t.Error("the bare bar carries no accessible name")
 	}
 	click(t, tt, "Two")

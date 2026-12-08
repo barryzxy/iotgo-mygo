@@ -92,10 +92,11 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 				choice      ConflictChoice
 				name, glyph string
 			}{{KeepMine, o.Mine, "user"}, {KeepTheirs, o.KeepTheirs, "cloud"}, {KeepBoth, o.Both, "copy"}} {
-				c.Key(it.choice)
+
 				on := *choice == it.choice
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio))
+				b := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio)).Key(it.choice)
+
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))

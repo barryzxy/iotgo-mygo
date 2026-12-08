@@ -91,7 +91,7 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 								continue
 							}
 							b := ui.Column().Style(s.Position(s.Absolute), s.Left(w*lo+1), s.Width(max(w*(hi-lo)-2, 0)), s.Top(t.Space(1)), s.Bottom(t.Space(1))).Key(e.ID)
-							eventBox(e, e.Start.Location(), b, false)
+							eventBox(e, e.Start.Location(), b, never)
 						}
 					})
 				})

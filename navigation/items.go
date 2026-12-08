@@ -30,7 +30,8 @@ func items(component, label string, list []NavItem, active *int) {
 // navList lays out items under a sliding highlight. Selection lives in a signal
 // mirroring the host *active; a ui.Dynamic re-runs the keyed rows when it changes,
 // so the highlight glides and colors follow, instead of the old per-frame poll.
-// narrow is a binding (0..1) so a collapsing host can fade the labels as it animates.
+// narrow is a binding (0..1) so a collapsing host can fade the labels as it
+// animates.
 func navList(component string, id uint64, list []NavItem, active *int, narrow func() float32) {
 	t := ui.Current().Theme()
 	sel := ptrInt(active)

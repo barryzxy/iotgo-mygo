@@ -56,7 +56,6 @@ type TabItem struct {
 	NoClose bool
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // TabBarOptions tune a TabBar; zero values are the plain bar.
 type TabBarOptions struct {
 	// Label is the tablist's accessible name; blank leaves it unnamed.
@@ -109,18 +108,12 @@ type TabBarOptions struct {
 	Close, Add, More string
 }
 
-// TabBar draws tabs over *selected; panel is the strip.
+// TabBar draws tabs over *selected; panel is the strip. The host callbacks go
+// straight into the engine: in the run-once view there is no result flag left to
+// read after the pass, so onChanged/onClosed/onAdded fire the moment the user
+// acts, from inside the Watch and the button handlers.
 func TabBar(selected *int, items []TabItem, o TabBarOptions) (root, panel ui.Element) {
 	res := drawTabs(selected, barItems(items), barConfig(o))
-	if res.changed && o.Changed != nil {
-		o.Changed(*selected)
-	}
-	if res.closed >= 0 && o.Closed != nil {
-		o.Closed(res.closed)
-	}
-	if res.added && o.Added != nil {
-		o.Added()
-	}
 	return res.root, res.list
 }
 
@@ -147,5 +140,6 @@ func barConfig(o TabBarOptions) tabsConfig {
 		noSlide: o.NoSlide, tabStyle: o.TabStyle, layout: o.Layout, tabLayout: o.TabLayout,
 		prefix: o.Prefix, suffix: o.Suffix, leading: o.Leading, trailing: o.Trailing,
 		menu: o.Menu, beforeLeave: o.BeforeLeave, words: tabWords{Close: o.Close, Add: o.Add, More: o.More},
+		onChanged: o.Changed, onClosed: o.Closed, onAdded: o.Added,
 	}
 }

@@ -32,7 +32,6 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 	}
 	def(&o.Brush, "Zoom range")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	// The range rides one signal, mirrored on the host's pointers by the poll
 	// below in both directions: the brush and the keys write the pointers and
@@ -40,11 +39,15 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 	// within a tick.
 	range_ := ui.NewSignal([2]int{*from, *to})
 	anchor := ui.NewSignal(-1)
+	// The lines' own transient pick, an index into the window rather than into
+	// the labels, which is why a range change drops it.
+	at := -1
 	seenFrom, seenTo := *from, *to
 	var poll func()
 	poll = func() {
 		if *from != seenFrom || *to != seenTo {
 			seenFrom, seenTo = *from, *to
+			at = -1
 			anchor.Set(-1)
 			range_.Set([2]int{*from, *to})
 		}
@@ -57,6 +60,7 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 		}
 		*from, *to = a, b
 		seenFrom, seenTo = a, b
+		at = -1
 		range_.Set([2]int{a, b})
 		// The brush and the keys are the user's, so the root reports a change;
 		// a host editing its pointers is not, and the poll above keeps quiet.
@@ -72,7 +76,6 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 		}
 		return lo, hi
 	}
-	at := -1 // the lines' own transient pick, as it was before
 	return root.Children(func() {
 		// The zoomed lines rebuild as the range moves, the way the old
 		// SetChanged remount did: their scales and labels are for the window.
@@ -84,7 +87,6 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 			}
 			lines(label, labels[r[0]:r[1]+1], sub, &at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format, comp: "ZoomChart"})
 		})
-		// TODO(mygo 1.0): .Height(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(14)), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Focusable().
 			Role(ui.RoleSlider).Label(o.Brush)
 		box.Value(func() string {

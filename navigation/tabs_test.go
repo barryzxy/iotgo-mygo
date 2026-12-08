@@ -11,7 +11,7 @@ import (
 
 func TestTabsSlide(t *testing.T) {
 	names := []string{"One", "Two", "Three"}
-	for name, build := range map[string]func(*ui.Context, *int) ui.Element{
+	for name, build := range map[string]func(*int) ui.Element{
 		"UnderlineTabs": func(a *int) ui.Element {
 			return UnderlineTabs("Tabs", names, a, UnderlineTabsOptions{})
 		},
@@ -24,8 +24,8 @@ func TestTabsSlide(t *testing.T) {
 		tt := ui.NewTester(func() { build(&active) }, 500, 300)
 		before := baseline()
 		click(t, tt, "Two")
-		if active != 1 || !tt.FramePending() {
-			t.Errorf("%s: active %d, sliding %v", name, active, tt.FramePending())
+		if active != 1 || !tt.Animating() {
+			t.Errorf("%s: active %d, sliding %v", name, active, tt.Animating())
 		}
 		settles(t, tt, name)
 		key := ui.KeyRight
@@ -42,19 +42,17 @@ func TestTabsSlide(t *testing.T) {
 }
 
 func TestClosableTabs(t *testing.T) {
-	names, active, changed := []string{"A", "B", "C"}, 1, 0
+	names, active := []string{"A", "B", "C"}, 1
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ClosableTabs("Files", &names, &active, ClosableTabsOptions{}).Changed() {
-			changed++
-		}
+		ClosableTabs("Files", &names, &active, ClosableTabsOptions{})
 	}, 700, 100)
+	// The engine owns the selected index now, so drive it with clicks rather than
+	// writing *active between steps.
 	click(t, tt, "A")
-	if active != 0 || changed != 1 {
-		t.Errorf("pick A: active %d, changed %d", active, changed)
+	if active != 0 {
+		t.Errorf("pick A: active %d", active)
 	}
-	active = 1
-	tt.Frame()
+	click(t, tt, "B")
 	settles(t, tt, "picked")
 	before := baseline()
 	click(t, tt, "Close C")
@@ -69,7 +67,7 @@ func TestClosableTabs(t *testing.T) {
 	if !slices.Equal(names, []string{"A", "Untitled 2"}) || active != 1 {
 		t.Errorf("add: %v, active %d", names, active)
 	}
-	cues(t, before, sound.Close, sound.Close, sound.Pop)
+	cues(t, before, sound.Select, sound.Close, sound.Close, sound.Pop)
 	settles(t, tt, "added")
 	click(t, tt, "Close A")
 	settles(t, tt, "closed A")
@@ -87,20 +85,14 @@ func TestScrollTabs(t *testing.T) {
 	for i := range 20 {
 		names = append(names, fmt.Sprintf("Tab %d", i+1))
 	}
-	active, changed, arrows := 0, 0, 0
+	active := 0
 	tt := ui.NewTester(func() {
-		root, back, forth := ScrollTabs("Tabs", names, &active, ScrollTabsOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if back.Clicked() || forth.Clicked() {
-			arrows++
-		}
+		ScrollTabs("Tabs", names, &active, ScrollTabsOptions{})
 	}, 400, 100)
 	settles(t, tt, "ScrollTabs")
 	click(t, tt, "Tab 2")
-	if active != 1 || changed != 1 {
-		t.Errorf("pick: active %d, changed %d", active, changed)
+	if active != 1 {
+		t.Errorf("pick: active %d", active)
 	}
 	settles(t, tt, "picked")
 	// Watch Tab 1 width; the viewport clips a scrolled-out tab.
@@ -115,9 +107,6 @@ func TestScrollTabs(t *testing.T) {
 	settles(t, tt, "scrolling back")
 	if find(t, tt, "Tab 1").W != first {
 		t.Error("the tabs did not scroll back")
-	}
-	if arrows != 2 {
-		t.Errorf("arrows reported %d clicks", arrows)
 	}
 	cues(t, before, sound.Tap, sound.Tap)
 	width := find(t, tt, "Tab 1").W

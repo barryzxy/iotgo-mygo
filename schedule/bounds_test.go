@@ -16,10 +16,10 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 		t.Fatalf("%q missing", name)
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
 }
 

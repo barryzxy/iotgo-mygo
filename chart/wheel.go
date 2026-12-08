@@ -123,7 +123,6 @@ func pies(label string, names []string, vs []float64, at *int, size, hole float3
 	def(&format, "%g")
 	t := c.Theme()
 	size = side(comp, label, size, t.Space(56))
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	root.Children(func() {
 		slices := mc.Pie(springs("v", vs), 0.02)

@@ -33,7 +33,7 @@ func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOpti
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g := growth()
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
@@ -44,9 +44,11 @@ func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOpti
 				}
 			}))
 			for i, v := range vs {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, v)
-				dot(root, picked, i, x.At(x.Lo+(v-x.Lo)*g), y.At(len(vs)-1-i), t.Space(3.5), tone(t, 0), tip, "DotPlot")
+				// Dots slide in from the low end of the domain, so the value is
+				// scaled before it is placed and the reading lands in a binding.
+				at := func() float32 { return x.At(x.Lo + (v-x.Lo)*float64(g.Get())) }
+				dot(root, picked, i, at, num(y.At(len(vs)-1-i)), num(t.Space(3.5)), tone(t, 0), tip, "DotPlot")
 			}
 		})
 	})

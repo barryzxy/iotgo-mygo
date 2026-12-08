@@ -31,11 +31,12 @@ func FileTags(label string, tags []string, selected *[]bool) ui.Element {
 	root.Children(func() {
 		for i, tag := range tags {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(tag)
+
 			ink := inks[i%len(inks)]
 			on := (*selected)[i]
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(tag).Tooltip(tag).Style(s.Padding(t.Space(1), t.Space(2.5), t.Space(1), t.Space(2)), s.Radius(999)).Checked(on))
+			b := kit.Press(ui.ButtonBase().Label(tag).Tooltip(tag).Style(s.Padding(t.Space(1), t.Space(2.5), t.Space(1), t.Space(2)), s.Radius(999)).Checked(on)).Key(tag)
+
 			kit.Stagger(root, b, i)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

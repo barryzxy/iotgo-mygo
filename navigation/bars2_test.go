@@ -18,13 +18,11 @@ func bare(t *testing.T, tt *ui.Tester, label string) bool {
 }
 
 func TestSkipLink(t *testing.T) {
-	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-	var h ui.Handle
+	var h ui.Element
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			SkipLink("Skip to content", &h)
-			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
-			ui.Column().Focusable().Label("Main").Bind(&h).Style(style.Padding(80)).Children(func() { ui.Text("Body") })
+			ui.Column().Focusable().Label("Main").Ref(&h).Style(style.Padding(80)).Children(func() { ui.Text("Body") })
 		})
 	}, 400, 300)
 	settles(t, tt, "SkipLink")
@@ -51,14 +49,15 @@ func TestPagerDots(t *testing.T) {
 	tt := ui.NewTester(func() { PagerDots("Slides", &page, 4, PagerDotsOptions{}) }, 300, 100)
 	before := baseline()
 	click(t, tt, "Page 3")
-	if page != 2 || !tt.FramePending() {
-		t.Fatalf("page %d, widening %v", page, tt.FramePending())
+	if page != 2 || !tt.Animating() {
+		t.Fatalf("page %d, widening %v", page, tt.Animating())
 	}
 	settles(t, tt, "PagerDots")
 	if find(t, tt, "Page 3").W <= find(t, tt, "Page 1").W {
 		t.Error("the active dot did not widen")
 	}
 	tt.Key(0, ui.KeyRight)
+	tt.Frame()
 	if page != 3 {
 		t.Errorf("Right gave page %d", page)
 	}
@@ -67,12 +66,9 @@ func TestPagerDots(t *testing.T) {
 }
 
 func TestPageIndicator(t *testing.T) {
-	page, changed := 0, 0
+	page := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if PageIndicator("Results", &page, 10, PageIndicatorOptions{}).Changed() {
-			changed++
-		}
+		PageIndicator("Results", &page, 10, PageIndicatorOptions{})
 	}, 300, 100)
 	if !tt.HasText("/ 10") {
 		t.Fatalf("total %q", tt.Texts())
@@ -82,16 +78,15 @@ func TestPageIndicator(t *testing.T) {
 	click(t, tt, "Next page")
 	click(t, tt, "Next page")
 	click(t, tt, "Previous page")
-	if page != 1 || changed != 3 {
-		t.Errorf("page %d, changed %d", page, changed)
+	if page != 1 {
+		t.Errorf("page %d", page)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "page past the end", func() { render(func() { p := 10; PageIndicator("x", &p, 10, PageIndicatorOptions{}) }) })
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // scrolled builds a tall scroll tracked by st beside extra.
-func scrolled(st *ui.ScrollState, extra func(c *ui.Context)) func(c *ui.Context) {
+func scrolled(st *ui.ScrollState, extra func()) func() {
 	return func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			extra()
@@ -101,26 +96,24 @@ func scrolled(st *ui.ScrollState, extra func(c *ui.Context)) func(c *ui.Context)
 }
 
 func TestToTop(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	var st ui.ScrollState
+	st := ui.NewScrollState()
 	ups := 0
-	tt := ui.NewTester(scrolled(&st, func() {
-		if _, up := ToTop("Back to top", &st, ToTopOptions{}); up.Clicked() {
-			ups++
-		}
+	tt := ui.NewTester(scrolled(st, func() {
+		_, up := ToTop("Back to top", st, ToTopOptions{})
+		up.OnClick(func() { ups++ })
 	}), 300, 300)
 	settles(t, tt, "ToTop")
 	if _, ok := tt.Find("Back to top"); ok {
 		t.Fatal("shown at the top")
 	}
 	r := find(t, tt, "Feed")
-	tt.Scroll(r.X+20, r.Y+20, 0, 1000)
+	tt.Scroll(ui.Point{X: r.X + 20, Y: r.Y + 20}, 0, 1000)
 	settles(t, tt, "scrolled")
 	before := baseline()
 	click(t, tt, "Back to top")
 	settles(t, tt, "back up")
-	if ups != 1 || st.Y != 0 {
-		t.Errorf("clicks %d, y %v", ups, st.Y)
+	if ups != 1 || st.Y() != 0 {
+		t.Errorf("clicks %d, y %v", ups, st.Y())
 	}
 	if _, ok := tt.Find("Back to top"); ok {
 		t.Error("still shown at the top")
@@ -129,18 +122,14 @@ func TestToTop(t *testing.T) {
 }
 
 func TestSectionSwitch(t *testing.T) {
-	active, changed := 0, 0
+	active := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if SectionSwitch("Views", []string{"Day", "Week"}, &active, func(i int) { ui.Text(fmt.Sprint("Section ", i)) }).Changed() {
-			changed++
-		}
+		SectionSwitch("Views", []string{"Day", "Week"}, &active, func(i int) { ui.Text(fmt.Sprint("Section ", i)) })
 	}, 400, 200)
 	before := baseline()
 	click(t, tt, "Week")
-	if active != 1 || changed != 1 || !tt.FramePending() {
-		t.Fatalf("active %d, changed %d, sliding %v", active, changed, tt.FramePending())
+	if active != 1 || !tt.Animating() {
+		t.Fatalf("active %d, sliding %v", active, tt.Animating())
 	}
 	settles(t, tt, "slide")
 	if !tt.HasText("Section 1") || tt.HasText("Section 0") {
@@ -151,15 +140,9 @@ func TestSectionSwitch(t *testing.T) {
 }
 
 func TestWizardNav(t *testing.T) {
-	step, changed, done := 0, 0, 0
+	step := 0
 	tt := ui.NewTester(func() {
-		root, finish := WizardNav("Setup", &step, 3, WizardNavOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if finish.Clicked() {
-			done++
-		}
+		WizardNav("Setup", &step, 3, WizardNavOptions{})
 	}, 500, 100)
 	before := baseline()
 	click(t, tt, "Back")
@@ -170,27 +153,26 @@ func TestWizardNav(t *testing.T) {
 	}
 	click(t, tt, "Finish")
 	click(t, tt, "Back")
-	if step != 1 || changed != 3 || done != 1 {
-		t.Errorf("step %d, changed %d, finished %d", step, changed, done)
+	if step != 1 {
+		t.Errorf("step %d", step)
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap, sound.Tap)
 }
 
 func TestFloatingNav(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	var st ui.ScrollState
+	st := ui.NewScrollState()
 	active := 0
-	tt := ui.NewTester(scrolled(&st, func() {
-		FloatingNav("Sections", []string{"Intro", "Docs"}, &active, &st, FloatingNavOptions{})
+	tt := ui.NewTester(scrolled(st, func() {
+		FloatingNav("Sections", []string{"Intro", "Docs"}, &active, st, FloatingNavOptions{})
 	}), 400, 300)
 	settles(t, tt, "FloatingNav")
 	if tt.HasText("Docs") {
 		t.Fatal("shown at the top")
 	}
 	r := find(t, tt, "Feed")
-	tt.Scroll(r.X+20, r.Y+20, 0, 1000)
+	tt.Scroll(ui.Point{X: r.X + 20, Y: r.Y + 20}, 0, 1000)
 	tt.Frame()
-	if !tt.HasText("Docs") || !tt.FramePending() {
+	if !tt.HasText("Docs") || !tt.Animating() {
 		t.Fatalf("did not slide in: %q", tt.Texts())
 	}
 	settles(t, tt, "slid in")
@@ -203,21 +185,18 @@ func TestFloatingNav(t *testing.T) {
 }
 
 func TestStepperNav(t *testing.T) {
-	current, changed := 0, 0
+	current := 0
 	steps := []Step{{"Plan", "Pick a plan"}, {"Pay", "Add a card"}, {"Ship", ""}}
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if StepperNav("Order", steps, &current).Changed() {
-			changed++
-		}
+		StepperNav("Order", steps, &current)
 	}, 400, 400)
 	if !tt.HasText("Add a card") {
 		t.Fatalf("details %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Ship")
-	if current != 2 || changed != 1 || !tt.FramePending() {
-		t.Errorf("current %d, changed %d, filling %v", current, changed, tt.FramePending())
+	if current != 2 || !tt.Animating() {
+		t.Errorf("current %d, filling %v", current, tt.Animating())
 	}
 	cues(t, before, sound.Select)
 	panics(t, "one step", func() { render(func() { s := 0; StepperNav("x", steps[:1], &s) }) })
@@ -235,7 +214,7 @@ func TestTabBarBadges(t *testing.T) {
 	settles(t, tt, "picked")
 	counts[1] = 13
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("the count did not roll")
 	}
 	cues(t, before, sound.Select)

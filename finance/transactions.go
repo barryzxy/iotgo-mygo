@@ -52,9 +52,10 @@ func Transactions(rows []Transaction, currency string, o TransactionsOptions) ui
 					day = row.When
 					kit.Muted(strings.ToUpper(day)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(t.Space(2), 0, t.Space(0.5), 0)).Key(fmt.Sprintf("day %q %d", day, i))
 				}
-				c.Key(i)
+
 				row.When = ""
-				kit.Stagger(list, txRow(row, currency), i)
+				kit.Stagger(list, txRow(row, currency), i).Key(i)
+
 			}
 		})
 	})

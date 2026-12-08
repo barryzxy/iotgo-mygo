@@ -73,21 +73,27 @@ func card() ui.Element {
 }
 
 // pill is a choice chip tinted by ink while on.
-func pill(label string, on bool, ink style.Color, content func()) ui.Element {
+//
+// on is a reader rather than a bool: the chip is made once, so its
+// word, fill and
+// ink follow what the caller's state says each frame instead of the value read
+// while building it.
+func pill(label string, on func() bool, ink style.Color, content func()) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
+	hovered := ui.NewSignal(false)
 	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.NoShrink(true)).Checked(on))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	b.OnHover(hovered.Set)
+	// Hover warms the chip and being chosen tints it, so one animated color reads
+	// the two each frame rather than mixing values frozen at build time.
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-		return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on))
+		return t.Background.Mix(t.SurfaceHover, unit(hovered.Get())).Mix(ink.Alpha(0.14), unit(on()))
 	}, ui.Snappy).Get))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(on)) }, ui.Snappy).Get))
+	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(on())) }, ui.Snappy).Get))
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(ink, unit(on)) }, ui.Snappy).Get))
+	b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(ink, unit(on())) }, ui.Snappy).Get))
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(content)
@@ -164,7 +170,11 @@ func lanes(events []Event, day time.Time, least float32) [][]Event {
 }
 
 // dayColumn lays a day's events by time; block draws each.
-func dayColumn(day time.Time, events []Event, now time.Time, hourH float32, block func(e Event, top, height float32)) {
+//
+// now is a reader: the day is made once, so the line and its "is
+// this today"
+// branch follow the clock instead of the instant the view was built.
+func dayColumn(day time.Time, events []Event, now func() time.Time, hourH float32, block func(e Event, top, height float32)) {
 	c := ui.Current()
 	t := c.Theme()
 	col := ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(24*hourH), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 0, 1))
@@ -181,35 +191,40 @@ func dayColumn(day time.Time, events []Event, now time.Time, hourH float32, bloc
 				ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(style.Fill)).Children(func() {
 					for _, e := range lane {
 						from, to, _ := span(e, day)
-						c.Key(e.ID)
 						block(e, hours(from, day)*hourH, max((hours(to, day)-hours(from, day))*hourH, t.Space(5)))
 					}
 				}).Key(i)
 			}
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if sameDate(now, day) {
-			c.Key("now")
-			y := hours(now.In(day.Location()), day) * hourH
+		// The line is made only while the day is today, and its offset is a
+		// binding,
+		// so it walks as the clock the component ticks moves.
+		ui.Show(func() bool { return sameDate(now(), day) }, func() {
 			// TODO(mygo 1.0): .Top(y - t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			line := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(y-t.Space(0.75)), style.Height(t.Space(1.5)))
+			line := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(func() float32 { return hours(now().In(day.Location()), day)*hourH - t.Space(0.75) }), style.Height(t.Space(1.5)))
 			line.Draw(func(p *ui.Painter, r ui.Rect) {
 				mid := r.Y + r.H/2
 				p.Fill(ui.Rect{X: r.X, Y: mid - 1, W: r.W, H: 2}, style.Palette.Danger, 0)
 				p.Fill(ui.Rect{X: r.X - r.H/2, Y: r.Y, W: r.H, H: r.H}, style.Palette.Danger, r.H/2)
 			})
-		}
+		})
 	})
 }
 
 // eventBox is a tinted block with bar, title, time.
-func eventBox(e Event, loc *time.Location, b ui.Element, on bool) ui.Element {
+//
+// on is a reader, as in pill: the block is made once, so being chosen
+// and being
+// hovered both move its fill each frame instead of at build time.
+func eventBox(e Event, loc *time.Location, b ui.Element, on func() bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	ink := inks(t)[e.Tint]
+	hovered := ui.NewSignal(false)
+	b.OnHover(hovered.Set)
 	b.Style(style.Padding(t.Space(0.75), t.Space(1), t.Space(0.75), t.Space(1.5))).Style(style.Radius(t.Space(1))).Style(style.Overflow(style.Clip)).Style(style.Align(style.Stretch)).Style(style.TextColor(ink.Mix(t.Text, 0.35)))
-	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink.Alpha(0.14).Mix(ink.Alpha(0.26), unit(on || b.Hovered())) }, ui.Snappy).Get))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink.Alpha(0.14).Mix(ink.Alpha(0.26), unit(on() || hovered.Get())) }, ui.Snappy).Get))
 	b.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
 	return b.Children(func() {
 		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0)).Children(func() {
@@ -223,3 +238,108 @@ func eventBox(e Event, loc *time.Location, b ui.Element, on bool) ui.Element {
 
 // instant keys a time over its whole range.
 func instant(v time.Time) [2]int64 { return [2]int64{v.Unix(), int64(v.Nanosecond())} }
+
+// never is the reader for a face with nothing selected: pill and eventBox ask
+// for a
+// function because the view is assembled once and only a binding can follow a change,
+// and a component with no selection at all passes this one.
+func never() bool { return false }
+
+// hover follows an element's pointer state as a reader. 1.0 asks the handle no
+// questions per frame: Hovered() is gone, and a style made once cannot report a
+// hover it never saw. The element is told to write a signal instead, and whatever
+// mixes the ink asks that signal each frame. Call it once, where the element is
+// made, and not from inside the binding that reads it.
+func hover(el ui.Element) func() bool {
+	sig := ui.NewSignal(false)
+	el.OnHover(sig.Set)
+	return sig.Get
+}
+
+// ptrState mirrors *ptr in a signal for reactive UI: the view is assembled once, so
+// the face follows the signal while the signal writes the host pointer back, leaving
+// callers' *T API untouched. The four named wrappers below are this one, typed.
+func ptrState[T comparable](ptr *T) *ui.Signal[T] {
+	if ptr == nil {
+		panic("schedule: nil state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	return sig
+}
+
+// ptrBool mirrors a host *bool, as ptrState does.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrState(ptr) }
+
+// ptrInt mirrors a host *int, as ptrState does.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrState(ptr) }
+
+// ptrString mirrors a host *string, as ptrState does. A text field takes this one
+// directly, which is why it reads the host before anything else does.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrState(ptr) }
+
+// ptrTime mirrors a host *time.Time, as ptrState does.
+func ptrTime(ptr *time.Time) *ui.Signal[time.Time] { return ptrState(ptr) }
+
+// ptrFlag mirrors one entry of a host bool slice. A slice is not comparable,
+// so it
+// cannot be a signal's value while an entry of it can; the components that
+// show a
+// grid or a list of switches keep their *[]bool API through this.
+func ptrFlag(list *[]bool, i int) *ui.Signal[bool] {
+	if list == nil {
+		panic("schedule: nil flag list")
+	}
+	if i < 0 || i >= len(*list) {
+		panic(fmt.Sprintf("schedule: flag list has no entry %d", i))
+	}
+	sig := ui.NewSignal((*list)[i])
+	ui.Watch(sig.Get, func(v, _ bool) { (*list)[i] = v })
+	return sig
+}
+
+// ticking keeps a clock moving: it starts at the given instant and steps by every,
+// aligned to the first boundary after it, so a binding that reads it follows the
+// app's clock the way a per-frame c.Now() did. The timer is cancelled when the
+// component goes.
+func ticking(at time.Time, every time.Duration) *ui.Signal[time.Time] {
+	return tickingTo(at, every, nil)
+}
+
+// tickingTo is ticking for a clock with somewhere to be: once done reports the
+// instant it was handed as the one it was waiting for, the clock stops
+// re-arming and
+// the view goes idle. A countdown uses this so a card whose event has started
+// does
+// not keep waking the app every second to redraw the same words; a wall clock
+// passes
+// no done and keeps walking.
+func tickingTo(at time.Time, every time.Duration, done func(time.Time) bool) *ui.Signal[time.Time] {
+	c := ui.Current()
+	sig := ui.NewSignal(at)
+	var cancel func()
+	// Declared before the body so the callback can re-arm itself; c.After only runs
+	// once, so a clock that keeps walking schedules the next step from within the last.
+	var wait func(time.Duration)
+	wait = func(d time.Duration) {
+		cancel = c.After(d, func() {
+			now := c.Now()
+			sig.Set(now)
+			if done == nil || !done(now) {
+				wait(every)
+			}
+		})
+	}
+	// A clock that is already where it was going arms nothing: a card for an
+	// event
+	// that has started does not wake the app to find the same second again.
+	if done == nil || !done(at) {
+		wait(every - time.Duration(at.UnixNano()%int64(every)))
+	}
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+	return sig
+}

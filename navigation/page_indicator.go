@@ -28,26 +28,27 @@ func PageIndicator(label string, page *int, n int, o PageIndicatorOptions) ui.El
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).FocusGroup(ui.Horizontal).Label(label)
-	shown, back, forth := *page, "chevron-left", "chevron-right"
+	sel := ptrInt(page)
+	back, forth := "chevron-left", "chevron-right"
 	if c.Direction() == ui.RightToLeft {
 		back, forth = forth, back
 	}
 	return root.Children(func() {
-		if arrowButton(o.Back, back, shown == 0, sound.Tick) {
-			*page = shown - 1
-			root.SetChanged()
-			kit.Log("PageIndicator", "moved", "page", *page)
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		arrowButton(o.Back, back, func() bool { return sel.Peek() == 0 }, sound.Tick, func() {
+			if p := sel.Peek() - 1; p >= 0 {
+				sel.Set(p)
+				kit.Log("PageIndicator", "moved", "page", p)
+			}
+		})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			motion.RollingDigits(int64(shown + 1)).Style(s.FontSize(t.Rem(1)))
+			motion.RollingDigits(func() int64 { return int64(sel.Get() + 1) }).Style(s.FontSize(t.Rem(1)))
 			kit.Muted("/ " + strconv.Itoa(n))
 		})
-		if arrowButton(o.Forth, forth, shown == n-1, sound.Tick) {
-			*page = shown + 1
-			root.SetChanged()
-			kit.Log("PageIndicator", "moved", "page", *page)
-		}
+		arrowButton(o.Forth, forth, func() bool { return sel.Peek() == n-1 }, sound.Tick, func() {
+			if p := sel.Peek() + 1; p < n {
+				sel.Set(p)
+				kit.Log("PageIndicator", "moved", "page", p)
+			}
+		})
 	})
 }

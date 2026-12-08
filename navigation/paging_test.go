@@ -51,8 +51,8 @@ func TestPaginationSlots(t *testing.T) {
 	tt := ui.NewTester(func() { Pagination("Pages", &page, 20, PaginationOptions{}) }, 600, 100)
 	before := baseline()
 	click(t, tt, "Page 11")
-	if page != 11 || !tt.FramePending() {
-		t.Errorf("page %d, popping %v", page, tt.FramePending())
+	if page != 11 || !tt.Animating() {
+		t.Errorf("page %d, popping %v", page, tt.Animating())
 	}
 	click(t, tt, "Next")
 	if page != 12 {
@@ -83,8 +83,8 @@ func TestLoadMore(t *testing.T) {
 	settles(t, tt, "LoadMore")
 	before := baseline()
 	click(t, tt, "Show more")
-	if shown != 20 || !tt.FramePending() {
-		t.Errorf("shown %d, staggering %v", shown, tt.FramePending())
+	if shown != 20 || !tt.Animating() {
+		t.Errorf("shown %d, staggering %v", shown, tt.Animating())
 	}
 	settles(t, tt, "more")
 	click(t, tt, "Show more")
@@ -96,17 +96,21 @@ func TestLoadMore(t *testing.T) {
 }
 
 func TestInfiniteListAsksOnce(t *testing.T) {
-	count, loading, asks := 30, false, 0
+	count, loading, asks := ui.NewSignal(30), ui.NewSignal(false), 0
 	tt := ui.NewTester(func() {
-		InfiniteList("Feed", count, loading, func(i int) { ui.Box().Style(style.Height(30)).Label(fmt.Sprintf("Row %d", i)) },
-			func() { asks++; loading = true }, InfiniteListOptions{}).Style(style.Height(200))
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			ui.Dynamic(func() {
+				InfiniteList("Feed", count.Get(), loading.Get(), func(i int) { ui.Box().Style(style.Height(30)).Label(fmt.Sprintf("Row %d", i)) },
+					func() { asks++; loading.Set(true) }, InfiniteListOptions{}).Style(style.Height(200))
+			})
+		})
 	}, 300, 300)
 	settles(t, tt, "InfiniteList")
 	if asks != 0 {
 		t.Fatalf("asked %d times before scrolling", asks)
 	}
 	r := find(t, tt, "Feed")
-	tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 5000)
+	tt.Scroll(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 5000)
 	tt.Advance(time.Second)
 	if asks != 1 || !tt.HasText("Loading") {
 		t.Fatalf("near the end: asks %d, %q", asks, tt.Texts())
@@ -115,8 +119,8 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 	if asks != 1 {
 		t.Errorf("asked again: %d", asks)
 	}
-	count, loading = 40, false
-	tt.Frame()
+	count.Set(40)
+	loading.Set(false)
 	tt.Advance(time.Second)
 	if asks != 1 {
 		t.Errorf("asked for more while away from the end: %d", asks)
@@ -132,23 +136,27 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 }
 
 func TestInfiniteListRowsFromAClick(t *testing.T) {
-	count, loading, asks := 30, false, 0
+	count, loading, asks := ui.NewSignal(30), ui.NewSignal(false), 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this handler changes count, loading, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		ui.ButtonBase().Label("Done").Size(40, 20).OnClick(func() {
-			count, loading = count+10, false
+		ui.ButtonBase().Label("Done").Style(style.Width(40), style.Height(20)).OnClick(func() {
+			count.Set(count.Peek() + 10)
+			loading.Set(false)
 		})
-		InfiniteList("Feed", count, loading, func(i int) { ui.Box().Style(style.Height(30)) },
-			func() { asks++; loading = true }, InfiniteListOptions{}).Style(style.Height(200))
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			ui.Dynamic(func() {
+				InfiniteList("Feed", count.Get(), loading.Get(), func(i int) { ui.Box().Style(style.Height(30)) },
+					func() { asks++; loading.Set(true) }, InfiniteListOptions{}).Style(style.Height(200))
+			})
+		})
 	}, 300, 300)
 	settles(t, tt, "InfiniteList")
 	r := find(t, tt, "Feed")
-	tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 5000)
+	tt.Scroll(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 5000)
 	tt.Advance(time.Second)
 	click(t, tt, "Done")
 	tt.Advance(time.Second)
-	if asks != 1 || count != 40 {
-		t.Errorf("rows added by a click: asks %d, count %d", asks, count)
+	if asks != 1 || count.Get() != 40 {
+		t.Errorf("rows added by a click: asks %d, count %d", asks, count.Get())
 	}
 }
 
@@ -157,8 +165,8 @@ func TestSteps(t *testing.T) {
 	tt := ui.NewTester(func() { Steps("Checkout", []string{"Cart", "Address", "Pay"}, &current) }, 600, 150)
 	before := baseline()
 	click(t, tt, "Pay")
-	if current != 2 || !tt.FramePending() {
-		t.Errorf("current %d, filling %v", current, tt.FramePending())
+	if current != 2 || !tt.Animating() {
+		t.Errorf("current %d, filling %v", current, tt.Animating())
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "Steps")

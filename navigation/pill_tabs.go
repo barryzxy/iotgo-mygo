@@ -19,14 +19,12 @@ type PillTabsOptions struct {
 // PillTabs are tabs whose pill slides to the chosen one.
 func PillTabs(label string, names []string, active *int, o PillTabsOptions) ui.Element {
 	tabs("PillTabs", label, names, active)
-	var picked bool
+	// Changed 在点击那一刻同步触发，日志直接写在回调里。
 	root, _ := TabBar(active, tabItems(names), TabBarOptions{
 		Label: label, Look: TabLookSegment, Overflow: TabOverflowNone, NoSlide: o.NoSlide,
 		Prefix: o.Prefix, Suffix: o.Suffix, Leading: o.Leading, Trailing: o.Trailing,
-		Placement: o.Placement, Justify: o.Justify, Changed: func(int) { picked = true },
+		Placement: o.Placement, Justify: o.Justify,
+		Changed: func(i int) { kit.Log("PillTabs", "picked", "index", i) },
 	})
-	if picked {
-		kit.Log("PillTabs", "picked", "index", *active)
-	}
 	return root
 }

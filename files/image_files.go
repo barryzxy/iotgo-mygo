@@ -37,11 +37,12 @@ func ImageFiles(label string, images []ImageFile, selected *int) ui.Element {
 	root.Children(func() {
 		for i, img := range images {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(fileKey(img.Item))
+
 			on := i == *selected
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			tile := kit.Press(ui.ButtonBase().Label(img.Item.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Padding(t.Space(1)), s.Radius(t.Radius)).Checked(on))
+			tile := kit.Press(ui.ButtonBase().Label(img.Item.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Padding(t.Space(1)), s.Radius(t.Radius)).Checked(on)).Key(fileKey(img.Item))
+
 			kit.Lift(tile)
 			kit.Stagger(root, tile, i)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state

@@ -32,7 +32,8 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 	hover := ui.NewSignal(-1)
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float32(grow())
+			// Candles are painted, so the grow-in rides the painter's clock.
+			ramp := rampOf()
 			shown := sprung(area, y, candles)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
@@ -46,6 +47,7 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 					}
 					mid, m := mc.X(r, x.At(i)), (k[0]+k[3])/2
 					w := (mc.X(r, x.Band(i).Hi) - mc.X(r, x.Band(i).Lo)) / 2
+					g := ramp(p)
 					open, shut := mc.Y(r, m+(k[0]-m)*g), mc.Y(r, m+(k[3]-m)*g)
 					p.Line(mid, mc.Y(r, m+(k[1]-m)*g), mid, mc.Y(r, m+(k[2]-m)*g), 2, ink)
 					p.Line(mid-w, open, mid, open, 2, ink)

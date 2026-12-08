@@ -47,11 +47,12 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 					FocusGroup(ui.Vertical).Role(ui.RoleList).Key(fmt.Sprintf("%q", path))
 				kit.Arrive(col, style.Transform{X: t.Space(4)}, 0).Children(func() {
 					for j, name := range column {
-						c.Key(name)
+
 						on := (*selected)[i] == j
 						last := i == len(columns)-1
 						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						row := kit.Press(ui.ButtonBase().Label(name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(1.5)), style.Radius(t.Radius)).Checked(on))
+						row := kit.Press(ui.ButtonBase().Label(name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(1.5)), style.Radius(t.Radius)).Checked(on)).Key(name)
+
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })

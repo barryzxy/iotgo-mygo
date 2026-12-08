@@ -30,14 +30,15 @@ func Priority(level *PriorityLevel, o PriorityOptions) ui.Element {
 			icon, ink := priorityLook(t, value)
 			on := *level == value
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(int(value))
+
 			b := pill(name, on, ink, func() {
 				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				glyph(icon, 14).Style(s.TextColor(ink))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
-			kit.Stagger(root, b, int(value))
+			kit.Stagger(root, b, int(value)).Key(int(value))
+
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
 				if !on {

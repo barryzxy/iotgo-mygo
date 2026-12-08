@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -16,39 +15,43 @@ func AnchorNav(label string, sections []string, section func(i int)) ui.Element 
 		panic(fmt.Sprintf("navigation: AnchorNav %q needs sections and a section builder", label))
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Gap(t.Space(2))).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.NewSignal(ui.ScrollState{})
-	jump := -1
+	st := ui.NewScrollState()
+	jump := ui.NewSignal(-1)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1))).FocusGroup(ui.Horizontal).Children(func() {
-			for i, s := range sections {
-				b := kit.Press(ui.ButtonBase().Label(s).Style(style.Padding(t.Space(1), t.Space(2)), style.Radius(999))).Key(i)
-				bg, fg := style.Palette.Surface.Alpha(0), style.Palette.TextMuted
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				if b.Hovered() {
-					bg, fg = style.Palette.Surface, style.Palette.Accent
+			for i, name := range sections {
+				b := kit.Press(ui.ButtonBase().Label(name).Key(i).Style(style.Padding(t.Space(1), t.Space(2)), style.Radius(999)))
+				hot := wireHover(b)
+				bg := func() style.Color {
+					if hot.Get() {
+						return style.Palette.Surface
+					}
+					return style.Palette.Surface.Alpha(0)
 				}
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, ui.Snappy).Get)).Children(func() {
-					ui.Text(s).Style(style.SingleLine(true))
+				fg := func() style.Color {
+					if hot.Get() {
+						return style.Palette.Accent
+					}
+					return style.Palette.TextMuted
+				}
+				b.Style(style.Background(bg), style.TextColor(fg), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})).Children(func() {
+					ui.Text(name).Style(style.SingleLine(true))
 				})
-				if kit.Clicked(b, sound.Tap) {
-					jump = i
-				}
+				b.OnClick(func() { jump.Set(i) })
 			}
 		})
 		tops := sectioned(st, sections, section)
-		if jump >= 0 {
-			st.ScrollTo(0, min(tops()[jump], st.MaxY), ui.Smooth)
-			root.SetChanged()
-			kit.Log("AnchorNav", "jumped", "index", jump)
-		}
+		// Scroll once the click lands, after the sections have their layout; reset
+		// the jump so the same section can be clicked again.
+		ui.Watch(jump.Get, func(i, _ int) {
+			if i < 0 {
+				return
+			}
+			st.ScrollTo(0, min(tops()[i], st.MaxY()), ui.Smooth)
+			kit.Log("AnchorNav", "jumped", "index", i)
+			jump.Set(-1)
+		})
 	})
 	return root
 }

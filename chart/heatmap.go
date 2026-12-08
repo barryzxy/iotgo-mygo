@@ -39,17 +39,20 @@ func Heatmap(label string, rows, cols []string, vs [][]float64, at *int, o Heatm
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow()
+			g := growth()
 			for r, row := range vs {
 				for col, v := range row {
 					i := r*len(cols) + col
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					k := float32(0.5)
 					if hi > lo {
 						k = float32((v - lo) / (hi - lo))
 					}
 					tip := fmt.Sprintf("%s, %s: "+o.Format, rows[r], cols[col], v)
-					mark(root, picked, i, x.Band(col), y.Band(len(rows)-1-r), s.Palette.Accent.Alpha((0.08+0.85*k)*g), tip, "Heatmap")
+					// The cell's ink is its value, so the growth rides the cell's
+					// opacity instead of its color: multiplying the alpha by g and
+					// fading the box by g land on the same pixels.
+					mark(root, picked, i, static(x.Band(col)), static(y.Band(len(rows)-1-r)), s.Palette.Accent.Alpha(0.08+0.85*k), tip, "Heatmap").
+						Style(s.Opacity(func() float32 { return g.Get() }))
 				}
 			}
 		})

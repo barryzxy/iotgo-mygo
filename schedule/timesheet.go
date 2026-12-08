@@ -80,12 +80,14 @@ func Timesheet(hours []float64, o TimesheetOptions) ui.Element {
 					if delay > 0 {
 						frames = append(frames, ui.Keyframe{At: delay})
 					}
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-					rise := well.Keyframes("rise", append(frames, ui.Keyframe{At: delay + 500*time.Millisecond, Value: 1, Ease: ui.EaseOut}))
-					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					share := well.AnimateTo("share", float32(value/peak), ui.Smooth)
+					// The bar's height is its share of the peak times how far the
+					// staggered keyframe has risen; the share is the value's own, read
+					// once because the hours are given to the view, and the rise is asked
+					// where it is on every frame it moves.
+					rise := ui.Keyframes(append(frames, ui.Keyframe{At: delay + 500*time.Millisecond, Value: 1, Ease: ui.EaseOut}))
+					share := float32(value / peak)
 					well.Draw(func(p *ui.Painter, r ui.Rect) {
-						h := r.H * share * rise
+						h := r.H * share * rise.Get()
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - h, W: r.W, H: h}, ink, t.Space(1))
 					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

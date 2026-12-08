@@ -17,32 +17,28 @@ func BottomTabs(label string, list []NavItem, active *int) ui.Element {
 	// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Padding(theme.InsetBar.Pad()), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		FocusGroup(ui.Horizontal).Label(label)
-	shown := *active
+	sel := ptrInt(active)
 	root.Children(func() {
 		for i, it := range list {
-			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), 0)).Checked(i == shown)).Key(i)
-			fg := s.Palette.TextMuted
-			if i == shown {
-				fg = s.Palette.Accent
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			on := func() bool { return i == sel.Get() }
+			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), 0)).Checked(on)).Key(i)
+			b.Style(s.TextColor(func() s.Color {
+				if on() {
+					return s.Palette.Accent
+				}
+				return s.Palette.TextMuted
+			}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})).Children(func() {
 				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-					ic := ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					k := ic.AnimateTo("lift", unit(i == shown), ui.Bouncy)
-					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					ic.Style(s.Translate(0, -t.Space(0.5)*k)).Style(s.ScaleX(1+0.15*k), s.ScaleY(1+0.15*k))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					k := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Bouncy)
+					ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).
+						Style(s.Y(func() float32 { return -t.Space(0.5) * k.Get() }),
+							s.ScaleX(func() float32 { return 1 + 0.15*k.Get() }), s.ScaleY(func() float32 { return 1 + 0.15*k.Get() }))
 					ui.Text(it.Label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 				})
 			})
 			kit.Click(b, sound.Select, func() {
-				if i != *active {
-					*active = i
-					root.SetChanged()
+				if i != sel.Peek() {
+					sel.Set(i)
 					kit.Log("BottomTabs", "picked", "index", i)
 				}
 			})

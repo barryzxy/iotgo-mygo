@@ -43,7 +43,6 @@ func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHe
 	lead := int(start.Weekday())
 	cols := (lead + len(counts) + 6) / 7
 	w, h := float32(cols)*step-gap, 7*step-gap
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)))
 	return root.Children(func() {
 		shown := springs("v", counts)

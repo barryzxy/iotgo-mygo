@@ -79,10 +79,11 @@ func Launcher(apps []LaunchApp, query, picked *string, o LauncherOptions) ui.Ele
 		grid.Children(func() {
 			for i, a := range shown {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(a.Name))
+
 				on := a.Name == *picked
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(a.Name).Checked(on).Style(s.Padding(t.Space(2), t.Space(1)), s.Radius(t.Radius*1.5), s.Align(s.Center)))
+				b := kit.Press(ui.ButtonBase().Label(a.Name).Checked(on).Style(s.Padding(t.Space(2), t.Space(1)), s.Radius(t.Radius*1.5), s.Align(s.Center))).Key(strconv.Quote(a.Name))
+
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {

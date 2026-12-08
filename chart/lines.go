@@ -79,14 +79,14 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 		}
 		return labels[i] + ": " + strings.Join(parts, ", ")
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	// The hover is the component's own signal: mc.Select moves it, follow
 	// reads it, and the view builds once around them.
 	hover := ui.NewSignal(-1)
 	root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, l.h, func(area ui.Element) {
-			g := grow()
+			// A line is painted, so its draw-on follows the painter's clock.
+			ramp := rampOf()
 			aims := make([][]float32, len(vals))
 			tops := make([][]float32, len(vals))
 			bots := make([][]float32, len(vals))
@@ -119,19 +119,28 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 					shown[off] = ui.NewAnimated(1, ui.Snappy)
 				}
 			}
+			// A drawing is not bound to what it reads, so the fade has to ask
+			// for
+			// its own repaints: the effect follows the animated handles, and a
+			// step of any of them paints the plot again.
+			ui.Effect(func() {
+				for _, sh := range shown {
+					sh.Get()
+				}
+				area.Repaint()
+			})
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for s := len(vals) - 1; s >= 0; s-- {
 					ink := tone(t, s).Alpha(shown[s].Get())
 					if l.fill {
-						p.FillPath(mc.Area(r, xs, bots[s], tops[s], l.curve), ink.Alpha(0.2*g))
+						p.FillPath(mc.Area(r, xs, bots[s], tops[s], l.curve), ink.Alpha(0.2*ramp(p)))
 					}
 					path := mc.Line(r, xs, tops[s], l.curve)
 					if l.smooth {
 						path = catmull(r, xs, tops[s])
 					}
-					// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
-					p.StrokePath(path.Trim(0, g), 2, ink)
+					p.StrokePath(path.Trim(0, ramp(p)), 2, ink)
 				}
 			}))
 			// The chosen point follows the choice: as the view runs once, it is

@@ -42,7 +42,12 @@ func CardHead(glyph, title string, trailing func()) {
 }
 
 // Chip is a small tinted pill; new text cross-fades.
-func Chip(text string, ink s.Color) ui.Element {
+//
+// text is a string value: a word that comes from state the caller keeps moving
+// (a count, a total) is handed a function or a signal, because the pill is
+// made
+// once and only a binding can follow what changed after it.
+func Chip[V ui.StringValue](text V, ink s.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

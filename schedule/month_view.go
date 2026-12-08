@@ -37,6 +37,10 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 	first := time.Date(month.Year(), month.Month(), 1, 0, 0, 0, 0, month.Location())
 	start := first.AddDate(0, 0, -int(first.Weekday()))
 	root := card()
+	// One mirror for the whole month: the forty-two cells each draw a chip, and a
+	// chip that reports itself chosen asks the same signal, so picking one dims
+	// the one it replaced rather than only repainting the cell that was clicked.
+	sel := ptrString(selected)
 	root.Children(func() {
 		kit.CardHead("calendar", month.Format(o.Format), nil)
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -59,12 +63,9 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 				}
 				cell := ui.Column().Style(s.MinWidth(0), s.Height(t.Space(19)), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Overflow(s.Clip), s.BorderColor(s.Palette.
 					Border), s.BorderWidth(1, 0, 0, 0)).Key(i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				hovered := hover(cell)
 				cell.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					return s.Palette.SurfaceHover.Alpha(0.6 * unit(cell.Hovered()))
+					return s.Palette.SurfaceHover.Alpha(0.6 * unit(hovered()))
 				}, ui.Snappy).Get))
 				kit.Stagger(grid, cell, i/7).Children(func() {
 					today := sameDate(now, day)
@@ -88,7 +89,7 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 							kit.Muted(fmt.Sprintf(o.More, len(list)-2)).Style(s.FontSize(t.Rem(0.6)), s.Padding(0, t.Space(1)))
 							break
 						}
-						monthChip(root, e, selected)
+						monthChip(e, sel)
 					}
 				})
 			}
@@ -98,16 +99,18 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 }
 
 // monthChip is one selectable event line in a cell.
-func monthChip(root ui.Element, e Event, selected *string) {
+//
+// sel is the mirror of the host's selection made by MonthView: the chip is built
+// once, so being the chosen one is something it asks on every frame, and a click
+// writes the answer the other forty-one chips will read.
+func monthChip(e Event, sel *ui.Signal[string]) {
 	c := ui.Current()
 	t := c.Theme()
 	ink := inks(t)[e.Tint]
-	on := *selected == e.ID
+	on := func() bool { return sel.Get() == e.ID }
 	b := kit.Press(ui.ButtonBase().Label(e.Title).Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(t.Space(0.25), t.Space(1)), s.Radius(t.Space(1))).Checked(on)).Key(e.ID)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.1).Mix(ink.Alpha(0.24), unit(on || b.Hovered())) }, ui.Snappy).Get))
+	hovered := hover(b)
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.1).Mix(ink.Alpha(0.24), unit(on() || hovered())) }, ui.Snappy).Get))
 	b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
@@ -118,11 +121,9 @@ func monthChip(root ui.Element, e Event, selected *string) {
 			ui.Text(e.Title).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.TextColor(ink.Mix(t.Text, 0.35)), s.SingleLine(true), s.Grow(1), s.MinWidth(0))
 		})
 	})
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	b.OnClick(func() {
-		if *selected != e.ID {
-			*selected = e.ID
-			root.SetChanged()
+		if sel.Get() != e.ID {
+			sel.Set(e.ID)
 			sound.Play(sound.Select)
 			kit.Log("MonthView", "selected", "event", e.ID)
 		}

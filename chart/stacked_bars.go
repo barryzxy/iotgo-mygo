@@ -29,17 +29,15 @@ func StackedBars(label string, labels []string, series []Series, at *int, o Stac
 	x := mc.NewBand(labels...).Padding(0.3, 0.15)
 	y := mc.NewLinear(extent(ends...)).Nice(4)
 	ticks := y.Ticks(4)
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow())
+			g := growth()
 			area.Draw(grid(t, ticks))
 			for i := range labels {
 				for s, ss := range segs {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					tip := fmt.Sprintf("%s, %s: "+o.Format, labels[i], names[s], vals[s][i])
-					mark(root, picked, i, x.Band(i), y.Span(ss[i].Lo*g, ss[i].Hi*g), tone(t, s), tip, "StackedBars")
+					mark(root, picked, i, static(x.Band(i)), grown(g, y, ss[i].Lo, ss[i].Hi), tone(t, s), tip, "StackedBars")
 				}
 			}
 		})

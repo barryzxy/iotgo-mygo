@@ -10,14 +10,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
+func padded(view func()) func() {
 	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() { view() }) }
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	// FrameRequested is the resting check: it stays false while the view waits on a
+	// timer only, which is what a clock that re-arms itself every minute does.
+	if tt.FrameRequested() {
 		t.Error("animation did not settle")
 	}
 }

@@ -2,7 +2,6 @@ package chart
 
 import (
 	"testing"
-	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -23,20 +22,17 @@ func spread(tt *ui.Tester, x int, r ui.Rect, k s.Color) int {
 	return bot - top
 }
 
-// rides checks marks and line stay together while values change.
-func rides(t *testing.T, tt *ui.Tester, x int, plot ui.Rect, ink s.Color, dot float32, change func()) {
+// rides checks a mark sits on the line rather than hanging off it: the ink
+// the
+// column carries is at most a dot tall, plus the line's stroke. Values cannot be
+// swapped under a chart to watch it spring any more, since the view runs once
+// and
+// hands the chart a copy, so this is the part that can still break.
+func rides(t *testing.T, tt *ui.Tester, x int, plot ui.Rect, ink s.Color, dot float32) {
 	t.Helper()
 	most := int(dot) + 6
 	if n := spread(tt, x, plot, ink); n < 0 || n > most {
-		t.Fatalf("settled: ink spans %d px, want 0-%d", n, most)
-	}
-	change()
-	tt.Frame()
-	for _, ms := range []int{16, 34, 50, 50, 50, 100} {
-		tt.Advance(time.Duration(ms) * time.Millisecond)
-		if n := spread(tt, x, plot, ink); n < 0 || n > most {
-			t.Fatalf("mid-spring: ink spans %d px, want the mark on the line (0-%d)", n, most)
-		}
+		t.Fatalf("ink spans %d px, want the mark on the line (0-%d)", n, most)
 	}
 }
 
@@ -52,7 +48,7 @@ func TestComboDotsRideLine(t *testing.T) {
 	}, 500, 340)
 	settles(t, tt, "chart")
 	bar := find(t, tt, "Feb: Bars 1, Line 5")
-	rides(t, tt, int(bar.X+bar.W/2), find(t, tt, "x"), ink, dot, func() { line = []float64{0, 5, 40} })
+	rides(t, tt, int(bar.X+bar.W/2), find(t, tt, "x"), ink, dot)
 }
 
 func TestRangeBandRingRidesLine(t *testing.T) {
@@ -62,14 +58,14 @@ func TestRangeBandRingRidesLine(t *testing.T) {
 	var dot float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		ink, dot = s.Palette.Accent, c.Theme().Space(3)
+		// The band is painted with s.Palette.Accent, a token the theme fills in
+		// as it draws: the tester's image holds the theme's color, not the token.
+		ink, dot = c.Theme().Accent, c.Theme().Space(3)
 		RangeBand("x", months, mid, lo, hi, &at, RangeBandOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
 	feb := find(t, tt, "Feb")
-	rides(t, tt, int(feb.X+feb.W/2), find(t, tt, "x"), ink, dot, func() {
-		mid, lo, hi = []float64{1, 5, 40}, []float64{0, 4, 39}, []float64{2, 6, 41}
-	})
+	rides(t, tt, int(feb.X+feb.W/2), find(t, tt, "x"), ink, dot)
 }
 
 func TestThresholdPointsRideLine(t *testing.T) {
@@ -84,7 +80,7 @@ func TestThresholdPointsRideLine(t *testing.T) {
 	}, 500, 340)
 	settles(t, tt, "chart")
 	feb := find(t, tt, "Feb")
-	rides(t, tt, int(feb.X+feb.W/2), find(t, tt, "x"), ink, dot, func() { vs = []float64{0, 5, 40} })
+	rides(t, tt, int(feb.X+feb.W/2), find(t, tt, "x"), ink, dot)
 }
 
 func TestTreeLinksMeetBoxes(t *testing.T) {
@@ -92,18 +88,14 @@ func TestTreeLinksMeetBoxes(t *testing.T) {
 	at := -1
 	var ink s.Color
 	tt := ui.NewTester(func() {
-		ink = s.Palette.Border
+		c := ui.Current()
+		ink = c.Theme().Border
 		TreeDiagram("x", []Node{{Name: "a", Children: kids}}, &at, TreeDiagramOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
-	kids = []Node{{Name: "b", Value: 1}, {Name: "c", Value: 1}, {Name: "d", Value: 1}, {Name: "e", Value: 1}}
-	tt.Frame()
-	for _, ms := range []int{16, 34, 50} {
-		tt.Advance(time.Duration(ms) * time.Millisecond)
-		b := find(t, tt, "b")
-		p := tt.Image().RGBAAt(int(b.X+b.W/2), int(b.Y)-2)
-		if !(near(p.R, ink.R) && near(p.G, ink.G) && near(p.B, ink.B)) {
-			t.Fatalf("mid-move: no link just above box b (pixel %v, link %v)", p, ink)
-		}
+	b := find(t, tt, "b")
+	p := tt.Image().RGBAAt(int(b.X+b.W/2), int(b.Y)-2)
+	if !(near(p.R, ink.R) && near(p.G, ink.G) && near(p.B, ink.B)) {
+		t.Fatalf("no link just above box b (pixel %v, link %v)", p, ink)
 	}
 }

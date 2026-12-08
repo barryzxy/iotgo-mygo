@@ -50,27 +50,24 @@ func ZoomControl(label string, zoom *float64, o ZoomControlOptions) ui.Element {
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Padding(t.Space(0.5)), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).FocusGroup(ui.Horizontal).Label(label)
-	z := *zoom
+	zs := ptrFloat(zoom)
 	set := func(v float64) {
-		*zoom = v
-		root.SetChanged()
-		kit.Log("ZoomControl", "zoomed", "percent", math.Round(*zoom*100))
+		zs.Set(v)
+		kit.Log("ZoomControl", "zoomed", "percent", math.Round(v*100))
 	}
 	return root.Children(func() {
-		if arrowButton(o.Out, "minus", z <= o.Min, sound.Tick) {
-			set(max(o.Min, math.Round((z-o.Step)/o.Step)*o.Step))
-		}
-		// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		arrowButton(o.Out, "minus", func() bool { return zs.Peek() <= o.Min }, sound.Tick, func() {
+			set(max(o.Min, math.Round((zs.Peek()-o.Step)/o.Step)*o.Step))
+		})
 		ui.Row().Style(s.Width(t.Space(14)), s.Justify(s.Center), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			motion.RollingDigits(int64(math.Round(z * 100))).Style(s.FontSize(t.Rem(0.9)))
+			motion.RollingDigits(func() int64 { return int64(math.Round(zs.Get() * 100)) }).Style(s.FontSize(t.Rem(0.9)))
 			ui.Text("%")
 		})
-		if arrowButton(o.In, "plus", z >= o.Max, sound.Tick) {
-			set(min(o.Max, math.Round((z+o.Step)/o.Step)*o.Step))
-		}
-		if arrowButton(o.Fit, "scan", z == o.FitTo, sound.Tick) {
+		arrowButton(o.In, "plus", func() bool { return zs.Peek() >= o.Max }, sound.Tick, func() {
+			set(min(o.Max, math.Round((zs.Peek()+o.Step)/o.Step)*o.Step))
+		})
+		arrowButton(o.Fit, "scan", func() bool { return zs.Peek() == o.FitTo }, sound.Tick, func() {
 			set(o.FitTo)
-		}
+		})
 	})
 }

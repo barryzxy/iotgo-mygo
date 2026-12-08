@@ -35,10 +35,11 @@ func CallStack(label string, list []StackFrame, current *int) ui.Element {
 			seen := map[string]int{}
 			for i, f := range list {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(ident(seen, fmt.Sprintf("%q %q %d", f.Func, f.File, f.Line)))
+
 				on := i == *current
 				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(f.Func).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				b := kit.Press(ui.ButtonBase().Label(f.Func).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(ident(seen, fmt.Sprintf("%q %q %d", f.Func, f.File, f.Line)))
+
 				kit.Stagger(root, b, i)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

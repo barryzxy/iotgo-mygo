@@ -31,7 +31,6 @@ func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaO
 	n := len(vs)
 	step := 2 * math.Pi / float64(n)
 	outer := size/2 - t.Space(1)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		shown := springs("v", vs)

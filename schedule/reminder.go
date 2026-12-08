@@ -26,24 +26,25 @@ func Reminder(choice *string, options []string, o ReminderOptions) ui.Element {
 	}
 	def(&o.Label, "Remind me")
 	t := c.Theme()
-	set := slices.Contains(options, *choice)
+	// The choice is mirrored, so the tile and every pill can ask the same signal
+	// on the frame they draw: picking one lights the tile and dims the one it
+	// replaced without asking the view to be made again.
+	chosen := ptrString(choice)
+	set := func() bool { return slices.Contains(options, chosen.Get()) }
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)))
 	root.Children(func() {
-		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", s.Palette.TextMuted.Alpha(0.1).Mix(s.Palette.Warning.Alpha(0.14), unit(set)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Warning, unit(set))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ui.AnimateColorTo(func() s.Color {
 			return s.Palette.
 				TextMuted.Alpha(0.1).Mix(s.Palette.
-				Warning.Alpha(0.14), unit(set))
-		}, ui.Snappy).Get), s.TextColor(t.TextMuted.Mix(t.Warning, unit(set)))).Children(func() {
-			name := "bell"
-			if set {
-				name = "bell-ring"
-			}
-			kit.Arrive(glyph(name, 16), s.Transform{Rotate: -30}, 0).Key(name)
+				Warning.Alpha(0.14), unit(set()))
+		}, ui.Snappy).Get), s.TextColor(func() s.Color { return t.TextMuted.Mix(t.Warning, unit(set())) })).Children(func() {
+			ui.Show(set, func() {
+				kit.Arrive(glyph("bell-ring", 16), s.Transform{Rotate: -30}, 0).Key("bell-ring")
+			}, func() {
+				kit.Arrive(glyph("bell", 16), s.Transform{Rotate: -30}, 0).Key("bell")
+			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
@@ -52,16 +53,13 @@ func Reminder(choice *string, options []string, o ReminderOptions) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Children(func() {
 				for _, option := range options {
-					c.Key(option)
-					b := pill(option, *choice == option, s.Palette.Warning, func() {
+					b := pill(option, func() bool { return chosen.Get() == option }, s.Palette.Warning, func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(option).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					b.OnClick(func() {
-						if *choice != option {
-							*choice = option
-							root.SetChanged()
+						if chosen.Get() != option {
+							chosen.Set(option)
 							sound.Play(sound.Select)
 							kit.Log("Reminder", "selected", "option", option)
 						}
