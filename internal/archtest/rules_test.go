@@ -113,8 +113,7 @@ var migrated1_0 = map[string]bool{
 	// Show/Dynamic，走马灯与进度条的相位交给 1.0 的动画；只在装配时读的
 	// 输入（账本、行情）按「视图装配一次」定死，测试也随之改成静态断言。
 	"finance": true,
-	// 游戏件与快捷键叶子：没有轮询读法，画布状态全在信号里，
-	// mygo vet 与三条守卫零命中，直接纳进名单。
+	// 游戏件与快捷键叶子：没有轮询读法，画布状态全在信号里，守卫零命中。
 	"game": true, "hotkey": true,
 	// 窗口壳：主题经 Watch 装一次、标题与头部尺寸走 memo/绑定，
 	// 折叠动画交给 AnimateTo；装配期读数一律 Peek。
@@ -135,8 +134,7 @@ var migrated1_0 = map[string]bool{
 	// 入场与脉冲改用绘制期的时钟（kit.Ramp/kit.Cycle），悬停读数交给信号
 	// 加 DynamicOn，状态变更由宿主重建，测试夹具也补了 rebuilt。
 	"dashboard": true,
-	// 数据件：主题与方向经 Untrack 读一次，宿主指针镜像成信号；选列不重建，
-	// 正文交给 Dynamic 跟着折叠，腾挪位姿势走 LivePose。
+	// 数据件：主题与方向经 Untrack 读一次，宿主指针镜像成信号；选列不重建，正文交给 Dynamic 跟着折叠，腾挪位姿势走 LivePose。
 	"data": true,
 	// 开发工具件：主题走 Untrack，指针镜像成信号；Draw 里只 Peek 再由 Effect
 	// 要重绘，选中项与页签走 Dynamic（Children 闭包里读会被 vet 拦）。
@@ -149,6 +147,9 @@ var migrated1_0 = map[string]bool{
 	// 日期件：主题与区域经 Untrack/Peek 读一次，宿主时刻经信号镜像；轮子只在
 	// 外部换档时重排（焦点留得住），绘制里的针与环只 Peek、由 Effect 补帧。
 	"datetime": true,
+	// 表单件：主题与装配期读数走 Untrack/Peek，宿主指针经 ptr* 镜像成信号；
+	// 底部条改读脏标记摆姿势（ActionBar 与 DirtyBar 收 func() bool），音效经 kit.Click 接一次。
+	"form": true,
 }
 
 // checkImports enforces downward imports between module packages.
