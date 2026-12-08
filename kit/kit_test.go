@@ -35,12 +35,13 @@ func count(cue sound.Cue) int {
 // posed poses an accent box at (50,50).
 //
 // 1.0 的视图函数不再收 *ui.Context（当前上下文用 ui.Current() 取），签名少一个参数。
-// bg、fill 要从 ui.Current().Theme() 取：style.Palette.* 在 1.0 是带 token 的调色板引用
-// （R/G/B 都是 0，绘制时才按主题解析），拿它比像素永远不相等。
+// bg、fill 要从当前主题取：style.Palette.* 在 1.0 是带 token 的调色板引用
+// （R/G/B 都是 0，绘制时才按主题解析），拿它比像素永远不相等。用 ui.Untrack 读一次，
+// 声明的是「装配期取色」，样式本身仍交给 token 晚绑定。
 func posed(pose func(ui.Element) ui.Element, bg, fill *style.Color) func() {
 	return func() {
-		t := ui.Current().Theme()
-		*bg, *fill = t.Background, t.Accent
+		th := ui.Untrack(ui.Current().Theme)
+		*bg, *fill = th.Background, th.Accent
 		ui.Box().Style(style.Width(200), style.Height(200)).Style(style.Padding(50), style.Background(style.Palette.Background)).Children(func() {
 			pose(ui.Box().Style(style.Width(100), style.Height(100)).Style(style.Background(style.Palette.Accent)))
 		})
@@ -89,7 +90,7 @@ func TestTransitionsEnterAndExit(t *testing.T) {
 			var bg, fill style.Color
 			show := ui.NewSignal(false)
 			tt := ui.NewTester(func() {
-				th := ui.Current().Theme()
+				th := ui.Untrack(ui.Current().Theme)
 				bg, fill = th.Background, th.Accent
 				ui.Column().Style(style.Width(100), style.Height(100)).Style(style.Background(bg)).Children(func() {
 					ui.Show(show, func() {
@@ -157,7 +158,7 @@ func TestCardSurface(t *testing.T) {
 	var th ui.Theme
 	img := ui.Render(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Box().Style(style.Width(140), style.Height(140)).Style(style.Padding(20), style.Background(th.Background)).Children(func() {
 			Card().Style(style.Width(100), style.Height(100))
 		})
@@ -178,7 +179,7 @@ func TestMutedColor(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Grow(1), style.Background(th.Background)).Children(func() {
 			Muted("Note")
 		})
@@ -237,7 +238,7 @@ func TestArriveFadesIn(t *testing.T) {
 		var bg, fill style.Color
 		show := ui.NewSignal(false)
 		tt := ui.NewTester(func() {
-			th := ui.Current().Theme()
+			th := ui.Untrack(ui.Current().Theme)
 			bg, fill = th.Background, th.Accent
 			ui.Column().Style(style.Width(100), style.Height(100)).Style(style.Background(bg)).Children(func() {
 				// s.Enter 只在父已布局过的那一帧之后才播，所以要让盒子「出现」，

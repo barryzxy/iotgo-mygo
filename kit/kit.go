@@ -118,7 +118,7 @@ func Change(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 // theme.InsetCard.Pad(c)，这样同一个角色在各包里仍是一个数。
 func Card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 阴影是常量（黑 6% 的投影），不随任何状态变，所以它做成一次性属性没有代价：
 	// 迁移工具按「样式在装配时算好」报警，这里正是那种不需要绑定的情形。
 	return ui.Column().Style(style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: Shade(0.06)}))
@@ -130,7 +130,6 @@ func Card() ui.Element {
 // 不同就 RepaintNext，与旧写法一样是补偿装配那一轮量不到最终盒子的缺口。
 // used 是调用方那块数组本身（切片头复制，底层数组共用），发现不同就写回去：
 // 光比不写的话，窗口一 resize 就每帧都「不一样」，补帧请求再也不会停。
-// TODO(mygo 1.0): 调用点应改成在属性里读 e.Size()（它是 Reader，量变了属性自己更新），
 // 那时这个助手就可以删掉。
 func Settle(e ui.Element, used []float32, read func() []float32) {
 	e.DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -163,7 +162,7 @@ func Resting(e ui.Element) bool {
 // 这样切换书写方向后的第一次翻页就用新方向。
 func Slide[V IntValue](key V, content func()) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Overflow(style.Clip))
 	shift := t.Space(8)
 	read := ReadInt(key)
@@ -174,7 +173,7 @@ func Slide[V IntValue](key V, content func()) {
 	box.Children(func() {
 		ui.DynamicOn(read, func(k int) {
 			d := shift
-			if ui.Current().Direction() == ui.RightToLeft {
+			if ui.Untrack(ui.Current().Direction) == ui.RightToLeft {
 				d = -d
 			}
 			if k < prev {

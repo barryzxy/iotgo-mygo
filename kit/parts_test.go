@@ -17,7 +17,7 @@ func TestStaggerDelaysByIndex(t *testing.T) {
 	var bg style.Color
 	show := ui.NewSignal(false)
 	tt := ui.NewTester(func() {
-		bg = ui.Current().Theme().Background
+		bg = ui.Untrack(ui.Current().Theme).Background
 		ui.Column().Style(style.Width(200), style.Height(200)).Style(style.Background(bg)).Children(func() {
 			ui.Show(show, func() {
 				list := ui.Column().Style(style.Padding(10))
