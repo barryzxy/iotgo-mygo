@@ -71,6 +71,7 @@ var migrated1_0 = map[string]bool{
 	"chart":   true,
 	"color":   true,
 	"files":   true,
+	"geo":     true,
 }
 
 // checkImports enforces downward imports between module packages.

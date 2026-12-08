@@ -33,7 +33,7 @@ func DeliveryTracker[V ui.FloatValue](route []Point, progress V, o DeliveryTrack
 	for _, q := range route {
 		valid("DeliveryTracker", o.Courier, q)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	return root.Children(func() {
 		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(44))).Key("map")

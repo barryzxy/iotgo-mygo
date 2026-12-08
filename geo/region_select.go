@@ -37,13 +37,13 @@ func RegionSelect(countries []Country, country, region *ui.Signal[string], o Reg
 		names[i] = k.Name
 	}
 	unique("RegionSelect", names)
-	if country == nil || region == nil || !slices.Contains(names, country.Get()) {
+	if country == nil || region == nil || !slices.Contains(names, country.Peek()) {
 		panic(fmt.Sprintf("geo: RegionSelect %q needs a listed country and a region", o.Country))
 	}
-	if r := region.Get(); r != "" && !slices.Contains(countries[slices.Index(names, country.Get())].Regions, r) {
-		panic(fmt.Sprintf("geo: RegionSelect region %q is not in %q", r, country.Get()))
+	if r := region.Peek(); r != "" && !slices.Contains(countries[slices.Index(names, country.Peek())].Regions, r) {
+		panic(fmt.Sprintf("geo: RegionSelect region %q is not in %q", r, country.Peek()))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	open := ui.NewSignal(false)
 	return root.Children(func() {

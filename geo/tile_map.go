@@ -43,14 +43,14 @@ func TileMap(view *ui.Signal[View], pins []MapPin, o TileMapOptions) ui.Element 
 	if view == nil || o.Zoom < 1 || o.Zoom > 19 {
 		panic(fmt.Sprintf("geo: TileMap %q needs a view and zoom 1 to 19", o.Label))
 	}
-	valid("TileMap", o.Label, view.Get().Center)
+	valid("TileMap", o.Label, view.Peek().Center)
 	names := make([]string, len(pins))
 	for i, m := range pins {
 		valid("TileMap", m.Name, m.At)
 		names[i] = m.Name
 	}
 	unique("TileMap", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Width(o.Width), s.Height(o.Height)).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(o.Label)
 	return root.Children(func() {

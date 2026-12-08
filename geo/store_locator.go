@@ -44,14 +44,14 @@ func StoreLocator(stores []Store, picked *ui.Signal[string], o StoreLocatorOptio
 		names[i], pts[i] = s.Name, s.At
 	}
 	unique("StoreLocator", names)
-	if picked.Get() != "" && !slices.Contains(names, picked.Get()) {
-		panic(fmt.Sprintf("geo: StoreLocator %q has no store %q", o.Label, picked.Get()))
+	if picked.Peek() != "" && !slices.Contains(names, picked.Peek()) {
+		panic(fmt.Sprintf("geo: StoreLocator %q has no store %q", o.Label, picked.Peek()))
 	}
 	if o.From != nil {
 		valid("StoreLocator", o.Label, *o.From)
 		pts = append(pts, *o.From)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(o.Label)
 	//// aim is where the map wants to sit: the picked store, or the
 	//// middle of them all. It reads picked, so the animated latitude follows a

@@ -11,61 +11,57 @@ import (
 var studio = Point{Lat: 37.7599, Lng: -122.4148}
 
 func TestMapCanvasZoomAndPan(t *testing.T) {
-	view := View{Center: studio, Zoom: 17}
+	view := ui.NewSignal(View{Center: studio, Zoom: 17})
 	changes := 0
 	tt := ui.NewTester(padded(within(400, func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MapCanvas(&view, []MapPin{{Name: "Studio", At: studio}}, MapCanvasOptions{}).Changed() {
-			changes++
-		}
+		MapCanvas(view, []MapPin{{Name: "Studio", At: studio}}, MapCanvasOptions{}).OnChange(func() { changes++ })
 	})), 520, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Zoom in")
-	if view.Zoom != 18 || changes != 1 {
-		t.Fatalf("zoom %v after one press, %d changes", view.Zoom, changes)
+	if view.Get().Zoom != 18 || changes != 1 {
+		t.Fatalf("zoom %v after one press, %d changes", view.Get().Zoom, changes)
 	}
 	cues(t, before, sound.Tick)
 	before = baseline()
 	click(t, tt, "Zoom in")
-	if view.Zoom != 18 || changes != 1 {
-		t.Errorf("zoom passed its maximum: %v, %d changes", view.Zoom, changes)
+	if view.Get().Zoom != 18 || changes != 1 {
+		t.Errorf("zoom passed its maximum: %v, %d changes", view.Get().Zoom, changes)
 	}
 	cues(t, before)
 	r := rectOf(t, tt, "Map")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Move(x+40, y+20)
+	pressXY(tt, x, y)
+	moveXY(tt, x+40, y+20)
 	tt.Frame()
-	tt.Release(x+40, y+20)
+	releaseXY(tt, x+40, y+20)
 	tt.Frame()
-	if !(view.Center.Lng < studio.Lng && view.Center.Lat > studio.Lat) {
-		t.Errorf("dragging right and down moved the center to %v", view.Center)
+	if at := view.Get().Center; !(at.Lng < studio.Lng && at.Lat > studio.Lat) {
+		t.Errorf("dragging right and down moved the center to %v", at)
 	}
 }
 
 func TestMapCanvasRejects(t *testing.T) {
 	panics(t, "MapCanvas", func() {
-		MapCanvas(&View{Center: studio, Zoom: 2}, nil, MapCanvasOptions{})
+		MapCanvas(ui.NewSignal(View{Center: studio, Zoom: 2}), nil, MapCanvasOptions{})
 	})
 	panics(t, "repeated", func() {
-		MapCanvas(&View{Center: studio, Zoom: 14}, []MapPin{{Name: "A1", At: studio}, {Name: "A1", At: studio}}, MapCanvasOptions{})
+		MapCanvas(ui.NewSignal(View{Center: studio, Zoom: 14}), []MapPin{{Name: "A1", At: studio}, {Name: "A1", At: studio}}, MapCanvasOptions{})
 	})
 	panics(t, "latitude", func() {
-		MapCanvas(&View{Center: Point{Lat: 89, Lng: 0}, Zoom: 14}, nil, MapCanvasOptions{})
+		MapCanvas(ui.NewSignal(View{Center: Point{Lat: 89, Lng: 0}, Zoom: 14}), nil, MapCanvasOptions{})
 	})
 }
 
 func TestPinDrops(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		Pin("Studio", PinOptions{Tint: 1}).OnClick(func() {
+		Pin("Studio", PinOptions{Tint: 1}).OnChange(func() {
 			clicks++
 		})
 	}), 400, 300)
 	settles(t, tt)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Fatal("a resting pin keeps animating")
 	}
 	// top is the highest row of the pin's green.
@@ -119,10 +115,10 @@ func searchPlaces() []Place {
 }
 
 func TestLocationSearchFilters(t *testing.T) {
-	query, picked := "", ""
+	query, picked := ui.NewSignal(""), ui.NewSignal("")
 	places := searchPlaces()
 	tt := ui.NewTester(padded(func() {
-		LocationSearch(&query, places, &picked, LocationSearchOptions{From: &studio})
+		LocationSearch(query, places, picked, LocationSearchOptions{From: &studio})
 	}), 520, 700)
 	settles(t, tt)
 	if !exact(tt, "0 m") {
@@ -137,8 +133,8 @@ func TestLocationSearchFilters(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Dolores Park Café")
-	if picked != "Dolores Park Café" {
-		t.Fatalf("picked %q", picked)
+	if picked.Get() != "Dolores Park Café" {
+		t.Fatalf("picked %q", picked.Get())
 	}
 	cues(t, before, sound.Select)
 	before = baseline()
@@ -154,34 +150,38 @@ func TestLocationSearchFilters(t *testing.T) {
 }
 
 func TestLocationSearchKeepsIdentity(t *testing.T) {
-	query, picked := "", ""
+	query, picked := ui.NewSignal(""), ui.NewSignal("")
 	places := searchPlaces()
 	tt := ui.NewTester(padded(func() {
-		LocationSearch(&query, places, &picked, LocationSearchOptions{})
+		LocationSearch(query, places, picked, LocationSearchOptions{})
 	}), 520, 700)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mission Clay Supply", func() { places[0], places[1] = places[1], places[0] })
-	if picked == "Riverbend Clay Co." {
+	if picked.Get() == "Riverbend Clay Co." {
 		t.Error("the place that slid under the pointer was picked")
 	}
 }
 
 func TestPlaceCard(t *testing.T) {
-	p := Place{Name: "Dolores Park Café", Address: "501 Dolores St", Hours: "7:00–19:00", At: studio, Rating: 4.6, Reviews: 1284, Open: true}
-	tt := ui.NewTester(padded(func() { PlaceCard(p, PlaceCardOptions{}) }), 520, 600)
+	at := ui.NewSignal(Place{Name: "Dolores Park Café", Address: "501 Dolores St", Hours: "7:00–19:00", At: studio, Rating: 4.6, Reviews: 1284, Open: true})
+	tt := ui.NewTester(padded(func() { PlaceCard(at, PlaceCardOptions{}) }), 520, 600)
 	settles(t, tt)
 	for _, s := range []string{"4.6", "(1,284)", "Open", "7:00–19:00"} {
 		if !exact(tt, s) {
 			t.Errorf("missing %q in %q", s, tt.Texts())
 		}
 	}
-	p.Open, p.Rating = false, 0
+	closed := at.Get()
+	closed.Open, closed.Rating = false, 0
+	at.Set(closed)
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "Closed") || exact(tt, "4.6") {
 		t.Errorf("closed, unrated card shows %q", tt.Texts())
 	}
-	panics(t, "rating", func() { PlaceCard(Place{Name: "Café", At: studio, Rating: 6}, PlaceCardOptions{}) })
+	panics(t, "rating", func() {
+		PlaceCard(ui.NewSignal(Place{Name: "Café", At: studio, Rating: 6}), PlaceCardOptions{})
+	})
 }
 
 func TestDirectionsTotals(t *testing.T) {
@@ -236,7 +236,7 @@ func TestDistanceBadge(t *testing.T) {
 }
 
 func TestCompassTurnsShortWay(t *testing.T) {
-	heading := 350.0
+	heading := ui.NewSignal(350.0)
 	tt := ui.NewTester(padded(func() { Compass(heading, CompassOptions{}) }), 400, 400)
 	settles(t, tt)
 	if !exact(tt, "350°") || !exact(tt, "N") {
@@ -245,7 +245,7 @@ func TestCompassTurnsShortWay(t *testing.T) {
 	r := rectOf(t, tt, "Heading")
 	size := float32(160)
 	x0, y0 := r.X+(r.W-size)/2, r.Y
-	heading = 10
+	heading.Set(10)
 	tt.Frame()
 	red := 0
 	for range 6 {

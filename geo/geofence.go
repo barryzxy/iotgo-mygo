@@ -36,11 +36,11 @@ func Geofence(center Point, radius *ui.Signal[float64], o GeofenceOptions) ui.El
 	if !(o.Min > 0 && o.Max > o.Min && o.Max <= 1e6 && o.Step > 0 && o.Step <= o.Max-o.Min && (o.Max-o.Min)/o.Step <= 1e4) {
 		panic(fmt.Sprintf("geo: Geofence %q needs 0 < Min < Max <= 1,000 km and 1 to 10,000 steps", o.Label))
 	}
-	if radius == nil || !(radius.Get() >= o.Min && radius.Get() <= o.Max) {
+	if radius == nil || !(radius.Peek() >= o.Min && radius.Peek() <= o.Max) {
 		panic(fmt.Sprintf("geo: Geofence %q needs a radius from %v to %v", o.Label, o.Min, o.Max))
 	}
 	valid("Geofence", o.Label, center)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	return root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {

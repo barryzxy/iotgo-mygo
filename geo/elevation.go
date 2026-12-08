@@ -50,7 +50,7 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 		}
 		return fmt.Sprintf(o.Units.Meters, strconv.FormatFloat(math.Round(m), 'f', 0, 64))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)

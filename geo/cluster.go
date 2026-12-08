@@ -20,7 +20,7 @@ func Cluster(count int, o ClusterOptions) ui.Element {
 	if count < 2 {
 		panic(fmt.Sprintf("geo: Cluster %q needs at least 2 places, got %d", o.Label, count))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := float32(10)
 	if count >= 100 {
 		size = 14

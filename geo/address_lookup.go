@@ -35,10 +35,10 @@ func AddressLookup(query *ui.Signal[string], addresses []Address, chosen *ui.Sig
 		full[i] = fmt.Sprintf(o.Join, a.Line, a.City)
 	}
 	unique("AddressLookup", full)
-	if query == nil || chosen == nil || (chosen.Get() != "" && !slices.Contains(full, chosen.Get())) {
+	if query == nil || chosen == nil || (chosen.Peek() != "" && !slices.Contains(full, chosen.Peek())) {
 		panic(fmt.Sprintf("geo: AddressLookup %q needs a query and a listed chosen address", o.Placeholder))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	return root.Children(func() {
 		frame := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background)).Key("field")

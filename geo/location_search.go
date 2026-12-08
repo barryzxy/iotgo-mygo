@@ -38,7 +38,7 @@ func LocationSearch(query *ui.Signal[string], places []Place, picked *ui.Signal[
 	if o.From != nil {
 		valid("LocationSearch", o.Placeholder, *o.From)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	return root.Children(func() {
 		frame := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(999), s.Background(s.Palette.Background)).Key("field")

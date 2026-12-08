@@ -29,7 +29,7 @@ func Compass[V ui.FloatValue](heading V, o CompassOptions) ui.Element {
 	if h := read(); math.IsNaN(h) || math.IsInf(h, 0) {
 		panic(fmt.Sprintf("geo: Compass %q needs a finite heading, got %v", o.Label, h))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleGroup).Label(o.Label)
 	kit.Arrive(root, s.Transform{Scale: 0.92}, 0)
 	//// shown is unwrapped, so 350 to 10 turns 20 degrees: it has to

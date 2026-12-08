@@ -53,7 +53,7 @@ func MapCanvas(view *ui.Signal[View], pins []MapPin, o MapCanvasOptions) ui.Elem
 	o.Units.fill()
 	start := View{}
 	if view != nil {
-		start = view.Get()
+		start = view.Peek()
 	}
 	if view == nil || !(o.MinZoom >= 3 && o.MinZoom < o.MaxZoom && o.MaxZoom <= 20) || !(start.Zoom >= o.MinZoom && start.Zoom <= o.MaxZoom) {
 		panic(fmt.Sprintf("geo: MapCanvas %q needs a view zoomed within 3 <= MinZoom < MaxZoom <= 20", o.Label))
@@ -65,7 +65,7 @@ func MapCanvas(view *ui.Signal[View], pins []MapPin, o MapCanvasOptions) ui.Elem
 		names[i] = m.Name
 	}
 	unique("MapCanvas", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(o.Height)), s.Radius(t.Radius*1.5), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(o.Label)
 	kit.Arrive(root, s.Transform{Scale: 0.98}, 0)
 	// Panning reads the moves a press makes on the map, so where the pointer last

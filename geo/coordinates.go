@@ -46,9 +46,9 @@ func Coordinates(at *ui.Signal[Point], o CoordinatesOptions) (root, copy ui.Elem
 	if at == nil {
 		panic("geo: Coordinates needs a point")
 	}
-	start := at.Get()
+	start := at.Peek()
 	valid("Coordinates", o.Lat, start)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	text := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	root = card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	texts := [2]*ui.Signal[string]{ui.NewSignal(text(start.Lat)), ui.NewSignal(text(start.Lng))}
@@ -122,6 +122,9 @@ func Coordinates(at *ui.Signal[Point], o CoordinatesOptions) (root, copy ui.Elem
 				copied.Set(true)
 				sound.Play(sound.Pop)
 				kit.Log("Coordinates", "copied")
+				// OnChange is the slot a host listens on; OnClick holds the copy
+				// itself, and a second OnClick would replace it rather than add to it.
+				copy.SetChanged()
 				// The word goes back on a timer rather than on a frame the view polls,
 				// and it is cancelled if the point moves first.
 				c.After(2*time.Second, func() {

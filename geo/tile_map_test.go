@@ -20,15 +20,15 @@ func (dead) RoundTrip(*http.Request) (*http.Response, error) {
 func TestTileMapPins(t *testing.T) {
 	defer netimage.SetClient(http.DefaultClient)
 	netimage.SetClient(&http.Client{Transport: dead{}})
-	view := View{Center: studio, Zoom: 12}
+	view := ui.NewSignal(View{Center: studio, Zoom: 12})
 	tt := ui.NewTester(padded(func() {
-		TileMap(&view, []MapPin{{Name: "Studio", At: studio}}, TileMapOptions{Width: 320, Height: 200})
+		TileMap(view, []MapPin{{Name: "Studio", At: studio}}, TileMapOptions{Width: 320, Height: 200})
 	}), 400, 320)
 	tt.Frame()
 	if _, ok := tt.Find("Studio"); !ok {
 		t.Errorf("pin missing from %q", tt.Texts())
 	}
 	panics(t, "zoom", func() {
-		TileMap(&view, nil, TileMapOptions{Zoom: 40})
+		TileMap(ui.NewSignal(View{Center: studio, Zoom: 12}), nil, TileMapOptions{Zoom: 40})
 	})
 }
