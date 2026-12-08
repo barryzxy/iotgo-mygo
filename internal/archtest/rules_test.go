@@ -94,12 +94,18 @@ var migrated1_0 = map[string]bool{
 	// 导航件：主题/方向/偏好走 Untrack，装配期读数走 Peek，页签栏的指示块在
 	// Draw 里只 Peek、由 Effect 要重绘，选择切换改由 Watch 的 apply 落笔。
 	"navigation": true,
+	// 邮件件：主题走 Untrack，装配期读数走 Peek，宿主指针经 ptr* 镜像成信号，
+	// 改数据（删收件人、翻通知开关、选模板）都在点击里当场落笔。
+	"mail": true,
 	// 媒体件：主题/方向走 Untrack，宿主状态经信号镜像，跳转与播放头在
 	// DynamicOn 里绑；比像素的颜色一律取主题解析后的值。
 	"media": true,
 	// 会话件：消息、列表与输入框都吃 1.0 的懒建与替换式 OnClick，
 	// 锚点交给 markdown 的 Anchor，宿主数组按指针镜像成信号。
 	"chat": true,
+	// 项目件：清单/评论/投票等列表由 rev + ui.For + ui.Dynamic 驱动，选择器按
+	// 名字定位，装配期量不到盒子的地方改读 Size()，残留的 SetChanged 已清空。
+	"project": true,
 }
 
 // checkImports enforces downward imports between module packages.

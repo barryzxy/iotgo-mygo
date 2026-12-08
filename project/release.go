@@ -56,7 +56,7 @@ func Release(version string, items []ReleaseItem, shipped *bool, o ReleaseOption
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(3)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
 			rocketInk := ui.AnimateColorTo(func() s.Color {
-				return s.Palette.Accent.Mix(s.Palette.Success, unit(shippedSig.Get()))
+				return t.Accent.Mix(t.Success, unit(shippedSig.Get()))
 			}, ui.Snappy)
 			tile("rocket", s.Palette.Accent).Style(s.Background(func() s.Color { return rocketInk.Get().Alpha(0.12) }), s.TextColor(rocketInk.Get))
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
