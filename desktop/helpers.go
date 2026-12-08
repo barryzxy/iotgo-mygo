@@ -36,6 +36,7 @@ func glyph(name string, size float32) ui.Element {
 func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)})), style.Transform{Y: t.Space(2)}, 0)
 }
@@ -51,6 +52,8 @@ func window() ui.Element {
 func titleBar(title string, active bool, tail func()) {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(3)), style.Background(style.Palette.
 		SurfaceHover), style.BorderColor(style.Palette.
 		Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
@@ -59,7 +62,9 @@ func titleBar(title string, active bool, tail func()) {
 		if active {
 			ink = style.Palette.Text
 		}
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.TextColor(ink), style.Grow(1), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
+		// TODO(mygo 1.0): .Width(t.Space(13)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(t.Space(13)), style.NoShrink(true), style.Justify(style.End)).Children(func() {
 			if tail != nil {
 				tail()
@@ -72,11 +77,14 @@ func titleBar(title string, active bool, tail func()) {
 func lights(active bool) {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Width(t.Space(13)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(t.Space(13)), style.NoShrink(true), style.Gap(t.Space(1.5))).Children(func() {
 		for _, ink := range [3]style.Color{style.Palette.Danger, style.Palette.Warning, style.Palette.Success} {
 			if !active {
 				ink = style.Palette.Border
 			}
+			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(style.Width(t.Space(3)), style.Height(t.Space(3))).Style(style.Radius(999), style.Background(ink))
 		}
 	})
@@ -86,6 +94,7 @@ func lights(active bool) {
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -105,6 +114,7 @@ func unique(component string, items []string) {
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return display.Avatar(name, photo).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
@@ -119,6 +129,9 @@ func share(component, label string, v float32) {
 func minute() time.Time {
 	c := ui.Current()
 	now := c.Now()
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
+	// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
+	// TODO(mygo 1.0): .Add is not in 1.0: see docs/ui/migration.md
 	c.After(now.Truncate(time.Minute).Add(time.Minute).Sub(now))
 	return now
 }

@@ -27,6 +27,7 @@ func ScheduleField(label string, at *time.Time, o ScheduleFieldOptions) ui.Eleme
 	root := kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		FieldGroup(label, FieldGroupOptions{}, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 				day := ui.DateInput(at).Label(o.Date)
 				clock := ui.TimeInput(at).Label(o.Time)

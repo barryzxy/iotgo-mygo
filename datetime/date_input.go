@@ -19,6 +19,7 @@ func DateInput(label string, date *time.Time) ui.Element {
 	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start)), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		ui.Field(label, func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			kit.Change(ui.DateInput(date), sound.Select, func() {
 				root.SetChanged()
 				kit.Log("DateInput", "picked")

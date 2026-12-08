@@ -66,6 +66,7 @@ func menus() []Menu {
 func TestMenuBarOpensOneAndChooses(t *testing.T) {
 	chosen, changes := "", 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if MenuBar("Glaze", menus(), &chosen).Changed() {
 			changes++
 		}
@@ -104,6 +105,7 @@ func TestDockReportsEveryClick(t *testing.T) {
 	apps := []DockApp{{Name: "Glaze", Icon: "flame", Badge: 3}, {Name: "Mail", Icon: "mail", Badge: 120}, {Name: "Calendar", Icon: "calendar"}}
 	opened, changes := "", 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Dock(apps, &opened).Changed() {
 			changes++
 		}
@@ -183,6 +185,7 @@ func TestWindowSwitcherCycles(t *testing.T) {
 func TestDesktopIconSelectsThenOpens(t *testing.T) {
 	selected, opened, changes := false, 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DesktopIcon("Firing logs", "folder", &selected, &opened).Changed() {
 			changes++
 		}
@@ -283,6 +286,7 @@ func TestWifiItemJoins(t *testing.T) {
 	nets := []Network{{Name: "Kiln Studio", Bars: 3, Secure: true}, {Name: "Kiln Guest", Bars: 1}}
 	current, changes := "", 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if WifiItem(nets, &current, WifiItemOptions{}).Changed() {
 			changes++
 		}

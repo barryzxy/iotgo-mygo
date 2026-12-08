@@ -43,11 +43,15 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 	sel := ptrString(selected)
 	root.Children(func() {
 		kit.CardHead("calendar", month.Format(o.Format), nil)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Columns(s.Repeat(7, s.Fr(1))), s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), 0, t.Space(2))).Children(func() {
 			for _, name := range o.Weekdays {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(name).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.Padding(0, t.Space(1)))
 			}
 		})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		grid := ui.Box().Style(s.Columns(s.Repeat(7, s.Fr(1))), s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(2), t.Space(2)))
 		grid.Children(func() {
 			for i := range 42 {
@@ -65,6 +69,7 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 				}, ui.Snappy).Get))
 				kit.Stagger(grid, cell, i/7).Children(func() {
 					today := sameDate(now, day)
+					// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(unit(today))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					num := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(unit(today))))
 					num.Children(func() {
 						ink := s.Palette.Text
@@ -74,10 +79,13 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 						if today {
 							ink = s.Palette.AccentText
 						}
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(fmt.Sprint(day.Day())).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(ink))
 					})
 					for k, e := range list {
 						if k == 2 && len(list) > 3 {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(fmt.Sprintf(o.More, len(list)-2)).Style(s.FontSize(t.Rem(0.6)), s.Padding(0, t.Space(1)))
 							break
 						}
@@ -105,8 +113,12 @@ func monthChip(e Event, sel *ui.Signal[string]) {
 	hovered := hover(b)
 	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.1).Mix(ink.Alpha(0.24), unit(on() || hovered())) }, ui.Snappy).Get))
 	b.Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(ink.Mix(t.Text, 0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(e.Title).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.TextColor(ink.Mix(t.Text, 0.35)), s.SingleLine(true), s.Grow(1), s.MinWidth(0))
 		})
 	})

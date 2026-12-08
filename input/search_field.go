@@ -33,6 +33,8 @@ func searchField(sig_value *ui.Signal[string], o SearchFieldOptions) ui.Element 
 		o.Placeholder = "Search"
 	}
 	t := ui.Untrack(c.Theme)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(0, t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
@@ -48,6 +50,7 @@ func searchField(sig_value *ui.Signal[string], o SearchFieldOptions) ui.Element 
 	})
 	return root.Children(func() {
 		ui.Icon(icon.Must("search")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextInputBase(sig_value)
 		in.Placeholder(o.Placeholder)
 		in.Style(s.Grow(1), s.Padding(t.Space(2), 0))
@@ -62,6 +65,7 @@ func searchField(sig_value *ui.Signal[string], o SearchFieldOptions) ui.Element 
 		wireChanged(root, in, nil)
 		// the clear button only stands while there is a query to clear
 		ui.Show(func() bool { return sig_value.Get() != "" }, func() {
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			clear := ui.ButtonBase()
 			clear.Key("clear")
 			clear.Label("Clear search")

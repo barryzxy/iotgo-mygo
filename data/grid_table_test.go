@@ -34,6 +34,7 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	sort, sorted, changed := ui.SortOrder{}, 0, 0
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Sort: &sort}
 	tt := ui.NewTester(func() {
 		rows := slices.Clone(files)
@@ -50,6 +51,8 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 			}
 			return n
 		})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if GridTable("Files", &list, cols, len(rows), func(r, col int) {
 			ui.Text(rows[r][col])
 		}, GridTableOptions{Sorted: func() { sorted++ }}).Changed() {
@@ -115,6 +118,7 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 func TestGridTableSortable(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name", Sortable: true}, {Title: "Note", ID: "note"}}
 	sort := ui.SortOrder{}
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Sort: &sort}
 	tt := ui.NewTester(func() {
 		GridTable("Files", &list, cols, 1, func(r, col int) { ui.Text("Ada") }, GridTableOptions{})
@@ -149,6 +153,7 @@ func TestGridTableFrame(t *testing.T) {
 	}
 	// The room a table is given is its own: rows scroll inside it instead of
 	// pushing the toolbar off the page.
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{}
 	rows := make([][]string, 500)
 	for i := range rows {
@@ -211,6 +216,7 @@ func TestGridTablePicks(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}, {Title: "Size", ID: "size", Width: 60}}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	choice, picked, submitted := -1, 0, 0
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Selected: &choice}
 	tt := ui.NewTester(func() {
 		list.Label = func(i int) string { return files[i][0] }

@@ -25,7 +25,10 @@ func ReorderList(label string, items *[]string, o ReorderListOptions) ui.Element
 	}
 	unique("ReorderList", label, *items)
 	t := c.Theme()
+	// TODO(mygo 1.0): .Height(height(o.Height)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.NewSignal(ui.ListState{})
 	sel := ui.NewSignal(-1)
 	if *sel >= len(*items) {
@@ -41,11 +44,14 @@ func ReorderList(label string, items *[]string, o ReorderListOptions) ui.Element
 	list.Key = func(i int) any { return (*items)[i] }
 	root.Children(func() {
 		l := ui.List(list, len(*items), func(i int) {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			slides(ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())), i).Children(func() {
 				ui.Icon(icon.Must("grip-vertical")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				ui.Text((*items)[i]).Style(s.SingleLine(true))
 			})
 		}).Label(label).Style(s.Grow(1))
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch at := *sel; {
 		case at > 0 && l.Shortcut(ui.Alt, ui.KeyUp):
 			place([]int{at}, at-1)

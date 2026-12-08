@@ -404,6 +404,7 @@ func TestTogglesReportAndFit(t *testing.T) {
 	secrets := []Secret{{Name: "API_KEY", Value: "abc123", Updated: stamp}}
 	changes := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Secrets(secrets, SecretsOptions{}).Changed() {
 			changes++
 		}
@@ -422,6 +423,7 @@ func TestTogglesReportAndFit(t *testing.T) {
 	steps := []BuildStep{{Name: "Checkout", State: StepDone, Lines: []string{"cloned"}}}
 	changes = 0
 	tt = ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if BuildLog(steps, BuildLogOptions{}).Changed() {
 			changes++
 		}

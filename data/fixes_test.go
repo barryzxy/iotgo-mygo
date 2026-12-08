@@ -46,6 +46,7 @@ func TestJSONTreeSlashKeys(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"a":{"b":{"x":1}},"a/b":{"y":2}}`), &v); err != nil {
 		t.Fatal(err)
 	}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	tt := ui.NewTester(func() { JSONTree("Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
 	for _, k := range []string{"$", "a", "b"} {
@@ -123,6 +124,7 @@ func TestReorderListRowsSlide(t *testing.T) {
 }
 
 func TestColumnPickerRowsSlide(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	order, hidden := []string{"Name", "Age", "Role"}, ui.Selection[string]{}
 	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, &hidden) }, 400, 400)
 	settles(t, tt, "list")

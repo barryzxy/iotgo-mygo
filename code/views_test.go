@@ -37,6 +37,7 @@ func TestCodeEditor(t *testing.T) {
 	st := &editor.State{Buffer: buf}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CodeEditor(st, CodeEditorOptions{}).Changed() {
 			changed++
 		}
@@ -107,6 +108,7 @@ func TestCodeEditorCompositionAndMenu(t *testing.T) {
 	st := &editor.State{Buffer: editor.NewBuffer("")}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CodeEditor(st, CodeEditorOptions{}).Changed() {
 			changed++
 		}
@@ -169,6 +171,7 @@ func TestDiffView(t *testing.T) {
 	st := &editor.DiffState{Old: oldBuf, New: newBuf}
 	split, changed := true, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DiffView(st, &split, DiffViewOptions{}).Changed() {
 			changed++
 		}
@@ -260,6 +263,7 @@ func TestCodeTabs(t *testing.T) {
 	}
 	current, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CodeTabs(files, &current).Changed() {
 			changed++
 		}

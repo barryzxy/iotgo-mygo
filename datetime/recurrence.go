@@ -64,19 +64,26 @@ func Recurrence(label string, rule *Rule, o RecurrenceOptions) ui.Element {
 	def(&o.Days, "Days")
 	t := c.Theme()
 	loc := locale()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3))).Label(label)
 	return kit.Arrive(root, style.Transform{Y: 4}, 0).Children(func() {
 		every, unit, changed := float64(rule.Every), o.Units[rule.Unit], false
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if choice.Stepper(o.Interval, &every, 1, 99, 1, choice.StepperOptions{}).Changed() {
 				rule.Every, changed = int(every), true
 			}
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if choice.Dropdown(o.Unit, o.Units[:], &unit).Changed() {
 				rule.Unit, changed = Unit(slices.Index(o.Units[:], unit)), true
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if rule.Unit == UnitWeek {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Box().Transition(kit.Enter).Children(func() {
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				changed = choice.DayToggles(o.Days, &rule.Days, choice.DayTogglesOptions{
 					Letters: i18n.Weekdays(loc, i18n.Narrow, true), Names: i18n.Weekdays(loc, i18n.Wide, true),
 				}).Changed() || changed

@@ -26,10 +26,12 @@ func Branches(current *int, total int, o BranchesOptions) (root, back, forth ui.
 	def(&o.Forth, "Next")
 	t := ui.Untrack(c.Theme)
 	backGlyph, forthGlyph := ends()
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleGroup).
 		Label(fmt.Sprintf(o.Format, *current, total))
 	root.Children(func() {
 		back = round(o.Back, backGlyph).Disabled(*current == 1)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Numeric(fmt.Sprintf(o.Format, *current, total)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 		forth = round(o.Forth, forthGlyph).Disabled(*current == total)
 	})

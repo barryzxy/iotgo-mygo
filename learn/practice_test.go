@@ -18,6 +18,7 @@ func TestMatchPairsLinks(t *testing.T) {
 	matched := make([]bool, 3)
 	changed := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if MatchPairs(toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{}).Changed() {
 			changed++
 		}
@@ -110,6 +111,7 @@ func TestMatchPairsLineDrawsAfterReorder(t *testing.T) {
 func TestReportsAndIdentity(t *testing.T) {
 	text, checked, changed := "", false, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if FillBlank("Bisque hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{}).Changed() {
 			changed++
 		}
@@ -167,6 +169,7 @@ func TestOrderStepsDrop(t *testing.T) {
 	steps := []string{"Center", "Wedge", "Open", "Pull"}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if OrderSteps(&steps, correct, OrderStepsOptions{}).Changed() {
 			changed++
 		}
@@ -335,6 +338,7 @@ func TestInstructorFollows(t *testing.T) {
 func TestRecallGrades(t *testing.T) {
 	grade, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Recall([4]string{"<1m", "6m", "1d", "4d"}, &grade, RecallOptions{}).Changed() {
 			changed++
 		}

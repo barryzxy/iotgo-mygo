@@ -16,6 +16,7 @@ import (
 func TestPrevNextSteps(t *testing.T) {
 	pages, current, changes := []string{"Quickstart", "Studio setup", "Book a kiln"}, 0, 0
 	tt := ui.NewTester(within(480, func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if PrevNext(pages, &current, PrevNextOptions{}).Changed() {
 			changes++
 		}
@@ -54,6 +55,7 @@ func TestEditLinkOpens(t *testing.T) {
 func TestWasHelpfulVotes(t *testing.T) {
 	vote, changes := Unrated, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if WasHelpful(&vote, WasHelpfulOptions{}).Changed() {
 			changes++
 		}
@@ -89,6 +91,7 @@ func TestVersionSelectPicks(t *testing.T) {
 	versions := []DocVersion{{Name: "v3.2", Latest: true}, {Name: "v3.1"}, {Name: "v3.0"}}
 	current, changes := "v3.2", 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if VersionSelect(versions, &current, VersionSelectOptions{}).Changed() {
 			changes++
 		}

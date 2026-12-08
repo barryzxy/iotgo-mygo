@@ -38,6 +38,7 @@ func TestDayToggles(t *testing.T) {
 	var days [7]bool
 	changes := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		DayToggles("Repeat", &days, DayTogglesOptions{}).OnChange(func() { changes++ })
 	}, 400, 80)
 	before := baseline()

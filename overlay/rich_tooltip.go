@@ -43,8 +43,11 @@ func RichTooltip(anchor ui.Element, title, text string) ui.Element {
 				ui.Text(text)
 				return
 			}
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(title).Style(s.FontWeight(s.Bold))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(paper.Alpha(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(text).Style(s.FontSize(t.Rem(0.85)), s.TextColor(paper.Alpha(0.8)))
 			})
 		})

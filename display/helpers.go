@@ -89,6 +89,7 @@ func avatarCircle(name string, image *ui.Bitmap, size float32) ui.Element {
 		panic("display: avatar size must be finite and positive")
 	}
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Overflow(s.Clip)).Style(s.Width(size), s.Height(size))
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if image != nil {
 		root.Children(func() {
 			img := ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).ContentTransition(ui.ContentTransition{}).Key("image")
@@ -97,6 +98,9 @@ func avatarCircle(name string, image *ui.Bitmap, size float32) ui.Element {
 		return kit.Arrive(root, s.Transform{}, 0)
 	}
 	color := nameColor(name)
+	// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	root.Style(s.Background(color.Alpha(0.16))).Style(s.TextColor(color)).Style(s.FontWeight(s.Bold)).Children(func() {
 		kit.Arrive(ui.Text(initials(name)), s.Transform{}, 0).Key("initials")
 	})

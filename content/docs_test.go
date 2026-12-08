@@ -34,6 +34,7 @@ func outline() []Heading {
 func TestDocTOCPicks(t *testing.T) {
 	items, active, changes := outline(), 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DocTOC(items, &active, DocTOCOptions{}).Changed() {
 			changes++
 		}
@@ -75,6 +76,7 @@ func sections() []DocSection {
 func TestDocSidebarOpensAndPicks(t *testing.T) {
 	current, changes := "Quickstart", 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DocSidebar(sections(), &current).Changed() {
 			changes++
 		}
@@ -176,6 +178,7 @@ func TestMarkdownRenders(t *testing.T) {
 func TestFootnotesBackReportsEachClick(t *testing.T) {
 	back, changes := -1, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Footnotes([]string{"Cone 6 is 2232°F.", "Oxidation leaves speckles brown."}, &back, FootnotesOptions{}).Changed() {
 			changes++
 		}
@@ -221,6 +224,7 @@ func TestDocSearchFiltersAndPicks(t *testing.T) {
 	pages := []DocPage{{Section: "Guides", Title: "Firing logs", Text: "Temperatures."}, {Section: "API", Title: "Webhooks", Text: "A POST when a firing cools."}}
 	query, picked, changes := "", "", 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DocSearch(&query, pages, &picked, DocSearchOptions{}).Changed() {
 			changes++
 		}

@@ -15,6 +15,7 @@ func TestAgenda(t *testing.T) {
 		{"Retro", day.AddDate(0, 0, 1), day.AddDate(0, 0, 1).Add(time.Hour)}}
 	picked, changed := -1, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Agenda("Week", events, &picked, AgendaOptions{}).Changed() {
 			changed++
 		}
@@ -58,6 +59,7 @@ func TestBirthdayPickerClamps(t *testing.T) {
 	date := time.Date(2000, 1, 31, 8, 0, 0, 0, time.Local)
 	changed := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if BirthdayPicker("Birthday", &date, BirthdayPickerOptions{}).Changed() {
 			changed++
 		}
@@ -129,6 +131,7 @@ func TestBusinessHours(t *testing.T) {
 	week[time.Monday] = Hours{true, 9 * time.Hour, 17 * time.Hour}
 	changed := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if BusinessHours("Hours", &week, BusinessHoursOptions{}).Changed() {
 			changed++
 		}
@@ -179,6 +182,7 @@ func TestWeekStrip(t *testing.T) {
 	day := time.Date(2026, 3, 4, 9, 30, 0, 0, time.Local)
 	changed := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if WeekStrip("Week", &day).Changed() {
 			changed++
 		}
@@ -226,6 +230,7 @@ func TestDateNav(t *testing.T) {
 	day := time.Date(2026, 3, 31, 9, 0, 0, 0, time.Local)
 	changed := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DateNav(&day, DateNavOptions{Unit: UnitMonth}).Changed() {
 			changed++
 		}

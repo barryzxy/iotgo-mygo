@@ -125,6 +125,7 @@ func TestConsole(t *testing.T) {
 	filter := 7
 	changed := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Console("Console", entries, &filter, ConsoleOptions{}).Changed() {
 			changed++
 		}
@@ -161,6 +162,7 @@ func TestEnv(t *testing.T) {
 	shown := false
 	changed := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Env("Env", vars, &shown, EnvOptions{}).Changed() {
 			changed++
 		}

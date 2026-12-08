@@ -10,6 +10,7 @@ func TestFieldChainsDescriptionAndError(t *testing.T) {
 	email := "nope"
 	tt := ui.NewTester(func() {
 		Field("Email", func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep email in a *ui.Signal and pass it
 			ui.TextInput(&email)
 		}).
 			Description("For receipts.").Error("Enter an email address.")

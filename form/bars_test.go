@@ -77,6 +77,7 @@ func TestDirtyBar(t *testing.T) {
 }
 
 func TestErrorSummary(t *testing.T) {
+	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 	var name, email ui.Handle
 	a, b := "", ""
 	var errs []feedback.FormError
@@ -84,7 +85,10 @@ func TestErrorSummary(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Gap(8)).Children(func() {
 			ErrorSummary(errs, ErrorSummaryOptions{})
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep a in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
 			ui.TextInput(&a).Key("name").Label("Name").Bind(&name)
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep b in a *ui.Signal and pass it
 			ui.TextInput(&b).Key("email").Label("Email").Bind(&email)
 		})
 	}, 400, 400)
@@ -138,7 +142,11 @@ func TestAutosaveForm(t *testing.T) {
 	var edits uint64
 	saves := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if AutosaveForm(&edits, AutosaveFormOptions{}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if ui.TextInput(&text).Label("Note").Changed() {
 				edits++
 			}

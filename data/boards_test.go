@@ -27,6 +27,7 @@ func TestKanban(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A", "B"}}, {"Done", []string{"C"}}}
 	changed := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Kanban("Board", &lanes).Changed() {
 			changed++
 		}
@@ -68,6 +69,7 @@ func TestKanbanEdgesAndFlight(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A"}}, {"Done", nil}}
 	changed := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Kanban("Board", &lanes).Changed() {
 			changed++
 		}

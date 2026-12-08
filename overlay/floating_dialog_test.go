@@ -10,6 +10,8 @@ import (
 func TestFloatingDialogDrag(t *testing.T) {
 	open, at, changed := true, ui.Point{X: 40, Y: 40}, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		FloatingDialog("Match", &open, &at, FloatingDialogOptions{Width: 200, MaxHeight: 240}, func() {
 			ui.Text("Body")
 		}).OnChange(func() { changed++ })

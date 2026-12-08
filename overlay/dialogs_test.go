@@ -10,6 +10,8 @@ import (
 func TestModal(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		Modal("Settings", &open, ModalOptions{}, func() { ui.Text("Body") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
@@ -147,6 +149,7 @@ func TestWhatsNew(t *testing.T) {
 	page, open, changed := 0, true, 0
 	fs := []Feature{{"sparkles", "Themes", "Pick a look."}, {"zap", "Speed", "Twice as fast."}, {"bell", "Alerts", "Hear about it."}}
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		WhatsNew("What's new", fs, &page, &open, WhatsNewOptions{}).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()

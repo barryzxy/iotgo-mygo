@@ -14,6 +14,7 @@ func TestTourKeepsFocusInside(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Padding(40), s.Gap(200)).Children(func() {
 			a := ui.ButtonBase().Label("Name field").Style(s.Width(120), s.Height(32))
+			// TODO(mygo 1.0): this handler changes hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			a.OnClick(func() {
 				hits++
 			})

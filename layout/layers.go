@@ -17,6 +17,11 @@ func Layers(layers []func()) ui.Element {
 		for i, l := range layers {
 			b := ui.Box().Key(i)
 			if i > 0 {
+				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Absolute is an attribute now: put s.Absolute(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.Position(s.Absolute)).Style(s.Top(0)).Style(s.Right(0)).Style(s.Bottom(0)).Style(s.Left(0))
 			}
 			kit.Arrive(b, s.Transform{}, time.Duration(i)*80*time.Millisecond).Children(l)

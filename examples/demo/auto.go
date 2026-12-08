@@ -31,6 +31,7 @@ func (a *App) demoPage() {
 			items = append(items, func() { a.card(w, n) })
 		}
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if len(items) == 0 {
 				ui.Text("没有匹配的导出件").Style(style.TextColor(style.Palette.TextMuted))
 				return
@@ -44,9 +45,12 @@ func (a *App) demoPage() {
 func (a *App) card(w comp, i int) {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
 		Surface), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			display.Tag(w.pkg, display.TagOptions{})
 			typography.Title(w.name)
@@ -57,6 +61,7 @@ func (a *App) card(w comp, i int) {
 		if w.doc != "" {
 			typography.Caption(w.doc).Style(style.TextColor(style.Palette.TextMuted), style.Wrap(true))
 		}
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(w.pkg+"("+w.params+")").Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.TextColor(style.Palette.
 			TextMuted))
 		a.stage(w, i)
@@ -75,6 +80,8 @@ func (a *App) stage(w comp, i int) {
 		a.handStage(key, d)
 		return
 	}
+	// TODO(mygo 1.0): .Height(t.Space(46)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(46)), style.Overflow(style.Clip), style.Padding(t.Space(1)), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Radius(t.Radius))
@@ -95,6 +102,7 @@ func (a *App) stage(w comp, i int) {
 		if a.learn(key, why) {
 			// 从这次失败里学到了参数该怎么造：不记成未渲染，下一帧重画这张卡。
 			a.halted = true
+			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 			return
 		}
@@ -120,6 +128,8 @@ func (a *App) handStage(key string, d handDemo) {
 	if space == 0 {
 		space = 46
 	}
+	// TODO(mygo 1.0): .Height(t.Space(space)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Column().Style(style.Width(style.Fill), style.Height(t.Space(space)), style.Overflow(style.Clip), style.Padding(t.Space(1)), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Radius(t.Radius))
@@ -127,6 +137,7 @@ func (a *App) handStage(key string, d handDemo) {
 		a.broken[key], a.halted = why, true
 		a.note(key + "（手写示例）" + why)
 		box.Children(func() { a.placeholder(why) })
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 }
@@ -151,12 +162,16 @@ func (a *App) invoke(w comp, i int, anchor ui.Element) string {
 	v.Call(args)
 	// overlay 件起始关闭（见 seeder.pointer），卡片补一个触发钮：点了才把
 	// 窗口级 open 翻 true，弹出来的遮罩靠它自己的背景点击/关闭钮收掉。
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if s.openPtr != nil && !*s.openPtr {
 		t := c.Theme()
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		btn := ui.ButtonBase().Label("打开 "+w.name).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(t.Radius))
 		btn.Children(func() { ui.Text("打开 "+w.name).Style(style.FontWeight(style.Bold), style.SingleLine(true)) })
+		// TODO(mygo 1.0): this handler changes *s.openPtr, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		btn.OnClick(func() {
 			*s.openPtr = true
+			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		})
 	}
@@ -211,8 +226,10 @@ func guard(fn func()) (why string) {
 func (a *App) placeholder(why string) {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 		display.Badge("未渲染", display.BadgeOptions{Variant: display.BadgeWarning})
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(why).Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.TextMuted))
 	})
 }

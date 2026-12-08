@@ -43,7 +43,11 @@ func FocusTime(blocks []FocusBlock, o FocusTimeOptions) ui.Element {
 		kit.CardHead("target", o.Title, func() {
 			kit.Chip(fmt.Sprintf(o.Total, fmt.Sprintf("%dh %02dm", minutes/60, minutes%60)), s.Palette.Accent)
 		})
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Height(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(8)), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover.Alpha(0.6)))
 			// The bars grow in once, from a keyframe value read per frame rather than
 			// a handle keyed on the element: the draw asks the sequence where it is.
@@ -61,6 +65,7 @@ func FocusTime(blocks []FocusBlock, o FocusTimeOptions) ui.Element {
 			}))
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.SpaceBetween)).Children(func() {
 				for _, h := range []int{0, 6, 12, 18, 24} {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf("%02d", h)).Style(s.FontSize(t.Rem(0.6)), s.NoShrink(true))
 				}
 			})

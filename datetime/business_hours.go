@@ -42,6 +42,7 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 	names := i18n.Weekdays(locale(), i18n.Wide, true)
 	first := int(c.Region().FirstWeekday)
 	base := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
 	edit := func(d int, field string) {
 		root.SetChanged()
@@ -52,22 +53,31 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 			d := (first + i) % 7
 			h := &week[d]
 			ui.Row().Style(s.Width(s.Fill), s.MinHeight(t.Space(10)), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(36)), s.NoShrink(true)).Children(func() {
+					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 					choice.Switch(names[d], &h.Open).OnChange(func() {
 						edit(d, "open")
 					})
 				})
 				if !h.Open {
+					// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 					kit.Muted(c.Key("closed"), o.Closed).Transition(kit.Enter)
 					return
 				}
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Row().Key("hours").Style(s.Gap(t.Space(2)), s.Align(s.Center)).Transition(kit.Enter).Children(func() {
 					from, to := base.Add(h.From), base.Add(h.To)
+					// TODO(mygo 1.0): ui.TimeInput takes a signal in 1.0, not a pointer: keep from in a *ui.Signal and pass it
+					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					kit.Change(ui.TimeInput(&from).Label(fmt.Sprintf(o.From, names[d])), sound.Tick, func() {
 						h.From = from.Sub(base)
 						edit(d, "from")
 					})
 					kit.Muted("–")
+					// TODO(mygo 1.0): ui.TimeInput takes a signal in 1.0, not a pointer: keep to in a *ui.Signal and pass it
+					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					kit.Change(ui.TimeInput(&to).Label(fmt.Sprintf(o.To, names[d])), sound.Tick, func() {
 						h.To = to.Sub(base)
 						edit(d, "to")

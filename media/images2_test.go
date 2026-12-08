@@ -39,6 +39,7 @@ func TestPhotoGrid(t *testing.T) {
 func TestAlbumCard(t *testing.T) {
 	playing, changed := false, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if AlbumCard("Blue", "Joni", red, &playing, AlbumCardOptions{}).Changed() {
 			changed++
 		}
@@ -69,6 +70,7 @@ func TestAlbumCard(t *testing.T) {
 func TestCoverFlow(t *testing.T) {
 	at0, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CoverFlow("Shelf", []*ui.Bitmap{red, green, blue}, &at0, CoverFlowOptions{}).Changed() {
 			changed++
 		}
@@ -160,6 +162,7 @@ func TestMediaGrid(t *testing.T) {
 	items := []MediaItem{{"Dunes", red, 0}, {"Trailer", blue, 42 * time.Second}}
 	picked, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if MediaGrid("Library", items, &picked, MediaGridOptions{}).Changed() {
 			changed++
 		}
@@ -186,6 +189,7 @@ func TestMediaGrid(t *testing.T) {
 func TestImageStack(t *testing.T) {
 	top, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if ImageStack("Stack", []*ui.Bitmap{red, green, blue}, &top, ImageStackOptions{}).Changed() {
 			changed++
 		}
@@ -307,6 +311,7 @@ func TestAvatarUploadWide(t *testing.T) {
 func TestCoverFlowSkipsHidden(t *testing.T) {
 	at0, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CoverFlow("Shelf", []*ui.Bitmap{red, green, blue, red, green}, &at0, CoverFlowOptions{}).Changed() {
 			changed++
 		}

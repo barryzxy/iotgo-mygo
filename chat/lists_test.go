@@ -61,6 +61,7 @@ func TestConversationList(t *testing.T) {
 	}
 	selected, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if ConversationList("Chats", items, &selected).Changed() {
 			changed++
 		}
@@ -126,6 +127,7 @@ func TestChatSearch(t *testing.T) {
 func TestPinned(t *testing.T) {
 	clicked := 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		Pinned("Ana", "Standup at 10", PinnedOptions{}).OnClick(func() {
 			clicked++
 		})
@@ -150,6 +152,7 @@ func TestMessageMenu(t *testing.T) {
 		root := MessageMenu("Message", &chosen, MessageMenuOptions{}, func() {
 			shell(false).Children(func() { ui.Text("Can you review the deck?") })
 		})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}

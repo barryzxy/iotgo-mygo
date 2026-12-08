@@ -23,17 +23,23 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 		panic(fmt.Sprintf("marketing: PromoBanner %q needs text and a code", code))
 	}
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(4)), s.Radius(t.Radius*1.5), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
 		AccentText)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
+		// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
 			glyph("ticket", 18)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(text).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 		})
 		copy = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Copy, code)).Style(s.Direction(s.Horizontal), s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.BorderStyle(s.Dashed))).Key("code")
 		hover := copy.AnimateTo("hover", unit(copy.Hovered()), ui.Snappy)
 		copy.Style(s.Background(s.Palette.AccentText.Alpha(0.12+0.12*hover))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.AccentText.Alpha(0.7)))
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		done := ui.NewSignal(time.Time{})
 		held := ui.NewSignal("")
 		copy.OnClick(func() {
@@ -44,6 +50,8 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 		})
 		copied := c.Now().Before(*done) && *held == code
 		if copied {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
+			// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 			c.After(done.Sub(c.Now()))
 		}
 		copy.Children(func() {
@@ -51,6 +59,8 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 			if copied {
 				shown, mark = o.Copied, "check"
 			}
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(shown).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			glyph(mark, 14).ContentTransition(ui.ContentTransition{})
 		})

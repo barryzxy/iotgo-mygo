@@ -22,6 +22,7 @@ func TestMinimap(t *testing.T) {
 	at, changed := 0, 0
 	src := goLines(200)
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Minimap("Editor map", "go", src, 20, &at, MinimapOptions{}).Changed() {
 			changed++
 		}
@@ -43,6 +44,7 @@ func TestMinimap(t *testing.T) {
 	}
 	cues(t, before, sound.Tick)
 	keys := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Minimap("Keys", "go", src, 20, &at, MinimapOptions{}).Changed() {
 			changed++
 		}
@@ -112,6 +114,7 @@ func TestMinimapSlowDrag(t *testing.T) {
 func TestMinimapUnscrollable(t *testing.T) {
 	at, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Minimap("Whole file", "go", goLines(2), 2, &at, MinimapOptions{}).Changed() {
 			changed++
 		}

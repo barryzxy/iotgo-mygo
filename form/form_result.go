@@ -33,9 +33,12 @@ func FormResult(outcome Outcome, o FormResultOptions, content func()) (root, act
 	def(&o.SuccessText, "We got it. Thank you.")
 	def(&o.Done, "Done")
 	def(&o.ErrorText, "We could not send it. Try again.")
+	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	swap := ui.ElementTransition{Exit: &ui.Motion{Opacity: 0}}
 	root = ui.Box().Style(s.Width(s.Fill))
 	root.Children(func() {
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		panel := ui.Column().Key(outcome).Style(s.Width(s.Fill)).Transition(swap)
 		panel.Children(func() {
 			switch outcome {

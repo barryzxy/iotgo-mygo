@@ -83,6 +83,7 @@ func TestHeatTable(t *testing.T) {
 }
 
 func TestMatrix(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var marks ui.Selection[[2]int]
 	tt := ui.NewTester(func() {
 		Matrix("Access", []string{"Ada", "Grace"}, []string{"Read", "Write"}, &marks, MatrixOptions{})

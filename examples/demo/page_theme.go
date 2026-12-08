@@ -104,10 +104,12 @@ func (a *App) themePage() {
 		layout.PageHeader("主题", layout.PageHeaderOptions{
 			Subtitle: "theme.Apply 装这一帧的主题，其余组件只读 token",
 			Actions: func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(a.themeLabel()).Style(style.FontSize(t.Rem(0.82)))
 			},
 		}).Style(style.NoShrink(true))
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
 				a.controlPanel()
 				a.palettePanel()
@@ -123,23 +125,29 @@ func (a *App) controlPanel() {
 	c := ui.Current()
 	t := c.Theme()
 	layout.Section("外观", func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
 			choice.Segments("明暗", modeLabels, &a.mode).Key("theme/mode")
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Start)).Children(func() {
 				a.accentChip(-1)
 				for i := range accents {
 					a.accentChip(i)
 				}
 			})
+			// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(6)), style.Align(style.Start)).Children(func() {
 				choice.Segments("字号", fontLabels, &a.fontIdx).Key("theme/font")
 				choice.Segments("圆角", radiusLabels, &a.radiusIdx).Key("theme/radius")
 			})
+			// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(6)), style.Align(style.Center)).Children(func() {
 				choice.Switch("细滚动条", &a.thin).Key("theme/thin")
 				choice.Switch("组件音效", &a.cues).Key("theme/cues")
 				ui.Column().Style(style.Gap(0), style.Grow(1), style.MinWidth(0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf("音量 %.0f%%", a.volume*100)).Style(style.FontSize(t.Rem(0.8)))
+					// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep a.volume in a *ui.Signal and pass it
 					ui.Slider(&a.volume, 0, 1).Style(style.Grow(1)).Key("theme/volume")
 				})
 			})
@@ -160,17 +168,22 @@ func (a *App) accentChip(idx int) {
 	if picked {
 		border, bg = style.Palette.Accent, style.Palette.Accent.Alpha(.12)
 	}
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	el := ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2)), style.Radius(theme.Radius(theme.RadiusFull)), style.BorderWidth(1), style.BorderColor(border), style.Background(bg), style.Cursor(style.CursorPointer)).Label(name + " 强调色").Children(func() {
 		ui.Box().Style(style.Width(12), style.Height(12)).Style(style.Radius(theme.Radius(theme.RadiusFull)), style.Background(color), style.BorderWidth(1), style.BorderColor(style.Palette.
 			Border))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(name).Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.Text), style.SingleLine(true))
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 	if el.Clicked() {
 		if picked {
 			return // 再点一次不改变选择，避免误触后无处可退。
 		}
 		a.accent = idx
 		sound.Play(sound.Select)
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 }
@@ -195,11 +208,16 @@ func (a *App) palettePanel() {
 		for i, s := range swatches {
 			s := s
 			items[i] = func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
+					// TODO(mygo 1.0): .Height(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(s.color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(style.Height(t.Space(8)), style.Width(style.Fill), style.Radius(t.Radius), style.Background(s.color), style.BorderWidth(1), style.BorderColor(style.Palette.
 						Border)).
 						Label(s.name + " " + hexOf(s.color))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(s.name).Style(style.FontSize(t.Rem(0.8)), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(hexOf(s.color)).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.72)), style.SingleLine(true))
 				})
 			}
@@ -233,13 +251,21 @@ func (a *App) typePanel() {
 		{theme.RoleHelp, "RoleHelp"},
 	}
 	layout.Section("字阶 theme.Style", func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 			for _, r := range roles {
 				st := theme.Style(r.role)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(1), 0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(r.name).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.Width(t.Space(20)), style.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(st.Size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Font(st.Font) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text("永初 Aa 1234").Style(style.FontSize(st.Size), style.Font(st.Font), style.TextColor(style.Palette.
 						Text), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf("%.1f/%.1f · %d", st.Size, st.Line, st.Weight)).
 						Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				})
@@ -254,7 +280,9 @@ func (a *App) previewPanel() {
 	c := ui.Current()
 	t := c.Theme()
 	layout.Section("活组件样例", func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 				button.Solid("主要")
 				button.Outline("次要")
@@ -265,6 +293,7 @@ func (a *App) previewPanel() {
 				display.Badge("告警", display.BadgeOptions{Variant: display.BadgeWarning})
 				display.Badge("故障", display.BadgeOptions{Variant: display.BadgeDanger})
 			})
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Start)).Children(func() {
 				input.TextField("设备名称", &a.holdName, input.TextFieldOptions{
 					Help: "跟着主题走：边框、聚焦环与提示文字",

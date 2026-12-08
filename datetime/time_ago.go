@@ -41,6 +41,7 @@ func TimeAgo(at time.Time, o TimeAgoOptions) ui.Element {
 		text = i18n.FormatDate(loc, at, i18n.DateOptions{Skeleton: "yMMMd"})
 	}
 	if step > 0 {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(step - ago%step)
 	}
 	return ui.Text(text).ContentTransition(ui.ContentTransition{}).

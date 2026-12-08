@@ -53,18 +53,26 @@ func QuizResult(qs []Question, picks []int, o QuizResultOptions) ui.Element {
 	}
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Align(s.Center), s.Padding(t.Space(4))).Children(func() {
 			dial(t.Space(24), float32(share), ink, func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Textf("%d%%", percent(right, len(qs))).Style(s.FontSize(t.Rem(1.2)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(fmt.Sprintf(o.Score, right, len(qs))).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				ui.Row().Children(func() {
 					kit.Arrive(kit.Chip(verdict, ink), s.Transform{Scale: 0.7}, 500*time.Millisecond)
 				})
 			})
 		})
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(0, t.Space(3), t.Space(3), t.Space(3)))
 		list.Children(func() {
 			for i, q := range qs {
@@ -77,7 +85,9 @@ func QuizResult(qs []Question, picks []int, o QuizResultOptions) ui.Element {
 						mark, mk = "circle-check", s.Palette.Success
 					}
 					glyph(mark, 18).Style(s.TextColor(mk))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(q.Text).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Width(s.Fill))
 						if good {
 							return
@@ -86,7 +96,9 @@ func QuizResult(qs []Question, picks []int, o QuizResultOptions) ui.Element {
 						if picks[i] >= 0 {
 							chose = fmt.Sprintf(o.Chose, q.Choices[picks[i]])
 						}
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(chose).Style(s.FontSize(t.Rem(0.74)), s.TextColor(s.Palette.Danger), s.Width(s.Fill))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Textf(o.Answer, q.Choices[q.Answer]).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success), s.Width(s.Fill))
 					})
 				})

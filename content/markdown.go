@@ -89,14 +89,18 @@ func markdownCard(src string, o MarkdownOptions, stream bool) ui.Element {
 	}
 	t := c.Theme()
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	opts := ui.NewSignal(&markdown.Options{})
 	styleMarkdown(*opts, o)
 	return root.Children(func() {
 		if o.Title != "" {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetCard.Pad()), s.Background(s.Palette.
 				SurfaceHover), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
 				glyph("file-text", 16).Style(s.TextColor(s.Palette.TextMuted))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
 		}

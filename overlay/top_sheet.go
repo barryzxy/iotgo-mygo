@@ -26,6 +26,8 @@ func TopSheet(title string, open *bool, o TopSheetOptions, content func()) ui.El
 	root := ui.Box()
 	place := func(back ui.Element) ui.Element {
 		back.Style(s.Align(s.Start))
+		// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		return ui.Column().Style(s.Grow(1), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(3)))
 	}
 	var down *leaving

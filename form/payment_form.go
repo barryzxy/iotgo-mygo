@@ -34,6 +34,7 @@ func PaymentForm(value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
 	def(&o.Name, "Name on card")
 	def(&o.Pay, "Pay")
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4)))
 	root.Children(func() {
 		edited(root, input.CardNumberField(&value.Number, o.Card))
@@ -42,6 +43,7 @@ func PaymentForm(value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
 			func() { edited(root, input.CVCField(&value.CVC, o.CVC)) },
 		})
 		FieldGroup(o.Name, FieldGroupOptions{}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Name in a *ui.Signal and pass it
 			edited(root, ui.TextInput(&value.Name).Style(style.Width(style.Fill)))
 		})
 		pay = primary(o.Pay).Disabled(!payable(value))

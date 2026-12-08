@@ -34,8 +34,10 @@ func AnalogClock(o AnalogClockOptions) ui.Element {
 	now := c.Now().In(o.Location)
 	still := c.Preferences().ReduceMotion
 	if still {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Second - time.Duration(now.Nanosecond()))
 	} else {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Minute - time.Duration(now.Second())*time.Second - time.Duration(now.Nanosecond()))
 	}
 	label := i18n.FormatDate(locale(), now, i18n.DateOptions{Skeleton: "jm"})

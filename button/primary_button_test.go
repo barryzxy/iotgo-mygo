@@ -11,6 +11,7 @@ import (
 func TestPrimaryButtonMatchesSolid(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		kit.Click(PrimaryButton("Save"), sound.Tap, func() {
 			clicks++
 		})

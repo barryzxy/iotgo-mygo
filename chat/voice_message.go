@@ -26,11 +26,15 @@ func VoiceMessage(label string, levels []float64, length time.Duration, playing 
 	def(&o.Pause, "Pause")
 	def(&o.Waveform, "Waveform")
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Width(t.Space(70)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := shell(false).Style(s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Width(t.Space(70))).Label(label)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	now := c.Now()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pos := ui.Local(root, "pos", func() time.Duration { return 0 })
 	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
+	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 	switch {
 	case !*playing:
 		*last = time.Time{}
@@ -49,6 +53,7 @@ func VoiceMessage(label string, levels []float64, length time.Duration, playing 
 		}
 	}
 	if *playing {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Second - *pos%time.Second)
 	}
 	name, glyph := o.Play, "play"
@@ -60,6 +65,7 @@ func VoiceMessage(label string, levels []float64, length time.Duration, playing 
 	root.Children(func() {
 		toggle = round(name, glyph)
 		media.Waveform(o.Waveform, levels, float64(*pos)/float64(length), media.WaveformOptions{Height: t.Space(8)}).Style(s.Grow(1))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Numeric(clock(left)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 	})
 	toggle.OnClick(func() {

@@ -25,6 +25,8 @@ func FullscreenModal(title string, open *bool, o FullscreenModalOptions, content
 	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	place := func(back ui.Element) ui.Element {
+		// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		return ui.Column().Style(s.Grow(1), s.Height(s.Fill), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(4)))
 	}
 	var down *leaving

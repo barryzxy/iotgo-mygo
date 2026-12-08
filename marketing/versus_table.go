@@ -36,6 +36,8 @@ func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Elemen
 	col := t.Space(20)
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleTable)
 	mark := func(has, ours bool) {
+		// TODO(mygo 1.0): .Width(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.06 * unit(ours))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Width(col), s.NoShrink(true), s.AlignSelf(s.Stretch), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Accent.Alpha(0.06*unit(ours)))).Children(func() {
 			name, ink := "x", s.Palette.TextMuted
 			if has {
@@ -50,6 +52,8 @@ func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Elemen
 	}
 	root.Children(func() {
 		if o.Title != "" {
+			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Title).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Width(s.Fill), s.Padding(t.Space(4), t.Space(4), t.Space(2), t.Space(4)))
 		}
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
@@ -60,6 +64,10 @@ func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Elemen
 				if ours {
 					ink = s.Palette.Accent
 				}
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.06 * unit(ours))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(ink), s.Width(col), s.NoShrink(true), s.TextAlign(s.Center), s.Padding(t.Space(2.5), t.Space(1)), s.Background(s.Palette.
 					Accent.Alpha(0.06*unit(ours))), s.SingleLine(true))
 			}
@@ -69,9 +77,13 @@ func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Elemen
 			for i, r := range rows {
 				row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Role(ui.RoleRow).Key(strconv.Quote(r.Feature))
 				if i < len(rows)-1 {
+					// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 					row.Style(s.BorderWidth(0, 0, 1, 0)).Style(s.BorderColor(s.Palette.Border))
 				}
 				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(r.Feature).Style(s.FontSize(t.Rem(0.82)), s.Grow(1), s.MinWidth(0), s.Padding(t.Space(2.5), t.Space(4)))
 					mark(r.Us, true)
 					mark(r.Them, false)

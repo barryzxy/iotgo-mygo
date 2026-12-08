@@ -12,6 +12,7 @@ import (
 // anchor is a toggle button for a test overlay.
 func anchor(label string, open *bool) ui.Element {
 	b := ui.ButtonBase().Label(label).Style(style.Width(100), style.Height(32)).Children(func() { ui.Text(label) })
+	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {
 		*open = !*open
 	})
@@ -22,6 +23,8 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
 		a := anchor("Info", &open)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		PopoverCard(a, &open, func() { ui.Text("Details") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
@@ -125,6 +128,7 @@ func TestCoachmark(t *testing.T) {
 	open, changed := true, 0
 	tt := ui.NewTester(func() {
 		a := ui.ButtonBase().Label("Export").Style(style.Width(100), style.Height(32))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Coachmark(a, "New: export", "Save as PDF here.", &open, CoachmarkOptions{}).OnChange(func() { changed++ })
 	}, 600, 400)
 	if !tt.HasText("Save as PDF here.") || !tt.FrameRequested() {

@@ -112,6 +112,7 @@ func TestFolders(t *testing.T) {
 
 func TestMailLabels(t *testing.T) {
 	selected := map[string]bool{}
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
 	labels := []MailLabel{{ID: "work", Name: "Work", Color: s.Color{R: 1, A: 1}}}
 	tt := ui.NewTester(padded(func() { MailLabels(labels, &selected) }), 500, 180)
 	settles(t, tt)

@@ -12,6 +12,7 @@ import (
 // bold weighs Pele's bold, heading and title text.
 const bold = 700
 
+// TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
 // style is what an element inherits, as SVG does.
 type style struct {
 	fill, stroke              mygostyle.Color
@@ -237,6 +238,7 @@ func step(v int, bounds ...int) int {
 	return n
 }
 
+// TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
 // transform reads a list of translate and rotate.
 func transform(v string) (ui.Matrix, error) {
 	t := ui.Identity

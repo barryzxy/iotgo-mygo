@@ -57,6 +57,7 @@ func CalendarList(calendars []Calendar, visible *[]bool, o CalendarListOptions) 
 		kit.CardHead("calendars", o.Title, func() {
 			kit.Chip(func() string { return fmt.Sprintf(o.Shown, count(), len(calendars)) }, s.Palette.TextMuted)
 		})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1)))
 		list.Children(func() {
 			for i, calendar := range calendars {
@@ -65,7 +66,10 @@ func CalendarList(calendars []Calendar, visible *[]bool, o CalendarListOptions) 
 				hovered := hover(b)
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.7 * unit(hovered())) }, ui.Snappy).Get))
 				kit.Stagger(list, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Border(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						box := ui.Box().Style(s.Width(t.Space(4.5)), s.Height(t.Space(4.5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1)), s.BorderWidth(1), s.BorderColor(ink), s.TextColor(s.Palette.
 							AccentText))
 						box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(unit(on.Get())) }, ui.Snappy).Get)).Children(func() {

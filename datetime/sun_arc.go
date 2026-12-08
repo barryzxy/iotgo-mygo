@@ -23,13 +23,16 @@ func SunArc(sunrise, sunset time.Time) ui.Element {
 	span := sunset.Sub(sunrise)
 	f := float32(min(max(now.Sub(sunrise), 0), span)) / float32(span)
 	if now.Before(sunset) {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(now.Add(time.Minute).Sub(c.Now()))
 	}
 	at := func(x time.Time) string { return i18n.FormatDate(loc, x, i18n.DateOptions{Skeleton: "jm"}) }
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1))).Role(ui.RoleMeter).Label(at(sunrise)+" – "+at(sunset)).
 		Range(0, 1, float64(f))
 	return root.Children(func() {
 		arc := ui.Box().Style(s.Width(t.Space(42)), s.Height(t.Space(24)))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		shown := ui.AnimateTo(func() float32 { return f }, ui.Smooth).Get()
 		up := f > 0 && f < 1
 		arc.Draw(func(p *ui.Painter, r ui.Rect) {

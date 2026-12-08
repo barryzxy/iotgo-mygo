@@ -33,6 +33,7 @@ func TestInspectorPaneFolds(t *testing.T) {
 	changes := 0
 	secs := []InspectorSection{{Title: "Booking", Rows: []InspectorRow{{Label: "Kiln", Value: "Kiln 2"}}}, {Title: "Firing", Rows: []InspectorRow{{Label: "Peak", Value: "2232°F"}}}}
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if InspectorPane(secs).Changed() {
 			changes++
 		}
@@ -148,6 +149,7 @@ func TestUpdateAndPermission(t *testing.T) {
 	access, changes := Undecided, 0
 	tt := ui.NewTester(padded(func() {
 		UpdatePrompt("Glaze", "3.3.0", []string{"Faster calendar."}, UpdatePromptOptions{})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if PermissionPrompt("Glaze", "camera", &access, PermissionPromptOptions{}).Changed() {
 			changes++
 		}
@@ -173,9 +175,11 @@ func TestUpdateAndPermission(t *testing.T) {
 func TestTrayMenuAndSpaces(t *testing.T) {
 	chosen, space, changes := "", 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Spaces([]string{"Studio", "Bookkeeping"}, &space).Changed() {
 			changes++
 		}
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if TrayMenu([]TrayItem{{Label: "Open Glaze"}, {Label: "Pause sync", Icon: "pause"}}, &chosen, TrayMenuOptions{Label: "Glaze"}).Changed() {
 			changes++
 		}

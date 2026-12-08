@@ -12,6 +12,7 @@ func TestToolbarBuildsAndClicks(t *testing.T) {
 		Toolbar(func() {
 			ui.Button("Bold")
 			ui.Spacer()
+			// TODO(mygo 1.0): this handler changes share, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			ui.Button("Share").OnClick(func() {
 				share++
 			})

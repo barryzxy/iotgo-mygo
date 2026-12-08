@@ -33,6 +33,8 @@ func TestModalWidth(t *testing.T) {
 func TestModalConfirm(t *testing.T) {
 	open, done, changed := false, 0, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		Modal("Profile", &open, ModalOptions{Confirm: "Save", Confirmed: func() { done++ }}, func() {
 			ui.Text("Body")
 		}).OnChange(func() { changed++ })
@@ -85,6 +87,8 @@ func TestModalFooter(t *testing.T) {
 func TestModalKeepOpen(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		Modal("Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text("Body") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()

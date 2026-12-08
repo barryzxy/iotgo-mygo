@@ -27,6 +27,8 @@ func Translate(original, translated string, showTranslation *bool, o TranslateOp
 	t := c.Theme()
 	root := shell(false)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
+	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	fade := ui.ElementTransition{Duration: 160 * time.Millisecond, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	var toggle ui.Element
 	root.Children(func() {
@@ -34,12 +36,16 @@ func Translate(original, translated string, showTranslation *bool, o TranslateOp
 		if *showTranslation {
 			text, key, label = translated, "trans", o.Hide
 		}
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		ui.Text(text).Transition(fade).Key(key)
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			toggle = kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(999), s.TextColor(s.Palette.
 				TextMuted)))
 			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Text.Alpha(0.08 * unit(toggle.Hovered())) }, ui.Snappy).Get)).Children(func() {
 				ui.Icon(icon.Must("languages")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})

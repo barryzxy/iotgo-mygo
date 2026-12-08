@@ -29,6 +29,8 @@ func KeyHints(label string, hints []KeyHint) ui.Element {
 		}
 	}
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(4)), s.Padding(theme.InsetBar.Pad()), s.Align(s.Center), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Radius(t.Radius)).Label(label)
@@ -39,6 +41,7 @@ func KeyHints(label string, hints []KeyHint) ui.Element {
 				for j, k := range h.Keys {
 					typography.Kbd(k, ui.NewSignal(false)).Key(j)
 				}
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(h.Label).Style(s.Padding(0, 0, 0, t.Space(1)))
 			})
 		}

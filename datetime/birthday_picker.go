@@ -39,13 +39,16 @@ func BirthdayPicker(label string, date *time.Time, o BirthdayPickerOptions) ui.E
 	months := i18n.Months(locale(), i18n.Wide, true)
 	dayNames, years := numbers(1, daysIn(*date)), numbers(last, first)
 	day, month, year := strconv.Itoa(date.Day()), months[date.Month()-1], strconv.Itoa(date.Year())
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		changed := choice.Dropdown(o.Day, dayNames, &day).Changed().Key("day")
 
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Dropdown(o.Month, months[:], &month).Changed() || changed
 		c.Key("year").Key("month")
 
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Dropdown(o.Year, years, &year).Changed() || changed
 		if changed {
 			d := slices.Index(dayNames, day) + 1

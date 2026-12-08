@@ -20,8 +20,10 @@ func MarkdownMessage(m Message) ui.Element {
 	t := c.Theme()
 	root := shell(false)
 	if m.Mine {
+		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
 		root.Style(s.AlignSelf(s.End))
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	md := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
 	anchor := ui.NewSignal[string]("")
 	left := ui.Local(root, "left", func() int { return 0 })
@@ -31,6 +33,7 @@ func MarkdownMessage(m Message) ui.Element {
 		case strings.HasPrefix(url, "#"):
 			anchor.Set(strings.ToLower(url[1:]))
 			*left = 2
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 			sound.Play(sound.Open)
 			kit.Log("MarkdownMessage", "anchor")
@@ -39,6 +42,7 @@ func MarkdownMessage(m Message) ui.Element {
 			sound.Play(sound.Open)
 			kit.Log("MarkdownMessage", "link")
 		default:
+			// TODO(mygo 1.0): c.Router is gone: keep the *ui.Router you made, or use the *ui.Route a page's function gets
 			r := c.Router()
 			bad := strings.ContainsAny(url, "\\\x00") || strings.HasPrefix(url, "//")
 			if i := strings.IndexAny(url, ":/?#"); r != nil && !bad && (i < 0 || url[i] != ':') {
@@ -52,8 +56,11 @@ func MarkdownMessage(m Message) ui.Element {
 	(*md).CodeBlock = func(b *markdown.CodeBlockView) {
 		box := ui.Column().Style(s.AlignSelf(s.Stretch), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		box.Role(ui.RoleGroup).Label(b.Language).Style(s.Direction(ui.LeftToRight)).Children(func() {
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Align(s.Center), s.Padding(t.Space(1), t.Space(2))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(b.Language).Style(s.FontSize(t.Rem(0.8)), s.Grow(1))
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 				cp := b.CopyButton()
 				cp.OnClick(func() {
 					sound.Play(sound.Pop)
@@ -71,19 +78,27 @@ func MarkdownMessage(m Message) ui.Element {
 		}
 		hs := th.Headings[b.Level-1]
 		text := parser.PlainText(d.Inlines(i))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		h := ui.Column().Style(s.Gap(t.Space(1)))
 		h.Children(func() {
+			// TODO(mygo 1.0): .FontSize(hs.Size * t.FontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(hs.Weight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			e := ui.Text(text).Style(s.FontSize(hs.Size*t.FontSize), s.FontWeight(s.Weight(hs.Weight)))
 			if hs.Color.A != 0 {
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				e.Style(s.TextColor(hs.Color))
 			}
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if hs.Rule {
+				// TODO(mygo 1.0): .Background(th.Rule) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(th.Rule))
 			}
 		})
 		if markdown.Slug(text) == anchor.Peek() && !done.Peek() {
 			done.Set(true)
+			// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
 			h.ScrollIntoView()
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 		}
 		return true
@@ -97,6 +112,7 @@ func MarkdownMessage(m Message) ui.Element {
 		*left--
 		if *left <= 0 {
 			anchor.Set("")
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 		}
 	}

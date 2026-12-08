@@ -11,6 +11,8 @@ import (
 func TestDrawer(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }).OnChange(func() { changed++ })
 	}, 800, 500)
 	before := baseline()
@@ -42,6 +44,8 @@ func TestDrawer(t *testing.T) {
 func TestBottomSheet(t *testing.T) {
 	open, snap, changed := true, 0, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		BottomSheet("Details", &open, &snap, BottomSheetOptions{}, func() { ui.Text("Notes") }).OnChange(func() { changed++ })
 	}, 600, 700)
 	settles(t, tt, "BottomSheet")
@@ -110,6 +114,7 @@ func TestInspector(t *testing.T) {
 	props := []Prop{{"Width", "320"}, {"Height", "240"}}
 	tt := ui.NewTester(func() {
 		ui.Text("Canvas")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Inspector("Layer", props, &open, InspectorOptions{}).OnChange(func() { changed++ })
 	}, 800, 500)
 	before := baseline()

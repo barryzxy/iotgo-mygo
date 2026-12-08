@@ -16,6 +16,7 @@ func Gallery() ui.Element {
 	}
 	row := ui.Row().Style(s.Wrap(true), s.Gap(10), s.Align(s.Center))
 	row.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := 0; i < len(names); i += step {
 			// names 来自 Names()，Must 取得到；名做无障碍名，省掉方块歧义。
 			ui.Icon(Must(names[i])).Style(s.Width(20), s.Height(20)).Label(names[i]).Tooltip(names[i])

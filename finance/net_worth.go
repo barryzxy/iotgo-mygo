@@ -49,12 +49,18 @@ func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element 
 		panic("finance: NetWorth change overflows")
 	}
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Value).Style(s.FontSize(t.Rem(0.8)))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				money(last, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8))).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			if first != 0 {
@@ -65,7 +71,9 @@ func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element 
 		if last == first {
 			ink = s.Palette.Accent
 		}
+		// TODO(mygo 1.0): .Height(t.Space(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		chart := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(32)))
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		draw := chart.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			for g := range 4 {
@@ -109,13 +117,17 @@ func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element 
 				}
 				label := kit.Muted(p.Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.Basis(0), s.MinWidth(0), s.SingleLine(true)).Key(i)
 				if i == len(points)-1 {
+					// TODO(mygo 1.0): .TextAlign is an attribute now: put s.TextAlign(…) in the element's Style, given a signal or a function of the state
 					label.Style(s.TextAlign(s.End))
 				} else if i > 0 {
+					// TODO(mygo 1.0): .TextAlign is an attribute now: put s.TextAlign(…) in the element's Style, given a signal or a function of the state
 					label.Style(s.TextAlign(s.Center))
 				}
 			}
 		})
 		latest := points[len(points)-1]
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 			for i, part := range []struct {
 				name  string
@@ -123,9 +135,12 @@ func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element 
 				ink   s.Color
 			}{{o.Assets, latest.Assets, s.Palette.Success}, {o.Debts, latest.Debts, s.Palette.Danger}} {
 				ui.Row().Style(s.Grow(1), s.Basis(0), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					// TODO(mygo 1.0): .Background(part.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(part.ink))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(part.name).Style(s.FontSize(t.Rem(0.75)))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(part.value, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)))
 					})
 				}).Key(i)

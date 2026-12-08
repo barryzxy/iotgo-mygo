@@ -12,6 +12,7 @@ func TestPollMessage(t *testing.T) {
 	votes := []int{1, 2}
 	chosen, changed := 1, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if PollMessage("Lunch?", options, &votes, &chosen, PollMessageOptions{}).Changed() {
 			changed++
 		}
@@ -61,6 +62,7 @@ func TestChannelList(t *testing.T) {
 	channels := []Channel{{Name: "general", Unread: 2}, {Name: "random"}, {Name: "design", Unread: 1}}
 	selected, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if ChannelList("Channels", channels, &selected).Changed() {
 			changed++
 		}
@@ -89,6 +91,7 @@ func TestMembers(t *testing.T) {
 	online, offline := []string{"Ana", "Kai"}, []string{"Bo"}
 	chosen, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Members("Members", online, offline, &chosen, MembersOptions{}).Changed() {
 			changed++
 		}

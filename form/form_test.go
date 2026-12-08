@@ -12,9 +12,11 @@ func TestFormAlignsFieldLabels(t *testing.T) {
 	tt := ui.NewTester(func() {
 		Form(func() {
 			Field("Name", func() {
+				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep name in a *ui.Signal and pass it
 				ui.TextInput(&name)
 			})
 			Field("Email", func() {
+				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep mail in a *ui.Signal and pass it
 				ui.TextInput(&mail)
 			})
 		}).Style(s.Width(320))

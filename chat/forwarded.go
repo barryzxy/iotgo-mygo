@@ -25,8 +25,10 @@ func Forwarded(from string, m Message, o ForwardedOptions) ui.Element {
 	root := shell(m.Mine)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Opacity(0.75)).Children(func() {
 			ui.Icon(icon.Must("forward")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(sprintf(o.From, from)).Style(s.Italic(true), s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 		})
 		ui.Text(m.Text)

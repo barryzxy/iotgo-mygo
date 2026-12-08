@@ -24,6 +24,8 @@ func swipe(tt *ui.Tester, x, y, dx float32) {
 func TestVirtualList(t *testing.T) {
 	chosen, changed := -1, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if VirtualList("Rows", 10000, &chosen, func(i int) { ui.Text(fmt.Sprint("Row ", i)) }, VirtualListOptions{}).Changed() {
 			changed++
 		}
@@ -51,6 +53,7 @@ func TestVirtualList(t *testing.T) {
 func TestVirtualListKeepAccent(t *testing.T) {
 	chosen := 1
 	look := func(o VirtualListOptions) (emphasized, focused bool) {
+		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 		var st ui.ListState
 		o.State = &st
 		tt := ui.NewTester(func() {
@@ -176,6 +179,7 @@ func TestGridView(t *testing.T) {
 
 func TestColumnPicker(t *testing.T) {
 	order := []string{"Name", "Size", "Date"}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var hidden ui.Selection[string]
 	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, &hidden) }, 400, 400)
 	before := baseline()

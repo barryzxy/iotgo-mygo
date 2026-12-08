@@ -19,6 +19,7 @@ type JSONTreeOptions struct {
 // pointer escapes a key as a JSON Pointer token.
 var pointer = strings.NewReplacer("~", "~0", "/", "~1")
 
+// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // JSONTree shows decoded JSON colored by type; open holds pointers.
 func JSONTree(label string, value any, open *ui.Selection[string], o JSONTreeOptions) ui.Element {
 	c := ui.Current()
@@ -55,6 +56,7 @@ func JSONTree(label string, value any, open *ui.Selection[string], o JSONTreeOpt
 						shown = fmt.Sprintf("[%d]", len(keys))
 					}
 				}
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(shown).Style(s.TextColor(ink), s.SingleLine(true))
 			})
 			if at != nil {

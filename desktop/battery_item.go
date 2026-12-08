@@ -35,12 +35,18 @@ func BatteryItem(level float32, o BatteryItemOptions) ui.Element {
 	case level < 0.2:
 		ink = s.Palette.Danger
 	}
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Role(ui.RoleMeter)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	return root.Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .MaxWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Textf(o.Percent, p).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(20)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		cell := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(3.5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		fill := ui.AnimateTo(func() float32 { return level }, ui.Smooth).Get()
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		paint := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 		cell.Draw(func(pt *ui.Painter, r ui.Rect) {
 			body := ui.Rect{X: r.X, Y: r.Y, W: r.W - t.Space(0.75), H: r.H}

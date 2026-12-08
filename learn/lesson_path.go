@@ -49,6 +49,7 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 	node, rowH := t.Space(12), t.Space(17)
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
+		// TODO(mygo 1.0): .Height(float32(len(lessons))*rowH + t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		canvas := ui.Box().Style(s.Width(s.Fill), s.Height(float32(len(lessons))*rowH+t.Space(4)))
 		w := canvas.LayoutBounds().W
 		kit.Settle(canvas, []float32{w}, func() []float32 { return []float32{canvas.LayoutBounds().W} })
@@ -58,8 +59,10 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 		}
 		pulse := float32(0)
 		if current < len(lessons) {
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			pulse = canvas.Loop("pulse", 1400*time.Millisecond, ui.EaseOut)
 		}
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		trim := canvas.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			for i := 1; i < len(lessons); i++ {
@@ -101,8 +104,12 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Position(s.Absolute), s.Left(x-node/2), s.Top(y-node/2), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Style(s.Width(node), s.Height(node)).
 					Checked(*picked == i).Disabled(!open)).Key(strconv.Quote(l.Title))
 				fill := l.Done || i == current
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(ink, unit(fill)) }, ui.Snappy).Get))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.BorderWidth(t.Space(0.75)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.Text, unit(*picked == i)) }, ui.Snappy).Get))
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.TextColor(t.TextMuted.Mix(t.AccentText, unit(fill))))
 				kit.Arrive(b, s.Transform{Scale: 0.5}, time.Duration(i)*90*time.Millisecond).Children(func() {
 					mark := l.Icon
@@ -116,16 +123,28 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 				})
 				right := x <= w/2
 				room := max(t.Space(10), w/2-amp/2-node/2-t.Space(6))
+				// TODO(mygo 1.0): .Top(y - t.Space(4.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				col := ui.Column().Style(s.Position(s.Absolute), s.Top(y-t.Space(4.5)), s.Width(room), s.Gap(t.Space(0.5)))
 				if right {
+					// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 					col.Style(s.Left(x + node/2 + t.Space(3)))
 				} else {
+					// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 					col.Style(s.Left(x - node/2 - t.Space(3) - room)).Style(s.Align(s.End))
 				}
 				col.Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(!open))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.TextMuted, unit(!open))), s.MaxWidth(room), s.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf(o.Meta, i+1, l.Minutes)).Style(s.FontSize(t.Rem(0.68)), s.MaxWidth(room), s.SingleLine(true))
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
 					if open && *picked != i {
 						*picked = i

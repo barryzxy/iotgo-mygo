@@ -11,6 +11,7 @@ import (
 
 // pressable is a button counting its clicks into hits.
 func pressable(label string, hits *int) {
+	// TODO(mygo 1.0): this handler changes *hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	ui.ButtonBase().Label(label).Style(style.Width(120), style.Height(40)).OnClick(func() {
 		*hits++
 	})
@@ -84,6 +85,7 @@ func TestDropOverlay(t *testing.T) {
 func TestLockOverlay(t *testing.T) {
 	locked, hits, changed := true, 0, 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		LockOverlay("Vault", &locked, LockOverlayOptions{Text: "Unlock to see notes."}, func() { pressable("Edit", &hits) }).OnChange(func() { changed++ })
 	}, 400, 400)
 	settles(t, tt, "locked")
@@ -139,6 +141,7 @@ func TestEmojiPicker(t *testing.T) {
 	}
 	chosen, changed := "", 0
 	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		EmojiPicker("Emoji", groups, &chosen, EmojiPickerOptions{}).OnChange(func() { changed++ })
 	}, 400, 400)
 	before := baseline()

@@ -21,6 +21,7 @@ func LoadingTable(label string, cols []Column, rows int) ui.Element {
 		head(root, "LoadingTable", cols, nil, nil)
 		for i := range rows {
 			line(ui.Row(), cols, nil, func(int) {
+				// TODO(mygo 1.0): .Height(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				feedback.Skeleton().Style(s.Height(t.Space(3)))
 			}).Key(i)
 		}

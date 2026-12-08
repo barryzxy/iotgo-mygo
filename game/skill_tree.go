@@ -96,6 +96,8 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 			return w * (float32(slot[i]) + 0.5) / float32(n), t.Space(4) + float32(depth[i])*rowH + node/2
 		}
 		view.Children(func() {
+			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Height(float32(deepest+1)*rowH + t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			canvas := ui.Box().Style(style.Width(w), style.Height(float32(deepest+1)*rowH+t.Space(4)))
 			canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for i, s := range skills {
@@ -134,20 +136,32 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 					case can:
 						ink = style.Palette.Warning
 					}
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
 						return t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can))
 					}, ui.Snappy).Get))
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(learnedNow || can)) }, ui.Snappy).Get))
 					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
 						g := glyph(s.Icon, 20)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						g.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.AccentText, unit(learnedNow)).Mix(t.Warning, unit(can)) }, ui.Snappy).Get)
 					})
+					// TODO(mygo 1.0): .Left(x - t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Top(y + node/2 + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(style.Position(style.Absolute), style.Left(x-t.Space(14)), style.Top(y+node/2+t.Space(1)), style.Width(t.Space(28)), style.Align(style.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))), style.Width(style.Fill), style.TextAlign(style.Center), style.SingleLine(true))
 						if !learnedNow {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(fmt.Sprintf(o.Cost, s.Cost)).Style(style.FontSize(t.Rem(0.6)), style.NoShrink(true))
 						}
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					b.OnClick(func() {
 						if can {
 							*learned = append(*learned, s.ID)

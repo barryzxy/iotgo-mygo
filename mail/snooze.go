@@ -27,6 +27,8 @@ func Snooze(at *time.Time, o SnoozeOptions) ui.Element {
 	root := card()
 	root.Children(func() {
 		kit.CardHead("clock", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			now := c.Now()
@@ -40,6 +42,7 @@ func Snooze(at *time.Time, o SnoozeOptions) ui.Element {
 			for i, choice := range choices {
 				b := timeChoice(choice.label, choice.mark, choice.at.Format(o.Format), at.Equal(choice.at), !choice.available).Key(i)
 				kit.Stagger(list, b, i)
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
 					if choice.available && !at.Equal(choice.at) {
 						*at = choice.at
@@ -49,8 +52,11 @@ func Snooze(at *time.Time, o SnoozeOptions) ui.Element {
 					}
 				})
 			}
+			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2.5))).Children(func() {
 				glyph("calendar-days", 16).Style(s.TextColor(s.Palette.TextMuted))
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				kit.Change(ui.DateInput(at).Label(o.Pick).Style(s.Grow(1)), sound.Select, func() {
 					root.SetChanged()
 					kit.Log("Snooze", "picked")

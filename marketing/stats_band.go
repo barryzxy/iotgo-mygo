@@ -36,11 +36,16 @@ func StatsBand(stats []Stat, o StatsBandOptions) ui.Element {
 	}
 	unique("StatsBand", labels)
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(t.Background.Mix(t.Accent, 0.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(6), t.Space(4)), style.Background(t.Background.Mix(t.Accent, 0.05))).Role(ui.RoleGroup)
 	root.Children(func() {
 		if o.Title != "" {
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Title).Style(style.FontSize(t.Rem(1.1)), style.FontWeight(style.Bold), style.Width(style.Fill), style.TextAlign(style.Center))
 		}
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		band := ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(4)), style.Justify(style.Center))
 		band.Children(func() {
 			for i, s := range stats {
@@ -50,13 +55,16 @@ func StatsBand(stats []Stat, o StatsBandOptions) ui.Element {
 				if delay > 0 {
 					frames = []ui.Keyframe{{Value: 0}, {At: delay, Value: 0}, {At: delay + 1200*time.Millisecond, Value: 1, Ease: ui.EaseOut}}
 				}
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := cell.Keyframes("count", frames)
 				shown := s.Value
 				if k < 1 {
 					shown = s.Value * float64(k)
 				}
 				kit.Stagger(band, cell, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(s.Prefix+decimal(shown, s.Decimals)+s.Suffix).Style(style.FontSize(t.Rem(1.9)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Accent), style.Width(style.Fill), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(s.Label).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill), style.TextAlign(style.Center), style.Wrap(true))
 				})
 			}

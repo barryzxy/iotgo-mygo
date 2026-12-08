@@ -45,17 +45,22 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 	unique("Partners", all)
 	t := c.Theme()
 	inks := []s.Color{s.Palette.Warning, s.Palette.TextMuted, s.Palette.Accent}
+	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		heading(o.Title, o.Text)
 		for r, tier := range tiers {
 			top, ink := r == 0, inks[min(r, len(inks)-1)]
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					glyph("medal", 16).Style(s.TextColor(ink))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(tier.Name).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					kit.Chip(strconv.Itoa(len(tier.Partners)), ink)
 				})
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				grid := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2.5)))
 				grid.Children(func() {
 					for i, p := range tier.Partners {
@@ -67,13 +72,18 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 							Border), s.Background(s.Palette.
 							Background)).Key(strconv.Quote(p.Name))
 						if top {
+							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+							// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 							box.Style(s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4))).Style(s.Background(t.Background.Mix(ink, 0.05)))
 						}
 						kit.Stagger(grid, box, i).Children(func() {
 							tile(p.Icon, ink, side)
+							// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(p.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill))
 								if top && p.Text != "" {
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 									kit.Muted(p.Text).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.Wrap(true))
 								}
 							})

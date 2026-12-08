@@ -32,11 +32,13 @@ func ShippingForm(value *Shipping, speeds []Speed, o ShippingFormOptions) ui.Ele
 	}
 	def(&o.Delivery, "Delivery")
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4)))
 	return root.Children(func() {
 		edited(root, input.AddressField(&value.Address, o.Address))
 		ui.Text(o.Delivery).Style(style.FontWeight(600))
 		for _, s := range speeds {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			choice.OptionCard(s.Name, s.Detail, s.Name, &value.Speed).OnChange(func() {
 				root.SetChanged()
 				kit.Log("ShippingForm", "speed")

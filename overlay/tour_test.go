@@ -24,6 +24,7 @@ func TestTour(t *testing.T) {
 		ui.Column().Style(style.Padding(40), style.Gap(200)).Children(func() {
 			a := ui.ButtonBase().Label("Name field").Style(style.Width(120), style.Height(32))
 			b := ui.ButtonBase().Label("Save button").Style(style.Width(120), style.Height(32))
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			Tour("Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{}).OnChange(func() { changed++ })
 		})
 	}, 600, 600)

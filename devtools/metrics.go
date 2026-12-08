@@ -42,6 +42,7 @@ func Metrics(metrics []Metric, o MetricsOptions) ui.Element {
 	def(&o.Change, "%+.4g%%")
 	t := c.Theme()
 	inks := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, m := range metrics {
@@ -52,10 +53,15 @@ func Metrics(metrics []Metric, o MetricsOptions) ui.Element {
 				Border), s.Background(s.Palette.
 				Background)).Key(m.Name)
 			kit.Stagger(root, tileBox, i).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(m.Name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5)), s.Align(s.End)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(strconv.FormatFloat(last, 'g', 4, 64)).Style(s.FontSize(t.Rem(1.3)), s.FontWeight(s.Bold), s.NoShrink(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(m.Unit).Style(s.FontSize(t.Rem(0.75)), s.Padding(0, 0, t.Space(0.5), 0), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if first != 0 {
 						pct := (last - first) / math.Abs(first) * 100
@@ -72,7 +78,9 @@ func Metrics(metrics []Metric, o MetricsOptions) ui.Element {
 						kit.Chip(fmt.Sprintf(o.Change, pct), tone)
 					}
 				})
+				// TODO(mygo 1.0): .Height(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				chart := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(12)))
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				draw := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 					line := spark(r, m.Points, lo, hi)

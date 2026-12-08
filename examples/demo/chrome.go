@@ -68,6 +68,7 @@ func (a *App) pkgLabel() string {
 func (a *App) sidebar() {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(s.Width(t.Space(64)), s.NoShrink(true), s.MinHeight(0)).Children(func() {
 		ui.ScrollView().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 			navigation.SideNav("组件包", a.navItems(), &a.nav).Key("demo/nav")
@@ -83,6 +84,7 @@ func (a *App) topBar() {
 		ui.Icon(icon.Must("component")).Style(s.Width(20), s.Height(20)).Style(s.TextColor(s.Palette.Accent))
 		ui.Column().Style(s.Gap(0)).Children(func() {
 			typography.Title("iotgo-mygo 组件示例")
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted("示例页自动渲染活组件，目录页全量可查").Style(s.FontSize(t.Rem(0.8)))
 		})
 		display.Badge(a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
@@ -98,14 +100,20 @@ func (a *App) topBar() {
 func (a *App) statusBar() {
 	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条可自动渲染", len(a.pkgs), len(entries), len(a.items))).Style(s.FontSize(t.Rem(0.8)))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(fmt.Sprintf("%d 条未渲染", len(a.broken))).Style(s.FontSize(t.Rem(0.8)))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(a.themeLabel()).Style(s.FontSize(t.Rem(0.8)))
 		if sound.Enabled() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted("音效开").Style(s.FontSize(t.Rem(0.8)))
 		}
 		ui.Row().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Justify(s.End)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(a.lastNote()).Style(s.FontSize(t.Rem(0.8)))
 		})
 	})

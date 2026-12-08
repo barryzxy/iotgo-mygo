@@ -61,13 +61,16 @@ func SessionTimeout(deadline *time.Time, open *bool, o SessionTimeoutOptions) (r
 		}
 	}
 	openSig = dialog(root, flag, t.Space(90), dialogOpts{Label: o.Title}, func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			tick := ui.Loop(time.Second, ui.Bounce(ui.EaseInOut))
 			ui.Icon(icon.Must("timer")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.TextColor(s.Palette.Warning), s.Rotate(func() float32 { return 12 * (tick.Get() - 0.5) }))
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
 		})
 		// 秒数读在绑定里：秒针与宿主的 deadline 各是一路信号，换任何一路字都跟着走。
 		kit.Numeric(func() string { return fmt.Sprintf(o.Text, secs()) }).Style(s.TextColor(s.Palette.TextMuted))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 			// 两颗钮的点击归组件（关面板、走答案），宿主的动作从 Options 进来：
 			// 返回的元素上再挂 OnClick 会顶掉这一下。

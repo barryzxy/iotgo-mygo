@@ -16,6 +16,7 @@ func TestAlarmRow(t *testing.T) {
 	at := time.Date(2026, 3, 2, 7, 30, 0, 0, time.UTC)
 	tt := ui.NewTester(func() {
 		row := AlarmRow("Wake up", at, &days, &on, AlarmRowOptions{})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if row.Changed() {
 			changed++
 		}

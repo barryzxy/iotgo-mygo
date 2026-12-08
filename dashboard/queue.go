@@ -26,7 +26,10 @@ func Queue(waiting, running int, o QueueOptions) ui.Element {
 	root := card()
 	root.Children(func() {
 		kit.CardHead("list-ordered", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad())).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 			row.Children(func() {
 				for i, stat := range []struct {
@@ -39,18 +42,22 @@ func Queue(waiting, running int, o QueueOptions) ui.Element {
 					kit.Stagger(row, box, i).Children(func() {
 						tile(stat.glyph, stat.ink)
 						ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(stat.name).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
+							// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Numeric(number(stat.value)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.3)), s.Width(s.Fill), s.SingleLine(true)).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 					})
 				}
 			})
+			// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(2)))
 			share := float32(0)
 			if total > 0 {
 				share = float32(float64(running) / float64(total))
 			}
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			w := ui.AnimateTo(func() float32 { return share }, ui.Smooth).Get()
 			rest := s.Palette.SurfaceHover
 			if total > 0 {
