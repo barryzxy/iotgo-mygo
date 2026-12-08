@@ -24,29 +24,23 @@ func Recently(label string, products []Product, currency string) ui.Element {
 		}
 	}
 	t := ui.Untrack(c.Theme)
-	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			ui.Icon(icon.Must("history")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 			ui.Text(label).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 			kit.Chip(fmt.Sprint(len(products)), s.Palette.TextMuted)
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		strip := ui.ScrollView().Style(s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(0, 0, t.Space(1), 0))
 		strip.Children(func() {
 			for i, p := range products {
 				card := ui.Column().Style(s.Width(t.Space(28)), s.NoShrink(true), s.Gap(t.Space(1))).Key(p.Name)
 				kit.Stagger(strip, card, i).Children(func() {
 					ui.Image(p.Image).Fit(ui.Cover).Style(s.Width(s.Fill), s.AspectRatio(1), s.Radius(t.Radius))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.SingleLine(true))
 					if p.Reviews > 0 {
 						stars(p.Rating, t.Space(2.5))
 					}
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					money(p.Price, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)))
 				})
 			}
