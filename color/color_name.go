@@ -33,7 +33,6 @@ func ColorName(value s.Color, names []NamedColor) ui.Element {
 		}
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		swatch(value, t.Space(8), t.Space(8))
 		ui.Column().Children(func() {

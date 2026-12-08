@@ -24,12 +24,10 @@ func ColorBlind(colors []s.Color, o ColorBlindOptions) ui.Element {
 		o.Names = [4]string{"Normal", "Protan", "Deutan", "Tritan"}
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5))).Children(func() {
 		for k, name := range o.Names {
 			row := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleGroup).Label(name).Key(k)
 			kit.Arrive(row, s.Transform{X: -t.Space(2)}, time.Duration(k)*60*time.Millisecond).Children(func() {
-				// TODO(mygo 1.0): .Width(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(name).Style(s.Width(t.Space(18)))
 				for i, col := range colors {
 					if k > 0 {

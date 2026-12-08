@@ -2,6 +2,7 @@ package color
 
 import (
 	"slices"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -23,7 +24,7 @@ type recentKey struct {
 	n   int
 }
 
-// RecentColors shows colors newest first; a new one slides in.
+// RecentColors shows colors newest first; the strip slides in as it appears.
 func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColorsOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {
@@ -33,38 +34,56 @@ func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColors
 		panic("color: RecentColors needs a label, a color and Max >= 1")
 	}
 	def(&o.Empty, "No recent colors")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := t.Space(8)
 	shown := colors[:min(len(colors), o.Max)]
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	slide := ui.ElementTransition{Enter: &ui.Motion{X: -size}, Exit: &ui.Motion{Scale: 0.6}}
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .MinHeight(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.MinHeight(size), s.Align(s.Center)).Label(label)
+	// 一排色块的进出：1.0 用 s.Enter/s.Exit 加 ui.Animate 叠出来，旧的 ElementTransition 没了。
+	// 入场挂在整排上而不是每张色块上：s.Enter 要父级上一帧已经布局过，而调用方换列表时
+	// 重建的正是这个 Row（DynamicOn 的容器才是老节点），色块的父级是新建的 Row，
+	// 它们只落在静止位，滑入的只有整排。
+	slide := s.Of(
+		s.Enter(s.X(-size)),
+		s.Exit(s.Scale(0.6)),
+		ui.Animate(&ui.Transition{
+			Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut},
+			Pose:      true,
+		}),
+	)
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.MinHeight(size), s.Align(s.Center), slide).Label(label)
+	// 选中的颜色住进信号：点一个色块时它会变，环跟着亮。
+	chosen := ui.NewSignal(*value)
 	return root.Children(func() {
 		if len(shown) == 0 {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			kit.Muted(c.Key("empty"), o.Empty).Transition(kit.Enter)
+			kit.Muted(o.Empty).Key("empty").Style(kit.Enter)
 			return
 		}
+		// 重复的颜色按出现次序编号：同一色值出现两次，两张色块也得各有身份。
+		type chip struct {
+			col s.Color
+			key recentKey
+		}
+		list := make([]chip, len(shown))
 		for i, col := range shown {
-			b := kit.Press(ui.ButtonBase().Label(hexOf(col)).Tooltip(hexOf(col)).Style(s.Width(size), s.Height(size)).Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius))).Key(recentKey{col, i - slices.Index(shown, col)})
-			ring := s.Palette.Accent.Alpha(0)
-			if col == *value {
-				ring = s.Palette.Accent
-			}
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.BorderWidth(2), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ring }, ui.Snappy).Get)).Transition(slide).Children(func() {
-				swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
+			list[i] = chip{col, recentKey{col, i - slices.Index(shown, col)}}
+		}
+		ui.For(list, func(r chip) recentKey { return r.key }, func(r chip) {
+			b := kit.Press(ui.ButtonBase().Label(hexOf(r.col)).Tooltip(hexOf(r.col)).
+				Style(s.Width(size), s.Height(size), s.Padding(t.Space(0.5)), s.Radius(t.Radius)))
+			ring := ui.AnimateColorTo(func() s.Color {
+				if chosen.Get() == r.col {
+					return s.Palette.Accent
+				}
+				return s.Palette.Accent.Alpha(0)
+			}, ui.Snappy)
+			b.Style(s.BorderWidth(2), s.BorderColor(ring.Get)).Children(func() {
+				swatch(r.col, size-t.Space(1)-4, size-t.Space(1)-4)
 			})
 			kit.Click(b, sound.Select, func() {
-				*value = col
+				chosen.Set(r.col)
+				*value = r.col
 				root.SetChanged()
-				kit.Log("RecentColors", "picked", "index", i)
+				kit.Log("RecentColors", "picked", "color", hexOf(r.col))
 			})
-		}
+		})
 	})
 }

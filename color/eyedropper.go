@@ -20,46 +20,46 @@ func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
 	if c.Direction() == ui.RightToLeft {
 		back, forth = forth, back
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
-		strip := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorCrosshair)))
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+		strip := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(w), s.Height(h),
+			s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+			s.Cursor(s.CursorCrosshair)))
+		hot := kit.Hover(strip)
+		// 选中的格子住进信号：指针、方向键和点按都改它，色块与高亮跟着变。
 		at := ui.NewSignal(0)
-		*at = min(*at, len(colors)-1)
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		switch {
-		case strip.Shortcut(0, back):
-			*at = max(0, *at-1)
-		case strip.Shortcut(0, forth):
-			*at = min(len(colors)-1, *at+1)
-		}
-		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-		if x, _, over := strip.PointerPosition(); over {
-			*at = min(len(colors)-1, max(0, int(x/cell)))
-		}
-		// TODO(mygo 1.0): this handler changes *value, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		picked := ui.NewSignal(*value)
+		pick := func(i int) { at.Set(min(len(colors)-1, max(0, i))) }
+		strip.OnShortcut(0, back, func() { pick(at.Peek() - 1) })
+		strip.OnShortcut(0, forth, func() { pick(at.Peek() + 1) })
+		strip.OnPointerMove(func(x, _ float32) { pick(int(x / cell)) })
 		strip.OnClick(func() {
-			*value = colors[*at]
+			i := at.Peek()
+			picked.Set(colors[i])
+			*value = colors[i]
 			root.SetChanged()
 			sound.Play(sound.Pop)
-			kit.Log("Eyedropper", "picked", "index", *at)
+			kit.Log("Eyedropper", "picked", "index", i)
 		})
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		i, focus := *at, strip.Focused() || strip.Hovered()
+		// Draw 不订阅绑定：把选中格与焦点在 Effect 里读成快照，再让 strip 重画。
+		shown, ring := 0, false
+		ui.Effect(func() {
+			shown = at.Get()
+			ring = strip.Focused() || hot.Get()
+			strip.Repaint()
+		})
 		strip.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			for k, col := range colors {
 				p.Fill(ui.Rect{X: r.X + float32(k)*cell, Y: r.Y, W: cell + 0.5, H: r.H}, col, 0)
 			}
-			if focus {
-				p.Border(ui.Rect{X: r.X + float32(i)*cell + 1, Y: r.Y + 1, W: cell - 2, H: r.H - 2}, s.Palette.Background, 2, t.Radius/2)
+			if ring {
+				p.Border(ui.Rect{X: r.X + float32(shown)*cell + 1, Y: r.Y + 1, W: cell - 2, H: r.H - 2}, s.Palette.Background, 2, t.Radius/2)
 			}
 		}))
-		loupe := swatch(colors[i], t.Space(12), t.Space(12)).Style(s.Radius(999))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		k := 1 + 0.1*loupe.AnimateTo("hot", unit(focus), ui.Bouncy)
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		loupe.Style(s.ScaleX(k), s.ScaleY(k))
-		swatch(*value, t.Space(6), t.Space(6))
+		loupe := swatchOf(func() s.Color { return colors[at.Get()] }, hexOf(colors[at.Peek()]), t.Space(12), t.Space(12)).Style(s.Radius(999))
+		// 悬停或拿住焦点时放大镜鼓一点，动画值接到样式上。
+		grow := ui.AnimateTo(func() float32 { return 1 + 0.1*unit(strip.Focused() || hot.Get()) }, ui.Bouncy)
+		loupe.Style(s.ScaleX(grow.Get), s.ScaleY(grow.Get))
+		swatchOf(picked.Get, hexOf(picked.Peek()), t.Space(6), t.Space(6))
 	})
 }

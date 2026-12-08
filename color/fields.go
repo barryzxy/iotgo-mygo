@@ -8,33 +8,63 @@ import (
 )
 
 // popover shows MyGo's picker for value below anchor.
-func popover(anchor ui.Element, open *bool, value *s.Color) (changed bool) {
-	ui.Popover(anchor, open, func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		changed = ui.ColorPicker(value).Changed()
+//
+// 弹层里改的是信号；调用方的颜色指针在每次变化时一并写回。
+func popover(anchor ui.Element, open *ui.Signal[bool], col *ui.Signal[s.Color], value *s.Color) {
+	ui.Popover(anchor, open, func(panel ui.Element) {
+		ui.ColorPicker(col).OnChange(func() {
+			*value = col.Peek()
+			anchor.SetChanged()
+		})
 	})
-	return changed
 }
 
-// triple lays out three named number inputs.
-func triple(names [3]string, vals *[3]float64, his, steps [3]float64) (changed bool) {
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	for i := range vals {
+// triple lays out three number inputs over vals.
+//
+// 1.0 的输入件吃信号：三格各有自己的信号，改一格就写回三格再合成颜色交给 col；
+// 颜色从别处变（取色器、外部换了颜色）时，Watch 把三格拉回来。
+func triple(names [3]string, col *ui.Signal[s.Color], vals *ui.Signal[[3]float64], his, steps [3]float64, build func([3]float64) s.Color) {
+	for i := range names {
+		i := i
 		ui.Field(names[i], func() {
-			// TODO(mygo 1.0): ui.NumberInput takes a signal in 1.0, not a pointer: keep vals[i] in a *ui.Signal and pass it
-			changed = kit.Changed(ui.NumberInput(&vals[i], 0, his[i], steps[i]), sound.Tick) || changed
+			cell := ui.NewSignal(vals.Peek()[i])
+			ui.Watch(func() float64 { return vals.Get()[i] }, func(v, _ float64) { cell.Set(v) })
+			ui.NumberInput(cell, 0, his[i], steps[i]).OnChange(func() {
+				v := vals.Peek()
+				v[i] = cell.Peek()
+				// 先写三格再合成：kept 用它判断这次颜色变化是不是三格自己造的。
+				vals.Set(v)
+				col.Set(build(v))
+				sound.Play(sound.Tick)
+			})
 		}).Key(i)
 	}
-	return changed
 }
 
-// kept holds numbers until the color changes from outside.
-func kept(root ui.Element, value *s.Color, split func(s.Color) [3]float64) (*[3]float64, *s.Color) {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	vals := ui.NewSignal(split(*value))
-	made := ui.NewSignal(*value)
-	if *value != *made {
-		*vals, *made = split(*value), *value
-	}
-	return vals, made
+// tracked keeps a component's color in a signal and writes it back to the
+// caller's pointer as it changes.
+func tracked(root ui.Element, value *s.Color, name string) *ui.Signal[s.Color] {
+	col := ui.NewSignal(*value)
+	ui.Watch(col.Get, func(c s.Color, _ s.Color) {
+		*value = c
+		root.SetChanged()
+		kit.Log(name, "changed")
+	})
+	return col
+}
+
+// kept holds the three numbers the inputs show; col is what they make.
+//
+// 1.0 下颜色只是三格的像，数字才是权威：灰没有色相、sRGB 之外的色度会被夹掉，
+// 从颜色回算就把用户刚输的东西磨没了（灰色里丢色相、0.37 的色度回读成边界值）。
+// 所以只在颜色从别处变时回算，且合成得的颜色原样回来时不回算，免得自己的写回也磨掉数字。
+func kept(col *ui.Signal[s.Color], split func(s.Color) [3]float64, build func([3]float64) s.Color) *ui.Signal[[3]float64] {
+	vals := ui.NewSignal(split(col.Peek()))
+	ui.Watch(col.Get, func(c s.Color, _ s.Color) {
+		if build(vals.Peek()) == c {
+			return
+		}
+		vals.Set(split(c))
+	})
+	return vals
 }

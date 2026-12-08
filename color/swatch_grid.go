@@ -29,37 +29,39 @@ func SwatchGrid(label string, colors []s.Color, value *s.Color, o SwatchGridOpti
 	}
 	t := c.Theme()
 	size, gap := t.Space(8), t.Space(1.5)
-	pick := slices.Index(colors, *value)
-	shown, changed := pick, false
-	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .MaxWidth(float32(o.Columns)*(size+gap) - gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
+	// 选中的下标住进信号：RadioBase 在 1.0 吃信号，环也读它画。
+	sel := ui.NewSignal(slices.Index(colors, *value))
+	var root ui.Element
+	root = ui.RadioGroup(func() {
 		for i, col := range colors {
+			i, col := i, col
 			name := hexOf(col)
 			if o.Names != nil {
 				name = o.Names[i]
 			}
-			// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep pick in a *ui.Signal and pass it
-			b := kit.Press(ui.RadioBase(&pick, i).Label(name).Tooltip(name).Style(s.Width(size), s.Height(size)).Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius))).Key(i)
-			ring := s.Palette.Accent.Alpha(0)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if i == shown {
-				ring = s.Palette.Accent
-			} else if b.Hovered() {
-				ring = s.Palette.Border
-			}
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.BorderWidth(2), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ring }, ui.Snappy).Get)).Children(func() {
+			b := kit.Press(ui.RadioBase(sel, i).Label(name).Tooltip(name).
+				Style(s.Width(size), s.Height(size), s.Padding(t.Space(0.5)), s.Radius(t.Radius))).Key(i)
+			hot := kit.Hover(b)
+			ring := ui.AnimateColorTo(func() s.Color {
+				if sel.Get() == i {
+					return s.Palette.Accent
+				}
+				if hot.Get() {
+					return s.Palette.Border
+				}
+				return s.Palette.Accent.Alpha(0)
+			}, ui.Snappy)
+			b.Style(s.BorderWidth(2), s.BorderColor(ring.Get)).Children(func() {
 				swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 			})
-			changed = kit.Changed(b, sound.Select) || changed
+			// 点按与方向键都走 RadioBase 的选值：OnChange 里写回调用方的颜色。
+			b.OnChange(func() {
+				*value = colors[sel.Peek()]
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("SwatchGrid", "picked", "index", sel.Peek())
+			})
 		}
 	}).Label(label).Style(s.Direction(s.Horizontal), s.Wrap(true), s.Gap(gap), s.MaxWidth(float32(o.Columns)*(size+gap)-gap))
-	if changed {
-		*value = colors[pick]
-		root.SetChanged()
-		kit.Log("SwatchGrid", "picked", "index", pick)
-	}
 	return root
 }

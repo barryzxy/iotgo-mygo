@@ -21,10 +21,8 @@ func retype(tt *ui.Tester, s string) {
 func TestPickerCuesOnClose(t *testing.T) {
 	value, changed := style.RGB(200, 40, 40), 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ColorPicker("Brand", &value).Changed() {
-			changed++
-		}
+		// 1.0 没有 .Changed()：数件自己的 OnChange。
+		ColorPicker("Brand", &value).OnChange(func() { changed++ })
 	}, 500, 600)
 	before := baseline()
 	click(t, tt, "Brand")
@@ -115,10 +113,7 @@ func TestOklchFieldsGamut(t *testing.T) {
 func TestHueRing(t *testing.T) {
 	hue, changed := 0.0, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if HueRing("Hue", &hue).Changed() {
-			changed++
-		}
+		HueRing("Hue", &hue).OnChange(func() { changed++ })
 	}, 300, 300)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
@@ -131,9 +126,10 @@ func TestHueRing(t *testing.T) {
 	}
 	cues(t, before, slices.Repeat([]sound.Cue{sound.Tick}, 16)...)
 	r := find(t, tt, "Hue")
-	tt.Press(r.X+r.W-6, r.Y+r.H/2)
+	edge := ui.Point{X: r.X + r.W - 6, Y: r.Y + r.H/2}
+	tt.Press(edge, 0)
 	tt.Frame()
-	tt.Release(r.X+r.W-6, r.Y+r.H/2)
+	tt.Release(edge)
 	tt.Frame()
 	if math.Abs(hue-90) > 3 {
 		t.Errorf("press at the right: hue %v", hue)
@@ -145,19 +141,19 @@ func TestShadePadKeepsHue(t *testing.T) {
 	value := fromHSV(200, 0.5, 0.5, 255)
 	tt := ui.NewTester(func() { ShadePad("Shade", &value) }, 400, 300)
 	r := find(t, tt, "Shade")
-	at := func(fx, fy float32) {
-		tt.Press(r.X+r.W*fx, r.Y+r.H*fy)
+	tap := func(fx, fy float32) {
+		tt.Press(at(r, fx, fy), 0)
 		tt.Frame()
-		tt.Release(r.X+r.W*fx, r.Y+r.H*fy)
+		tt.Release(at(r, fx, fy))
 		tt.Frame()
 	}
 	baseline()
-	at(0.999, 0.001)
+	tap(0.999, 0.001)
 	if _, s, v := hsv(value); s < 0.98 || v < 0.98 {
 		t.Errorf("top right: %v", value)
 	}
-	at(0.001, 0.999)
-	at(0.5, 0.5)
+	tap(0.001, 0.999)
+	tap(0.5, 0.5)
 	if h, _, _ := hsv(value); math.Abs(h-200) > 3 {
 		t.Errorf("hue after black: %v (%v)", h, value)
 	}
@@ -193,10 +189,7 @@ func TestSwatchGrid(t *testing.T) {
 	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255)}
 	value, changed := colors[0], 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SwatchGrid("Swatches", colors, &value, SwatchGridOptions{}).Changed() {
-			changed++
-		}
+		SwatchGrid("Swatches", colors, &value, SwatchGridOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	click(t, tt, "#00FF00")
@@ -214,19 +207,20 @@ func TestGradientEditor(t *testing.T) {
 	tt := ui.NewTester(func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) }, 500, 200)
 	before := baseline()
 	bar := find(t, tt, "Fill")
-	tt.ClickAt(bar.X+bar.W/2, bar.Y+bar.H/2)
+	tt.ClickAt(ui.Point{X: bar.X + bar.W/2, Y: bar.Y + bar.H/2})
 	tt.Frame()
 	if len(stops) != 3 || math.Abs(float64(stops[2].At-0.5)) > 0.02 {
 		t.Fatalf("stops %v", stops)
 	}
 	cues(t, before, sound.Pop)
 	h := find(t, tt, "Stop at 0%")
-	tt.Press(h.X+h.W/2, h.Y+h.H/2)
+	start := ui.Point{X: h.X + h.W/2, Y: h.Y + h.H/2}
+	tt.Press(start, 0)
 	for i := 1; i <= 8; i++ {
-		tt.Move(h.X+h.W/2+bar.W/4*float32(i)/8, h.Y+h.H/2)
+		tt.MoveTo(ui.Point{X: start.X + bar.W/4*float32(i)/8, Y: start.Y})
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.Release(h.X+h.W/2+bar.W/4, h.Y+h.H/2)
+	tt.Release(ui.Point{X: start.X + bar.W/4, Y: start.Y})
 	tt.Frame()
 	if math.Abs(float64(stops[0].At-0.25)) > 0.03 {
 		t.Errorf("dragged stop at %v", stops[0].At)
@@ -241,7 +235,11 @@ func TestRecentColors(t *testing.T) {
 	a, b := style.RGB(255, 0, 0), style.RGB(0, 0, 255)
 	colors := []style.Color{a, b, a}
 	value := a
-	tt := ui.NewTester(func() { RecentColors("Recent", colors, &value, RecentColorsOptions{}) }, 500, 100)
+	// 视图只装配一轮：列表换成信号喂进 DynamicOn，新色块才进得来。
+	gen := ui.NewSignal(0)
+	tt := ui.NewTester(func() {
+		ui.DynamicOn(gen.Get, func(int) { RecentColors("Recent", colors, &value, RecentColorsOptions{}) })
+	}, 500, 100)
 	before := baseline()
 	click(t, tt, "#0000FF")
 	if value != b {
@@ -249,12 +247,14 @@ func TestRecentColors(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	colors = append([]style.Color{style.RGB(0, 200, 0)}, colors...)
+	gen.Set(1)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !framePending(tt) {
 		t.Error("the new color did not slide in")
 	}
 	settles(t, tt, "RecentColors")
 	colors = nil
+	gen.Set(2)
 	tt.Frame()
 	if !tt.HasText("No recent colors") {
 		t.Errorf("empty %q", tt.Texts())
@@ -284,7 +284,7 @@ func TestEyedropper(t *testing.T) {
 	tt := ui.NewTester(func() { Eyedropper("Strip", colors, &value) }, 600, 200)
 	r := find(t, tt, "Strip")
 	before := baseline()
-	tt.ClickAt(r.X+r.W*0.6, r.Y+r.H/2)
+	tt.ClickAt(at(r, 0.6, 0.5))
 	tt.Frame()
 	if value != colors[2] {
 		t.Errorf("click at 60%%: %v", value)
@@ -330,38 +330,39 @@ func TestPaintStaysInside(t *testing.T) {
 	}
 }
 
-func TestEyedropperPaletteShrinks(t *testing.T) {
+// Eyedropper keeps its place after the pointer leaves, and the keys pick from there.
+func TestEyedropperKeys(t *testing.T) {
 	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255), style.RGB(0, 0, 0)}
 	value := colors[0]
 	tt := ui.NewTester(func() { Eyedropper("Strip", colors, &value) }, 600, 200)
 	r := find(t, tt, "Strip")
-	tt.Move(r.X+r.W-4, r.Y+r.H/2)
-	tt.Frame()
-	tt.Move(r.X, r.Y+r.H+60)
-	tt.Frame()
-	colors = colors[:1]
-	tt.Frame()
+	// 悬到最右一格再离开：选中格停在原处，方向键从那里往回走。
+	tt.MoveTo(at(r, 0.9, 0.5))
+	tt.MoveTo(ui.Point{X: r.X, Y: r.Y + r.H + 60})
 	tt.Key(0, ui.KeyTab)
+	tt.Key(0, ui.KeyLeft)
+	tt.Key(0, ui.KeyLeft)
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if value != colors[0] {
-		t.Errorf("after shrink picked %v", value)
+	if value != colors[1] {
+		t.Errorf("after hover and two lefts picked %v", value)
 	}
 }
 
+// ShadePad keeps the hue the pointer is not on.
 func TestShadePadHueHolds(t *testing.T) {
 	value := style.RGB(0, 170, 255)
 	tt := ui.NewTester(func() { ShadePad("Shade", &value) }, 400, 300)
 	r := find(t, tt, "Shade")
-	at := func(s, v float32) {
-		tt.Press(r.X+r.W*s, r.Y+r.H*(1-v))
+	tap := func(s, v float32) {
+		tt.Press(at(r, s, 1-v), 0)
 		tt.Frame()
-		tt.Release(r.X+r.W*s, r.Y+r.H*(1-v))
+		tt.Release(at(r, s, 1-v))
 		tt.Frame()
 	}
 	h0, _, _ := hsv(value)
-	at(0.01, 0.5)
-	at(0.8, 0.5)
+	tap(0.01, 0.5)
+	tap(0.8, 0.5)
 	if h, _, _ := hsv(value); math.Abs(h-h0) > 1.5 {
 		t.Errorf("hue drifted from %v to %v", h0, h)
 	}

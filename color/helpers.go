@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -60,8 +61,9 @@ func fromHSV(h, s, v float64, a uint8) style.Color {
 		k := math.Mod(n+h/60, 6)
 		return uint8((v-v*s*max(0, min(k, 4-k, 1)))*255 + 0.5)
 	}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: f(5), G: f(3), B: f(1), A: a}
+	// 1.0 的 Color 字面量不带 set 标记，落到样式属性上会被当作没设；
+	// 合成色一律走构造器，透明度按字节换回 0..1。
+	return style.RGBA(f(5), f(3), f(1), float32(a)/255)
 }
 
 // hsl splits c into hue degrees, saturation and lightness.
@@ -82,8 +84,8 @@ func fromHSL(h, s, l float64, a uint8) style.Color {
 		m := math.Mod(n+h/30, 12)
 		return uint8((l-k*max(-1, min(m-3, 9-m, 1)))*255 + 0.5)
 	}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: f(0), G: f(8), B: f(4), A: a}
+	// 同 fromHSV：合成色走构造器，才带得动 set 标记。
+	return style.RGBA(f(0), f(8), f(4), float32(a)/255)
 }
 
 // oklab turns c into Oklab lightness, a and b.
@@ -156,8 +158,8 @@ var sim = [3][9]float64{
 func seen(c style.Color, k int) style.Color {
 	m := sim[k]
 	r, g, b := lin(c.R), lin(c.G), lin(c.B)
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: enc(m[0]*r + m[1]*g + m[2]*b), G: enc(m[3]*r + m[4]*g + m[5]*b), B: enc(m[6]*r + m[7]*g + m[8]*b), A: c.A}
+	// 同 fromHSV：合成色走构造器，才带得动 set 标记。
+	return style.RGBA(enc(m[0]*r+m[1]*g+m[2]*b), enc(m[3]*r+m[4]*g+m[5]*b), enc(m[6]*r+m[7]*g+m[8]*b), float32(c.A)/255)
 }
 
 // checker paints a two-tone check under translucent colors.
@@ -173,19 +175,27 @@ func checker(p *ui.Painter, r ui.Rect, t *ui.Theme) {
 	}
 }
 
-// swatch is a chip of col over a check.
+// swatch is a chip of col over a check, for a color that stays put.
 func swatch(col style.Color, w, h float32) ui.Element {
+	return swatchOf(func() style.Color { return col }, hexOf(col), w, h)
+}
+
+// swatchOf is a chip whose fill follows get.
+//
+// 1.0 的 Draw 不订阅绑定，「颜色变了就重画」得另走一条通道：Effect 里读 get，
+// 读到变化就 Repaint，绘制只吃这份缓存下来的值，不在 Draw 里读信号。
+func swatchOf(get func() style.Color, label string, w, h float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.NoShrink(true), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Role(ui.RoleImage).Label(hexOf(col))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	shown := b.AnimateColor("col", col, ui.Snappy)
-	return b.Draw(func(p *ui.Painter, r ui.Rect) {
-		p.Clip(r, t.Radius, func() {
-			checker(p, r, t)
-			p.Fill(r, shown, 0)
-		})
-	})
+	b := ui.Box().Style(style.Width(w), style.Height(h), style.NoShrink(true),
+		style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+		Role(ui.RoleImage).Label(label)
+	shown := get()
+	ui.Effect(func() { shown = get(); b.Repaint() })
+	return b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		checker(p, r, t)
+		p.Fill(r, shown, 0)
+	}))
 }
 
 // def sets an empty copy field to its English default.

@@ -2,7 +2,6 @@ package color
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	s "github.com/egoist/mygo/style"
@@ -15,7 +14,7 @@ type PaletteOptions struct {
 	Steps int
 }
 
-// Palette shows shades of base's hue; they grow in.
+// Palette shows shades of base's hue; the series grows in as it appears.
 func Palette(base s.Color, o PaletteOptions) ui.Element {
 	c := ui.Current()
 	if o.Steps == 0 {
@@ -26,12 +25,15 @@ func Palette(base s.Color, o PaletteOptions) ui.Element {
 	}
 	t := c.Theme()
 	_, ch, h := oklch(base)
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1))).Role(ui.RoleList).Label(hexOf(base)).Children(func() {
+	// 入场挂在整排上：s.Enter 要父级上一帧已经布局过，而重建时父级才是老节点，
+	// 逐格的 kit.Arrive 会永远落在静止位——错峰出场只在这种重建里存在，也就等于没有。
+	// 所以整排出现时一起长大，错峰留给以后真有稳定父级的列表。
+	row := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)))
+	return kit.Arrive(row, s.Transform{Scale: 0.6}, 0).Role(ui.RoleList).Label(hexOf(base)).Children(func() {
 		for i := range o.Steps {
 			l := 0.95 - 0.7*float64(i)/float64(o.Steps-1)
 			shade := s.Oklch(float32(l), float32(ch), float32(h)).SRGB()
-			kit.Arrive(swatch(shade, t.Space(9), t.Space(12)), s.Transform{Scale: 0.6}, time.Duration(i)*40*time.Millisecond).Key(i)
+			swatch(shade, t.Space(9), t.Space(12)).Key(i)
 		}
 	})
 }

@@ -15,31 +15,45 @@ func AlphaSlider(label string, value *style.Color) ui.Element {
 	}
 	t := c.Theme()
 	pad, track := t.Space(3), t.Space(3)
-	a := float64(value.A) / 255
-	// TODO(mygo 1.0): ui.SliderBase takes a signal in 1.0, not a pointer: keep a in a *ui.Signal and pass it
-	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .PaddingX(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingX(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	s := ui.SliderBase(&a, 0, 1, ui.SliderOptions{Step: 0.01}).Label(label).Style(style.Width(t.Space(64)), style.Height(t.Space(6)), style.Padding(0, pad, 0, pad))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	step := ui.NewSignal[int](int(value.A) / 13)
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-	_, _, held := s.Dragged()
-	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+	// 滑块在 1.0 里吃信号：不透明度放进信号，改动写回调用方的颜色。
+	a := ui.NewSignal(float64(value.A) / 255)
+	step := ui.NewSignal(int(value.A) / 13)
+	s := ui.SliderBase(a, 0, 1, ui.SliderOptions{Step: 0.01}).Label(label).
+		Style(style.Width(t.Space(64)), style.Height(t.Space(6)), style.Padding(0, pad, 0, pad))
+	// 键盘每按一步都要响：SliderBase 自己吃方向键，而 1.0 里后注册的 OnKey 先跑
+	// （engine 把新处理函数接在旧的前面），所以这里只先打个标记再放行，
+	// OnChange 里据此绕开「每跨一档才响」的拖动收声规则。
+	keyed := false
+	s.OnKey(func(k ui.KeyEvent) bool {
+		switch k.Key {
+		case ui.KeyLeft, ui.KeyRight, ui.KeyUp, ui.KeyDown, ui.KeyPageUp, ui.KeyPageDown, ui.KeyHome, ui.KeyEnd:
+			keyed = k.Mods == 0
+		}
+		return false
+	})
+	s.OnPointer(func(ev ui.PointerEvent) {
+		if ev.Kind == ui.PointerPress {
+			keyed = false
+		}
+	})
 	s.OnChange(func() {
-		value.A = uint8(a*255 + 0.5)
-		if n := int(value.A) / 13; !held || n != step.Peek() {
+		value.A = uint8(a.Peek()*255 + 0.5)
+		if n := int(value.A) / 13; keyed || n != step.Peek() {
 			step.Set(n)
 			sound.Play(sound.Tick)
 			kit.Log("AlphaSlider", "moved", "step", n)
 		}
+		keyed = false
 	})
 	rtl := c.Direction() == ui.RightToLeft
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	shown := s.AnimateTo("a", float32(a), ui.Snappy)
+	held := kit.Pressed(s)
+	shown := ui.AnimateTo(func() float32 { return float32(a.Get()) }, ui.Snappy)
+	grip := ui.AnimateTo(func() float32 { return unit(held.Get()) }, ui.Snappy)
 	opaque := *value
 	opaque.A = 255
-	grip := s.AnimateTo("grip", unit(held), ui.Snappy)
+	// 绘制不订阅绑定：这两条 Effect 把值的变化换成重画，Draw 里只 Peek。
+	ui.Effect(func() { shown.Get(); s.Repaint() })
+	ui.Effect(func() { grip.Get(); s.Repaint() })
 	return s.Draw(func(p *ui.Painter, r ui.Rect) {
 		bar := ui.Rect{X: r.X + pad, Y: r.Y + (r.H-track)/2, W: r.W - 2*pad, H: track}
 		from, to := opaque.Alpha(0), opaque
@@ -50,12 +64,12 @@ func AlphaSlider(label string, value *style.Color) ui.Element {
 			checker(p, bar, t)
 			p.FillGradient(bar, ui.LinearGradient{From: from, To: to, Angle: 90}, 0)
 		})
-		x := bar.X + bar.W*shown
+		x := bar.X + bar.W*shown.Peek()
 		if rtl {
-			x = bar.X + bar.W*(1-shown)
+			x = bar.X + bar.W*(1-shown.Peek())
 		}
 		var k ui.Path
-		p.FillPath(k.Circle(x, r.Y+r.H/2, (r.H/2-1)*(0.85+0.15*grip)), style.Palette.Background)
+		p.FillPath(k.Circle(x, r.Y+r.H/2, (r.H/2-1)*(0.85+0.15*grip.Peek())), style.Palette.Background)
 		p.StrokePath(&k, 1, style.Palette.Border)
 	})
 }

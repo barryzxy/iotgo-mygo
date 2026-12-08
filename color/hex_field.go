@@ -21,30 +21,35 @@ func HexField(label string, value *s.Color, o HexFieldOptions) ui.Element {
 	}
 	def(&o.Invalid, "Use #RGB, #RRGGBB or #RRGGBBAA")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.End))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// 文本是唯一状态：输入合法就写回调用方的颜色，不合法就把提示挂出来。
 	text := ui.NewSignal(hexOf(*value))
-	synced := ui.NewSignal(*value)
-	if *value != *synced {
-		*text, *synced = hexOf(*value), *value
-	}
+	// 读 text 就算订阅：调用它的绑定跟着输入走，不必再包一层 memo。
+	parsed := func() (s.Color, bool) { return parseHex(text.Get()) }
 	return root.Children(func() {
-		swatch(*value, t.Space(9), t.Space(9))
-		bad := ""
+		swatchOf(func() s.Color {
+			if col, ok := parsed(); ok {
+				return col
+			}
+			return *value
+		}, hexOf(*value), t.Space(9), t.Space(9))
 		ui.Field(label, func() {
-			// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextInput(text).Style(s.Width(t.Space(36)))
-			col, ok := parseHex(*text)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if !ok {
-				bad = o.Invalid
-			} else if in.Changed() && col != *value {
-				*value, *synced = col, col
+			in.OnChange(func() {
+				col, ok := parseHex(text.Peek())
+				if !ok || col == *value {
+					return
+				}
+				*value = col
 				root.SetChanged()
 				sound.Play(sound.Tick)
 				kit.Log("HexField", "changed")
+			})
+		}).Error(func() string {
+			if _, ok := parsed(); ok {
+				return ""
 			}
-		}).Error(bad)
+			return o.Invalid
+		})
 	})
 }

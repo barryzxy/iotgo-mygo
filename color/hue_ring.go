@@ -18,38 +18,48 @@ func HueRing(label string, hue *float64) ui.Element {
 	}
 	t := c.Theme()
 	size, w := t.Space(36), t.Space(4)
-	root := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	step := ui.NewSignal[int](int(*hue / 15))
+	root := ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true),
+		style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
+	// 角度住进信号：指针与方向键都改它，刻度与圆点读它画。
+	ang := ui.NewSignal(*hue)
+	step := ui.NewSignal(int(*hue / 15))
 	set := func(h float64, keyed bool) {
-		if h = math.Mod(h+360, 360); h == *hue {
+		if h = math.Mod(h+360, 360); h == ang.Peek() {
 			return
 		}
+		ang.Set(h)
 		*hue = h
 		root.SetChanged()
+		// 每跨过 15 度才响一声：转动时逐度都响太吵。
 		if s := int(h / 15); keyed || s != step.Peek() {
 			step.Set(s)
 			sound.Play(sound.Tick)
 			kit.Log("HueRing", "turned", "step", s)
 		}
 	}
-	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-	switch {
-	case root.Shortcut(0, ui.KeyRight) || root.Shortcut(0, ui.KeyUp):
-		set(math.Floor(*hue)+1, true)
-	case root.Shortcut(0, ui.KeyLeft) || root.Shortcut(0, ui.KeyDown):
-		set(math.Ceil(*hue)-1, true)
-	}
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-	_, _, held := root.Dragged()
-	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-	if x, y, _ := root.PointerPosition(); held {
-		set(math.Atan2(float64(x-size/2), float64(size/2-y))*180/math.Pi, false)
-	}
-	root.Range(0, 360, *hue).Step(1)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	knob := (w/2 - 1) * (0.87 + 0.13*root.AnimateTo("grip", unit(held), ui.Snappy))
-	h := *hue
+	root.OnShortcut(0, ui.KeyRight, func() { set(math.Floor(ang.Peek())+1, true) })
+	root.OnShortcut(0, ui.KeyUp, func() { set(math.Floor(ang.Peek())+1, true) })
+	root.OnShortcut(0, ui.KeyLeft, func() { set(math.Ceil(ang.Peek())-1, true) })
+	root.OnShortcut(0, ui.KeyDown, func() { set(math.Ceil(ang.Peek())-1, true) })
+	// 按下与拖动都走 OnPointer：按在环上就转过去，拖出边界也还跟着。
+	root.OnPointer(func(ev ui.PointerEvent) {
+		if ev.Kind == ui.PointerCancel || ev.Button != 0 {
+			return
+		}
+		set(math.Atan2(float64(ev.X-size/2), float64(size/2-ev.Y))*180/math.Pi, false)
+	})
+	root.Range(0, 360, func() float64 { return ang.Get() }).Step(1)
+	// Draw 不订阅绑定：把角度与握持状态在 Effect 里读成快照，再让环重画。
+	shown, held := ang.Peek(), kit.Pressed(root)
+	grow := ui.AnimateTo(func() float32 { return 0.87 + 0.13*unit(held.Get()) }, ui.Snappy)
+	ui.Effect(func() {
+		shown = ang.Get()
+		root.Repaint()
+	})
+	ui.Effect(func() {
+		grow.Get()
+		root.Repaint()
+	})
 	stops := make([]ui.GradientStop, 7)
 	for i := range stops {
 		stops[i] = ui.GradientStop{Color: fromHSV(float64(i)*60, 1, 1, 255), At: float32(i) / 6}
@@ -59,11 +69,11 @@ func HueRing(label string, hue *float64) ui.Element {
 		var band ui.Path
 		p.StrokePathConicGradient(band.Circle(cx, cy, rad), w, ui.ConicGradient{Stops: stops})
 		var core ui.Path
-		p.FillPath(core.Circle(cx, cy, rad-w), fromHSV(h, 1, 1, 255))
-		a := h * math.Pi / 180
+		p.FillPath(core.Circle(cx, cy, rad-w), fromHSV(shown, 1, 1, 255))
+		a := shown * math.Pi / 180
 		kx, ky := cx+rad*float32(math.Sin(a)), cy-rad*float32(math.Cos(a))
 		var k ui.Path
-		p.FillPath(k.Circle(kx, ky, knob), style.Palette.Background)
+		p.FillPath(k.Circle(kx, ky, (w/2-1)*grow.Peek()), style.Palette.Background)
 		p.StrokePath(&k, 2, style.Palette.Text)
 	}))
 }

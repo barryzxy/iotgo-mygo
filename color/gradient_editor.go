@@ -32,76 +32,106 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 	def(&o.Stop, "Stop at %.0f%%")
 	t := c.Theme()
 	w, h, hs := t.Space(72), t.Space(8), t.Space(5)
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1))).Label(label)
+	// 停止点住进信号：加点与拖动都改它，色条与把手读它画；count 只管把手的增删。
+	all := ui.NewSignalFunc(slices.Clone(*stops), func(a, b []ui.GradientStop) bool { return slices.Equal(a, b) })
+	count := ui.NewSignal(len(*stops))
 	return root.Children(func() {
-		bar := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(w), style.Height(h)).Style(style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
-		// TODO(mygo 1.0): this handler changes *stops, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		bar.OnClick(func() {
-			at := float32(0.5)
-			// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-			if x, _, over := bar.PointerPosition(); over {
-				at = max(0, min(x/w, 1))
+		bar := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(w), style.Height(h),
+			style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
+		// 按在色条上就插一个停止点：颜色从当前渐变里取，接得上。
+		bar.OnPointer(func(ev ui.PointerEvent) {
+			if ev.Kind != ui.PointerPress || ev.Button != 0 {
+				return
 			}
-			*stops = append(*stops, ui.GradientStop{Color: sample(*stops, at), At: at})
+			at := max(0, min(ev.X/w, 1))
+			next := slices.Clone(all.Peek())
+			next = append(next, ui.GradientStop{Color: sample(next, at), At: at})
+			all.Set(next)
+			count.Set(len(next))
+			*stops = slices.Clone(next)
 			root.SetChanged()
 			sound.Play(sound.Pop)
-			kit.Log("GradientEditor", "added", "stops", len(*stops))
+			kit.Log("GradientEditor", "added", "stops", len(next))
 		})
-		g := ui.LinearGradient{Angle: 90, Stops: sorted(*stops)}
+		// Draw 不订阅绑定：渐变在 Effect 里读成快照，再让色条重画。
+		shown := sorted(all.Peek())
+		ui.Effect(func() {
+			shown = sorted(all.Get())
+			bar.Repaint()
+		})
 		bar.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			checker(p, r, t)
-			p.FillGradient(r, g, 0)
+			p.FillGradient(r, ui.LinearGradient{Angle: 90, Stops: shown}, 0)
 		}))
-		ui.Box().Style(style.Width(w+hs), style.Height(hs)).Children(func() {
-			for i := range *stops {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				handle(root, stops, i, w, hs, o.Stop)
-			}
+		ui.DynamicOn(count.Get, func(n int) {
+			ui.Box().Style(style.Width(w+hs), style.Height(hs)).Children(func() {
+				for i := range n {
+					handle(root, stops, all, i, w, hs, o.Stop)
+				}
+			})
 		})
 	})
 }
 
 // handle is one draggable stop; it cues Drop.
-func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, name string) {
-	s := &(*stops)[i]
-	// TODO(mygo 1.0): .Left(s.At * w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(s.At*w), style.Radius(999), style.BorderWidth(2), style.BorderColor(style.Palette.Text), style.Cursor(style.CursorGrab)).Style(style.Width(hs), style.Height(hs)).
-		Focusable().Role(ui.RoleSlider).Label(fmt.Sprintf(name, s.At*100)).Range(0, 1, float64(s.At))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	held := ui.NewSignal[bool](false)
-	moved := false
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-	if dx, _, ok := b.Dragged(); ok {
-		held.Set(true)
-		if dx != 0 {
-			s.At, moved = max(0, min(s.At+dx/w, 1)), true
+func handle(root ui.Element, stops *[]ui.GradientStop, all *ui.Signal[[]ui.GradientStop], i int, w, hs float32, name string) {
+	// 位置与颜色都从 all 里读；越界给个空值，免得外部缩短了停止点就崩。
+	at := func() ui.GradientStop {
+		if cur := all.Get(); i < len(cur) {
+			return cur[i]
 		}
-	} else if held.Peek() {
-		held.Set(false)
-		sound.Play(sound.Drop)
-		kit.Log("GradientEditor", "dropped", "stop", i)
+		return ui.GradientStop{}
 	}
-	for _, k := range []struct {
-		key  ui.Key
-		step float32
-	}{{ui.KeyLeft, -0.01}, {ui.KeyRight, 0.01}} {
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		if b.Shortcut(0, k.key) {
-			s.At, moved = max(0, min(float32(math.Round(float64((s.At+k.step)*100)))/100, 1)), true
-			sound.Play(sound.Drop)
+	b := ui.Box().Style(style.Position(style.Absolute), style.Top(0),
+		style.Left(func() float32 { return at().At * w }), style.Radius(999),
+		style.BorderWidth(2), style.BorderColor(style.Palette.Text), style.Cursor(style.CursorGrab),
+		style.Width(hs), style.Height(hs)).
+		Focusable().Role(ui.RoleSlider).Label(func() string { return fmt.Sprintf(name, at().At*100) }).
+		Range(0, 1, func() float64 { return float64(at().At) })
+	set := func(v float32) {
+		v = max(0, min(v, 1))
+		next := slices.Clone(all.Peek())
+		if i >= len(next) || next[i].At == v {
+			return
 		}
-	}
-	if moved {
+		next[i].At = v
+		all.Set(next)
+		*stops = slices.Clone(next)
 		root.SetChanged()
 	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	k := 1 + 0.2*b.AnimateTo("grip", unit(held.Peek()), ui.Snappy)
-	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return s.Color }, ui.Snappy).Get)).Style(style.ScaleX(k), style.ScaleY(k))
+	// 按下与拖动都走 OnPointer：抓住把手拖到哪跟到哪，松手响一声。
+	held := ui.NewSignal(false)
+	// 起点在按下那一刻钉住，位移按窗口坐标算：ev.X 是相对把手自己的，
+	// 而把手跟着指针走，用它会一边拖一边把参照系也拖走（位移只走一半）。
+	grab, base := float32(0), float32(0)
+	b.OnPointer(func(ev ui.PointerEvent) {
+		if ev.Kind == ui.PointerCancel || ev.Button != 0 {
+			return
+		}
+		switch ev.Kind {
+		case ui.PointerPress:
+			grab, base = ev.Window.X, at().At
+			held.Set(true)
+		case ui.PointerMove:
+			set(base + (ev.Window.X-grab)/w)
+		case ui.PointerRelease:
+			held.Set(false)
+			sound.Play(sound.Drop)
+			kit.Log("GradientEditor", "dropped", "stop", i)
+		}
+	})
+	nudge := func(step float32) {
+		set(float32(math.Round(float64((at().At+step)*100))) / 100)
+		sound.Play(sound.Drop)
+		kit.Log("GradientEditor", "nudged", "stop", i)
+	}
+	b.OnShortcut(0, ui.KeyLeft, func() { nudge(-0.01) })
+	b.OnShortcut(0, ui.KeyRight, func() { nudge(0.01) })
+	// 握着时胀一点，松手弹回去；颜色跟着它的停止点走。
+	grow := ui.AnimateTo(func() float32 { return 1 + 0.2*unit(held.Get()) }, ui.Snappy)
+	ink := ui.AnimateColorTo(func() style.Color { return at().Color }, ui.Snappy)
+	b.Style(style.Background(ink.Get), style.ScaleX(grow.Get), style.ScaleY(grow.Get))
 }
 
 // sorted copies stops in order along the bar.

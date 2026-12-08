@@ -38,12 +38,18 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 400, 600, 1) }
+func render(view func()) { ui.Render(view, 400, 600, 1) }
+
+// at is the point fx, fy of the way across r, where a pointer lands.
+func at(r ui.Rect, fx, fy float32) ui.Point { return ui.Point{X: r.X + r.W*fx, Y: r.Y + r.H*fy} }
+
+// framePending is whether a frame or an animation is still on its way.
+func framePending(tt *ui.Tester) bool { return tt.FrameRequested() || tt.Animating() }
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if framePending(tt) {
 		t.Errorf("%s still moving", what)
 	}
 }

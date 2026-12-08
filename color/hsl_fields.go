@@ -1,7 +1,6 @@
 package color
 
 import (
-	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,19 +21,18 @@ func HSLFields(label string, value *style.Color, o HSLFieldsOptions) ui.Element 
 		o.Names = [3]string{"H", "S", "L"}
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(2)), style.Align(style.End)).Label(label)
-	vals, made := kept(root, value, func(v style.Color) [3]float64 {
+	col := tracked(root, value, "HSLFields")
+	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算。
+	build := func(v [3]float64) style.Color {
+		return fromHSL(v[0], v[1]/100, v[2]/100, col.Peek().A)
+	}
+	vals := kept(col, func(v style.Color) [3]float64 {
 		h, s, l := hsl(v)
 		return [3]float64{h, s * 100, l * 100}
-	})
+	}, build)
 	return root.Children(func() {
-		swatch(*value, t.Space(9), t.Space(9))
-		if triple(o.Names, vals, [3]float64{360, 100, 100}, [3]float64{1, 1, 1}) {
-			*value = fromHSL(vals[0], vals[1]/100, vals[2]/100, value.A)
-			*made = *value
-			root.SetChanged()
-			kit.Log("HSLFields", "changed")
-		}
+		swatchOf(col.Get, hexOf(*value), t.Space(9), t.Space(9))
+		triple(o.Names, col, vals, [3]float64{360, 100, 100}, [3]float64{1, 1, 1}, build)
 	})
 }

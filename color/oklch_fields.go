@@ -27,32 +27,32 @@ func OklchFields(label string, value *s.Color, o OklchFieldsOptions) ui.Element 
 	}
 	def(&o.Gamut, "Outside sRGB; most screens show the nearest color")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5))).Label(label)
-	vals, made := kept(root, value, func(v s.Color) [3]float64 {
+	col := tracked(root, value, "OklchFields")
+	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算 —— sRGB 之外的色度
+	// 只在数字里活得下来，回算就等于把它夹到边界上，提示也就没了。
+	build := func(v [3]float64) s.Color {
+		return s.Oklch(float32(v[0]/100), float32(v[1]), float32(v[2])).Alpha(float32(col.Peek().A) / 255)
+	}
+	vals := kept(col, func(v s.Color) [3]float64 {
 		l, ch, h := oklch(v)
 		return [3]float64{l * 100, ch, h}
-	})
+	}, build)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
-			swatch(*value, t.Space(9), t.Space(9))
-			if triple(o.Names, vals, [3]float64{100, 0.4, 360}, [3]float64{1, 0.001, 1}) {
-				*value = s.Oklch(float32(vals[0]/100), float32(vals[1]), float32(vals[2])).Alpha(float32(value.A) / 255)
-				*made = *value
-				root.SetChanged()
-				kit.Log("OklchFields", "changed")
-			}
+			swatchOf(col.Get, hexOf(*value), t.Space(9), t.Space(9))
+			triple(o.Names, col, vals, [3]float64{100, 0.4, 360}, [3]float64{1, 0.001, 1}, build)
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if !inSRGB(vals[0]/100, vals[1], vals[2]) {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			ui.Row().Key("gamut").Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.Warning)).Transition(kit.Enter).Children(func() {
-				ui.Icon(icon.Must("triangle-alert")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(o.Gamut).Style(s.FontSize(t.Rem(0.85)))
-			})
-		}
+		// 落在 sRGB 之外才提示：这是绑定，不是建件时算一次的分支。
+		ui.Show(func() bool {
+			v := vals.Get()
+			return !inSRGB(v[0]/100, v[1], v[2])
+		}, func() {
+			ui.Row().Key("gamut").Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.Warning), kit.Enter).
+				Children(func() {
+					ui.Icon(icon.Must("triangle-alert")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+					ui.Text(o.Gamut).Style(s.FontSize(t.Rem(0.85)))
+				})
+		})
 	})
 }
