@@ -16,7 +16,7 @@ func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.
 	if opened == nil || *opened < -1 || *opened >= len(menus) {
 		panic(fmt.Sprintf("navigation: MenuStrip %q needs an open menu or -1", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface)).
 		FocusGroup(ui.Horizontal).Label(label)
 	// One open-signal per menu so ui.Popover can drive each; a trigger click

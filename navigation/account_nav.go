@@ -16,7 +16,7 @@ func AccountNav(name string, image *ui.Bitmap, items []string, picked *int, open
 	if name == "" || len(items) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(items) {
 		panic(fmt.Sprintf("navigation: AccountNav %q needs items, a pick or -1, and open", name))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	sel := ptrInt(picked)

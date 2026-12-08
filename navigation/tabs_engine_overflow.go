@@ -18,7 +18,7 @@ func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 // tabBarBand is the width a kept scrollbar needs.
 func tabBarBand() float32 {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if track := t.ScrollbarStyle.TrackWidth; track > 0 {
 		return track
 	}
@@ -178,7 +178,7 @@ func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, c
 			}
 		}
 	})
-	vertical, color, fade := cfg.axis.vertical(), style.Palette.Background, c.Theme().Space(3)
+	vertical, color, fade := cfg.axis.vertical(), style.Palette.Background, ui.Untrack(c.Theme).Space(3)
 	view.DrawOver(func(p *ui.Painter, r ui.Rect) {
 		offset, limit := track.X(), track.MaxX()
 		if cfg.axis.vertical() {

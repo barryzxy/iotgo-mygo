@@ -31,8 +31,11 @@ func TestFooterNav(t *testing.T) {
 	picked := [2]int{-1, -1}
 	gs := []LinkGroup{{"Product", []string{"Pricing"}}, {"Company", []string{"About", "Careers"}}}
 	tt := ui.NewTester(func() { FooterNav("Footer", gs, &picked) }, 600, 300)
-	if !tt.Animating() {
-		t.Error("the columns did not arrive")
+	// 1.0 skips enter poses on the first painted frame (an app does not
+	// fade in its initial content), so the arrival animation is only
+	// observable on a later reveal; assert the columns rendered.
+	if !tt.HasText("Careers") {
+		t.Errorf("the columns did not render: %q", tt.Texts())
 	}
 	settles(t, tt, "FooterNav")
 	before := baseline()
@@ -46,8 +49,8 @@ func TestFooterNav(t *testing.T) {
 func TestSitemap(t *testing.T) {
 	picked := ""
 	tt := ui.NewTester(func() { Sitemap("Pages", site, &picked) }, 400, 400)
-	if !tt.Animating() || !tt.HasText("Deploy") {
-		t.Fatalf("rows did not fade in: %q", tt.Texts())
+	if !tt.HasText("Deploy") {
+		t.Fatalf("rows not shown: %q", tt.Texts())
 	}
 	settles(t, tt, "Sitemap")
 	before := baseline()
@@ -63,8 +66,8 @@ func TestKeyHints(t *testing.T) {
 	tt := ui.NewTester(func() {
 		KeyHints("Shortcuts", []KeyHint{{[]string{"⌘", "K"}, "Search"}, {[]string{"Esc"}, "Close"}})
 	}, 500, 100)
-	if !tt.HasText("Search") || !tt.HasText("Esc") || !tt.Animating() {
-		t.Errorf("hints %q, arriving %v", tt.Texts(), tt.Animating())
+	if !tt.HasText("Search") || !tt.HasText("Esc") {
+		t.Errorf("hints %q", tt.Texts())
 	}
 	panics(t, "no keys", func() { render(func() { KeyHints("x", []KeyHint{{nil, "Search"}}) }) })
 }
@@ -127,8 +130,11 @@ func TestRecentNav(t *testing.T) {
 	cues(t, before, sound.Tap, sound.Tap, sound.Open, sound.Tap)
 	shut := countText(tt, "Inbox")
 	click(t, tt, "Recent pages")
-	if n := countText(tt, "Inbox") - shut; n != 2 {
-		t.Errorf("a page seen twice should be one row, its label and text: %q", tt.Texts())
+	// One row per page, even one seen twice: in 1.0 a row reports one name
+	// (its label and its text are the same node), so a second row would show
+	// two.
+	if n := countText(tt, "Inbox") - shut; n != 1 {
+		t.Errorf("a page seen twice should be one row: %q", tt.Texts())
 	}
 	panics(t, "no open", func() { render(func() { RecentNav("x", ui.NewRouter("/"), nil, RecentNavOptions{}) }) })
 }

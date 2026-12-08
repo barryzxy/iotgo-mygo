@@ -25,7 +25,7 @@ func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o Col
 	}
 	def(&o.Collapse, "Collapse")
 	def(&o.Expand, "Expand")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	narrow, wide := t.Space(16), t.Space(56)
 	root := ui.Column().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(2)), s.Overflow(s.Clip)).FocusGroup(ui.Vertical).Label(label)
 	isOpen := ptrBool(open)

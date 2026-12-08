@@ -22,7 +22,7 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 		panic(fmt.Sprintf("navigation: InfiniteList %q needs a count, an item builder and more", label))
 	}
 	def(&o.Loading, "Loading")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.ScrollView().Label(label)
 	st := ui.NewScrollState()
 	// asked names the count for which more() has already fired, so a scroll near
@@ -44,17 +44,36 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 			}
 		})
 	})
+	// once asks for the next page, one call per count: both the scroll effect
+	// below and the fits check follow it, so a count is asked for once
+	// whatever says so.
+	once := func(why string) {
+		if loading || count == asked.Peek() {
+			return
+		}
+		asked.Set(count)
+		kit.Log("InfiniteList", "more", "count", count, "why", why)
+		more()
+	}
 	// Ask for more once the scroll nears the end: reading st.Y()/MaxY() tracks the
-	// scroll signal, so the effect re-runs as the view lays out and scrolls, and
-	// asked keeps it to a single call per count.
+	// scroll signal, so the effect re-runs as the view lays out and scrolls. 1.0
+	// lays out what a rebuild adds, so nothing waits on the old repaint loop.
 	ui.Effect(func() {
 		at, max := st.Y(), st.MaxY()
-		if !loading && max > 0 && count != asked.Peek() && max-at < t.Space(30) {
-			asked.Set(count)
-			kit.Log("InfiniteList", "more", "count", count)
-			more()
+		if max > 0 && max-at < t.Space(30) {
+			once("end")
 		}
 	})
-	kit.Settle(root, []float32{st.Y(), st.MaxY(), body.LayoutBounds().H}, func() []float32 { return []float32{st.Y(), st.MaxY(), body.LayoutBounds().H} })
+	// Rows that fit the window never scroll, so the effect hears nothing of them:
+	// ask a frame after the column is laid out, and stop asking then.
+	ui.OnFrame(func(ui.Frame) bool {
+		if body.LayoutBounds().H == 0 {
+			return true
+		}
+		if st.MaxY() == 0 {
+			once("fits")
+		}
+		return false
+	})
 	return root
 }

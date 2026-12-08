@@ -24,7 +24,7 @@ func Pager(label string, page *int, pages int, o PagerOptions) ui.Element {
 	def(&o.Prev, "Previous")
 	def(&o.Next, "Next")
 	def(&o.Format, "Page %d of %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Label(label)
 	sel := ptrInt(page)
 	to := func(p int) {

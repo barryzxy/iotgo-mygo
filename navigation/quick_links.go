@@ -26,7 +26,7 @@ func QuickLinks(label string, links []NavItem, picked *int) ui.Element {
 		}
 		icon.Must(l.Icon)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		for i, l := range links {

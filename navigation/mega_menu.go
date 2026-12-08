@@ -37,7 +37,7 @@ func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Eleme
 	if open == nil {
 		panic(fmt.Sprintf("navigation: MegaMenu %q needs open", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	b.Children(func() {

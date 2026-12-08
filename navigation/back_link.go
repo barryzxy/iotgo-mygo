@@ -19,12 +19,12 @@ func BackLink(label string) ui.Element {
 	if label == "" {
 		panic("navigation: BackLink needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius), s.TextColor(s.Palette.
 		Accent)))
 	hot := wireHover(b)
 	back := float32(-1)
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		back = 1
 	}
 	nudge := ui.Spring(func() float32 { return unit(hot.Get()) }, ui.SpringOptions{Duration: 260 * time.Millisecond, Bounce: 0.3})

@@ -37,7 +37,7 @@ func stack(on bool, indicator func() ui.Element, face func() ui.Element) {
 // now (s.Hover), animated by a color transition, instead of polling Hovered() each
 // frame — the view only runs once.
 func rowBase(label string) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	return kit.Press(ui.ButtonBase().Label(label).Style(
 		s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius),
 		s.Background(s.Palette.SurfaceHover.Alpha(0)),
@@ -66,7 +66,7 @@ func def(field *string, english string) {
 // current page after the view runs its single pass; the width and color animate
 // off one spring (ui.AnimateTo), read through func bindings.
 func pip(e ui.Element, on func() bool) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	k := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
 	return e.Style(
 		s.Width(func() float32 { return t.Space(2) + k.Get()*t.Space(4) }),
@@ -87,7 +87,7 @@ func unit(on bool) float32 {
 // action moves into onClick, and off is a binding so the disabled look follows the
 // page. Hover darkens via s.Hover instead of polling Hovered().
 func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick func()) {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius),
 		s.Hover(s.Background(s.Palette.SurfaceHover)),
 		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})))

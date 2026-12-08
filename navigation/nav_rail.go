@@ -15,7 +15,7 @@ import (
 func NavRail(label string, list []NavItem, active *int) ui.Element {
 	c := ui.Current()
 	items("NavRail", label, list, active)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(t.Space(20)), s.Gap(t.Space(3)), s.Padding(t.Space(3), 0), s.Align(s.Center)).
 		FocusGroup(ui.Vertical).Label(label)
 	id := root.ID()

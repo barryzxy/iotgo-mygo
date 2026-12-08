@@ -15,7 +15,7 @@ func AnchorNav(label string, sections []string, section func(i int)) ui.Element 
 	if label == "" || len(sections) == 0 || section == nil {
 		panic(fmt.Sprintf("navigation: AnchorNav %q needs sections and a section builder", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Gap(t.Space(2))).Label(label)
 	st := ui.NewScrollState()
 	jump := ui.NewSignal(-1)

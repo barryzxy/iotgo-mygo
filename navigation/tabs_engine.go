@@ -145,7 +145,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	if cfg.axis.vertical() {
 		root.Style(style.Direction(style.Vertical))
 	}
-	root.Style(style.Gap(c.Theme().Space(1)))
+	root.Style(style.Gap(ui.Untrack(c.Theme).Space(1)))
 	if cfg.layout != nil {
 		cfg.layout(root)
 	}
@@ -220,7 +220,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 						// RoleTab is a leaf; the button stays a sibling.
 						button := ui.ButtonBase().Key(fmt.Sprintf("close-%d", i)).Disabled(item.Disabled)
 						tabOperation(button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
-						tabPlaceClose(button, closeSlot, res.list)
+						tabPlaceClose(button, closeSlot, res.list, s.scroll)
 						button.OnClick(func() {
 							if cfg.onClosed != nil {
 								cfg.onClosed(i)
@@ -283,13 +283,13 @@ func tabBuildSlot(key string, build func(*ui.Context)) {
 	if build == nil {
 		return
 	}
-	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(c.Theme().Space(1))).Children(func() { build(c) })
+	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(ui.Untrack(c.Theme).Space(1))).Children(func() { build(c) })
 }
 
 // tabConfigureList separates axis limits from content.
 func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	gap := t.Space(1)
 	if cfg.gap != nil {
 		gap = max(0, *cfg.gap)
@@ -339,7 +339,7 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 // tabConfigureItem presets flex before overrides.
 func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	scale := cfg.scale()
 	tab.Style(style.Padding(t.Space(1.5)*scale, t.Space(3)*scale)).Style(style.Gap(t.Space(1.5))).Style(style.Radius(t.Radius)).Style(style.Shrink(0)).Style(style.Align(style.Center)).Style(style.Justify(style.Center))
 	if cfg.just == justifyFill {
@@ -353,7 +353,7 @@ func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 // tabBuildContent draws icon, label and badge.
 func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := t.Space(3.5) * cfg.scale()
 	if cfg.leading != nil {
 		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(c, i, size) })
@@ -382,7 +382,7 @@ func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
 	m := ui.MenuBase(s.menuOpen)
 	tabOperation(m.Trigger.Key("more"), tabMoreSym, cfg.words.More, cfg)
 	m.Popup(func(panel ui.Element) {
-		t := c.Theme()
+		t := ui.Untrack(c.Theme)
 		panel.Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Surface)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		ui.ScrollView().Key("menu-scroll").Style(style.MaxHeight(320), style.MinWidth(160)).Children(func() {
 			for i, item := range items {

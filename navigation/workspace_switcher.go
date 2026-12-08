@@ -18,7 +18,7 @@ func WorkspaceSwitcher(label string, spaces []string, picked *int, open *bool) u
 	if label == "" || len(spaces) == 0 || picked == nil || open == nil || !valid(*picked, len(spaces)) {
 		panic(fmt.Sprintf("navigation: WorkspaceSwitcher %q needs workspaces, a pick and open", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	sel := ptrInt(picked)

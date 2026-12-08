@@ -15,7 +15,7 @@ func Navbar(brand string, links []string, active *int, actions func()) ui.Elemen
 	if brand == "" || len(links) == 0 || active == nil || !valid(*active, len(links)) {
 		panic("navigation: Navbar needs a brand, links and an active index")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(6)), s.Padding(t.Space(1), t.Space(4)), s.Background(s.Palette.
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Radius(t.Radius))

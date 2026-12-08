@@ -17,14 +17,14 @@ type FloatingNavOptions struct {
 	After float32
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end) FloatingNav is a pill nav sliding down past After.
+// FloatingNav is a pill nav sliding down past After.
 func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, o FloatingNavOptions) ui.Element {
 	c := ui.Current()
 	tabs("FloatingNav", label, links, active)
 	if st == nil || o.After < 0 || math.IsNaN(float64(o.After)) || math.IsInf(float64(o.After), 0) {
 		panic(fmt.Sprintf("navigation: FloatingNav %q needs a scroll and a finite After", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if o.After == 0 {
 		o.After = t.Space(40)
 	}

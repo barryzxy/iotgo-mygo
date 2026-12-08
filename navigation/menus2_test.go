@@ -101,8 +101,10 @@ func TestZoomControl(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Fit")
 	click(t, tt, "Zoom in")
-	if zoom != 1.25 || !tt.Animating() {
-		t.Fatalf("zoom %v, rolling %v", zoom, tt.Animating())
+	// The percent rolls through a content transition, which draws without asking
+	// for frames, so the check is the number that lands, not Animating.
+	if zoom != 1.25 || !tt.HasText("125") {
+		t.Fatalf("zoom %v, percent %q", zoom, tt.Texts())
 	}
 	click(t, tt, "Zoom out")
 	click(t, tt, "Zoom out")

@@ -22,7 +22,7 @@ func Steps(label string, steps []string, current *int) ui.Element {
 	if label == "" || len(steps) < 2 || current == nil || !valid(*current, len(steps)) {
 		panic(fmt.Sprintf("navigation: Steps %q needs two steps and a current one", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Align(s.Start)).FocusGroup(ui.Horizontal).Label(label)
 	sel := ptrInt(current)
 	return root.Children(func() {

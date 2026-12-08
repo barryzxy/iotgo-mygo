@@ -17,7 +17,7 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 	if page == nil {
 		panic(fmt.Sprintf("navigation: RouterTabs %q needs a page builder", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	// The shown index lives in a signal so TabsBase drives it and reads it back.
 	// last only exists to decide the slide direction; slide is a keyframe value
@@ -25,11 +25,10 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 	sel := ui.NewSignal(at)
 	last := ui.NewSignal(at)
 	slide := ui.Keyframes([]ui.Keyframe{{At: 0, Value: 0}, {At: time.Millisecond, Value: 0}})
-	// r.Path() reads the router's signal, so this effect re-runs on every
+	// r.Path() reads the router's signal, so this watch re-runs on every
 	// navigation — whether it started here or elsewhere — and that is what makes
 	// the underline and the slide follow the route in a view that runs once.
-	ui.Effect(func() {
-		now := routed("RouterTabs", label, r, pages)
+	ui.Watch(func() int { return routed("RouterTabs", label, r, pages) }, func(now, _ int) {
 		if now < 0 || now == last.Peek() {
 			return
 		}

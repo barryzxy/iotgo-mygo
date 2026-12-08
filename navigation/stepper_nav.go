@@ -30,7 +30,7 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 			panic(fmt.Sprintf("navigation: StepperNav %q steps need titles", label))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(t.Space(80))).FocusGroup(ui.Vertical).Label(label)
 	sel := ptrInt(current)
 	return root.Children(func() {

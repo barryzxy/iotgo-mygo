@@ -29,8 +29,7 @@ func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreO
 		panic(fmt.Sprintf("navigation: LoadMore %q needs 0 <= shown <= total, an item builder and Step >= 1", label))
 	}
 	def(&o.More, "Show more")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
 	sel := ptrInt(shown)
 	start := ui.NewSignal(0)

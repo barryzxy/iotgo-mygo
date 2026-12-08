@@ -33,7 +33,7 @@ func items(component, label string, list []NavItem, active *int) {
 // narrow is a binding (0..1) so a collapsing host can fade the labels as it
 // animates.
 func navList(component string, id uint64, list []NavItem, active *int, narrow func() float32) {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	sel := ptrInt(active)
 	ui.Dynamic(func() {
 		shown := sel.Get()

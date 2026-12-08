@@ -48,10 +48,10 @@ type branch struct {
 // rows builds list as indented rows under parent.
 func (b branch) rows(list []Node, parent string, depth int) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	back, forth := ui.KeyLeft, ui.KeyRight
 	turn := float32(90)
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		back, forth, turn = forth, back, -turn
 	}
 	for _, n := range list {
@@ -135,7 +135,7 @@ func tree(component, label string, list []Node, chosen *string, open map[string]
 		panic(fmt.Sprintf("navigation: %s needs a label, nodes, a choice and an open set", component))
 	}
 	nodes(component, list)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(t.Space(64)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Label(label)
 	sigs := make(map[string]*ui.Signal[bool])
 	chosenSig := ui.NewSignal(*chosen)

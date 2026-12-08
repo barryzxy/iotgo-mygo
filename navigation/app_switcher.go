@@ -23,7 +23,7 @@ func AppSwitcher(label string, apps []NavItem, picked *int, open *bool) ui.Eleme
 		}
 		icon.Must(a.Icon)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	sel := ptrInt(picked)

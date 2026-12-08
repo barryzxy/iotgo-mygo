@@ -22,7 +22,7 @@ func PagerDots(label string, page *int, n int, o PagerDotsOptions) ui.Element {
 		panic(fmt.Sprintf("navigation: PagerDots %q needs two pages and a current one", label))
 	}
 	def(&o.Page, "Page %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrInt(page)
 	parts := ui.TabsBase(sel)
 	root := parts.List.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center))

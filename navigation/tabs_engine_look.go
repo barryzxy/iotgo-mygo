@@ -23,7 +23,7 @@ func (cfg tabsConfig) scale() float32 {
 // tabPaintItem styles one tab. The mark, colour and card border all read the
 // shadow signal, so the look follows a selection without the bar rebuilding.
 func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig) {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	on := func() bool { return st.shadow.Get() == i }
 	hot := wireHover(tab)
 	color := func() s.Color {
@@ -92,7 +92,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	}
 	a := ui.Animation{Duration: 180 * time.Millisecond, Ease: ui.EaseOut}
 	xa, ya, wa, ha := ui.NewAnimated(0, a), ui.NewAnimated(0, a), ui.NewAnimated(0, a), ui.NewAnimated(0, a)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink, radius := s.Palette.Text.Alpha(.08), t.Radius
 	if cfg.look == lookSegment {
 		ink = s.Palette.Surface
@@ -108,7 +108,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	// target is the chosen tab's box relative to the list, or false before it has
 	// a layout; the animated scalars hold the box while it glides.
 	target := func() (ui.Rect, bool) {
-		at := st.shadow.Get()
+		at := st.shadow.Peek()
 		if at < 0 || at >= len(tabs) {
 			return ui.Rect{}, false
 		}
@@ -118,6 +118,17 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 		}
 		return ui.Rect{X: ar.X - lr.X, Y: ar.Y - lr.Y, W: ar.W, H: ar.H}, true
 	}
+	// The bar eases on four animated scalars, and a Draw does not follow
+	// what it reads: this effect reads the chosen tab and the scalars and
+	// asks for the repaint that paints the box where they have it.
+	ui.Effect(func() {
+		st.shadow.Get()
+		xa.Get()
+		ya.Get()
+		wa.Get()
+		ha.Get()
+		list.Repaint()
+	})
 	if !line {
 		list.Draw(func(p *ui.Painter, r ui.Rect) {
 			tr, ok := target()
@@ -128,7 +139,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 			ya.Set(tr.Y)
 			wa.Set(tr.W)
 			ha.Set(tr.H)
-			p.Fill(ui.Rect{X: r.X + xa.Get(), Y: r.Y + ya.Get(), W: wa.Get(), H: ha.Get()}, ink, radius)
+			p.Fill(ui.Rect{X: r.X + xa.Peek(), Y: r.Y + ya.Peek(), W: wa.Peek(), H: ha.Peek()}, ink, radius)
 		})
 		return
 	}
@@ -141,7 +152,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 		ya.Set(tr.Y)
 		wa.Set(tr.W)
 		ha.Set(tr.H)
-		bar := tabEdge(ui.Rect{X: r.X + xa.Get(), Y: r.Y + ya.Get(), W: wa.Get(), H: ha.Get()}, cfg.axis, thickness)
+		bar := tabEdge(ui.Rect{X: r.X + xa.Peek(), Y: r.Y + ya.Peek(), W: wa.Peek(), H: ha.Peek()}, cfg.axis, thickness)
 		if cfg.axis == axisLeft || cfg.axis == axisRight {
 			bar.Y += inset
 			bar.H = max(0, bar.H-2*inset)
@@ -170,16 +181,30 @@ func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 	return r
 }
 
-// tabPlaceClose parks a button over its slot. The offset reads the slot and list
-// bounds live, so the button follows the strip as it scrolls.
-func tabPlaceClose(button, slot, list ui.Element) {
+// tabPlaceClose parks a button over its slot. A reactive style func re-runs only
+// when a signal it reads moves, and LayoutBounds is not a signal — read
+// cold it is the empty pre-layout box, which hid the button forever.
+// slot.Size() is the one signal that fires once the slot has been laid out,
+// and the scroll state fires as the strip slides; subscribing to both makes
+// the offset read live bounds and un-hide the button the frame the slot
+// gains size.
+func tabPlaceClose(button, slot, list ui.Element, scroll *ui.ScrollState) {
+	size := slot.Size()
+	offset := func() ui.Rect {
+		size.Get()
+		if scroll != nil {
+			scroll.X()
+			scroll.Y()
+		}
+		return slot.LayoutBounds()
+	}
 	button.Style(
 		s.Position(s.Absolute),
-		s.Left(func() float32 { return slot.LayoutBounds().X - list.LayoutBounds().X }),
-		s.Top(func() float32 { return slot.LayoutBounds().Y - list.LayoutBounds().Y }),
+		s.Left(func() float32 { return offset().X - list.LayoutBounds().X }),
+		s.Top(func() float32 { return offset().Y - list.LayoutBounds().Y }),
 	).Hidden(func() bool {
-		r := slot.LayoutBounds()
-		return r.W <= 0 || r.H <= 0
+		r := size.Get()
+		return r.Width <= 0 || r.Height <= 0
 	})
 }
 
@@ -195,13 +220,13 @@ const (
 // tabOperationSize is a scaled square hit target.
 func tabOperationSize(cfg tabsConfig) float32 {
 	c := ui.Current()
-	return c.Theme().Space(6) * cfg.scale()
+	return ui.Untrack(c.Theme).Space(6) * cfg.scale()
 }
 
 // tabOperation keeps native button behavior and glyphs.
 func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size, ink := tabOperationSize(cfg), s.Palette.TextMuted
 	button.Style(s.Width(size), s.Height(size), s.Shrink(0), s.Radius(t.Radius), s.Hover(s.Background(s.Palette.Text.Alpha(.08)))).Label(label).Tooltip(label)
 	button.Draw(func(p *ui.Painter, r ui.Rect) {

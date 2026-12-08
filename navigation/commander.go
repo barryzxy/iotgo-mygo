@@ -24,7 +24,7 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 		panic(fmt.Sprintf("navigation: Commander %q needs commands and a choice or -1", label))
 	}
 	def(&o.Empty, "No matches")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(t.Space(80)), s.Gap(t.Space(1)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)}))
 	query := ui.NewSignal("")

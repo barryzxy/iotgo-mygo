@@ -9,19 +9,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end) sectioned builds titled sections in a scroll that st tracks.
+// sectioned builds titled sections in a scroll that st tracks.
 func sectioned(st *ui.ScrollState, titles []string, section func(i int)) (tops func() []float32) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	var secs []ui.Element
 	ui.ScrollView().Style(style.Grow(1)).TrackScroll(st).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(6)), style.Padding(theme.InsetCard.Pad())).Children(func() {
 			for i, title := range titles {
 				s := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Key(i)
 				s.Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.1)))
 					section(i)
 				})
@@ -42,7 +39,7 @@ func sectioned(st *ui.ScrollState, titles []string, section func(i int)) (tops f
 // the background and the chevron follow the panel after the one-pass view; link
 // styles it as a plain accent trigger that never fills on hover.
 func opener(label string, open *ui.Signal[bool], link bool) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	fg := style.Palette.Text
 	if link {
 		fg = style.Palette.Accent
@@ -82,7 +79,7 @@ func toggled(b ui.Element, open *ui.Signal[bool]) {
 // In 1.0 ui.Popover takes a *Signal[bool] and a func(panel) that builds content;
 // the panel is styled and the body nested inside it, as before.
 func popup(trigger ui.Element, open *ui.Signal[bool], body func()) {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	toggled(trigger, open)
 	ui.Popover(trigger, open, func(panel ui.Element) {
 		kit.Arrive(ui.Column().Style(style.Gap(t.Space(0.5)), style.Padding(t.Space(1))), style.Transform{Scale: 0.96}, 0).Children(body)
@@ -92,9 +89,8 @@ func popup(trigger ui.Element, open *ui.Signal[bool], body func()) {
 // checked is a menu row with a popping check.
 func checked(label string, on bool, lead func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return rowBase(label).Checked(on).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			if lead != nil {
 				lead()

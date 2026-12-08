@@ -47,6 +47,9 @@ func ClosableTabs(label string, names *[]string, active *int, o ClosableTabsOpti
 					*names = append(*names, fmt.Sprintf(o.Untitled, len(*names)+1))
 					*active = len(*names) - 1
 					sound.Play(sound.Pop)
+					// 新页签就是选中项，但栏是按新下标整根重建的：引擎里的镜像信号
+					// 一出生就是新值，Watch 看不见这次切换，所以这一声选择在这里补。
+					sound.Play(sound.Select)
 					kit.Log("ClosableTabs", "added", "tabs", len(*names))
 					rebuild.Set(rebuild.Peek() + 1)
 				},

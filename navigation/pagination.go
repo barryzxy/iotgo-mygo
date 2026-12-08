@@ -33,7 +33,7 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 	def(&o.Prev, "Previous")
 	def(&o.Next, "Next")
 	def(&o.Page, "Page %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(1))).FocusGroup(ui.Horizontal).Label(label)
 	sel := ptrInt(page)
 	to := func(p int) {
@@ -82,7 +82,7 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 // and the disabled look follow the current page after the single build pass;
 // hover darkens via a tracked signal instead of polling Hovered().
 func pageButton(name, glyph string, on, off func() bool) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
 	if off != nil {
 		b = b.Disabled(off)

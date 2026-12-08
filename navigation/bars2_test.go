@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -97,11 +98,7 @@ func scrolled(st *ui.ScrollState, extra func()) func() {
 
 func TestToTop(t *testing.T) {
 	st := ui.NewScrollState()
-	ups := 0
-	tt := ui.NewTester(scrolled(st, func() {
-		_, up := ToTop("Back to top", st, ToTopOptions{})
-		up.OnClick(func() { ups++ })
-	}), 300, 300)
+	tt := ui.NewTester(scrolled(st, func() { ToTop("Back to top", st, ToTopOptions{}) }), 300, 300)
 	settles(t, tt, "ToTop")
 	if _, ok := tt.Find("Back to top"); ok {
 		t.Fatal("shown at the top")
@@ -112,8 +109,10 @@ func TestToTop(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Back to top")
 	settles(t, tt, "back up")
-	if ups != 1 || st.Y() != 0 {
-		t.Errorf("clicks %d, y %v", ups, st.Y())
+	// The facade owns the scroll-up action, so the test reads its effect rather
+	// than wiring an OnClick that would replace the facade's kit.Click.
+	if st.Y() != 0 {
+		t.Errorf("y %v", st.Y())
 	}
 	if _, ok := tt.Find("Back to top"); ok {
 		t.Error("still shown at the top")
@@ -203,8 +202,9 @@ func TestStepperNav(t *testing.T) {
 }
 
 func TestTabBarBadges(t *testing.T) {
-	active, counts := 0, []int{3, 12}
-	tt := ui.NewTester(func() { TabBarBadges("Inbox", []string{"All", "Mentions"}, counts, &active) }, 400, 100)
+	active := 0
+	counts := ui.NewSignalFunc([]int{3, 12}, slices.Equal[[]int])
+	tt := ui.NewTester(func() { TabBarBadges("Inbox", []string{"All", "Mentions"}, counts.Get, &active) }, 400, 100)
 	settles(t, tt, "TabBarBadges")
 	before := baseline()
 	click(t, tt, "Mentions")
@@ -212,11 +212,15 @@ func TestTabBarBadges(t *testing.T) {
 		t.Errorf("active %d", active)
 	}
 	settles(t, tt, "picked")
-	counts[1] = 13
+	// The digits roll through a content transition, which draws without asking
+	// for frames, so the check is the number that lands, not Animating.
+	counts.Set([]int{3, 13})
 	tt.Frame()
-	if !tt.Animating() {
-		t.Error("the count did not roll")
+	if !tt.HasText("13") {
+		t.Errorf("the count did not roll: %q", tt.Texts())
 	}
 	cues(t, before, sound.Select)
-	panics(t, "short counts", func() { render(func() { a := 0; TabBarBadges("x", []string{"A", "B"}, []int{1}, &a) }) })
+	panics(t, "short counts", func() {
+		render(func() { a := 0; TabBarBadges("x", []string{"A", "B"}, func() []int { return []int{1} }, &a) })
+	})
 }

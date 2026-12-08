@@ -67,7 +67,7 @@ func TestClosableTabs(t *testing.T) {
 	if !slices.Equal(names, []string{"A", "Untitled 2"}) || active != 1 {
 		t.Errorf("add: %v, active %d", names, active)
 	}
-	cues(t, before, sound.Select, sound.Close, sound.Close, sound.Pop)
+	cues(t, before, sound.Close, sound.Close, sound.Pop, sound.Select)
 	settles(t, tt, "added")
 	click(t, tt, "Close A")
 	settles(t, tt, "closed A")
@@ -95,27 +95,36 @@ func TestScrollTabs(t *testing.T) {
 		t.Errorf("pick: active %d", active)
 	}
 	settles(t, tt, "picked")
-	// Watch Tab 1 width; the viewport clips a scrolled-out tab.
-	first := find(t, tt, "Tab 1").W
+	// The viewport clips a scrolled-out tab, so the visible width is what moves:
+	// Find reports the whole box however far out of view it is, and once the
+	// keyboard focuses a tab its tooltip carries the same name and comes first.
+	shows := func() float32 {
+		info, ok := tt.AccessByRole(ui.RoleTab, "Tab 1")
+		if !ok {
+			t.Fatalf("Tab 1 is not in the tree")
+		}
+		return info.Bounds.W
+	}
+	first := shows()
 	before := baseline()
 	click(t, tt, "Scroll forward")
 	settles(t, tt, "scrolling")
-	if find(t, tt, "Tab 1").W >= first {
+	if shows() >= first {
 		t.Error("the tabs did not scroll")
 	}
 	click(t, tt, "Scroll back")
 	settles(t, tt, "scrolling back")
-	if find(t, tt, "Tab 1").W != first {
+	if shows() != first {
 		t.Error("the tabs did not scroll back")
 	}
 	cues(t, before, sound.Tap, sound.Tap)
-	width := find(t, tt, "Tab 1").W
+	width := shows()
 	click(t, tt, "Tab 1")
 	tt.Key(0, ui.KeyEnd)
 	settles(t, tt, "End")
 	tt.Key(0, ui.KeyHome)
 	settles(t, tt, "Home")
-	if active != 0 || find(t, tt, "Tab 1").W != width {
-		t.Errorf("Home: active %d, Tab 1 shows %v of %v", active, find(t, tt, "Tab 1").W, width)
+	if active != 0 || shows() != width {
+		t.Errorf("Home: active %d, Tab 1 shows %v of %v", active, shows(), width)
 	}
 }

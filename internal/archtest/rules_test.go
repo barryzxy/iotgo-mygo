@@ -91,6 +91,9 @@ var migrated1_0 = map[string]bool{
 	// 账户件：主题读法、装配期读写信号与 meter/track 的绑定按 1.0 收口，
 	// 指针状态一律经 ptrInt 镜像，阶段切换交给 DynamicOn。
 	"account": true,
+	// 导航件：主题/方向/偏好走 Untrack，装配期读数走 Peek，页签栏的指示块在
+	// Draw 里只 Peek、由 Effect 要重绘，选择切换改由 Watch 的 apply 落笔。
+	"navigation": true,
 }
 
 // checkImports enforces downward imports between module packages.

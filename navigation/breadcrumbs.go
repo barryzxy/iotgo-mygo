@@ -29,8 +29,7 @@ func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions)
 		panic(fmt.Sprintf("navigation: Breadcrumbs %q needs a path, a chosen index or -1, and Max >= 3", label))
 	}
 	def(&o.More, "More")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(1))).Role(ui.RoleGroup).Label(label)
 	pick := func(i int) {
 		*chosen = i

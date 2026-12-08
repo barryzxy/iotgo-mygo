@@ -90,7 +90,7 @@ func tabItems(names []string) []TabItem {
 
 // underlined styles one tab; extra, if set, follows the name.
 func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	fg := s.Palette.TextMuted
 	if on {
 		fg = s.Palette.Text

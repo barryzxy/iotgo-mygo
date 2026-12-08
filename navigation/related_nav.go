@@ -21,9 +21,9 @@ func RelatedNav(title string, links []string, picked *int) ui.Element {
 	if title == "" || len(links) == 0 || picked == nil || *picked < -1 || *picked >= len(links) {
 		panic(fmt.Sprintf("navigation: RelatedNav %q needs links and a pick or -1", title))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	nudge := t.Space(1)
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		nudge = -nudge
 	}
 	root := ui.Column().Style(s.Width(t.Space(80)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Label(title)

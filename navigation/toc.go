@@ -22,7 +22,7 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 		panic(fmt.Sprintf("navigation: TOC %q needs headings and a section builder", label))
 	}
 	def(&o.Title, "On this page")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Align(s.Stretch), s.Gap(t.Space(4))).Label(label)
 	st := ui.NewScrollState()
 	// active is the section the scroll has reached; it moves every frame the
@@ -66,8 +66,8 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 		})
 	})
 	// Follow the scroll: recompute the active section whenever the position moves.
-	ui.Effect(func() { active.Set(reading(tops(), st.Y(), st.MaxY())) })
-	kit.Settle(root, []float32{float32(active.Get())}, func() []float32 { return []float32{float32(reading(tops(), st.Y(), st.MaxY()))} })
+	ui.Watch(func() int { return reading(tops(), st.Y(), st.MaxY()) }, func(now, _ int) { active.Set(now) })
+	kit.Settle(root, []float32{float32(active.Peek())}, func() []float32 { return []float32{float32(reading(tops(), st.Y(), st.MaxY()))} })
 	return root
 }
 

@@ -80,7 +80,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 	}
 	// hoverAmt smooths a tool's hover bump unless the desktop asks for less motion.
 	hoverAmt := func(i int) func() float32 { return func() float32 { return unit(hovers[i].Get()) } }
-	if !c.Preferences().ReduceMotion {
+	if !ui.Untrack(c.Preferences).ReduceMotion {
 		amt := make([]*ui.Animated, n)
 		for i := range amt {
 			amt[i] = ui.Spring(func() float32 { return unit(hovers[i].Get()) }, ui.SpringOptions{Duration: 160 * time.Millisecond, Bounce: 0.3})

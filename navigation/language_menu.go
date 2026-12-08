@@ -17,7 +17,7 @@ func LanguageMenu(label string, langs []string, chosen *int, open *bool) ui.Elem
 	if label == "" || len(langs) == 0 || chosen == nil || open == nil || !valid(*chosen, len(langs)) {
 		panic(fmt.Sprintf("navigation: LanguageMenu %q needs languages, a choice and open", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	sel := ptrInt(chosen)

@@ -13,8 +13,7 @@ import (
 func BottomTabs(label string, list []NavItem, active *int) ui.Element {
 	c := ui.Current()
 	items("BottomTabs", label, list, active)
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Padding(theme.InsetBar.Pad()), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		FocusGroup(ui.Horizontal).Label(label)
 	sel := ptrInt(active)

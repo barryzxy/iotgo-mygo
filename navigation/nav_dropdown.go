@@ -15,7 +15,7 @@ func NavDropdown(label string, links []string, picked *int, open *bool) ui.Eleme
 	if label == "" || len(links) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(links) {
 		panic(fmt.Sprintf("navigation: NavDropdown %q needs links, a pick or -1, and open", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	b.Children(func() {

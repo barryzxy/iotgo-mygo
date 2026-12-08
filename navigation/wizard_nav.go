@@ -24,12 +24,13 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 	def(&o.Back, "Back")
 	def(&o.Next, "Next")
 	def(&o.Finish, "Finish")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(4))).Label(label)
 	sel := ptrInt(step)
 	root.Children(func() {
-		back := button.Ghost(o.Back).Key("back").Disabled(func() bool { return sel.Peek() == 0 })
+		// Get, not Peek: a reactive Disabled must subscribe to the step signal,
+		// else it is computed once at step 0 and Back stays disabled forever.
+		back := button.Ghost(o.Back).Key("back").Disabled(func() bool { return sel.Get() == 0 })
 		kit.Click(back, sound.Tap, func() {
 			if p := sel.Peek() - 1; p >= 0 {
 				sel.Set(p)

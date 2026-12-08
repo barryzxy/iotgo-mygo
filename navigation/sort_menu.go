@@ -24,7 +24,7 @@ func SortMenu(label string, keys []string, key *int, desc, open *bool, o SortMen
 	}
 	def(&o.Ascending, "Ascending")
 	def(&o.Descending, "Descending")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
 	keySel := ptrInt(key)
