@@ -33,36 +33,23 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 	def(&o.Forever, "Delete forever")
 	def(&o.Cancel, "Cancel")
 	def(&o.Label, "%s %s")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Border(s.Palette.Danger.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.BorderWidth(1), s.BorderColor(s.Palette.Danger.Alpha(0.5))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	armed := ui.NewSignal(false)
 	typed := ui.NewSignal("")
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .BorderColor(s.Palette.Danger.Alpha(0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(4)), s.BorderColor(s.Palette.
 			Danger.Alpha(0.3)), s.Background(s.Palette.
 			Danger.Alpha(0.05)), s.TextColor(s.Palette.
 			Danger), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
 				glyph("shield-alert", 16)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		row := func(title, note string, action func()) {
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(4))).Children(func() {
-				// TODO(mygo 1.0): .MinWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Grow(1), s.MinWidth(t.Space(40)), s.Gap(t.Space(0.5))).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(title).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(note).Style(s.FontSize(t.Rem(0.78)), s.Wrap(true), s.Width(s.Fill))
 				})
 				action()
@@ -70,7 +57,6 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 		}
 		row(o.Transfer, o.TransferNote, func() {
 			b := outline(fmt.Sprintf(o.Label, o.TransferAction, account), o.TransferAction, "arrow-left-right", s.Palette.Text)
-			// TODO(mygo 1.0): this handler changes *action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
 				*action = "transfer"
 				root.SetChanged()
@@ -81,7 +67,6 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 		ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 		row(o.Delete, o.DeleteNote, func() {
 			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(armed.Get())
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
 				if !armed.Get() {
 					armed.Set(true)

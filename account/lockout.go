@@ -22,7 +22,7 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 	def(&o.Note, "For your security, sign-in is paused.")
 	def(&o.Wait, "Try again in")
 	def(&o.Ready, "You can try again now")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	total := until.Unix() - from.Unix()
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(6), t.Space(5)), s.Align(s.Center)).Role(ui.RoleStatus)
 	secsLeft := func() int64 {
@@ -74,7 +74,7 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 					}
 					return parts
 				}).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.Font("monospace"), s.NoShrink(true))
-				meter(float32(float64(secs.Get())/float64(total)), s.Palette.Danger)
+				meter(func() float32 { return float32(float64(secs.Get()) / float64(total)) }, s.Palette.Danger)
 			}).Key("wait")
 		})
 	})

@@ -45,45 +45,34 @@ func Appearance(mode *ThemeMode, density *Density, o AppearanceOptions) ui.Eleme
 	def(&o.Compact, "Compact")
 	def(&o.Comfortable, "Comfortable")
 	def(&o.Spacious, "Spacious")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	modeSig := ptrEnum(mode)
+	dens := ptrEnum(density)
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		head("palette", o.Title, "")
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Theme).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		modes := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleRadioGroup)
 		modes.Children(func() {
 			for i, name := range []string{o.Light, o.Dark, o.System} {
 				m := ThemeMode(i)
-				on := *mode == m
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				on := func() bool { return modeSig.Get() == m }
 				b := kit.Press(ui.ButtonBase().Label(name).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on))
 				bHot := wireHover(b)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
 				kit.Stagger(modes, b, i).Children(func() {
 					preview(m)
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						if on {
+						ui.Show(on, func() {
 							kit.Arrive(glyph("circle-check", 14).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0).Key("check")
-						}
+						})
 					})
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
-					if *mode != m {
-						*mode = m
+					if modeSig.Get() != m {
+						modeSig.Set(m)
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("Appearance", "theme", "mode", i)
@@ -91,34 +80,29 @@ func Appearance(mode *ThemeMode, density *Density, o AppearanceOptions) ui.Eleme
 				})
 			}
 		})
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Density).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 		names := []string{o.Compact, o.Comfortable, o.Spacious}
-		// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		track := ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(0.75)), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover)).Role(ui.RoleRadioGroup)
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		at := ui.AnimateTo(func() float32 { return float32(*density) }, ui.Snappy).Get()
+		// 滑块跟着信号走：target 订阅信号，画笔里读 Peek，不在装配期取一次。
+		at := ui.AnimateTo(func() float32 { return float32(dens.Get()) }, ui.Snappy)
 		pad := t.Space(0.75)
 		track.Draw(func(p *ui.Painter, r ui.Rect) {
 			w := (r.W - 2*pad) / 3
-			p.Fill(ui.Rect{X: r.X + pad + at*w, Y: r.Y + pad, W: w, H: r.H - 2*pad}, s.Palette.Background, t.Radius*0.75)
+			p.Fill(ui.Rect{X: r.X + pad + at.Peek()*w, Y: r.Y + pad, W: w, H: r.H - 2*pad}, s.Palette.Background, t.Radius*0.75)
 		})
 		track.Children(func() {
 			for i, name := range names {
 				d := Density(i)
-				on := *density == d
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				on := func() bool { return dens.Get() == d }
 				b := kit.Press(ui.ButtonBase().Label(name).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Padding(t.Space(1.5), t.Space(1)), s.Radius(t.Radius*0.75)).Checked(on))
 				dHot := wireHover(b)
-				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, max(unit(on), unit(dHot.Get()))) }, ui.Snappy).Get))
+				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, max(unit(on()), unit(dHot.Get()))) }, ui.Snappy).Get))
 				b.Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
-					if *density != d {
-						*density = d
+					if dens.Get() != d {
+						dens.Set(d)
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("Appearance", "density", "value", i)
@@ -133,8 +117,7 @@ func Appearance(mode *ThemeMode, density *Density, o AppearanceOptions) ui.Eleme
 // preview draws a tiny window in the mode's colors.
 func preview(m ThemeMode) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(14)), s.Radius(t.Radius*0.75), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	box.Draw(func(p *ui.Painter, r ui.Rect) {
 		paint := func(x, w float32, bg, fg s.Color) {

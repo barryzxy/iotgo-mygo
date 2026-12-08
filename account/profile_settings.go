@@ -39,24 +39,16 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 	if o.Limit == 0 {
 		o.Limit = 160
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	saved := ui.NewSignal[bool](false)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			face := strings.TrimSpace(profile.Name)
 			def(&face, "?")
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			display.Avatar(face, nil).Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.FontSize(t.Rem(1.1)), s.NoShrink(true))
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(profile.Handle).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 			})
 		})
@@ -68,21 +60,15 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 			}
 		})
 		var bio ui.Element
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
-			name := field(o.Name, "user", &profile.Name, false)
-			handle := field(o.Handle, "at-sign", &profile.Handle, false)
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			name := ptrString(&profile.Name)
+			handle := ptrString(&profile.Handle)
+			nameEl := fieldSignal(o.Name, "user", name, false)
+			handleEl := fieldSignal(o.Handle, "at-sign", handle, false)
 			ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				frame := ui.Column().Style(s.RowStart(2), s.ColumnStart(1), s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				frame.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(frame.FocusWithin())) }, ui.Snappy).Get))
 				frame.Children(func() {
-					// TODO(mygo 1.0): ui.TextAreaBase takes a signal in 1.0, not a pointer: keep profile.Bio in a *ui.Signal and pass it
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					bio = ui.TextAreaBase(bioText).Placeholder(o.Bio).Lines(3, 6).Label(o.Bio).Style(s.FontSize(t.Rem(0.88)), s.Width(s.Fill))
 					bio.OnChange(func() { profile.Bio = bioText.Get() })
 					count := kit.Numeric(func() string {
@@ -94,38 +80,37 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 						return t.TextMuted.Mix(t.Danger, unit(used > o.Limit))
 					}, ui.Snappy).Get))
 				})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Bio).Style(s.RowStart(1), s.ColumnStart(1), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 			})
 			unsaved := func() {
 				saved.Set(false)
 				root.SetChanged()
 			}
-			name.OnChange(unsaved)
-			handle.OnChange(unsaved)
+			nameEl.OnChange(unsaved)
+			handleEl.OnChange(unsaved)
 			bio.OnChange(unsaved)
-		})
-		okSave := func() bool {
-			used := utf8.RuneCountInString(bioText.Get())
-			return strings.TrimSpace(profile.Name) != "" && strings.TrimSpace(profile.Handle) != "" && used <= o.Limit
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
-				ui.Show(saved.Get, func() {
-					note("circle-check", o.Saved, s.Palette.Success).Key("saved")
-				})
-			})
-			save = primary(o.Save, "check").Disabled(func() bool { return !okSave() })
-		})
-		save.OnClick(func() {
-			if okSave() {
-				saved.Set(true)
-				save.SetChanged()
-				root.SetChanged()
-				sound.Play(sound.Success)
-				kit.Log("ProfileSettings", "saved", "bioRunes", utf8.RuneCountInString(bioText.Get()))
+			// 保存的可用性读三处信号：简介、名字、句柄谁变了都算。
+			okSave := func() bool {
+				used := utf8.RuneCountInString(bioText.Get())
+				return strings.TrimSpace(name.Get()) != "" && strings.TrimSpace(handle.Get()) != "" && used <= o.Limit
 			}
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+					ui.Show(saved.Get, func() {
+						note("circle-check", o.Saved, s.Palette.Success).Key("saved")
+					})
+				})
+				save = primary(o.Save, "check").Disabled(func() bool { return !okSave() })
+			})
+			save.OnClick(func() {
+				if okSave() {
+					saved.Set(true)
+					save.SetChanged()
+					root.SetChanged()
+					sound.Play(sound.Success)
+					kit.Log("ProfileSettings", "saved", "bioRunes", utf8.RuneCountInString(bioText.Get()))
+				}
+			})
 		})
 	})
 	return root, save

@@ -24,38 +24,31 @@ func MagicLink(email string, resent *int, o MagicLinkOptions) ui.Element {
 	def(&o.Message, "We sent a sign-in link to")
 	def(&o.Resend, "Resend")
 	def(&o.Again, "Sent again ×%d")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(6), t.Space(5)), s.Align(s.Center))
-	resentN := ui.NewSignal(*resent)
+	resentN := ptrInt(resent)
 	root.Children(func() {
-		env := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.1)), s.TextColor(s.Palette.Accent)).Key(*resent)
+		env := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.1)), s.TextColor(s.Palette.Accent)).Key(resentN.Peek())
 		kit.Arrive(env, s.Transform{Y: -t.Space(3), Scale: 0.7, Rotate: -8}, 0).Children(func() {
 			kit.Arrive(glyph("mail-check", 32), s.Transform{Scale: 0.5}, 150*time.Millisecond)
 		})
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.NoShrink(true))
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Message).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.TextAlign(s.Center))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(email).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.TextAlign(s.Center))
 		})
-		b := outline(o.Resend, o.Resend, "rotate-cw", s.Palette.Text).Disabled(*resent == math.MaxInt)
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		b := outline(o.Resend, o.Resend, "rotate-cw", s.Palette.Text).Disabled(func() bool { return resentN.Get() == math.MaxInt })
 		b.OnClick(func() {
-			if *resent < math.MaxInt {
-				*resent++
-				resentN.Set(*resent)
+			if resentN.Get() < math.MaxInt {
+				resentN.Set(resentN.Get() + 1)
 				root.SetChanged()
 				sound.Play(sound.Send)
-				kit.Log("MagicLink", "resent", "count", *resent)
+				kit.Log("MagicLink", "resent", "count", resentN.Peek())
 			}
 		})
 		ui.Show(func() bool { return resentN.Get() > 0 }, func() {
-			kit.Muted(fmt.Sprintf(o.Again, resentN.Get())).Style(s.FontSize(t.Rem(0.75)))
+			// “×N”跟着次数走：绑定成函数，第二次重发也能换字。
+			kit.Muted(func() string { return fmt.Sprintf(o.Again, resentN.Get()) }).Style(s.FontSize(t.Rem(0.75)))
 		})
 	})
 	return root

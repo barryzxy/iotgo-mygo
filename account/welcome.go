@@ -34,16 +34,10 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 	def(&o.Skip, "Skip")
 	def(&o.Done, "Welcome aboard")
 	def(&o.DoneNote, "Your workspace is ready.")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(6), t.Space(5), t.Space(5), t.Space(5)), style.Align(style.Center))
-	pg := ui.NewSignal(*page)
-	ui.Effect(func() {
-		if pg.Get() != *page {
-			pg.Set(*page)
-		}
-	})
+	// 页码由信号持有，指针经 Watch 回写；跳页与前进都只改信号。
+	pg := ptrInt(page)
 	root.Children(func() {
 		ui.DynamicOn(pg.Get, func(p int) {
 			mark, title, text, ink := "party-popper", o.Done, o.DoneNote, style.Palette.Success
@@ -53,21 +47,14 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 			}
 			face := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Key(p)
 			kit.Arrive(face, style.Transform{X: t.Space(6)}, 0).Children(func() {
-				// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				halo := ui.Box().Style(style.Width(t.Space(18)), style.Height(t.Space(18))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(ink.Alpha(0.1)), style.TextColor(ink))
 				kit.Arrive(halo, style.Transform{Scale: 0.6, Rotate: -10}, 80*time.Millisecond).Children(func() { glyph(mark, 32) })
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(title).Style(style.FontSize(t.Rem(1.15)), style.FontWeight(style.Bold), style.TextAlign(style.Center))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(text).Style(style.FontSize(t.Rem(0.85)), style.Wrap(true), style.TextAlign(style.Center), style.MaxWidth(t.Space(80)))
 			})
 			ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 				for i := range slides {
-					// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					d := ui.Box().Style(style.Height(t.Space(2)), style.Radius(999))
-					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					d.Style(style.Width(ui.AnimateTo(func() float32 { return t.Space(2) + t.Space(4)*unit(i == p) }, ui.Snappy).Get))
 					d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(i <= p)) }, ui.Snappy).Get))
 				}
@@ -80,7 +67,6 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 				if !last {
 					skip := outline(o.Skip, o.Skip, "", style.Palette.TextMuted)
 					skip.OnClick(func() {
-						*page = len(slides)
 						pg.Set(len(slides))
 						root.SetChanged()
 						sound.Play(sound.Tap)
@@ -92,13 +78,11 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 					label, arrow = o.Start, "rocket"
 				}
 				next := primary(label, arrow).Style(style.Grow(1)).Key("next")
-				// TODO(mygo 1.0): this handler changes *page, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				next.OnClick(func() {
-					*page++
-					pg.Set(*page)
+					pg.Set(pg.Get() + 1)
 					root.SetChanged()
 					sound.Play(sound.Tap)
-					kit.Log("Welcome", "page", "index", *page)
+					kit.Log("Welcome", "page", "index", pg.Peek())
 				})
 			}).Key("actions")
 		})

@@ -10,7 +10,6 @@ import (
 func TestDangerZoneReportsCommandsOnly(t *testing.T) {
 	action, changes := "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		DangerZone("kiln-co", &action, DangerZoneOptions{}).OnChange(func() { changes++ })
 	}), 500, 600)
 	settles(t, tt)
@@ -81,5 +80,32 @@ func TestAppearancePreviewsFollowMode(t *testing.T) {
 		if light, darker := luma("Light"), luma("Dark"); light <= darker {
 			t.Errorf("dark mode %v: Light preview %d not brighter than Dark %d", dark, light, darker)
 		}
+	}
+}
+
+// The Default chip must follow the pick: 1.0 bindings read signals only, so a
+// card comparing the host's pointer at build time left the chip behind.
+func TestPaymentDefaultFollowsPick(t *testing.T) {
+	chosen := "visa"
+	cards := []Card{
+		{ID: "visa", Brand: "Visa", Last4: "4242", Expiry: "12/28"},
+		{ID: "amex", Brand: "Amex", Last4: "0005", Expiry: "01/29"},
+	}
+	tt := ui.NewTester(padded(func() { PaymentMethods(cards, &chosen, PaymentMethodsOptions{}) }), 560, 420)
+	settles(t, tt)
+	click(t, tt, "Amex ending 0005")
+	if chosen != "amex" {
+		t.Fatalf("chosen %q after the pick", chosen)
+	}
+	chip, ok := tt.Find("Default")
+	if !ok {
+		t.Fatal("Default chip missing after the pick")
+	}
+	row, ok := tt.Find("Amex ending 0005")
+	if !ok {
+		t.Fatal("picked card missing")
+	}
+	if chip.Y < row.Y || chip.Y+chip.H > row.Y+row.H {
+		t.Errorf("chip at y %v..%v, outside the picked card %v..%v", chip.Y, chip.Y+chip.H, row.Y, row.Y+row.H)
 	}
 }

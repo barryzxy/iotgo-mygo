@@ -32,58 +32,56 @@ func ResetPassword(value *ResetValue, o ResetPasswordOptions) (root, submit ui.E
 	def(&o.Weak, "Weak")
 	def(&o.Strong, "Strong")
 	def(&o.Mismatch, "Passwords do not match")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(5))).Role(ui.RoleGroup)
+	// 强度、长度、是否一致都读字段各自的信号：宿主值只是普通字段，
+	// 改了不会让任何绑定重跑。
+	pass := ptrString(&value.Password)
+	conf := ptrString(&value.Confirm)
+	score := func() int { return passwordStrength(pass.Get()) }
+	long := func() bool { return utf8.RuneCountInString(pass.Get()) >= 8 }
+	valid := func() bool { return long() && score() >= 2 && pass.Get() == conf.Get() }
+	mismatch := func() bool { return conf.Get() != "" && conf.Get() != pass.Get() }
+	label := func() string {
+		if long() && score() >= 3 {
+			return o.Strong
+		}
+		return o.Weak
+	}
+	ink := func() style.Color {
+		switch {
+		case long() && score() >= 3:
+			return style.Palette.Success
+		case score() >= 2:
+			return style.Palette.Warning
+		}
+		return style.Palette.Danger
+	}
 	root.Children(func() {
 		head("shield-check", o.Title, o.Subtitle)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
-			password := field(o.Password, "lock", &value.Password, true)
-			score := passwordStrength(value.Password)
-			long := utf8.RuneCountInString(value.Password) >= 8
-			label, ink := o.Weak, style.Palette.Danger
-			if score >= 2 {
-				ink = style.Palette.Warning
-			}
-			if long && score >= 3 {
-				label, ink = o.Strong, style.Palette.Success
-			}
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			fieldSignal(o.Password, "lock", pass, true)
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Grow(1), style.Gap(t.Space(1))).Children(func() {
 					for i := range 4 {
-						// TODO(mygo 1.0): .Height(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						seg := ui.Box().Style(style.Grow(1), style.Height(t.Space(1.25)), style.Radius(999))
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						seg.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(ink, unit(i < score)) }, ui.Snappy).Get))
+						seg.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(ink(), unit(i < score())) }, ui.Snappy).Get))
 					}
 				})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				text := ui.Text(label).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true))
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				text.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
+				text.Style(style.TextColor(ui.AnimateColorTo(ink, ui.Snappy).Get))
 			})
-			confirm := field(o.Confirm, "lock-keyhole", &value.Confirm, true)
-			refresh := func() { root.SetChanged() }
-			password.OnChange(refresh)
-			confirm.OnChange(refresh)
-			if value.Confirm != "" && value.Confirm != value.Password {
+			fieldSignal(o.Confirm, "lock-keyhole", conf, true)
+			ui.Show(mismatch, func() {
 				note("circle-alert", o.Mismatch, style.Palette.Danger).Key("mismatch")
-			}
+			})
 		})
-		score := passwordStrength(value.Password)
-		valid := utf8.RuneCountInString(value.Password) >= 8 && score >= 2 && value.Password == value.Confirm
-		submit = primary(o.Submit, "").Style(style.Width(style.Fill)).Disabled(!valid)
+		submit = primary(o.Submit, "").Style(style.Width(style.Fill)).Disabled(func() bool { return !valid() })
 		submit.OnClick(func() {
-			if valid {
+			if valid() {
 				submit.SetChanged()
-				root.SetChanged()
 				sound.Play(sound.Success)
-				kit.Log("ResetPassword", "reset", "strength", score)
+				kit.Log("ResetPassword", "reset", "strength", score())
 			}
 		})
 	})

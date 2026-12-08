@@ -24,7 +24,6 @@ func TestAccessibility(t *testing.T) {
 	var v A11y
 	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Accessibility(&v, AccessibilityOptions{}).OnChange(func() { changes++ })
 	}), 420, 520)
 	settles(t, tt)
@@ -72,7 +71,6 @@ func TestSignOut(t *testing.T) {
 func TestVerifyBanner(t *testing.T) {
 	resent, changes := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		VerifyBanner("maya@kiln.co", &resent, VerifyBannerOptions{}).OnChange(func() { changes++ })
 	}), 520, 300)
 	settles(t, tt)

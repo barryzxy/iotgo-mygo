@@ -31,7 +31,7 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 	def(&o.Fair, "Fair")
 	def(&o.Weak, "At risk")
 	def(&o.Done, "%d of %d done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	band, ink := o.Weak, style.Palette.Danger
 	switch {
 	case score >= 80:
@@ -50,42 +50,31 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 	}
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Children(func() {
 			dial := ui.Box().Style(style.Width(t.Space(22)), style.Height(t.Space(22))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			fill := grow.Get() * ui.AnimateTo(func() float32 { return float32(score) / 100 }, ui.Smooth).Get()
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
+			fill := ui.AnimateTo(func() float32 { return float32(score) / 100 }, ui.Smooth)
+			col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy)
 			dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-t.Space(1)
+				share := grow.Peek() * fill.Peek()
 				p.StrokePath(arc(cx, cy, rad, 1), t.Space(1.75), style.Palette.SurfaceHover)
-				if fill > 0 {
-					p.StrokePath(arc(cx, cy, rad, fill), t.Space(1.75), col)
+				if share > 0 {
+					p.StrokePath(arc(cx, cy, rad, share), t.Space(1.75), col.Peek())
 				}
 			}))
 			dial.Children(func() {
 				ui.Column().Style(style.Align(style.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(fmt.Sprint(score)).Style(style.FontSize(t.Rem(1.5)), style.FontWeight(style.Bold), style.NoShrink(true))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Out).Style(style.FontSize(t.Rem(0.7)), style.NoShrink(true))
 				})
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Label).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Width(style.Fill))
 				kit.Arrive(kit.Chip(band, ink).Style(style.AlignSelf(style.Start)), style.Transform{Scale: 0.7}, 0).Key(band)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(fmt.Sprintf(o.Done, done, len(steps))).Style(style.FontSize(t.Rem(0.78)))
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(0, t.Space(2), t.Space(2), t.Space(2)), style.BorderColor(style.Palette.
 			Border), style.BorderWidth(1, 0, 0, 0))
 		list.Children(func() {
@@ -97,10 +86,8 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 						mark, tint = "circle-check", style.Palette.Success
 					}
 					kit.Arrive(glyph(mark, 18).Style(style.TextColor(tint)), style.Transform{Scale: 0.5}, 0)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					title := ui.Text(step.Title).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))
 					if step.Done {
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						title.Style(style.TextColor(style.Palette.TextMuted))
 					}
 				})

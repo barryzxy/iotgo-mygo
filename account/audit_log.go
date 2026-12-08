@@ -42,7 +42,7 @@ func AuditLog(events []AuditEvent, o AuditLogOptions) ui.Element {
 	}
 	def(&o.Title, "Audit log")
 	def(&o.Empty, "No account events yet")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	looks := []struct {
 		mark string
 		ink  s.Color
@@ -50,7 +50,6 @@ func AuditLog(events []AuditEvent, o AuditLogOptions) ui.Element {
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
 		kit.CardHead("history", o.Title, nil)
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(3), t.Space(4)))
 		list.Children(func() {
 			if len(events) == 0 {
@@ -60,22 +59,14 @@ func AuditLog(events []AuditEvent, o AuditLogOptions) ui.Element {
 				look := looks[e.Kind]
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Key(e.ID)
 				kit.Stagger(list, row, i).Children(func() {
-					// TODO(mygo 1.0): .Width(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(8)), s.NoShrink(true), s.Align(s.Center)).Children(func() {
-						// TODO(mygo 1.0): .Background(look.ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(look.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(look.ink.Alpha(0.14)), s.TextColor(look.ink)).Children(func() { glyph(look.mark, 14) })
 						if i < len(events)-1 {
-							// TODO(mygo 1.0): .MinHeight(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Box().Style(s.Width(1), s.Grow(1), s.MinHeight(t.Space(3)), s.Background(s.Palette.Border))
 						}
 					})
-					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Padding(t.Space(1), 0, t.Space(3), 0)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Spans([]ui.Span{{Text: e.Actor, Style: s.FontWeight(700)}, {Text: " " + e.Action}}).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.Width(s.Fill))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(e.Time).Style(s.FontSize(t.Rem(0.75)))
 					})
 				})

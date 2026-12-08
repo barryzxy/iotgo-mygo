@@ -36,12 +36,10 @@ func Usage(resources []Resource, o UsageOptions) ui.Element {
 	def(&o.Title, "Usage this month")
 	def(&o.Format, "%s of %s %s")
 	def(&o.Over, "Over limit")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		kit.CardHead("gauge", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3.5)), s.Padding(t.Space(4)))
 		list.Children(func() {
 			for i, r := range resources {
@@ -65,26 +63,18 @@ func Usage(resources []Resource, o UsageOptions) ui.Element {
 				}
 				col := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Key(r.Name)
 				kit.Stagger(list, col, i).Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 						mark := r.Icon
 						def(&mark, "gauge")
 						glyph(mark, 16).Style(s.TextColor(s.Palette.TextMuted))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .MinWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(r.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(t.Space(20)), s.SingleLine(true))
 						used := strconv.FormatFloat(r.Used, 'g', -1, 64)
 						limit := strconv.FormatFloat(r.Limit, 'g', -1, 64)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(fmt.Sprintf(o.Format, used, limit, r.Unit)).Style(s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.TextMuted), s.MinWidth(0), s.SingleLine(true))
 					})
-					meter(float32(min(1, share)), ink)
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					meter(func() float32 { return float32(min(1, share)) }, ink)
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						pct := kit.Numeric(strconv.FormatFloat(pct, 'f', 0, 64)+"%").Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Grow(1))
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						pct.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
 						if share > 1 {
 							kit.Chip(o.Over, s.Palette.Danger)

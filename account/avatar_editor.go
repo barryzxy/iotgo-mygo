@@ -20,55 +20,51 @@ func AvatarEditor(image *ui.ImageSource, change *bool, o AvatarEditorOptions) ui
 	def(&o.Hint, "PNG or JPG, at least 400 × 400 px.")
 	def(&o.Change, "Change")
 	def(&o.Remove, "Remove")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
+	// 图片指针归宿主，信号镜像它，视图才看得见换图与移除。
+	img := ui.NewSignal[ui.ImageSource](*image)
+	onFrame(func() ui.ImageSource { return *image }, func(v, _ ui.ImageSource) {
+		if img.Peek() != v {
+			img.Set(v)
+		}
+	})
 	root := card().Style(s.Direction(s.Horizontal), s.Wrap(true), s.Gap(t.Space(4)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		frame := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(18))).Style(s.NoShrink(true))
 		frame.Children(func() {
 			face := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Radius(999), s.Overflow(s.Clip), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.
-				Background)).Key(*image != nil)
+				Background)).Key("face")
 			kit.Arrive(face, s.Transform{Scale: 0.8}, 0).Children(func() {
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if *image != nil {
-					ui.Image(func() ui.ImageSource { return *image }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
-				} else {
+				ui.Show(func() bool { return img.Get() != nil }, func() {
+					ui.Image(img.Get).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+				}, func() {
 					glyph("user-round", 32)
-				}
+				})
 			})
-			// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Position(s.Absolute), s.Right(0), s.Bottom(0), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
 				Accent), s.TextColor(s.Palette.
 				AccentText), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
 				Background)).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).
 				Children(func() { glyph("camera", 14) })
 		})
-		// TODO(mygo 1.0): .MinWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(t.Space(40)), s.Gap(t.Space(2.5))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.78)), s.Wrap(true), s.Width(s.Fill))
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Children(func() {
 				changeButton := outline(o.Change, o.Change, "upload", s.Palette.Text)
-				// TODO(mygo 1.0): this handler changes *change, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				changeButton.OnClick(func() {
 					*change = true
 					root.SetChanged()
 					sound.Play(sound.Pop)
 					kit.Log("AvatarEditor", "change")
 				})
-				remove := outline(o.Remove, o.Remove, "trash-2", s.Palette.Danger).Disabled(*image == nil)
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				remove := outline(o.Remove, o.Remove, "trash-2", s.Palette.Danger).Disabled(func() bool { return img.Get() == nil })
 				remove.OnClick(func() {
-					if *image != nil {
+					if img.Get() != nil {
 						*image = nil
+						img.Set(nil)
 						root.SetChanged()
 						sound.Play(sound.Pop)
 						kit.Log("AvatarEditor", "removed")

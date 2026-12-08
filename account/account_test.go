@@ -297,3 +297,119 @@ func TestInvoiceList(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 }
+
+// A form filled by hand must enable its submit: 1.0's bindings read signals
+// only, so a gate reading the host's plain fields stayed as it was built.
+func TestFormsFollowTyping(t *testing.T) {
+	creds := Credentials{}
+	action := ""
+	sent := false
+	tt := ui.NewTester(padded(func() {
+		_, submit := SignIn(&creds, nil, &action, SignInOptions{})
+		submit.OnChange(func() { sent = true })
+	}), 500, 450)
+	settles(t, tt)
+	click(t, tt, "Email")
+	tt.Type("ana@example.com")
+	click(t, tt, "Password")
+	tt.Type("password")
+	settles(t, tt)
+	click(t, tt, "Sign in")
+	if action != "signin" || !sent {
+		t.Fatalf("action %q sent %v value %+v", action, sent, creds)
+	}
+
+	signup := SignUpValue{}
+	created := false
+	tt = ui.NewTester(padded(func() {
+		_, submit := SignUp(&signup, SignUpOptions{})
+		submit.OnChange(func() { created = true })
+	}), 500, 430)
+	settles(t, tt)
+	click(t, tt, "Name")
+	tt.Type("Ana")
+	click(t, tt, "Email")
+	tt.Type("ana@example.com")
+	click(t, tt, "Password")
+	tt.Type("password")
+	click(t, tt, "Accept terms")
+	settles(t, tt)
+	click(t, tt, "Create account")
+	if !created || !signup.Terms {
+		t.Errorf("created %v value %+v", created, signup)
+	}
+}
+
+// The strength meter and the mismatch note follow the confirmation as it is
+// typed: both used to be read once, at assembly.
+func TestResetPasswordStrengthFollowsTyping(t *testing.T) {
+	value := ResetValue{}
+	tt := ui.NewTester(padded(func() { ResetPassword(&value, ResetPasswordOptions{}) }), 500, 380)
+	settles(t, tt)
+	if !exact(tt, "Weak") {
+		t.Fatalf("start: %q", tt.Texts())
+	}
+	click(t, tt, "New password")
+	tt.Type("Password1!")
+	settles(t, tt)
+	if !exact(tt, "Strong") {
+		t.Fatalf("typed: %q", tt.Texts())
+	}
+	click(t, tt, "Confirm password")
+	tt.Type("Password")
+	settles(t, tt)
+	if !exact(tt, "Passwords do not match") {
+		t.Fatalf("mismatch: %q", tt.Texts())
+	}
+	tt.Type("1!")
+	settles(t, tt)
+	if exact(tt, "Passwords do not match") {
+		t.Fatalf("still mismatched: %q", tt.Texts())
+	}
+	click(t, tt, "Reset password")
+	if value.Password != "Password1!" || value.Confirm != "Password1!" {
+		t.Errorf("value %+v", value)
+	}
+}
+
+// The sent note goes away when the address is edited again.
+func TestChangeEmailNoteClearsOnEdit(t *testing.T) {
+	email := ""
+	tt := ui.NewTester(padded(func() { ChangeEmail(&email, ChangeEmailOptions{}) }), 500, 300)
+	settles(t, tt)
+	click(t, tt, "New email")
+	tt.Type("ana@example.com")
+	settles(t, tt)
+	click(t, tt, "Verify")
+	settles(t, tt)
+	if !exact(tt, "We sent a confirmation link to ana@example.com.") {
+		t.Fatalf("sent: %q", tt.Texts())
+	}
+	click(t, tt, "New email")
+	tt.Type("x")
+	settles(t, tt)
+	if exact(tt, "We sent a confirmation link to ana@example.com.") {
+		t.Errorf("note stayed: %q", tt.Texts())
+	}
+}
+
+// A typed six-digit code verifies, and resend counts once.
+func TestTwoFactorVerifiesTypedCode(t *testing.T) {
+	code := ""
+	resent := 0
+	verified := false
+	tt := ui.NewTester(padded(func() { TwoFactor(&code, &resent, &verified, TwoFactorOptions{}) }), 500, 320)
+	settles(t, tt)
+	click(t, tt, "Six-digit code")
+	tt.Type("123456")
+	settles(t, tt)
+	click(t, tt, "Verify")
+	settles(t, tt)
+	if !verified || !exact(tt, "Verified") {
+		t.Fatalf("verified %v, texts %q", verified, tt.Texts())
+	}
+	click(t, tt, "Resend")
+	if resent != 1 {
+		t.Errorf("resent %d", resent)
+	}
+}

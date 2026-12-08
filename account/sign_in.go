@@ -38,10 +38,10 @@ func SignIn(value *Credentials, providers []string, action *string, o SignInOpti
 	def(&o.Submit, "Sign in")
 	def(&o.Or, "or")
 	def(&o.Continue, "Continue with %s")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5)))
+	// 错误、选择、输入都先落成信号：1.0 里视图只装配一次，
+	// 闭合读宿主指针的话，谁也不会因为指针变了再看一眼。
 	errText := func() string {
 		if o.ErrorSignal != nil {
 			return o.ErrorSignal.Get()
@@ -51,96 +51,84 @@ func SignIn(value *Credentials, providers []string, action *string, o SignInOpti
 		}
 		return o.Error
 	}
+	errSig := ui.NewSignal(errText())
+	errCue := func(e, was string) {
+		if e != "" && e != was {
+			sound.Play(sound.Error)
+			kit.Log("SignIn", "error")
+		}
+	}
 	if o.ErrorSignal != nil {
 		ui.Watch(o.ErrorSignal.Get, func(e, was string) {
-			if e != "" && e != was {
-				sound.Play(sound.Error)
-				kit.Log("SignIn", "error")
-			}
-			if e != was {
-				root.SetChanged()
-			}
+			errSig.Set(e)
+			errCue(e, was)
 		})
 	} else {
 		onFrame(errText, func(e, was string) {
-			if e != "" && e != was {
-				sound.Play(sound.Error)
-				kit.Log("SignIn", "error")
-			}
-			root.SetChanged()
+			errSig.Set(e)
+			errCue(e, was)
 		})
 	}
-	valid := false
+	act := ptrString(action)
 	root.Children(func() {
 		head("log-in", o.Title, o.Subtitle)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
-			email := field(o.Email, "mail", &value.Email, false)
-			password := field(o.Password, "lock", &value.Password, true)
-			clear := func() {
-				*action = ""
-				root.SetChanged()
-			}
-			email.OnChange(clear)
-			password.OnChange(clear)
-			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			email := ptrString(&value.Email)
+			password := ptrString(&value.Password)
+			emailEl := fieldSignal(o.Email, "mail", email, false)
+			passEl := fieldSignal(o.Password, "lock", password, true)
+			valid := func() bool { return validEmail(email.Get()) && password.Get() != "" }
+			clear := func() { act.Set("") }
+			emailEl.OnChange(clear)
+			passEl.OnChange(clear)
 			forgot := kit.Press(ui.ButtonBase().Label(o.Forgot).Style(s.AlignSelf(s.End), s.Padding(t.Space(0.5), t.Space(1)), s.Radius(t.Radius)))
 			forgotHot := wireHover(forgot)
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			forgot.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(forgotHot.Get())) }, ui.Snappy).Get))
 			forgot.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Forgot).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
-			// TODO(mygo 1.0): this handler changes *action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			forgot.OnClick(func() {
-				*action = "forgot"
+				act.Set("forgot")
 				root.SetChanged()
 				sound.Play(sound.Tap)
 				kit.Log("SignIn", "forgot")
 			})
-			ui.Show(func() bool { return errText() != "" }, func() {
-				note("circle-alert", errText(), s.Palette.Danger).Key(errText())
+			ui.DynamicOn(errSig.Get, func(msg string) {
+				if msg != "" {
+					note("circle-alert", msg, s.Palette.Danger).Key(msg)
+				}
+			})
+			submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(func() bool { return !valid() })
+			submit.OnClick(func() {
+				if valid() {
+					act.Set("signin")
+					submit.SetChanged()
+					sound.Play(sound.Tap)
+					kit.Log("SignIn", "submit")
+				}
+			})
+			if len(providers) == 0 {
+				return
+			}
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+				ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
+				kit.Muted(o.Or).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
+				ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
+			})
+			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
+			list.Children(func() {
+				for i, provider := range providers {
+					b := providerButton(provider, o.Continue, func() bool { return act.Get() == provider }).Key(provider)
+					kit.Stagger(list, b, i)
+					b.OnClick(func() {
+						act.Set(provider)
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("SignIn", "provider", "index", i)
+					})
+				}
 			})
 		})
-		valid = validEmail(value.Email) && value.Password != ""
-		submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(!valid)
-		if len(providers) == 0 {
-			return
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(o.Or).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
-			ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
-		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
-		list.Children(func() {
-			for i, provider := range providers {
-				b := providerButton(provider, o.Continue, *action == provider).Key(provider)
-				kit.Stagger(list, b, i)
-				// TODO(mygo 1.0): this handler changes *action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				b.OnClick(func() {
-					*action = provider
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("SignIn", "provider", "index", i)
-				})
-			}
-		})
-	})
-	submit.OnClick(func() {
-		if valid {
-			*action = "signin"
-			submit.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Tap)
-			kit.Log("SignIn", "submit")
-		}
 	})
 	return root, submit
 }
