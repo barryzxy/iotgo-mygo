@@ -34,17 +34,6 @@ func TestRiskMeter(t *testing.T) {
 	}
 }
 
-func TestRiskMeterMotion(t *testing.T) {
-	level := 1
-	tt := ui.NewTester(padded(func() { RiskMeter(level, RiskMeterOptions{}) }), 500, 180)
-	settles(t, tt)
-	level = 4
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("risk colors do not animate")
-	}
-}
-
 func TestExchangeRate(t *testing.T) {
 	tt := ui.NewTester(padded(func() { ExchangeRate("USD/EUR", 0.85, 1.2, ExchangeRateOptions{}) }), 500, 180)
 	settles(t, tt)

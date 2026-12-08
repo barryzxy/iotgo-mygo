@@ -3,7 +3,6 @@ package finance
 import (
 	"math"
 	"testing"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -43,28 +42,6 @@ func TestOrderBook(t *testing.T) {
 	settles(t, tt)
 	if !tt.HasText("Bids") || !tt.HasText("USD 99.00") {
 		t.Errorf("texts %q", tt.Texts())
-	}
-}
-
-func TestOrderBookFlashLifetime(t *testing.T) {
-	rows := testLevels()
-	tt := ui.NewTester(padded(func() {
-		OrderBook(rows, testAsks(), "USD", OrderBookOptions{})
-	}), 500, 300)
-	settles(t, tt)
-	settles(t, tt)
-	r, ok := tt.Find("USD 99.00")
-	if !ok {
-		t.Fatal("price missing")
-	}
-	x, y := int(r.X+r.W-2), int(r.Y+r.H/2)
-	before := tt.Image().RGBAAt(x, y)
-	rows[0].Amount = 8
-	rows[0].Price = 100
-	tt.Frame()
-	tt.Advance(100 * time.Millisecond)
-	if got := tt.Image().RGBAAt(x, y); got == before {
-		t.Errorf("row flash not visible at 100ms: %v", got)
 	}
 }
 

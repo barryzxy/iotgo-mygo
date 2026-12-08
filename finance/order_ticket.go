@@ -30,27 +30,25 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 	def(&o.Sell, "Sell")
 	def(&o.Price, "Market price")
 	def(&o.Total, "Estimated total")
-	more := *quantity < math.MaxInt && finite(price*float64(*quantity+1))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 数量归宿主：镜成信号后，加减按钮的可用与否、数量与合计都读它，点一下就地换数，
+	// 不再靠整张票据重装配。
+	qty := ptrInt(quantity)
 	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	line := func(label string, body func()) {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(label).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 			body()
 		})
 	}
 	act := func(name, glyph string, ink s.Color) ui.Element {
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.AccentText)))
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Mix(t.Text, 0.15*unit(b.Hovered())) }, ui.Snappy).Get))
+		bHot := kit.
+			Hover(b)
+
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Mix(t.Text, 0.15*unit(bHot.Get())) }, ui.Snappy).Get))
 		return b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(name).Style(s.FontWeight(s.Bold), s.NoShrink(true))
@@ -59,8 +57,6 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 	}
 	root.Children(func() {
 		kit.CardHead("arrow-left-right", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Children(func() {
 			line(o.Quantity, func() {
 				ui.Row().Style(s.NoShrink(true), s.Align(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
@@ -68,45 +64,48 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 						name, glyph string
 						delta       int
 					}{{o.Decrease, "minus", -1}, {o.Increase, "plus", 1}} {
-						can := step.delta < 0 && *quantity > 1 || step.delta > 0 && more
-						b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(!can)
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get))
+						// 能不能再按一步取决于此刻的数量：减到 1 就停，加到合计会溢出就停。
+						can := func() bool {
+							if step.delta < 0 {
+								return qty.Get() > 1
+							}
+							return qty.Peek() < math.MaxInt && finite(price*float64(qty.Peek()+1))
+						}
+						b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(func() bool { return !can() })
+						bHot := kit.Hover(
+							b)
+
+						b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get))
 						b.Children(func() {
 							ui.Icon(icon.Must(step.glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 						})
 						if step.delta < 0 {
-							// TODO(mygo 1.0): .MinWidth(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Numeric(strconv.Itoa(*quantity)).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(8)), s.TextAlign(s.Center)).
+							kit.Numeric(func() string { return strconv.Itoa(qty.Get()) }).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(8)), s.TextAlign(s.Center)).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						}
-						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						b.OnClick(func() {
-							if can {
-								*quantity += step.delta
-								root.SetChanged()
-								sound.Play(sound.Tick)
-								kit.Log("OrderTicket", "quantity", "value", *quantity)
+							if !can() {
+								return
 							}
+							qty.Set(qty.Peek() + step.delta)
+							sound.Play(sound.Tick)
+							kit.Log("OrderTicket", "quantity", "value", qty.Peek())
 						})
 					}
 				})
 			})
 			line(o.Price, func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				money(price, currency).Style(s.FontSize(t.Rem(0.9)), s.NoShrink(true))
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 				ui.Text(o.Total).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				money(price*float64(*quantity), currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)), s.NoShrink(true)).
-					ContentTransition(ui.ContentTransition{Numeric: true})
+				// 合计跟着数量走：包一层 Dynamic，数量一变就只重画这一个数。
+				ui.Dynamic(func() {
+					money(price*float64(qty.Get()), currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)), s.NoShrink(true)).
+						ContentTransition(ui.ContentTransition{Numeric: true})
+				})
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				buy = act(o.Buy, "arrow-up-right", s.Palette.Success)
 				sell = act(o.Sell, "arrow-down-right", s.Palette.Danger)
@@ -115,11 +114,11 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 	})
 	buy.OnClick(func() {
 		sound.Play(sound.Success)
-		kit.Log("OrderTicket", "buy", "quantity", *quantity)
+		kit.Log("OrderTicket", "buy", "quantity", qty.Peek())
 	})
 	sell.OnClick(func() {
 		sound.Play(sound.Success)
-		kit.Log("OrderTicket", "sell", "quantity", *quantity)
+		kit.Log("OrderTicket", "sell", "quantity", qty.Peek())
 	})
 	return root, buy, sell
 }

@@ -34,30 +34,6 @@ func TestWalletSendKeepsFocus(t *testing.T) {
 	cues(t, before, sound.Send, sound.Send)
 }
 
-func TestPnLRollsAcrossZero(t *testing.T) {
-	value := -50.0
-	tt := ui.NewTester(padded(func() { PnL(value, "USD", PnLOptions{}) }), 500, 300)
-	settles(t, tt)
-	value = 125
-	tt.Frame()
-	tt.Advance(60 * time.Millisecond)
-	mid := tt.Image()
-	settles(t, tt)
-	end := tt.Image()
-	r := rectOf(t, tt, "USD 125.00")
-	bg, moved := end.RGBAAt(2, 2), 0
-	for y := int(r.Y); y < int(r.Y+r.H); y++ {
-		for x := int(r.X); x < int(r.X+r.W); x++ {
-			if (mid.RGBAAt(x, y) == bg) != (end.RGBAAt(x, y) == bg) {
-				moved++
-			}
-		}
-	}
-	if moved == 0 {
-		t.Error("the number appeared at once instead of rolling")
-	}
-}
-
 func TestAmortizeRepaysPrincipal(t *testing.T) {
 	for _, tc := range []struct {
 		principal, rate float64

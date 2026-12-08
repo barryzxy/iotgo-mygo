@@ -34,56 +34,45 @@ func Watchlist(items []WatchItem, currency string, selected *int, o WatchlistOpt
 		}
 	}
 	def(&o.Title, "Watchlist")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 选中行是宿主记的：镜成信号，每行自己问「是我吗」，高亮与勾选都跟着信号走，
+	// 不必再让整张卡重跑。
+	sel := ptrInt(selected)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		kit.CardHead("activity", o.Title, func() { kit.Chip(fmt.Sprint(len(items)), s.Palette.TextMuted) })
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5))).FocusGroup(ui.Vertical)
 		list.Children(func() {
 			for i, item := range items {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
-				on := i == *selected
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := kit.Press(ui.ButtonBase().Label(item.Symbol).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(item.Symbol)
-
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				row := kit.Press(ui.ButtonBase().Label(item.Symbol).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(func() bool {
+					return sel.Get() == i
+				})).Key(item.Symbol)
+				rowHot := kit.Hover(row)
 				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on))
+					return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get())).Mix(s.Palette.Accent.Alpha(0.1), unit(sel.Get() == i))
 				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					symbolTile(item.Symbol)
-					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(item.Symbol).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 						if item.Name != "" {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(item.Name).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 						}
 					})
 					sparkline(item.Points, changeInk(t, item.Change))
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(item.Price, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)))
 						changePill(item.Change)
 					})
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				row.OnClick(func() {
-					if !on {
-						*selected = i
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("Watchlist", "selected", "index", i)
+					if sel.Peek() == i {
+						return
 					}
+					sel.Set(i)
+					sound.Play(sound.Select)
+					kit.Log("Watchlist", "selected", "index", i)
 				})
 			}
 		})
@@ -105,13 +94,15 @@ func sparkline(points []float64, ink s.Color) ui.Element {
 	if !finite(span) {
 		panic("finance: sparkline range overflows")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(8))).Style(s.NoShrink(true))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	draw := box.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	// 1.0 起元素不再随身携带帧，走线靠 Draw 里的一次性斜坡：第一帧装配即开始，
+	// 跑满 800ms 后自然停在终点，不再要 c.After 索帧。
+	grow := kit.Ramp(800*time.Millisecond, ui.EaseOut)
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		var line, area ui.Path
 		pad := t.Space(0.5)
+		draw := grow(p)
 		area.MoveTo(r.X, r.Y+r.H)
 		for i, point := range points {
 			x := r.X + r.W*float32(i)/float32(len(points)-1)

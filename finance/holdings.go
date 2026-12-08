@@ -37,12 +37,11 @@ func Holdings(positions []Holding, currency string, o HoldingsOptions) ui.Elemen
 	}
 	def(&o.Title, "Holdings")
 	def(&o.Shares, "%s shares")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		kit.CardHead("briefcase", o.Title, func() { money(total, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3)))
 		list.Children(func() {
 			for i, p := range positions {
@@ -50,20 +49,15 @@ func Holdings(positions []Holding, currency string, o HoldingsOptions) ui.Elemen
 					Border.Alpha(unit(i < len(positions)-1))), s.BorderWidth(0, 0, 1, 0)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					symbolTile(p.Symbol)
-					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(p.Symbol).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 						meta := fmt.Sprintf(o.Shares, strconv.FormatFloat(p.Shares, 'f', -1, 64))
 						if p.Name != "" {
 							meta = p.Name + " · " + meta
 						}
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(meta).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 					})
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(p.Shares*p.Price, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)))
 						changePill(p.Change)
 					})

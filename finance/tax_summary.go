@@ -26,7 +26,7 @@ func TaxSummary(income, deductions, rate float64, currency string, o TaxSummaryO
 	def(&o.Keep, "Take-home")
 	taxable := max(0, income-deductions)
 	tax := taxable * rate
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -35,31 +35,21 @@ func TaxSummary(income, deductions, rate float64, currency string, o TaxSummaryO
 				kit.Chip(fmt.Sprintf(o.Effective, fmt.Sprintf("%.1f%%", 100*(tax/income))), s.Palette.Accent)
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)))
 		list.Children(func() {
 			for i, line := range []string{o.Income, o.Deductions, o.Taxable} {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
 				value, glyph := []float64{income, deductions, taxable}[i], []string{"arrow-down-left", "minus", "equal"}[i]
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Key(i)
 
 				kit.Stagger(list, row, i).Children(func() {
 					tile(glyph, palette(t, i)).Style(s.Width(t.Space(7)), s.Height(t.Space(7)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(line).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					money(value, currency).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 				})
 			}
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Padding(t.Space(3), 0, 0, 0), s.Margin(t.Space(1), 0, 0, 0), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 				ui.Text(o.Tax).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				money(tax, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.3)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			if income > 0 {

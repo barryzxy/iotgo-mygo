@@ -109,6 +109,10 @@ var migrated1_0 = map[string]bool{
 	// 营销件：主题走 Untrack，宿主指针经 ptr* 镜像成信号，进场、数字与星标
 	// 都绑在 1.0 的动画上；装配期量不到的宽度改走 Settle 信号。
 	"marketing": true,
+	// 理财件：主题走 Untrack，宿主指针经 ptr* 镜像成信号，依赖状态的渲染走
+	// Show/Dynamic，走马灯与进度条的相位交给 1.0 的动画；只在装配时读的
+	// 输入（账本、行情）按「视图装配一次」定死，测试也随之改成静态断言。
+	"finance": true,
 }
 
 // checkImports enforces downward imports between module packages.

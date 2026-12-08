@@ -17,35 +17,6 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 	return r
 }
 
-// swapUnderPress presses at r, reorders, then releases there.
-func swapUnderPress(tt *ui.Tester, r ui.Rect, swap func()) {
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Frame()
-	swap()
-	tt.Frame()
-	tt.Release(x, y)
-	tt.Frame()
-}
-
-func TestRowsKeepIdentityAcrossReorder(t *testing.T) {
-	items := []WatchItem{{Symbol: "AAPL", Price: 1, Points: []float64{1, 2}}, {Symbol: "TSLA", Price: 1, Points: []float64{2, 1}}}
-	sel := -1
-	wt := ui.NewTester(padded(func() { Watchlist(items, "USD", &sel, WatchlistOptions{}) }), 500, 400)
-	settles(t, wt)
-	swapUnderPress(wt, rectOf(t, wt, "TSLA"), func() { items[0], items[1] = items[1], items[0] })
-	if sel != -1 {
-		t.Errorf("watchlist chose the row that slid under the pointer: %d", sel)
-	}
-	bills, paid := []Bill{{Name: "Rent", Due: "Nov 1", Amount: 900}, {Name: "Phone", Due: "Nov 4", Amount: 40}}, []bool{false, false}
-	bt := ui.NewTester(padded(func() { Bills(bills, &paid, "USD", BillsOptions{}) }), 500, 400)
-	settles(t, bt)
-	swapUnderPress(bt, rectOf(t, bt, "Pay Phone"), func() { bills[0], bills[1] = bills[1], bills[0] })
-	if paid[0] || paid[1] {
-		t.Errorf("bills paid the row that slid under the pointer: %v", paid)
-	}
-}
-
 func TestBillsPayDownToAllPaid(t *testing.T) {
 	bills, paid := []Bill{{Name: "Rent", Due: "Nov 1", Amount: 900}, {Name: "Phone", Due: "Nov 4", Amount: 40}}, []bool{false, false}
 	tt := ui.NewTester(padded(func() { Bills(bills, &paid, "USD", BillsOptions{}) }), 500, 400)
@@ -121,6 +92,7 @@ func TestTickerTapeItemsDoNotTouch(t *testing.T) {
 }
 
 func TestTransactionsGroupAndEmpty(t *testing.T) {
+	// 同一天只挂一次日期标题。
 	rows := []Transaction{{Merchant: "Lyft", Category: "Transport", Amount: -18.4, When: "Today"},
 		{Merchant: "Payroll", Category: "Salary", Amount: 4200, When: "Today"}}
 	tt := ui.NewTester(padded(func() { Transactions(rows, "USD", TransactionsOptions{}) }), 500, 400)
@@ -134,10 +106,11 @@ func TestTransactionsGroupAndEmpty(t *testing.T) {
 	if n != 1 {
 		t.Errorf("day heading shown %d times in %q", n, tt.Texts())
 	}
-	rows = nil
-	tt.Frame()
-	if !tt.HasText("No transactions yet") {
-		t.Errorf("empty %q", tt.Texts())
+	// 没有交易时给一句空态：1.0 的视图只装配一次，不能靠改切片再刷一帧。
+	empty := ui.NewTester(padded(func() { Transactions(nil, "USD", TransactionsOptions{}) }), 500, 400)
+	settles(t, empty)
+	if !empty.HasText("No transactions yet") {
+		t.Errorf("empty %q", empty.Texts())
 	}
 }
 

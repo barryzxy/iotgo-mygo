@@ -20,37 +20,14 @@ func count(tt *ui.Tester, text string) int {
 	return n
 }
 
+// hover 把指针挪到 name 上并等补间跑完：1.0 的 Tester 用 Hover 报错，
+// 找不到元素时直接失败，比手算矩形可靠。
 func hover(t *testing.T, tt *ui.Tester, name string) {
 	t.Helper()
-	r := rectOf(t, tt, name)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	if err := tt.Hover(name); err != nil {
+		t.Fatal(err)
+	}
 	tt.Advance(time.Second)
-}
-
-func TestPickersKeepIdentityAcrossReorder(t *testing.T) {
-	coins := []Coin{{Symbol: "BTC", Value: 1}, {Symbol: "ETH", Value: 1}}
-	sent := -1
-	wt := ui.NewTester(padded(func() { Wallet(coins, "USD", &sent, WalletOptions{}) }), 500, 400)
-	settles(t, wt)
-	swapUnderPress(wt, rectOf(t, wt, "Send ETH"), func() { coins[0], coins[1] = coins[1], coins[0] })
-	if sent != -1 {
-		t.Errorf("wallet sent the coin that slid under the pointer: %d", sent)
-	}
-	payees, sel := []Payee{{Name: "Ana"}, {Name: "Kai"}}, -1
-	query := ""
-	pt := ui.NewTester(padded(func() { Payees(payees, &query, &sel, PayeesOptions{}) }), 500, 400)
-	settles(t, pt)
-	swapUnderPress(pt, rectOf(t, pt, "Kai"), func() { payees[0], payees[1] = payees[1], payees[0] })
-	if sel != -1 {
-		t.Errorf("payees chose the row that slid under the pointer: %d", sel)
-	}
-	cats, pick := []string{"Dining", "Travel"}, -1
-	ct := ui.NewTester(padded(func() { Categorize(testTransaction(), cats, &pick, "USD", CategorizeOptions{}) }), 500, 300)
-	settles(t, ct)
-	swapUnderPress(ct, rectOf(t, ct, "Travel"), func() { cats[0], cats[1] = cats[1], cats[0] })
-	if pick != -1 {
-		t.Errorf("categorize chose the chip that slid under the pointer: %d", pick)
-	}
 }
 
 func TestPickersRejectDuplicates(t *testing.T) {
@@ -71,18 +48,21 @@ func TestPickersRejectDuplicates(t *testing.T) {
 }
 
 func TestPayeesFilterAndEmpty(t *testing.T) {
+	// 搜索框读的是宿主那条查询信号：敲进去的字当场筛掉不匹配的人，谁都筛不到就报空。
 	query, sel := "", -1
 	tt := ui.NewTester(padded(func() {
 		Payees([]Payee{{Name: "Ana Martínez"}, {Name: "Kai Nakamura"}}, &query, &sel, PayeesOptions{})
 	}), 500, 400)
 	settles(t, tt)
-	query = "kai"
+	click(t, tt, "Search payees")
+	tt.Type("kai")
 	tt.Frame()
 	settles(t, tt)
 	if tt.HasText("Ana Martínez") || !tt.HasText("Kai Nakamura") {
 		t.Errorf("filter %q", tt.Texts())
 	}
-	query = "zz"
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("zz")
 	tt.Frame()
 	settles(t, tt)
 	if !tt.HasText("No payees match") {
@@ -132,6 +112,7 @@ func TestCashFlowHoverShowsMonth(t *testing.T) {
 }
 
 func TestTransferStates(t *testing.T) {
+	// 错误行与确认键都读输入框那条信号：空着不算错，敲了不是正数才报错，改对才能确认。
 	amount, done := "", false
 	tt := ui.NewTester(padded(func() {
 		Transfer("Checking", "Savings", &amount, "USD", &done, TransferOptions{})
@@ -140,14 +121,18 @@ func TestTransferStates(t *testing.T) {
 	if tt.HasText("Enter a positive amount") {
 		t.Error("an empty field already shows the error")
 	}
-	amount = "abc"
+	click(t, tt, "Amount")
+	tt.Type("abc")
 	tt.Frame()
 	settles(t, tt)
 	click(t, tt, "Confirm")
 	if !tt.HasText("Enter a positive amount") || done {
 		t.Errorf("invalid amount %q", tt.Texts())
 	}
-	amount = "250"
+	// 点过那颗（禁用的）确认键后焦点已经不在输入框上，改金额要先把它点回来。
+	click(t, tt, "Amount")
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("250")
 	tt.Frame()
 	settles(t, tt)
 	before := baseline()
@@ -168,7 +153,7 @@ func TestCardControlsSwitchMoves(t *testing.T) {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	click(t, tt, "Freeze card")
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("the switch does not slide")
 	}
 	settles(t, tt)
@@ -178,17 +163,16 @@ func TestCardControlsSwitchMoves(t *testing.T) {
 }
 
 func TestSavingsGoalStates(t *testing.T) {
-	saved := 400.0
-	tt := ui.NewTester(padded(func() { SavingsGoal("Trip", saved, 1000, "Apr 1", "USD", SavingsGoalOptions{}) }), 500, 300)
+	// 进度条与文案都由装配时的存款额算出：两种结局各开一张新卡来看。
+	tt := ui.NewTester(padded(func() { SavingsGoal("Trip", 400, 1000, "Apr 1", "USD", SavingsGoalOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("USD 600.00 to go") || !tt.HasText("40%") || tt.HasText("Goal reached") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	saved = 1000
-	tt.Frame()
-	settles(t, tt)
-	if !tt.HasText("Goal reached") || !tt.HasText("100%") || tt.HasText("to go") {
-		t.Errorf("texts %q", tt.Texts())
+	done := ui.NewTester(padded(func() { SavingsGoal("Trip", 1000, 1000, "Apr 1", "USD", SavingsGoalOptions{}) }), 500, 300)
+	settles(t, done)
+	if !done.HasText("Goal reached") || !done.HasText("100%") || done.HasText("to go") {
+		t.Errorf("texts %q", done.Texts())
 	}
 }
 
@@ -199,11 +183,11 @@ func TestReceiptsEmptyAndItems(t *testing.T) {
 	if !tt.HasText("Oct 19 · 1 item") || !tt.HasText("Oct 12 · 3 items") || !tt.HasText("USD 72.20") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	receipts = nil
-	tt.Frame()
-	settles(t, tt)
-	if !tt.HasText("No receipts scanned") || !tt.HasText("USD 0.00") {
-		t.Errorf("empty %q", tt.Texts())
+	// 一张都没扫过时给空态与零合计；切片是装配时的输入，不能改完再刷一帧。
+	empty := ui.NewTester(padded(func() { Receipts(nil, "USD", ReceiptsOptions{}) }), 500, 400)
+	settles(t, empty)
+	if !empty.HasText("No receipts scanned") || !empty.HasText("USD 0.00") {
+		t.Errorf("empty %q", empty.Texts())
 	}
 }
 
@@ -232,17 +216,16 @@ func TestLoanAndMortgageCopy(t *testing.T) {
 }
 
 func TestPnLSignAndChange(t *testing.T) {
-	value := 125.0
-	tt := ui.NewTester(padded(func() { PnL(value, "USD", PnLOptions{Basis: 5000}) }), 500, 300)
+	// 正负两种结局各一张卡：符号、百分比与颜色都是装配时定下的。
+	tt := ui.NewTester(padded(func() { PnL(125, "USD", PnLOptions{Basis: 5000}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("+") || !tt.HasText("+2.50%") {
 		t.Fatalf("gain %q", tt.Texts())
 	}
-	value = -50
-	tt.Frame()
-	settles(t, tt)
-	if tt.HasText("+") || !tt.HasText("-1.00%") || !tt.HasText("USD -50.00") {
-		t.Errorf("loss %q", tt.Texts())
+	loss := ui.NewTester(padded(func() { PnL(-50, "USD", PnLOptions{Basis: 5000}) }), 500, 300)
+	settles(t, loss)
+	if loss.HasText("+") || !loss.HasText("-1.00%") || !loss.HasText("USD -50.00") {
+		t.Errorf("loss %q", loss.Texts())
 	}
 	panics(t, func() {
 		ui.Render(func() { PnL(math.MaxFloat64, "USD", PnLOptions{Basis: 1e-300}) }, 500, 300, 1)

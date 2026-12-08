@@ -111,13 +111,12 @@ func TestHoldings(t *testing.T) {
 }
 
 func TestTicker(t *testing.T) {
-	price := 100.0
-	tt := ui.NewTester(padded(func() { Ticker("MYGO", price, 1.5, "USD", TickerOptions{}) }), 500, 180)
+	// 1.0 的视图只装配一次：卡片上的价格是装配时给的，行情跳动要调用方重挂，
+	// 不再有「换了个价就闪一下」。
+	tt := ui.NewTester(padded(func() { Ticker("MYGO", 100, 1.5, "USD", TickerOptions{}) }), 500, 180)
 	settles(t, tt)
-	price = 110
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("price change did not flash")
+	if !tt.HasText("MYGO") || !tt.HasText("USD 100.00") || !tt.HasText("+1.50%") {
+		t.Errorf("texts %q", tt.Texts())
 	}
 }
 
@@ -125,37 +124,46 @@ func TestTickerTape(t *testing.T) {
 	items := []TickerItem{{Symbol: "MYGO", Price: 100, Change: 1.5}}
 	tt := ui.NewTester(padded(func() { TickerTape(items, "USD") }), 500, 180)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("ticker tape stopped")
 	}
 }
 
 func TestTickerTapeLongList(t *testing.T) {
+	// 十项的长单，一屏放不下：一圈 12 秒里最后一项也得从窗口里走一遍，
+	// 带子不能只让开头几个来回。
 	items := make([]TickerItem, 10)
 	for i := range items {
 		items[i] = TickerItem{Symbol: fmt.Sprintf("SYM%d", i), Price: 100, Change: 1}
 	}
 	tt := ui.NewTester(padded(func() { TickerTape(items, "USD") }), 500, 180)
-	tt.Advance(11400 * time.Millisecond)
-	r, ok := tt.Find("SYM9")
-	if !ok || r.X < 0 || r.X > 500 {
-		t.Errorf("last symbol never arrived: %v", r)
+	arrived := false
+	for range 60 {
+		tt.Advance(200 * time.Millisecond)
+		if r, ok := tt.Find("SYM9"); ok && r.X+r.W > 0 && r.X < 500 {
+			arrived = true
+		}
+	}
+	if !arrived {
+		t.Error("the last symbol never crossed the window")
 	}
 }
 
-func TestTickerTapeWrap(t *testing.T) {
+func TestTickerTapeKeepsPeriod(t *testing.T) {
+	// 一圈就是「两遍内容之间的距离」：走满 12 秒，同一条行该回到原处，
+	// 差出去就说明位移与周期没对上，接缝处会跳。
 	items := make([]TickerItem, 10)
 	for i := range items {
 		items[i] = TickerItem{Symbol: fmt.Sprintf("SYM%d", i), Price: 100, Change: 1}
 	}
 	tt := ui.NewTester(padded(func() { TickerTape(items, "USD") }), 500, 180)
-	tt.Advance(11990 * time.Millisecond)
-	before, _ := tt.Find("SYM1")
-	tt.Advance(20 * time.Millisecond)
-	after, _ := tt.Find("SYM1")
-	t.Logf("wrap before %v after %v", before.X, after.X)
-	if delta := after.X - before.X; delta < -1 || delta > 1 {
-		t.Errorf("cycle jumps by %v", delta)
+	tt.Advance(3 * time.Second)
+	before, _ := tt.Find("SYM3")
+	tt.Advance(12 * time.Second)
+	after, _ := tt.Find("SYM3")
+	// 容差取两帧的行程：Advance 落在帧边上，允许差一点点，差出几十像素就是位移算错了。
+	if delta := after.X - before.X; delta < -6 || delta > 6 {
+		t.Errorf("a cycle drifted by %v", delta)
 	}
 }
 

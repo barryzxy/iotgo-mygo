@@ -34,7 +34,8 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 	def(&o.Now, "Now %s")
 	def(&o.Triggered, "Price alert triggered")
 	def(&o.Watching, "Watching")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 触没触发只看装配时这一对价格：1.0 的视图不重跑，价格变了得由调用方重挂这张卡。
 	triggered := direction == Above && current >= target || direction == Below && current <= target
 	near := current / target
 	if direction == Below {
@@ -43,19 +44,13 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 			near = target / current
 		}
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered)) }, ui.Snappy).Get))
-	ink := root.AnimateColor("ink", t.Accent.Mix(t.Warning, unit(triggered)), ui.Snappy)
+	// 触发与否是这张卡出生时定下的，底色与铃的着色都是常量，不必绑信号。
+	ink := t.Accent.Mix(t.Warning, unit(triggered))
+	root.Style(s.Background(t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered))))
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bell := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink))
 			bell.Children(func() {
 				glyph := "bell"
@@ -64,22 +59,18 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 				}
 				ring := ui.Icon(icon.Must(glyph)).Style(s.Width(18), s.Height(18)).Key(triggered)
 				if triggered {
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-					swing := ring.Keyframes("crychic.ring", []ui.Keyframe{{Value: 0}, {At: 120 * time.Millisecond, Value: 18},
+					// 铃摇一下：一串关键帧给出角度，播完停住，之后不再索帧。
+					swing := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 120 * time.Millisecond, Value: 18},
 						{At: 240 * time.Millisecond, Value: -14}, {At: 360 * time.Millisecond, Value: 8}, {At: 480 * time.Millisecond, Value: 0}})
-					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					ring.Style(s.Rotate(swing))
+					ring.Style(s.Rotate(swing.Get))
 				}
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				rule := o.Above
 				if direction == Below {
 					rule = o.Below
 				}
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Textf(rule, moneyText(target, currency)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(fmt.Sprintf(o.Now, moneyText(current, currency))).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 			})
 			if triggered {
@@ -88,21 +79,21 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 				kit.Chip(o.Watching, s.Palette.TextMuted).Key("watching")
 			}
 		})
-		// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(999), s.Background(s.Palette.Surface))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill := bar.AnimateTo("near", float32(min(1, near)), ui.Smooth)
+		fill := ui.AnimateTo(func() float32 { return float32(min(1, near)) }, ui.Smooth)
 		bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-			if fill > 0 {
-				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*fill), H: r.H}, ink, 999)
+			if k := fill.Get(); k > 0 {
+				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*k), H: r.H}, ink, 999)
 			}
 		}))
 	})
+	// 只在这一次挂载里响一声：*active 是宿主的闩，响了就合上，重挂不再重复。
 	if triggered && !*active {
 		*active = true
-		root.SetChanged()
-		sound.Play(sound.Notify)
-		kit.Log("PriceAlert", "triggered")
+		ui.Effect(func() {
+			sound.Play(sound.Notify)
+			kit.Log("PriceAlert", "triggered")
+		})
 	}
 	return root
 }

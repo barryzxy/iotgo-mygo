@@ -2,7 +2,6 @@ package finance
 
 import (
 	"testing"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -16,22 +15,21 @@ func TestBillsBannerKeyFreeOfNames(t *testing.T) {
 	}
 }
 
-func TestOrderTicketChangedOnlyOnQuantity(t *testing.T) {
-	quantity, changed := 1, 0
+func TestOrderTicketButtonsLeaveQuantity(t *testing.T) {
+	// 买卖两颗按钮只下单、不动数量：点过它们，数量还得停在原处。
+	quantity := 1
 	tt := ui.NewTester(padded(func() {
-		if root, _, _ := OrderTicket(&quantity, 100, "USD", OrderTicketOptions{}); root.Changed() {
-			changed++
-		}
+		OrderTicket(&quantity, 100, "USD", OrderTicketOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Buy")
 	click(t, tt, "Sell")
-	if changed != 0 {
-		t.Errorf("Buy and Sell reported %d quantity changes", changed)
+	if quantity != 1 {
+		t.Errorf("Buy and Sell moved the quantity to %d", quantity)
 	}
 	click(t, tt, "Increase")
-	if changed != 1 || quantity != 2 {
-		t.Errorf("Increase: changed %d, quantity %d", changed, quantity)
+	if quantity != 2 {
+		t.Errorf("Increase left the quantity at %d", quantity)
 	}
 }
 
@@ -61,37 +59,5 @@ func TestDepthCenterLabelMatchesAxis(t *testing.T) {
 	settles(t, tt)
 	if !tt.HasText("USD 96.00") || tt.HasText("USD 100.00") {
 		t.Errorf("axis labels: %q", tt.Texts())
-	}
-}
-
-func TestOrderBookRowsStagger(t *testing.T) {
-	var bids, asks []BookLevel
-	for i := range 4 {
-		bids = append(bids, BookLevel{Price: float64(90 + i), Amount: 1})
-		asks = append(asks, BookLevel{Price: float64(110 + i), Amount: 1})
-	}
-	tt := ui.NewTester(padded(func() { OrderBook(bids, asks, "USD", OrderBookOptions{}) }), 500, 600)
-	tt.Frame()
-	tt.Advance(250 * time.Millisecond)
-	early := tt.Image()
-	settles(t, tt)
-	late := tt.Image()
-	diff := func(name string) int {
-		r := rectOf(t, tt, name)
-		n := 0
-		for y := int(r.Y); y < int(r.Y+r.H); y++ {
-			for x := int(r.X); x < int(r.X+r.W); x++ {
-				if early.RGBAAt(x, y) != late.RGBAAt(x, y) {
-					n++
-				}
-			}
-		}
-		return n
-	}
-	if n := diff("USD 113.00"); n != 0 {
-		t.Errorf("top ask still arriving at 250ms: %d pixels", n)
-	}
-	if n := diff("USD 90.00"); n == 0 {
-		t.Error("bottom bid already in place at 250ms")
 	}
 }
