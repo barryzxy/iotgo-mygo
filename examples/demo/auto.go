@@ -15,6 +15,9 @@ import (
 )
 
 // demoPage 是示例页：把当前筛选出的导出件全放进一个滚动区，不翻页。
+//
+// 整段跑在 body 的 DynamicOn 里，「筛出来是空的」这种判断每轮重画都要重新走一遍，
+// 所以这里不必再套一层 ui.Show：重画本身就是那个 if 的触发条件。
 func (a *App) demoPage() {
 	list := a.filtered()
 	ui.Column().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
@@ -31,7 +34,6 @@ func (a *App) demoPage() {
 			items = append(items, func() { a.card(w, n) })
 		}
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if len(items) == 0 {
 				ui.Text("没有匹配的导出件").Style(style.TextColor(style.Palette.TextMuted))
 				return
@@ -42,15 +44,15 @@ func (a *App) demoPage() {
 }
 
 // card 是一张组件卡片：名字、中文名、签名、说明，下面是不定高也不会串页的舞台。
+//
+// 卡片不自己管刷新：造参学到的参数、未渲染的原因都记在 App 上，stage 记完就推
+// rev，整片卡片跟着重画一遍。
 func (a *App) card(w comp, i int) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
 		Surface), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			display.Tag(w.pkg, display.TagOptions{})
 			typography.Title(w.name)
@@ -61,7 +63,6 @@ func (a *App) card(w comp, i int) {
 		if w.doc != "" {
 			typography.Caption(w.doc).Style(style.TextColor(style.Palette.TextMuted), style.Wrap(true))
 		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(w.pkg+"("+w.params+")").Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.TextColor(style.Palette.
 			TextMuted))
 		a.stage(w, i)
@@ -74,14 +75,14 @@ func (a *App) card(w comp, i int) {
 // 舞台盒子比 nil 或上一轮的元素句柄都诚实。
 func (a *App) stage(w comp, i int) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	key := w.pkg + "." + w.name
 	if d, ok := handmade[key]; ok {
 		a.handStage(key, d)
 		return
 	}
-	// TODO(mygo 1.0): .Height(t.Space(46)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 舞台高度是主题空间单位算出的常量：它只在主题档位或字号变了之后才会变，而那
+	// 两样都推 rev 让整片卡片重画，所以这里不必再挂一条绑定。
 	box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(46)), style.Overflow(style.Clip), style.Padding(t.Space(1)), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Radius(t.Radius))
@@ -94,22 +95,22 @@ func (a *App) stage(w comp, i int) {
 	}
 	// 组件在 box.Children 里画；panic 会让 mygo 跳过还原父节点那一步（element.go 里
 	// 那句 c.parent = saved 没加 defer），所以补的说明只能画回同一个 box。
-	// 绘制栈脏到本轮结束：下一帧开头 c.parent 会重置回 root，因此只要再约一帧。
+	// 绘制栈脏到本轮结束：下一轮重画时父节点会从 root 重新开始，因此只要再约一次。
 	skip := ""
 	why := guard(func() { box.Children(func() { skip = a.invoke(w, i, box) }) })
 	switch {
 	case why != "":
 		if a.learn(key, why) {
-			// 从这次失败里学到了参数该怎么造：不记成未渲染，下一帧重画这张卡。
+			// 从这次失败里学到了参数该怎么造：不记成未渲染，下一轮重画这张卡。
 			a.halted = true
-			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-			c.Invalidate()
+			// 视图体里不直接写信号：约到下一轮，让造参自学的新参数生效。
+			c.Post(a.bump)
 			return
 		}
 		a.broken[key], a.halted = why, true
 		a.note(key + " " + why)
 		box.Children(func() { a.placeholder(why) })
-		c.Invalidate()
+		c.Post(a.bump)
 	case skip != "":
 		a.broken[key] = skip
 		box.Children(func() { a.placeholder(skip) })
@@ -123,35 +124,37 @@ func (a *App) stage(w comp, i int) {
 // 真信号，比整页没了有用；测试那边（handmade_test.go）不兜，直接红给你看。
 func (a *App) handStage(key string, d handDemo) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	space := d.space
 	if space == 0 {
 		space = 46
 	}
-	// TODO(mygo 1.0): .Height(t.Space(space)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 与自动舞台同一档内衬与高度：手写示例的高度跟着 d.space 走，理由同 stage。
 	box := ui.Column().Style(style.Width(style.Fill), style.Height(t.Space(space)), style.Overflow(style.Clip), style.Padding(t.Space(1)), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Radius(t.Radius))
-	if why := guard(func() { box.Children(func() { d.draw() }) }); why != "" {
+	if why := guard(func() { box.Children(func() { d.draw(a) }) }); why != "" {
 		a.broken[key], a.halted = why, true
 		a.note(key + "（手写示例）" + why)
 		box.Children(func() { a.placeholder(why) })
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-		c.Invalidate()
+		// 视图体里不直接写信号：约到下一轮，让占位顶替掉那份炸掉的绘制栈。
+		c.Post(a.bump)
 	}
 }
 
 // invoke 用反射调用一个组件，返回造不出来的那位参数（空串表示调用已成）。
 // 组件画进当前父节点就走，返回值不接。
+//
+// 1.0 的件不收 *ui.Context：实参从第 0 位起就是签名里那几个，c 由件自己问
+// ui.Current()。回调参数里出现的 *ui.Context 仍由 seeder 填——那是回调的入参，
+// 不是首参。
 func (a *App) invoke(w comp, i int, anchor ui.Element) string {
 	c := ui.Current()
 	v := reflect.ValueOf(w.fn)
 	t := v.Type()
 	s := newSeeder(a, w, i, anchor)
 	args := make([]reflect.Value, 0, t.NumIn())
-	args = append(args, reflect.ValueOf())
-	for j := 1; j < t.NumIn(); j++ {
+	for j := 0; j < t.NumIn(); j++ {
 		val, ok := s.value(t.In(j), s.argAt(j))
 		if !ok {
 			return "参数 " + t.In(j).String() + " 造不出来"
@@ -161,18 +164,16 @@ func (a *App) invoke(w comp, i int, anchor ui.Element) string {
 	a.texts[w.pkg+"."+w.name] = s.texts
 	v.Call(args)
 	// overlay 件起始关闭（见 seeder.pointer），卡片补一个触发钮：点了才把
-	// 窗口级 open 翻 true，弹出来的遮罩靠它自己的背景点击/关闭钮收掉。
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if s.openPtr != nil && !*s.openPtr {
-		t := c.Theme()
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		btn := ui.ButtonBase().Label("打开 "+w.name).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(t.Radius))
+	// 窗口级 open 翻 true。指针缓存在 holds 里，重画时同一份回来，件才看得见它
+	// 已经打开；遮罩靠它自己的背景点击/关闭钮收掉，收掉之后这颗钮还在，能再开。
+	if s.openPtr != nil {
+		theme := ui.Untrack(c.Theme)
+		btn := ui.ButtonBase().Label("打开 "+w.name).Style(style.Padding(theme.Space(1), theme.Space(3)), style.Radius(theme.Radius))
 		btn.Children(func() { ui.Text("打开 "+w.name).Style(style.FontWeight(style.Bold), style.SingleLine(true)) })
-		// TODO(mygo 1.0): this handler changes *s.openPtr, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		btn.OnClick(func() {
+			// *s.openPtr 是件绑的那份指针：写回它就是件下次构建时读到的值。
 			*s.openPtr = true
-			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-			c.Invalidate()
+			a.bump()
 		})
 	}
 	return ""
@@ -223,13 +224,13 @@ func guard(fn func()) (why string) {
 }
 
 // placeholder 说明这张卡片为什么没有活组件。
+//
+// 间距与字号同样是主题算出来的常量，档位一变整片卡片就重画，不必挂绑定。
 func (a *App) placeholder(why string) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 		display.Badge("未渲染", display.BadgeOptions{Variant: display.BadgeWarning})
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(why).Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.TextMuted))
 	})
 }

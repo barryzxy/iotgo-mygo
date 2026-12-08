@@ -27,6 +27,7 @@ func TestGapReport(t *testing.T) {
 	for nav := 1; nav <= len(a.pkgs); nav++ {
 		a.nav = nav
 		a.tab = 0
+		a.bump()
 		for settle := 0; settle < 6; settle++ {
 			tt.Frame()
 		}
@@ -74,7 +75,7 @@ func TestGapReport(t *testing.T) {
 }
 
 // blocker 说明一个组件为什么过不了 callable：返回第一个造不出来的类型，
-// 全都能造出来则说明它本身不是组件（无 *ui.Context 首参或不返回 Element）。
+// 全都能造出来则说明它本身不是组件（不返回 Element）。
 func blocker(fn any) string {
 	v := reflect.ValueOf(fn)
 	if v.Kind() != reflect.Func {
@@ -84,14 +85,11 @@ func blocker(fn any) string {
 	if t.IsVariadic() {
 		return "变参函数"
 	}
-	if t.NumIn() < 1 || t.In(0) != typeContext {
-		return "首参不是 *ui.Context"
-	}
 	if t.NumOut() < 1 || t.Out(0) != typeElement {
 		return "不返回 ui.Element"
 	}
 	s := &seeder{app: &App{holds: map[string]any{}}}
-	for i := 1; i < t.NumIn(); i++ {
+	for i := 0; i < t.NumIn(); i++ {
 		if !s.ok(t.In(i), s.argAt(i)) {
 			return "参数类型 " + t.In(i).String()
 		}

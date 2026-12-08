@@ -7,21 +7,21 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/barryzxy/iotgo-mygo/account"
+	"github.com/barryzxy/iotgo-mygo/geo"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-// 反射造参的三条约定：指针参数跨帧缓存在 App.holds（控件绑的就是指针，每帧新造
-// 等于每帧失忆）；回调参数每帧现做闭包，捕获本轮的 Context；造不出来的类型
-// （画笔、句柄）在 callable 阶段就把组件请出示例页，别到帧里再炸。
+// 反射造参的三条约定：指针参数活在 App.holds 里（控件绑的就是指针，每次重建都新
+// 造等于每次都失忆）；回调参数现做闭包；造不出来的类型（画笔、句柄）在 callable
+// 阶段就把组件请出示例页，别到构建里再炸。
 //
 // 宿主自备的类型现在自己造得出：ui.Element 用卡片舞台的盒子当锚点，
-// *ui.ScrollState 与 *ui.Router 直接 new（mygo 的文档就是用零值跟踪滚动位置），
-// *ui.Bitmap 给一张真图——显示类组件对 nil 图像是 panic 而不是回退。
+// 信号、选择集与滚动位置走 ctors，*ui.Bitmap 给一张真图——显示类组件对 nil
+// 图像是 panic 而不是回退。
 var (
 	typeContext     = reflect.TypeOf((*ui.Context)(nil))
 	typeElement     = reflect.TypeOf(ui.Element{})
@@ -31,15 +31,52 @@ var (
 	typeSVG         = reflect.TypeOf((*ui.SVG)(nil))
 	typeTime        = reflect.TypeOf(time.Time{})
 	typeDuration    = reflect.TypeOf(time.Duration(0))
-	typeScroll      = reflect.TypeOf((*ui.ScrollState)(nil))
-	typeRouter      = reflect.TypeOf((*ui.Router)(nil))
-	typeHandle      = reflect.TypeOf((*ui.Handle)(nil))
 )
 
-// opaque 是仍然要问宿主借的类型：反射造不出来，含它的组件走目录页。
+// ctors 造「零值不可用」的宿主类型：1.0 的信号、选择集与滚动位置都把状态放在私有
+// 字段里（nil map、没接上的信号节点），反射 new 出来的零值一读就炸，只能走各自的
+// 构造函数。造得出来的逐件登记；同类的没登记就在 ok() 里判成造不出——宁可那张卡片
+// 留在目录页，也别把整页带进布局再炸。
 //
-// *ui.Handle 不在里面：拿锚点元素 Bind 一个新句柄就是合法引用（feedback.FormError
-// 的 Field 就要求非 nil）；但每次现造，绑定才能在本轮构建里成立。
+// 值挑成「有内容但不动」：空串的搜索词、0 的进度、原点的坐标，画出来至少是人话。
+var ctors = map[reflect.Type]func() any{
+	reflect.TypeOf((*ui.ScrollState)(nil)):                  func() any { return ui.NewScrollState() },
+	reflect.TypeOf((*ui.Router)(nil)):                       func() any { return ui.NewRouter("/demo/one") },
+	reflect.TypeOf((*ui.Set[string])(nil)):                  func() any { return ui.NewSet[string]() },
+	reflect.TypeOf((*ui.Set[int])(nil)):                     func() any { return ui.NewSet[int]() },
+	reflect.TypeOf((*ui.Set[[2]int])(nil)):                  func() any { return ui.NewSet[[2]int]() },
+	reflect.TypeOf((*ui.Signal[bool])(nil)):                 func() any { return ui.NewSignal(false) },
+	reflect.TypeOf((*ui.Signal[int])(nil)):                  func() any { return ui.NewSignal(0) },
+	reflect.TypeOf((*ui.Signal[uint64])(nil)):               func() any { return ui.NewSignal[uint64](0) },
+	reflect.TypeOf((*ui.Signal[float32])(nil)):              func() any { return ui.NewSignal[float32](0) },
+	reflect.TypeOf((*ui.Signal[float64])(nil)):              func() any { return ui.NewSignal[float64](0) },
+	reflect.TypeOf((*ui.Signal[string])(nil)):               func() any { return ui.NewSignal("") },
+	reflect.TypeOf((*ui.Signal[account.ExportStatus])(nil)): func() any { return ui.NewSignal(account.ExportStatus(0)) },
+	reflect.TypeOf((*ui.Signal[geo.Point])(nil)):            func() any { return ui.NewSignal(geo.Point{Lat: 31.23, Lng: 121.47}) },
+	// 地图的缩放有 10~18 的硬要求、地点卡片要求名字与评分齐全，零值进来就 panic。
+	reflect.TypeOf((*ui.Signal[geo.View])(nil)): func() any {
+		return ui.NewSignal(geo.View{Center: geo.Point{Lat: 31.23, Lng: 121.47}, Zoom: 13})
+	},
+	reflect.TypeOf((*ui.Signal[geo.Place])(nil)): func() any {
+		return ui.NewSignal(geo.Place{
+			Name: "外滩码头", Address: "中山东一路", Icon: "map-pin", Hours: "09:00–18:00",
+			At: geo.Point{Lat: 31.24, Lng: 121.49}, Rating: 4.5, Reviews: 128, Open: true,
+		})
+	},
+}
+
+// hostState 报告 t 是不是没登记构造函数的信号/选择集指针。这类指针造不出可用值，
+// 而它们的毛病要等到布局或事件里才发作，那已经出了卡片的 guard。
+func hostState(t reflect.Type) bool {
+	if t.Kind() != reflect.Ptr {
+		return false
+	}
+	e := t.Elem()
+	return strings.HasSuffix(e.PkgPath(), "/reactive") &&
+		(e.Name() == "Signal" || e.Name() == "Set" || e.Name() == "Selector")
+}
+
+// opaque 是仍然要问宿主借的类型：反射造不出来，含它的组件走目录页。
 var opaque = []reflect.Type{
 	reflect.TypeOf((*ui.Painter)(nil)),
 }
@@ -152,11 +189,13 @@ func plannedList(names, types []string) int {
 	return 0
 }
 
-// argAt 取第 j 个实参（1 起，0 是 c）的上下文。
+// argAt 取第 j 个实参（0 起，与签名同序）的上下文。
+//
+// 1.0 的件不再收 c，j 就是参数表里的下标，不必再减一错位。
 func (s *seeder) argAt(j int) at {
 	hint := ""
-	if j-1 < len(s.names) {
-		hint = s.names[j-1]
+	if j < len(s.names) {
+		hint = s.names[j]
 	}
 	return at{hint: hint, n: j, path: strconv.Itoa(j)}
 }
@@ -223,9 +262,16 @@ func isIntType(t string) bool {
 
 // ok 递归判断类型造不造得出来，与 value 的分支一一对应。
 func (s *seeder) ok(t reflect.Type, a at) bool {
+	if _, made := ctors[t]; made {
+		return true
+	}
+	// 造不出的信号/选择集指针会让组件在布局期才炸，那时已经出了卡片的 guard，
+	// recover 兜不住整页：只能在这一步就把组件请出示例页。
+	if hostState(t) {
+		return false
+	}
 	if t == typeColor || t == typeBitmap || t == typeTime || t == typeDuration ||
-		t == typeImageSource || t == typeSVG || t == typeElement || t == typeScroll || t == typeRouter ||
-		t == typeHandle {
+		t == typeImageSource || t == typeSVG || t == typeElement {
 		return true
 	}
 	for _, o := range opaque {
@@ -271,13 +317,17 @@ func (s *seeder) ok(t reflect.Type, a at) bool {
 
 // value 造出 t 的一个实参；ok=false 与 callable 的判断一致，属于兜底。
 func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
+	// 登记过的宿主类型统一走 held：控件的写回要落在同一份状态上，跨帧才记得住。
+	if build, made := ctors[t]; made {
+		return s.held(t, a, build), true
+	}
 	switch t {
 	case typeContext:
 		return reflect.ValueOf(s.c), true
 	case typeElement:
 		return reflect.ValueOf(s.anchor), true
 	case typeColor:
-		return reflect.ValueOf(theme.SeriesColor(s.c, a.pick())), true
+		return reflect.ValueOf(theme.SeriesColor(a.pick())), true
 	case typeBitmap:
 		return reflect.ValueOf(demoBitmap()), true
 	case typeImageSource:
@@ -290,18 +340,6 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 		return reflect.ValueOf(s.when(a)), true
 	case typeDuration:
 		return reflect.ValueOf(time.Duration(120+a.pick()%7*60) * time.Millisecond), true
-	case typeScroll:
-		return s.held(t, a, func() any {
-			// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-			return new(ui.ScrollState)
-		}), true
-	case typeRouter:
-		return s.held(t, a, func() any { return ui.NewRouter("/demo/one") }), true
-	case typeHandle:
-		// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-		h := new(ui.Handle)
-		s.anchor.Bind(h) // 绑到舞台盒子：控件拿到的是一个真存在的元素
-		return reflect.ValueOf(h), true
 	}
 	for _, o := range opaque {
 		if t == o {
@@ -350,7 +388,7 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 			}
 			v, ok := s.value(f.Type, child(a, f.Name, i))
 			if ok {
-				// TODO(mygo 1.0): .Set is not in 1.0: see docs/ui/migration.md
+				// 这是 reflect 的字段赋值，不是被 1.0 收走的那批 Element.Set。
 				sv.Field(i).Set(v)
 			}
 		}

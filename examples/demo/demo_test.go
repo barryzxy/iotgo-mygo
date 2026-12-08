@@ -16,9 +16,11 @@ func TestAutoRenderSurvives(t *testing.T) {
 	}
 	tt := ui.NewTester(a.view, 1280, 860)
 	// 示例页单页铺开整张列表，逐包切换把每帧卡片数压下来，让每个可自渲染的件
-	// 都进过一次 stage；每包多跑几帧是给造参自学与 halted 逐帧推进留出收敛时间。
+	// 都进过一次 stage；每包多跑几帧是给造参自学与 halted 逐轮推进留出收敛时间。
+	// 视图只跑一次，换包得推一次 rev 才会重画。
 	for nav := 1; nav <= len(a.pkgs); nav++ {
 		a.nav = nav
+		a.bump()
 		for settle := 0; settle < 12; settle++ {
 			tt.Frame()
 		}
@@ -35,6 +37,7 @@ func TestThemePageControls(t *testing.T) {
 	a := newApp()
 	tt := ui.NewTester(a.view, 1280, 860)
 	a.tab = 2
+	a.bump()
 	tt.Frame()
 	if err := tt.Click("紫 强调色"); err != nil {
 		t.Fatalf("强调色选项点不到: %v", err)

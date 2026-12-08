@@ -31,8 +31,8 @@ func resetHand() {
 	handSaved, handWipe = 0, 0
 	handName, handSent = handNameSeed, ""
 	handAction, handOpen = -1, false
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	handScroll = ui.ScrollState{}
+	// 滚动位置是控件自己存的那个信号对象：换一个新的就把偏移收回原点了。
+	handScroll = ui.NewScrollState()
 	handCat, handStatic, handCues = "conn", false, true
 	handSmithView = smithchart.View{}
 	handSmithZ, handSmithTurn = smithchart.Z{R: 1.92, X: -0.34}, 0
@@ -57,15 +57,19 @@ func TestHandmadeDemos(t *testing.T) {
 			if space == 0 {
 				space = 46
 			}
+			// 示例要看见点击的效果就得重画：视图只跑一次，所以这里照 app 的写法把
+			// 舞台套在 DynamicOn 里，示例里那些 a.bump() 才有落点。不套的话，点完
+			// 圆图那档「转半圈」按钮，盘面还是老样子，测的就不是示例了。
+			a := newApp()
 			// 舞台与 app 里的 handStage 同一个形状：示例里的 Grow(1) 需要一个有界的框，
 			// 否则滚动区会被内容撑到刚好装下，MaxY 永远是 0，测的就不是滚动了。
 			tt := ui.NewTester(func() {
-				c := ui.Current()
-				t := c.Theme()
-				// TODO(mygo 1.0): .Height(t.Space(space)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Style(s.Width(s.Fill), s.Height(t.Space(space)), s.Padding(t.Space(1))).
-					Children(func() { draw() })
+				ui.DynamicOn(a.rev.Get, func(int) {
+					c := ui.Current()
+					t := c.Theme()
+					ui.Column().Style(s.Width(s.Fill), s.Height(t.Space(space)), s.Padding(t.Space(1))).
+						Children(func() { draw(a) })
+				})
 			}, 760, 560)
 			tt.Frame()
 			check(t, tt)
@@ -112,7 +116,7 @@ func checkHandInput(t *testing.T, tt *ui.Tester) {
 	if !ok {
 		t.Fatal("输入框没有可读名：LeadingIcon 只是装饰，名字得自己链 Label")
 	}
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	tt.Type("-02")
 	tt.Frame()
@@ -163,19 +167,19 @@ func checkHandAnchorMenu(t *testing.T, tt *ui.Tester) {
 // 进 State 的偏移会被采纳，滚轮再动它。把 State 换成 ui.Local，第一条就会红。
 func checkHandScrollArea(t *testing.T, tt *ui.Tester) {
 	tt.Frame()
-	if handScroll.MaxY <= 0 {
-		t.Fatalf("内容没有溢出可视区（MaxY=%v），这段示例根本没在滚", handScroll.MaxY)
+	if handScroll.MaxY() <= 0 {
+		t.Fatalf("内容没有溢出可视区（MaxY=%v），这段示例根本没在滚", handScroll.MaxY())
 	}
-	handScroll.Y = 40
+	handScroll.ScrollTo(0, 40)
 	tt.Frame()
-	if handScroll.Y <= 0 {
-		t.Errorf("宿主写的偏移被丢掉了，Y=%v", handScroll.Y)
+	if handScroll.Y() <= 0 {
+		t.Errorf("宿主写的偏移被丢掉了，Y=%v", handScroll.Y())
 	}
-	before := handScroll.Y
-	tt.Scroll(200, 60, 0, 120)
+	before := handScroll.Y()
+	tt.Scroll(ui.Point{X: 200, Y: 60}, 0, 120)
 	tt.Frame()
-	if handScroll.Y == before {
-		t.Errorf("滚轮滚了 120 而偏移没动，还是 %v", handScroll.Y)
+	if handScroll.Y() == before {
+		t.Errorf("滚轮滚了 120 而偏移没动，还是 %v", handScroll.Y())
 	}
 }
 
@@ -217,9 +221,9 @@ func checkHandSmith(t *testing.T, tt *ui.Tester) {
 		t.Fatal("圆图没有可读名：Label 没落到元素上，读屏用户找不到它")
 	}
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
-	tt.Move(cx+16, cy-16)
+	tt.MoveTo(ui.Point{X: cx + 16, Y: cy - 16})
 	tt.Frame()
-	tt.ClickAt(cx+16, cy-16)
+	tt.ClickAt(ui.Point{X: cx + 16, Y: cy - 16})
 	tt.Frame()
 	if !handSmithView.Shown {
 		t.Fatal("点了盘面却没立下读数，View 的指针没接上或盘子太小")
@@ -238,7 +242,7 @@ func checkHandSmith(t *testing.T, tt *ui.Tester) {
 	if handSmithTurn != 180 {
 		t.Fatalf("切完导纳读法 handSmithTurn=%v，想要 180", handSmithTurn)
 	}
-	tt.ClickAt(cx-16, cy+16)
+	tt.ClickAt(ui.Point{X: cx - 16, Y: cy + 16})
 	tt.Frame()
 	if got := handSmithView.Picked; math.Abs(got.R-first.R) > 1e-6 || math.Abs(got.X-first.X) > 1e-6 {
 		t.Errorf("转半圈后对称点读回 %+v，想要 %+v", got, first)

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -468,17 +467,26 @@ func (s *seeder) slot(t reflect.Type, a at) (reflect.Value, bool) {
 		}
 		outs = append(outs, v)
 	}
-	c := s.c
 	return reflect.MakeFunc(t, func(args []reflect.Value) []reflect.Value {
 		if len(outs) > 0 {
 			return outs
 		}
-		if i := argIndex(args); i >= 0 {
-			ui.Text(c, fmt.Sprintf("%s 第 %d 项", words[i%len(words)], i+1)).Style(style.SingleLine(true))
-			return nil
+		// 同一个闭包赶两种时机：件在造的时候叫它填内容，也可能被存起来当事件或
+		// 定时器回调（AutosaveForm 的 OnSave 就存着它）。1.0 只许在造视图时出
+		// 元素，后者本来也没有地方可画——只吞「造在视图外」这一种，别的 panic
+		// 照旧抛上去，让卡片报错而不是悄悄少画一块。
+		why := guard(func() {
+			// 回调在件的构建里被调用，ui.Current() 就是那一位；1.0 的排版件已不收 c。
+			if i := argIndex(args); i >= 0 {
+				ui.Textf("%s 第 %d 项", words[i%len(words)], i+1).Style(style.SingleLine(true))
+				return
+			}
+			// 颜色跟随主题：Palette 是「跟主题走的颜色」，不需要绑定。
+			typography.Caption("插槽内容").Style(style.TextColor(style.Palette.TextMuted))
+		})
+		if why != "" && !strings.Contains(why, "made outside a view") {
+			panic(why)
 		}
-		// TODO(mygo 1.0): .TextColor(c.Theme().TextMuted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		typography.Caption(c, "插槽内容").Style(style.TextColor(c.Theme().TextMuted))
 		return nil
 	}), true
 }

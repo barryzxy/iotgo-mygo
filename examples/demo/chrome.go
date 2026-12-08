@@ -65,56 +65,66 @@ func (a *App) pkgLabel() string {
 }
 
 // sidebar 是可滚动的包列表。SideNav 自带固定宽度，外层再给一点余量放滚动条。
+//
+// 选中态由库件写回裸指针，再靠 OnChange 推 rev：指针回灌只到 a.nav 为止，主区
+// 想知道「换包了」只能靠这条通知，不能每帧把指针读回来比对。
 func (a *App) sidebar() {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Column().Style(s.Width(t.Space(64)), s.NoShrink(true), s.MinHeight(0)).Children(func() {
 		ui.ScrollView().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-			navigation.SideNav("组件包", a.navItems(), &a.nav).Key("demo/nav")
+			navigation.SideNav("组件包", a.navItems(), &a.nav).Key("demo/nav").OnChange(a.bump)
 		})
 	})
 }
 
-// topBar 是标题、搜索与页签。搜索框绑 a.query，指针绑定即双向同步，不必挂回调。
+// topBar 是标题、搜索与页签。搜索框绑 a.query，指针绑定即双向同步；过滤还要跟着
+// 输入走，所以另挂一条 OnChange 推 rev。
+//
+// 搜索框与页签故意留在 DynamicOn 外面：它们一被重画，输入焦点、光标与滑块的拖动
+// 状态就没了，边打边过滤会变成打一个字断一次。要跟着状态换的内容都各自包一层。
 func (a *App) topBar() {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	layout.Bar(func() {
 		ui.Icon(icon.Must("component")).Style(s.Width(20), s.Height(20)).Style(s.TextColor(s.Palette.Accent))
-		ui.Column().Style(s.Gap(0)).Children(func() {
-			typography.Title("iotgo-mygo 组件示例")
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted("示例页自动渲染活组件，目录页全量可查").Style(s.FontSize(t.Rem(0.8)))
+		// 字号档位会换掉 theme.Rem，这一列的说明文字得按新主题重配一次字号。
+		ui.DynamicOn(a.rev.Get, func(int) {
+			ui.Column().Style(s.Gap(0)).Children(func() {
+				typography.Title("iotgo-mygo 组件示例")
+				kit.Muted("示例页自动渲染活组件，目录页全量可查").Style(s.FontSize(t.Rem(0.8)))
+			})
 		})
-		display.Badge(a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
+		ui.DynamicOn(a.rev.Get, func(int) {
+			display.Badge(a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
+		})
 	}, func() {
 		input.SearchField(&a.query, input.SearchFieldOptions{Placeholder: "搜索包名、组件名或说明"}).
-			Style(s.Grow(1), s.MaxWidth(t.Space(56))).Key("demo/search")
+			Style(s.Grow(1), s.MaxWidth(t.Space(56))).Key("demo/search").OnChange(a.bump)
 	}, func() {
-		choice.Segments("视图", []string{"示例", "目录", "主题"}, &a.tab).Key("demo/tabs")
+		choice.Segments("视图", []string{"示例", "目录", "主题"}, &a.tab).Key("demo/tabs").OnChange(a.bump)
 	}).Style(s.NoShrink(true))
 }
 
 // statusBar 汇总规模、当前位置与最近事件。事件来自 kit.Log：点控件就能看到。
+//
+// 它跟着 notesRev 走，不跟 rev：组件事件点一下就来一条，主区要是跟着它重画，
+// 卡片里正在打的字就会断。未渲染条数与主题摘要在 bump 里会一起推 notesRev，
+// 所以这里一条信号就够。
 func (a *App) statusBar() {
-	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条可自动渲染", len(a.pkgs), len(entries), len(a.items))).Style(s.FontSize(t.Rem(0.8)))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(fmt.Sprintf("%d 条未渲染", len(a.broken))).Style(s.FontSize(t.Rem(0.8)))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(a.themeLabel()).Style(s.FontSize(t.Rem(0.8)))
-		if sound.Enabled() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted("音效开").Style(s.FontSize(t.Rem(0.8)))
-		}
-		ui.Row().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Justify(s.End)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(a.lastNote()).Style(s.FontSize(t.Rem(0.8)))
+	ui.DynamicOn(a.notesRev.Get, func(int) {
+		c := ui.Current()
+		t := ui.Untrack(c.Theme)
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			kit.Muted(fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条可自动渲染", len(a.pkgs), len(entries), len(a.items))).Style(s.FontSize(t.Rem(0.8)))
+			kit.Muted(fmt.Sprintf("%d 条未渲染", len(a.broken))).Style(s.FontSize(t.Rem(0.8)))
+			kit.Muted(a.themeLabel()).Style(s.FontSize(t.Rem(0.8)))
+			if sound.Enabled() {
+				kit.Muted("音效开").Style(s.FontSize(t.Rem(0.8)))
+			}
+			ui.Row().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Justify(s.End)).Children(func() {
+				kit.Muted(a.lastNote()).Style(s.FontSize(t.Rem(0.8)))
+			})
 		})
 	})
 }

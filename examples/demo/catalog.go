@@ -119,7 +119,7 @@ var kindBadge = map[string]struct {
 // catalogPage 是目录页：搜索时列出命中，否则列出选中包，都没选就看包的规模。
 func (a *App) catalogPage() {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	q := strings.TrimSpace(a.query)
 	var list []entry
 	switch {
@@ -140,7 +140,6 @@ func (a *App) catalogPage() {
 			Subtitle: a.catalogHint(q, len(list)),
 		}).Style(style.NoShrink(true))
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 				if q == "" && a.nav == 0 {
 					a.pkgOverview()
@@ -172,25 +171,23 @@ func hits(e entry, q string) bool {
 }
 
 // pkgOverview 列出每个包的规模，顺带说明四类条目各是什么。
+//
+// 这里的循环不必套 ui.For：a.pkgs 在 newApp 里一次算定，之后不会再变。整页本来
+// 就跑在 body 的 DynamicOn(rev) 里，包名真变了也有一次重画兜着。
 func (a *App) pkgOverview() {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 		for _, k := range []string{"C", "F", "T", "K"} {
 			display.Badge(kindBadge[k].text, display.BadgeOptions{Variant: kindBadge[k].variant})
 		}
 	})
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, p := range a.pkgs {
 		counts := pkgKinds[p]
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.
 			Border), style.Radius(t.Radius), style.Background(style.Palette.
 			Surface)).Children(func() {
 			display.Tag(p, display.TagOptions{Icon: pkgIcons[p]})
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(fmt.Sprintf("组件 %d · 函数 %d · 类型 %d · 常量 %d",
 				counts["C"], counts["F"], counts["T"], counts["K"])).Style(style.FontSize(t.Rem(0.85)))
 		})
@@ -200,29 +197,22 @@ func (a *App) pkgOverview() {
 // catalogRow 是一行符号：类别角标、名字（命中处加粗）、签名与说明。
 func (a *App) catalogRow(e entry, q string) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	meta := kindBadge[e.kind]
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(1.5), t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Radius(t.Radius), style.Background(style.Palette.
 		Surface)).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			display.Badge(meta.text, display.BadgeOptions{Variant: meta.variant})
 			lo, hi := kit.IndexFold(e.name, q)
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Spans(kit.Marked(t, e.name, lo, hi)).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.92)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(e.pkg).Style(style.FontSize(t.Rem(0.8)))
 		})
 		if e.detail != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(e.detail).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.TextColor(style.Palette.
 				TextMuted))
 		}
 		if e.doc != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(e.doc).Style(style.FontSize(t.Rem(0.82)), style.Wrap(true))
 		}
 	})
