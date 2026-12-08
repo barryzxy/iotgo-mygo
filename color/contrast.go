@@ -26,7 +26,7 @@ func Contrast(fg, bg style.Color, o ContrastOptions) ui.Element {
 	def(&o.AAA, "AAA")
 	def(&o.Pass, "passes")
 	def(&o.Fail, "fails")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	r := ratio(fg.Over(bg), bg)
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
@@ -49,7 +49,7 @@ func Contrast(fg, bg style.Color, o ContrastOptions) ui.Element {
 // mark is a pass or fail pill.
 func mark(name string, pass bool, o ContrastOptions) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	tint, glyph, word := style.Palette.Danger, "x", o.Fail
 	if pass {
 		tint, glyph, word = style.Palette.Success, "check", o.Pass

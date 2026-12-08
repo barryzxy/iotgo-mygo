@@ -13,11 +13,11 @@ func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
 	if label == "" || len(colors) == 0 || value == nil {
 		panic("color: Eyedropper needs a label, colors and a color")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w, h := t.Space(64), t.Space(10)
 	cell := w / float32(len(colors))
 	back, forth := ui.KeyLeft, ui.KeyRight
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		back, forth = forth, back
 	}
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)), s.Align(s.Center))

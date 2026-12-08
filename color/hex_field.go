@@ -20,7 +20,7 @@ func HexField(label string, value *s.Color, o HexFieldOptions) ui.Element {
 		panic("color: HexField needs a label and a color")
 	}
 	def(&o.Invalid, "Use #RGB, #RRGGBB or #RRGGBBAA")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.End))
 	// 文本是唯一状态：输入合法就写回调用方的颜色，不合法就把提示挂出来。
 	text := ui.NewSignal(hexOf(*value))

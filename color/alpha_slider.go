@@ -13,7 +13,7 @@ func AlphaSlider(label string, value *style.Color) ui.Element {
 	if label == "" || value == nil {
 		panic("color: AlphaSlider needs a label and a color")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	pad, track := t.Space(3), t.Space(3)
 	// 滑块在 1.0 里吃信号：不透明度放进信号，改动写回调用方的颜色。
 	a := ui.NewSignal(float64(value.A) / 255)
@@ -45,7 +45,7 @@ func AlphaSlider(label string, value *style.Color) ui.Element {
 		}
 		keyed = false
 	})
-	rtl := c.Direction() == ui.RightToLeft
+	rtl := ui.Untrack(c.Direction) == ui.RightToLeft
 	held := kit.Pressed(s)
 	shown := ui.AnimateTo(func() float32 { return float32(a.Get()) }, ui.Snappy)
 	grip := ui.AnimateTo(func() float32 { return unit(held.Get()) }, ui.Snappy)

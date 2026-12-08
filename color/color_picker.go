@@ -15,7 +15,7 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 	if label == "" || value == nil {
 		panic("color: ColorPicker needs a label and a color")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)),
 		s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.Background)))
 	hot := kit.Hover(b)

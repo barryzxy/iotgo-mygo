@@ -27,7 +27,7 @@ func SwatchGrid(label string, colors []s.Color, value *s.Color, o SwatchGridOpti
 	if label == "" || len(colors) == 0 || value == nil || o.Columns < 1 || o.Names != nil && len(o.Names) != len(colors) {
 		panic(fmt.Sprintf("color: SwatchGrid %q needs colors, a color, Columns >= 1 and a name per color", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size, gap := t.Space(8), t.Space(1.5)
 	// 选中的下标住进信号：RadioBase 在 1.0 吃信号，环也读它画。
 	sel := ui.NewSignal(slices.Index(colors, *value))

@@ -11,7 +11,7 @@ func ThemePreview(label string, th *ui.Theme) ui.Element {
 	if label == "" || th == nil {
 		panic("color: ThemePreview needs a label and a theme")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 小窗照 th 画一次：给的是快照，静态底色就够，不必再做动画。
 	bar := func(w float32, col s.Color) {
 		ui.Box().Style(s.Width(w), s.Height(t.Space(1.5)), s.Radius(999), s.Background(col))

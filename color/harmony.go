@@ -22,7 +22,7 @@ func Harmony(label string, base s.Color, value *s.Color, o HarmonyOptions) ui.El
 	if o.Names == ([3]string{}) {
 		o.Names = [3]string{"Complement", "Triad", "Analogous"}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	l, ch, h := oklch(base)
 	turn := func(by float64) s.Color { return s.Oklch(float32(l), float32(ch), float32(h+by)).SRGB() }
 	groups := [3][]s.Color{{turn(180)}, {turn(120), turn(240)}, {turn(-30), turn(30)}}

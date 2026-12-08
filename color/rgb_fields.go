@@ -20,7 +20,7 @@ func RGBFields(label string, value *s.Color, o RGBFieldsOptions) ui.Element {
 	if o.Names == ([3]string{}) {
 		o.Names = [3]string{"R", "G", "B"}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.End)).Label(label)
 	col := tracked(root, value, "RGBFields")
 	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算。

@@ -186,7 +186,7 @@ func swatch(col style.Color, w, h float32) ui.Element {
 // 读到变化就 Repaint，绘制只吃这份缓存下来的值，不在 Draw 里读信号。
 func swatchOf(get func() style.Color, label string, w, h float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(style.Width(w), style.Height(h), style.NoShrink(true),
 		style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
 		Role(ui.RoleImage).Label(label)

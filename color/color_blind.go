@@ -23,7 +23,7 @@ func ColorBlind(colors []s.Color, o ColorBlindOptions) ui.Element {
 	if o.Names == ([4]string{}) {
 		o.Names = [4]string{"Normal", "Protan", "Deutan", "Tritan"}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5))).Children(func() {
 		for k, name := range o.Names {
 			row := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleGroup).Label(name).Key(k)

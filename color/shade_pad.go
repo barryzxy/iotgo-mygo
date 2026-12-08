@@ -13,7 +13,7 @@ func ShadePad(label string, value *style.Color) ui.Element {
 	if label == "" || value == nil {
 		panic("color: ShadePad needs a label and a color")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w, h := t.Space(48), t.Space(32)
 	root := ui.Box().Style(style.Width(w), style.Height(h), style.NoShrink(true),
 		style.Radius(t.Radius), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)

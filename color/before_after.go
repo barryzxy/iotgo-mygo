@@ -21,7 +21,7 @@ func BeforeAfter(before, after s.Color, o BeforeAfterOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Before, "Before")
 	def(&o.After, "After")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	side := func(caption string, col s.Color) {
 		ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 			swatch(col, t.Space(16), t.Space(16))

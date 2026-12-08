@@ -20,7 +20,7 @@ func HSLFields(label string, value *style.Color, o HSLFieldsOptions) ui.Element 
 	if o.Names == ([3]string{}) {
 		o.Names = [3]string{"H", "S", "L"}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(2)), style.Align(style.End)).Label(label)
 	col := tracked(root, value, "HSLFields")
 	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算。

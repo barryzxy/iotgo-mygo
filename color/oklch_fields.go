@@ -26,7 +26,7 @@ func OklchFields(label string, value *s.Color, o OklchFieldsOptions) ui.Element 
 		o.Names = [3]string{"L", "C", "H"}
 	}
 	def(&o.Gamut, "Outside sRGB; most screens show the nearest color")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5))).Label(label)
 	col := tracked(root, value, "OklchFields")
 	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算 —— sRGB 之外的色度

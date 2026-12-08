@@ -30,7 +30,7 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 		}
 	}
 	def(&o.Stop, "Stop at %.0f%%")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w, h, hs := t.Space(72), t.Space(8), t.Space(5)
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1))).Label(label)
 	// 停止点住进信号：加点与拖动都改它，色条与把手读它画；count 只管把手的增删。

@@ -23,7 +23,7 @@ func Palette(base s.Color, o PaletteOptions) ui.Element {
 	if o.Steps < 2 || o.Steps > 20 {
 		panic(fmt.Sprintf("color: Palette needs 2 to 20 steps, not %d", o.Steps))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	_, ch, h := oklch(base)
 	// 入场挂在整排上：s.Enter 要父级上一帧已经布局过，而重建时父级才是老节点，
 	// 逐格的 kit.Arrive 会永远落在静止位——错峰出场只在这种重建里存在，也就等于没有。

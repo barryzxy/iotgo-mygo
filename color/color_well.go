@@ -13,7 +13,7 @@ func ColorWell(label string, value *s.Color) ui.Element {
 	if label == "" || value == nil {
 		panic("color: ColorWell needs a label and a color")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(10)),
 		s.Height(t.Space(10)), s.NoShrink(true), s.Padding(t.Space(1)), s.Radius(t.Radius),
 		s.Background(s.Palette.Background)))

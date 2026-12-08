@@ -16,7 +16,7 @@ func HueRing(label string, hue *float64) ui.Element {
 	if label == "" || hue == nil || !(*hue >= 0 && *hue < 360) {
 		panic(fmt.Sprintf("color: HueRing %q needs a hue from 0 to 360", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size, w := t.Space(36), t.Space(4)
 	root := ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true),
 		style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)

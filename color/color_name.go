@@ -32,7 +32,7 @@ func ColorName(value s.Color, names []NamedColor) ui.Element {
 			best, near = n.Name, d
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		swatch(value, t.Space(8), t.Space(8))
 		ui.Column().Children(func() {
