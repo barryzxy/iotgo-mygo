@@ -53,7 +53,6 @@ func GoalProgress(goals []Goal, o GoalProgressOptions) ui.Element {
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3.5)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
 			for i, goal := range goals {
-
 				share := goal.Current / goal.Target
 				done := share >= 1
 				ink := t.Accent.Mix(t.Success, unit(done))

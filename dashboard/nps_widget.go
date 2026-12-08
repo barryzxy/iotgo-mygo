@@ -66,7 +66,6 @@ func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Eleme
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 			list.Children(func() {
 				for i, g := range groups {
-
 					share := float64(g.count) / total
 					line := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Key(i)
 

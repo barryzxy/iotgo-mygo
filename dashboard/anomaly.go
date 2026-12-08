@@ -88,7 +88,6 @@ func Anomaly(points []Point, flags []int, o AnomalyOptions) ui.Element {
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)))
 			list.Children(func() {
 				for i, index := range flags {
-
 					point := points[index]
 					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(s.Palette.
 						Danger.Alpha(0.06))).Key(index)

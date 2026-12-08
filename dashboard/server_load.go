@@ -44,7 +44,6 @@ func ServerLoad(cpu, memory float64, o ServerLoadOptions) ui.Element {
 				name, glyph string
 				value       float64
 			}{{o.CPU, "cpu", cpu}, {o.Memory, "memory-stick", memory}} {
-
 				ink := heat(row.value)
 				line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Key(i)
 
