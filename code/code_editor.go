@@ -49,7 +49,7 @@ func CodeEditor(st *editor.State, o CodeEditorOptions) ui.Element {
 			})
 		}
 		// Keyed: the bar appearing must not move the editor.
-		c.Key("view")
+
 		editor.View(st).Grow(1).FillWidth()
 		watchEditor(root, st, "CodeEditor")
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
@@ -69,7 +69,8 @@ func CodeEditor(st *editor.State, o CodeEditorOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(fmt.Sprintf(o.Format, pos.Line+1, pos.Col+1)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-		}).Key("status")
+		}).Key("status").Key("view")
+
 	})
 	return root
 }

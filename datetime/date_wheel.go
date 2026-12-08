@@ -39,10 +39,11 @@ func DateWheel(label string, date *time.Time, o DateWheelOptions) ui.Element {
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		changed := choice.Wheel(o.Day, numbers(1, daysIn(*date)), &d).Changed().Key("day")
-		c.Key("month")
+
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Wheel(o.Month, months[:], &m).Changed() || changed
-		c.Key("year")
+		c.Key("year").Key("month")
+
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Wheel(o.Year, numbers(o.First, o.Last), &y).Changed() || changed
 		if changed {

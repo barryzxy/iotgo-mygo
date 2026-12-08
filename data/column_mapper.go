@@ -44,7 +44,7 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 	return root.Children(func() {
 		for i, src := range sources {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(src)
+
 			mapped := (*mapping)[i] != ""
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,7 +74,8 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 					}
 					kit.Log("ColumnMapper", "mapped", "index", i, "mapped", n)
 				})
-			})
+			}).Key(src)
+
 		}
 	})
 }

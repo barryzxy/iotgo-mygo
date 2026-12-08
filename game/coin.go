@@ -39,9 +39,10 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 	tally := ui.NewSignal([2]int{})
 	root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*flips)
+
 		size := t.Space(24)
-		coin := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+		coin := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Key(*flips)
+
 		spin := float32(1)
 		if *flips > 0 {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)

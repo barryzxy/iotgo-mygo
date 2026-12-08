@@ -152,13 +152,14 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(gap)).Children(func() {
 				for i, p := range pairs {
-					c.Key(strconv.Quote(p.Left))
+
 					b := item(p.Left, sel[0] == i, (*matched)[i], flash && miss[0] == i, i)
 					b.OnClick(func() {
 						if !(*matched)[i] {
 							pick(0, i)
 						}
-					})
+					}).Key(strconv.Quote(p.Left))
+
 				}
 			})
 			// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -186,13 +187,14 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(gap)).Children(func() {
 				for j, i := range order {
-					c.Key(strconv.Quote(pairs[i].Right))
+
 					b := item(pairs[i].Right, sel[1] == i, (*matched)[i], flash && miss[1] == i, j)
 					b.OnClick(func() {
 						if !(*matched)[i] {
 							pick(1, i)
 						}
-					})
+					}).Key(strconv.Quote(pairs[i].Right))
+
 				}
 			})
 		})

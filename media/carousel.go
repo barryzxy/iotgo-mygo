@@ -105,10 +105,11 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center), s.Gap(t.Space(1.5))).Children(func() {
 			for i := range n {
-				c.Key(i)
+
 				name := fmt.Sprintf(o.Slide, i+1)
 				// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				dots[i] = ui.ButtonBase().Label(name).Tooltip(name).Style(s.Height(t.Space(2)), s.Radius(999))
+				dots[i] = ui.ButtonBase().Label(name).Tooltip(name).Style(s.Height(t.Space(2)), s.Radius(999)).Key(i)
+
 			}
 		})
 		switch {

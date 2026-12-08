@@ -8,7 +8,6 @@ import (
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo"
-	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -68,17 +67,22 @@ func TestFrameRailKeepsSidebar(t *testing.T) {
 	if !has(tt, "Document") {
 		t.Fatalf("content vanished: %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 // TestFrameMaterialKeepsTheSidebarApart is why the sidebar reads as its own pane:
 // over a material it paints nothing and the desktop shows beside the opaque
 // content, and where there is no material it takes the theme's surface.
+//
+// 主题由宿主装好，期望色就直接取那一份：s.Palette.Surface 是 token，它的 R/G/B
+// 全是 0，拿来和像素比永远对不上。
 func TestFrameMaterialKeepsTheSidebarApart(t *testing.T) {
 	for _, dark := range []bool{false, true} {
-		var surface s.Color
-		var border s.Color
+		base := theme.Base(dark)
+		surface, border := base.Surface, base.Border
 		f, _ := fixture(SidebarOptions{
-			Side:    func() { surface = s.Palette.Surface; border = s.Palette.Border; ui.Spacer() },
+			Theme:   func() *ui.Theme { return base },
+			Side:    func() { ui.Spacer() },
 			Content: func() { ui.Spacer() },
 		})
 		tt := ui.NewTester(f.view, 820, 600)
@@ -110,6 +114,7 @@ func TestFrameMaterialKeepsTheSidebarApart(t *testing.T) {
 				t.Fatalf("material %v: the panes meet at %v, want the theme border %v", vibrant, edge, border)
 			}
 		}
+		quiet(t, tt)
 	}
 }
 
@@ -141,15 +146,20 @@ func TestFrameWidthBounds(t *testing.T) {
 	}
 }
 
+// TestFramePages checks an overlay page replaces the shell and lets it back.
+// 旧写法靠数 Invalidate 的次数证明「重画了」；1.0 没有这个方法，页面本身在不在
+// 无障碍树里才是能被证伪的事实，所以只断言文本。
 func TestFramePages(t *testing.T) {
 	f, w := fixture(SidebarOptions{})
 	tt := ui.NewTester(f.view, 820, 600)
-	before := w.invalidations
 	f.SetPage(func() { ui.Text("Dashboard") })
 	tt.Frame()
 	still(tt)
 	if !has(tt, "Dashboard") || has(tt, "Navigation") || has(tt, "Document") {
 		t.Fatalf("page %q did not replace the shell", tt.Texts())
+	}
+	if has(tt, "Resize sidebar") {
+		t.Fatalf("an overlay page still offered the splitter: %q", tt.Texts())
 	}
 	f.SetPage(nil)
 	tt.Frame()
@@ -157,36 +167,47 @@ func TestFramePages(t *testing.T) {
 	if has(tt, "Dashboard") || !has(tt, "Navigation") || !has(tt, "Document") {
 		t.Fatalf("restored page %q", tt.Texts())
 	}
-	if w.invalidations != before+2 {
-		t.Fatalf("pages invalidated %d times", w.invalidations-before)
-	}
 	if !f.SideExpanded() {
 		t.Fatal("a page reset the sidebar state")
 	}
+	// 覆盖页不该顺手改掉窗口标题，host 那边也不该收到改名。
+	if w.title != "" {
+		t.Fatalf("a page renamed the window to %q", w.title)
+	}
+	quiet(t, tt)
 }
 
-func TestFrameThemeRunsEveryFrame(t *testing.T) {
-	installed, seen := 0, 0
-	base := theme.Base(false)
+// TestFrameThemeFollowsWhatItReads checks the host's theme is installed once and
+// then only when what it reads changes: 1.0 asks a view to be built once, so
+// being called every frame is neither expected nor needed.
+func TestFrameThemeFollowsWhatItReads(t *testing.T) {
+	dark := ui.NewSignal(false)
+	installed := 0
 	f, _ := fixture(SidebarOptions{
 		Theme: func() *ui.Theme {
 			installed++
-			return base
-		},
-		Content: func() {
-			c := ui.Current()
-			if c.Theme() == base {
-				seen++
-			}
-			ui.Text("Document")
+			return theme.Base(dark.Get())
 		},
 	})
 	tt := ui.NewTester(f.view, 820, 600)
-	tt.Frame()
-	tt.Frame()
-	if installed < 3 || seen < 2 {
-		t.Fatalf("theme ran %d times, content saw it %d times", installed, seen)
+	if installed != 1 {
+		t.Fatalf("the theme ran %d times for one frame", installed)
 	}
+	light := tt.Image().RGBAAt(500, 300)
+	dark.Set(true)
+	tt.Frame()
+	if installed != 2 {
+		t.Fatalf("a theme change ran it %d times", installed)
+	}
+	if got := tt.Image().RGBAAt(500, 300); got == light {
+		t.Fatalf("the window kept the light theme at the content: %v", light)
+	}
+	// Asking again with nothing changed must not rebuild the theme.
+	tt.Frame()
+	if installed != 2 {
+		t.Fatalf("an idle frame re-ran the theme %d times", installed)
+	}
+	quiet(t, tt)
 }
 
 func TestFrameToggle(t *testing.T) {
@@ -205,6 +226,7 @@ func TestFrameToggle(t *testing.T) {
 	if has(tt, "Fold") {
 		t.Fatal("ShowToggle false still drew the shell's toggle")
 	}
+	quiet(t, tt)
 }
 
 func TestFrameCaptionButtons(t *testing.T) {
@@ -226,6 +248,7 @@ func TestFrameCaptionButtons(t *testing.T) {
 	if !has(tt, "Restore") {
 		t.Fatalf("maximized caption %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestFramePlainWindowTitle(t *testing.T) {
@@ -233,16 +256,21 @@ func TestFramePlainWindowTitle(t *testing.T) {
 	w := &fakeWindow{}
 	f.host = w
 	tt := ui.NewTester(f.view, 600, 400)
-	if !has(tt, "Example") {
+	if !has(tt, "Settings") {
 		t.Fatalf("header title %q", tt.Texts())
 	}
 	if has(tt, "Resize sidebar") {
 		t.Fatalf("a plain window drew a sidebar handle: %q", tt.Texts())
 	}
-	w.title = "Renamed"
+	// 改名走 Frame.SetTitle：窗口不广播标题，所以头部那颗文本跟着 Frame 的信号走，
+	// 同时把新名字同步给宿主。
+	f.SetTitle("Renamed")
 	tt.Frame()
 	if !has(tt, "Renamed") {
 		t.Fatalf("renamed window header %q", tt.Texts())
+	}
+	if w.title != "Renamed" {
+		t.Fatalf("the host was told %q", w.title)
 	}
 	// A plain window insets its content below the header, and stops on request.
 	if got := f.inset(48); got != 48 {
@@ -252,6 +280,7 @@ func TestFramePlainWindowTitle(t *testing.T) {
 	if got := f.inset(48); got != 0 {
 		t.Fatalf("behind-header inset %v", got)
 	}
+	quiet(t, tt)
 }
 
 // The header's title stands on the page's own margin, not on the sidebar's
@@ -272,6 +301,13 @@ func TestHeaderTitleSitsOnTheGutter(t *testing.T) {
 	if want := float32(232 + 40); r.X < want-1 || r.X > want+1 {
 		t.Errorf("title x %v, want it on the gutter at %v", r.X, want)
 	}
+	// 头部宽度是三条 memo 推出来的，侧栏拖宽时标题要跟着挪，否则这条边线就白对齐了。
+	f.SetSideWidth(300)
+	tt.Frame()
+	if r, ok := tt.Find("Greeting"); !ok || r.X < 339 || r.X > 341 {
+		t.Errorf("title x %v after widening the sidebar, want it on 300+40", r.X)
+	}
+	quiet(t, tt)
 }
 
 func TestHeaderClearsNativeControls(t *testing.T) {
@@ -287,4 +323,5 @@ func TestHeaderClearsNativeControls(t *testing.T) {
 	if !tt.HasText("ok") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
+	quiet(t, tt)
 }

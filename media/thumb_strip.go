@@ -50,9 +50,10 @@ func ThumbStrip(label string, images []*ui.Bitmap, at *int, o ThumbStripOptions)
 		strip.Children(func() {
 			for i, img := range images {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
+
 				name := fmt.Sprintf(o.Item, i+1)
-				thumbs[i] = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(16)), s.Height(t.Space(12))).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip))).Children(func() { ui.Image(img).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)) })
+				thumbs[i] = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(16)), s.Height(t.Space(12))).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip))).Children(func() { ui.Image(img).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)) }).Key(i)
+
 			}
 		})
 		for i, b := range thumbs {

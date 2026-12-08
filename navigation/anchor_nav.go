@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -38,7 +39,7 @@ func AnchorNav(label string, sections []string, section func(i int)) ui.Element 
 				b.Style(style.Background(bg), style.TextColor(fg), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})).Children(func() {
 					ui.Text(name).Style(style.SingleLine(true))
 				})
-				b.OnClick(func() { jump.Set(i) })
+				kit.Click(b, sound.Tap, func() { jump.Set(i) })
 			}
 		})
 		tops := sectioned(st, sections, section)

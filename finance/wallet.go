@@ -56,13 +56,14 @@ func Wallet(coins []Coin, currency string, sent *int, o WalletOptions) ui.Elemen
 		list.Children(func() {
 			for i, coin := range coins {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(coin.Symbol)
+
 				var send ui.Element
 				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(coins)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.
-					Border.Alpha(unit(i < len(coins)-1))), s.BorderWidth(0, 0, 1, 0))
+					Border.Alpha(unit(i < len(coins)-1))), s.BorderWidth(0, 0, 1, 0)).Key(coin.Symbol)
+
 				kit.Stagger(list, row, i).Children(func() {
 					symbolTile(coin.Symbol)
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -50,8 +50,9 @@ func MessageMenu(label string, chosen *int, o MessageMenuOptions, content func()
 		menu.Children(func() {
 			for i, name := range names {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				b := round(name, glyphs[i]).Size(t.Space(7), t.Space(7)).Style(s.Radius(t.Radius))
+
+				b := round(name, glyphs[i]).Size(t.Space(7), t.Space(7)).Style(s.Radius(t.Radius)).Key(i)
+
 				if i == 3 {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					b.TextColor(s.Palette.Danger)

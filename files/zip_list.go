@@ -57,9 +57,10 @@ func ZipList(label string, entries []ZipEntry, opened *int, o ZipListOptions) ui
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).Children(func() {
 			for i, e := range entries {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(e.Name)
+
 				on := i == *opened
-				col := ui.Column().Style(s.Width(s.Fill))
+				col := ui.Column().Style(s.Width(s.Fill)).Key(e.Name)
+
 				kit.Stagger(root, col, i).Children(func() {
 					// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					row := kit.Press(ui.ButtonBase().Label(e.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Expanded(on))

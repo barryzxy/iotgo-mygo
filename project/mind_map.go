@@ -65,7 +65,7 @@ func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.
 				})
 			for k, branch := range branches {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(branch)
+
 				x, y := at(k)
 				ink := labelInk(t, branch)
 				// TODO(mygo 1.0): .Left(x - nodeW/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,7 +73,7 @@ func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Background(t.Background.Mix(ink, 0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Border(ink.Alpha(0.45)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				node := ui.Box().Style(s.Position(s.Absolute), s.Left(x-nodeW/2), s.Top(y-nodeH/2), s.Align(s.Center), s.Justify(s.Center), s.Padding(0, t.Space(2)), s.Radius(999), s.Background(t.Background.Mix(ink, 0.14)), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.45))).Style(s.Width(nodeW), s.Height(nodeH)).Label(branch)
+				node := ui.Box().Style(s.Position(s.Absolute), s.Left(x-nodeW/2), s.Top(y-nodeH/2), s.Align(s.Center), s.Justify(s.Center), s.Padding(0, t.Space(2)), s.Radius(999), s.Background(t.Background.Mix(ink, 0.14)), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.45))).Style(s.Width(nodeW), s.Height(nodeH)).Label(branch).Key(branch)
 
 				kit.Arrive(node, s.Transform{Scale: 0.5}, time.Duration(k)*50*time.Millisecond).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

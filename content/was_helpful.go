@@ -74,9 +74,10 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 					b.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							c.Key(on)
+
 							// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(ink, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							mk := glyph(a.mark, 14).Style(s.TextColor(t.TextMuted.Mix(ink, unit(on))))
+							mk := glyph(a.mark, 14).Style(s.TextColor(t.TextMuted.Mix(ink, unit(on)))).Key(on)
+
 							if on {
 								kit.Arrive(mk, s.Transform{Scale: 0.5, Rotate: -20}, 0)
 							}

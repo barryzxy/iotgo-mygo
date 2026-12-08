@@ -106,8 +106,9 @@ func Syllabus(weeks []Week, open *int, o SyllabusOptions) ui.Element {
 							}
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(count).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
-							c.Key("chevron")
-							chev := glyph("chevron-down", 16).Style(s.TextColor(s.Palette.TextMuted))
+
+							chev := glyph("chevron-down", 16).Style(s.TextColor(s.Palette.TextMuted)).Key("chevron")
+
 							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 							chev.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(on) }, ui.Snappy).Get)

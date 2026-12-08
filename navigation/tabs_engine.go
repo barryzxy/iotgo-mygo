@@ -164,17 +164,19 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	// all move the shadow signal, so they land in this one branch and the bars
 	// built on the engine need not each remember to add it.
 	ui.Watch(s.shadow.Get, func(to, from int) {
-		if to == from {
+		if to == from || to == *selected {
 			return
 		}
 		if to < 0 || to >= len(items) || items[to].Disabled {
-			s.shadow.Set(from)
+			s.shadow.Set(*selected)
 			return
 		}
-		if cfg.beforeLeave != nil && !cfg.beforeLeave(from, to) {
-			s.shadow.Set(from)
-			if from >= 0 && from < len(tabs) {
-				tabs[from].Focus()
+		if cfg.beforeLeave != nil && !cfg.beforeLeave(*selected, to) {
+			// Revert to the committed index. The guard above (to == *selected)
+			// ends the ping-pong this Set would otherwise start with TabsBase.
+			s.shadow.Set(*selected)
+			if *selected >= 0 && *selected < len(tabs) {
+				tabs[*selected].Focus()
 			}
 			return
 		}

@@ -57,14 +57,15 @@ func MailAttachments(attachments []Attachment, o MailAttachmentsOptions) ui.Elem
 		cards.Children(func() {
 			for i, a := range attachments {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(a.Name)
+
 				mark, ink := fileLook(t, a.Name)
 				// TODO(mygo 1.0): .Width(t.Space(54)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				box := ui.Row().Style(s.Width(t.Space(54)), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
 					Border), s.Background(s.Palette.
-					Background))
+					Background)).Key(a.Name)
+
 				kit.Stagger(cards, box, i).Children(func() {
 					tile(mark, ink)
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

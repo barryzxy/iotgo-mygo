@@ -39,7 +39,7 @@ func StoryTimeline(beats []Beat, o StoryTimelineOptions) ui.Element {
 	root.Children(func() {
 		for i, b := range beats {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
+
 			last := i == len(beats)-1
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Role(ui.RoleListItem)
@@ -67,7 +67,8 @@ func StoryTimeline(beats []Beat, o StoryTimelineOptions) ui.Element {
 						kit.Muted(b.Text).Style(s.FontSize(t.Rem(0.8)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true))
 					}
 				})
-			})
+			}).Key(i)
+
 		}
 	})
 	return root

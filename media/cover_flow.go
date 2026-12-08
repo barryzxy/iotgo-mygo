@@ -94,7 +94,7 @@ func CoverFlow(label string, covers []*ui.Bitmap, at *int, o CoverFlowOptions) u
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, i := range order {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
+
 			d := float32(i) - pos
 			x, turn, s := place(d)
 			// TODO(mygo 1.0): .Left(b.W/2 + x - sz/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -105,7 +105,8 @@ func CoverFlow(label string, covers []*ui.Bitmap, at *int, o CoverFlowOptions) u
 			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.Perspective)
 			card := ui.Box().Style(style.Position(style.Absolute), style.Left(b.W/2+x-sz/2), style.Top(sz*0.15), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.Surface), style.Opacity(fade(d))).Style(style.Width(sz), style.Height(sz)).
 				Perspective(sz*3).RotateY(turn).Style(style.ScaleX(s), style.ScaleY(s)).
-				Role(ui.RoleImage).Label(fmt.Sprintf(o.Item, i+1))
+				Role(ui.RoleImage).Label(fmt.Sprintf(o.Item, i+1)).Key(i)
+
 			card.Children(func() { ui.Image(covers[i]).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill)) })
 		}
 	})

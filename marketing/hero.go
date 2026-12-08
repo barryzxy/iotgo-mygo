@@ -51,13 +51,14 @@ func Hero(title, text, primary, secondary string, o HeroOptions) (root, first, s
 			rise(kit.Muted(text).Style(s.FontSize(t.Rem(0.95)), s.Width(s.Fill), s.MaxWidth(t.Space(120)), s.TextAlign(s.Center), s.Wrap(true)), 2)
 		}
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("actions")
+
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		rise(ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.Justify(s.Center), s.Padding(t.Space(2), 0, 0, 0)), 3).Children(func() {
 			first = action(primary, "arrow-right", true, t.Space(60))
 			second = action(secondary, "", false, t.Space(60))
-		})
+		}).Key("actions")
+
 	})
 	first.OnClick(func() {
 		sound.Play(sound.Tap)

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -43,7 +44,7 @@ func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreO
 					Children(func() { item(i) }).Key(i)
 			}
 			if sel.Get() < total {
-				button.Outline(o.More).Style(s.AlignSelf(s.Center)).Style(kit.Enter).OnClick(func() {
+				kit.Click(button.Outline(o.More).Style(s.AlignSelf(s.Center)).Style(kit.Enter), sound.Tap, func() {
 					start.Set(sel.Peek())
 					sel.Set(min(total, sel.Peek()+o.Step))
 					kit.Log("LoadMore", "more", "shown", sel.Peek())

@@ -63,14 +63,15 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 					// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprint(impact)).Style(s.FontSize(t.Rem(0.65)), s.Width(t.Space(4)), s.NoShrink(true), s.AlignSelf(s.Center))
 					for likelihood := 1; likelihood <= 5; likelihood++ {
-						c.Key(likelihood)
+
 						_, ink := level(likelihood * impact)
 						// TODO(mygo 1.0): .Height(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Background(ink.Alpha(0.06 + 0.012*float32(likelihood*impact))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(t.Space(12)), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.75)), s.Radius(t.Space(1)), s.Background(ink.Alpha(0.06+0.012*float32(likelihood*impact))))
+						cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(t.Space(12)), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.75)), s.Radius(t.Space(1)), s.Background(ink.Alpha(0.06+0.012*float32(likelihood*impact)))).Key(likelihood)
+
 						cell.Children(func() {
 							var here []Risk
 							for _, risk := range risks {
@@ -113,11 +114,12 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(2), t.Space(2)), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0))
 		list.Children(func() {
 			for i, risk := range ranked {
-				c.Key(risk.Title)
+
 				name, ink := level(risk.Likelihood * risk.Impact)
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(1)))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(1))).Key(risk.Title)
+
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))

@@ -47,7 +47,6 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 					FocusGroup(ui.Vertical).Role(ui.RoleList).Key(fmt.Sprintf("%q", path))
 				kit.Arrive(col, style.Transform{X: t.Space(4)}, 0).Children(func() {
 					for j, name := range column {
-
 						on := (*selected)[i] == j
 						last := i == len(columns)-1
 						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

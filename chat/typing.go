@@ -22,10 +22,11 @@ func Typing(label string) ui.Element {
 	return root.Children(func() {
 		for i := range 3 {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
+
 			lift := math.Max(0, math.Sin(2*math.Pi*(ph-float64(i)*0.15)))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.Radius(999), s.Background(s.Palette.TextMuted)).Style(s.Translate(0, -float32(lift)*t.Space(1.5)))
+			ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.Radius(999), s.Background(s.Palette.TextMuted)).Style(s.Translate(0, -float32(lift)*t.Space(1.5))).Key(i)
+
 		}
 	})
 }

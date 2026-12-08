@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/button"
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
@@ -31,7 +32,9 @@ func TestTopBar(t *testing.T) {
 	var back ui.Element
 	tt := ui.NewTester(func() {
 		_, back = TopBar("Inbox", TopBarOptions{}, nil)
-		back.OnClick(func() { backs++ })
+		// OnClick replaces, so a host that wires its own action re-states the tap
+		// cue with kit.Click rather than losing the button's sound.
+		kit.Click(back, sound.Tap, func() { backs++ })
 	}, 500, 100)
 	before := baseline()
 	click(t, tt, "Back")
@@ -93,7 +96,7 @@ func TestCollapsibleNav(t *testing.T) {
 func TestBackLink(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(func() {
-		BackLink("All posts").OnClick(func() {
+		kit.Click(BackLink("All posts"), sound.Tap, func() {
 			clicks++
 		})
 	}, 300, 100)

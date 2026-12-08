@@ -41,10 +41,11 @@ func TaxSummary(income, deductions, rate float64, currency string, o TaxSummaryO
 		list.Children(func() {
 			for i, line := range []string{o.Income, o.Deductions, o.Taxable} {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
+
 				value, glyph := []float64{income, deductions, taxable}[i], []string{"arrow-down-left", "minus", "equal"}[i]
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Key(i)
+
 				kit.Stagger(list, row, i).Children(func() {
 					tile(glyph, palette(t, i)).Style(s.Width(t.Space(7)), s.Height(t.Space(7)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

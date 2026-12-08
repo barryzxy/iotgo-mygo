@@ -59,7 +59,7 @@ func Contacts(contacts []Contact, selected *string, o ContactsOptions) ui.Elemen
 				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(letter).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(0, t.Space(2.5)))
 				for _, p := range group {
-					c.Key(p.ID)
+
 					on := *selected == p.ID
 					r := row(p.Name, on)
 					kit.Stagger(root, r, n).Children(func() {
@@ -78,7 +78,8 @@ func Contacts(contacts []Contact, selected *string, o ContactsOptions) ui.Elemen
 								kit.Muted(meta).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							})
 						})
-					})
+					}).Key(p.ID)
+
 					n++
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					r.OnClick(func() {

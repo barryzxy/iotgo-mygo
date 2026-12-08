@@ -72,10 +72,11 @@ func Language(label string, shares []LangShare) ui.Element {
 			ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 				for i, s := range shares {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(s.Name)
+
 					pct := strconv.Itoa(int(s.Share*100+0.5)) + "%"
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					item := ui.Row().Style(style.MinWidth(0), style.Gap(t.Space(2)), style.Align(style.Center)).Label(s.Name + " " + pct)
+					item := ui.Row().Style(style.MinWidth(0), style.Gap(t.Space(2)), style.Align(style.Center)).Label(s.Name + " " + pct).Key(s.Name)
+
 					kit.Stagger(root, item, i).Children(func() {
 						// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(style.Width(t.Space(2.5)), style.Height(t.Space(2.5))).Style(style.NoShrink(true), style.Radius(999), style.Background(inks[i]))

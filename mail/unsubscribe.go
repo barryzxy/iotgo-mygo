@@ -40,7 +40,7 @@ func Unsubscribe(reasons []string, reason *string, confirmed *bool, o Unsubscrib
 		list.Children(func() {
 			for i, item := range reasons {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(item)
+
 				on := *reason == item
 				b := row(item, on).Disabled(*confirmed)
 				kit.Stagger(list, b, i).Children(func() {
@@ -59,7 +59,8 @@ func Unsubscribe(reasons []string, reason *string, confirmed *bool, o Unsubscrib
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(item).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 					})
-				})
+				}).Key(item)
+
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
 					if !*confirmed && !on {

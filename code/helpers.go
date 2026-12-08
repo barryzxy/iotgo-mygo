@@ -136,12 +136,13 @@ func codeBody(lang, code string, numbers bool, mark func(i int, row ui.Element),
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, line := range lines {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
+
 			var spans []ui.Span
 			spans, state = h.line(state, line)
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(0, t.Space(3)))
+			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(0, t.Space(3))).Key(i)
+
 			if mark != nil {
 				mark(i, row)
 			}

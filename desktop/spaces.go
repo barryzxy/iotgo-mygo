@@ -29,10 +29,11 @@ func Spaces(names []string, current *int) ui.Element {
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 			for i, name := range names {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(name))
+
 				on := i == *current
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := ui.ButtonBase().Label(name).Role(ui.RoleTab).Checked(on).Style(s.Padding(t.Space(1), 0), s.Align(s.Center), s.Justify(s.Center))
+				b := ui.ButtonBase().Label(name).Role(ui.RoleTab).Checked(on).Style(s.Padding(t.Space(1), 0), s.Align(s.Center), s.Justify(s.Center)).Key(strconv.Quote(name))
+
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				w := ui.AnimateTo(func() float32 { return t.Space(2.5) + t.Space(5.5)*unit(on) }, ui.Snappy).Get()
 				b.Children(func() {

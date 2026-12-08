@@ -92,7 +92,6 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 				choice      ConflictChoice
 				name, glyph string
 			}{{KeepMine, o.Mine, "user"}, {KeepTheirs, o.KeepTheirs, "cloud"}, {KeepBoth, o.Both, "copy"}} {
-
 				on := *choice == it.choice
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio)).Key(it.choice)

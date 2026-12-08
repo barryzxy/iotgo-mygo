@@ -122,7 +122,7 @@ func ZoomImage(label string, image *ui.Bitmap, zoom *float64, o ZoomImageOptions
 				by          float64
 			}{{o.Out, "zoom-out", -step}, {o.In, "zoom-in", step}} {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(k.glyph)
+
 				a := round(k.name, k.glyph, t.Space(8))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
@@ -133,7 +133,8 @@ func ZoomImage(label string, image *ui.Bitmap, zoom *float64, o ZoomImageOptions
 				}, ui.Snappy).Get)
 				a.OnClick(func() {
 					set(*zoom + k.by)
-				})
+				}).Key(k.glyph)
+
 			}
 		})
 	})

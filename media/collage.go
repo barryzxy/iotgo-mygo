@@ -32,16 +32,18 @@ func Collage(label string, images []*ui.Bitmap, o CollageOptions) ui.Element {
 	}
 	return root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(0)
+
 		// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		tile(0).Style(s.Grow(2), s.Basis(0), s.Height(o.Height))
+		tile(0).Style(s.Grow(2), s.Basis(0), s.Height(o.Height)).Key(0)
+
 		if len(images) == 1 {
 			return
 		}
 		ui.Column().Style(s.Grow(1), s.Basis(0), s.Height(o.Height), s.Gap(o.Gap)).Children(func() {
 			for i := 1; i < len(images); i++ {
-				c.Key(i)
-				tile(i).Style(s.Width(s.Fill), s.Grow(1), s.Basis(0))
+
+				tile(i).Style(s.Width(s.Fill), s.Grow(1), s.Basis(0)).Key(i)
+
 			}
 		}).Key("rest")
 	})

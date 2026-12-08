@@ -142,9 +142,10 @@ func TestWidgetGridIsolation(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
 		c := ui.Current()
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("grid-a")
+
 		WidgetGrid(&aTitles, WidgetGridOptions{})
-		c.Key("grid-b")
+		c.Key("grid-b").Key("grid-a")
+
 		WidgetGrid(&bTitles, WidgetGridOptions{})
 	}), 500, 450)
 	settles(t, tt)

@@ -103,5 +103,5 @@ func (f *Frame) captionButton(g chrome, label func() string, face func() *ui.SVG
 }
 
 // constText 与 constIcon 把不会变的标签、图标包成函数，让它们和会换脸的那颗共用一个签名。
-func constText(v string) func() string { return func() string { return v } }
+func constText(v string) func() string   { return func() string { return v } }
 func constIcon(v *ui.SVG) func() *ui.SVG { return func() *ui.SVG { return v } }

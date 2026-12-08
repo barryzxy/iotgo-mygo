@@ -39,7 +39,7 @@ func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
 	}
 	root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("print")
+
 		print = pill(o.Print)
 		print.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -49,7 +49,8 @@ func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
 				// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Print).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
 			})
-		})
+		}).Key("print")
+
 		print.OnClick(func() {
 			sound.Play(sound.Tap)
 			kit.Log("PrintBar", "print")

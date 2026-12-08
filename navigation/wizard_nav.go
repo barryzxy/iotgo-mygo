@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -29,7 +30,7 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 	sel := ptrInt(step)
 	root.Children(func() {
 		back := button.Ghost(o.Back).Key("back").Disabled(func() bool { return sel.Peek() == 0 })
-		back.OnClick(func() {
+		kit.Click(back, sound.Tap, func() {
 			if p := sel.Peek() - 1; p >= 0 {
 				sel.Set(p)
 				kit.Log("WizardNav", "moved", "step", p)
@@ -43,13 +44,12 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 		// The last step shows Finish, the others Next; redrawn from the step signal.
 		ui.Dynamic(func() {
 			if sel.Get() == n-1 {
-				finish = button.Solid(o.Finish).Key("finish")
-				finish.OnClick(func() {
+				finish = kit.Click(button.Solid(o.Finish).Key("finish"), sound.Tap, func() {
 					kit.Log("WizardNav", "finished")
 				})
 				return
 			}
-			button.Solid(o.Next).Key("next").OnClick(func() {
+			kit.Click(button.Solid(o.Next).Key("next"), sound.Tap, func() {
 				if p := sel.Peek() + 1; p < n {
 					sel.Set(p)
 					kit.Log("WizardNav", "moved", "step", p)

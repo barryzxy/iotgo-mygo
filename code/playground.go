@@ -36,7 +36,7 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 	root.Children(func() {
 		codeHeader(label, "", func() { run = action(o.Run, "play", true) })
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("view")
+
 		editor.View(st).Height(o.Height).FillWidth()
 		watchEditor(root, st, "Playground")
 		ui.Column().Style(s.Width(s.Fill), s.Height(o.OutputHeight), s.Background(bg), s.TextColor(fg), s.Overflow(s.Clip)).Children(func() {
@@ -62,7 +62,8 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 				out := ui.Text(*output).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(fg)).Key(*output)
 				kit.Arrive(out, s.Transform{Y: t.Space(1)}, 0)
 			})
-		}).Key("output")
+		}).Key("output").Key("view")
+
 	})
 	run.OnClick(func() {
 		src := st.Buffer.String()

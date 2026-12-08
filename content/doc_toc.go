@@ -52,7 +52,7 @@ func DocTOC(items []Heading, active *int, o DocTOCOptions) ui.Element {
 		list.Children(func() {
 			for i, h := range items {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(h.Title))
+
 				on := i == *active
 				// TODO(mygo 1.0): .Height(row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -64,7 +64,8 @@ func DocTOC(items []Heading, active *int, o DocTOCOptions) ui.Element {
 					// TODO(mygo 1.0): .TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					ui.Text(h.Title).Style(s.FontSize(t.Rem(0.8)), s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-				})
+				}).Key(strconv.Quote(h.Title))
+
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
 					if !on {

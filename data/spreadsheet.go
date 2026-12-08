@@ -86,10 +86,11 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 			gridLine(func() {
 				headCell(fmt.Sprint(r+1), t.Space(10))
 				for col := range row {
-					c.Key(col)
+
 					on := *at == [2]int{r, col}
 					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					box := ui.Row().Style(style.Width(w), style.Height(h)).Style(style.Align(style.Center), style.Padding(0, t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
+					box := ui.Row().Style(style.Width(w), style.Height(h)).Style(style.Align(style.Center), style.Padding(0, t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Key(col)
+
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					box.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.Accent, 0.14*unit(on)) }, ui.Snappy).Get))
