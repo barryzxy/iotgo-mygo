@@ -13,8 +13,10 @@ type DirtyBarOptions struct {
 	Message, Discard, Save string
 }
 
-// DirtyBar slides up with Discard and Save while dirty.
-func DirtyBar(dirty bool, o DirtyBarOptions) (root, discard, save ui.Element) {
+// DirtyBar slides up with Discard and Save while dirty. The flag is read every
+// build, so the bar keeps its place and slides rather than being made anew for
+// it.
+func DirtyBar(dirty func() bool, o DirtyBarOptions) (root, discard, save ui.Element) {
 	def(&o.Message, "Unsaved changes")
 	def(&o.Discard, "Discard")
 	def(&o.Save, "Save")

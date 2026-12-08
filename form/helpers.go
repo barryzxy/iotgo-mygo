@@ -3,7 +3,9 @@ package form
 
 import (
 	"regexp"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -18,52 +20,53 @@ var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 // primary is an accent button whose cue its form plays.
 func primary(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3.5)), style.Radius(t.Radius))).
 		Style(style.TextColor(style.Palette.AccentText))
-	bg := style.Palette.Accent
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Pressed() {
-		bg = style.Palette.AccentPressed
-	} else if b.Hovered() {
-		bg = style.Palette.AccentHover
+	bHot := kit.Hover(b)
+	pressed := kit.Pressed(b)
+	// The color reads the two signals, so hover and press recolour the face
+	// without the form building it again.
+	bg := func() style.Color {
+		switch {
+		case pressed.Get():
+			return style.Palette.AccentPressed
+		case bHot.Get():
+			return style.Palette.AccentHover
+		}
+		return style.Palette.Accent
 	}
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
+	return b.Style(style.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
 // plain is a quiet button; its form plays the cue.
-func plain(label string) ui.Element {
+func plain[V ui.StringValue](label V) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
-	bg := style.Palette.Surface.Alpha(0)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Hovered() {
-		bg = style.Palette.Surface
+	bHot := kit.Hover(b)
+	bg := func() style.Color {
+		if bHot.Get() {
+			return style.Palette.Surface
+		}
+		return style.Palette.Surface.Alpha(0)
 	}
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
+	return b.Style(style.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
 // cross is a remove button; its form plays the cue.
 func cross(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
-	ink := style.Palette.TextMuted
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Hovered() {
-		ink = style.Palette.Danger
+	bHot := kit.Hover(b)
+	ink := func() style.Color {
+		if bHot.Get() {
+			return style.Palette.Danger
+		}
+		return style.Palette.TextMuted
 	}
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)).Children(func() {
+	return b.Style(style.TextColor(ui.AnimateColorTo(ink, ui.Snappy).Get)).Children(func() {
 		ui.Icon(icon.Must("x")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 	})
 }
@@ -86,31 +89,98 @@ func when(bad bool, msg string) string {
 	return ""
 }
 
-// edited marks root changed when e changed.
-func edited(root, e ui.Element) {
-	e.OnChange(func() {
-		root.SetChanged()
-	})
+// ptrValue mirrors a caller's pointer as the signal a widget edits, both
+// ways: an edit lands in the pointer, and a write the app made from outside
+// reaches the view a moment later, as a view is made once in 1.0.
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
+	if ptr == nil {
+		panic("form: nil " + what + " state")
+	}
+	c := ui.Current()
+	sig := ui.NewSignal(*ptr)
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	// The poll is the way back: nothing else carries the app's own write into
+	// a view already made, and it stops when the form goes.
+	var poll func()
+	poll = func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
+	return sig
+}
+
+// ptrString mirrors a caller's string, for text inputs and picks.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrList mirrors a caller's slice, which the widgets of a form rewrite in
+// place: each edit lands in the caller's slice, and a write the app made from
+// outside reaches the view a tick later.
+func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
+	if ptr == nil {
+		panic("form: nil list state")
+	}
+	c := ui.Current()
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal)
+	last, alive := slices.Clone(*ptr), true
+	ui.OnCleanup(func() { alive = false })
+	ui.WatchFunc(sig.Get, func(v, _ []T) { last, *ptr = slices.Clone(v), slices.Clone(v) }, slices.Equal)
+	var poll func()
+	poll = func() {
+		if !alive {
+			return
+		}
+		if v := slices.Clone(*ptr); !slices.Equal(v, last) {
+			last = v
+			sig.Set(v)
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
+	return sig
+}
+
+// ptrInt mirrors a caller's int, for counts and chosen indices.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
+
+// ptrBool mirrors a caller's bool, for switches and checks.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
+
+// ptrFloat mirrors a caller's float64, which number inputs take as float64.
+func ptrFloat(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
+
+// ptrTime mirrors a caller's moment, for date and time inputs.
+func ptrTime(ptr *time.Time) *ui.Signal[time.Time] { return ptrValue(ptr, "time") }
+
+// mirror copies the caller's pointer back after a widget writes it, for the
+// widgets that keep their own signal on that pointer.
+func mirror[T any](sig *ui.Signal[T], ptr *T) func() {
+	return func() { sig.Set(*ptr) }
 }
 
 // entry is a FieldGroup whose problem shows once focus leaves.
-func entry(label, problem string, build func() ui.Element) ui.Element {
-	c := ui.Current()
-	box := ui.Column().Style(style.Width(style.Fill))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	left := ui.NewSignal[bool](false)
-	was := ui.NewSignal[bool](false)
-	return box.Children(func() {
-		FieldGroup(label, FieldGroupOptions{Error: when(left.Peek(), problem)}, func() {
-			in := build()
-			if was.Peek() && !in.Focused() && !left.Peek() {
-				left.Set(true)
-				// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-				c.AnimationFrame()
-			}
-			was.Set(in.Focused())
-		})
+func entry(label string, problem func() string, build func() ui.Element) ui.Element {
+	// The view runs once, so the moment the reader leaves is a handler's
+	// knowledge: the signal carries it, and the message follows the signal.
+	left := ui.NewSignal(false)
+	f := ui.Field(label, func() {
+		in := build()
+		in.OnFocusLeave(func() { left.Set(true) })
+	}).Style(style.Width(style.Fill))
+	f.Error(func() string {
+		if !left.Get() {
+			return ""
+		}
+		return problem()
 	})
+	return f.Element
 }
 
 // rows keeps a stable key per row while n changes.
@@ -137,40 +207,49 @@ func (r *rows) add() {
 	r.next++
 }
 
-// drop removes row i's key.
-func (r *rows) drop(i int) { r.ids = append(r.ids[:i], r.ids[i+1:]...) }
+// reset forgets every key, so the next keys(n) makes every row anew.
+func (r *rows) reset() { r.ids = r.ids[:0] }
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-// rowMotion slides rows in and collapses them out.
-func rowMotion() ui.ElementTransition {
-	c := ui.Current()
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	return ui.ElementTransition{Enter: &ui.Motion{Y: -c.Theme().Space(2)}, Exit: &ui.Motion{Collapse: true},
-		Position: true}
-}
-
-// unit is 1 when on, else 0.
-func unit(on bool) float32 {
-	if on {
-		return 1
+// at returns the index of key in the rows, or -1 once it went.
+func (r *rows) at(key int) int {
+	for i, id := range r.ids {
+		if id == key {
+			return i
+		}
 	}
-	return 0
+	return -1
 }
 
-// bar is a bottom button row sliding up when shown.
-func bar(shown bool, lead func(), back, ahead string) (backButton, aheadButton ui.Element) {
+// rowMotion slides a row in from above and collapses it out.
+func rowMotion() []style.Attr {
+	d := ui.Untrack(ui.Current().Theme).Space(2)
+	return []style.Attr{
+		style.Enter(style.Y(-d), style.Opacity(0)),
+		style.Exit(style.Y(-d), style.Opacity(0)),
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true}),
+	}
+}
+
+// bar is a bottom button row, slid out of the parent's clip while hidden.
+func bar(shown func() bool, lead func(), back, ahead string) (backButton, aheadButton ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(theme.InsetCard.Pad()), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
-		Border)).Disabled(!shown)
-	h := row.LayoutBounds().H
-	kit.Settle(row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })
-	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	row.Style(style.Translate(0, row.AnimateTo("slide", h*(1-unit(shown)), ui.Snappy)))
+		Border)).Disabled(func() bool { return !shown() })
+	// The bar slides up as the form turns dirty and down as it turns clean.
+	// It is posed from the flag on every build rather than made again for it:
+	// an enter state plays for a row a laid-out parent gains, so a bar the
+	// caller rebuilt comes in with its own parent and would appear instead.
+	row.Style(style.Dynamic(func() style.Attr {
+		at := style.Of(ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Pose: true, Opacity: true}))
+		if !shown() {
+			// The parent clips, so pushing the bar down by its own height hides
+			// it without measuring the box, which is zero as the view is built.
+			at = style.Of(at, style.TranslatePercent(0, 100), style.Opacity(0))
+		}
+		return at
+	}))
 	row.Children(func() {
 		ui.Box().Style(style.Grow(1)).Children(lead)
 		backButton = plain(back)
@@ -179,13 +258,12 @@ func bar(shown bool, lead func(), back, ahead string) (backButton, aheadButton u
 	return backButton, aheadButton
 }
 
-// take keeps the first dropped file and cues Drop.
-func take(root ui.Element, path *string, files []string, name string) {
+// drop keeps the first dropped file and cues Drop.
+func drop(path *ui.Signal[string], files []string, name string) {
 	if len(files) == 0 {
 		return
 	}
-	*path = files[0]
-	root.SetChanged()
+	path.Set(files[0])
 	sound.Play(sound.Drop)
 	kit.Log(name, "dropped", "count", len(files))
 }

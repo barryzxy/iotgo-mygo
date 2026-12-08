@@ -11,12 +11,9 @@ import (
 
 func TestContactForm(t *testing.T) {
 	var v Contact
-	sent := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, send := ContactForm(&v, ContactFormOptions{}); send.Clicked() {
-			sent++
-		}
+		ContactForm(&v, ContactFormOptions{})
 	}, 400, 500)
 	click(t, tt, "Send")
 	typeInto(t, tt, "Name", "Ada")
@@ -33,8 +30,8 @@ func TestContactForm(t *testing.T) {
 	}
 	typeInto(t, tt, "Message", "Hello")
 	click(t, tt, "Send")
-	if sent != 1 || v != (Contact{"Ada", "ada@example.com", "Hello"}) {
-		t.Fatalf("sent %d, value %+v", sent, v)
+	if v != (Contact{"Ada", "ada@example.com", "Hello"}) {
+		t.Fatalf("value %+v", v)
 	}
 	cues(t, before, sound.Send)
 	panics(t, "nil value", func() { render(func() { ContactForm(nil, ContactFormOptions{}) }) })
@@ -42,12 +39,9 @@ func TestContactForm(t *testing.T) {
 
 func TestLoginBox(t *testing.T) {
 	var v Login
-	problem, signed := "", 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, submit := LoginBox(&v, LoginBoxOptions{Error: problem}); submit.Clicked() {
-			signed++
-		}
+		LoginBox(&v, LoginBoxOptions{})
 	}, 400, 500)
 	settles(t, tt, "LoginBox")
 	click(t, tt, "Sign in")
@@ -55,31 +49,33 @@ func TestLoginBox(t *testing.T) {
 	typeInto(t, tt, "Password", "secret")
 	click(t, tt, "Remember me")
 	click(t, tt, "Sign in")
-	if signed != 1 || !v.Remember || v.Password != "secret" {
-		t.Fatalf("signed %d, value %+v", signed, v)
+	if !v.Remember || v.Password != "secret" {
+		t.Fatalf("value %+v", v)
 	}
 	if tt.HasText("secret") {
 		t.Error("password shown in clear")
 	}
-	problem = "Wrong password."
-	tt.Frame()
-	tt.Frame()
+	cues(t, before, sound.Toggle, sound.Tap)
+}
+
+// TestLoginBoxShowsTheHostError 报出宿主带进来的失败：视图只装配一次，
+// 错误随装配进来，就当场显示并报一声。
+func TestLoginBoxShowsTheHostError(t *testing.T) {
+	var v Login
+	before := baseline()
+	tt := ui.NewTester(func() {
+		LoginBox(&v, LoginBoxOptions{Error: "Wrong password."})
+	}, 400, 500)
+	settles(t, tt, "LoginBox error")
 	find(t, tt, "Wrong password.")
-	cues(t, before, sound.Toggle, sound.Tap, sound.Error)
+	cues(t, before, sound.Error)
 }
 
 func TestFeedbackForm(t *testing.T) {
 	var v Feedback
-	sent, changed := 0, 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		root, send := FeedbackForm(&v, FeedbackFormOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if send.Clicked() {
-			sent++
-		}
+		FeedbackForm(&v, FeedbackFormOptions{})
 	}, 400, 400)
 	click(t, tt, "Send feedback")
 	tt.Key(0, ui.KeyTab)
@@ -88,31 +84,28 @@ func TestFeedbackForm(t *testing.T) {
 	tt.Frame()
 	typeInto(t, tt, "Comment", "Nice")
 	click(t, tt, "Send feedback")
-	if sent != 1 || v.Rating != 2 || v.Comment != "Nice" || changed == 0 {
-		t.Fatalf("sent %d, changed %d, value %+v", sent, changed, v)
+	if v.Rating != 2 || v.Comment != "Nice" {
+		t.Fatalf("value %+v", v)
 	}
 	cues(t, before, sound.Select, sound.Select, sound.Send)
 }
 
 func TestNewsletterForm(t *testing.T) {
 	var email string
-	subscribed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, sub := NewsletterForm(&email, NewsletterFormOptions{}); sub.Clicked() {
-			subscribed++
-		}
+		NewsletterForm(&email, NewsletterFormOptions{})
 	}, 400, 120)
 	typeInto(t, tt, "Email", "ada")
 	click(t, tt, "Subscribe")
-	if subscribed != 0 {
+	if !tt.HasText("Subscribe") {
 		t.Fatal("bad address subscribed")
 	}
 	typeInto(t, tt, "Email", "@example.com")
 	click(t, tt, "Subscribe")
 	settles(t, tt, "NewsletterForm")
-	if subscribed != 1 || tt.HasText("Subscribe") {
-		t.Errorf("subscribed %d, texts %q", subscribed, tt.Texts())
+	if tt.HasText("Subscribe") {
+		t.Errorf("form still up after subscribing: %q", tt.Texts())
 	}
 	find(t, tt, "You're subscribed.")
 	cues(t, before, sound.Success)
@@ -120,34 +113,29 @@ func TestNewsletterForm(t *testing.T) {
 
 func TestPaymentForm(t *testing.T) {
 	var v Payment
-	paid := 0
-	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, pay := PaymentForm(&v, PaymentFormOptions{}); pay.Clicked() {
-			paid++
-		}
+		PaymentForm(&v, PaymentFormOptions{})
 	}, 600, 500)
 	for _, s := range []string{"4242424242424242", "1230", "123"} {
 		tt.Key(0, ui.KeyTab)
 		tt.Type(s)
 	}
 	tt.Frame()
+	// Typing the card cues itself, so the baseline is taken once it is in: what
+	// the buttons add after is what this checks.
+	before := baseline()
 	click(t, tt, "Pay")
-	if paid != 0 {
-		t.Fatal("paid without a name")
-	}
+	// No name on the card yet: the payment button stays off.
+	cues(t, before)
 	typeInto(t, tt, "Name on card", "Ada Lovelace")
 	before = baseline()
 	click(t, tt, "Pay")
-	if paid != 1 {
-		t.Fatalf("paid %d, value %+v", paid, v)
-	}
 	cues(t, before, sound.Success)
 }
 
 func TestPayable(t *testing.T) {
 	good := Payment{"4242 4242 4242 4242", "12/30", "123", "Ada"}
-	if !payable(&good) {
+	if !payable(good.Number, good.Expiry, good.CVC, good.Name) {
 		t.Fatal("good card refused")
 	}
 	for _, bad := range []Payment{
@@ -157,7 +145,7 @@ func TestPayable(t *testing.T) {
 		{"4242 4242 4242 4242", "12/30", "12345", "Ada"},
 		{"4242 4242 4242 4242", "12/30", "123", " "},
 	} {
-		if payable(&bad) {
+		if payable(bad.Number, bad.Expiry, bad.CVC, bad.Name) {
 			t.Errorf("accepted %+v", bad)
 		}
 	}

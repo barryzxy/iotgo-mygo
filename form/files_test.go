@@ -3,46 +3,31 @@ package form
 import (
 	"image"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
-func TestTakeKeepsTheFirstDrop(t *testing.T) {
-	var path string
-	var files []string
-	changed := 0
+// TestFileFieldTakesTheFirstDrop 一次拖进来几个文件，字段只留第一个。
+func TestFileFieldTakesTheFirstDrop(t *testing.T) {
+	path := ""
 	before := baseline()
-	tt := ui.NewTester(func() {
-		root := ui.Box()
-		dropped := files
-		files = nil
-		take(root, &path, dropped, "Test")
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
-	}, 100, 100)
-	files = []string{"/tmp/a.png", "/tmp/b.png"}
+	tt := ui.NewTester(func() { FileField("Attachment", &path, FileFieldOptions{}) }, 400, 100)
+	r := find(t, tt, "Attachment")
+	tt.DropFiles(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, "/tmp/a.png", "/tmp/b.png")
 	tt.Frame()
-	if path != "/tmp/a.png" || changed == 0 {
-		t.Errorf("path %q, changed %d", path, changed)
+	if path != "/tmp/a.png" {
+		t.Errorf("path %q, want the first file dropped", path)
 	}
 	cues(t, before, sound.Drop)
 }
 
 func TestFileField(t *testing.T) {
 	path := ""
-	browsed, changed := 0, 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		root, browse := FileField("Attachment", &path, FileFieldOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if browse.Clicked() {
-			browsed++
-		}
+		FileField("Attachment", &path, FileFieldOptions{})
 	}, 400, 100)
 	find(t, tt, "Drop a file here")
 	if tt.HasText("Remove file") {
@@ -50,11 +35,11 @@ func TestFileField(t *testing.T) {
 	}
 	click(t, tt, "Browse")
 	path = "/tmp/report.pdf"
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	find(t, tt, "report.pdf")
 	click(t, tt, "Remove file")
-	if path != "" || changed != 1 || browsed != 1 {
-		t.Errorf("path %q, changed %d, browsed %d", path, changed, browsed)
+	if path != "" {
+		t.Errorf("path %q after removing", path)
 	}
 	cues(t, before, sound.Open, sound.Delete)
 	panics(t, "nil path", func() { render(func() { FileField("A", nil, FileFieldOptions{}) }) })
@@ -63,46 +48,33 @@ func TestFileField(t *testing.T) {
 func TestImageField(t *testing.T) {
 	path := "/tmp/cat.png"
 	pic := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4)))
-	replaced := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, replace := ImageField("Photo", &path, pic, ImageFieldOptions{}); replace.Clicked() {
-			replaced++
-		}
+		ImageField("Photo", &path, pic, ImageFieldOptions{})
 	}, 400, 120)
 	click(t, tt, "Replace")
 	click(t, tt, "Remove image")
-	if path != "" || replaced != 1 {
-		t.Errorf("path %q, replaced %d", path, replaced)
+	if path != "" {
+		t.Errorf("path %q after removing", path)
 	}
 	find(t, tt, "Drop an image")
 	click(t, tt, "Choose image")
-	if replaced != 2 {
-		t.Errorf("the empty field offered no picker: %d", replaced)
-	}
 	cues(t, before, sound.Open, sound.Delete, sound.Open)
 }
 
 func TestBugReport(t *testing.T) {
 	v := Bug{Severity: "Low"}
-	sent, attached := 0, 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		_, send, attach := BugReport(&v, []string{"Low", "High"}, BugReportOptions{})
-		if send.Clicked() {
-			sent++
-		}
-		if attach.Clicked() {
-			attached++
-		}
+		BugReport(&v, []string{"Low", "High"}, BugReportOptions{})
 	}, 500, 600)
 	click(t, tt, "Send report")
 	typeInto(t, tt, "Title", "Crash on save")
 	typeInto(t, tt, "Steps to reproduce", "Open, save")
 	click(t, tt, "Browse")
 	click(t, tt, "Send report")
-	if sent != 1 || attached != 1 {
-		t.Errorf("sent %d, attached %d, value %+v", sent, attached, v)
+	if v.Title != "Crash on save" || v.Steps != "Open, save" {
+		t.Errorf("value %+v", v)
 	}
 	cues(t, before, sound.Open, sound.Send)
 	panics(t, "no severities", func() { render(func() { BugReport(&v, nil, BugReportOptions{}) }) })

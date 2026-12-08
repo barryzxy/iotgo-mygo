@@ -17,7 +17,7 @@ type Setting struct {
 	Choice             *string
 	Choices            []string
 	// Control draws its own widget, ahead of On or Choice.
-	Control func(c *ui.Context) ui.Element
+	Control func() ui.Element
 	// Stacked puts Control under the text across the row's width, for a control
 	// too wide to share a line with a sentence. See SettingsItem.
 	Stacked bool
@@ -42,25 +42,13 @@ func SettingsForm(groups []SettingGroup) ui.Element {
 			}
 		}
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(6)))
 	return root.Children(func() {
 		for _, g := range groups {
 			layout.Section(g.Title, func() {
 				for _, s := range g.Settings {
-					if !settingRow(s) {
-						continue
-					}
-					root.SetChanged()
-					switch {
-					case s.On != nil:
-						kit.Log("SettingsForm", "toggled", "setting", s.Title, "on", *s.On)
-					case s.Control != nil:
-						kit.Log("SettingsForm", "edited", "setting", s.Title)
-					default:
-						kit.Log("SettingsForm", "selected", "setting", s.Title)
-					}
+					settingRow(s)
 				}
 			})
 		}
@@ -82,25 +70,33 @@ func bound(s Setting) int {
 	return have
 }
 
-// settingRow draws one setting; it reports whether it changed.
-func settingRow(s Setting) bool {
+// settingRow draws one setting; its control reports each change it takes.
+func settingRow(s Setting) {
 	c := ui.Current()
-	t := c.Theme()
-	if s.On != nil {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		return choice.ToggleRow(s.Title, s.Description, s.On).Changed()
+	t := ui.Untrack(c.Theme)
+	// A 1.0 view is made once, so a row learns of an edit in the
+	// handler the control runs, not by asking the element afterwards.
+	report := func() {
+		switch {
+		case s.On != nil:
+			kit.Log("SettingsForm", "toggled", "setting", s.Title, "on", *s.On)
+		case s.Control != nil:
+			kit.Log("SettingsForm", "edited", "setting", s.Title)
+		default:
+			kit.Log("SettingsForm", "selected", "setting", s.Title)
+		}
 	}
-	edited := false
+	if s.On != nil {
+		choice.ToggleRow(s.Title, s.Description, s.On).OnChange(report)
+		return
+	}
 	text := func() {
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		col := ui.Column().Style(style.Gap(t.Space(0.5)))
 		if s.Stacked {
 			// Stacked rows give the text the whole line; beside a control the column
 			// only takes what is left over.
-			// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 			col = col.Style(style.Width(style.Fill))
 		} else {
-			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			col = col.Style(style.Grow(1))
 		}
 		col.Children(func() {
@@ -117,19 +113,16 @@ func settingRow(s Setting) bool {
 			if !field.Valid() {
 				panic(fmt.Sprintf("form: setting %q control drew nothing", s.Title))
 			}
-			// Clicks count so buttons report through the slot.
-			edited = field.Changed() || field.Clicked()
+			// A button reports a press, a field an edit: the slot takes either.
+			field.OnClick(report)
+			field.OnChange(report)
 			return
 		}
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		edited = choice.Dropdown(s.Title, s.Choices, s.Choice).Changed()
+		choice.Dropdown(s.Title, s.Choices, s.Choice).OnChange(report)
 	}
 	if s.Stacked {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0), style.Gap(t.Space(2))).Children(draw)
 	} else {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(draw)
 	}
-	return edited
 }

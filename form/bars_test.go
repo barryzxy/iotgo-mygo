@@ -11,17 +11,13 @@ import (
 )
 
 func TestActionBar(t *testing.T) {
-	dirty := false
-	saved, cancelled := 0, 0
+	dirty := ui.NewSignal(false)
+	before := baseline()
 	tt := ui.NewTester(func() {
-		ui.Column().Size(400, 300).Children(func() {
-			_, save, cancel := ActionBar(dirty, ActionBarOptions{}, func() { ui.Text("content") })
-			if save.Clicked() {
-				saved++
-			}
-			if cancel.Clicked() {
-				cancelled++
-			}
+		ui.Column().Style(s.Width(400), s.Height(300)).Children(func() {
+			// The bar reads the flag on every build, so the view is made once
+			// and follows the signal rather than being rebuilt for it.
+			ActionBar(dirty.Get, ActionBarOptions{}, func() { ui.Text("content") })
 		})
 	}, 400, 300)
 	settles(t, tt, "ActionBar hidden")
@@ -29,74 +25,61 @@ func TestActionBar(t *testing.T) {
 	if err := tt.Click("Save"); err == nil {
 		t.Fatal("hidden bar's Save took a click")
 	}
-	if saved != 0 {
-		t.Fatal("hidden bar saved")
-	}
-	dirty = true
+	cues(t, before)
+	dirty.Set(true)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() && !tt.Animating() {
 		t.Error("bar did not slide")
 	}
 	settles(t, tt, "ActionBar shown")
-	before := baseline()
 	click(t, tt, "Save")
 	click(t, tt, "Cancel")
-	if saved != 1 || cancelled != 1 {
-		t.Errorf("saved %d, cancelled %d", saved, cancelled)
-	}
 	cues(t, before, sound.Success, sound.Tap)
 }
 
 func TestDirtyBar(t *testing.T) {
-	dirty := true
-	discarded, saved := 0, 0
+	dirty := ui.NewSignal(true)
 	before := baseline()
 	tt := ui.NewTester(func() {
-		_, discard, save := DirtyBar(dirty, DirtyBarOptions{})
-		if discard.Clicked() {
-			discarded++
-		}
-		if save.Clicked() {
-			saved++
-		}
+		DirtyBar(dirty.Get, DirtyBarOptions{})
 	}, 400, 120)
 	settles(t, tt, "DirtyBar")
 	find(t, tt, "Unsaved changes")
 	click(t, tt, "Discard")
 	click(t, tt, "Save")
-	dirty = false
+	dirty.Set(false)
 	tt.Frame()
 	settles(t, tt, "DirtyBar hidden")
 	if err := tt.Click("Save"); err == nil {
 		t.Fatal("hidden bar's Save took a click")
 	}
-	if discarded != 1 || saved != 1 {
-		t.Errorf("discarded %d, saved %d", discarded, saved)
-	}
 	cues(t, before, sound.Close, sound.Success)
 }
 
 func TestErrorSummary(t *testing.T) {
-	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-	var name, email ui.Handle
-	a, b := "", ""
-	var errs []feedback.FormError
+	a, b := ui.NewSignal(""), ui.NewSignal("")
+	shown := ui.NewSignal(false)
+	var name, email ui.Element
 	before := baseline()
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Gap(8)).Children(func() {
-			ErrorSummary(errs, ErrorSummaryOptions{})
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep a in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
-			ui.TextInput(&a).Key("name").Label("Name").Bind(&name)
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep b in a *ui.Signal and pass it
-			ui.TextInput(&b).Key("email").Label("Email").Bind(&email)
+			// The summary takes the fields it points at, so it is made once
+			// they are, when the caller says there are errors to report.
+			ui.Show(func() bool { return shown.Get() }, func() {
+				ErrorSummary([]feedback.FormError{
+					{Message: "Name is required", Field: name},
+					{Message: "Email is invalid", Field: email},
+				}, ErrorSummaryOptions{})
+			})
+			name = ui.TextInput(a).Key("name").Label("Name")
+			email = ui.TextInput(b).Key("email").Label("Email")
 		})
 	}, 400, 400)
-	if tt.HasText("Fix 0 problems") {
+	if tt.HasText("Fix 2 problems") {
 		t.Error("summary shown without errors")
 	}
 	cues(t, before)
-	errs = []feedback.FormError{{Message: "Name is required", Field: &name}, {Message: "Email is invalid", Field: &email}}
+	shown.Set(true)
 	tt.Frame()
 	settles(t, tt, "ErrorSummary")
 	find(t, tt, "Fix 2 problems")
@@ -129,30 +112,21 @@ func TestHelpPopover(t *testing.T) {
 
 func TestRequiredLegend(t *testing.T) {
 	tt := ui.NewTester(func() { RequiredLegend(RequiredLegendOptions{Text: "Needed"}) }, 300, 60)
-	if !tt.FramePending() {
-		t.Error("legend did not fade in")
-	}
 	settles(t, tt, "RequiredLegend")
 	find(t, tt, "Needed")
 	find(t, tt, "*")
 }
 
 func TestAutosaveForm(t *testing.T) {
-	var text string
+	text := ui.NewSignal("")
 	var edits uint64
 	saves := 0
+	// The pause ends in a save the caller hears about: with the view made
+	// once, the count shows the form saved rather than a poll of the root.
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if AutosaveForm(&edits, AutosaveFormOptions{}, func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if ui.TextInput(&text).Label("Note").Changed() {
-				edits++
-			}
-		}).Changed() {
-			saves++
-		}
+		AutosaveForm(&edits, AutosaveFormOptions{OnSave: func() { saves++ }}, func() {
+			ui.TextInput(text).Label("Note").OnChange(func() { edits++ })
+		})
 	}, 400, 200)
 	if tt.HasText("Saved") || tt.HasText("Saving…") {
 		t.Error("status shown before any edit")

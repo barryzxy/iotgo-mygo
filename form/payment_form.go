@@ -33,20 +33,23 @@ func PaymentForm(value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
 	}
 	def(&o.Name, "Name on card")
 	def(&o.Pay, "Pay")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4)))
+	number, expiry, cvc, name := ptrString(&value.Number), ptrString(&value.Expiry), ptrString(&value.CVC), ptrString(&value.Name)
 	root.Children(func() {
-		edited(root, input.CardNumberField(&value.Number, o.Card))
+		// The card fields write the caller's pointers through their own signals,
+		// so each change is copied into ours, which Pay reads.
+		input.CardNumberField(&value.Number, o.Card).OnChange(mirror(number, &value.Number))
 		FormRow([]func(){
-			func() { edited(root, input.ExpiryField(&value.Expiry, o.Expiry)) },
-			func() { edited(root, input.CVCField(&value.CVC, o.CVC)) },
+			func() { input.ExpiryField(&value.Expiry, o.Expiry).OnChange(mirror(expiry, &value.Expiry)) },
+			func() { input.CVCField(&value.CVC, o.CVC).OnChange(mirror(cvc, &value.CVC)) },
 		})
 		FieldGroup(o.Name, FieldGroupOptions{}, func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Name in a *ui.Signal and pass it
-			edited(root, ui.TextInput(&value.Name).Style(style.Width(style.Fill)))
+			ui.TextInput(name).Style(style.Width(style.Fill))
 		})
-		pay = primary(o.Pay).Disabled(!payable(value))
+		pay = primary(o.Pay).Disabled(func() bool {
+			return !payable(number.Get(), expiry.Get(), cvc.Get(), name.Get())
+		})
 	})
 	kit.Click(pay, sound.Success, func() {
 		kit.Log("PaymentForm", "pay")
@@ -55,10 +58,10 @@ func PaymentForm(value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
 }
 
 // payable reports whether every card field is complete.
-func payable(v *Payment) bool {
-	n, cvc := digits(v.Number), digits(v.CVC)
-	return len(n) >= 13 && len(n) <= 19 && expiryPattern.MatchString(v.Expiry) && len(cvc) >= 3 && len(cvc) <= 4 &&
-		len(cvc) == len(v.CVC) && !blank(v.Name)
+func payable(number, expiry, cvc, name string) bool {
+	n, code := digits(number), digits(cvc)
+	return len(n) >= 13 && len(n) <= 19 && expiryPattern.MatchString(expiry) && len(code) >= 3 && len(code) <= 4 &&
+		len(code) == len(cvc) && !blank(name)
 }
 
 // digits keeps the ASCII digits of s.

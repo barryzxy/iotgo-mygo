@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -23,16 +24,16 @@ func TypeToConfirm(name string, typed *string, o TypeToConfirmOptions) (root, co
 	}
 	def(&o.Prompt, "Type %s to confirm.")
 	def(&o.Action, "Delete")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	prompt := fmt.Sprintf(o.Prompt, name)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
+	sig := ptrString(typed)
 	root.Children(func() {
 		ui.Text(prompt)
-		edited(root, ui.TextInput(typed).Label(prompt).Style(s.Width(s.Fill)))
-		confirm = button.Destructive(o.Action).Disabled(*typed != name)
+		ui.TextInput(sig).Label(prompt).Style(s.Width(s.Fill))
+		confirm = button.Destructive(o.Action).Disabled(func() bool { return sig.Get() != name })
 	})
-	confirm.OnClick(func() {
+	kit.Click(confirm, sound.Delete, func() {
 		kit.Log("TypeToConfirm", "confirmed")
 	})
 	return root, confirm

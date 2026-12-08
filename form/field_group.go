@@ -19,24 +19,15 @@ func FieldGroup(label string, o FieldGroupOptions, control func()) ui.Element {
 	if label == "" || control == nil {
 		panic("form: FieldGroup needs a label and a control")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	f := ui.Field(label, control).Style(s.Width(s.Fill)).Description(o.Help).Error(o.Error)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.NewSignal[string]("")
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	run := ui.NewSignal(0)
-	if o.Error != last.Peek() {
-		if last.Set(o.Error); o.Error != "" {
-			(*run)++
-		}
-	}
-	if *run > 0 {
+	// An error shakes as it shows, and the caller shows one by building the
+	// group with it: the keyframes play from their first frame on assembly.
+	if o.Error != "" {
 		d := t.Space(1)
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		f.Style(s.Translate(f.Keyframes("shake", []ui.Keyframe{{Value: 0}, {At: 50 * time.Millisecond, Value: -d},
-			{At: 100 * time.Millisecond, Value: d}, {At: 160 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
-			ui.KeyframeOptions{Run: *run}), 0))
+		shake := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 50 * time.Millisecond, Value: -d},
+			{At: 100 * time.Millisecond, Value: d}, {At: 160 * time.Millisecond, Value: 0, Ease: ui.EaseOut}})
+		f.Style(s.X(shake.Get))
 	}
-	return f
+	return f.Element
 }

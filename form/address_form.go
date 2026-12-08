@@ -22,17 +22,15 @@ func AddressForm(value *input.Address, country *string, countries []string, o Ad
 		panic("form: AddressForm needs an address and a country")
 	}
 	def(&o.Country, "Country")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
 	return root.Children(func() {
 		FieldGroup(o.Country, FieldGroupOptions{}, func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			// 选中的国家由控件自己写回宿主指针，这里只留一声日志。
 			choice.Dropdown(o.Country, countries, country).OnChange(func() {
-				root.SetChanged()
 				kit.Log("AddressForm", "country")
 			})
 		})
-		edited(root, input.AddressField(value, o.Address))
+		input.AddressField(value, o.Address)
 	})
 }

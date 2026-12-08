@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -34,47 +35,49 @@ func AdvancedSearch(fields []string, rules *[]Rule, o AdvancedSearchOptions) (ro
 	def(&o.Remove, "Remove rule")
 	def(&o.Add, "Add rule")
 	def(&o.Search, "Search")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	ids := ui.NewSignal(&rows{})
-	keys := (*ids).keys(len(*rules))
+	// A rule is a row the caller owns: adding or removing one gives every row
+	// a new key, so the rows are made again against the moved slice, and no
+	// row keeps a pointer into a spot another rule took.
+	ids := &rows{}
+	rev := ui.NewSignal(0)
+	bump := func() { rev.Set(rev.Peek() + 1) }
 	root.Children(func() {
-		gone := -1
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for i, key := range keys {
+		ui.For(func() []int {
+			rev.Get()
+			return ids.keys(len(*rules))
+		}, func(key int) int { return key }, func(key int) {
+			i := ids.at(key)
+			if i < 0 || i >= len(*rules) {
+				return
+			}
 			r := &(*rules)[i]
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			ui.Row().Key(key).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Transition(rowMotion()).Children(func() {
-				edited(root, choice.Dropdown(o.FieldLabel, fields, &r.Field))
-				edited(root, choice.Dropdown(o.OpLabel, o.Operators, &r.Op))
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep r.Value in a *ui.Signal and pass it
-				edited(root, ui.TextInput(&r.Value).Label(o.ValueLabel).Style(s.Grow(1)))
-				// TODO(mygo 1.0): this handler changes gone, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				button.IconButton(o.Remove, "x", button.IconButtonOptions{}).OnClick(func() {
-					gone = i
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Style(rowMotion()...).Children(func() {
+				choice.Dropdown(o.FieldLabel, fields, &r.Field)
+				choice.Dropdown(o.OpLabel, o.Operators, &r.Op)
+				ui.TextInput(ptrString(&r.Value)).Label(o.ValueLabel).Style(s.Grow(1))
+				kit.Click(button.IconButton(o.Remove, "x", button.IconButtonOptions{}), sound.Tap, func() {
+					*rules = append((*rules)[:i], (*rules)[i+1:]...)
+					ids.reset()
+					bump()
+					kit.Log("AdvancedSearch", "remove", "rules", len(*rules))
 				})
 			})
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
-			button.Ghost(o.Add).OnClick(func() {
+			kit.Click(button.Ghost(o.Add), sound.Tap, func() {
 				*rules = append(*rules, Rule{Field: fields[0], Op: o.Operators[0]})
-				(*ids).add()
-				root.SetChanged()
+				ids.reset()
+				bump()
 				kit.Log("AdvancedSearch", "add", "rules", len(*rules))
 			})
 			ui.Box().Style(s.Grow(1))
-			search = button.Solid(o.Search).Disabled(len(*rules) == 0)
+			search = button.Solid(o.Search).Disabled(func() bool {
+				rev.Get()
+				return len(*rules) == 0
+			})
 		})
-		if gone >= 0 {
-			*rules = append((*rules)[:gone], (*rules)[gone+1:]...)
-			(*ids).drop(gone)
-			root.SetChanged()
-			kit.Log("AdvancedSearch", "remove", "rules", len(*rules))
-		}
 	})
 	return root, search
 }

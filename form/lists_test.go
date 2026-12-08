@@ -4,22 +4,19 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/input"
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestAdvancedSearch(t *testing.T) {
 	var rules []Rule
-	searched, changed := 0, 0
+	searched := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		root, search := AdvancedSearch([]string{"Title", "Author"}, &rules, AdvancedSearchOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if search.Clicked() {
-			searched++
-		}
+		// The search button is the caller's to wire, cue and all.
+		_, search := AdvancedSearch([]string{"Title", "Author"}, &rules, AdvancedSearchOptions{})
+		kit.Click(search, sound.Tap, func() { searched++ })
 	}, 700, 400)
 	click(t, tt, "Search")
 	click(t, tt, "Add rule")
@@ -35,8 +32,8 @@ func TestAdvancedSearch(t *testing.T) {
 		t.Fatalf("after removing the first: %+v", rules)
 	}
 	click(t, tt, "Search")
-	if searched != 1 || changed < 4 {
-		t.Errorf("searched %d, changed %d", searched, changed)
+	if searched != 1 {
+		t.Errorf("searched %d", searched)
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap, sound.Tap)
 	panics(t, "no fields", func() { render(func() { AdvancedSearch(nil, &rules, AdvancedSearchOptions{}) }) })
@@ -73,20 +70,16 @@ func TestFilterPanel(t *testing.T) {
 
 func TestSettingsForm(t *testing.T) {
 	sound, theme := false, "Light"
-	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SettingsForm([]SettingGroup{{"General", []Setting{
+		SettingsForm([]SettingGroup{{"General", []Setting{
 			{Title: "Sounds", Description: "Play cues", On: &sound},
 			{Title: "Theme", Choice: &theme, Choices: []string{"Light", "Dark"}},
-		}}}).Changed() {
-			changed++
-		}
+		}}})
 	}, 500, 300)
 	find(t, tt, "General")
 	click(t, tt, "Sounds")
-	if !sound || changed != 1 {
-		t.Errorf("sound %v, changed %d", sound, changed)
+	if !sound {
+		t.Errorf("sound %v", sound)
 	}
 	panics(t, "both kinds", func() {
 		render(func() {
@@ -97,20 +90,17 @@ func TestSettingsForm(t *testing.T) {
 
 func TestProfileForm(t *testing.T) {
 	var v Profile
-	saved := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, save := ProfileForm(&v, ProfileFormOptions{}); save.Clicked() {
-			saved++
-		}
+		ProfileForm(&v, ProfileFormOptions{})
 	}, 500, 600)
 	click(t, tt, "Save profile")
 	click(t, tt, "Add link")
 	typeInto(t, tt, "Link", "https://example.com")
 	typeInto(t, tt, "Name", "Ada")
 	click(t, tt, "Save profile")
-	if saved != 1 || v.Name != "Ada" || len(v.Links) != 1 || v.Links[0] != "https://example.com" {
-		t.Fatalf("saved %d, value %+v", saved, v)
+	if v.Name != "Ada" || len(v.Links) != 1 || v.Links[0] != "https://example.com" {
+		t.Fatalf("value %+v", v)
 	}
 	click(t, tt, "Remove link")
 	settles(t, tt, "ProfileForm")
@@ -122,19 +112,16 @@ func TestProfileForm(t *testing.T) {
 
 func TestAddressForm(t *testing.T) {
 	var addr input.Address
-	country, changed := "Canada", 0
+	country := "Canada"
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if AddressForm(&addr, &country, []string{"Canada", "Japan"}, AddressFormOptions{}).Changed() {
-			changed++
-		}
+		AddressForm(&addr, &country, []string{"Canada", "Japan"}, AddressFormOptions{})
 	}, 500, 400)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("1 Main St")
 	tt.Frame()
-	if addr.Street != "1 Main St" || changed == 0 {
-		t.Errorf("street %q, changed %d", addr.Street, changed)
+	if addr.Street != "1 Main St" {
+		t.Errorf("street %q", addr.Street)
 	}
 	bad := "Mars"
 	panics(t, "unknown country", func() {

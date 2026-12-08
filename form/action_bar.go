@@ -14,8 +14,10 @@ type ActionBarOptions struct {
 	Save, Cancel string
 }
 
-// ActionBar scrolls content above a Save bar shown when dirty.
-func ActionBar(dirty bool, o ActionBarOptions, content func()) (root, save, cancel ui.Element) {
+// ActionBar scrolls content above a Save bar shown when dirty. The flag is read
+// every build, so the bar keeps its place and slides rather than being made
+// anew for it.
+func ActionBar(dirty func() bool, o ActionBarOptions, content func()) (root, save, cancel ui.Element) {
 	if content == nil {
 		panic("form: ActionBar needs content")
 	}

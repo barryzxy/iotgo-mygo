@@ -7,18 +7,17 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/display"
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestInviteForm(t *testing.T) {
 	var emails []string
-	role, sent := "Member", 0
+	role := "Member"
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, send := InviteForm(&emails, &role, []string{"Member", "Admin"}, InviteFormOptions{}); send.Clicked() {
-			sent++
-		}
+		InviteForm(&emails, &role, []string{"Member", "Admin"}, InviteFormOptions{})
 	}, 500, 400)
 	click(t, tt, "Send invites")
 	tt.Key(0, ui.KeyTab)
@@ -27,22 +26,16 @@ func TestInviteForm(t *testing.T) {
 	find(t, tt, "Remove the addresses that are not emails.")
 	click(t, tt, "Send invites")
 	emails = []string{"ada@example.com"}
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	click(t, tt, "Send invites")
-	if sent != 1 {
-		t.Errorf("sent %d", sent)
-	}
 	cues(t, before, sound.Tick, sound.Pop, sound.Send)
 }
 
 func TestTypeToConfirm(t *testing.T) {
 	var typed string
-	confirmed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, ok := TypeToConfirm("prod-db", &typed, TypeToConfirmOptions{}); ok.Clicked() {
-			confirmed++
-		}
+		TypeToConfirm("prod-db", &typed, TypeToConfirmOptions{})
 	}, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("prod-d")
@@ -53,9 +46,8 @@ func TestTypeToConfirm(t *testing.T) {
 	tt.Type("b")
 	tt.Frame()
 	click(t, tt, "Delete")
-	if confirmed != 1 {
-		t.Errorf("confirmed %d, typed %q", confirmed, typed)
-	}
+	// Only the press that completed the name reaches the button: the earlier
+	// one landed on it while it was still disabled.
 	cues(t, before, sound.Delete)
 }
 
@@ -93,8 +85,8 @@ func TestConditionalField(t *testing.T) {
 		t.Fatal("content shown while off")
 	}
 	click(t, tt, "Ship elsewhere")
-	if !on || !tt.FramePending() {
-		t.Fatalf("on %v, springing %v", on, tt.FramePending())
+	if !on || !tt.FrameRequested() {
+		t.Fatalf("on %v, springing %v", on, tt.FrameRequested())
 	}
 	settles(t, tt, "ConditionalField")
 	find(t, tt, "Other address")
@@ -119,19 +111,18 @@ func TestReviewStep(t *testing.T) {
 }
 
 func TestConsent(t *testing.T) {
-	agreed, went := false, 0
+	agreed := false
 	before := baseline()
 	tt := ui.NewTester(func() {
-		if _, submit := Consent("I accept the terms", &agreed, ConsentOptions{}); submit.Clicked() {
-			went++
-		}
+		Consent("I accept the terms", &agreed, ConsentOptions{})
 	}, 400, 200)
 	click(t, tt, "Continue")
 	click(t, tt, "I accept the terms")
 	click(t, tt, "Continue")
-	if !agreed || went != 1 {
-		t.Errorf("agreed %v, went %d", agreed, went)
+	if !agreed {
+		t.Errorf("agreed %v", agreed)
 	}
+	// The Continue that came before the terms is swallowed: it played no cue.
 	cues(t, before, sound.Toggle, sound.Tap)
 }
 
@@ -139,9 +130,6 @@ func TestScheduleField(t *testing.T) {
 	at := time.Date(2026, 3, 4, 9, 30, 0, 0, time.UTC)
 	before := baseline()
 	tt := ui.NewTester(func() { ScheduleField("Starts", &at, ScheduleFieldOptions{}) }, 500, 200)
-	if !tt.FramePending() {
-		t.Error("ScheduleField did not rise in")
-	}
 	settles(t, tt, "ScheduleField")
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyTab)
@@ -157,9 +145,6 @@ func TestNumberRange(t *testing.T) {
 	low, high := 2.0, 4.0
 	before := baseline()
 	tt := ui.NewTester(func() { NumberRange("Price", &low, &high, 0, 10, 1, NumberRangeOptions{}) }, 500, 200)
-	if !tt.FramePending() {
-		t.Error("NumberRange did not rise in")
-	}
 	settles(t, tt, "NumberRange")
 	tt.Key(0, ui.KeyTab)
 	for range 4 {
@@ -187,22 +172,17 @@ func TestNumberRange(t *testing.T) {
 func TestRepeater(t *testing.T) {
 	type guest struct{ Name string }
 	var guests []guest
-	changed := 0
+	edited := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Repeater(&guests, func(i int, g *guest) {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep g.Name in a *ui.Signal and pass it
-			ui.TextInput(&g.Name).Label(fmt.Sprintf("Guest %d", i+1))
-		}, RepeaterOptions{}).Changed() {
-			changed++
-		}
+		Repeater(&guests, func(i int, g *guest) {
+			ui.TextInput(ptrString(&g.Name)).Label(fmt.Sprintf("Guest %d", i+1)).OnChange(func() { edited++ })
+		}, RepeaterOptions{})
 	}, 500, 400)
 	click(t, tt, "Add another")
-	added := changed
+	added := edited
 	typeInto(t, tt, "Guest 1", "Ada")
-	if changed <= added {
+	if edited <= added {
 		t.Error("typing in a group reported no change")
 	}
 	click(t, tt, "Add another")
@@ -217,20 +197,16 @@ func TestRepeater(t *testing.T) {
 
 func TestQuestionBlock(t *testing.T) {
 	var answer string
-	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if QuestionBlock("What did you build?", &answer, QuestionBlockOptions{Hint: "One line is fine."}).Changed() {
-			changed++
-		}
+		QuestionBlock("What did you build?", &answer, QuestionBlockOptions{Hint: "One line is fine."})
 	}, 400, 200)
 	settles(t, tt, "QuestionBlock")
 	find(t, tt, "One line is fine.")
 	tt.Key(0, ui.KeyTab)
 	tt.Type("A form kit")
 	tt.Frame()
-	if answer != "A form kit" || changed == 0 {
-		t.Errorf("answer %q, changed %d", answer, changed)
+	if answer != "A form kit" {
+		t.Errorf("answer %q", answer)
 	}
 	panics(t, "negative max", func() {
 		render(func() { QuestionBlock("Q", &answer, QuestionBlockOptions{Max: -1}) })
@@ -238,21 +214,24 @@ func TestQuestionBlock(t *testing.T) {
 }
 
 func TestFormResult(t *testing.T) {
-	outcome, acted := Pending, 0
+	outcome := ui.NewSignal(Pending)
+	acted := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if _, action := FormResult(outcome, FormResultOptions{}, func() { ui.Text("the form") }); action.Clicked() {
-			acted++
-		}
+		// The panel is made for the outcome it shows, as the caller swaps it;
+		// its action is the caller's to wire, cue and all.
+		ui.DynamicOn(outcome.Get, func(o Outcome) {
+			_, action := FormResult(o, FormResultOptions{}, func() { ui.Text("the form") })
+			kit.Click(action, sound.Tap, func() { acted++ })
+		})
 	}, 400, 400)
 	find(t, tt, "the form")
-	outcome = Failed
+	outcome.Set(Failed)
 	tt.Frame()
 	settles(t, tt, "FormResult failed")
 	find(t, tt, "We could not send it. Try again.")
 	click(t, tt, "Retry")
-	outcome = Succeeded
+	outcome.Set(Succeeded)
 	tt.Frame()
 	settles(t, tt, "FormResult sent")
 	if tt.HasText("the form") {

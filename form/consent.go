@@ -21,12 +21,14 @@ func Consent(terms string, agreed *bool, o ConsentOptions) (root, submit ui.Elem
 		panic("form: Consent needs terms and a value")
 	}
 	def(&o.Submit, "Continue")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
+	// 勾选控件写的是宿主指针，按钮要跟着它走：复选一下翻转一次，按钮读信号，
+	// 选框一变它就亮。不读 *agreed，因为控件把值抄回指针是在回调之后。
+	on := ui.NewSignal(*agreed)
 	root.Children(func() {
-		edited(root, choice.Check(terms, agreed))
-		submit = primary(o.Submit).Disabled(!*agreed)
+		choice.Check(terms, agreed).OnChange(func() { on.Set(!on.Peek()) })
+		submit = primary(o.Submit).Disabled(func() bool { return !on.Get() })
 	})
 	kit.Click(submit, sound.Tap, func() {
 		kit.Log("Consent", "submit")

@@ -7,7 +7,6 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/icon"
-	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -19,7 +18,7 @@ import (
 // SettingsItem is one row with its own control drawing.
 type SettingsItem struct {
 	ID, Title, Description string
-	Build                  func(c *ui.Context)
+	Build                  func()
 	// Toggle 绑一个布尔字段，非 nil 时 SettingsPage 自动画裸开关（choice.SwitchOnly），
 	// 无需写 Build；避免开发者误用 choice.Switch 导致标题与控件文字重复。
 	Toggle *bool
@@ -90,39 +89,32 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 	def(&o.SearchLabel, "Search settings")
 	def(&o.ResultsTitle, "Results")
 	def(&o.EmptyText, "No settings match that search.")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// The rail is its own material, and a one DIP divider keeps it apart: without
 	// either the two read as one page, and the category list looks like content
 	// that wandered to the left edge.
 	root = ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.MinWidth(0))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// The pick and the query are what the rail and the panel read, so both
+	// are signals: the page is made once, and DynamicOn makes what they decide.
+	pick := ptrValue(category, "string")
 	query := ui.NewSignal("")
 	root.Children(func() {
-		// TODO(mygo 1.0): .Width(t.Space(54)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(s.Palette.Text.Alpha(0.035)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(t.Space(54)), s.Height(s.Fill), s.NoShrink(true), s.Gap(t.Space(3)), s.Background(s.Palette.
 			Text.Alpha(0.035)), s.Padding(theme.InsetCard.Pad())).Children(func() {
 			if o.Title != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)))
 			}
-			field := input.SearchField(query, input.SearchFieldOptions{Placeholder: o.SearchPlaceholder})
-			field.Label(o.SearchLabel)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			field.OnChange(func() {
-				root.SetChanged()
-			})
+			ui.SearchField(query).Placeholder(o.SearchPlaceholder).Label(o.SearchLabel)
 			// The list scrolls on its own: eight categories already stand taller than
 			// a short window, and a page that grows past its frame hides the rest.
 			layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Key("settings-categories").Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).
-					FocusGroup(ui.Vertical).Children(func() {
-					for _, cat := range cats {
-						catButton(root, cat, category)
-					}
+				ui.DynamicOn(pick.Get, func(id string) {
+					ui.Column().Key("settings-categories").Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).
+						FocusGroup(ui.Vertical).Children(func() {
+						for _, cat := range cats {
+							catButton(cat, cat.ID == id, func() { pick.Set(cat.ID) })
+						}
+					})
 				})
 			}).Style(s.Grow(1), s.MinHeight(0))
 		})
@@ -130,33 +122,35 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 		panel = ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill))
 		panel.Children(func() {
 			layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
-				// Keyed on the category so the offset starts over when the reader
-				// turns to another page instead of carrying a scroll from a longer one.
-				// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Key(*category).Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(5))).Children(func() {
-					if *query != "" {
-						matches(cats, *query, o)
-						return
-					}
-					// The panel heads itself with the picked category: the rail says
-					// where the reader is, and the page repeats it where the eye landed.
-					for _, cat := range cats {
-						if cat.ID != *category {
-							continue
+				ui.DynamicOn(func() pageKey { return pageKey{pick.Get(), query.Get()} }, func(k pageKey) {
+					// Keyed on the category so the offset starts over when the reader
+					// turns to another page instead of carrying a scroll from a longer one.
+					ui.Column().Key(k.category).Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(5))).Children(func() {
+						if k.query != "" {
+							matches(cats, k.query, o)
+							return
 						}
-						// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(cat.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)))
-						for _, sec := range cat.Sections {
-							section(sec.Title, sec.Items)
+						// The panel heads itself with the picked category: the rail says
+						// where the reader is, and the page repeats it where the eye landed.
+						for _, cat := range cats {
+							if cat.ID != k.category {
+								continue
+							}
+							ui.Text(cat.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)))
+							for _, sec := range cat.Sections {
+								section(sec.Title, sec.Items)
+							}
 						}
-					}
+					})
 				})
 			}).Style(s.Grow(1), s.MinHeight(0))
 		})
 	})
 	return root, panel
 }
+
+// pageKey is what the panel shows: a category, or hits for a query.
+type pageKey struct{ category, query string }
 
 // matches lists hits per category or an empty state.
 func matches(cats []SettingsCategory, q string, o SettingsPageOptions) {
@@ -224,25 +218,27 @@ func itemRow(it SettingsItem) {
 }
 
 // catButton is one sidebar entry switching the shown category.
-func catButton(root ui.Element, cat SettingsCategory, category *string) {
+func catButton(cat SettingsCategory, on bool, choose func()) {
 	c := ui.Current()
-	t := c.Theme()
-	on := cat.ID == *category
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Key(cat.ID).Label(cat.Title).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius)).Checked(on))
-	bg, fg := s.Palette.Surface.Alpha(0), s.Palette.Text
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	switch {
-	case on:
-		bg, fg = s.Palette.Accent.Alpha(0.12), s.Palette.Accent
-	case b.Hovered():
-		bg = s.Palette.SurfaceHover
+	bHot := kit.Hover(b)
+	ink := s.Palette.Text
+	if on {
+		ink = s.Palette.Accent
 	}
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(fg)).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// The fill reads the pointer, so the lit entry follows the pointer as it
+	// crosses it and shows the pick it stands for.
+	bg := func() s.Color {
+		switch {
+		case on:
+			return s.Palette.Accent.Alpha(0.12)
+		case bHot.Get():
+			return s.Palette.SurfaceHover
+		}
+		return s.Palette.Surface.Alpha(0)
+	}
+	b.Style(s.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Style(s.TextColor(ink)).Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			if cat.Icon != "" {
 				ui.Icon(icon.Must(cat.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
@@ -251,11 +247,11 @@ func catButton(root ui.Element, cat SettingsCategory, category *string) {
 		})
 	})
 	kit.Click(b, sound.Select, func() {
-		if !on {
-			*category = cat.ID
-			root.SetChanged()
-			kit.Log("SettingsPage", "category", cat.ID)
+		if on {
+			return
 		}
+		choose()
+		kit.Log("SettingsPage", "category", cat.ID)
 	})
 }
 

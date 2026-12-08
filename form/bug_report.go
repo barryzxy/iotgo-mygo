@@ -29,25 +29,24 @@ func BugReport(value *Bug, severities []string, o BugReportOptions) (root, send,
 	def(&o.Severity, "Severity")
 	def(&o.Attachment, "Attachment")
 	def(&o.Send, "Send report")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
+	// 标题与步骤写信号，发送钮读信号：两项都填上它才亮。
+	title, steps := ptrString(&value.Title), ptrString(&value.Steps)
 	root.Children(func() {
 		FieldGroup(o.Title, FieldGroupOptions{}, func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Title in a *ui.Signal and pass it
-			edited(root, ui.TextInput(&value.Title).Style(s.Width(s.Fill)))
+			ui.TextInput(title).Style(s.Width(s.Fill))
 		})
 		FieldGroup(o.Steps, FieldGroupOptions{}, func() {
-			// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep value.Steps in a *ui.Signal and pass it
-			edited(root, ui.TextArea(&value.Steps).Lines(4, 8).Style(s.Width(s.Fill)))
+			ui.TextArea(steps).Lines(4, 8).Style(s.Width(s.Fill))
 		})
 		FieldGroup(o.Severity, FieldGroupOptions{}, func() {
-			edited(root, choice.Dropdown(o.Severity, severities, &value.Severity))
+			choice.Dropdown(o.Severity, severities, &value.Severity)
 		})
 		var file ui.Element
 		file, attach = FileField(o.Attachment, &value.Attachment, o.Attach)
-		edited(root, file)
-		send = primary(o.Send).Disabled(blank(value.Title) || blank(value.Steps))
+		_ = file
+		send = primary(o.Send).Disabled(func() bool { return blank(title.Get()) || blank(steps.Get()) })
 	})
 	kit.Click(send, sound.Send, func() {
 		kit.Log("BugReport", "send", "steps", len(value.Steps), "attached", value.Attachment != "")

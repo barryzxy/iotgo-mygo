@@ -26,12 +26,9 @@ func book() []SettingsCategory {
 }
 
 func TestSettingsPageRail(t *testing.T) {
-	category, changed := "", 0
+	category := ""
 	tt := ui.NewTester(func() {
-		root, _ := SettingsPage(&category, book(), SettingsPageOptions{})
-		if root.Changed() {
-			changed++
-		}
+		SettingsPage(&category, book(), SettingsPageOptions{})
 	}, 700, 500)
 	settles(t, tt, "SettingsPage")
 	if category != "general" {
@@ -40,8 +37,8 @@ func TestSettingsPageRail(t *testing.T) {
 	find(t, tt, "Dark mode")
 	before := baseline()
 	click(t, tt, "Serial")
-	if category != "serial" || changed != 1 {
-		t.Fatalf("rail: category %q, changed %d", category, changed)
+	if category != "serial" {
+		t.Fatalf("rail: category %q", category)
 	}
 	find(t, tt, "Baud rate")
 	cues(t, before, sound.Select)
@@ -67,7 +64,7 @@ func TestSettingsPageSearch(t *testing.T) {
 	if tt.HasText("Dark mode") {
 		t.Errorf("search kept unmatched rows: %q", tt.Texts())
 	}
-	click(t, tt, "Clear search")
+	click(t, tt, "Clear")
 	settles(t, tt, "search cleared")
 	if !tt.HasText("Dark mode") || tt.HasText("Results") {
 		t.Errorf("clear left %q", tt.Texts())
@@ -128,23 +125,26 @@ func TestSettingsPageRailReadsApart(t *testing.T) {
 }
 
 func TestSettingControl(t *testing.T) {
-	changed := 0
+	// The row wires its own press report onto the control, so the control is
+	// watched through a press of its own rather than a click it would lose.
+	pressed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if SettingsForm([]SettingGroup{{"Link", []Setting{
+		SettingsForm([]SettingGroup{{"Link", []Setting{
 			{Title: "Ports", Description: "List them", Control: func() ui.Element {
 				b := kit.Press(ui.ButtonBase().Label("Reload"))
+				b.OnPress(func(down bool) {
+					if down {
+						pressed++
+					}
+				})
 				return b.Children(func() { ui.Text("Reload") })
 			}},
-		}}}).Changed() {
-			changed++
-		}
+		}}})
 	}, 500, 300)
 	settles(t, tt, "SettingsForm control")
 	click(t, tt, "Reload")
-	if changed != 1 {
-		t.Errorf("the control slot changed the form %d times", changed)
+	if pressed != 1 {
+		t.Errorf("the control in the slot took %d presses", pressed)
 	}
 	panics(t, "control drew nothing", func() {
 		render(func() {

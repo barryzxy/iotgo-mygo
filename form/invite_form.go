@@ -28,18 +28,23 @@ func InviteForm(emails *[]string, role *string, roles []string, o InviteFormOpti
 	def(&o.Role, "Role")
 	def(&o.Send, "Send invites")
 	def(&o.EmailError, "Remove the addresses that are not emails.")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	draft := ui.NewSignal("")
+	// The draft is the token field's own: it lives as long as the view does,
+	// which is how long the pointer stays good.
+	draft := ""
+	chips := ptrList(emails)
+	// The chips are the caller's slice, so the error and Send follow the
+	// signal mirroring it rather than a read taken as the view was made.
+	bad := func() bool {
+		return slices.ContainsFunc(chips.Get(), func(e string) bool { return !emailPattern.MatchString(e) })
+	}
 	root.Children(func() {
-		bad := slices.ContainsFunc(*emails, func(e string) bool { return !emailPattern.MatchString(e) })
-		FieldGroup(o.Emails, FieldGroupOptions{Error: when(bad, o.EmailError)}, func() {
-			edited(root, input.TokenField(emails, draft, input.TokenFieldOptions{Placeholder: o.Placeholder}))
-		})
-		FieldGroup(o.Role, FieldGroupOptions{}, func() { edited(root, choice.Dropdown(o.Role, roles, role)) })
-		send = primary(o.Send).Disabled(len(*emails) == 0 || bad)
+		ui.Field(o.Emails, func() {
+			input.TokenField(emails, &draft, input.TokenFieldOptions{Placeholder: o.Placeholder})
+		}).Style(s.Width(s.Fill)).Error(func() string { return when(bad(), o.EmailError) })
+		FieldGroup(o.Role, FieldGroupOptions{}, func() { choice.Dropdown(o.Role, roles, role) })
+		send = primary(o.Send).Disabled(func() bool { return len(chips.Get()) == 0 || bad() })
 	})
 	kit.Click(send, sound.Send, func() {
 		kit.Log("InviteForm", "send", "count", len(*emails))

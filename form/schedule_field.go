@@ -23,18 +23,20 @@ func ScheduleField(label string, at *time.Time, o ScheduleFieldOptions) ui.Eleme
 	}
 	def(&o.Date, "Date")
 	def(&o.Time, "Time")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	moment := ptrTime(at)
+	// Both inputs edit the one moment: the date keeps its time of day and the
+	// clock keeps its day, so the pair holds a single value.
+	changed := func() {
+		sound.Play(sound.Select)
+		kit.Log("ScheduleField", "changed")
+	}
 	root := kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		FieldGroup(label, FieldGroupOptions{}, func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				day := ui.DateInput(at).Label(o.Date)
-				clock := ui.TimeInput(at).Label(o.Time)
-				if kit.Changed(day, sound.Select) || kit.Changed(clock, sound.Select) {
-					root.SetChanged()
-					kit.Log("ScheduleField", "changed")
-				}
+				ui.DateInput(moment).Label(o.Date).OnChange(changed)
+				ui.TimeInput(moment).Label(o.Time).OnChange(changed)
 			})
 		})
 	})

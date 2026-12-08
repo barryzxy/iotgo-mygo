@@ -16,9 +16,11 @@ type AutosaveFormOptions struct {
 	Delay time.Duration
 	// Saving and Saved are status copy.
 	Saving, Saved string
+	// OnSave runs when the pause ends and the form saves.
+	OnSave func()
 }
 
-// AutosaveForm reports Changed a pause after content bumps *edits.
+// AutosaveForm saves a pause after content bumps *edits.
 func AutosaveForm(edits *uint64, o AutosaveFormOptions, content func()) ui.Element {
 	c := ui.Current()
 	if edits == nil || content == nil || o.Delay < 0 {
@@ -27,32 +29,40 @@ func AutosaveForm(edits *uint64, o AutosaveFormOptions, content func()) ui.Eleme
 	if o.Delay == 0 {
 		o.Delay = time.Second
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	seen := ui.NewSignal(*edits)
-	last := ui.NewSignal(time.Time{})
+	seen := ptrValue(edits, "uint64")
 	saving := ui.NewSignal(false)
+	touched := ui.NewSignal(false)
+	// Each edit puts the save off again, and only the last one to wait saves:
+	// the counter tells a save whose pause was cut short to keep quiet.
+	var last uint64
+	var token int
+	ui.Watch(seen.Get, func(v, _ uint64) {
+		if v == last {
+			return
+		}
+		last = v
+		token++
+		mine := token
+		saving.Set(true)
+		touched.Set(true)
+		c.After(o.Delay, func() {
+			if mine != token {
+				return
+			}
+			saving.Set(false)
+			kit.Log("AutosaveForm", "saved", "edits", v)
+			if o.OnSave != nil {
+				o.OnSave()
+			}
+		})
+	})
 	return root.Children(func() {
 		content()
-		now := c.Now()
-		if *edits != *seen {
-			*seen, *last, *saving = *edits, now, true
-		}
-		if *saving {
-			if left := o.Delay - now.Sub(*last); left > 0 {
-				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-				c.After(left)
-			} else {
-				*saving = false
-				root.SetChanged()
-				kit.Log("AutosaveForm", "saved", "edits", *edits)
-			}
-		}
-		// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-		if !last.IsZero() {
-			feedback.SaveStatus(*saving, feedback.SaveStatusOptions{Saving: o.Saving, Saved: o.Saved})
-		}
+		// The status shows once something was edited, and stays on what it did.
+		ui.Show(func() bool { return touched.Get() }, func() {
+			feedback.SaveStatus(func() bool { return saving.Get() }, feedback.SaveStatusOptions{Saving: o.Saving, Saved: o.Saved})
+		})
 	})
 }

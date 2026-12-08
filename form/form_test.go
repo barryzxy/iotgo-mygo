@@ -10,14 +10,13 @@ import (
 func TestFormAlignsFieldLabels(t *testing.T) {
 	name, mail := "", ""
 	tt := ui.NewTester(func() {
+		nameSig, mailSig := ptrString(&name), ptrString(&mail)
 		Form(func() {
 			Field("Name", func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep name in a *ui.Signal and pass it
-				ui.TextInput(&name)
+				ui.TextInput(nameSig)
 			})
 			Field("Email", func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep mail in a *ui.Signal and pass it
-				ui.TextInput(&mail)
+				ui.TextInput(mailSig)
 			})
 		}).Style(s.Width(320))
 	}, 400, 240)
