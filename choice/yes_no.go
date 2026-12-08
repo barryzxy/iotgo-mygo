@@ -24,7 +24,7 @@ func YesNo(label string, value *int, o YesNoOptions) ui.Element {
 	if o.No == "" {
 		o.No = "No"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrInt(value)
 	var group ui.Element
 	group = ui.RadioGroup(func() {

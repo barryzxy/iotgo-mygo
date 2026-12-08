@@ -27,7 +27,7 @@ func ImageChoice(label string, items []ImageItem, selected *int) ui.Element {
 	if label == "" || selected == nil || *selected < 0 || *selected >= len(items) {
 		panic("choice: ImageChoice needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrInt(selected)
 	var group ui.Element
 	group = ui.RadioGroup(func() {

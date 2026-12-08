@@ -22,7 +22,7 @@ func ValueSlider(label string, value *float64, lo, hi float64, o ValueSliderOpti
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrFloat64(value)
 	s := ui.SliderBase(state, lo, reach(lo, hi, o.Step), ui.SliderOptions{Step: o.Step}).Label(label)
 	hot := wireHover(s)

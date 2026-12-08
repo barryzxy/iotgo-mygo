@@ -20,7 +20,7 @@ func ChoiceMatrix(rows, columns []string, selected *[]int) ui.Element {
 			panic("choice: ChoiceMatrix answer out of range")
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cell := t.Space(22)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(1)).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
 	return root.Children(func() {

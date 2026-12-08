@@ -13,7 +13,7 @@ func Switch(label string, on *bool) ui.Element {
 	if on == nil || label == "" {
 		panic("choice: " + who("Switch", label) + " needs a label and state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrBool(on)
 	root := ui.SwitchBase(state).Label(label).Style(s.Gap(t.Space(2)))
 	root.Children(func() {

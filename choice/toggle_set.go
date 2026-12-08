@@ -17,7 +17,7 @@ func ToggleSet(label string, items []string, selected *[]string) ui.Element {
 	if label == "" {
 		panic("choice: " + who("ToggleSet", label) + " needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	raised := s.Palette.Background
 	if t.Dark {
 		raised = s.Palette.SurfacePressed

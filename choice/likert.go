@@ -22,7 +22,7 @@ func Likert(statement string, value *int, o LikertOptions) ui.Element {
 	if statement == "" || value == nil || *value < -1 || *value >= len(o.Labels) {
 		panic("choice: Likert needs a statement and a value from -1 to len(Labels)-1")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrInt(value)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {

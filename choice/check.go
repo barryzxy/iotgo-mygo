@@ -13,7 +13,7 @@ func Check(label string, checked *bool) ui.Element {
 	if checked == nil || label == "" {
 		panic("choice: " + who("Check", label) + " needs a label and state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrBool(checked)
 	root := ui.CheckboxBase(state).Label(label).Style(s.Gap(t.Space(2)))
 	root.Children(func() {

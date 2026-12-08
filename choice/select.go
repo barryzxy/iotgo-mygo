@@ -90,7 +90,7 @@ func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) s
 // typedSelect is a Select whose popup filters as you type.
 func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) string, state *ui.Signal[T]) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	open := ui.NewSignal(false)
 	query := ui.NewSignal("")
 	root := ui.ButtonBase().Label(label)

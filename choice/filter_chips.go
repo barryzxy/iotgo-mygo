@@ -20,7 +20,7 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 	if label == "" {
 		panic("choice: " + who("FilterChips", label) + " needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)))
 	rev := ui.NewSignal(0)
 	return root.Children(func() {

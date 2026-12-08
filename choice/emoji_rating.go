@@ -27,7 +27,7 @@ func EmojiRating(label string, value *int, o EmojiRatingOptions) ui.Element {
 		o.Labels = [5]string{"Terrible", "Bad", "Okay", "Good", "Great"}
 	}
 	distinct("EmojiRating", o.Labels[:])
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrInt(value)
 	var group ui.Element
 	group = ui.RadioGroup(func() {

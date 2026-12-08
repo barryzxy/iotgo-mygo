@@ -19,7 +19,7 @@ func RadioGroup(label string, options []string, selected *string, o RadioGroupOp
 	if label == "" || selected == nil || !slices.Contains(options, *selected) {
 		panic("choice: " + who("RadioGroup", label) + " needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	var root ui.Element
 	root = ui.RadioGroup(func() {

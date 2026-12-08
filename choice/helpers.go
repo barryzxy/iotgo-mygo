@@ -122,7 +122,7 @@ func unit(on bool) float32 {
 // A nil mixed is a box that never shows a dash.
 func box(on, mixed func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	idleEdge := t.Border.Mix(t.Text, 0.25)
 	b := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.Radius(t.Space(1)), style.NoShrink(true))
 	any := func() bool { return mixed != nil && mixed() }
@@ -192,7 +192,7 @@ func along(a, b [2]float32, f float32) [2]float32 {
 // dot is a radio circle whose center springs in.
 func dot(on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	idleEdge := t.Border.Mix(t.Text, 0.25)
 	d := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.Radius(t.Space(2)), style.NoShrink(true))
 	d.Style(style.Dynamic(func() style.Attr {
@@ -214,7 +214,7 @@ func dot(on func() bool) ui.Element {
 // track is a switch track whose knob springs across.
 func track(on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w, h, in := t.Space(9), t.Space(5), t.Space(0.5)
 	off := t.Border.Mix(t.Text, 0.15)
 	tr := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.Radius(h/2), style.NoShrink(true))

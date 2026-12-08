@@ -36,7 +36,7 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 	if o.Increase == "" {
 		o.Increase = "Increase %s"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrFloat64(value)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Label(label).FocusGroup(ui.Horizontal)
 	down := ui.NewSignal(false)

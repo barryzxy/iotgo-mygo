@@ -26,7 +26,7 @@ func Ranking(label string, items *[]string) ui.Element {
 		panic("choice: Ranking needs a label and items")
 	}
 	distinct("Ranking", *items)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Label(label)
 	id := root.ID()
 	rev := ui.NewSignal(0)

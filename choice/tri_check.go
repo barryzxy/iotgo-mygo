@@ -22,7 +22,7 @@ func TriCheck(label string, state *TriState) ui.Element {
 	if label == "" || state == nil || *state > TriMixed {
 		panic("choice: TriCheck needs a label and a valid state")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	// *state 不跟动：两个读数各配一个信号，切换时在 handler 里一并刷新。
 	on := ui.NewSignal(*state == TriOn)
 	mixed := ui.NewSignal(*state == TriMixed)

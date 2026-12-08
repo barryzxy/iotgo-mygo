@@ -16,7 +16,7 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 	if label == "" || selected == nil || *selected < 0 || *selected >= len(items) {
 		panic("choice: Wheel needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	row, n := t.Space(8), len(items)
 	at := func(y float32) int { return min(n-1, max(0, int(math.Round(float64(-y/row))))) }
 	root := ui.Box().Style(s.Height(row*5), s.MinWidth(t.Space(30)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Focusable().Label(label).Role(ui.RoleSlider)

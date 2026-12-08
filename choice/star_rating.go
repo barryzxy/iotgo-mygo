@@ -27,7 +27,7 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 	if label == "" || value == nil || o.Max < 1 || *value < 0 || *value > o.Max {
 		panic("choice: StarRating needs a label and a value from 0 to Max")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(0.5)), s.AlignSelf(s.Start)).Focusable().Label(label).Role(ui.RoleSlider)
 	runs := ui.NewSignal(uint64(0))
 	hover := ui.NewSignal(-1)
@@ -44,7 +44,7 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 		}
 	}
 	forth, back := ui.KeyRight, ui.KeyLeft
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		forth, back = back, forth
 	}
 	root.OnShortcut(0, forth, func() { set(*value + 1) })

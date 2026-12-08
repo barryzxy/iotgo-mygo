@@ -15,7 +15,7 @@ func iconToggle(component, label, off, on string, value *bool, lift float32) ui.
 		panic("choice: " + component + " needs a label and state")
 	}
 	glyphs := [2]*ui.SVG{icon.Must(off), icon.Must(on)}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrBool(value)
 	b := ui.ToggleBase(state).Label(label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Radius(t.Radius))
 	b.Style(s.Dynamic(func() s.Attr {

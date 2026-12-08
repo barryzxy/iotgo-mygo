@@ -29,8 +29,7 @@ func RangeSlider(label string, low, high *float64, lo, hi, step float64, o Range
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	loSig, hiSig := ptrFloat64(low), ptrFloat64(high)
 	return root.Children(func() {

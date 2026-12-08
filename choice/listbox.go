@@ -16,7 +16,7 @@ func Listbox(label string, options []string, selected *string) ui.Element {
 	if label == "" || selected == nil || !slices.Contains(options, *selected) {
 		panic("choice: " + who("Listbox", label) + " needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	root := ui.Box().Style(s.Padding(t.Space(1)), s.Radius(t.Radius+2), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	id := root.ID()

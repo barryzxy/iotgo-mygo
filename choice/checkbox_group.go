@@ -21,7 +21,7 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 	if o.AllLabel == "" {
 		o.AllLabel = "Select all"
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	// selected 是普通指针，不跟动：派生读数在建件时算好，谁改它谁在 handler 里一并刷新。
 	allSig := ui.NewSignal(checkAll(labels, *selected))
 	members := make([]*ui.Signal[bool], len(labels))

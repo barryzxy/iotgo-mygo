@@ -18,7 +18,7 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 	if label == "" {
 		panic("choice: " + who("MultiDropdown", label) + " needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.ButtonBase().Label(label)
 	open := ui.NewSignal(false)
 	rev := ui.NewSignal(0)

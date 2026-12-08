@@ -30,7 +30,7 @@ func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.
 	if label == "" || selected == nil || !slices.Contains(all, *selected) {
 		panic("choice: " + who("GroupedDropdown", label) + " needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrString(selected)
 	open := ui.NewSignal(false)
 	sel := ui.SelectBaseOpen(state, open)
@@ -40,13 +40,8 @@ func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.
 		optionList(func() {
 			for i, g := range groups {
 				ui.Column().Style(s.Width(s.Fill)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					head := kit.Muted(g.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Padding(t.Space(1.5), t.Space(2.5), t.Space(1), t.Space(2.5)))
 					if i > 0 {
-						// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 						head.Style(s.BorderWidth(1, 0, 0, 0)).Style(s.BorderColor(s.Palette.Border)).Style(s.Margin(t.Space(1), 0, 0, 0))
 					}
 					for _, option := range g.Options {

@@ -28,7 +28,7 @@ func Knob(label string, value *float64, lo, hi float64, o KnobOptions) ui.Elemen
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := t.Space(16)
 	state := ptrFloat64(value)
 	drag := ui.NewSignal(state.Peek())
@@ -75,7 +75,7 @@ func Knob(label string, value *float64, lo, hi float64, o KnobOptions) ui.Elemen
 		}
 	})
 	up, down := ui.KeyRight, ui.KeyLeft
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		up, down = down, up
 	}
 	root.OnShortcut(0, up, func() { set(state.Get() + o.Step) })

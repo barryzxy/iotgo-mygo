@@ -48,7 +48,7 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 	if o.Collapse == "" {
 		o.Collapse = "Collapse %s"
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	state := ptrString(selected)
 	open := ui.NewSignal(false)
 	sel := ui.SelectBaseOpen(state, open)

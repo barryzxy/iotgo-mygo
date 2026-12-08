@@ -17,7 +17,7 @@ func ChipChoice(label string, options []string, selected *string) ui.Element {
 	if label == "" || selected == nil || !slices.Contains(options, *selected) {
 		panic("choice: " + who("ChipChoice", label) + " needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	return ui.RadioGroup(func() {
 		for _, option := range options {

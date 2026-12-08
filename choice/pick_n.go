@@ -30,7 +30,7 @@ func PickN(label string, options []string, n int, selected *[]string, o PickNOpt
 	if label == "" || n < 1 || n > len(options) || len(*selected) > n {
 		panic("choice: PickN needs a label and 1 <= n <= options, selection within n")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Label(label).FocusGroup(ui.Horizontal)
 	return root.Children(func() {
 		for _, option := range options {

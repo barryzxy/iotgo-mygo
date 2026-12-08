@@ -14,7 +14,7 @@ func OptionCard(title, body, value string, selected *string) ui.Element {
 	if selected == nil || title == "" {
 		panic("choice: " + who("OptionCard", title) + " needs a title and selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	root := ui.RadioBase(sel, value).Label(title).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius))
 	on := func() bool { return sel.Get() == value }

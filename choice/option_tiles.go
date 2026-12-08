@@ -28,7 +28,7 @@ func OptionTiles(label string, tiles []Tile, selected *[]string) ui.Element {
 	if label == "" {
 		panic("choice: OptionTiles needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Wrap(true), s.Gap(t.Space(3))).Label(label).FocusGroup(ui.Horizontal)
 	return root.Children(func() {
 		for _, tl := range tiles {

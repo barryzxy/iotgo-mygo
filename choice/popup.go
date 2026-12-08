@@ -18,7 +18,7 @@ type popupCue struct{}
 // trigger styles a button that opens a popup below it.
 func trigger(b ui.Element, open *ui.Signal[bool], width float32, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Watch(open.Get, func(now, prev bool) {
 		if now == prev {
 			return
@@ -62,19 +62,19 @@ func trigger(b ui.Element, open *ui.Signal[bool], width float32, content func())
 
 func panel(p ui.Element) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	p.Style(s.Margin(t.Space(1), 0, 0, 0), s.Padding(t.Space(1)), s.Radius(t.Radius+2), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}))
 	return kit.Arrive(p, s.Transform{Y: -4, Scale: 0.96}, 0)
 }
 
 func optionList(fn func()) ui.Element {
 	c := ui.Current()
-	return ui.ScrollView().Style(s.Width(s.Fill), s.MinWidth(s.Fill), s.MaxHeight(c.Theme().Space(72))).Children(fn)
+	return ui.ScrollView().Style(s.Width(s.Fill), s.MinWidth(s.Fill), s.MaxHeight(ui.Untrack(c.Theme).Space(72))).Children(fn)
 }
 
 func entry(item ui.Element, label string, chosen, hot func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	item.Style(s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius))
 	item.Style(s.Dynamic(func() s.Attr {
 		if hot() {

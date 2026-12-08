@@ -26,7 +26,7 @@ func DayToggles(label string, days *[7]bool, o DayTogglesOptions) ui.Element {
 		o.Names = [7]string{"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"}
 	}
 	distinct("DayToggles", o.Names[:])
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	states := make([]*ui.Signal[bool], 7)
 	for i := range states {
 		states[i] = ptrBool(&days[i])

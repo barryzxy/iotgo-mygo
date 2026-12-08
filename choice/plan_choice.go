@@ -29,7 +29,7 @@ func PlanChoice(label string, plans []Plan, selected *string) ui.Element {
 	if label == "" || selected == nil || !slices.Contains(names, *selected) {
 		panic("choice: PlanChoice needs a label and a valid selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	var group ui.Element
 	group = ui.RadioGroup(func() {

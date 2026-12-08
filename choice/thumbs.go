@@ -27,7 +27,7 @@ func Thumbs(label string, value *int, o ThumbsOptions) ui.Element {
 	if o.Down == "" {
 		o.Down = "Not helpful"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(1)), s.AlignSelf(s.Start)).Label(label).FocusGroup(ui.Horizontal)
 	runs := ui.NewSignal(uint64(0))
 	bounceAnim := ui.Keyframes(bounce)

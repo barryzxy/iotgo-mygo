@@ -21,7 +21,7 @@ func SizeChoice(label string, sizes, unavailable []string, selected *string) ui.
 	if label == "" || selected == nil || *selected != "" && (!slices.Contains(sizes, *selected) || slices.Contains(unavailable, *selected)) {
 		panic("choice: SizeChoice needs a label and an empty or available selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	var group ui.Element
 	group = ui.RadioGroup(func() {

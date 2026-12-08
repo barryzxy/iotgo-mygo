@@ -26,7 +26,7 @@ func NPS(label string, score *int, o NPSOptions) ui.Element {
 	if o.High == "" {
 		o.High = "Very likely"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrInt(score)
 	root := ui.Column().Style(s.Gap(t.Space(1.5)), s.AlignSelf(s.Start))
 	return root.Children(func() {

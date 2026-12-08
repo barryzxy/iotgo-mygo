@@ -15,7 +15,7 @@ func Option(label, value string, selected *ui.Signal[string]) ui.Element {
 	if selected == nil || label == "" {
 		panic(fmt.Sprintf("choice: Option %q needs a label and selection", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.RadioBase(selected, value).Label(label).Style(s.Gap(t.Space(2)))
 	root.Children(func() {
 		dot(func() bool { return selected.Get() == value })

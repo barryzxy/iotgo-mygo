@@ -35,7 +35,7 @@ func TestImageAndColorChoice(t *testing.T) {
 	var th ui.Theme
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th = *c.Theme()
+		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(s.Gap(8)).Children(func() {
 			ImageChoice("Cover", []ImageItem{{"Dunes", img}, {"Sea", img}}, &pic)
 			ColorChoice("Color", []Swatch{{"Paper", th.Background}, {"Red", th.Danger}}, &col)

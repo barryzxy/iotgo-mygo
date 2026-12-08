@@ -163,7 +163,7 @@ func TestWheel(t *testing.T) {
 	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		th := *c.Theme()
+		th := *ui.Untrack(c.Theme)
 		th.Spacing = spacing
 		c.SetTheme(&th)
 		ui.Column().Style(style.Padding(20)).Children(func() {

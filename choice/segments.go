@@ -25,12 +25,9 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 		labels[i] = item.Label
 	}
 	distinct(who(component, label), labels)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrInt(selected)
 	parts := ui.SegmentedBase(state)
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := parts.Group.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	id, r := root.ID(), t.Radius-t.Space(0.5)
 	root.Children(func() {
@@ -46,11 +43,8 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 					ui.Show(func() bool { return idx == state.Get() }, func() {
 						ui.Box().Key("thumb").Style(s.ColumnStart(1), s.RowStart(1), s.Radius(r), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: thumbMatch{id}}))
 					})
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					face := ui.Row().Key("face").Style(s.ColumnStart(1), s.RowStart(1), s.Gap(t.Space(1.5)), s.Padding(t.Space(1), t.Space(3)), s.Align(s.Center))
 					if iconOnly {
-						// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 						face.Style(s.Padding(t.Space(1.5)))
 					}
 					face.Children(func() {

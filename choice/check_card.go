@@ -14,7 +14,7 @@ func CheckCard(title, body string, checked *bool) ui.Element {
 	if checked == nil || title == "" {
 		panic("choice: " + who("CheckCard", title) + " needs a title and state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	state := ptrBool(checked)
 	root := ui.CheckboxBase(state).Label(title).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius))
 	root.Style(s.Dynamic(func() s.Attr {

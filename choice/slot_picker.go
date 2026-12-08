@@ -21,7 +21,7 @@ func SlotPicker(label string, slots, taken []string, selected *string) ui.Elemen
 	if label == "" || selected == nil || *selected != "" && (!slices.Contains(slots, *selected) || slices.Contains(taken, *selected)) {
 		panic("choice: SlotPicker needs a label and an empty or free selection")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	sel := ptrString(selected)
 	var group ui.Element
 	group = ui.RadioGroup(func() {

@@ -32,7 +32,7 @@ func Cascade(label string, items []TreeItem, path *[]string) ui.Element {
 		}
 		at = at[i].Children
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Label(label).Style(s.AlignSelf(s.Start), s.Align(s.Stretch), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Background), s.Overflow(s.Clip))
 	rev := ui.NewSignal(0)
 	return root.Children(func() {
