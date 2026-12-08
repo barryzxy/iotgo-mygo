@@ -119,6 +119,9 @@ var migrated1_0 = map[string]bool{
 	// 窗口壳：主题经 Watch 装一次、标题与头部尺寸走 memo/绑定，
 	// 折叠动画交给 AnimateTo；装配期读数一律 Peek。
 	"shell": true,
+	// 日程件：按钮与格子按身份现查宿主位置（indexOf），轨道宽度等
+	// 装配期量不到的尺寸走 Settle 信号，事件位置绑在信号读数上。
+	"schedule": true,
 }
 
 // checkImports enforces downward imports between module packages.

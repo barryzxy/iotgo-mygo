@@ -45,37 +45,44 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 	root = card()
 	root.Children(func() {
 		kit.CardHead("calendar-check", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3)))
 		list.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Children(func() {
-				for i, date := range days {
-					text := date.Format(o.DayFormat)
+				for _, date := range days {
+					held := date
+					text := held.Format(o.DayFormat)
 					// The day a pill names never changes, so it needs no key the old
-					// rebuild pass used to tell one day's chips from the next.
-					b := pill(text, func() bool { return dayBy.Get() == i }, s.Palette.Accent, func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// rebuild pass used to tell one day's chips from the next. What the
+					// day's place in the host's slice is, though, is asked every time
+					// the pill is read or pressed: the host may sort the week about
+					// while the card stands, and the index taken at build would then
+					// belong to another day.
+					at := func() int {
+						return indexOf(days, func(d time.Time) bool { return d.Equal(held) })
+					}
+					b := pill(text, func() bool {
+						i := at()
+						return i >= 0 && dayBy.Get() == i
+					}, s.Palette.Accent, func() {
 						ui.Text(text).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 					b.OnClick(func() {
-						if dayBy.Get() != i {
-							dayBy.Set(i)
-							booked.Set(false)
-							sound.Play(sound.Select)
-							kit.Log("Booking", "day", "index", i)
+						i := at()
+						if i < 0 || dayBy.Get() == i {
+							return
 						}
+						dayBy.Set(i)
+						booked.Set(false)
+						sound.Play(sound.Select)
+						kit.Log("Booking", "day", "index", i)
 					})
 				}
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			grid := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1.5)))
 			grid.Children(func() {
 				for i, value := range slots {
 					b := pill(value, func() bool { return slotBy.Get() == value }, s.Palette.Accent, func() {
 						glyph("clock", 12)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(value).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 					})
 					kit.Stagger(grid, b, i)
@@ -97,7 +104,6 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 			confirmHovered := hover(confirm)
 			confirm.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(confirmHovered())) }, ui.Snappy).Get))
 			confirm.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					glyph("calendar-check", 16)
 					ui.Text(o.Confirm).Style(s.FontWeight(s.Bold), s.NoShrink(true))
@@ -112,7 +118,6 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 					Success)).Key("done")
 				kit.Arrive(banner, s.Transform{Y: t.Space(1), Scale: 0.97}, 0).Children(func() {
 					glyph("circle-check", 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Textf(o.Done, days[dayBy.Get()].Format(o.DayFormat), slotBy.Get()).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 				})
 			})

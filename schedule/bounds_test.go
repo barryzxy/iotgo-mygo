@@ -24,13 +24,16 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 }
 
 func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
+	// 视图只装配一次，重排不重建它：按下与松开之间宿主换了序，落笔仍要跟着
+	// 那一行自己说的话走，而不是它建树时占的第几个位置。
 	days := testDays()
 	day, slot, confirmed := -1, "", false
 	tt := ui.NewTester(padded(func() { Booking(days, []string{"10:00"}, &day, &slot, &confirmed, BookingOptions{}) }), 600, 400)
 	settles(t, tt)
+	fri := days[4]
 	swapUnderPress(t, tt, "Fri 23", func() { days[4], days[5] = days[5], days[4] })
-	if day != -1 {
-		t.Errorf("Booking picked day %d after a reorder", day)
+	if want := slices.IndexFunc(days, func(d time.Time) bool { return d.Equal(fri) }); day != want {
+		t.Errorf("Booking picked day %d, want the day it pressed at %d", day, want)
 	}
 
 	calendars := []Calendar{{Name: "Work"}, {Name: "Personal", Tint: 1}}
@@ -41,8 +44,9 @@ func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 		calendars[0], calendars[1] = calendars[1], calendars[0]
 		visible[0], visible[1] = visible[1], visible[0]
 	})
-	if !visible[0] || !visible[1] {
-		t.Errorf("CalendarList toggled a moved calendar: %v", visible)
+	work := slices.IndexFunc(calendars, func(c Calendar) bool { return c.Name == "Work" })
+	if visible[work] || !visible[1-work] {
+		t.Errorf("CalendarList toggled the wrong calendar: %v, Work at %d", visible, work)
 	}
 
 	slots := []SlotDay{{Date: "Mon 19", Available: 2}, {Date: "Tue 20", Available: 2}}
@@ -50,8 +54,8 @@ func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 	tt = ui.NewTester(padded(func() { SlotCalendar(slots, &picked, SlotCalendarOptions{}) }), 500, 200)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mon 19", func() { slots[0], slots[1] = slots[1], slots[0] })
-	if picked != -1 {
-		t.Errorf("SlotCalendar picked %d after a reorder", picked)
+	if want := slices.IndexFunc(slots, func(d SlotDay) bool { return d.Date == "Mon 19" }); picked != want {
+		t.Errorf("SlotCalendar picked %d, want the day it pressed at %d", picked, want)
 	}
 
 	cells, chosen := []bool{true, true}, []bool{false, false}
@@ -59,8 +63,9 @@ func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 	tt = ui.NewTester(padded(func() { Availability(&cells, &chosen, o) }), 500, 200)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mon 09:00", func() { o.Days = []string{"Tue", "Mon"} })
-	if slices.Contains(chosen, true) {
-		t.Errorf("Availability picked a moved cell: %v", chosen)
+	// 格子按天优先排进 cells，标题换序不动它自己的那一格。
+	if !chosen[0] || chosen[1] {
+		t.Errorf("Availability picked the wrong cell: %v", chosen)
 	}
 }
 

@@ -38,10 +38,17 @@ func SlotCalendar(days []SlotDay, picked *int, o SlotCalendarOptions) ui.Element
 	// The picked index is mirrored so the card that becomes chosen and the one it
 	// replaced both read the answer on the frame they draw.
 	pick := ptrInt(picked)
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Columns(s.Repeat(7, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, day := range days {
+			held := day.Date
+			// A card is made for a date and acts on that date: the host may
+			// reorder its week while the grid stands, and the index taken
+			// while building would then be another day's. The date itself
+			// is what identifies the entry.
+			at := func() int {
+				return indexOf(days, func(d SlotDay) bool { return d.Date == held })
+			}
 			text, ink := fmt.Sprintf(o.Left, day.Available), s.Palette.Success
 			switch {
 			case day.Available == 0:
@@ -51,7 +58,10 @@ func SlotCalendar(days []SlotDay, picked *int, o SlotCalendarOptions) ui.Element
 			case day.Available == 2:
 				ink = s.Palette.Warning
 			}
-			on := func() bool { return pick.Get() == i }
+			on := func() bool {
+				j := at()
+				return j >= 0 && pick.Get() == j
+			}
 			b := kit.Press(ui.ButtonBase().Label(day.Date).Style(s.Height(t.Space(15)), s.Align(s.Stretch), s.Padding(t.Space(1.5)), s.Radius(t.Space(1.5))).Checked(on).Disabled(day.Available == 0)).Key(day.Date)
 			hovered := hover(b)
 			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
@@ -59,23 +69,20 @@ func SlotCalendar(days []SlotDay, picked *int, o SlotCalendarOptions) ui.Element
 			}, ui.Snappy).Get))
 			b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
 			kit.Stagger(root, b, i/7).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(day.Date).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 						ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(text).Style(s.FontSize(t.Rem(0.6)), s.TextColor(ink), s.SingleLine(true), s.MinWidth(0))
 					})
 				})
 			})
 			b.OnClick(func() {
-				if pick.Get() != i && day.Available > 0 {
-					pick.Set(i)
+				j := at()
+				if j >= 0 && pick.Get() != j && day.Available > 0 {
+					pick.Set(j)
 					sound.Play(sound.Select)
-					kit.Log("SlotCalendar", "picked", "index", i)
+					kit.Log("SlotCalendar", "picked", "index", j)
 				}
 			})
 		}

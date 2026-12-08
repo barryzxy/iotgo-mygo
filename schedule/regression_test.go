@@ -102,20 +102,28 @@ func TestBookingInvalidSlot(t *testing.T) {
 	}
 }
 
+// TestResourceRowsAxis checks the mapping from an event's hours to its place on
+// a room track. It builds two windows rather than editing one room's events in
+// place: the block's position is read once while building, and a plain slice
+// read records no dependency, so a running view cannot see a host that rewrote
+// the data underneath it. The axis is what is under test, not that.
 func TestResourceRowsAxis(t *testing.T) {
-	event := testEvent()
-	event.Start = event.Start.Add(-time.Hour)
-	event.End = event.Start.Add(time.Hour)
-	resources := []Resource{{Name: "Room A", Events: []Event{event}}}
-	tt := ui.NewTester(padded(func() { ResourceRows(resources, ResourceRowsOptions{}) }), 700, 220)
-	settles(t, tt)
-	early, _ := tt.Find("Design review")
-	resources[0].Events[0].Start = resources[0].Events[0].Start.Add(6 * time.Hour)
-	resources[0].Events[0].End = resources[0].Events[0].Start.Add(time.Hour)
-	tt.Frame()
-	late, _ := tt.Find("Design review")
-	if late.X <= early.X {
-		t.Errorf("event did not move on time axis: early %v late %v", early.X, late.X)
+	at := func(shift time.Duration) float32 {
+		event := testEvent()
+		event.Start = event.Start.Add(-time.Hour + shift)
+		event.End = event.Start.Add(time.Hour)
+		resources := []Resource{{Name: "Room A", Events: []Event{event}}}
+		tt := ui.NewTester(padded(func() { ResourceRows(resources, ResourceRowsOptions{}) }), 700, 220)
+		settles(t, tt)
+		box, ok := tt.Find("Design review")
+		if !ok {
+			t.Fatalf("no event box %v hours on from 09:00", shift)
+		}
+		return box.X
+	}
+	early, late := at(0), at(6*time.Hour)
+	if late <= early {
+		t.Errorf("event did not move on time axis: early %v late %v", early, late)
 	}
 }
 

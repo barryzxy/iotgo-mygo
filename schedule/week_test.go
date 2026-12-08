@@ -191,22 +191,27 @@ func TestUpcomingEmptyAndDays(t *testing.T) {
 }
 
 func TestNextEventCountdown(t *testing.T) {
-	start := time.Now().Add(26*time.Hour + 5*time.Minute)
+	// The countdown counts against the window's clock, which in a Tester is a
+	// fixed instant that only the test moves (clockStart), so the event's time is
+	// written around it and handed in with TesterOptions: a time made from
+	// time.Now() would be counted from 1970 and read as thousands of days.
+	now := clockStart()
+	start := now.Add(26*time.Hour + 5*time.Minute)
 	event := Event{ID: "e", Title: "Launch", Start: start, End: start.Add(time.Hour)}
-	tt := ui.NewTester(padded(func() { NextEvent(event, NextEventOptions{}) }), 500, 300)
+	tt := ui.NewTesterWith(padded(func() { NextEvent(event, NextEventOptions{}) }), 500, 300, ui.TesterOptions{Now: now})
 	tt.Frame()
-	if !tt.HasText("in 1d 02:05:00") && !tt.HasText("in 1d 02:04:59") {
+	if !tt.HasText("in 1d 02:05:00") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	far := Event{ID: "e", Title: "Launch", Start: time.Date(2500, 1, 1, 0, 0, 0, 0, time.UTC), End: time.Date(2500, 1, 1, 1, 0, 0, 0, time.UTC)}
-	tt = ui.NewTester(padded(func() { NextEvent(far, NextEventOptions{}) }), 500, 300)
+	tt = ui.NewTesterWith(padded(func() { NextEvent(far, NextEventOptions{}) }), 500, 300, ui.TesterOptions{Now: now})
 	tt.Frame()
-	days := (far.Start.Unix() - time.Now().Unix()) / 86400
-	if !tt.HasText(fmt.Sprintf("in %dd ", days)) && !tt.HasText(fmt.Sprintf("in %dd ", days-1)) {
-		t.Errorf("far countdown %q, want about %d days", tt.Texts(), days)
+	days := (far.Start.Unix() - now.Unix()) / 86400
+	if !tt.HasText(fmt.Sprintf("in %dd ", days)) {
+		t.Errorf("far countdown %q, want %d days", tt.Texts(), days)
 	}
-	past := Event{ID: "e", Title: "Launch", Start: time.Now().Add(-time.Minute), End: time.Now().Add(time.Hour)}
-	tt = ui.NewTester(padded(func() { NextEvent(past, NextEventOptions{}) }), 500, 300)
+	past := Event{ID: "e", Title: "Launch", Start: now.Add(-time.Minute), End: now.Add(time.Hour)}
+	tt = ui.NewTesterWith(padded(func() { NextEvent(past, NextEventOptions{}) }), 500, 300, ui.TesterOptions{Now: now})
 	tt.Frame()
 	if !tt.HasText("Happening now") {
 		t.Errorf("texts %q", tt.Texts())

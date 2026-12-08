@@ -78,7 +78,7 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			create.OnClick(add)
 		})
 		line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(ui.AnimateColorTo(func() s.Color {
-			return s.Palette.TextMuted.Mix(s.Palette.Success, unit(made.Get()))
+			return t.TextMuted.Mix(t.Success, unit(made.Get()))
 		}, ui.Snappy).Get))
 		kit.Arrive(line, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 			// The hint and the receipt are two faces of one line, and only one is

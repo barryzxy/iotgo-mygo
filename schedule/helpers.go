@@ -82,7 +82,6 @@ func pill(label string, on func() bool, ink style.Color, content func()) ui.Elem
 	c := ui.Current()
 	t := c.Theme()
 	hovered := ui.NewSignal(false)
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.NoShrink(true)).Checked(on))
 	b.OnHover(hovered.Set)
 	// Hover warms the chip and being chosen tints it, so one animated color reads
@@ -90,12 +89,9 @@ func pill(label string, on func() bool, ink style.Color, content func()) ui.Elem
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
 		return t.Background.Mix(t.SurfaceHover, unit(hovered.Get())).Mix(ink.Alpha(0.14), unit(on()))
 	}, ui.Snappy).Get))
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(on())) }, ui.Snappy).Get))
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(ink, unit(on())) }, ui.Snappy).Get))
 	return b.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(content)
 	})
 }
@@ -109,7 +105,6 @@ func glyph(name string, size float32) ui.Element {
 func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
@@ -186,7 +181,6 @@ func dayColumn(day time.Time, events []Event, now func() time.Time, hourH float3
 	})
 	col.Children(func() {
 		ui.Row().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0)).Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, lane := range lanes(events, day, t.Space(5)/hourH) {
 				ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(style.Fill)).Children(func() {
 					for _, e := range lane {
@@ -200,8 +194,6 @@ func dayColumn(day time.Time, events []Event, now func() time.Time, hourH float3
 		// binding,
 		// so it walks as the clock the component ticks moves.
 		ui.Show(func() bool { return sameDate(now(), day) }, func() {
-			// TODO(mygo 1.0): .Top(y - t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			line := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(func() float32 { return hours(now().In(day.Location()), day)*hourH - t.Space(0.75) }), style.Height(t.Space(1.5)))
 			line.Draw(func(p *ui.Painter, r ui.Rect) {
 				mid := r.Y + r.H/2
@@ -228,9 +220,7 @@ func eventBox(e Event, loc *time.Location, b ui.Element, on func() bool) ui.Elem
 	b.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
 	return b.Children(func() {
 		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(e.Title).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.SingleLine(true), style.MinWidth(0))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(eventText(e, loc)).Style(style.FontSize(t.Rem(0.6)), style.SingleLine(true), style.MinWidth(0), style.Opacity(0.8))
 		})
 	})
@@ -298,32 +288,55 @@ func ptrFlag(list *[]bool, i int) *ui.Signal[bool] {
 	return sig
 }
 
-// ticking keeps a clock moving: it starts at the given instant and steps by every,
-// aligned to the first boundary after it, so a binding that reads it follows the
-// app's clock the way a per-frame c.Now() did. The timer is cancelled when the
-// component goes.
+// indexOf finds an entry's place in the host's slice as it is now, looked
+// up by what the entry is, not by where it stood when the view was
+// built.
+//
+// A view is assembled once, so each face remembers its own entry and the
+// index it happened to be handed at. The host may reorder the slice
+// underneath - sort a week, move a calendar - and a face still reading
+// its old index would light up a neighbour and change its data.
+// Resolving by identity keeps the promise a label makes: the pill
+// saying Fri 23 acts on Fri 23. It gives -1 when the entry is gone,
+// and a face must then do nothing.
+func indexOf[T any](list []T, want func(T) bool) int {
+	for i, item := range list {
+		if want(item) {
+			return i
+		}
+	}
+	return -1
+}
+
+// ticking keeps a clock moving: it starts at the given instant and steps by
+// every, aligned to the first boundary after it, so a binding follows the
+// app's clock the way a per-frame c.Now() did. The timer is cancelled
+// when the component goes.
 func ticking(at time.Time, every time.Duration) *ui.Signal[time.Time] {
 	return tickingTo(at, every, nil)
 }
 
-// tickingTo is ticking for a clock with somewhere to be: once done reports the
-// instant it was handed as the one it was waiting for, the clock stops
-// re-arming and
-// the view goes idle. A countdown uses this so a card whose event has started
-// does
-// not keep waking the app every second to redraw the same words; a wall clock
-// passes
-// no done and keeps walking.
+// tickingTo is ticking for a clock with somewhere to be: once done reports
+// the instant it was handed as the one it was waiting for, the clock stops
+// re-arming and the view goes idle. A countdown uses this so a card whose
+// event has started does not keep waking the app every second to redraw
+// the same words; a wall clock passes no done and keeps walking.
 func tickingTo(at time.Time, every time.Duration, done func(time.Time) bool) *ui.Signal[time.Time] {
 	c := ui.Current()
 	sig := ui.NewSignal(at)
+	// The seed comes from the host but the window keeps its own clock, so
+	// the two differ by however long ago the host's instant was - in a test,
+	// by decades, since a Tester's clock starts after the Unix epoch.
+	// Carrying the gap through every tick is what keeps a wall clock from
+	// jumping back to the window's start the first time it moves.
+	offset := at.Sub(c.Now())
 	var cancel func()
 	// Declared before the body so the callback can re-arm itself; c.After only runs
 	// once, so a clock that keeps walking schedules the next step from within the last.
 	var wait func(time.Duration)
 	wait = func(d time.Duration) {
 		cancel = c.After(d, func() {
-			now := c.Now()
+			now := c.Now().Add(offset)
 			sig.Set(now)
 			if done == nil || !done(now) {
 				wait(every)
