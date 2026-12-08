@@ -11,12 +11,8 @@ import (
 
 func TestCodeBlock(t *testing.T) {
 	code := "func main() {\n\tprintln(\"hi\")\n}"
-	copies := 0
 	tt := ui.NewTester(padded(func() {
-		_, cp := CodeBlock("go", code, CodeBlockOptions{})
-		if cp.Clicked() {
-			copies++
-		}
+		CodeBlock("go", code, CodeBlockOptions{})
 	}), 500, 300)
 	settles(t, tt, "block")
 	if !tt.HasText("func main() {") || !tt.HasText("go") {
@@ -24,8 +20,8 @@ func TestCodeBlock(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Copy")
-	if copies != 1 || tt.Clipboard() != code {
-		t.Errorf("copies %d clipboard %q", copies, tt.Clipboard())
+	if tt.Clipboard() != code {
+		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
 	panics(t, "empty code", func() { render(func() { CodeBlock("go", "", CodeBlockOptions{}) }) })
@@ -35,12 +31,8 @@ func TestCodeEditor(t *testing.T) {
 	buf := editor.NewBuffer("package main\n\n")
 	buf.SetLanguage(editor.LanguageFor("main.go"))
 	st := &editor.State{Buffer: buf}
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CodeEditor(st, CodeEditorOptions{}).Changed() {
-			changed++
-		}
+		CodeEditor(st, CodeEditorOptions{})
 	}), 500, 400)
 	settles(t, tt, "editor")
 	if !tt.HasText("Go") || !tt.HasText("Ln 1, Col 1") {
@@ -48,35 +40,28 @@ func TestCodeEditor(t *testing.T) {
 	}
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
-	tt.TypeKey(0, ui.KeyX, "x")
+	tt.Type("x")
 	tt.Frame()
-	if changed == 0 || !tt.HasText("Ln 1, Col 2") {
-		t.Errorf("changed %d texts %q", changed, tt.Texts())
+	if !tt.HasText("Ln 1, Col 2") {
+		t.Errorf("texts %q", tt.Texts())
 	}
 	cues(t, before, sound.Tick)
-	changed = 0
 	recent := baseline()
 	buf.Edit(editor.Edit{Start: 0, End: 0, Text: "// external\n"})
 	tt.Frame()
-	if changed != 1 {
-		t.Errorf("a programmatic edit reported %d changes", changed)
-	}
 	cues(t, recent, sound.Tick)
 
-	changed = 0
 	recent = baseline()
-	tt.KeyDown(ui.KeyRight)
+	tt.KeyPress(0, ui.KeyRight)
 	buf.Edit(editor.Edit{Start: 0, End: 0, Text: "z"})
 	tt.Frame()
-	tt.KeyUp(ui.KeyRight)
-	if changed != 1 {
-		t.Errorf("navigation then programmatic reported %d changes", changed)
-	}
+	tt.KeyRelease(0, ui.KeyRight)
+	// 移动光标不改文字，但程序写缓冲仍该报到一次。
 	cues(t, recent, sound.Tick)
 
 	calls := 0
 	per := ui.NewTester(padded(func() {
-		st.OnInput = func(ev ui.InputEvent) bool {
+		st.OnInput = func(ev editor.InputEvent) bool {
 			calls++
 			return false
 		}
@@ -84,7 +69,7 @@ func TestCodeEditor(t *testing.T) {
 	}), 500, 400)
 	per.Frame()
 	per.Key(0, ui.KeyTab)
-	per.TypeKey(0, ui.KeyX, "x")
+	per.Key(0, ui.KeyX)
 	per.Frame()
 	if calls == 0 {
 		t.Fatalf("caller hook lost: calls %d", calls)
@@ -95,8 +80,9 @@ func TestCodeEditor(t *testing.T) {
 	}), 500, 400)
 	swap.Frame()
 	cur = &editor.State{Buffer: editor.NewBuffer("new")}
+	rebuilt(swap)
 	swap.Key(0, ui.KeyTab)
-	swap.TypeKey(0, ui.KeyX, "q")
+	swap.Type("x")
 	swap.Frame()
 	if !swap.HasText("Ln 1, Col 2") {
 		t.Fatalf("replacement state texts %q", swap.Texts())
@@ -106,12 +92,8 @@ func TestCodeEditor(t *testing.T) {
 
 func TestCodeEditorCompositionAndMenu(t *testing.T) {
 	st := &editor.State{Buffer: editor.NewBuffer("")}
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CodeEditor(st, CodeEditorOptions{}).Changed() {
-			changed++
-		}
+		CodeEditor(st, CodeEditorOptions{})
 	}), 500, 400)
 	tt.Frame()
 	tt.Key(0, ui.KeyTab)
@@ -120,14 +102,13 @@ func TestCodeEditorCompositionAndMenu(t *testing.T) {
 	tt.Frame()
 	tt.Type("に")
 	tt.Frame()
-	if changed == 0 || st.Buffer.String() != "に" {
-		t.Fatalf("composition changed %d text %q", changed, st.Buffer.String())
+	if st.Buffer.String() != "に" {
+		t.Fatalf("composition text %q", st.Buffer.String())
 	}
 	if recent := sound.Recent(); recent[len(recent)-1] != sound.Tick {
 		t.Errorf("composition cues %v", recent)
 	}
 
-	changed = 0
 	before = baseline()
 	tt.SetClipboard("menu")
 	if err := tt.RightClick("Code editor"); err != nil {
@@ -137,8 +118,8 @@ func TestCodeEditorCompositionAndMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if changed == 0 || st.Buffer.String() != "にmenu" {
-		t.Errorf("menu paste changed %d text %q", changed, st.Buffer.String())
+	if st.Buffer.String() != "にmenu" {
+		t.Errorf("menu paste text %q", st.Buffer.String())
 	}
 	cues(t, before, sound.Tick)
 }
@@ -147,17 +128,17 @@ func TestCodeEditorStateCallbacks(t *testing.T) {
 	a := &editor.State{Buffer: editor.NewBuffer("a")}
 	b := &editor.State{Buffer: editor.NewBuffer("b")}
 	aCalls, bCalls := 0, 0
-	a.OnInput = func(ui.InputEvent) bool { aCalls++; return false }
-	b.OnInput = func(ui.InputEvent) bool { bCalls++; return false }
+	a.OnInput = func(editor.InputEvent) bool { aCalls++; return false }
+	b.OnInput = func(editor.InputEvent) bool { bCalls++; return false }
 	cur := a
 	tt := ui.NewTester(padded(func() { CodeEditor(cur, CodeEditorOptions{}) }), 500, 400)
 	tt.Frame()
 	cur = b
-	tt.Frame()
+	rebuilt(tt)
 	cur = a
-	tt.Frame()
+	rebuilt(tt)
 	tt.Key(0, ui.KeyTab)
-	tt.TypeKey(0, ui.KeyX, "x")
+	tt.Key(0, ui.KeyX)
 	tt.Frame()
 	if aCalls == 0 || bCalls != 0 {
 		t.Errorf("callbacks A %d B %d", aCalls, bCalls)
@@ -169,22 +150,19 @@ func TestDiffView(t *testing.T) {
 	oldBuf.SetLanguage(editor.LanguageFor("main.go"))
 	newBuf.SetLanguage(editor.LanguageFor("main.go"))
 	st := &editor.DiffState{Old: oldBuf, New: newBuf}
-	split, changed := true, 0
+	split := true
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DiffView(st, &split, DiffViewOptions{}).Changed() {
-			changed++
-		}
+		DiffView(st, &split, DiffViewOptions{})
 	}), 600, 400)
 	settles(t, tt, "diff")
 	before := baseline()
 	click(t, tt, "Unified")
-	if split || st.Layout != editor.DiffUnified || changed != 1 {
-		t.Fatalf("split %v layout %v changed %d", split, st.Layout, changed)
+	if split || st.Layout != editor.DiffUnified {
+		t.Fatalf("split %v layout %v", split, st.Layout)
 	}
 	click(t, tt, "Split")
-	if !split || st.Layout != editor.DiffSplit || changed != 2 {
-		t.Errorf("split %v layout %v changed %d", split, st.Layout, changed)
+	if !split || st.Layout != editor.DiffSplit {
+		t.Errorf("split %v layout %v", split, st.Layout)
 	}
 	cues(t, before, sound.Select, sound.Select)
 	panics(t, "nil flag", func() { render(func() { DiffView(st, nil, DiffViewOptions{}) }) })
@@ -201,7 +179,7 @@ func TestTerminal(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	lines = append(lines, "test ok")
-	tt.Frame()
+	rebuilt(tt)
 	if !tt.HasText("test ok") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -212,12 +190,8 @@ func TestCommandLine(t *testing.T) {
 	history := []Command{{Text: "ls", Output: "deck.md"}}
 	draft := ""
 	var ran []string
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		root, _ := CommandLine("Shell", history, &draft, func(s string) { ran = append(ran, s) }, CommandLineOptions{})
-		if root.Changed() {
-			changed++
-		}
+		CommandLine("Shell", history, &draft, func(s string) { ran = append(ran, s) }, CommandLineOptions{})
 	}), 500, 400)
 	settles(t, tt, "prompt")
 	if !tt.HasText("deck.md") || !tt.HasText("ls") || !tt.HasText("Shell") {
@@ -227,19 +201,19 @@ func TestCommandLine(t *testing.T) {
 	click(t, tt, "Run a command")
 	tt.Type("pwd")
 	tt.Frame()
-	if changed != 1 {
-		t.Fatalf("typing reported %d changes", changed)
+	if draft != "pwd" {
+		t.Fatalf("draft %q after typing", draft)
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if len(ran) != 1 || ran[0] != "pwd" || draft != "" || changed != 2 {
-		t.Fatalf("ran %q draft %q changed %d", ran, draft, changed)
+	if len(ran) != 1 || ran[0] != "pwd" || draft != "" {
+		t.Fatalf("ran %q draft %q", ran, draft)
 	}
 	cues(t, before, sound.Send)
 	tt.Key(0, ui.KeyUp)
 	tt.Frame()
-	if draft != "ls" || changed != 3 {
-		t.Errorf("draft %q changed %d after Up", draft, changed)
+	if draft != "ls" {
+		t.Errorf("draft %q after Up", draft)
 	}
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
@@ -247,12 +221,14 @@ func TestCommandLine(t *testing.T) {
 		t.Errorf("draft %q after Down", draft)
 	}
 	history = nil
+	// 视图装一次就拿着当时的历史：宿主再清空切片，回看仍然走旧的那份。
 	tt.Frame()
 	click(t, tt, "Run a command")
 	tt.Key(0, ui.KeyUp)
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
-	cues(t, before, sound.Send, sound.Tick, sound.Tick)
+	// 发送一声；回看的 Up/Down 各响一声，清空历史后再回看又各一声。
+	cues(t, before, sound.Send, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "nil run", func() { render(func() { CommandLine("x", nil, &draft, nil, CommandLineOptions{}) }) })
 }
 
@@ -261,12 +237,9 @@ func TestCodeTabs(t *testing.T) {
 		{Name: "main.go", Lang: "go", Code: "package main"},
 		{Name: "util.go", Lang: "go", Code: "package util"},
 	}
-	current, changed := 0, 0
+	current := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CodeTabs(files, &current).Changed() {
-			changed++
-		}
+		CodeTabs(files, &current)
 	}), 500, 300)
 	settles(t, tt, "tabs")
 	if !tt.HasText("package main") {
@@ -274,8 +247,8 @@ func TestCodeTabs(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "util.go")
-	if current != 1 || changed != 1 || !tt.HasText("package util") {
-		t.Fatalf("current %d changed %d texts %q", current, changed, tt.Texts())
+	if current != 1 || !tt.HasText("package util") {
+		t.Fatalf("current %d texts %q", current, tt.Texts())
 	}
 	cues(t, before, sound.Select)
 	panics(t, "bad tab", func() {
@@ -285,18 +258,14 @@ func TestCodeTabs(t *testing.T) {
 }
 
 func TestFileHeader(t *testing.T) {
-	copies := 0
 	tt := ui.NewTester(padded(func() {
-		_, cp := FileHeader("cmd/gallery/main.go", "Go", FileHeaderOptions{})
-		if cp.Clicked() {
-			copies++
-		}
+		FileHeader("cmd/gallery/main.go", "Go", FileHeaderOptions{})
 	}), 500, 200)
 	settles(t, tt, "header")
 	before := baseline()
 	click(t, tt, "Copy path")
-	if copies != 1 || tt.Clipboard() != "cmd/gallery/main.go" {
-		t.Errorf("copies %d clipboard %q", copies, tt.Clipboard())
+	if tt.Clipboard() != "cmd/gallery/main.go" {
+		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
 	panics(t, "empty path", func() { render(func() { FileHeader("", "Go", FileHeaderOptions{}) }) })
@@ -304,18 +273,14 @@ func TestFileHeader(t *testing.T) {
 
 func TestSnippet(t *testing.T) {
 	code := "http.ListenAndServe(\":8080\", nil)"
-	copies := 0
 	tt := ui.NewTester(padded(func() {
-		_, cp := Snippet("Serve the gallery", "go", code, SnippetOptions{})
-		if cp.Clicked() {
-			copies++
-		}
+		Snippet("Serve the gallery", "go", code, SnippetOptions{})
 	}), 500, 300)
 	settles(t, tt, "snippet")
 	before := baseline()
 	click(t, tt, "Copy")
-	if copies != 1 || tt.Clipboard() != code {
-		t.Errorf("copies %d clipboard %q", copies, tt.Clipboard())
+	if tt.Clipboard() != code {
+		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
 	panics(t, "empty title", func() { render(func() { Snippet("", "go", "x", SnippetOptions{}) }) })

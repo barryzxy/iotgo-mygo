@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -36,76 +37,70 @@ func SymbolSearch(label string, symbols []Symbol, query *string, chosen *int, o 
 	def(&o.Empty, "No symbols match")
 	def(&o.Count, "%d of %d")
 	def(&o.Line, ":%d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
+	// 查询与选中都归宿主：live 把宿主指针搬成信号，输入与点击各写一遍。
+	q := live(func() string { return strings.TrimSpace(*query) })
+	sel := live(func() int { return *chosen })
+	// 命中集按查询算一次，清单与计数读同一份，免得两处各过滤一遍。
+	matches := ui.NewMemoFunc(func() []int {
+		text := q.Get()
+		idx := make([]int, 0, len(symbols))
+		for i, sym := range symbols {
+			if lo, _ := kit.IndexFold(sym.Name, text); text == "" || lo >= 0 {
+				idx = append(idx, i)
+			}
+		}
+		return idx
+	}, slices.Equal)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
 			field = input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(style.Grow(1))
 		})
-		field.OnChange(func() {
-			root.SetChanged()
-		})
-		q := strings.TrimSpace(*query)
-		hits := 0
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleList).Children(func() {
-			seen := map[string]int{}
-			for i, s := range symbols {
-				lo, hi := kit.IndexFold(s.Name, q)
-				if q != "" && lo < 0 {
-					continue
-				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
+			// 清单随查询重建：键就是查询本身，选中只改样式，读信号即可。
+			ui.DynamicOn(q.Get, func(text string) {
+				seen := map[string]int{}
+				// 键就是查询：重建时命中集只需此刻的值，不必再订阅一次。
+				for k, i := range matches.Peek() {
+					sym := symbols[i]
+					lo, hi := kit.IndexFold(sym.Name, text)
+					on := func() bool { return sel.Get() == i }
+					b := kit.Press(ui.ButtonBase().Label(sym.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1.25), t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(ident(seen, fmt.Sprintf("%d %q %d", sym.Kind, sym.Name, sym.Line)))
+					bHot := kit.Hover(b)
 
-				on := i == *chosen
-				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1.25), t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(ident(seen, fmt.Sprintf("%d %q %d", s.Kind, s.Name, s.Line)))
-
-				kit.Stagger(root, b, hits)
-				hits++
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-					return style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(on))
-				}, ui.Snappy).Get))
-				b.Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-						kindBadge(s.Kind)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Spans(kit.Marked(t, s.Name, lo, hi)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Muted(fmt.Sprintf(o.Line, s.Line)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.NoShrink(true))
+					kit.Stagger(root, b, k)
+					b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+						return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())).Mix(style.Palette.Accent.Alpha(0.12), unit(on()))
+					}, ui.Snappy).Get))
+					b.Children(func() {
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+							kindBadge(sym.Kind)
+							ui.Spans(kit.Marked(t, sym.Name, lo, hi)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+							kit.Muted(fmt.Sprintf(o.Line, sym.Line)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.NoShrink(true))
+						})
 					})
-				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				b.OnClick(func() {
-					if !on {
+					b.OnClick(func() {
+						if on() {
+							return
+						}
 						*chosen = i
-						root.SetChanged()
+						sel.Set(i)
 						sound.Play(sound.Select)
 						kit.Log("SymbolSearch", "selected", "index", i)
-					}
-				})
-			}
-			if hits == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				ui.Column().Key("empty").Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(4))).Transition(kit.Enter).Children(func() {
-					ui.Icon(icon.Must("search-x")).Style(style.Width(20), style.Height(20)).Style(style.TextColor(style.Palette.TextMuted))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.85)))
-				})
-			}
+					})
+				}
+				if len(matches.Peek()) == 0 {
+					// 空态从下往上浮进来：1.0 的过渡是 s.Enter 属性，随样式一次装配。
+					ui.Column().Key("empty").Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(4)), kit.Enter).Children(func() {
+						ui.Icon(icon.Must("search-x")).Style(style.Width(20), style.Height(20)).Style(style.TextColor(style.Palette.TextMuted))
+						kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.85)))
+					})
+				}
+			})
 		})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Padding(t.Space(1.5), t.Space(3)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(fmt.Sprintf(o.Count, hits, len(symbols))).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.TextMuted)).
-				ContentTransition(ui.ContentTransition{Numeric: true})
+			kit.Numeric(func() string { return fmt.Sprintf(o.Count, len(matches.Get()), len(symbols)) }).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.TextMuted))
 		})
 	})
 	return root, field

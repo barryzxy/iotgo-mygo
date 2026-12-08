@@ -26,7 +26,7 @@ func AnsiText(label string, text string, o AnsiTextOptions) ui.Element {
 	if label == "" {
 		panic("code: AnsiText needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	def(&o.Font, "monospace")
 	if o.Size == 0 {
 		o.Size = t.Rem(0.8)
@@ -42,16 +42,14 @@ func AnsiText(label string, text string, o AnsiTextOptions) ui.Element {
 	if canvas.A == 0 {
 		canvas = style.Palette.Surface
 	}
-	// TODO(mygo 1.0): .Background(canvas) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 颜色与内边距都是静态参数，装配一次即为定值，不必挂信号。
 	root := ui.Column().Style(style.Width(style.Fill), style.Overflow(style.Clip), style.Radius(t.Radius), style.Background(canvas), style.Padding(t.Space(2), t.Space(3))).
 		Role(ui.RoleGroup).Label(label)
 	if o.Height > 0 {
-		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		root.Style(style.Height(o.Height))
 	}
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		// 文本是入参，不进状态，一次装配即可。
 		for i, line := range linesOf(text) {
 			ui.Spans(spansFor(ansi.Parse(line, pal), ink, canvas)).Style(style.Font(o.Font), style.FontSize(o.Size), style.LineHeight(1.6), style.Grow(1), style.MinWidth(0), style.Wrap(true)).Key(i)
 		}
@@ -59,32 +57,40 @@ func AnsiText(label string, text string, o AnsiTextOptions) ui.Element {
 	return root
 }
 
+// ansiInk resolves a run's ink and fill over the canvas, and whether it is bold.
+// 颜色解析是这一层唯一会坏的逻辑，单独成一个纯函数，测试才有东西可查。
+func ansiInk(r ansi.Run, ink, canvas style.Color) (fg, bg style.Color, bold bool) {
+	fg = r.Style.FG
+	if fg.A == 0 {
+		fg = ink
+	}
+	if r.Style.Faint {
+		fg = fg.Alpha(0.55)
+	}
+	bg = r.Style.BG
+	if r.Style.Reverse {
+		fill := bg
+		if fill.A == 0 {
+			fill = canvas
+		}
+		bg = fg
+		fg = fill
+	}
+	return fg, bg, r.Style.Bold
+}
+
 // spansFor maps parsed runs to styled spans of one line.
 func spansFor(runs []ansi.Run, ink, canvas style.Color) []ui.Span {
 	spans := make([]ui.Span, 0, len(runs))
 	for _, r := range runs {
-		fg := r.Style.FG
-		if fg.A == 0 {
-			fg = ink
+		fg, bg, bold := ansiInk(r, ink, canvas)
+		// 1.0 的 ui.Span 只有 Text/Style，粗体得走样式而不是字段。
+		attrs := []style.Attr{style.TextColor(fg), style.Background(bg), style.Italic(r.Style.Italic),
+			style.Underline(r.Style.Under), style.Strikethrough(r.Style.Strike)}
+		if bold {
+			attrs = append(attrs, style.FontWeight(style.Bold))
 		}
-		if r.Style.Faint {
-			fg = fg.Alpha(0.55)
-		}
-		bg := r.Style.BG
-		if style.Resolve(r.Style).Reverse() {
-			fill := bg
-			if fill.A == 0 {
-				fill = canvas
-			}
-			bg = fg
-			fg = fill
-		}
-		s := ui.Span{Text: r.Text, Style: style.Of(style.TextColor(fg), style.Background(bg), style.Italic(style.Resolve(r.Style).Italic()),
-			style.Underline(r.Style.Under), style.Strikethrough(r.Style.Strike))}
-		if r.Style.Bold {
-			s.Weight = 700
-		}
-		spans = append(spans, s)
+		spans = append(spans, ui.Span{Text: r.Text, Style: style.Of(attrs...)})
 	}
 	if len(spans) == 0 {
 		return []ui.Span{{Text: ""}}

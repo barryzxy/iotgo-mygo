@@ -122,6 +122,9 @@ var migrated1_0 = map[string]bool{
 	// 日程件：按钮与格子按身份现查宿主位置（indexOf），轨道宽度等
 	// 装配期量不到的尺寸走 Settle 信号，事件位置绑在信号读数上。
 	"schedule": true,
+	// 代码件：编辑器变更走跟踪读（st.Version），复制点击归 CopyButton
+	// 一家承担，拖动基准取跳转后的读数；测试的时钟、打字与入场断言按 1.0 改写。
+	"code": true,
 }
 
 // checkImports enforces downward imports between module packages.

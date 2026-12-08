@@ -25,7 +25,7 @@ func LineHighlight(lang, code string, marked []int) ui.Element {
 		seen[m] = true
 	}
 	order := slices.Sorted(slices.Values(marked))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleGroup).Label(lang)
 	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
@@ -34,9 +34,15 @@ func LineHighlight(lang, code string, marked []int) ui.Element {
 				return
 			}
 			k := slices.Index(order, i+1)
-			pulse := row.Keyframes("crychic.pulse", []ui.Keyframe{{Value: 1}, {At: 900 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
+			// 脉冲是一次性的关键帧动画，装配时造好；画布读 Peek，值一动就请帧重画。
+			pulse := ui.Keyframes([]ui.Keyframe{{Value: 1}, {At: 900 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
 				ui.KeyframeOptions{Delay: time.Duration(k) * 90 * time.Millisecond})
-			row.Style(s.Background(s.Palette.Warning.Alpha(0.12 + 0.3*pulse))).Draw(func(p *ui.Painter, r ui.Rect) {
+			ui.Effect(func() {
+				pulse.Get()
+				row.Repaint()
+			})
+			row.Style(s.Background(s.Palette.Warning.Alpha(0.12))).Draw(func(p *ui.Painter, r ui.Rect) {
+				p.Fill(r, s.Palette.Warning.Alpha(0.3*pulse.Peek()), 0)
 				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: 3, H: r.H}, s.Palette.Warning, 0)
 			})
 		}, nil)

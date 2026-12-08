@@ -19,35 +19,30 @@ func goLines(n int) string {
 }
 
 func TestMinimap(t *testing.T) {
-	at, changed := 0, 0
+	at := 0
 	src := goLines(200)
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Minimap("Editor map", "go", src, 20, &at, MinimapOptions{}).Changed() {
-			changed++
-		}
+		Minimap("Editor map", "go", src, 20, &at, MinimapOptions{})
 	}), 300, 300)
 	settles(t, tt, "minimap")
 	r := find(t, tt, "Editor map")
 	before := baseline()
-	tt.Press(r.X+r.W/2, r.Y+r.H-6)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H - 6}, 0)
 	tt.Frame()
-	if at < 150 || changed == 0 {
-		t.Fatalf("at %d changed %d after a press", at, changed)
+	if at < 150 {
+		t.Fatalf("at %d after a press", at)
 	}
-	tt.Move(r.X+r.W/2, r.Y+r.H-40)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H - 40})
 	tt.Frame()
-	tt.Release(r.X+r.W/2, r.Y+r.H-40)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H - 40})
 	tt.Frame()
 	if at >= 190 || at == 0 {
 		t.Errorf("at %d after a drag", at)
 	}
-	cues(t, before, sound.Tick)
+	// 按下跳一次、拖动再跳一次，各响一声。
+	cues(t, before, sound.Tick, sound.Tick)
 	keys := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Minimap("Keys", "go", src, 20, &at, MinimapOptions{}).Changed() {
-			changed++
-		}
+		Minimap("Keys", "go", src, 20, &at, MinimapOptions{})
 	}), 300, 300)
 	keys.Frame()
 	keys.Key(0, ui.KeyTab)
@@ -98,13 +93,13 @@ func TestMinimapSlowDrag(t *testing.T) {
 	settles(t, tt, "slow map")
 	r := find(t, tt, "Slow map")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tt.Frame()
 	for i := 1; i <= 64; i++ {
-		tt.Move(x, y+float32(i))
+		tt.MoveTo(ui.Point{X: x, Y: y + float32(i)})
 		tt.Frame()
 	}
-	tt.Release(x, y+64)
+	tt.Release(ui.Point{X: x, Y: y + 64})
 	tt.Frame()
 	if at != 8 {
 		t.Errorf("at %d after slow drag, want 8", at)
@@ -112,18 +107,15 @@ func TestMinimapSlowDrag(t *testing.T) {
 }
 
 func TestMinimapUnscrollable(t *testing.T) {
-	at, changed := 0, 0
+	at := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Minimap("Whole file", "go", goLines(2), 2, &at, MinimapOptions{}).Changed() {
-			changed++
-		}
+		Minimap("Whole file", "go", goLines(2), 2, &at, MinimapOptions{})
 	}), 300, 300)
 	settles(t, tt, "whole file")
 	before := baseline()
 	click(t, tt, "Whole file")
-	if at != 0 || changed != 0 {
-		t.Errorf("at %d changed %d without scroll range", at, changed)
+	if at != 0 {
+		t.Errorf("at %d without scroll range", at)
 	}
 	cues(t, before)
 }
@@ -135,10 +127,10 @@ func TestMinimapPressMotion(t *testing.T) {
 	}), 300, 300)
 	settles(t, tt, "motion map")
 	r := find(t, tt, "Motion map")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	if !tt.FramePending() {
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	if !tt.FrameRequested() {
 		t.Error("press has no motion")
 	}
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "motion map")
 }

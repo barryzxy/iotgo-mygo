@@ -25,36 +25,38 @@ func DiffView(st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
 	if st == nil || split == nil {
 		panic("code: DiffView needs a state and a layout flag")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("DiffView", &o.Height, t.Space(80))
 	def(&o.Name, "Changes")
 	def(&o.Split, "Split")
 	def(&o.Unified, "Unified")
-	st.Layout = editor.DiffUnified
-	if *split {
-		st.Layout = editor.DiffSplit
-	}
+	// 布局归宿主（*split），件读镜像信号；宿主自己改了标志也能被轮询搬进来。
+	sh := live(func() bool { return *split })
 	added, deleted := st.Stats()
-	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(o.Name)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var one, two ui.Element
 	root.Children(func() {
 		codeHeader(o.Name, "", func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric("+"+strconv.Itoa(added)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric("−"+strconv.Itoa(deleted)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger))
-			one, two = pair(o.Split, o.Unified, "columns-2", "rows-2", *split)
+			one, two = pair(o.Split, o.Unified, "columns-2", "rows-2", sh.Get)
 		})
-		editor.DiffView(st).Style(s.Grow(1), s.Width(s.Fill))
+		// DiffState 的 Layout 只有视图这一处读，换布局时按信号重建正文即可。
+		ui.DynamicOn(sh.Get, func(sp bool) {
+			st.Layout = editor.DiffUnified
+			if sp {
+				st.Layout = editor.DiffSplit
+			}
+			editor.DiffView(st).Style(s.Grow(1), s.Width(s.Fill))
+		})
 	})
 	pick := func(to bool, name string) {
 		if *split == to {
 			return
 		}
 		*split = to
-		root.SetChanged()
+		sh.Set(to)
 		sound.Play(sound.Select)
 		kit.Log("DiffView", "layout", name)
 	}

@@ -11,22 +11,19 @@ import (
 func TestBreadcrumb(t *testing.T) {
 	parts := []string{"cmd", "gallery", "demos_code.go", "demoCodeBlock"}
 	at := 3
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Breadcrumb("Path", parts, &at).Changed() {
-			changed++
-		}
+		Breadcrumb("Path", parts, &at)
 	}), 500, 200)
 	settles(t, tt, "crumbs")
 	before := baseline()
 	click(t, tt, "gallery")
-	if at != 1 || changed != 1 {
-		t.Fatalf("at %d changed %d", at, changed)
+	if at != 1 {
+		t.Fatalf("at %d", at)
 	}
 	click(t, tt, "gallery")
-	if changed != 1 {
-		t.Errorf("the current crumb fired: changed %d", changed)
+	// 当前这一格再点也不该动位置，声音也只该响一次。
+	if at != 1 {
+		t.Errorf("the current crumb fired: at %d", at)
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "no parts", func() {
@@ -35,21 +32,19 @@ func TestBreadcrumb(t *testing.T) {
 }
 
 func TestCommit(t *testing.T) {
-	copied := 0
-	tt := ui.NewTester(padded(func() {
-		_, copy := Commit("1849e62abc", "Add code components", "Mei Chen", time.Now().Add(-2*time.Hour), CommitOptions{})
-		if copy.Clicked() {
-			copied++
-		}
-	}), 500, 200)
+	// 年龄用 c.Now() 算，而测试时钟默认从 1970 起：把两边都钉在同一个基准上。
+	base := time.Unix(1_000_000, 0)
+	tt := ui.NewTesterWith(padded(func() {
+		Commit("1849e62abc", "Add code components", "Mei Chen", base.Add(-2*time.Hour), CommitOptions{})
+	}), 500, 200, ui.TesterOptions{Now: base})
 	settles(t, tt, "commit")
 	if !tt.HasText("1849e62") || !tt.HasText("Mei Chen committed 2h") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Copy hash")
-	if tt.Clipboard() != "1849e62abc" || copied != 1 {
-		t.Fatalf("clipboard %q copied %d", tt.Clipboard(), copied)
+	if tt.Clipboard() != "1849e62abc" {
+		t.Fatalf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
 	panics(t, "zero time", func() {
@@ -132,7 +127,7 @@ func TestCommitGraph(t *testing.T) {
 	}
 	tt := ui.NewTester(padded(func() { CommitGraph("Graph", commits) }), 500, 300)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("rows do not arrive")
 	}
 	settles(t, tt, "graph")
@@ -157,13 +152,14 @@ func TestCommitGraph(t *testing.T) {
 }
 
 func TestBlame(t *testing.T) {
-	now := time.Now()
+	// 年龄用 c.Now() 算：基准与测试时钟取同一个，否则显示的是从 1970 起的差值。
+	now := time.Unix(1_000_000, 0)
 	lines := []BlameLine{
 		{Author: "Mei", Text: "package main", At: now.Add(-48 * time.Hour)},
 		{Author: "Mei", Text: "", At: now.Add(-48 * time.Hour)},
 		{Author: "Kai", Text: "func main() {}", At: now.Add(-2 * time.Hour)},
 	}
-	tt := ui.NewTester(padded(func() { Blame("Blame", lines, BlameOptions{Lang: "go"}) }), 500, 200)
+	tt := ui.NewTesterWith(padded(func() { Blame("Blame", lines, BlameOptions{Lang: "go"}) }), 500, 200, ui.TesterOptions{Now: now})
 	settles(t, tt, "blame")
 	if !tt.HasText("2d") || !tt.HasText("2h") || !tt.HasText("func main() {}") {
 		t.Errorf("texts %q", tt.Texts())
@@ -183,16 +179,13 @@ func TestBlame(t *testing.T) {
 		})
 	})
 
-	arrive := ui.NewTester(padded(func() {
+	custom := ui.NewTesterWith(padded(func() {
 		Blame("Blame", lines, BlameOptions{FormatAge: func(time.Duration) string { return "alt" }})
-	}), 500, 200)
-	arrive.Frame()
-	if !arrive.FramePending() {
-		t.Error("rows do not arrive")
-	}
-	settles(t, arrive, "arrive")
-	if !arrive.HasText("alt") {
-		t.Errorf("custom age %q", arrive.Texts())
+	}), 500, 200, ui.TesterOptions{Now: now})
+	// 1.0 首次装配不走 Enter（父容器此前没布局过），静态行的入场等不到，只比自定义年龄。
+	settles(t, custom, "custom age")
+	if !custom.HasText("alt") {
+		t.Errorf("custom age %q", custom.Texts())
 	}
 }
 
@@ -204,7 +197,8 @@ func TestLanguageClipsAnimatedSegments(t *testing.T) {
 	x, y := int(r.X+r.W+2), int(r.Y+4)
 	outside := tt.Image().RGBAAt(x, y)
 	shares = []LangShare{{"Go", 0.5}, {"JS", 0.5}}
-	tt.Frame()
+	// 1.0 的视图只装一次，改了入参得让它重画。
+	rebuilt(tt)
 	tt.Advance(50 * time.Millisecond)
 	if got := tt.Image().RGBAAt(x, y); got != outside {
 		t.Errorf("segments paint outside bar: got %v want %v", got, outside)
@@ -215,11 +209,12 @@ func TestLanguage(t *testing.T) {
 	shares := []LangShare{{"Go", 0.72}, {"Shell", 0.18}, {"JS", 0.1}}
 	tt := ui.NewTester(padded(func() { Language("Languages", shares) }), 500, 200)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("segments do not grow")
 	}
 	settles(t, tt, "language")
-	if !tt.HasText("Go 72%") || !tt.HasText("Shell 18%") {
+	// 名称与占比是相邻的两个文字节点，分开断言。
+	if !tt.HasText("Go") || !tt.HasText("72%") || !tt.HasText("Shell") || !tt.HasText("18%") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "over one", func() { render(func() { Language("x", []LangShare{{"a", 0.7}, {"b", 0.7}}) }) })

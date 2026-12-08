@@ -55,8 +55,10 @@ func Outline(label string, symbols []Symbol, selected *int, o OutlineOptions) ui
 	def(&o.Consts, "Constants")
 	def(&o.Line, ":%d")
 	names := [symbolKindCount]string{o.Funcs, o.Types, o.Vars, o.Consts}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
+	// 选中归宿主：镜成信号后每行自己问「是我吗」，点一下就地换高亮，
+	// 不必让整棵树重跑；宿主在外面改的值由 live 的轮询带进来。
+	sel := live(func() int { return *selected })
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
 		k := 0
@@ -64,21 +66,17 @@ func Outline(label string, symbols []Symbol, selected *int, o OutlineOptions) ui
 			if count[kind] == 0 {
 				continue
 			}
-			ui.Column().Style(style.Width(style.Fill)).Children(func() { k = outlineSection(root, kind, names[kind], count[kind], symbols, selected, o.Line, k) }).Key(kind)
+			ui.Column().Style(style.Width(style.Fill)).Children(func() { k = outlineSection(root, kind, names[kind], count[kind], symbols, sel, selected, o.Line, k) }).Key(kind)
 		}
 	})
 }
 
 // outlineSection builds a kind's rows; it returns the stagger.
-func outlineSection(root ui.Element, kind SymbolKind, name string, n int, symbols []Symbol, selected *int, line string, k int) int {
+func outlineSection(root ui.Element, kind SymbolKind, name string, n int, symbols []Symbol, sel *ui.Signal[int], selected *int, line string, k int) int {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(1.5), t.Space(2), t.Space(0.5), t.Space(2))).Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Numeric(strconv.Itoa(n)).Style(style.FontSize(t.Rem(0.7)), style.TextColor(style.Palette.TextMuted))
 	})
 	seen := map[string]int{}
@@ -86,42 +84,39 @@ func outlineSection(root ui.Element, kind SymbolKind, name string, n int, symbol
 		if s.Kind != kind {
 			continue
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 
-		on := i == *selected
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// 选中是信号：勾选、底色与加粗都听它，一次装配就能跟着变。
+		on := func() bool { return sel.Get() == i }
 		b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(ident(seen, fmt.Sprintf("%q %d", s.Name, s.Line)))
+		bHot := kit.Hover(b)
 
 		kit.Stagger(root, b, k)
 		k++
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-			return style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(on))
+			return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())).Mix(style.Palette.Accent.Alpha(0.12), unit(on()))
 		}, ui.Snappy).Get))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 				kindBadge(s.Kind)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				txt := ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-				if on {
-					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					txt.Style(style.FontWeight(style.Bold))
-				}
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// 0 就是「不设」，未选中的行回到默认字重。
+				txt.Style(style.FontWeight(func() style.Weight {
+					if on() {
+						return style.Bold
+					}
+					return 0
+				}))
 				kit.Muted(fmt.Sprintf(line, s.Line)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 			})
 		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		b.OnClick(func() {
-			if !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Outline", "selected", "index", i)
+			if on() {
+				return
 			}
+			*selected = i
+			sel.Set(i)
+			sound.Play(sound.Select)
+			kit.Log("Outline", "selected", "index", i)
 		})
 	}
 	return k

@@ -34,25 +34,26 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 	if label == "" || code == "" || visible < 1 || visible > n || at == nil || *at < 0 || *at > n-visible {
 		panic(fmt.Sprintf("code: Minimap %q needs code, a window and a start, got %d of %d", label, deref(at), n))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("Minimap", &o.Height, t.Space(60))
-	// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 视口起点归宿主：live 把宿主的写入搬进来，拖动与快捷键写回时同时写信号。
+	atSig := live(func() int { return *at })
 	root := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(24)), style.Height(o.Height), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.
 		Surface), style.BorderWidth(1), style.BorderColor(style.Palette.
-		Border)).Role(ui.RoleSlider).Range(0, float64(n-visible), float64(*at)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	height := ui.NewSignal[float32](o.Height)
-	pressY := ui.NewSignal[float32](-1)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	dragOffset := ui.NewSignal(0)
-	kit.Settle(root, []float32{height.Peek()}, func() []float32 { return []float32{root.LayoutBounds().H} })
-	if got := root.LayoutBounds().H; got > 0 {
-		height.Set(got)
-	}
+		Border)).Role(ui.RoleSlider).Range(0, float64(n-visible), func() float64 { return float64(atSig.Peek()) }))
+	// 盒子高度要等布局：Settle 在绘制里量到再写信号，指针换算才有依据。
+	height := ui.NewSignal(root.LayoutBounds().H)
+	kit.Settle(root, []float32{height.Peek()}, func() []float32 {
+		height.Set(root.LayoutBounds().H)
+		return []float32{height.Peek()}
+	})
 	runs := mapRuns(lang, lines)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	frac := root.AnimateTo("at", float32(*at)/float32(n), ui.Snappy)
+	// 视口框的滑动是组件级动画值，画布读 Peek，值一动就请帧重画。
+	frac := ui.AnimateTo(func() float32 { return float32(atSig.Get()) / float32(n) }, ui.Snappy)
+	ui.Effect(func() {
+		frac.Get()
+		root.Repaint()
+	})
 	span := float32(visible) / float32(n)
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		pad := t.Space(1.5)
@@ -64,61 +65,54 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 				p.Fill(ui.Rect{X: r.X + pad + float32(run.col)*cw, Y: r.Y + float32(run.line)*lh + lh*0.15, W: w, H: max(lh*0.7, 1)}, run.ink.Alpha(0.7), 0)
 			}
 		}
-		box := ui.Rect{X: r.X, Y: r.Y + r.H*frac, W: r.W, H: max(r.H*span, t.Space(2))}
+		box := ui.Rect{X: r.X, Y: r.Y + r.H*frac.Peek(), W: r.W, H: max(r.H*span, t.Space(2))}
 		p.Fill(box, style.Palette.Accent.Alpha(0.14), 0)
 		p.Border(box, style.Palette.Accent.Alpha(0.5), 1, 0)
 	}))
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	root.HandleInput(func(ev ui.InputEvent) bool {
-		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
-			pressY.Set(ev.Y)
-		}
-		return false
-	})
-	if pressY.Peek() >= 0 {
-		if moved := clampAt(int(pressY.Peek()/height.Peek()*float32(n))-visible/2, n, visible); moved != *at {
-			*at = moved
-			root.SetChanged()
-		}
-		pressY.Set(-1)
-	}
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-	if _, dy, held := root.Dragged(); held {
-		*dragOffset += dy * float32(n) / height.Peek()
-		steps := int(*dragOffset)
-		*dragOffset -= float32(steps)
-		if moved := clampAt(*at+steps, n, visible); moved != *at {
-			*at = moved
-			root.SetChanged()
-		}
-	} else {
-		*dragOffset = 0
-	}
-	released(root, "Minimap", float64(*at))
 	move := func(to int, event string) {
-		if to = clampAt(to, n, visible); to == *at {
+		if to = clampAt(to, n, visible); to == atSig.Peek() {
 			return
 		}
 		*at = to
-		root.SetChanged()
+		atSig.Set(to)
 		sound.Play(sound.Tick)
-		kit.Log("Minimap", event, "at", *at)
+		kit.Log("Minimap", event, "at", to)
 	}
-	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-	switch {
-	case root.Shortcut(0, ui.KeyDown), root.Shortcut(0, ui.KeyRight):
-		move(*at+1, "down")
-	case root.Shortcut(0, ui.KeyUp), root.Shortcut(0, ui.KeyLeft):
-		move(*at-1, "up")
-	case root.Shortcut(0, ui.KeyPageDown):
-		move(*at+visible, "pagedown")
-	case root.Shortcut(0, ui.KeyPageUp):
-		move(*at-visible, "pageup")
-	case root.Shortcut(0, ui.KeyHome):
-		move(0, "home")
-	case root.Shortcut(0, ui.KeyEnd):
-		move(n-visible, "end")
-	}
+	// 按下先跳到指针处，之后按按下点算位移：每步都从按下时的起点重算，
+	// 不会像逐帧累加那样把抖动攒成漂移。
+	var dragFrom float32
+	var dragAt int
+	root.OnPointer(func(ev ui.PointerEvent) {
+		h := height.Peek()
+		if h <= 0 {
+			return
+		}
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 {
+				return
+			}
+			dragFrom = ev.Y
+			move(int(ev.Y/h*float32(n))-visible/2, "press")
+			// 拖动基准取跳转之后的位置：先取旧值的话，每步都从跳转前重算，
+			// 一拖就把视口拉回起点附近。
+			dragAt = atSig.Peek()
+		case ui.PointerMove:
+			// 只朝被按下的那件发 move，所以这里一定在拖。
+			steps := int((ev.Y - dragFrom) / h * float32(n))
+			move(dragAt+steps, "drag")
+		case ui.PointerRelease, ui.PointerCancel:
+			dragFrom, dragAt = 0, 0
+		}
+	})
+	root.OnShortcut(0, ui.KeyDown, func() { move(atSig.Peek()+1, "down") })
+	root.OnShortcut(0, ui.KeyRight, func() { move(atSig.Peek()+1, "down") })
+	root.OnShortcut(0, ui.KeyUp, func() { move(atSig.Peek()-1, "up") })
+	root.OnShortcut(0, ui.KeyLeft, func() { move(atSig.Peek()-1, "up") })
+	root.OnShortcut(0, ui.KeyPageDown, func() { move(atSig.Peek()+visible, "pagedown") })
+	root.OnShortcut(0, ui.KeyPageUp, func() { move(atSig.Peek()-visible, "pageup") })
+	root.OnShortcut(0, ui.KeyHome, func() { move(0, "home") })
+	root.OnShortcut(0, ui.KeyEnd, func() { move(n-visible, "end") })
 	return root
 }
 
@@ -128,14 +122,14 @@ func mapRuns(lang string, lines []string) []mapRun {
 	state := uint64(0)
 	var out []mapRun
 	for i, line := range lines {
-		var spans []ui.Span
-		spans, state = h.line(state, line)
+		var spans []inkSpan
+		spans, state = h.inkLine(state, line)
 		col := 0
 		for _, s := range spans {
 			for _, word := range strings.SplitAfter(s.Text, " ") {
 				text := strings.TrimRight(word, " ")
 				if k := utf8.RuneCountInString(text); k > 0 && col < mapCols {
-					out = append(out, mapRun{line: i, col: col, n: k, ink: s.Color})
+					out = append(out, mapRun{line: i, col: col, n: k, ink: s.Ink})
 				}
 				col += utf8.RuneCountInString(word)
 			}

@@ -25,52 +25,53 @@ func CodeEditor(st *editor.State, o CodeEditorOptions) ui.Element {
 	if st == nil {
 		panic("code: CodeEditor needs a state")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("CodeEditor", &o.Height, t.Space(80))
 	def(&o.Format, "Ln %d, Col %d")
 	def(&o.Lines, "%d lines")
 	def(&o.Edited, "Edited")
-	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(o.Name)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
+	// 编辑点跟着缓冲区版本走；信号建在装配期，Watch 挂到 editor.View 之后，
+	// 因为 st.Version() 会 ensure 编辑器，得先让 View 按当前主题装好。
+	dirty := func() bool { return st.Buffer != nil && st.Buffer.Modified() }
+	mod := ui.NewSignal(dirty())
 	root.Children(func() {
 		if o.Name != "" {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("bar")
 			codeHeader(o.Name, "", func() {
-				edited := st.Buffer != nil && st.Buffer.Modified()
-				// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Margin(0, t.Space(2)), s.Radius(999), s.Background(s.Palette.Accent)).Label(o.Edited)
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				k := dot.AnimateTo("on", unit(edited), ui.Bouncy)
-				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				dot.Style(s.ScaleX(k), s.ScaleY(k)).Style(ui.LiveOpacity(k))
+				dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2)), s.NoShrink(true), s.Margin(0, t.Space(2)), s.Radius(999), s.Background(s.Palette.Accent)).Label(o.Edited)
+				// 点只在有改动时弹出：动画建一次，缩放与不透明度读它。
+				k := ui.AnimateTo(func() float32 { return unit(mod.Get()) }, ui.Bouncy)
+				dot.Style(s.Scale(func() float32 { return k.Get() })).Style(ui.LiveOpacity(k))
 			})
 		}
-		// Keyed: the bar appearing must not move the editor.
-
-		editor.View(st).Grow(1).FillWidth()
-		watchEditor(root, st, "CodeEditor")
+		// 文件条在装配时就定下有没有，编辑器不必靠键维持位置。
+		editor.View(st).Style(s.Grow(1), s.Width(s.Fill))
+		ui.Watch(func() uint64 { return st.Version() }, func(_, _ uint64) { mod.Set(dirty()) })
+		watchEditor(st, "CodeEditor")
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			lang, lines := "Plain text", 0
+			lang := "Plain text"
 			if st.Buffer != nil {
-				lines = st.Buffer.LineCount()
 				if l := st.Buffer.Language(); l != nil && l.Name != "" {
 					lang = l.Name
 				}
 			}
 			langChip(lang)
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(fmt.Sprintf(o.Lines, lines)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
+			kit.Numeric(func() string {
+				lines := 0
+				if st.Buffer != nil {
+					lines = st.Buffer.LineCount()
+				}
+				return fmt.Sprintf(o.Lines, lines)
+			}).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 			ui.Box().Style(s.Grow(1))
-			pos := st.CursorPos()
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(fmt.Sprintf(o.Format, pos.Line+1, pos.Col+1)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted)).
+			kit.Numeric(func() string {
+				pos := st.CursorPos()
+				return fmt.Sprintf(o.Format, pos.Line+1, pos.Col+1)
+			}).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-		}).Key("status").Key("view")
-
+		}).Key("status")
 	})
 	return root
 }

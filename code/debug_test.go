@@ -15,7 +15,7 @@ func TestLineHighlight(t *testing.T) {
 		LineHighlight("go", "one\ntwo\nthree", []int{2})
 	}), 500, 300)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("marked line does not pulse")
 	}
 	r := find(t, tt, "two")
@@ -71,12 +71,9 @@ func TestStackTrace(t *testing.T) {
 		{Func: "net/http.HandlerFunc.ServeHTTP", File: "server.go", Line: 2136},
 		{Func: "net/http.(*conn).serve", File: "server.go", Line: 2009},
 	}
-	open, changed := false, 0
+	open := false
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if StackTrace("panic: nil map", list, &open, StackTraceOptions{}).Changed() {
-			changed++
-		}
+		StackTrace("panic: nil map", list, &open, StackTraceOptions{})
 	}), 500, 400)
 	settles(t, tt, "trace")
 	if !tt.HasText("panic: nil map") || !tt.HasText("(*Server).handle") || !tt.HasText("Show 2 library frames") || tt.HasText("(*conn).serve") {
@@ -84,8 +81,8 @@ func TestStackTrace(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Show 2 library frames")
-	if !open || changed != 1 || !tt.HasText("(*conn).serve") || !tt.HasText("Hide library frames") {
-		t.Fatalf("open %v changed %d texts %q", open, changed, tt.Texts())
+	if !open || !tt.HasText("(*conn).serve") || !tt.HasText("Hide library frames") {
+		t.Fatalf("open %v texts %q", open, tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
 	click(t, tt, "Hide library frames")
@@ -118,18 +115,21 @@ func TestSplitFunc(t *testing.T) {
 }
 
 func TestErrorOverlay(t *testing.T) {
-	open, changed := true, 0
+	// 打开才入场：1.0 首次装配不走 Enter（父容器此前没布局过），得让它真的「出现」一次。
+	open := false
 	tt := ui.NewTester(padded(func() {
-		root := ErrorOverlay("Build failed", "main.go:12:5: undefined: deck\n\tdeck.Ship()", &open, ErrorOverlayOptions{}, func() {
+		ErrorOverlay("Build failed", "main.go:12:5: undefined: deck\n\tdeck.Ship()", &open, ErrorOverlayOptions{}, func() {
 			ui.Text("editor content")
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
 	}), 500, 300)
 	tt.Frame()
-	if !tt.FramePending() {
+	if tt.HasText("Build failed") {
+		t.Fatal("overlay shown while closed")
+	}
+	open = true
+	// live 每 50ms 把宿主的写入搬进信号，等它一拍再比画面。
+	tt.Advance(60 * time.Millisecond)
+	if !moves(tt, 200*time.Millisecond) {
 		t.Error("panel does not slide down")
 	}
 	settles(t, tt, "overlay")
@@ -142,8 +142,8 @@ func TestErrorOverlay(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Close")
-	if open || changed != 1 {
-		t.Fatalf("open %v changed %d", open, changed)
+	if open {
+		t.Fatalf("open %v", open)
 	}
 	cues(t, before, sound.Close)
 	panics(t, "nil content", func() {
@@ -153,12 +153,8 @@ func TestErrorOverlay(t *testing.T) {
 
 func TestGutter(t *testing.T) {
 	breakpoints := []int{}
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Gutter("go", "a := 1\nb := 2\nc := a + b\nprint(c)\nreturn", &breakpoints, GutterOptions{}).Changed() {
-			changed++
-		}
+		Gutter("go", "a := 1\nb := 2\nc := a + b\nprint(c)\nreturn", &breakpoints, GutterOptions{})
 	}), 400, 300)
 	settles(t, tt, "gutter")
 	if !tt.HasText("c := a + b") {
@@ -166,12 +162,12 @@ func TestGutter(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Breakpoint on line 2")
-	if len(breakpoints) != 1 || breakpoints[0] != 2 || changed != 1 {
-		t.Fatalf("breakpoints %v changed %d", breakpoints, changed)
+	if len(breakpoints) != 1 || breakpoints[0] != 2 {
+		t.Fatalf("breakpoints %v", breakpoints)
 	}
 	click(t, tt, "Breakpoint on line 2")
-	if len(breakpoints) != 0 || changed != 2 {
-		t.Errorf("breakpoints %v changed %d", breakpoints, changed)
+	if len(breakpoints) != 0 {
+		t.Errorf("breakpoints %v", breakpoints)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
 	panics(t, "no code", func() { render(func() { Gutter("go", "", &breakpoints, GutterOptions{}) }) })
@@ -183,18 +179,8 @@ func TestGutter(t *testing.T) {
 
 func TestDebugBar(t *testing.T) {
 	running := false
-	cont, stop, changed := 0, 0, 0
 	tt := ui.NewTester(padded(func() {
-		root, cn, _, _, _, st := DebugBar(running, DebugBarOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if cn.Clicked() {
-			cont++
-		}
-		if st.Clicked() {
-			stop++
-		}
+		DebugBar(running, DebugBarOptions{})
 	}), 500, 200)
 	settles(t, tt, "debug bar")
 	if !tt.HasText("Paused") {
@@ -203,24 +189,16 @@ func TestDebugBar(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Continue")
 	click(t, tt, "Stop")
-	if cont != 1 || stop != 1 || changed != 2 {
-		t.Fatalf("cont %d stop %d changed %d", cont, stop, changed)
-	}
 	cues(t, before, sound.Tap, sound.Tap)
 	running = true
-	tt.Frame()
+	rebuilt(tt)
 	if !tt.HasText("Running") || !moves(tt, 600*time.Millisecond) {
 		t.Errorf("running pill still: %q", tt.Texts())
 	}
 	again := baseline()
 	click(t, tt, "Continue")
-	if cont != 1 {
-		t.Error("disabled continue fired")
-	}
 	click(t, tt, "Stop")
-	if stop != 2 || changed != 3 {
-		t.Errorf("stop %d changed %d", stop, changed)
-	}
+	// 运行中 Continue 是禁用的，只该响 Stop 这一声。
 	cues(t, again, sound.Tap)
 }
 
@@ -229,12 +207,8 @@ func TestVariables(t *testing.T) {
 		{Name: "cfg", Type: "Config", Value: "{…}", Children: []Variable{{Name: "port", Type: "int", Value: "8080"}}},
 		{Name: "ready", Type: "bool", Value: "true"},
 	}
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Variables("Locals", vars).Changed() {
-			changed++
-		}
+		Variables("Locals", vars)
 	}), 500, 300)
 	settles(t, tt, "variables")
 	if !tt.HasText("Locals") || !tt.HasText("port") || !tt.HasText("8080") {
@@ -243,8 +217,8 @@ func TestVariables(t *testing.T) {
 	before := baseline()
 	click(t, tt, "cfg")
 	settles(t, tt, "variables")
-	if changed != 1 || tt.HasText("port") {
-		t.Fatalf("changed %d texts %q", changed, tt.Texts())
+	if tt.HasText("port") {
+		t.Fatalf("texts %q", tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
 	click(t, tt, "cfg")
@@ -270,12 +244,8 @@ func TestValueInk(t *testing.T) {
 
 func TestWatches(t *testing.T) {
 	watches := []Watch{{Expr: "len(deck)", Value: "12"}}
-	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Watches("Watch", &watches, WatchesOptions{}).Changed() {
-			changed++
-		}
+		Watches("Watch", &watches, WatchesOptions{})
 	}), 500, 400)
 	settles(t, tt, "watches")
 	before := baseline()
@@ -283,8 +253,8 @@ func TestWatches(t *testing.T) {
 	tt.Type("x + 1")
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if len(watches) != 2 || watches[1].Expr != "x + 1" || changed != 1 {
-		t.Fatalf("watches %v changed %d", watches, changed)
+	if len(watches) != 2 || watches[1].Expr != "x + 1" {
+		t.Fatalf("watches %v", watches)
 	}
 	if !tt.HasText("x + 1") || !tt.HasText("not available") {
 		t.Errorf("texts %q", tt.Texts())
@@ -317,12 +287,9 @@ func TestCallStack(t *testing.T) {
 		{Func: "main.(*Server).handle", File: "server.go", Line: 42, App: true},
 		{Func: "net/http.(*conn).serve", File: "server.go", Line: 2009},
 	}
-	current, changed := 0, 0
+	current := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CallStack("Call stack", list, &current).Changed() {
-			changed++
-		}
+		CallStack("Call stack", list, &current)
 	}), 500, 300)
 	settles(t, tt, "stack")
 	if !tt.HasText("Call stack") || !tt.HasText("net/http.") {
@@ -330,8 +297,8 @@ func TestCallStack(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "net/http.(*conn).serve")
-	if current != 1 || changed != 1 {
-		t.Fatalf("current %d changed %d", current, changed)
+	if current != 1 {
+		t.Fatalf("current %d", current)
 	}
 	cues(t, before, sound.Select)
 	panics(t, "bad current", func() {
@@ -346,12 +313,9 @@ func TestProblems(t *testing.T) {
 		{Severity: ProbWarning, File: "main.go", Line: 30, Message: "unused variable"},
 		{Severity: ProbWarning, File: "util.go", Line: 4, Message: "missing return"},
 	}
-	selected, changed := -1, 0
+	selected := -1
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Problems("Problems", problems, &selected, ProblemsOptions{}).Changed() {
-			changed++
-		}
+		Problems("Problems", problems, &selected, ProblemsOptions{})
 	}), 500, 400)
 	settles(t, tt, "problems")
 	if !tt.HasText("util.go") || !tt.HasText("undefined: deck") || !tt.HasText("Ln 30") {
@@ -359,8 +323,8 @@ func TestProblems(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "missing return")
-	if selected != 2 || changed != 1 {
-		t.Fatalf("selected %d changed %d", selected, changed)
+	if selected != 2 {
+		t.Fatalf("selected %d", selected)
 	}
 	cues(t, before, sound.Select)
 	panics(t, "zero line", func() {
@@ -376,12 +340,9 @@ func TestOutline(t *testing.T) {
 		{Kind: SymType, Name: "Config", Line: 3},
 		{Kind: SymVar, Name: "cache", Line: 41},
 	}
-	selected, changed := -1, 0
+	selected := -1
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Outline("Outline", symbols, &selected, OutlineOptions{}).Changed() {
-			changed++
-		}
+		Outline("Outline", symbols, &selected, OutlineOptions{})
 	}), 500, 300)
 	settles(t, tt, "outline")
 	if !tt.HasText("Types") || !tt.HasText("Functions") || tt.HasText("Constants") {
@@ -392,8 +353,8 @@ func TestOutline(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Serve")
-	if selected != 0 || changed != 1 {
-		t.Fatalf("selected %d changed %d", selected, changed)
+	if selected != 0 {
+		t.Fatalf("selected %d", selected)
 	}
 	cues(t, before, sound.Select)
 	panics(t, "unknown kind", func() {

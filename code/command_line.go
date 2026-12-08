@@ -2,13 +2,13 @@ package code
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -41,21 +41,36 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 	def(&o.Prompt, "$")
 	def(&o.Placeholder, "Run a command")
 	def(&o.Run, "Run")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("CommandLine", &o.Height, t.Space(48))
 	bg, fg := inversePair(t)
-	// TODO(mygo 1.0): .Background(bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.NewSignal[string]("")
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// 草稿归宿主：输入框绑信号，Watch 把每次编辑搬回 *draft。
+	draftSig := ui.NewSignal(*draft)
+	ui.Watch(draftSig.Get, func(v, _ string) { *draft = v })
+	blank := func() bool { return strings.TrimSpace(draftSig.Get()) == "" }
+	// 回看点：-1 表示不在历史里，0 是最旧的一条。
 	recall := ui.NewSignal(-1)
-	if *recall >= len(history) {
-		*recall = len(history) - 1
+	// recallTo 把第 at 条历史或空行送进输入框；提示音只响一次，所以放在这里。
+	recallTo := func(k ui.TextKey, at int) {
+		recall.Set(at)
+		if at < 0 {
+			k.SetText("")
+		} else {
+			k.SetText(history[len(history)-1-at].Text)
+		}
+		sound.Play(sound.Tick)
+		kit.Log("CommandLine", "recalled")
 	}
-	moved := ui.NewSignal[bool](false)
-	blank := strings.TrimSpace(*draft) == ""
+	// run 是回车与 Run 按钮的同一件事：清回看点、清草稿、交给宿主。
+	run := func(cmd string) {
+		recall.Set(-1)
+		*draft = ""
+		draftSig.Set("")
+		onRun(cmd)
+		sound.Play(sound.Send)
+		kit.Log("CommandLine", "ran", "runes", utf8.RuneCountInString(cmd))
+	}
 	root.Children(func() {
 		termChrome(label, fg)
 		if len(history) > 0 {
@@ -63,10 +78,8 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 				for i, k := range history {
 					entry := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5), t.Space(3))).Key(i)
 					kit.Stagger(root, entry, i).Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Children(func() { termLine(o.Prompt, o.Prompt+" "+k.Text, fg) })
 						if k.Output != "" {
-							// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 							for j, out := range linesOf(k.Output) {
 								ui.Row().Style(s.Width(s.Fill)).Children(func() { termLine(o.Prompt, out, fg) }).Key(j)
 							}
@@ -75,67 +88,46 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 				}
 			}).Key("history")
 		}
-		// Keyed: the history appearing must not move the input.
+		// 输入行不随历史出现而挪位，它在这一层总是最后一个。
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.BorderColor(fg.Alpha(0.12)), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Prompt).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInput(draft).Placeholder(o.Placeholder).Style(s.Grow(1), s.Font("monospace"), s.FontSize(t.Rem(0.85))).Label(o.Placeholder)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			in.OnChange(func() {
-				root.SetChanged()
-			})
+			in := ui.TextInput(draftSig).Placeholder(o.Placeholder)
+			// OnTextKey 只在 *TextInputElement 上，先挂键再退化成 Element 做样式。
 			in.OnTextKey(func(k ui.TextKey) bool {
 				switch {
 				case k.Key == ui.KeyEnter && k.Mods == 0:
 					if text := strings.TrimSpace(k.Text()); text != "" {
-						pending.Set(text)
-						k.SetText("")
+						run(text)
 					}
 					return true
 				case k.Key == ui.KeyUp && k.Mods == 0 && len(history) > 0:
-					if *recall < len(history)-1 {
-						*recall++
-						moved.Set(true)
-						k.SetText(history[len(history)-1-*recall].Text)
+					if at := recall.Peek(); at < len(history)-1 {
+						recallTo(k, at+1)
 					}
 					return true
 				case k.Key == ui.KeyDown && k.Mods == 0:
-					if *recall > 0 {
-						*recall--
-						moved.Set(true)
-						k.SetText(history[len(history)-1-*recall].Text)
-					} else if *recall == 0 {
-						*recall = -1
-						moved.Set(true)
-						k.SetText("")
+					if at := recall.Peek(); at > 0 {
+						recallTo(k, at-1)
+					} else if at == 0 {
+						recallTo(k, -1)
 					}
 					return true
 				}
 				return false
 			})
+			in.Style(s.Grow(1), s.Font("monospace"), s.FontSize(t.Rem(0.85))).Label(o.Placeholder)
 			send = kit.Press(ui.ButtonBase().Label(o.Run).Tooltip(o.Run).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(blank)
-			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("play")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
+			sendHot := kit.Hover(send)
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Accent.Mix(t.AccentHover, unit(sendHot.Get()))
+			}, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("play")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		}).Key("prompt")
 	})
-	if moved.Peek() {
-		moved.Set(false)
-		root.SetChanged()
-		sound.Play(sound.Tick)
-		kit.Log("CommandLine", "recalled")
-	}
-	text := pending.Peek()
-	pending.Set("")
-	if text == "" && !blank && send.Clicked() {
-		text = strings.TrimSpace(*draft)
-		*draft = ""
-	}
-	if text != "" {
-		*recall = -1
-		onRun(text)
-		root.SetChanged()
-		sound.Play(sound.Send)
-		kit.Log("CommandLine", "ran", "runes", utf8.RuneCountInString(text))
-	}
+	// 点击发生在同一轮里信号已同步：*draft 读到的就是输入框此刻的内容。
+	send.OnClick(func() {
+		if text := strings.TrimSpace(*draft); text != "" {
+			run(text)
+		}
+	})
 	return root, send
 }

@@ -1,6 +1,7 @@
 package button
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -11,8 +12,25 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CopyButton writes text and briefly shows a check.
-func CopyButton(label, text string) ui.Element {
+// copyText reads what v says now: a plain string, or a reader of one.
+func copyText[V ui.StringValue](v V) string {
+	switch x := any(v).(type) {
+	case func() string:
+		return x()
+	case interface{ Get() string }:
+		return x.Get()
+	case string:
+		return x
+	}
+	// A named string type.
+	return fmt.Sprint(v)
+}
+
+// CopyButton writes text and briefly shows a check. Given a function, signal
+// or memo, it writes what that says at the click: a read-only copy of a
+// field that the app keeps changing does. The click is the write itself, so a
+// caller must not add another OnClick: it would replace the write.
+func CopyButton[V ui.StringValue](label string, text V) ui.Element {
 	c := ui.Current()
 	copied := ui.NewSignal(false)
 	deadline := ui.NewSignal(time.Time{})
@@ -40,7 +58,7 @@ func CopyButton(label, text string) ui.Element {
 	})
 
 	b.OnClick(func() {
-		c.WriteClipboard(text)
+		c.WriteClipboard(copyText(text))
 		copied.Set(true)
 		deadline.Set(c.Now().Add(2 * time.Second))
 		sound.Play(sound.Pop)

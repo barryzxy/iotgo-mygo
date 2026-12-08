@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -39,53 +40,74 @@ func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
 	def(&o.Show, "Show values")
 	def(&o.Hide, "Hide values")
 	def(&o.Empty, "No variables")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	// 显示与否归宿主（*shown），件读镜像信号；眼睛、值文本、锁图标都跟着它变。
+	vis := live(func() bool { return *shown })
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	var toggle ui.Element
 	root.Children(func() {
 		kit.CardHead("key-round", label, func() {
-			name, glyph := o.Show, "eye"
-			if *shown {
-				name, glyph = o.Hide, "eye-off"
+			// 图标按钮的无障碍名与图形都读信号：1.0 的视图只装配一遍，
+			// 写成静态字符串就永远停在装配时的那一句。
+			name := func() string {
+				if vis.Get() {
+					return o.Hide
+				}
+				return o.Show
 			}
-			toggle = round(name, glyph).Size(t.Space(7), t.Space(7))
-			toggle.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-				return s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(*shown))
+			glyph := func() *ui.SVG {
+				if vis.Get() {
+					return icon.Must("eye-off")
+				}
+				return icon.Must("eye")
+			}
+			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(7)), s.Height(t.Space(7)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			toggle = b
+			bHot := kit.Hover(b)
+			// 底色是悬停灰与被显示时的一点强调色，两者都随信号动。
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return s.Palette.SurfaceHover.Alpha(unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.14), unit(vis.Get()))
 			}, ui.Snappy).Get))
+			b.Children(func() {
+				ui.Icon(glyph).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+			})
 		})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Children(func() {
 			if len(vars) == 0 {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)), s.Padding(t.Space(3)), s.AlignSelf(s.Center))
 			}
 			for i, v := range vars {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.25), t.Space(3)), s.BorderColor(s.Palette.
 					Border.Alpha(unit(i < len(vars)-1))), s.BorderWidth(0, 0, 1, 0)).Key(v.Key)
 				kit.Stagger(root, row, i).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(v.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted("=").Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
-					value, ink := v.Value, s.Palette.Text
-					if !*shown {
-						value, ink = mask, s.Palette.TextMuted
+					// 值与色调都随显示开关变，交给 s.Dynamic 每次重算，
+					// ContentTransition 让明文与掩码之间做一次交叉淡入。
+					value := func() string {
+						if vis.Get() {
+							return v.Value
+						}
+						return mask
 					}
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(ink), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).
+					ink := func() s.Attr {
+						if vis.Get() {
+							return s.TextColor(s.Palette.Text)
+						}
+						return s.TextColor(s.Palette.TextMuted)
+					}
+					ui.Text(value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Dynamic(ink), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{})
-					lock := ui.Icon(icon.Must("lock")).Style(s.Width(12), s.Height(12)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
-					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					lock.Style(ui.LiveOpacity(lock.AnimateTo("hidden", unit(!*shown), ui.Snappy)))
+					// 锁的淡入淡出挂在组件级动画值上，元素级 AnimateTo 已随 1.0 移除。
+					k := ui.AnimateTo(func() float32 { return unit(!vis.Get()) }, ui.Snappy)
+					ui.Icon(icon.Must("lock")).Style(s.Width(12), s.Height(12), s.NoShrink(true), s.TextColor(s.Palette.TextMuted)).Style(ui.LiveOpacity(k))
 				})
 			}
 		})
 	})
 	toggle.OnClick(func() {
 		*shown = !*shown
-		root.SetChanged()
+		vis.Set(*shown)
 		sound.Play(sound.Toggle)
 		kit.Log("Env", "shown", "on", *shown)
 	})

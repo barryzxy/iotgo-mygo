@@ -12,8 +12,28 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
+// buildOf is the build signal of the padded view made last: a 1.0 view
+// draws once and its props are plain values, so a test that changes one
+// bumps this to draw again, its own view only.
+var buildOf *ui.Signal[int]
+
+func padded(view func()) func() {
+	return func() {
+		build := ui.NewSignal(0)
+		buildOf = build
+		ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() {
+			ui.DynamicOn(build.Get, func(int) { view() })
+		})
+	}
+}
+
+// rebuilt draws the padded view again, for a prop a test changed.
+func rebuilt(tt *ui.Tester) {
+	if buildOf == nil {
+		panic("code: rebuilt before any padded view")
+	}
+	buildOf.Set(buildOf.Peek() + 1)
+	tt.Frame()
 }
 
 func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
@@ -43,12 +63,13 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 500, 400, 1) }
+func render(view func()) { ui.Render(view, 500, 400, 1) }
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	// FrameRequested 不数等着的计时器，轮询型的视图在这里仍是静止的。
+	if tt.FrameRequested() {
 		t.Errorf("%s still moving", what)
 	}
 }

@@ -1,8 +1,6 @@
 package code
 
 import (
-	"unicode/utf8"
-
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	s "github.com/egoist/mygo/style"
@@ -24,17 +22,16 @@ func CodeBlock(lang, code string, o CodeBlockOptions) (root, copy ui.Element) {
 	}
 	def(&o.Copy, "Copy")
 	def(&o.Title, lang)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Column().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(o.Title)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
-		codeHeader(o.Title, lang, func() { copy = button.CopyButton(o.Copy, code) })
+		codeHeader(o.Title, lang, func() {
+			// 点击归 CopyButton：在它身上再挂 OnClick 会把写剪贴板那一段顶掉。
+			copy = button.CopyButton(o.Copy, code)
+		})
 		codeBody(lang, code, true, nil, nil)
-	})
-	copy.OnClick(func() {
-		root.SetChanged()
-		kit.Log("CodeBlock", "copied", "runes", utf8.RuneCountInString(code))
 	})
 	return root, copy
 }
