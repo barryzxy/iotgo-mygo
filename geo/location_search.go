@@ -78,8 +78,11 @@ func LocationSearch(query *ui.Signal[string], places []Place, picked *ui.Signal[
 					on := p.Name == k.ch
 					b := kit.Press(ui.ButtonBase().Label(p.Name).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(strconv.Quote(p.Name))
 					bHot := hover(b)
+					// Palette tokens blend against black until the theme resolves them,
+					// so the hover wash and the pick tint are resolved before they mix.
 					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-						return s.Palette.SurfaceHover.Alpha(unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.1), unit(on))
+						return t.Resolve(s.Palette.SurfaceHover).Alpha(unit(bHot.Get())).
+							Mix(t.Resolve(s.Palette.Accent).Alpha(0.1), unit(on))
 					}, ui.Snappy).Get))
 					kit.Stagger(list, b, i).Children(func() {
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {

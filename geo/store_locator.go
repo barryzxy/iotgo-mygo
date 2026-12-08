@@ -109,8 +109,11 @@ func StoreLocator(stores []Store, picked *ui.Signal[string], o StoreLocatorOptio
 				on := func() bool { return s.Name == picked.Get() }
 				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(strconv.Quote(s.Name))
 				bHot := hover(b)
+				// Palette tokens blend against black until the theme resolves them,
+				// so the hover wash and the pick tint are resolved before they mix.
 				b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-					return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())).Mix(style.Palette.Accent.Alpha(0.1), unit(on()))
+					return t.Resolve(style.Palette.SurfaceHover).Alpha(unit(bHot.Get())).
+						Mix(t.Resolve(style.Palette.Accent).Alpha(0.1), unit(on()))
 				}, ui.Snappy).Get))
 				kit.Stagger(list, b, i).Children(func() {
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
