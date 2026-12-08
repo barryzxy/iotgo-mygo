@@ -45,13 +45,10 @@ func NodeSearch(st *EditorState, o NodeSearchOptions) (root ui.Element) {
 // searchHead draws the query field row with its close button.
 func searchHead(st *EditorState, o NodeSearchOptions) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(s.Width(s.Percent(100)), s.Padding(t.Space(2), t.Space(2.5)), s.Gap(t.Space(1.5)), s.Align(s.Center), s.BorderColor(s.Palette.
 		Border), s.BorderWidth(0, 0, 1, 0)).
 		Children(func() {
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.TextInput(st.Search).
 				Placeholder("Search nodes…").Style(s.Grow(1), s.MinWidth(0), s.Height(26), s.Padding(0, t.Space(2)), s.Radius(t.Radius*0.6), s.Background(s.Palette.
 				Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
@@ -68,14 +65,12 @@ func searchHead(st *EditorState, o NodeSearchOptions) {
 
 // searchRows lists up to Limit nodes whose label, id, or position match.
 func searchRows(st *EditorState, o NodeSearchOptions) {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	limit := o.Limit
 	if limit <= 0 {
 		limit = 8
 	}
 	ui.ScrollView().Style(s.Width(s.Percent(100)), s.MaxHeight(200)).Children(func() {
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Percent(100)), s.Padding(t.Space(1.5)), s.Gap(t.Space(0.5))).Children(func() {
 			// The list is what the query in the field left: the field is
 			// above and outlives this, so typing does not rebuild it. Only
@@ -93,7 +88,6 @@ func searchRows(st *EditorState, o NodeSearchOptions) {
 					// The id chip doubles as the row's unique accessible name,
 					// so hosts and tests can Find it without colliding with the
 					// node labels the canvas painter draws.
-					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					row := pressFace(ui.ButtonBase().Style(s.Width(s.Percent(100)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.SpaceBetween), s.FontSize(12), s.TextColor(s.Palette.
 						Text), s.Cursor(s.CursorPointer), s.Hover(s.Background(s.Palette.SurfaceHover))).Label(nodeTitle(n)))
 					row.Children(func() {

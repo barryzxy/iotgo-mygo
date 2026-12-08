@@ -20,7 +20,7 @@ type NodeToolbarOptions struct {
 // the whole editor subtree rebuilds in that frame, recomputing the anchor.
 func NodeToolbar(st *EditorState, o NodeToolbarOptions, content func()) (root ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	gap := o.Gap
 	if gap == 0 {
 		gap = float32(t.Space(1.5))
@@ -33,9 +33,6 @@ func NodeToolbar(st *EditorState, o NodeToolbarOptions, content func()) (root ui
 		}
 		// Anchor at the node's top-left and lift by the gap; the card is
 		// host content, so its own height and look stay the host's call.
-		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(y)).Style(s.Translate(0, -gap)).Children(content)
 	})
 	return root

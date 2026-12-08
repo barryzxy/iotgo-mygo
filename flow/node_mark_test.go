@@ -94,7 +94,7 @@ func TestBracketStaysInsideItsFrame(t *testing.T) {
 	var pal Palette
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		pal = DefaultPalette(c.Theme())
+		pal = DefaultPalette(ui.Untrack(c.Theme))
 		Diagram(DiagramProps{Doc: doc, Values: Snapshot{
 			"lock.ext":  {State: StateOn, Valid: true},
 			"lock.wind": {State: StateWarn, Valid: true},

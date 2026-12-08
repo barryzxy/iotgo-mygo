@@ -49,7 +49,7 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 	if g == nil {
 		panic("diagram: NodeEditor needs a graph")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if o.Background.A == 0 {
 		o.Background = s.Palette.Surface
 	}
@@ -58,10 +58,8 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 	}
 	root := ui.Column().Style(s.Width(s.Fill))
 	if o.Height > 0 {
-		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		root.Style(s.Height(o.Height))
 	} else {
-		// TODO(mygo 1.0): .Fill is an attribute now: put s.Fill(…) in the element's Style, given a signal or a function of the state
 		root.Style(s.Width(s.Fill), s.Height(s.Fill))
 	}
 	// The state is the editor's own, made once as the editor is: what the

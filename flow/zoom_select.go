@@ -34,11 +34,10 @@ func zoomLevels() []zoomLevel {
 
 // ZoomSelect is the dropdown that pins the camera to a chosen scale.
 func ZoomSelect(st *EditorState, o ZoomSelectOptions) (root ui.Element) {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.Open == nil {
 		panic("diagram: ZoomSelect needs Open")
 	}
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = panel(104).Style(s.Padding(t.Space(1)))
 	root.Children(func() {
 		// Collapsed, the panel still reports where the camera stands so
@@ -51,7 +50,6 @@ func ZoomSelect(st *EditorState, o ZoomSelectOptions) (root ui.Element) {
 			ui.Show(o.Open, func() {
 				for _, lv := range zoomLevels() {
 					item := lv
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					row := pressFace(ui.ButtonBase().Style(s.Width(s.Percent(100)), s.Height(24), s.Padding(0, t.Space(2)), s.Radius(t.Radius*0.6), s.Align(s.Center), s.FontSize(11.5), s.TextColor(s.Palette.
 						Text), s.Cursor(s.CursorPointer), s.Hover(s.Background(s.Palette.SurfaceHover))).Label(item.label))
 					row.OnClick(func() {

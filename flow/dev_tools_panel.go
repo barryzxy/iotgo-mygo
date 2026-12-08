@@ -21,7 +21,7 @@ type DevToolsPanelOptions struct {
 // bookkeeping and cannot drift from what the canvas actually drew.
 func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if o.Show == nil {
 		panic("diagram: DevToolsPanel needs Show")
 	}
@@ -30,7 +30,6 @@ func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 	// closed. The card is rebuilt with every edit, so what the panel was
 	// doing last is remembered in the state and not here.
 	chime(&st.devUp, o.Show)
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// Dock bottom-right: the top-left of a canvas belongs to its nodes,
 	// and an inspector that eats clicks there breaks dragging on first use.
 	ui.Show(o.Show, func() {
@@ -54,7 +53,7 @@ func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 // devHead draws the title row with its close button.
 func devHead(st *EditorState, o DevToolsPanelOptions) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(s.Width(s.Percent(100)), s.Align(s.Center), s.Justify(s.SpaceBetween)).Children(func() {
 		ui.Text("FLOW DEVTOOLS").Style(s.FontSize(10), s.FontWeight(700), s.TextColor(s.Palette.TextMuted))
 		x := pressFace(ui.ButtonBase().Style(s.Width(20), s.Height(20)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer),

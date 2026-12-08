@@ -27,15 +27,12 @@ type EditorControlsOptions struct {
 // click edits shared state and the rebuild repaints the canvas in one pass.
 func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	step := o.ZoomStep
 	if step <= 1 {
 		step = 1.2
 	}
 	l := withDefaults(o.Labels)
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Shadow(s.RGB(0, 0, 0).Alpha(0.18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Box().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Radius(t.Radius), s.Padding(t.Space(1), t.Space(1.5)), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: s.RGB(0, 0, 0).Alpha(0.18)}))
@@ -80,7 +77,7 @@ func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) 
 // nothing: a button that only sets Label is an empty square.
 func controlBtn(glyph, tip string, run func()) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	btn := pressFace(ui.ButtonBase().Style(s.Width(24), s.Height(24)).Style(s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer),
 		s.Hover(s.Background(s.Palette.SurfaceHover))).Label(tip).
 		Tooltip(tip))

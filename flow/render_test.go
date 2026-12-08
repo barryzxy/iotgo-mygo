@@ -156,7 +156,7 @@ func TestDiagramLampShowsTheState(t *testing.T) {
 	var view View
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		pal = DefaultPalette(c.Theme())
+		pal = DefaultPalette(ui.Untrack(c.Theme))
 		Diagram(DiagramProps{Doc: doc, View: &view, Resolver: func(tag string) (Value, bool) {
 			return Value{State: state, Valid: true}, true
 		}})
@@ -308,7 +308,7 @@ func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 // board as that blue.
 func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 	var pal Palette
-	tt := ui.NewTester(func() { c := ui.Current(); pal = DefaultPalette(c.Theme()) }, 200, 100)
+	tt := ui.NewTester(func() { c := ui.Current(); pal = DefaultPalette(ui.Untrack(c.Theme)) }, 200, 100)
 	tt.Frame()
 
 	seen := map[s.Color]State{}
@@ -373,7 +373,7 @@ func TestDiagramPicture(t *testing.T) {
 	var view View
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		pal := DefaultPalette(c.Theme())
+		pal := DefaultPalette(ui.Untrack(c.Theme))
 		pal.Grid = s.Hex("#17364a")
 		Diagram(DiagramProps{
 			Doc:     doc,

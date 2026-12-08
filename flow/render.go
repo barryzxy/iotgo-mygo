@@ -62,7 +62,7 @@ func (s *screen) palette() Palette {
 	if s.props.Palette != nil {
 		return *s.props.Palette
 	}
-	return DefaultPalette(c.Theme())
+	return DefaultPalette(ui.Untrack(c.Theme))
 }
 
 // build lays the screen out: a canvas that scrolls, the pipes in one paint
@@ -93,7 +93,6 @@ func (s *screen) build() ui.Element {
 			return
 		}
 		if el, ok := s.shown[at.id]; ok {
-			// TODO(mygo 1.0): ScrollIntoViewOptions has one Align for both axes in 1.0 (zero: as little as shows it): Inline was left out
 			el.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Center})
 		}
 	})
