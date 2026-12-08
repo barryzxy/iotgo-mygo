@@ -44,7 +44,6 @@ func Visualizer(label string, art *ui.Bitmap, playing bool, o VisualizerOptions)
 		}
 	}))
 	return box.Children(func() {
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		cover(art, r0*1.76).Style(s.Radius(999)).AnimatePose(s.Transform{Scale: 1 + 0.04*unit(playing)}, ui.Snappy)
 	})
 }

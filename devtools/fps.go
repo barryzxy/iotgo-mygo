@@ -52,25 +52,17 @@ func FPS(history []float64, o FPSOptions) ui.Element {
 	}
 	// Divide before the headroom factor so it cannot overflow.
 	frac := func(v float64) float32 { return float32(v / max(hi, o.Target) / 1.15) }
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(4)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleStatus)
 	root.Children(func() {
 		ui.Column().Style(s.NoShrink(true)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			n := kit.Numeric(strconv.FormatFloat(math.Round(now), 'g', 4, 64)).Style(s.FontSize(t.Rem(2)), s.FontWeight(s.Bold), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			n.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink(now) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
 			if dropped > 0 {
-				// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Chip(fmt.Sprintf(o.Low, dropped), s.Palette.Warning).Style(s.Margin(t.Space(1), 0, 0, 0))
 			}
 		})
-		// TODO(mygo 1.0): .Height(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		chart := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(t.Space(18)))
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			n := len(history)

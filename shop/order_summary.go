@@ -36,27 +36,20 @@ func OrderSummary(lines []SummaryLine, currency string, o OrderSummaryOptions) u
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(o.Title)
 	root.Children(func() {
 		kit.CardHead("receipt", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
 			for i, line := range lines {
 				row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Key(i)
 				kit.Stagger(root, row, i).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(line.Label).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					amount := signedMoney(line.Amount, currency).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{Numeric: true})
 					if line.Amount < 0 {
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						amount.Style(s.TextColor(s.Palette.Success))
 					}
 				})
 			}
 		})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Padding(t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 			ui.Text(o.Total).Style(s.FontWeight(s.Bold), s.Grow(1))
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			signedMoney(total, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.2))).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})

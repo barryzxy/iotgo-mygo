@@ -36,7 +36,6 @@ func glyph(name string, size float32) ui.Element {
 func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)}))
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
@@ -46,7 +45,6 @@ func card() ui.Element {
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -55,13 +53,9 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := grow * bar.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	col := bar.AnimateColor("ink", ink, ui.Snappy)
 	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
@@ -119,11 +113,8 @@ func ring(cx, cy, r float32) *ui.Path {
 // dial is a ring track with an arc to share.
 func dial(size, share float32, ink style.Color, inside func()) ui.Element {
 	d := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	grow := d.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	arc := grow * d.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	col := d.AnimateColor("ink", ink, ui.Snappy)
 	d.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		w := size * 0.1
@@ -188,7 +179,6 @@ func countdown(until time.Time) int64 {
 	if frac == 0 {
 		frac = time.Second
 	}
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(frac + time.Millisecond)
 	return secs
 }

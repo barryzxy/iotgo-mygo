@@ -73,7 +73,6 @@ func TestReactions(t *testing.T) {
 	items := []Reaction{{Emoji: "👍", Count: 2}, {Emoji: "🎉", Count: 1, Mine: true}}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Reactions("Reactions", &items).Changed() {
 			changed++
 		}
@@ -123,7 +122,6 @@ func TestReactionPicker(t *testing.T) {
 func TestReplyQuote(t *testing.T) {
 	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		ReplyQuote("Ana", "See you at noon", ReplyQuoteOptions{}).OnClick(func() {
 			clicked++
 		})
@@ -210,7 +208,6 @@ func TestDeletedMessage(t *testing.T) {
 func TestMention(t *testing.T) {
 	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		Mention("ana").OnClick(func() {
 			clicked++
 		})

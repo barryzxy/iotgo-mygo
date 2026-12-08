@@ -15,7 +15,6 @@ func LocationMessage(address string) ui.Element {
 		panic("chat: LocationMessage needs an address")
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Width(t.Space(70)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Width(t.Space(70)), s.Overflow(s.Clip), s.Radius(t.Radius*2), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.
 		Surface)).Role(ui.RoleGroup).Label(address)
 	return root.Children(func() {
@@ -35,11 +34,8 @@ func LocationMessage(address string) ui.Element {
 			pin := ui.Icon(icon.Must("map-pin")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Danger))
 			kit.Arrive(pin, s.Transform{Y: -t.Space(3)}, 0)
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3))).Children(func() {
 			ui.Icon(icon.Must("map-pin")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(address).Style(s.FontSize(t.Rem(0.9)))
 		})
 	})

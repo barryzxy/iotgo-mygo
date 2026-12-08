@@ -17,7 +17,6 @@ type Column struct {
 	End bool
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // TableOptions tune a Table.
 type TableOptions struct {
 	// Empty shows while there are no rows.
@@ -47,8 +46,6 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 	root := frame(label)
 	list := o.State
 	if list == nil {
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 		list = ui.NewSignal(ui.ListState{})
 	}
 	row := func(i int) {
@@ -57,8 +54,6 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 	if o.Fill && o.Height == 0 {
 		// A list needs a box to scroll in, so the table takes its share
 		// of the room rather than the height its rows happen to need.
-		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 		root.Style(s.Grow(1)).Style(s.MinHeight(0))
 	}
 	root.Children(func() {
@@ -73,14 +68,12 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 		}
 		picks(rows, root, list, o)
 		if n == 0 {
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Empty).Style(s.Padding(t.Space(3)))
 		}
 	})
 	return root
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // picks turns the list's notices into the options' callbacks. A table that
 // shows every row has no list to ask, so it reports nothing.
 func picks(rows, root ui.Element, list *ui.ListState, o TableOptions) {

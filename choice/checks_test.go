@@ -12,7 +12,6 @@ import (
 func TestCheck(t *testing.T) {
 	on, changes := false, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Check("Sync", &on).OnChange(func() { changes++ })
 	}, 200, 80)
 	before := baseline()
@@ -44,7 +43,6 @@ func TestCheckGroup(t *testing.T) {
 	sel := []string{"Mail"}
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		CheckboxGroup([]string{"Mail", "Calendar", "Messages"}, &sel, CheckboxGroupOptions{AllLabel: "Everything"}).OnChange(func() { changes++ })
 	}, 300, 200)
 	before := baseline()
@@ -88,7 +86,6 @@ func TestToggle(t *testing.T) {
 func TestToggleRow(t *testing.T) {
 	on, changes := true, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		ToggleRow("Sounds", "Play cues on actions.", &on).OnChange(func() { changes++ })
 	}, 360, 100)
 	before := baseline()
@@ -105,7 +102,6 @@ func TestOptions(t *testing.T) {
 	plan, seats, changes := "Free", "One", 0
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Gap(8)).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			RadioGroup("Plan", []string{"Free", "Pro"}, &plan, RadioGroupOptions{Row: true}).OnChange(func() { changes++ })
 			OptionCard("Team", "For five or more.", "Team", &seats)
 		})

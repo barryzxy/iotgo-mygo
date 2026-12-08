@@ -52,7 +52,6 @@ func TestSpotlightSearch(t *testing.T) {
 	groups := []ResultGroup{{"Files", []string{"main.go", "notes.md"}}, {"People", []string{"Ada", "Alan"}}}
 	chosen, open, changed := [2]int{-1, -1}, true, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		SpotlightSearch("Search", groups, &chosen, &open, SpotlightSearchOptions{}).OnChange(func() { changed++ })
 	}, 800, 600)
 	if !tt.HasText("Files") || !tt.HasText("People") {
@@ -80,7 +79,6 @@ func TestLightbox(t *testing.T) {
 	imgs := []*ui.Bitmap{ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 8))), ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 8)))}
 	at, open, changed := 0, true, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Lightbox("Photos", imgs, []string{"Beach", "Hills"}, &at, &open, LightboxOptions{}).OnChange(func() { changed++ })
 	}, 800, 600)
 	before := baseline()

@@ -37,7 +37,6 @@ func glyph(name string, size float32) ui.Element {
 func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)}))
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
@@ -47,7 +46,6 @@ func card() ui.Element {
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -56,13 +54,9 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := grow * bar.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	col := bar.AnimateColor("ink", ink, ui.Snappy)
 	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
@@ -185,7 +179,6 @@ func face(k Card, w float32) {
 	c := ui.Current()
 	t := c.Theme()
 	ink := suitInk(t, k.Suit)
-	// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(w*0.06), style.Align(style.Start), style.TextColor(ink)).Children(func() {
 		ui.Column().Style(style.Align(style.Center), style.Gap(0), style.NoShrink(true)).Children(func() {
 			ui.Text(k.Rank).Style(style.FontSize(w*0.2), style.FontWeight(style.Bold), style.NoShrink(true))
@@ -199,7 +192,6 @@ func face(k Card, w float32) {
 func back() {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(t.Space(1))).Children(func() {
 		b := ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(t.Radius*0.6), style.Background(style.Palette.Accent), style.Align(style.Center), style.Justify(style.Center))
 		b.Draw(kit.Inside(t.Radius*0.6, func(p *ui.Painter, r ui.Rect) {
@@ -230,7 +222,6 @@ func countdown(until time.Time) int64 {
 	if frac == 0 {
 		frac = time.Second
 	}
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(frac + time.Millisecond)
 	return secs
 }

@@ -27,8 +27,6 @@ func FileField(label string, path *string, o FileFieldOptions) (root, browse ui.
 	def(&o.Browse, "Browse")
 	def(&o.Remove, "Remove file")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Label(label).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius))
 	border := s.Palette.Border
 	if root.FileDragOver() {
@@ -38,13 +36,11 @@ func FileField(label string, path *string, o FileFieldOptions) (root, browse ui.
 	take(root, path, root.DroppedFiles(), "FileField")
 	root.Children(func() {
 		ui.Icon(icon.Must("paperclip")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *path == "" {
 			ui.Text(o.Empty).Style(s.Grow(1), s.SingleLine(true), s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
 		} else {
 			ui.Text(filepath.Base(*path)).Style(s.Grow(1), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		}
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		cross(o.Remove).OnClick(func() {
 			if *path != "" {
 				*path = ""

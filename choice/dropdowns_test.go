@@ -13,7 +13,6 @@ import (
 func TestDropdown(t *testing.T) {
 	plan, changes := "Free", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Dropdown("Plan", []string{"Free", "Pro", "Team"}, &plan).OnChange(func() { changes++ })
 	}, 300, 260)
 	click(t, tt, "Plan")
@@ -37,7 +36,6 @@ func TestMultiDropdown(t *testing.T) {
 	var sel []string
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		MultiDropdown("Labels", []string{"Bug", "Docs", "UI"}, &sel).OnChange(func() { changes++ })
 	}, 300, 260)
 	click(t, tt, "Labels")
@@ -118,7 +116,6 @@ func TestGroupedDropdown(t *testing.T) {
 func TestSearchDropdown(t *testing.T) {
 	lang, changes := "Go", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		SearchDropdown("Language", []string{"Go", "Rust", "Ruby"}, &lang, SearchDropdownOptions{Empty: "Nothing"}).OnChange(func() { changes++ })
 	}, 300, 300)
 	click(t, tt, "Language")
@@ -201,7 +198,6 @@ func TestTransfer(t *testing.T) {
 	left, right := []string{"Alpha", "Beta"}, []string{"Gamma"}
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		Transfer(&left, &right, TransferOptions{RightTitle: "Picked"}).OnChange(func() { changes++ })
 	}, 500, 260)
 	find(t, tt, "Available")

@@ -34,7 +34,6 @@ func StatList(label string, stats []Stat) ui.Element {
 		for _, s := range stats {
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(theme.InsetRow.Pad())).Children(func() {
 				kit.Muted(s.Label).Style(style.Grow(1))
-				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				motion.RollingDigits(s.Value).Style(style.FontSize(t.Rem(1)))
 				if s.Unit != "" {
 					kit.Muted(s.Unit)

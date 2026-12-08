@@ -35,33 +35,24 @@ func Latency(p50, p95, p99 float64, o LatencyOptions) ui.Element {
 	root := card()
 	root.Children(func() {
 		kit.CardHead("timer", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad())).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			tiles := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 			tiles.Children(func() {
 				for i, row := range rows {
 					box := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(s.Palette.Surface)).Key(i)
 					kit.Stagger(tiles, box, i).Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .Background(row.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(row.ink))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(row.name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 						})
-						// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(duration(row.value)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.Width(s.Fill), s.SingleLine(true)).
 							ContentTransition(ui.ContentTransition{Numeric: true})
 					})
 				}
 			})
-			// TODO(mygo 1.0): .Height(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			track := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(5)))
 			xs := make([]float32, len(rows))
 			for i, row := range rows {
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				xs[i] = track.AnimateTo(fmt.Sprint("x", i), float32(row.value/scale), ui.Smooth)
 			}
 			track.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

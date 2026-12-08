@@ -84,7 +84,6 @@ func TestSplitPaneKeepsChainedLimits(t *testing.T) {
 	size := float32(300)
 	tt := ui.NewTester(func() {
 		first, second := splitPanes()
-		// TODO(mygo 1.0): SplitLimits is a split's .Limits in 1.0, called before Style
 		SplitPane(&size, first, second).
 			Limits(ui.SplitLimits{FirstMin: 180, SecondMin: 360}).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 900, 200)
@@ -117,7 +116,6 @@ func TestSplitPaneDoubleClickResets(t *testing.T) {
 	size := float32(300)
 	tt := ui.NewTester(func() {
 		first, second := splitPanes()
-		// TODO(mygo 1.0): SplitReset is a split's .Reset in 1.0, called before Style
 		SplitPane(&size, first, second).Reset(220).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 800, 200)
 	tt.PressButton(point(302, 100), 0, 2)

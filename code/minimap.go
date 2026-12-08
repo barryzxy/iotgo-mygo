@@ -36,22 +36,17 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 	}
 	t := c.Theme()
 	size("Minimap", &o.Height, t.Space(60))
-	// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(24)), style.Height(o.Height), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.
 		Surface), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Role(ui.RoleSlider).Range(0, float64(n-visible), float64(*at)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	height := ui.NewSignal[float32](o.Height)
 	pressY := ui.NewSignal[float32](-1)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	dragOffset := ui.NewSignal(0)
 	kit.Settle(root, []float32{height.Peek()}, func() []float32 { return []float32{root.LayoutBounds().H} })
 	if got := root.LayoutBounds().H; got > 0 {
 		height.Set(got)
 	}
 	runs := mapRuns(lang, lines)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	frac := root.AnimateTo("at", float32(*at)/float32(n), ui.Snappy)
 	span := float32(visible) / float32(n)
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
@@ -68,7 +63,6 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 		p.Fill(box, style.Palette.Accent.Alpha(0.14), 0)
 		p.Border(box, style.Palette.Accent.Alpha(0.5), 1, 0)
 	}))
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 	root.HandleInput(func(ev ui.InputEvent) bool {
 		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
 			pressY.Set(ev.Y)
@@ -82,7 +76,6 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 		}
 		pressY.Set(-1)
 	}
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	if _, dy, held := root.Dragged(); held {
 		*dragOffset += dy * float32(n) / height.Peek()
 		steps := int(*dragOffset)
@@ -104,7 +97,6 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 		sound.Play(sound.Tick)
 		kit.Log("Minimap", event, "at", *at)
 	}
-	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 	switch {
 	case root.Shortcut(0, ui.KeyDown), root.Shortcut(0, ui.KeyRight):
 		move(*at+1, "down")

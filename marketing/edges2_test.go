@@ -105,7 +105,6 @@ func TestStaggerDelays(t *testing.T) {
 func TestCareersReportsOnlyChanges(t *testing.T) {
 	roles, opened, team, changes := testRoles(), "", "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Careers(roles, &opened, CareersOptions{Team: &team}).Changed() {
 			changes++
 		}

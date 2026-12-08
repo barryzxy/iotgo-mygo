@@ -26,8 +26,6 @@ func TestDataTable(t *testing.T) {
 			}
 			return 0
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if Table("People", cols, len(rows), &sort, func(r, col int) { ui.Text(rows[r][col]) }, TableOptions{}).Changed() {
 			changed++
 		}
@@ -62,7 +60,6 @@ func TestDataTable(t *testing.T) {
 func TestDataTableSelection(t *testing.T) {
 	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
 	choice, picked := -1, 0
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Selected: &choice}
 	tt := ui.NewTester(func() {
 		list.Label = func(i int) string { return people[i][0] }
@@ -91,13 +88,10 @@ func compare(a, b string) int {
 }
 
 func TestSelectTable(t *testing.T) {
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var chosen ui.Selection[int]
 	changed := 0
 	cols := []Column{{Title: "Name"}}
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if SelectTable("People", cols, 3, &chosen, func(r, _ int) { ui.Text(people[r][0]) }, SelectTableOptions{}).Changed() {
 			changed++
 		}
@@ -119,7 +113,6 @@ func TestSelectTable(t *testing.T) {
 }
 
 func TestExpandTable(t *testing.T) {
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[int]
 	tt := ui.NewTester(func() {
 		ExpandTable("People", []Column{{Title: "Name"}}, 3, &open, func(r, _ int) { ui.Text(people[r][0]) },
@@ -149,7 +142,6 @@ func TestEditTable(t *testing.T) {
 	at, changed := [2]int{-1, -1}, 0
 	cols := []Column{{Title: "Name"}, {Title: "Age"}}
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if EditTable("People", cols, rows, &at, EditTableOptions{}).Changed() {
 			changed++
 		}
@@ -190,7 +182,6 @@ func TestEditTable(t *testing.T) {
 
 func TestTreeTable(t *testing.T) {
 	rows := []TreeRow{{Cells: []string{"src", "2"}, Children: []TreeRow{{Cells: []string{"main.go", "1"}}}}, {Cells: []string{"go.mod", "1"}}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	tt := ui.NewTester(func() {
 		TreeTable("Files", []Column{{Title: "Name"}, {Title: "Files", Width: 60}}, rows, &open, TreeTableOptions{})
@@ -279,7 +270,6 @@ func TestSpreadsheet(t *testing.T) {
 	cells := [][]string{{"1", "2"}, {"3", "4"}}
 	at, changed := [2]int{0, 0}, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Spreadsheet("Sheet", cells, &at).Changed() {
 			changed++
 		}

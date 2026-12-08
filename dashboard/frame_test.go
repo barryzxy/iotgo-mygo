@@ -11,8 +11,6 @@ import (
 func TestWidgetFrameMenuSurvivesNote(t *testing.T) {
 	note, changes := "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if WidgetFrame("Signups", WidgetFrameOptions{Note: note}, func() { ui.Text("1,246") }).Changed() {
 			changes++
 		}

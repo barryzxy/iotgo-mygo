@@ -12,11 +12,9 @@ import (
 
 func TestCheckTree(t *testing.T) {
 	nodes := []Node{{"Fruit", []Node{{"Apple", nil}, {"Pear", nil}}}, {"Kale", nil}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var checked ui.Selection[string]
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CheckTree("Food", nodes, &checked).Changed() {
 			changed++
 		}
@@ -42,7 +40,6 @@ func TestCheckTree(t *testing.T) {
 
 func TestDirTree(t *testing.T) {
 	dirs := []Dir{{"src", 12, []Dir{{"lib", 4, nil}}}, {"docs", 3, nil}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() { DirTree("Files", dirs, &open, &chosen, DirTreeOptions{}) }, 400, 400)
@@ -79,7 +76,6 @@ func TestTree(t *testing.T) {
 			{Key: "n2", Name: "5060", Trailing: func() {
 				cell := ui.Row().Label("Jump to line 3").Style(style.Gap(3), style.Padding(1, 5), style.Radius(7), style.Cursor(style.CursorPointer))
 				cell.Children(func() { ui.Text("Line 3").Style(style.FontSize(10)) })
-				// TODO(mygo 1.0): this handler changes hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				cell.OnClick(func() {
 					hits++
 				})
@@ -87,7 +83,6 @@ func TestTree(t *testing.T) {
 		}},
 		{Key: "f2", Name: "Sites", Folder: true, Count: 0, ShowCount: true},
 	}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() { Tree("Notes", items, &open, &chosen, TreeOptions{}) }, 400, 400)
@@ -142,7 +137,6 @@ func TestTree(t *testing.T) {
 // note was deleted, the folder shut, the filter moved on.
 func TestTreeStale(t *testing.T) {
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Children: []Item{{Key: "n1", Name: "502"}}}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	// A choice that no longer has a row must sit the cursor on none. Leaving
 	// it at zero makes the first row already selected, so the first click on
@@ -165,7 +159,6 @@ func TestTreeStale(t *testing.T) {
 
 // TestTreeEmpty checks a column with nothing in it still says something.
 func TestTreeEmpty(t *testing.T) {
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() {
@@ -182,10 +175,8 @@ func TestTreeEmpty(t *testing.T) {
 // inside it. The arrow is where that fold gets opened, so it has to stand
 // there even when this frame carries no children at all.
 func TestTreeKids(t *testing.T) {
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	var st ui.ListState
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Kids: true}, {Key: "n9", Name: "502"}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() {
@@ -214,7 +205,6 @@ func TestJSONTree(t *testing.T) {
 		t.Fatal(err)
 	}
 	th := ui.LightTheme()
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	tt := ui.NewTester(func() { JSONTree("Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
 	if !tt.HasText("{5}") || tt.HasText(`"Ada"`) {
@@ -255,7 +245,6 @@ func TestKVTable(t *testing.T) {
 	pairs := []Pair{{"Host", "a.dev"}, {"Port", "443"}}
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if KVTable("Server", pairs, KVTableOptions{}).Changed() {
 			changed++
 		}
@@ -285,7 +274,6 @@ func TestPropertyGrid(t *testing.T) {
 	name, visible, size := "Box", false, 10.0
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if PropertyGrid("Layer", []Property{{Name: "Name", Value: &name}, {Name: "Visible", Value: &visible},
 			{Name: "Size", Value: &size, Min: 0, Max: 100}}).Changed() {
 			changed++
@@ -337,7 +325,6 @@ func TestTreeDragRows(t *testing.T) {
 		{Key: "n1", Name: "Note"},
 	}
 	var dropped []string
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() {
@@ -390,7 +377,6 @@ func TestTreeRowMenu(t *testing.T) {
 		{Key: "f1", Name: "Ports", Folder: true},
 		{Key: "n1", Name: "Note"},
 	}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() {
@@ -456,7 +442,6 @@ func TestTreeRowMenuKey(t *testing.T) {
 		{Key: "f1", Name: "Ports", Folder: true},
 		{Key: "n1", Name: "Note"},
 	}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
 	tt := ui.NewTester(func() {

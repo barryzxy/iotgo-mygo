@@ -13,7 +13,6 @@ func TestMonthCalendar(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Calendar(&date, CalendarOptions{}).Changed() {
 			changed++
 		}
@@ -124,7 +123,6 @@ func TestWeekPicker(t *testing.T) {
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		first = c.Region().FirstWeekday
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if WeekPicker(&week, WeekPickerOptions{}).Changed() {
 			changed++
 		}
@@ -141,7 +139,6 @@ func TestDateRangePicker(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if DateRangePicker("Trip", &start, &end, DateRangePickerOptions{}).Changed() {
 			changed++
 		}

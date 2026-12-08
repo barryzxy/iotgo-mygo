@@ -15,11 +15,9 @@ func TestCalloutPopover(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
 		a := ui.ButtonBase().Label("Tip").Style(s.Width(80), s.Height(32))
-		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		a.OnClick(func() {
 			open = !open
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		CalloutPopover(a, &open, feedback.ToneDanger, "Careful", "This cannot be undone.").OnChange(func() { changed++ })
 	}, 500, 400)
 	before := baseline()
@@ -66,7 +64,6 @@ func TestConfirmPopover(t *testing.T) {
 	open, yes := false, 0
 	tt := ui.NewTester(func() {
 		a := ui.ButtonBase().Label("Delete file").Style(s.Width(120), s.Height(32))
-		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		a.OnClick(func() {
 			open = !open
 		})

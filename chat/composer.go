@@ -27,17 +27,13 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 	def(&o.Attach, "Attach")
 	def(&o.Send, "Send")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.NewSignal[string]("")
 	blank := strings.TrimSpace(*draft) == ""
 	root.Children(func() {
 		attach = round(o.Attach, "paperclip")
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextAreaBase(draft).Lines(1, 6).Placeholder(o.Placeholder).OnTextKey(func(k ui.TextKey) bool {
 			if k.Key != ui.KeyEnter || k.Mods != 0 {
 				return false
@@ -49,7 +45,6 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 			return true
 		}).Style(s.Grow(1), s.Padding(t.Space(1.5), 0)).Label(o.Placeholder)
 
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		in.OnChange(func() {
 			root.SetChanged()
 		})

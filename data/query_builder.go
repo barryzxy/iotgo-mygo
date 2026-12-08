@@ -58,26 +58,16 @@ func QueryBuilder(label string, fields, ops []string, q *Query, o QueryBuilderOp
 	}
 	var group func(g *Query, depth int) bool
 	group = func(g *Query, depth int) (gone bool) {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(style.Palette.Surface.Alpha(0.5 * unit(depth > 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		box := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(theme.InsetCard.Pad()), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.
 			Surface.Alpha(0.5*unit(depth > 0))))
 		kit.Arrive(box, style.Transform{Y: t.Space(2)}, 0).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 				for i, name := range []string{o.All, o.Any} {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 
 					on := g.Any == (i == 1)
-					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(name).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(999)).Checked(on)).Key(i)
 
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Accent, unit(on)) }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(t.AccentText, unit(on)) }, ui.Snappy).Get)).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					b.OnClick(func() {
 						if !on {
 							g.Any = i == 1

@@ -61,7 +61,6 @@ func TestEqualizer(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
 		c := ui.Current()
 		acc, curve = rgba(s.Palette.Accent), c.Theme().Space(16)
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Equalizer("EQ", []string{"60 Hz", "1 kHz", "8 kHz"}, gains, EqualizerOptions{}).Changed() {
 			changed++
 		}
@@ -101,7 +100,6 @@ func TestEqualizer(t *testing.T) {
 func TestTuner(t *testing.T) {
 	f, changed := 98.0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Tuner("Radio", &f, 87.5, 108, TunerOptions{}).Changed() {
 			changed++
 		}

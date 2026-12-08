@@ -95,22 +95,15 @@ func PullRequest(pr PR, o PullRequestOptions) ui.Element {
 	root := kit.Card().Style(style.Width(style.Fill)).Label(pr.Title)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Padding(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).
 				Children(func() { ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)) })
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 					ui.Text(pr.Title).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0))
 					kit.Muted("#" + strconv.Itoa(pr.Number)).Style(style.NoShrink(true))
 				})
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(pr.Author).Style(style.FontSize(t.Rem(0.8)), style.NoShrink(true))
 					branchChip(pr.Head)
 					ui.Icon(icon.Must("arrow-right")).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.TextMuted))
@@ -119,17 +112,13 @@ func PullRequest(pr PR, o PullRequestOptions) ui.Element {
 			})
 			kit.Chip(name, ink)
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.Background(style.Palette.Surface), style.BorderColor(style.Palette.
 			Border), style.BorderWidth(1, 0, 0, 0)).Children(func() {
 			if len(pr.Checks) > 0 {
 				checkTally(pr.Checks, o.Passing)
 			}
 			ui.Box().Style(style.Grow(1))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric("+"+strconv.Itoa(pr.Added)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Success), style.NoShrink(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric("−"+strconv.Itoa(pr.Removed)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Danger), style.NoShrink(true))
 			if len(pr.Reviewers) > 0 {
 				display.AvatarGroup(pr.Reviewers, display.AvatarGroupOptions{})
@@ -142,9 +131,6 @@ func PullRequest(pr PR, o PullRequestOptions) ui.Element {
 func branchChip(name string) {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.Accent), style.NoShrink(true), style.Padding(0, t.Space(1.5)), style.Radius(t.Radius), style.Background(style.Palette.
 		Accent.Alpha(0.1)))
 }
@@ -160,7 +146,6 @@ func checkTally(checks []Check, format string) {
 	bar := ui.Box().Style(style.Width(t.Space(20)), style.Height(t.Space(1.5))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.Border))
 	pulse := float32(1)
 	if n[CheckPending] > 0 {
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		pulse = 0.45 + 0.55*float32(1-2*abs(bar.Loop("pulse", 1200*time.Millisecond, ui.Linear)-0.5))
 	}
 	inks := [checkStateCount]style.Color{CheckPending: style.Palette.Warning.Alpha(pulse), CheckPass: style.Palette.Success, CheckFail: style.Palette.Danger}
@@ -173,6 +158,5 @@ func checkTally(checks []Check, format string) {
 			}
 		}
 	}))
-	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	kit.Muted(fmt.Sprintf(format, n[CheckPass], len(checks))).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 }

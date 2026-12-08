@@ -39,18 +39,13 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 	root := card()
 	root.Children(func() {
 		kit.CardHead("door-open", o.Title, nil)
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3), t.Space(3), t.Space(3)), s.Gap(t.Space(1.5)))
 		list.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
-				// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(22)), s.NoShrink(true))
 				ui.Row().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 					for h := o.From; h < o.To; h++ {
 						ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(fmt.Sprintf("%02d", h)).Style(s.FontSize(t.Rem(0.6)))
 						})
 					}
@@ -63,16 +58,10 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 				validEvents("ResourceRows", resource.Events)
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
-					// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(t.Space(22)), s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 						glyph("door-closed", 14)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(resource.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Text), s.SingleLine(true), s.Grow(1), s.MinWidth(0))
 					})
-					// TODO(mygo 1.0): .Height(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					track := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(t.Space(10)), s.Radius(t.Space(1)), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover.Alpha(0.5)))
 					w := track.LayoutBounds().W
 					kit.Settle(track, []float32{w}, func() []float32 { return []float32{track.LayoutBounds().W} })

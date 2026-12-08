@@ -27,7 +27,6 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 	}
 	unique("Whiteboard", ids)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(80)), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	step := t.Space(5)
@@ -40,19 +39,12 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 		}
 	}))
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, note := range *notes {
 			if note.ID == "" || note.Text == "" || note.X < 0 || note.X > 1 || note.Y < 0 || note.Y > 1 || !finite(note.X) || !finite(note.Y) {
 				panic(fmt.Sprintf("project: Whiteboard has an invalid note %q", note.ID))
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 
 			ink := labelInk(t, note.ID)
-			// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(t.Background.Mix(ink, 0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Border(ink.Alpha(0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			card := ui.ButtonBase().Style(style.Position(style.Absolute), style.Width(t.Space(36)), style.Padding(t.Space(2.5)), style.Radius(t.Space(1)), style.Background(t.Background.Mix(ink, 0.16)), style.BorderWidth(1), style.BorderColor(ink.Alpha(0.35)), style.Cursor(style.CursorGrab)).Focusable().Label(note.Text).Key(note.ID)
 
 			room := func() []float32 {
@@ -70,22 +62,14 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 			}
 			(*notes)[i].X = max(0, min(xLimit, (*notes)[i].X))
 			(*notes)[i].Y = max(0, min(yLimit, (*notes)[i].Y))
-			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 			card.Style(style.Left(float32((*notes)[i].X) * used[0])).Style(style.Top(float32((*notes)[i].Y) * used[1]))
-			// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 			dx, dy, held := card.Dragged()
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			lift := card.AnimateTo("lift", unit(held), ui.Snappy)
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			card.AnimatePose(style.Transform{Scale: 1 + 0.03*unit(held)}, ui.Snappy)
-			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 			card.Style(style.Shadow(style.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 9*lift, Spread: 0, Color: kit.Shade(0.06 + 0.08*lift)}))
 			card.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(note.Text).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill))
 			})
-			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 			moved := ui.NewSignal[bool](false)
 			if held {
 				if used[0] > 0 && used[1] > 0 && (dx != 0 || dy != 0) {

@@ -21,14 +21,11 @@ func Hearts(lives, most int, o HeartsOptions) ui.Element {
 	def(&o.Label, "%d of %d lives")
 	t := c.Theme()
 	size := t.Space(9)
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Wrap(true), s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleMeter).Label(fmt.Sprintf(o.Label, lives, most))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	born := ui.NewSignal(c.Now())
 	// Hearts built in the first instant appear still.
 	settled := c.Now().Sub(*born) > 50*time.Millisecond
 	if !settled {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(51*time.Millisecond - c.Now().Sub(*born))
 	}
 	root.Children(func() {
@@ -48,7 +45,6 @@ func Hearts(lives, most int, o HeartsOptions) ui.Element {
 			}
 			split := float32(1)
 			if settled {
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				split = h.Keyframes("break", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			}
 			h.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

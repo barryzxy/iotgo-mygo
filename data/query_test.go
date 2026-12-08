@@ -13,7 +13,6 @@ func TestFilterBuilder(t *testing.T) {
 	var rs []Rule
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if FilterBuilder("Filters", fields, ops, &rs, FilterBuilderOptions{}).Changed() {
 			changed++
 		}
@@ -49,7 +48,6 @@ func TestQueryBuilder(t *testing.T) {
 	q := Query{Rules: []Rule{{"Name", "is", "Ada"}}}
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{}).Changed() {
 			changed++
 		}
@@ -76,7 +74,6 @@ func TestQueryBuilder(t *testing.T) {
 
 func TestFacets(t *testing.T) {
 	facets := []Facet{{"Color", []FacetOption{{"Red", 12}, {"Blue", 3}}}, {"Size", []FacetOption{{"Red", 1}}}}
-	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var chosen ui.Selection[string]
 	tt := ui.NewTester(func() { Facets("Filters", facets, &chosen) }, 400, 400)
 	if !tt.HasText("12") {

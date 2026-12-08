@@ -22,7 +22,6 @@ func Bubble(m Message, o BubbleOptions) ui.Element {
 	return root.Children(func() {
 		ui.Text(m.Text)
 		if o.ShowTime {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(when(m.At)).Style(s.FontSize(t.Rem(0.75)), s.AlignSelf(s.End), s.Opacity(0.7)).
 				ContentTransition(ui.ContentTransition{})
 		}

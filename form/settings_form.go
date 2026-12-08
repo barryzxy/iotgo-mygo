@@ -43,7 +43,6 @@ func SettingsForm(groups []SettingGroup) ui.Element {
 		}
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(6)))
 	return root.Children(func() {
 		for _, g := range groups {
@@ -87,20 +86,16 @@ func settingRow(s Setting) bool {
 	c := ui.Current()
 	t := c.Theme()
 	if s.On != nil {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		return choice.ToggleRow(s.Title, s.Description, s.On).Changed()
 	}
 	edited := false
 	text := func() {
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		col := ui.Column().Style(style.Gap(t.Space(0.5)))
 		if s.Stacked {
 			// Stacked rows give the text the whole line; beside a control the column
 			// only takes what is left over.
-			// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 			col = col.Style(style.Width(style.Fill))
 		} else {
-			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			col = col.Style(style.Grow(1))
 		}
 		col.Children(func() {
@@ -121,14 +116,11 @@ func settingRow(s Setting) bool {
 			edited = field.Changed() || field.Clicked()
 			return
 		}
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		edited = choice.Dropdown(s.Title, s.Choices, s.Choice).Changed()
 	}
 	if s.Stacked {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0), style.Gap(t.Space(2))).Children(draw)
 	} else {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(draw)
 	}
 	return edited

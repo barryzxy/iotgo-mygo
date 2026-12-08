@@ -197,44 +197,31 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 	pad := max(3, round(row*0.6))
 	dot := round(pal.DotSize * zoom)
 
-	// TODO(mygo 1.0): .Padding(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	body := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(pad, pad, pad, pad), style.Gap(gap))
 	switch n.Shape {
 	case ShapeGroup:
-		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 		body.Style(style.Justify(style.Start)).Style(style.Align(style.Start))
 	case ShapePath:
-		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 		body.Style(style.Justify(style.End)).Style(style.Align(style.Center))
 	default:
-		// TODO(mygo 1.0): .Center is an attribute now: put s.Center(…) in the element's Style, given a signal or a function of the state
 		body.Style(style.Align(style.Center), style.Justify(style.Center))
 	}
 	body.Children(func() {
 		if n.Title != "" {
-			// TODO(mygo 1.0): .FontSize(title) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(np.Text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			text := ui.Text(n.Title).Style(style.FontSize(title), style.TextColor(np.Text), style.TextAlign(style.Center))
 			if n.Shape == ShapeGroup {
 				// A frame's name is written across the top of it, as a
 				// legend is, rather than beside the parts it holds.
-				// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 				text = text.Style(style.Width(style.Fill))
 			}
 		}
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case n.RowLayout == RowBracket && len(nv.rows) > 1:
 			// The bracket and the shares under it are laid over the whole
 			// inside of the frame, so a frame that is not stretched by its
 			// parent still asks for its full width.
-			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Key("rows").Style(style.Width(style.Fill), style.Gap(gap)).Children(func() {
 				line := max(1, round(pal.PipeWidth*zoom*0.5))
-				// TODO(mygo 1.0): .Height(round(dot * 2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Key("bracket").Style(style.Width(style.Fill), style.Height(round(dot*2))).Draw(func(p *ui.Painter, r ui.Rect) {
 					for _, seg := range bracketSegs(r.W, r.H, len(nv.rows)) {
 						p.Line(r.X+seg[0], r.Y+seg[1], r.X+seg[2], r.Y+seg[3], line, pal.Pipe)
@@ -259,10 +246,8 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 				widths[i] = rowWidth(r, row, gap, dot)
 			}
 			cols := gridColumns(widths, box.W-pad*2, gap*2)
-			// TODO(mygo 1.0): .Gap(gap * 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Key("rows").Style(style.Width(style.Fill), style.Gap(gap*2), style.Align(style.Start)).Children(func() {
 				for col := range cols {
-					// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					cell := ui.Column().Key(-col-1).Style(style.Grow(1), style.MinWidth(0), style.Gap(gap))
 					cell.Children(func() {
 						for i := col; i < len(nv.rows); i += cols {
@@ -281,8 +266,6 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 	if n.Tag != "" && n.Shape != ShapeGroup {
 		x, y := markAt(&n, ui.Rect{W: box.W, H: box.H}, radius, dot, pad)
 		lamp = Point{X: x, Y: y}
-		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		stateDot("own", func() State { return stateOf(s.valuesNow().value(n.Tag)) }, pal, dot).Style(style.Position(style.Absolute), style.Left(x), style.Top(y))
 	}
 	if marks(nv.quality) {
@@ -295,8 +278,6 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 			taken = []Point{lamp}
 		}
 		x, y := markAt(&n, ui.Rect{W: box.W, H: box.H}, radius, size, pad, taken...)
-		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		qualityMark(nv.quality, pal, size).Style(style.Position(style.Absolute), style.Left(x), style.Top(y))
 	}
 }
@@ -315,8 +296,6 @@ func qualityMark(q uint8, pal Palette, size float32) ui.Element {
 		color = pal.StateWarn
 	}
 	line := max(1, round(size/6))
-	// TODO(mygo 1.0): .Border(color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Background(color.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Box().Key("quality").Style(style.Width(size), style.Height(size)).Style(style.BorderWidth(line), style.BorderColor(color), style.Background(color.Alpha(0.12))).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			right, bottom := r.X+r.W, r.Y+r.H
@@ -336,26 +315,20 @@ func qualityMark(q uint8, pal Palette, size float32) ui.Element {
 func (s *screen) buildRow(i int, r rowView, size, gap, dot float32, pal Palette, compact bool) {
 	line := ui.Row().Key(i).Style(style.Gap(gap), style.Align(style.Center))
 	if !compact {
-		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 		line = line.Style(style.Width(style.Fill))
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if r.kind == RowIndicator {
 		line.Children(func() {
 			stateDot("dot", func() State { return stateOf(s.valuesNow().value(r.tag)) }, pal, dot)
-			// TODO(mygo 1.0): .TextColor(r.color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(r.label).Style(style.FontSize(size), style.TextColor(r.color))
 		})
 		return
 	}
-	// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 	line.Style(style.Justify(style.SpaceBetween)).Children(func() {
-		// TODO(mygo 1.0): .TextColor(r.color.Alpha(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(r.label).Style(style.FontSize(size), style.TextColor(r.color.Alpha(0.75)), style.Grow(1), style.MinWidth(0))
 		if r.kind == RowTrend {
 			trendMark(r.trend, size, r.color)
 		}
-		// TODO(mygo 1.0): .TextColor(r.color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(r.text).Style(style.FontSize(size), style.TextColor(r.color), style.NoWrap(true))
 	})
 }
@@ -368,10 +341,8 @@ func (s *screen) buildRow(i int, r rowView, size, gap, dot float32, pal Palette,
 // between rather than a value fixed when the lamp was made.
 func stateDot(key any, at func() State, pal Palette, size float32) ui.Element {
 	d := ui.Box().Key(key).Style(style.Width(size), style.Height(size)).Style(style.Radius(size / 2))
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	d = d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return pal.StateColor(at()) }, ui.Snappy).Get), style.BorderWidth(max(1, round(size/12))), style.BorderColor(pal.DotBorder))
 	st := at()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st == StateAlarm || st == StateFault {
 		// An alarm breathes to be noticed; a fault, whose color is already
 		// the alarm's mixed with the warning's, flashes quicker than it.

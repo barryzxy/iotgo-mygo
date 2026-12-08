@@ -31,7 +31,6 @@ func TestLocationMessage(t *testing.T) {
 func TestContactMessage(t *testing.T) {
 	added, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if ContactMessage("Ana Reyes", nil, &added, ContactMessageOptions{}).Changed() {
 			changed++
 		}

@@ -23,13 +23,10 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	t := c.Theme()
 	w, h := t.Space(24), t.Space(8)
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Overflow(style.Clip)).Focusable().Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 	sheet := ui.NewSignal(ui.Handle{})
 	field := ui.NewSignal(ui.Handle{})
 	editing := ui.NewSignal(false)
 	draft := ui.NewSignal("")
-	// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
 	root.Bind(sheet)
 	pick := func(r, col int) {
 		if [2]int{r, col} == *at {
@@ -42,7 +39,6 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	}
 	edit := func() {
 		*editing, *draft = true, cells[at[0]][at[1]]
-		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 		field.Focus()
 		root.SetChanged()
 		// One cue for the editor appearing, however it was opened.
@@ -51,7 +47,6 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	}
 	if !*editing {
 		r, col := at[0], at[1]
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {
 		case root.Shortcut(0, ui.KeyUp) && r > 0:
 			pick(r-1, col)
@@ -68,7 +63,6 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	gridLine := func(content func()) { ui.Row().Children(content) }
 	headCell := func(s string, width float32) {
 		ui.Row().Style(style.Width(width), style.Height(h)).Style(style.Align(style.Center), style.Justify(style.Center), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(s).Style(style.FontSize(t.Rem(0.75)))
 		})
 	}
@@ -76,7 +70,6 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 		gridLine(func() {
 			headCell("", t.Space(10))
 			for col := range cells[0] {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(col)
 				headCell(letters(col), w)
 			}
@@ -88,28 +81,21 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 				for col := range row {
 
 					on := *at == [2]int{r, col}
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					box := ui.Row().Style(style.Width(w), style.Height(h)).Style(style.Align(style.Center), style.Padding(0, t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Key(col)
 
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					box.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.Accent, 0.14*unit(on)) }, ui.Snappy).Get))
 					box.Children(func() {
-						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if on && *editing {
 							in := ui.TextInputBase(draft).Label(fmt.Sprintf("%s%d", letters(col), r+1)).Style(style.Width(style.Fill)).Bind(field)
-							// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 							switch {
 							case in.Submitted():
 								cells[r][col], *editing = *draft, false
-								// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 								sheet.Focus()
 								root.SetChanged()
 								sound.Play(sound.Tick)
 								kit.Log("Spreadsheet", "saved", "row", r, "column", col)
 							case in.Shortcut(0, ui.KeyEscape):
 								*editing = false
-								// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 								sheet.Focus()
 								root.SetChanged()
 								// Leaving without a save is heard as leaving.

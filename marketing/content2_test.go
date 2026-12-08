@@ -244,7 +244,6 @@ func TestOptionalCopyKeepsFocus(t *testing.T) {
 	})
 	more, hits = false, 0
 	focusHolds(t, "Download", "Download for macOS", &more, &hits, func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Download([]Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"}},
 			DownloadOptions{Title: word("Get Glaze")}).Changed() {
 			hits++

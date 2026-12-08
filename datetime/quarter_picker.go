@@ -27,10 +27,7 @@ func QuarterPicker(date *time.Time, o QuarterPickerOptions) ui.Element {
 	def(&o.Next, "Next year")
 	def(&o.Format, "Q%d")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Width(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.Width(t.Space(72)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	year := ui.NewSignal(date.Year())
 	return root.Children(func() {
 		shown := time.Date(*year, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -48,7 +45,6 @@ func QuarterPicker(date *time.Time, o QuarterPickerOptions) ui.Element {
 		kit.Slide(*year, func() {
 			tiles(labels, 4, func(q int, label string) {
 				chosen := date.Year() == *year && (int(date.Month())-1)/3 == q
-				// TODO(mygo 1.0): this handler changes *date, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				tile(label, chosen, false).OnClick(func() {
 					*date = onDay(time.Date(*year, time.Month(q*3+1), 1, 0, 0, 0, 0, date.Location()), *date)
 					root.SetChanged()

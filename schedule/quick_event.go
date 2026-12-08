@@ -28,8 +28,6 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 	// typed, the line under it reads the flag to say whether the event landed, and
 	// the button reads the title to know when there is something to make.
 	text, made := ptrString(title), ptrBool(created)
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(3)))
 	// add is the one way an event is made, so the button and the Enter
 	// key agree
@@ -45,8 +43,6 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 		kit.Log("QuickEvent", "created", "runes", utf8.RuneCountInString(typed))
 	}
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		field := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1))
 		focused := ui.NewSignal(false)
 		field.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color {
@@ -69,7 +65,6 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			createHovered := hover(create)
 			create.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(createHovered())) }, ui.Snappy).Get))
 			create.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 					glyph("plus", 14)
 					ui.Text(o.Create).Style(s.FontWeight(s.Bold), s.NoShrink(true))
@@ -86,7 +81,6 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			// old remount key on the row did.
 			ui.Show(made, func() {
 				glyph("circle-check", 12)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Added).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			}, func() {
 				glyph("corner-down-left", 12)

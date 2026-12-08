@@ -74,7 +74,6 @@ func TestFieldGroup(t *testing.T) {
 	var name, problem string
 	tt := ui.NewTester(func() {
 		FieldGroup("Name", FieldGroupOptions{Help: "As on your card", Error: problem}, func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep name in a *ui.Signal and pass it
 			ui.TextInput(&name)
 		})
 	}, 400, 200)
@@ -109,7 +108,6 @@ func TestFieldsetDisablesItsFields(t *testing.T) {
 	off, clicks := true, 0
 	tt := ui.NewTester(func() {
 		Fieldset("Shipping", FieldsetOptions{Disabled: off}, func() {
-			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			ui.Button("Inside").OnClick(func() {
 				clicks++
 			})
@@ -148,7 +146,6 @@ func TestFieldGroupShakesOnFirstError(t *testing.T) {
 	var name string
 	tt := ui.NewTester(func() {
 		FieldGroup("Name", FieldGroupOptions{Error: "Required"}, func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep name in a *ui.Signal and pass it
 			ui.TextInput(&name)
 		})
 	}, 400, 200)

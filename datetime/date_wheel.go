@@ -35,16 +35,13 @@ func DateWheel(label string, date *time.Time, o DateWheelOptions) ui.Element {
 	t := c.Theme()
 	months := i18n.Months(locale(), i18n.Abbreviated, true)
 	d, m, y := date.Day()-1, int(date.Month())-1, date.Year()-o.First
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		changed := choice.Wheel(o.Day, numbers(1, daysIn(*date)), &d).Changed().Key("day")
 
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Wheel(o.Month, months[:], &m).Changed() || changed
 		c.Key("year").Key("month")
 
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Wheel(o.Year, numbers(o.First, o.Last), &y).Changed() || changed
 		if changed {
 			*date = withYearMonth(date.AddDate(0, 0, d+1-date.Day()), o.First+y, time.Month(m+1))

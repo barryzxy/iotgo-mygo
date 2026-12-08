@@ -19,7 +19,6 @@ func TestFlashcardFlips(t *testing.T) {
 	up := false
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Flashcard("Cone 6 reaches?", "About 1,222 °C", &up, FlashcardOptions{}).Changed() {
 			changed++
 		}
@@ -132,7 +131,6 @@ func TestLessonPathPicks(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(padded(func() {
 		ui.Column().Style(style.Width(300)).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if LessonPath(lessons, &picked, LessonPathOptions{}).Changed() {
 				changed++
 			}
@@ -219,7 +217,6 @@ func TestVocabularyOpensAndPlays(t *testing.T) {
 	words := clayWords()
 	open, played, changed := -1, 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Vocabulary(words, &open, VocabularyOptions{Played: &played}).Changed() {
 			changed++
 		}

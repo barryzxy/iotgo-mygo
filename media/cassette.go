@@ -49,9 +49,7 @@ func Cassette(label, title string, playing bool, o CassetteOptions) ui.Element {
 		p.StrokePath(&base, 1, s.Palette.Border)
 	}))
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Top(h * 0.14) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(h*0.14), s.Justify(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(s.SingleLine(true), s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)))
 		})
 	})

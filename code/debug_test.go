@@ -73,7 +73,6 @@ func TestStackTrace(t *testing.T) {
 	}
 	open, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if StackTrace("panic: nil map", list, &open, StackTraceOptions{}).Changed() {
 			changed++
 		}
@@ -123,7 +122,6 @@ func TestErrorOverlay(t *testing.T) {
 		root := ErrorOverlay("Build failed", "main.go:12:5: undefined: deck\n\tdeck.Ship()", &open, ErrorOverlayOptions{}, func() {
 			ui.Text("editor content")
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -155,7 +153,6 @@ func TestGutter(t *testing.T) {
 	breakpoints := []int{}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Gutter("go", "a := 1\nb := 2\nc := a + b\nprint(c)\nreturn", &breakpoints, GutterOptions{}).Changed() {
 			changed++
 		}
@@ -231,7 +228,6 @@ func TestVariables(t *testing.T) {
 	}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Variables("Locals", vars).Changed() {
 			changed++
 		}
@@ -272,7 +268,6 @@ func TestWatches(t *testing.T) {
 	watches := []Watch{{Expr: "len(deck)", Value: "12"}}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Watches("Watch", &watches, WatchesOptions{}).Changed() {
 			changed++
 		}
@@ -319,7 +314,6 @@ func TestCallStack(t *testing.T) {
 	}
 	current, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CallStack("Call stack", list, &current).Changed() {
 			changed++
 		}
@@ -348,7 +342,6 @@ func TestProblems(t *testing.T) {
 	}
 	selected, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Problems("Problems", problems, &selected, ProblemsOptions{}).Changed() {
 			changed++
 		}
@@ -378,7 +371,6 @@ func TestOutline(t *testing.T) {
 	}
 	selected, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Outline("Outline", symbols, &selected, OutlineOptions{}).Changed() {
 			changed++
 		}

@@ -20,7 +20,6 @@ type ErrorSummaryOptions struct {
 func ErrorSummary(errors []feedback.FormError, o ErrorSummaryOptions) ui.Element {
 	def(&o.Title, "Fix %d problems")
 	root := ui.Column().Style(s.Width(s.Fill))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	shown := ui.NewSignal[int](0)
 	if n := len(errors); n > shown.Peek() {
 		sound.Play(sound.Error)
@@ -29,9 +28,6 @@ func ErrorSummary(errors []feedback.FormError, o ErrorSummaryOptions) ui.Element
 	shown.Set(len(errors))
 	return root.Children(func() {
 		if len(errors) > 0 {
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			ui.Box().Style(s.Width(s.Fill)).Transition(ui.ElementTransition{Exit: &ui.Motion{}}).Children(func() {
 				feedback.ErrorList(errors, feedback.ErrorListOptions{Title: fmt.Sprintf(o.Title, len(errors))})
 			})

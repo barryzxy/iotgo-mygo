@@ -42,7 +42,6 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 	}
 	t := c.Theme()
 	root = kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal(*epoch)
 	epochText := ui.NewSignal(strconv.FormatInt(*epoch, 10))
 	dateText := ui.NewSignal(timeUnix(*epoch, layout))
@@ -62,15 +61,10 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 	}
 	root.Children(func() {
 		kit.CardHead("clock", label, func() { now = action(o.Now, "timer", false) })
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
 				ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
 					captioned(o.Epoch, func() {
-						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if ui.TextInput(epochText).Label(o.Epoch).Style(style.Font("monospace"), style.Width(style.Fill)).Changed() {
 							if v, err := strconv.ParseInt(strings.TrimSpace(*epochText), 10, 64); err != nil {
 								bad.Set(o.BadNumber)
@@ -84,8 +78,6 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 				})
 				ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
 					captioned(o.Date, func() {
-						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if ui.TextInput(dateText).Label(o.Date).Style(style.Font("monospace"), style.Width(style.Fill)).Changed() {
 							if v, err := parseTime(layout, strings.TrimSpace(*dateText)); err != nil {
 								bad.Set(o.BadDate)
@@ -98,25 +90,17 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 					})
 				})
 			})
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if bad.Peek() != "" {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Row().Key("bad").Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Transition(kit.Enter).Children(func() {
 					ui.Icon(icon.Must("circle-x")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.TextColor(style.Palette.Danger))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(bad.Peek()).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.Danger))
 				})
 				return
 			}
 			at := time.Unix(*epoch, 0).UTC()
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).Children(func() {
 				ui.Icon(icon.Must("calendar")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true), style.TextColor(style.Palette.Accent))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.FormatLong(at)).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.FormatSince(c.Now(), at)).Style(style.FontSize(t.Rem(0.8)), style.NoShrink(true))
 			})
 		})

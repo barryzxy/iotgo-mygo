@@ -24,12 +24,10 @@ func QuestionBlock(prompt string, answer *string, o QuestionBlockOptions) ui.Ele
 		o.Max = 280
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Arrive(ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		edited(root, input.CountedField(prompt, answer, input.CountedFieldOptions{Placeholder: o.Placeholder, Max: o.Max}))
 		if o.Hint != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.85)))
 		}
 	})

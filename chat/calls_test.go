@@ -13,7 +13,6 @@ import (
 func TestCallBanner(t *testing.T) {
 	joined, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if CallBanner("Call in progress", &joined, CallBannerOptions{}).Changed() {
 			changed++
 		}
@@ -38,7 +37,6 @@ func TestCallBanner(t *testing.T) {
 func TestJumpToLatest(t *testing.T) {
 	count, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if JumpToLatest(count, JumpToLatestOptions{}).Changed() {
 			changed++
 		}
@@ -71,7 +69,6 @@ func TestMessageStatus(t *testing.T) {
 	state := Sending
 	retried, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if MessageStatus(state, func() { retried++ }, MessageStatusOptions{}).Changed() {
 			changed++
 		}
@@ -100,7 +97,6 @@ func TestMessageStatus(t *testing.T) {
 func TestTranslate(t *testing.T) {
 	shown, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Translate("See you at noon", "On se voit à midi", &shown, TranslateOptions{}).Changed() {
 			changed++
 		}
@@ -175,7 +171,6 @@ func TestMarkdownMessage(t *testing.T) {
 	}
 	cues(t, again, sound.Open)
 	src := "[Jump to target](#target)\n\n" + strings.Repeat("A filler paragraph.\n\n", 20) + "# Target\n"
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	st := ui.ScrollState{}
 	scrolled := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(10)).Children(func() {
@@ -238,7 +233,6 @@ func TestHoldToRecord(t *testing.T) {
 	recording, changed, cancelled := false, 0, 0
 	tt := ui.NewTester(padded(func() {
 		root := HoldToRecord("Voice note", &recording, func() { cancelled++ }, HoldToRecordOptions{})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}

@@ -41,7 +41,6 @@ var handmade = map[string]handDemo{
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。
 const handNameSeed = "gateway-01"
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // 跨帧状态放包级变量：控件吃指针，值必须活得比一轮绘制长。测试点完直接读这些字段，
 // 不去断言屏幕上出现了哪些字——措辞一改测试就跟着改，那是在抄视图代码。
 var (
@@ -63,15 +62,11 @@ var (
 func handButton() {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-		// TODO(mygo 1.0): this handler changes handSaved, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		button.Button("保存", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).OnClick(func() {
 			handSaved++
-			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		})
-		// TODO(mygo 1.0): this handler changes handWipe, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		button.Button("删除", button.ButtonOptions{Variant: button.ButtonDestructive, Icon: "trash"}).OnClick(func() {
 			handWipe++
 			c.Invalidate()
@@ -79,7 +74,6 @@ func handButton() {
 		// Dense 是工具条那一档：行密的时候按钮脸要矮，不靠宿主自己改 padding。
 		button.Button("取消", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
 	})
-	// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Textf("已保存 %d 次，删除 %d 次", handSaved, handWipe).
 		Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.TextMuted))
 }
@@ -89,15 +83,12 @@ func handButton() {
 func handInput() {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 		field := input.TextInput(&handName, input.TextInputOptions{
 			Placeholder: "gateway-01", LeadingIcon: "id-card",
 		}).Label("设备名")
-		// TODO(mygo 1.0): this handler changes handSent, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		field.OnSubmit(func() {
 			handSent = handName
-			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		})
 		typography.Caption("回车提交，最后一次提交的是 " + fmt.Sprintf("%q", handSent)).Style(style.TextColor(style.Palette.TextMuted))
@@ -121,7 +112,6 @@ func handAnchorMenu() {
 	if handAction >= 0 && handAction < len(menu) {
 		picked = menu[handAction].Label
 	}
-	// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(picked).Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.TextMuted))
 }
 
@@ -133,7 +123,6 @@ func handScrollArea() {
 	ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(func() {
 		layout.ScrollArea(layout.ScrollAreaOptions{State: &handScroll, Gap: t.Space(1)}, func() {
 			for i := 0; i < 24; i++ {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 					typography.Caption(fmt.Sprintf("第 %02d 行", i+1)).Style(style.TextColor(style.Palette.TextMuted))
 					ui.Text("寄存器 0x"+fmt.Sprintf("%04X", i*8)).Style(style.Grow(1), style.SingleLine(true))
@@ -222,7 +211,6 @@ func handSmith() {
 	c := ui.Current()
 	t := c.Theme()
 	ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			handToggle("导纳读法", handSmithTurn != 0, func() {
 				if handSmithTurn == 0 {
@@ -268,7 +256,6 @@ func handSmith() {
 			Points:  []smithchart.Point{{Z: handSmithZ, Name: "Input", VSWR: true}},
 			OnPick: func(z smithchart.Z) {
 				handSmithZ = z
-				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 				c.Invalidate()
 			},
 		}).Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0))
@@ -285,7 +272,6 @@ func handToggle(label string, on bool, flip func()) {
 	}
 	button.Button(label, button.ButtonOptions{Variant: variant, Dense: true}).OnClick(func() {
 		flip()
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	})
 }

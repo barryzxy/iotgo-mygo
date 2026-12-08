@@ -19,9 +19,6 @@ func EventBlock(event *Event) ui.Element {
 	t := c.Theme()
 	ink := inks(t)[event.Tint]
 	height := float32(event.End.Sub(event.Start)) / float32(time.Hour) * t.Space(12)
-	// TODO(mygo 1.0): .Height(height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(height), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2), t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(event.Title)
 	// The drag is read from the pointer and its two numbers are signals the face
 	// binds: dragY is how far the block has moved within the hour it is being
@@ -57,20 +54,13 @@ func EventBlock(event *Event) ui.Element {
 	}))
 	root.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(1), H: r.H}, ink, 0) })
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(ink.Mix(t.Text, 0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5)), s.TextColor(ink.Mix(t.Text, 0.35))).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(event.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(func() string { return eventText(*event, event.Start.Location()) }).Style(s.FontSize(t.Rem(0.7)))
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if event.Place != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(event.Place).Style(s.FontSize(t.Rem(0.7)), s.SingleLine(true), s.MinWidth(0), s.Opacity(0.8))
 			}
 		})
-		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		glyph("grip-vertical", 14).Style(s.TextColor(ink), s.AlignSelf(s.Center))
 	})
 	// The block answers the pointer itself: a press waits for a move to become a

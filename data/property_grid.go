@@ -42,14 +42,12 @@ func PropertyGrid(label string, props []Property) ui.Element {
 		for i, p := range props {
 			row := hovered(false).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Key(i)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*30*time.Millisecond).Children(func() {
-				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(p.Name).Style(s.Width(t.Space(36)), s.NoShrink(true), s.SingleLine(true))
 				var e ui.Element
 				switch v := p.Value.(type) {
 				case *string:
 					e = ui.TextInput(v).Label(p.Name).Style(s.Grow(1))
 				case *bool:
-					// TODO(mygo 1.0): ui.Switch takes a label in 1.0, as Checkbox does: ui.Switch(on, "Label")
 					e = ui.Switch(v).Label(p.Name)
 				case *float64:
 					step := p.Step

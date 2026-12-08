@@ -328,7 +328,6 @@ func TestWhiteboardStillDragAndRepeats(t *testing.T) {
 	notes := []StickyNote{{ID: "n1", Text: "Edge", X: 0, Y: 0.2}}
 	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Whiteboard(&notes).Changed() {
 			changes++
 		}

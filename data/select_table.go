@@ -16,7 +16,6 @@ type SelectTableOptions struct {
 	Height float32
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // SelectTable is a table with row checks.
 func SelectTable(label string, cols []Column, n int, chosen *ui.Selection[int], cell func(row, col int), o SelectTableOptions) ui.Element {
 	columns("SelectTable", label, cols)
@@ -26,8 +25,6 @@ func SelectTable(label string, cols []Column, n int, chosen *ui.Selection[int], 
 	def(&o.All, "Select all")
 	def(&o.Row, "Select row %d")
 	root := frame(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.NewSignal(ui.ListState{})
 	count := 0
 	for i := range n {
@@ -43,7 +40,6 @@ func SelectTable(label string, cols []Column, n int, chosen *ui.Selection[int], 
 	root.Children(func() {
 		head(root, "SelectTable", cols, nil, func() {
 			all := n > 0 && count == n
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			checkbox(o.All, &all, count > 0 && count < n).OnChange(func() {
 				for i := range n {
 					if all {
@@ -58,7 +54,6 @@ func SelectTable(label string, cols []Column, n int, chosen *ui.Selection[int], 
 		body(root, list, n, o.Height, func(i int) {
 			on := chosen.Has(i)
 			line(hovered(on), cols, func() {
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				checkbox(fmt.Sprintf(o.Row, i+1), &on, false).OnChange(func() {
 					toggle(chosen, i)
 					changed("row", "index", i, "on", on)

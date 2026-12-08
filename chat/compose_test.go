@@ -88,7 +88,6 @@ func TestQuickReplies(t *testing.T) {
 func TestAttachment(t *testing.T) {
 	clicked := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		Attachment("report.pdf", 1234567).OnClick(func() {
 			clicked++
 		})
@@ -113,7 +112,6 @@ func TestAttachment(t *testing.T) {
 func TestImageMessage(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if ImageMessage("Photo", red, &open, ImageMessageOptions{}).Changed() {
 			changed++
 		}
@@ -148,7 +146,6 @@ func TestVoiceMessage(t *testing.T) {
 	playing, changed := false, 0
 	levels := []float64{0.2, 0.8, 0.5, 1, 0.3}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if VoiceMessage("Voice note", levels, 3*time.Second, &playing, VoiceMessageOptions{}).Changed() {
 			changed++
 		}

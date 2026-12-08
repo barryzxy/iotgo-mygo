@@ -17,7 +17,6 @@ func TestOption(t *testing.T) {
 			for _, v := range []string{"free", "pro"} {
 				v := v
 				label := map[string]string{"free": "Free plan", "pro": "Pro plan"}[v]
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				Option(label, v, sel).OnChange(func() { changes++ })
 			}
 		})

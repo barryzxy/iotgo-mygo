@@ -190,10 +190,7 @@ func TestRepeater(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if Repeater(&guests, func(i int, g *guest) {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep g.Name in a *ui.Signal and pass it
 			ui.TextInput(&g.Name).Label(fmt.Sprintf("Guest %d", i+1))
 		}, RepeaterOptions{}).Changed() {
 			changed++
@@ -219,7 +216,6 @@ func TestQuestionBlock(t *testing.T) {
 	var answer string
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if QuestionBlock("What did you build?", &answer, QuestionBlockOptions{Hint: "One line is fine."}).Changed() {
 			changed++
 		}
@@ -241,7 +237,6 @@ func TestFormResult(t *testing.T) {
 	outcome, acted := Pending, 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if _, action := FormResult(outcome, FormResultOptions{}, func() { ui.Text("the form") }); action.Clicked() {
 			acted++
 		}

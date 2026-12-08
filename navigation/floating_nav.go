@@ -17,7 +17,6 @@ type FloatingNavOptions struct {
 	After float32
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end) FloatingNav is a pill nav sliding down past After.
 func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, o FloatingNavOptions) ui.Element {
 	c := ui.Current()
 	tabs("FloatingNav", label, links, active)

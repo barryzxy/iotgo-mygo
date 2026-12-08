@@ -39,23 +39,17 @@ func Inbox(mails []Mail, selected *string, o InboxOptions) ui.Element {
 				kit.Chip(fmt.Sprintf(o.Unread, unread), s.Palette.Accent)
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5))).Role(ui.RoleList)
 		list.Children(func() {
 			if len(mails) == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					glyph("mail-open", 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Empty).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			}
 			for i, m := range mails {
 				r := row(m.Subject, *selected == m.ID).Role(ui.RoleRow).Key(m.ID)
 				kit.Stagger(list, r, i).Children(func() { mailFace(m) })
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				r.OnClick(func() {
 					if *selected != m.ID {
 						*selected = m.ID

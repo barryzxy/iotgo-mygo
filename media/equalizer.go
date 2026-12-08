@@ -42,14 +42,11 @@ func Equalizer(label string, bands []string, gains []float64, o EqualizerOptions
 	}
 	t := c.Theme()
 	size("Equalizer", label, &o.Height, t.Space(32))
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Label(label)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		curve := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(16)), style.Radius(t.Radius), style.Background(style.Palette.Surface))
 		gs := make([]float32, len(gains))
 		for i, g := range gains {
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			gs[i] = curve.AnimateTo(fmt.Sprint("gain.", i), float32(g/o.Range), ui.Snappy)
 		}
 		curve.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
@@ -82,12 +79,10 @@ func Equalizer(label string, bands []string, gains []float64, o EqualizerOptions
 				ui.Column().Style(style.Grow(1), style.Basis(0), style.Align(style.Center), style.Gap(t.Space(1))).Children(func() {
 					s := choice.VerticalSlider(bands[i], &gains[i], -o.Range, o.Range,
 						choice.VerticalSliderOptions{Height: o.Height, Step: o.Step})
-					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 					s.OnChange(func() {
 						root.SetChanged()
 						kit.Log("Equalizer", "changed", "band", i)
 					})
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(bands[i]).Style(style.FontSize(t.Rem(0.75)), style.SingleLine(true))
 				}).Key(i)
 			}

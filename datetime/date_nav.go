@@ -57,7 +57,6 @@ func DateNav(day *time.Time, o DateNavOptions) ui.Element {
 		}
 		return day.AddDate(0, 0, n)
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center))
 	move := func(to time.Time, event string) {
 		*day = to
@@ -68,7 +67,6 @@ func DateNav(day *time.Time, o DateNavOptions) ui.Element {
 		button.IconButton(o.Previous, "chevron-left", button.IconButtonOptions{}).OnClick(func() {
 			move(step(-1), "previous")
 		})
-		// TODO(mygo 1.0): .MinWidth(t.Space(52)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.MinWidth(t.Space(52)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			kit.Slide(index, func() { ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 		})

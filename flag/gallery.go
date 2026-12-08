@@ -11,7 +11,6 @@ import (
 func Gallery() ui.Element {
 	row := ui.Row().Style(s.Wrap(true), s.Gap(8), s.Align(s.Center))
 	row.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, ct := range Countries {
 			svg := Get(ct.Code)
 			if svg == nil {

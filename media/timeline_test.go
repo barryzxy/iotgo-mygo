@@ -57,7 +57,6 @@ func TestChapters(t *testing.T) {
 	chs := []Chapter{{"Intro", 0}, {"Verse", 30 * time.Second}, {"Chorus", time.Minute}}
 	pos, changed := 45*time.Second, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Chapters("Parts", chs, &pos, ChaptersOptions{}).Changed() {
 			changed++
 		}
@@ -82,8 +81,6 @@ func TestChapters(t *testing.T) {
 func TestStories(t *testing.T) {
 	idx, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if Stories("Story", 3, &idx, func(i int) { ui.Textf("Slide %d", i+1) }, StoriesOptions{Every: time.Second}).Changed() {
 			changed++
 		}
@@ -162,7 +159,6 @@ func TestScrubber(t *testing.T) {
 	pos, changed := time.Duration(0), 0
 	frames := []*ui.Bitmap{red, green, blue}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Scrubber("Scrub", frames, &pos, 30*time.Second, ScrubberOptions{}).Changed() {
 			changed++
 		}
@@ -208,7 +204,6 @@ func TestScrubber(t *testing.T) {
 func TestSpeedMenu(t *testing.T) {
 	speed, open, changed := 1.0, false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if SpeedMenu("Speed", []float64{0.5, 1, 1.5, 2}, &speed, &open, SpeedMenuOptions{}).Changed() {
 			changed++
 		}

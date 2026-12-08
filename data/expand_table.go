@@ -17,7 +17,6 @@ type ExpandTableOptions struct {
 	Height float32
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // ExpandTable rows open a springing detail row.
 func ExpandTable(label string, cols []Column, n int, open *ui.Selection[int], cell func(row, col int), detail func(row int), o ExpandTableOptions) ui.Element {
 	c := ui.Current()
@@ -28,12 +27,9 @@ func ExpandTable(label string, cols []Column, n int, open *ui.Selection[int], ce
 	def(&o.Expand, "Details for row %d")
 	t := c.Theme()
 	root := frame(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.NewSignal(ui.ListState{})
 	root.Children(func() {
 		head(root, "ExpandTable", cols, nil, func() {
-			// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Width(t.Space(6)), s.NoShrink(true))
 		})
 		body(root, list, n, o.Height, func(i int) {
@@ -49,10 +45,7 @@ func ExpandTable(label string, cols []Column, n int, open *ui.Selection[int], ce
 						kit.Log("ExpandTable", "toggled", "index", i, "open", !shown)
 					})
 				}, func(col int) { cell(i, col) })
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if shown {
-					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 					ui.Column().Key("detail").Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Padding(t.Space(3), t.Space(3), t.Space(3), t.Space(12)), s.Background(s.Palette.
 						Surface)).Transition(spring).Children(func() { detail(i) })
 				}

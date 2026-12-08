@@ -57,24 +57,18 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 	root := frame(label)
 	root.Children(func() {
 		head(root, "DiffTable", cols, nil, func() {
-			// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Width(t.Space(4)), s.NoShrink(true))
 		})
 		for i, r := range rows {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 
 			l := look[r.Change]
-			// TODO(mygo 1.0): .Background(l.ink.Alpha(0.1 * unit(r.Change != ChangeSame))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Background(l.ink.Alpha(0.1 * unit(r.Change != ChangeSame))))
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*30*time.Millisecond).Key(i)
 
 			line(row, cols, func() {
-				// TODO(mygo 1.0): .TextColor(l.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(l.mark).Style(s.FontWeight(s.Bold), s.TextColor(l.ink), s.Width(t.Space(4)), s.NoShrink(true)).Label(l.name)
 			}, func(col int) {
 				if r.Change == ChangeEdited && r.Before[col] != r.Cells[col] {
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1.5))).Children(func() {
 						kit.Muted(r.Before[col]).Style(s.Strikethrough(true), s.SingleLine(true))
 						ui.Text(r.Cells[col]).Style(s.FontWeight(s.Bold), s.SingleLine(true))
@@ -83,8 +77,6 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 				}
 				cell := ui.Text(r.Cells[col]).Style(s.SingleLine(true))
 				if r.Change == ChangeRemoved {
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 					cell.Style(style.Strikethrough(true)).Style(s.TextColor(s.Palette.TextMuted))
 				}
 			})

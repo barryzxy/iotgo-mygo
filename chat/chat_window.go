@@ -25,7 +25,6 @@ func ChatWindow(name, status string, list []Message, onSend func(text string), o
 	size("ChatWindow", &o.Height, c.Theme().Space(90))
 	t := c.Theme()
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(name)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	draft := ui.Local(root, "draft", func() string { return "" })
 	root.Children(func() {
 		var v, d, box ui.Element

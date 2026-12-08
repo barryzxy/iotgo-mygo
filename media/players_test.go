@@ -62,7 +62,6 @@ func TestAudioPlayer(t *testing.T) {
 	clip := Clip{Notes: []float64{440, 0, 523.25}, Beat: 500 * time.Millisecond}
 	pos, playing, changed := time.Duration(0), false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if AudioPlayer("Tune", clip, &pos, &playing, AudioPlayerOptions{}).Changed() {
 			changed++
 		}
@@ -272,7 +271,6 @@ func TestMiniBar(t *testing.T) {
 	var acc s.Color
 	tt := ui.NewTester(padded(func() {
 		acc = s.Palette.Accent
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if MiniBar(track, &playing, 2*time.Minute, MiniBarOptions{}).Changed() {
 			changed++
 		}

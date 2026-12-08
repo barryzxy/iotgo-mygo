@@ -30,9 +30,6 @@ func Filmstrip(label string, frames []*ui.Bitmap, pos, total time.Duration, o Fi
 	if t.Dark {
 		ink = s.Palette.Text
 	}
-	// TODO(mygo 1.0): .Height(o.Height + 2*band) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(band) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	strip := ui.Row().Style(s.Width(s.Fill), s.Height(o.Height+2*band), s.Gap(t.Space(1)), s.Padding(band, t.Space(1)), s.Radius(t.Radius), s.Background(kit.Shade(0.86))).Role(ui.RoleImage).Label(label)
 	strip.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		for x := r.X + hole; x+hole <= r.X+r.W; x += hole * 2.5 {
@@ -40,7 +37,6 @@ func Filmstrip(label string, frames []*ui.Bitmap, pos, total time.Duration, o Fi
 			p.Fill(ui.Rect{X: x, Y: r.Y + r.H - band + (band-hole)/2, W: hole, H: hole}, ink.Alpha(0.6), hole*0.3)
 		}
 	}))
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	f := strip.AnimateTo("head", float32(pos.Seconds()/total.Seconds()), ui.Snappy)
 	return strip.Children(func() {
 		for i, img := range frames {
@@ -55,9 +51,6 @@ func Filmstrip(label string, frames []*ui.Bitmap, pos, total time.Duration, o Fi
 		if c.Direction() == ui.RightToLeft {
 			dx = w / 2
 		}
-		// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .StartPercent(100 * f) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.StartPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Width(w), s.InsetStart(s.Percent(100*f)), s.Background(s.Palette.Accent)).Style(s.Translate(dx, 0))
 	})
 }

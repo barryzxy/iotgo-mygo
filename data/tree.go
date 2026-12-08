@@ -45,7 +45,6 @@ type Item struct {
 	Children []Item
 }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // TreeOptions tune a Tree.
 type TreeOptions struct {
 	// Expand names the arrow; it takes the name.
@@ -105,7 +104,6 @@ type treeRow struct {
 // inside it, or the host says there is more than it brought this frame.
 func (it Item) foldable() bool { return it.Kids || len(it.Children) > 0 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // Tree is a folder tree that scrolls: rows flatten depth-first, a folder's
 // children show only while it is open, and one row at a time is chosen.
 func Tree(label string, items []Item, open *ui.Selection[string], chosen *string, o TreeOptions) ui.Element {
@@ -182,7 +180,6 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 			}
 			return func(row ui.Element) {
 				if o.Drop != nil {
-					// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 					over, held := ui.DragOver[any](row)
 					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
 					if held && wants(over) {
@@ -191,7 +188,6 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 					// The kernel hands a value to the innermost row asking for
 					// its type, so a row's own refusal is checked here: the drag
 					// ends as the miss it was instead of landing on it.
-					// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
 					if v, ok := ui.Drop[any](row); ok && wants(v) {
 						o.Drop(it.Key, v)
 						root.SetChanged()
@@ -217,7 +213,6 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 				return o.Drag(rows[rs[0]].item.Key)
 			}
 		}
-		// TODO(mygo 1.0): VirtualList no longer takes a context: give the key to the element it makes with .Key
 		list := VirtualList(label, len(rows), &at, func(i int) {
 			it := rows[i].item
 			glyph := it.Icon
@@ -234,17 +229,14 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 			// uses; everything after the arrow belongs to the row itself.
 			branch(root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
 				it.foldable(), open, decorate(it), func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					text := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center))
 					if o.RowHeight > 0 {
-						// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 						text.Style(s.Height(o.RowHeight))
 					}
 					text.Children(func() {
 						ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent), s.NoShrink(true))
 						ui.Text(it.Name).Style(s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if it.ShowCount {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Numeric(fmt.Sprint(it.Count)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 						}
 						if it.Trailing != nil {
@@ -259,13 +251,10 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 			KeepAccent: o.KeepAccent,
 			DragRows:   dragRows,
 		})
-		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 		list.Style(s.Grow(1)).Style(s.MinHeight(0))
 		// The list reports the cursor; the key is what the host keeps. Reading
 		// Changed here costs nothing — it is a non-consuming read, and the
 		// arrow's own tap was handled inside the row.
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		list.OnChange(func() {
 			if valid(at, len(rows)) {
 				it := rows[at].item

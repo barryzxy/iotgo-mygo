@@ -94,7 +94,6 @@ func TestErrorOverlayContentKeysAreItsOwn(t *testing.T) {
 	render(func() {
 		c := ui.Current()
 		ErrorOverlay("Build failed", "x", &open, ErrorOverlayOptions{}, func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 
 			ui.Text("a").Key("panel")
 

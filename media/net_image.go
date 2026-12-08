@@ -29,7 +29,6 @@ func NetImage(label string, url string, o NetImageOptions) ui.Element {
 	}
 	size("NetImage", label, &o.Ratio, 1)
 	t := c.Theme()
-	// TODO(mygo 1.0): .AspectRatio(o.Ratio) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Rows(s.Tracks(s.Fr(1))), s.Width(s.Fill), s.AspectRatio(o.Ratio), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {

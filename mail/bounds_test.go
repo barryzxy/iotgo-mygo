@@ -94,7 +94,6 @@ func TestRepeatChoiceReportsOnce(t *testing.T) {
 func TestChipsStayInside(t *testing.T) {
 	long := "Customer support and escalation for Europe and Asia Pacific"
 	selected := map[string]bool{}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
 	labels := []MailLabel{{ID: "work", Name: "Work", Color: style.Color{R: 1, A: 1}}, {ID: "cs", Name: long, Color: style.Color{B: 1, A: 1}}}
 	tt := ui.NewTester(narrow(func() { MailLabels(labels, &selected) }), 600, 300)
 	settles(t, tt)

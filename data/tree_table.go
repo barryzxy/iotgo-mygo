@@ -31,7 +31,6 @@ type shownRow struct {
 	path  string
 }
 
-// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // TreeTable is an outline table; paths join with "/".
 func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[string], o TreeTableOptions) ui.Element {
 	c := ui.Current()
@@ -64,8 +63,6 @@ func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[s
 	}
 	walk(rows, 0, "")
 	root := frame(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.NewSignal(ui.ListState{})
 	list.Key = func(i int) any { return shown[i].path }
 	root.Children(func() {
@@ -77,10 +74,8 @@ func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[s
 					ui.Text(s.row.Cells[col]).Style(style.SingleLine(true))
 					return
 				}
-				// TODO(mygo 1.0): .Width(t.Space(4) * float32(s.depth)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(style.Width(t.Space(4)*float32(s.depth)), style.NoShrink(true))
 				if len(s.row.Children) == 0 {
-					// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(style.Width(t.Space(6)), style.NoShrink(true))
 				} else {
 					on := open.Has(s.path)

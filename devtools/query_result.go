@@ -54,10 +54,8 @@ func QueryResult(columns []string, rows [][]string, elapsed time.Duration, o Que
 			if len(rows) == 1 {
 				format = o.Row
 			}
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 				glyph("timer", 12).Style(s.TextColor(s.Palette.TextMuted))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(took(elapsed)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 			})
 			kit.Chip(fmt.Sprintf(format, number(len(rows))), s.Palette.Accent)
@@ -67,25 +65,20 @@ func QueryResult(columns []string, rows [][]string, elapsed time.Duration, o Que
 		kit.Settle(view, []float32{seen}, func() []float32 { return []float32{view.LayoutBounds().W} })
 		view.Children(func() {
 			w := max(seen, float32(len(columns))*(cell+gap)-gap+t.Space(6))
-			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(w)).Children(func() {
 				line := func(cells []string, head bool) {
-					// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(gap), s.Padding(t.Space(1.5), t.Space(3))).Children(func() {
 						for j, v := range cells {
 							resultCell(v, cell, head, numeric[j], o.Null)
 						}
 					})
 				}
-				// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(s.Fill), s.Background(s.Palette.SurfaceHover.Alpha(0.6)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).
 					Children(func() { line(columns, true) })
 				if len(rows) == 0 {
 					empty("table", o.Empty)
 					return
 				}
-				// TODO(mygo 1.0): .MaxHeight(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				body := ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(o.Height))
 				body.Children(func() {
 					list := ui.Column().Style(s.Width(s.Fill))
@@ -93,7 +86,6 @@ func QueryResult(columns []string, rows [][]string, elapsed time.Duration, o Que
 						for i, r := range rows {
 							stripe := ui.Column().Style(s.Width(s.Fill)).Key(i)
 							if i%2 == 1 {
-								// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 								stripe.Style(s.Background(s.Palette.SurfaceHover.Alpha(0.35)))
 							}
 							kit.Stagger(list, stripe, i).Children(func() { line(r, false) })
@@ -115,18 +107,13 @@ func resultCell(v string, w float32, head, numeric bool, null string) {
 		at = s.End
 	}
 	ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(w), s.Justify(at)).Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		text := ui.Text(v).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.MinWidth(0), s.SingleLine(true))
 		switch {
 		case head:
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 			text.Style(s.FontWeight(s.Bold)).Style(s.TextColor(s.Palette.TextMuted))
 		case v == null:
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			text.Style(s.TextColor(s.Palette.TextMuted.Alpha(0.7)))
 		case numeric:
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			text.Style(s.TextColor(s.Palette.Accent))
 		}
 	})

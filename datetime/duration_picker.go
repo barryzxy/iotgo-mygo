@@ -38,12 +38,9 @@ func DurationPicker(label string, d *time.Duration, o DurationPickerOptions) ui.
 	}
 	t := c.Theme()
 	h, m := float64(*d/time.Hour), float64(*d%time.Hour/time.Minute)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3))).Label(label)
 	return root.Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		a := choice.Stepper(o.Hours, &h, 0, float64(o.MaxHours), 1, choice.StepperOptions{Format: o.HourFormat}).Changed()
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		b := choice.Stepper(o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
 			choice.StepperOptions{Format: o.MinuteFormat}).Changed()
 		if a || b {

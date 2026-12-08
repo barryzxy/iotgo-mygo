@@ -43,9 +43,7 @@ func CommitGraph(label string, commits []GraphCommit) ui.Element {
 	inks := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
 	lane := t.Space(4)
 	h := t.Space(9)
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Role(ui.RoleList).Label(label)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	g := root.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	root.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		x := func(l int) float32 { return r.X + t.Space(3) + float32(l)*lane }
@@ -81,15 +79,12 @@ func CommitGraph(label string, commits []GraphCommit) ui.Element {
 		for i, k := range commits {
 			item := ui.Row().Style(s.Width(s.Fill), s.Height(h), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(3), 0, t.Space(3)+float32(lanes)*lane)).Role(ui.RoleListItem).Label(k.Message).Key(k.Hash)
 			kit.Stagger(root, item, i).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(short(k.Hash)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 				for _, ref := range k.Refs {
 					kit.Chip(ref, inks[k.Lane%len(inks)]).Key("ref." + ref)
 				}
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.Message).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				if k.Author != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(k.Author).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				}
 			})

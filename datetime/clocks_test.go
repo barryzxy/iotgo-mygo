@@ -76,7 +76,6 @@ func TestStopwatch(t *testing.T) {
 	before := baseline()
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Stopwatch(StopwatchOptions{}).Changed() {
 			changes++
 		}
@@ -106,7 +105,6 @@ func TestCountdown(t *testing.T) {
 	before := baseline()
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Countdown(3*time.Second, CountdownOptions{}).Changed() {
 			changes++
 		}
@@ -132,7 +130,6 @@ func TestPomodoro(t *testing.T) {
 	before := baseline()
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Pomodoro(PomodoroOptions{Work: 2 * time.Second, Break: time.Second}).Changed() {
 			changes++
 		}

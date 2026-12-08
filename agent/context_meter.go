@@ -24,8 +24,6 @@ func ContextMeter(used func() int, limit int, o ContextMeterOptions) ui.Element 
 	def(&o.Tokens, "%s of %s tokens")
 	def(&o.Warning, "Older messages will be summarized")
 	t := ui.Untrack(c.Theme)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Role(ui.RoleGroup)
@@ -36,7 +34,6 @@ func ContextMeter(used func() int, limit int, o ContextMeterOptions) ui.Element 
 			share := float64(u) / float64(limit)
 			side, w := t.Space(12), t.Space(1.25)
 			ring := ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Role(ui.RoleProgress).Range(0, 1, share)
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			arc := ui.AnimateTo(func() float32 { return float32(share) }, ui.Smooth)
 			ink := ui.AnimateColorTo(func() style.Color { return meterInk(share) }, ui.Snappy)
 			ring.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -48,16 +45,12 @@ func ContextMeter(used func() int, limit int, o ContextMeterOptions) ui.Element 
 				}
 			}))
 			ring.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf("%.0f%%", share*100)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold))
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(o.Label).Style(style.FontWeight(style.Bold), style.SingleLine(true))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf(o.Tokens, short(u), short(limit))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 				if share >= 0.8 {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					warn := kit.Muted(o.Warning).Style(style.FontSize(t.Rem(0.75)), style.TextColor(meterInk(share)))
 					kit.Arrive(warn, style.Transform{Y: t.Space(1)}, 0)
 				}

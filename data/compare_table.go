@@ -55,7 +55,6 @@ func CompareTable(label string, plans []string, features []Feature, o CompareTab
 					return
 				}
 				mark := ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Role(ui.RoleImage).Label(o.Yes)
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := mark.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 					ui.KeyframeOptions{Delay: time.Duration(r*len(plans)+col) * 40 * time.Millisecond})
 				mark.Draw(func(p *ui.Painter, b ui.Rect) {

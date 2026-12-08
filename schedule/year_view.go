@@ -33,27 +33,21 @@ func YearView(year int, o YearViewOptions) ui.Element {
 		now = c.Now()
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Columns(s.Repeat(4, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for month := time.January; month <= time.December; month++ {
 			panel := kit.Card().Style(s.Gap(t.Space(1)), s.Padding(t.Space(2))).Key(int(month))
 			current := now.Year() == year && now.Month() == month
 			kit.Stagger(root, panel, int(month)-1).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(current))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Months[month-1]).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(current))))
 				ui.Box().Style(s.Columns(s.Repeat(7, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 					for _, day := range o.Weekdays {
-						// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Height(t.Space(4)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(day).Style(s.FontSize(t.Rem(0.5)), s.FontWeight(s.Bold))
 						})
 					}
 					first := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
 					for range int(first.Weekday()) {
-						// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Height(t.Space(4)))
 					}
 					days := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC).Day()
@@ -67,11 +61,8 @@ func YearView(year int, o YearViewOptions) ui.Element {
 						if today {
 							ink = s.Palette.AccentText
 						}
-						// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Height(t.Space(4)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(unit(today))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Box().Style(s.Width(t.Space(4)), s.Height(t.Space(4))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(unit(today)))).Children(func() {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(fmt.Sprint(day)).Style(s.FontSize(t.Rem(0.5)), s.TextColor(ink))
 							})
 						})

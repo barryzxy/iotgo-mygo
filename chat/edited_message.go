@@ -23,7 +23,6 @@ func EditedMessage(at time.Time, o EditedMessageOptions) ui.Element {
 	def(&o.Mark, "(edited)")
 	t := c.Theme()
 	full := i18n.FormatDate(c.Region().FormatLocale(c.Locale()), at, i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle})
-	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Muted(o.Mark).Style(s.FontSize(t.Rem(0.75)), s.Italic(true), s.AlignSelf(s.Start)).Tooltip(full)
 	return kit.Arrive(root, s.Transform{}, 0)
 }

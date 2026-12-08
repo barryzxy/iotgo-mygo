@@ -28,9 +28,7 @@ func AutosaveForm(edits *uint64, o AutosaveFormOptions, content func()) ui.Eleme
 		o.Delay = time.Second
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	seen := ui.NewSignal(*edits)
 	last := ui.NewSignal(time.Time{})
 	saving := ui.NewSignal(false)
@@ -42,7 +40,6 @@ func AutosaveForm(edits *uint64, o AutosaveFormOptions, content func()) ui.Eleme
 		}
 		if *saving {
 			if left := o.Delay - now.Sub(*last); left > 0 {
-				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 				c.After(left)
 			} else {
 				*saving = false
@@ -50,7 +47,6 @@ func AutosaveForm(edits *uint64, o AutosaveFormOptions, content func()) ui.Eleme
 				kit.Log("AutosaveForm", "saved", "edits", *edits)
 			}
 		}
-		// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 		if !last.IsZero() {
 			feedback.SaveStatus(*saving, feedback.SaveStatusOptions{Saving: o.Saving, Saved: o.Saved})
 		}

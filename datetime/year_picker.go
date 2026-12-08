@@ -25,10 +25,7 @@ func YearPicker(date *time.Time, o YearPickerOptions) ui.Element {
 	def(&o.Previous, "Previous decade")
 	def(&o.Next, "Next decade")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Width(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.Width(t.Space(72)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	decade := ui.NewSignal(date.Year() - (date.Year()%10+10)%10)
 	return root.Children(func() {
 		loc := locale()
@@ -49,7 +46,6 @@ func YearPicker(date *time.Time, o YearPickerOptions) ui.Element {
 		kit.Slide(*decade, func() {
 			tiles(labels, 3, func(i int, label string) {
 				y := *decade - 1 + i
-				// TODO(mygo 1.0): this handler changes *date, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				tile(label, date.Year() == y, i == 0 || i == 11).OnClick(func() {
 					*date = withYearMonth(*date, y, date.Month())
 					root.SetChanged()

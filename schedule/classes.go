@@ -42,14 +42,11 @@ func Classes(classes []ClassSession, o ClassesOptions) ui.Element {
 			tint[class.Name] = len(tint) % 4
 		}
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Start)).Role(ui.RoleGroup)
 	root.Children(func() {
 		n := 0
 		for d, day := range o.Days {
 			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(day).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Padding(0, 0, t.Space(1), 0), s.BorderColor(s.Palette.
 					Border), s.Width(s.Fill), s.BorderWidth(0, 0, 1, 0))
 				for i, class := range classes {
@@ -63,16 +60,11 @@ func Classes(classes []ClassSession, o ClassesOptions) ui.Element {
 						return ink.Alpha(0.12).Mix(ink.Alpha(0.22), unit(hovered()))
 					}, ui.Snappy).Get))
 					cell.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
-					// TODO(mygo 1.0): .TextColor(ink.Mix(t.Text, 0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Stagger(root, cell, n).Style(s.Overflow(s.Clip), s.TextColor(ink.Mix(t.Text, 0.4))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(class.Start + "–" + class.End).Style(s.FontSize(t.Rem(0.6)))
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(class.Name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
-						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 							glyph("map-pin", 10)
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(class.Room).Style(s.FontSize(t.Rem(0.6)), s.SingleLine(true), s.MinWidth(0))
 						})
 					})

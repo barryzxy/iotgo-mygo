@@ -45,7 +45,6 @@ func testApps() []Integration {
 func TestIntegrationsOpen(t *testing.T) {
 	apps, opened, changes := testApps(), "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if Integrations(apps, &opened, IntegrationsOptions{}).Changed() {
 			changes++
 		}
@@ -116,7 +115,6 @@ func testPosts() []Post {
 func TestBlogCardAndByline(t *testing.T) {
 	opens := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes opens, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		BlogCard(testPosts()[0], BlogCardOptions{}).OnClick(func() {
 			opens++
 		})
