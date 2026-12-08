@@ -34,3 +34,4 @@ frames-check/
 # 一次性草稿：探针输出、提交说明废稿、patch 片段（看过即扔，从不入库）
 .tmp-*
 tmp_*/
+tmp/*
