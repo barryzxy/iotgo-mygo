@@ -70,6 +70,7 @@ var migrated1_0 = map[string]bool{
 	"overlay": true,
 	"chart":   true,
 	"color":   true,
+	"files":   true,
 }
 
 // checkImports enforces downward imports between module packages.
