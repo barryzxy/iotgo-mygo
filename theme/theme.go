@@ -51,13 +51,13 @@ func For(o Options) *ui.Theme {
 	c := ui.Current()
 	base := o.Base
 	if base == nil {
-		base = c.Theme()
+		base = ui.Untrack(c.Theme)
 		if base == nil {
 			base = ui.LightTheme()
 		}
 	} else {
 		// 自己带的基色主题没跟上桌面，这里补上：强调色、高对比、文字缩放。
-		base = base.WithPreferences(c.Preferences())
+		base = base.WithPreferences(ui.Untrack(c.Preferences))
 	}
 	t := *base
 	if o.Accent != nil && o.Accent.A != 0 {
@@ -99,7 +99,7 @@ func For(o Options) *ui.Theme {
 func Apply(o Options) {
 	c := ui.Current()
 	want := For(o)
-	if got := c.Theme(); got != nil && *got == *want {
+	if got := ui.Untrack(c.Theme); got != nil && *got == *want {
 		return
 	}
 	c.SetTheme(want)
@@ -154,7 +154,7 @@ func WithAccent(base *ui.Theme, accent s.Color) *ui.Theme {
 // ui.Theme.Spacing 调，原生控件与本库一起跟随。
 func Space(units float32) float32 {
 	c := ui.Current()
-	if t := c.Theme(); t != nil {
+	if t := ui.Untrack(c.Theme); t != nil {
 		return t.Space(units)
 	}
 	return units * 4
@@ -179,7 +179,7 @@ func Radius(kind RadiusKind) float32 {
 	c := ui.Current()
 	r := Metrics().Radius
 	if r <= 0 {
-		if t := c.Theme(); t != nil && t.Radius > 0 {
+		if t := ui.Untrack(c.Theme); t != nil && t.Radius > 0 {
 			r = t.Radius
 		} else {
 			r = 6
@@ -204,7 +204,7 @@ func Radius(kind RadiusKind) float32 {
 // FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。
 func FontSize(rem float32) float32 {
 	c := ui.Current()
-	if t := c.Theme(); t != nil {
+	if t := ui.Untrack(c.Theme); t != nil {
 		return t.Rem(rem)
 	}
 	return rem * 14

@@ -12,7 +12,7 @@ import (
 // 或宿主把 FontSize 调大，都会体现在这里。
 func TextScale() float32 {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	base := Metrics().TextBase
 	if t == nil || base <= 0 {
 		return 1
@@ -159,7 +159,7 @@ func RadiiOf() Radii {
 	c := ui.Current()
 	base := Metrics().Radius
 	if base <= 0 {
-		if t := c.Theme(); t != nil && t.Radius > 0 {
+		if t := ui.Untrack(c.Theme); t != nil && t.Radius > 0 {
 			base = t.Radius
 		} else {
 			base = 6
@@ -210,7 +210,6 @@ func Style(role Role) ResolvedStyle {
 // 只在角色声明了字距时设置字距，字体栈非空时才设置字体。
 // 1.0 里外观是 style 属性而不是元素方法，多次 Style 按顺序合并，
 // 所以这里一次装好、交回宿主继续链别的属性。
-// TODO(mygo 1.0): 取值发生在装配那一轮，切明暗或改字号要重建这棵树才生效；
 // 需要跟随的调用点应把 ResolvedStyle 换成读信号的函数（s.FontSize(func() …)）。
 func (rs ResolvedStyle) Apply(el ui.Element) ui.Element {
 	attrs := []s.Attr{s.FontSize(rs.Size), s.FontWeight(rs.Weight)}

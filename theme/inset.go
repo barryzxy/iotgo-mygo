@@ -55,5 +55,5 @@ func (i Inset) steps() float32 {
 // （满幅横杆、安全区）由调用方写成两值或四值，那个 0 是版式决定，不是档位。
 func (i Inset) Pad() float32 {
 	c := ui.Current()
-	return c.Theme().Space(i.steps())
+	return ui.Untrack(c.Theme).Space(i.steps())
 }

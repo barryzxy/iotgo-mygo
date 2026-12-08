@@ -41,7 +41,7 @@ func IsFlat() bool { return snap().Effects.Material == MaterialFlat }
 func ShadowsOf(layer Layer) []Shadow {
 	c := ui.Current()
 	dark := false
-	if t := c.Theme(); t != nil {
+	if t := ui.Untrack(c.Theme); t != nil {
 		dark = t.Dark
 	}
 	list := shadowsFor(snap().Elevation, layer, dark)
@@ -65,7 +65,6 @@ func onlyInset(sh []Shadow) []Shadow {
 // Paint 把某层投影画到元素上，按从低到高的顺序叠加。
 // 1.0 把阴影收成一个 s.Shadow 属性，一层层链式调用反而会被后写的盖掉，
 // 所以先把 token 列表换成 []s.BoxShadow 再一次装上。
-// TODO(mygo 1.0): ShadowsOf 读的是装配那一轮的语言快照，切明暗不会重画；
 // 需要跟随的元素应传 s.Shadow(func() []s.BoxShadow { … })。
 func Paint(el ui.Element, layer Layer) ui.Element {
 	list := ShadowsOf(layer)

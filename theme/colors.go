@@ -80,8 +80,7 @@ type Colors struct {
 // 不引入与主题脱节的固定值。
 func Palette() Colors {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	t := ui.Untrack(c.Theme)
 	if t == nil {
 		t = ui.LightTheme()
 	}
