@@ -86,6 +86,8 @@ var migrated1_0 = map[string]bool{
 	// 会话件：agent 的主题/方向/动效偏好读法、DynamicOn 体里的取现值与
 	// hover 底色绑定按 1.0 收口。
 	"agent": true,
+	// 小叶子参数包：没有组件面，mygo vet 与三条守卫都是零，直接纳进名单。
+	"flag": true,
 }
 
 // checkImports enforces downward imports between module packages.
