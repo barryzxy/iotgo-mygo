@@ -12,7 +12,7 @@ func MagicCard(content func()) ui.Element {
 	if content == nil {
 		panic("fx: MagicCard needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Card().Style(s.Padding(t.Space(4)), s.Overflow(s.Clip))
 	light := follow(root)
 	// 悬停不再是每帧轮询的 Hovered()：over 是个信号，动画色的 compute 读它就跟着走。

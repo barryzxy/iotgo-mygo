@@ -12,7 +12,7 @@ import (
 func Scanlines(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	gap := t.Space(1)
 	return root.Children(content).DrawOver(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

@@ -14,7 +14,7 @@ const glyphs = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 func MatrixRain(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	col, size := t.Space(4), t.Rem(0.75)
 	const trail = 8

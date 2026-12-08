@@ -14,7 +14,7 @@ import (
 func ClickBurst(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	const life = 600 * time.Millisecond
 	cols := palette(t)
 	const n = 12

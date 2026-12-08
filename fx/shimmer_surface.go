@@ -12,7 +12,7 @@ import (
 func ShimmerSurface(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	return root.Style(s.Background(s.Palette.Surface)).Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		k := phase(p, start, 4*time.Second)

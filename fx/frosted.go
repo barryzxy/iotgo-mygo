@@ -24,7 +24,7 @@ func Frosted(content func()) ui.Element {
 	if content == nil {
 		panic("fx: Frosted needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	o := shader.Options{BackdropBlur: t.Space(3), Radius: t.Radius, Uniforms: map[string]any{"Tint": s.Palette.Surface.Alpha(0.6)}}
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Padding(t.Space(4)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Draw(func(p *ui.Painter, r ui.Rect) { frost.Draw(p, r, o) })

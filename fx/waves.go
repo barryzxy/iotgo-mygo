@@ -12,7 +12,7 @@ import (
 func Waves(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	cols := palette(t)[:3]
 	amp, step := t.Space(3), t.Space(2)

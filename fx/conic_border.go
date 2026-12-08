@@ -13,7 +13,7 @@ func ConicBorder(content func()) ui.Element {
 	if content == nil {
 		panic("fx: ConicBorder needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Padding(t.Space(4)), s.Radius(t.Radius), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Transparent))
 	cols := palette(t)
 	stops := make([]ui.GradientStop, 0, len(cols)+1)

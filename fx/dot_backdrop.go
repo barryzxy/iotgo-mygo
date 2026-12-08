@@ -12,7 +12,7 @@ import (
 func DotBackdrop(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cell, rad := t.Space(5), t.Space(0.375)
 	start := mounted()
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

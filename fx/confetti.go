@@ -12,7 +12,7 @@ import (
 func Confetti(run *ui.Signal[uint64], content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	k := burst(run, 1600*time.Millisecond, func(v uint64) {
 		sound.Play(sound.Pop)
 		kit.Log("Confetti", "burst", "run", v)

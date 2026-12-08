@@ -14,7 +14,7 @@ import (
 func WaterRipple(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	const life = 800 * time.Millisecond
 	list := ui.NewSignalFunc[[]tap](nil, nil)
 	stamp := func(x, y float32) {

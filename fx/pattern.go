@@ -29,7 +29,7 @@ func Pattern(o PatternOptions, content func()) ui.Element {
 		panic(fmt.Sprintf("fx: unknown PatternKind %d", o.Kind))
 	}
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	col, size := s.Palette.Accent.Alpha(0.1), t.Space(4)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

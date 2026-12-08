@@ -13,7 +13,7 @@ import (
 func Fireworks(run *ui.Signal[uint64], content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	k := burst(run, 1800*time.Millisecond, func(v uint64) {
 		sound.Play(sound.Pop)
 		kit.Log("Fireworks", "launched", "run", v)

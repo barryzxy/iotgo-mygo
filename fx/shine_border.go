@@ -13,7 +13,7 @@ func ShineBorder(content func()) ui.Element {
 	if content == nil {
 		panic("fx: ShineBorder needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	//// The sheen slides across the border, so its stops are the part that
 	//// moves; they are rebuilt in a binding that follows the loop instead of

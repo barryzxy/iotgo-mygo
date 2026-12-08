@@ -19,7 +19,7 @@ func scene(content func()) ui.Element {
 	if content == nil {
 		panic("fx: a backdrop needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(style.Width(style.Fill), style.MinHeight(t.Space(40)), style.Radius(t.Radius), style.Overflow(style.Clip))
 }
 
@@ -279,7 +279,7 @@ func headline(text string) ui.Span {
 	if text == "" {
 		panic("fx: text effects need text")
 	}
-	return ui.Span{Text: text, Style: style.Of(style.FontSize(c.Theme().Rem(1.5)), style.FontWeight(700))}
+	return ui.Span{Text: text, Style: style.Of(style.FontSize(ui.Untrack(c.Theme).Rem(1.5)), style.FontWeight(700))}
 }
 
 // filled is a labeled box sized to s. 1.0 measures spans outside a painter with

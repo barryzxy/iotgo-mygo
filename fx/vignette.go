@@ -26,7 +26,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 func Vignette(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	// Strength 是每帧的相位，Options 建在 DrawOver 回调里（docs/ui/shaders.md）；回调写成
 	// 一行体就取不到每帧的值，所以顺手拆开。

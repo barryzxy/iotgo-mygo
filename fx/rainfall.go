@@ -12,7 +12,7 @@ import (
 func Rainfall(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	long := t.Space(4)
 	const n, slant = 60, 0.25

@@ -11,7 +11,7 @@ import (
 func ConicSpin(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cols := palette(t)
 	stops := make([]ui.GradientStop, 0, len(cols)+1)
 	for i, col := range append(cols, cols[0]) {

@@ -29,7 +29,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 func Mesh(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cols := palette(t)
 	start := mounted()
 	// 四个角的颜色由相位插出来，所以整个 shader.Options 建在 Draw 回调里；放在只运行一次的

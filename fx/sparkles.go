@@ -14,7 +14,7 @@ func Sparkles(content func()) ui.Element {
 	if content == nil {
 		panic("fx: Sparkles needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(style.AlignSelf(style.Start), style.Padding(t.Space(4)))
 	start := mounted()
 	big := t.Space(1.5)

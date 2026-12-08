@@ -10,7 +10,7 @@ import (
 // Caret is a blinking text caret one line tall.
 func Caret() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	e := ui.Box().Style(s.Width(t.Space(0.5)), s.Height(t.Rem(1.25))).Style(s.NoShrink(true), s.Radius(t.Space(0.25)), s.Background(s.Palette.Accent))
 	// 1.0 的组件体只运行一次，读不到「当帧」的相位，闪烁改成一段无限循环的 keyframes。
 	// 末帧取「可见」：Reduce Motion 下 keyframes 停在最后一帧，光标若在那里消失比不闪更糟。

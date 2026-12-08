@@ -45,7 +45,7 @@ func GlowEffect(o GlowEffectOptions, content func()) ui.Element {
 	if content == nil {
 		panic("fx: GlowEffect needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	o = fillGlow(o, t)
 	colors := o.Colors
 	if len(colors) < 2 {

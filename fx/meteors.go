@@ -12,7 +12,7 @@ import (
 func Meteors(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	tail := t.Space(16)
 	const n, parts = 5, 6

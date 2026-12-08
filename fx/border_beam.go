@@ -13,7 +13,7 @@ func BorderBeam(content func()) ui.Element {
 	if content == nil {
 		panic("fx: BorderBeam needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	//// The beam's angle is the one thing here that moves, so it is
 	//// the only thing read in a binding: spin gives a loop that runs

@@ -13,7 +13,7 @@ import (
 func OrbitRings(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	cols := palette(t)[:3]
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

@@ -11,7 +11,7 @@ import (
 func GradientText(text string) ui.Element {
 	c := ui.Current()
 	s := headline(text)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	o := shader.Options{Uniforms: map[string]any{"A": style.Palette.Accent, "B": style.Palette.Success}}
 	e := filled(s).Draw(func(p *ui.Painter, r ui.Rect) {
 		paint.Fill(p, r, o, func() { p.RichText(r.X, r.Y, 0, s) })

@@ -12,7 +12,7 @@ import (
 func RetroGrid(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	gap := t.Space(12)
 	const rows = 10

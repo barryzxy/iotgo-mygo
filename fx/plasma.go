@@ -30,7 +30,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 func Plasma(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	mute := func(col s.Color) s.Color { return col.Mix(t.Surface, 0.55) }
 	start := mounted()
 	// T 是每帧的相位，Options 因此建在 Draw 回调里（docs/ui/shaders.md）。

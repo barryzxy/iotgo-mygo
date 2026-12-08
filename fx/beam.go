@@ -19,7 +19,7 @@ func Beam(from, to ui.Point, content func()) ui.Element {
 		}
 	}
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	start := mounted()
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		head := 1.2 * phase(p, start, 2500*time.Millisecond)

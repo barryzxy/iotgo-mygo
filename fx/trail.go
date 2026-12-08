@@ -18,7 +18,7 @@ type mark = tap
 func Trail(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	const life, most = 600 * time.Millisecond, 32
 	// 1.0 没有可每帧询问的指针位置：OnPointerMove 报的才是「指针此刻在框内的哪儿」。列表是
 	// 切片，所以用 NewSignalFunc；handler 写完自己 Repaint，按寿命裁剪留给 Draw 逐帧做。
