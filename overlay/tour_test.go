@@ -54,7 +54,7 @@ func TestTour(t *testing.T) {
 func TestPreviewPane(t *testing.T) {
 	key := -1
 	tt := ui.NewTester(func() {
-		PreviewPane("Preview", key, PreviewPaneOptions{}, func() { ui.Text(fmt.Sprint("Item ", key)) })
+		PreviewPane("Preview", &key, PreviewPaneOptions{}, func() { ui.Text(fmt.Sprint("Item ", key)) })
 	}, 400, 300)
 	if !tt.HasText("Select an item to preview") {
 		t.Fatalf("empty %q", tt.Texts())
@@ -72,5 +72,5 @@ func TestPreviewPane(t *testing.T) {
 	if tt.HasText("Item 1") {
 		t.Errorf("old item stayed: %q", tt.Texts())
 	}
-	panics(t, "bad key", func() { render(func() { PreviewPane("x", -2, PreviewPaneOptions{}, func() {}) }) })
+	panics(t, "bad key", func() { render(func() { k := -2; PreviewPane("x", &k, PreviewPaneOptions{}, func() {}) }) })
 }

@@ -40,7 +40,7 @@ func dropOverlay(root ui.Element, files *[]string, o DropOverlayOptions, content
 		panic("overlay: DropOverlay needs files and content")
 	}
 	def(&o.Text, "Drop files here")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cover(root, over, 0, content, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(4)), s.Radius(t.Radius), s.Background(t.Background.Mix(t.Accent, 0.1)), s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Children(func() {
 			bob := ui.Loop(1200*time.Millisecond, ui.Bounce(ui.EaseInOut))
@@ -48,7 +48,7 @@ func dropOverlay(root ui.Element, files *[]string, o DropOverlayOptions, content
 			ui.Text(o.Text).Style(s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent))
 		})
 	})
-	wireMoved(over, "DropOverlay")
-	wireHostChange(root, over)
+	// 只有落下的文件算宿主的值变了：文件在上面掠过、离开，都不报。
+	moved(over, "DropOverlay", nil, nil)
 	return root
 }

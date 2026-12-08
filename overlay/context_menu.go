@@ -8,61 +8,38 @@ import (
 )
 
 // ContextMenu opens a styled menu where target is right-clicked.
+//
+// 开与关都交给 1.0 的菜单底座：右键（Button 1，0.x 的 2 早不是次键了）、菜单键
+// 与 Shift+F10 都从它进来，开在按下处、把焦点交给第一行，Escape 与点外面关，关完
+// 把焦点还回去。自己接 OnPointer 只能等到 0.x 的键号，右键永远不会开。
 func ContextMenu(label string, target ui.Element, list []MenuItem, chosen *int, open *bool) ui.Element {
 	items("ContextMenu", label, list, chosen)
 	if open == nil {
 		panic("overlay: ContextMenu needs open")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
-	bindOpen(root, open, openSig)
-	wireMoved(openSig, "ContextMenu")
-	at := ui.NewSignal(ui.Point{})
-	skipOutside := ui.NewSignal(false)
-	target.OnPointer(func(ev ui.PointerEvent) {
-		if ev.Kind == ui.PointerPress && ev.Button == 2 {
-			at.Set(ui.Point{X: ev.X, Y: ev.Y})
-			skipOutside.Set(true)
-			openSig.Set(true)
+	// 打勾的那行跟宿主的 *chosen 走：底座每次开门都重建面板，读一次快照也够，
+	// 但宿主可能在门关着时移动它，所以按信号读。
+	mark := hostInt(root, chosen)
+	m := ui.ContextMenuBase(target, openSig)
+	m.Popup(func(panel ui.Element) {
+		panel.Style(s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Label(label)
+		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+		entries(list, mark.Get, func(i int) {
+			*chosen = i
+			openSig.Set(false)
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("ContextMenu", "chose", "index", i)
+		})
+	})
+	ui.Watch(openSig.Get, func(v, was bool) {
+		if v != was {
 			root.SetChanged()
 		}
 	})
-	target.OnShortcut(ui.Shift, ui.KeyF10, func() {
-		at.Set(ui.Point{Y: target.LayoutBounds().H})
-		openSig.Set(true)
-		root.SetChanged()
-	})
-	shown := *chosen
-	ui.Show(openSig, func() {
-		ui.Overlay(func() {
-			// The spot is the press that opened this menu, read once on purpose:
-			// a menu already showing does not slide after the pointer.
-			ui.AttachTo(target, ui.Placement{Side: ui.SideBottom, Offset: at.Peek().Y}, func(ui.Element) {
-				panel := ui.Box().Style(s.Left(at.Peek().X), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Origin(0, 0)).Role(ui.RoleMenu).Label(label)
-				panel.OnPressOutside(func() {
-					if skipOutside.Get() {
-						skipOutside.Set(false)
-						return
-					}
-					openSig.Set(false)
-					root.SetChanged()
-				})
-				panel.OnShortcut(0, ui.KeyEscape, func() {
-					openSig.Set(false)
-					root.SetChanged()
-				})
-				kit.Arrive(panel, s.Transform{Scale: 0.95}, 0).Children(func() {
-					entries(list, shown, func(i int) {
-						*chosen = i
-						openSig.Set(false)
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("ContextMenu", "chose", "index", i)
-					})
-				})
-			})
-		})
-	})
+	moved(openSig, "ContextMenu", func() { sound.Play(sound.Open) }, nil)
 	return root
 }

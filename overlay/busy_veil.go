@@ -16,7 +16,7 @@ func BusyVeil(busy *ui.Signal[bool], message string, content func()) ui.Element 
 	if message == "" || content == nil {
 		panic("overlay: BusyVeil needs a message and content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	cover(root, busy, 0, content, func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

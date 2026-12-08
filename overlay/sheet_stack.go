@@ -25,7 +25,7 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 		}
 	}
 	def(&o.Close, "Close")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Box()
 	depthSig := hostInt(root, depth)
 	pop := func() {
@@ -38,8 +38,10 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 	)
 	ui.Show(func() bool { return depthSig.Get() > 0 }, func() {
 		ui.Overlay(func() {
+			// 叠层上的 Escape 走 OverlayShortcut 而不是 OnShortcut：后者只送给拿
+			// 着键盘焦点的元素，而挡住整屏的背板自己不收焦点，Escape 就落空了。
 			back := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0)).Modal()
-			back.OnShortcut(0, ui.KeyEscape, pop)
+			back.OverlayShortcut(0, ui.KeyEscape, pop)
 			kit.Arrive(back.Style(style.Background(kit.Shade(0.3))), style.Transform{}, 0)
 			back.Children(func() {
 				// The stack lists the sheets that are open, so it is rebuilt from the

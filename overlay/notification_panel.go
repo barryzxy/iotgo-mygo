@@ -49,7 +49,7 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 		}
 	}
 	def(&o.Empty, "You're all caught up")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	openSig := hostOpen(root, open)
 	root.Children(func() {

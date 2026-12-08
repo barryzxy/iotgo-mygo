@@ -37,15 +37,20 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 		panic(fmt.Sprintf("overlay: Modal %q needs open and content", title))
 	}
 	def(&o.Close, "Close")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	width := o.Width
 	if width == 0 {
 		width = t.Space(110)
 	}
 	root := ui.Box()
-	var dimmed bool
-	var openSig *ui.Signal[bool]
-	openSig = dialog(root, open, width, title, &dimmed, func() {
+	var openSig *leaving
+	openSig = dialog(root, hostOpen(root, open), width, dialogOpts{
+		Label: title,
+		Hold:  func() bool { return o.KeepOpen },
+		// Modal 自己用 wireMoved 播开与合两声，底座就别再加一个 Close：
+		// Own 让它把收起这一声留给下面那条 moved。
+		Own: true,
+	}, func() {
 		heading(title, o.Close).OnClick(func() {
 			openSig.Set(false)
 		})
@@ -73,14 +78,9 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 			})
 		}
 	})
-	onClosed(openSig, func() {
-		if o.KeepOpen && dimmed {
-			dimmed = false
-			openSig.Set(true)
-		} else {
-			root.SetChanged()
-		}
-	})
-	wireMoved(openSig, "Modal")
+	// 收起只报一次：背板（KeepOpen 时压根不关）、Escape、关闭按钮与确认行都落到
+	// openSig 上，由这里统一通知宿主，别在各自的处理器里再 SetChanged 一遍。
+	onClosed(openSig.Signal, func() { root.SetChanged() })
+	wireMoved(openSig.Signal, "Modal")
 	return root
 }

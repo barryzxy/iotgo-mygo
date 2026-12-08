@@ -25,10 +25,10 @@ func Menu(label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 	if open == nil {
 		panic("overlay: Menu needs open")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	openSig := hostOpen(root, open)
-	shown := *chosen
+	mark := hostInt(root, chosen)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -47,7 +47,7 @@ func Menu(label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 		ui.PopoverBase(trigger, openSig, func(panel ui.Element) {
 			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
-			entries(list, shown, func(i int) {
+			entries(list, mark.Get, func(i int) {
 				*chosen = i
 				openSig.Set(false)
 				sound.Play(sound.Select)

@@ -20,7 +20,7 @@ func LockOverlay(title string, locked *bool, o LockOverlayOptions, content func(
 		panic(fmt.Sprintf("overlay: LockOverlay %q needs locked and content", title))
 	}
 	def(&o.Unlock, "Unlock")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	lockedSig := ptrBool(locked)
 	cover(root, lockedSig, t.Space(1), content, func() {

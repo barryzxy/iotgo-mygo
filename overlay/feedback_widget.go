@@ -14,6 +14,10 @@ import (
 // FeedbackWidgetOptions tune a FeedbackWidget.
 type FeedbackWidgetOptions struct {
 	Label, Title, Placeholder, Send string
+	// OnSend runs as the user sends, with what the field holds, before the
+	// panel closes. 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它
+	// 顶掉，所以动作从选项进来，和 ConfirmDialog.Confirmed 一致。
+	OnSend func(text string)
 }
 
 // FeedbackWidget is a round button opening a form.
@@ -26,7 +30,7 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 	def(&o.Title, "Send feedback")
 	def(&o.Placeholder, "What can we improve?")
 	def(&o.Send, "Send")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Box().Style(s.AlignSelf(s.End))
 	openSig := hostOpen(root, open)
 	textSig := ptrString(text)
@@ -61,6 +65,9 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 					openSig.Set(false)
 					sound.Play(sound.Send)
 					kit.Log("FeedbackWidget", "sent", "length", len(textSig.Get()))
+					if o.OnSend != nil {
+						o.OnSend(textSig.Get())
+					}
 				})
 			})
 		})

@@ -10,6 +10,10 @@ import (
 // ConfirmPopoverOptions tune a ConfirmPopover.
 type ConfirmPopoverOptions struct {
 	Question, Yes, No string
+	// OnYes runs as the user confirms, before the panel closes. 1.0 的 OnClick
+	// 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，所以动作从选项进来，
+	// 和 ConfirmDialog.Confirmed 一致。
+	OnYes func()
 }
 
 // ConfirmPopover asks to confirm; yes reports Yes.
@@ -21,7 +25,7 @@ func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (roo
 	def(&o.Question, "Are you sure?")
 	def(&o.Yes, "Yes")
 	def(&o.No, "No")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Box()
 	openSig := hostOpen(root, open)
 	answer := func(said string) {
@@ -29,7 +33,6 @@ func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (roo
 		sound.Play(sound.Tap)
 		kit.Log("ConfirmPopover", said)
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	ui.PopoverBase(anchor, openSig, func(panel ui.Element) {
 		panel.Style(s.Margin(t.Space(1.5), 0, 0, 0)).Style(s.Padding(t.Space(3))).Style(s.Gap(t.Space(2))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
@@ -40,8 +43,12 @@ func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (roo
 				answer("no")
 			})
 			yes = primary(o.Yes, s.Palette.Danger, s.Palette.AccentText)
+			// 两颗钮的点击归组件：答完关面板，宿主的动作从 Options 进来。
 			yes.OnClick(func() {
 				answer("yes")
+				if o.OnYes != nil {
+					o.OnYes()
+				}
 			})
 		})
 	})

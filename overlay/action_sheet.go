@@ -22,7 +22,7 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 		panic("overlay: ActionSheet needs open")
 	}
 	def(&o.Cancel, "Cancel")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	row := func(label string) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -34,7 +34,8 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 		rowHot := wireHover(b)
 		return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(rowHot.Get())) }, ui.Snappy).Get))
 	}
-	openSig := side(root, open, title, bottom(), s.Transform{Y: t.Space(60)}, func() {
+	var down *leaving
+	down = side(root, open, title, bottom(), s.Transform{Y: t.Space(60)}, func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(title).Style(s.FontSize(t.Rem(0.8)), s.AlignSelf(s.Center))
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -49,7 +50,8 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 				})
 				// TODO(mygo 1.0): this handler changes *chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				b.OnClick(func() {
-					*chosen, *open = i, false
+					*chosen = i
+					down.Choose()
 					root.SetChanged()
 					sound.Play(sound.Select)
 					kit.Log("ActionSheet", "chose", "index", i)
@@ -60,11 +62,11 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 		cancel.Children(func() { ui.Text(o.Cancel).Style(s.FontWeight(s.Bold)) })
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		cancel.OnClick(func() {
-			*open = false
+			down.Choose()
 			root.SetChanged()
 			sound.Play(sound.Close)
 		})
 	}, func() { root.SetChanged() })
-	moved(openSig, "ActionSheet", nil, nil)
+	moved(down.Signal, "ActionSheet", nil, nil)
 	return root
 }

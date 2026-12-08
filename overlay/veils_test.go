@@ -117,8 +117,7 @@ func TestLockOverlay(t *testing.T) {
 func TestPaywall(t *testing.T) {
 	hits, upgrades := 0, 0
 	tt := ui.NewTester(func() {
-		_, up := Paywall("Go Pro", "Charts need Pro.", PaywallOptions{}, func() { pressable("Chart", &hits) })
-		up.OnClick(func() { upgrades++ })
+		Paywall("Go Pro", "Charts need Pro.", PaywallOptions{OnUpgrade: func() { upgrades++ }}, func() { pressable("Chart", &hits) })
 	}, 400, 400)
 	settles(t, tt, "paywall")
 	r := find(t, tt, "Chart")

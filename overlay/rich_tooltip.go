@@ -19,7 +19,7 @@ func RichTooltip(anchor ui.Element, title, text string) ui.Element {
 	if text == "" {
 		panic(fmt.Sprintf("overlay: RichTooltip %q has no text", title))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	anchor.Description(text)
 	ink, paper := s.Palette.Inverse, s.Palette.InverseText
 	if ink == (s.Color{}) {

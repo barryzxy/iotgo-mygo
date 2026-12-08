@@ -19,7 +19,7 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 	if label == "" || corner == nil || content == nil || !valid(*corner, 4) || !finite(o.Height) || o.Height < 0 {
 		panic(fmt.Sprintf("overlay: PiPBox %q needs a corner 0..3, a finite height and content", label))
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	h := o.Height
 	if h == 0 {
 		h = t.Space(80)

@@ -4,7 +4,6 @@ package overlay
 import (
 	"fmt"
 	"math"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -15,116 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ptrString mirrors host *string in a signal so bound widgets stay reactive.
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("overlay: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
-}
-
-// ptrPoint mirrors host *ui.Point in a signal for draggable panels.
-func ptrPoint(ptr *ui.Point) *ui.Signal[ui.Point] {
-	if ptr == nil {
-		panic("overlay: nil point")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ ui.Point) { *ptr = v })
-	return sig
-}
-
-// ptrBool mirrors host *bool in a signal so bound widgets stay reactive.
-func ptrBool(ptr *bool) *ui.Signal[bool] {
-	if ptr == nil {
-		panic("overlay: nil bool state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	return sig
-}
-
-// pullHostOpen mirrors *open into openSig on the ui clock; DrawOver misses empty roots.
-func pullHostOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
-	if open == nil || openSig == nil {
-		return
-	}
-	c := ui.Current()
-	var tick func()
-	tick = func() {
-		if openSig.Peek() != *open {
-			openSig.Set(*open)
-		}
-		c.After(16*time.Millisecond, tick)
-	}
-	c.After(0, tick)
-}
-
-// bindOpen keeps openSig, *open, and root's OnChange aligned.
-func bindOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
-	root.Style(s.Width(s.Fill), s.Height(s.Fill))
-	pullHostOpen(root, open, openSig)
-}
-
-// hostOpen mirrors a host flag the host may well flip from its own handler: the
-// signal drives the widgets, and the ui-clock poll brings the host's writes
-// back. A view runs once now, so without the poll an overlay would never hear
-// the app decide to show it.
-func hostOpen(root ui.Element, open *bool) *ui.Signal[bool] {
-	if open == nil {
-		panic("overlay: nil open state")
-	}
-	openSig := ptrBool(open)
-	pullHostOpen(root, open, openSig)
-	return openSig
-}
-
-// hostInt mirrors a host *int the way hostOpen mirrors a flag: the signal drives
-// the widget, and the poll brings the host's own writes back in.
-func hostInt(root ui.Element, count *int) *ui.Signal[int] {
-	if count == nil {
-		panic("overlay: nil count state")
-	}
-	sig := ui.NewSignal(*count)
-	ui.Watch(sig.Get, func(v, _ int) { *count = v })
-	c := ui.Current()
-	var tick func()
-	tick = func() {
-		if sig.Peek() != *count {
-			sig.Set(*count)
-		}
-		c.After(16*time.Millisecond, tick)
-	}
-	c.After(0, tick)
-	return sig
-}
-
-// followHost watches what a view used to re-read every frame: a host
-// pointer, a box's size once layout settles. It runs apply when that moves.
-// Writing a signal from here is allowed, unlike in a body that runs once.
-func followHost[T comparable](get func() T, apply func(v, was T)) {
-	c := ui.Current()
-	seen := ui.NewSignal(get())
-	var tick func()
-	tick = func() {
-		if v := get(); v != seen.Peek() {
-			seen.Set(v)
-		}
-		c.After(16*time.Millisecond, tick)
-	}
-	c.After(0, tick)
-	ui.Watch(seen.Get, apply)
-}
-
-// wireHostChange notifies root when openSig transitions (user or host).
-func wireHostChange(root ui.Element, openSig *ui.Signal[bool]) {
-	ui.Watch(openSig.Get, func(v, was bool) {
-		if v != was {
-			root.SetChanged()
-		}
-	})
-}
+// host mirrors live in host.go, so this file stays short enough to read.
 
 // wireMoved plays default open/close cues when openSig changes.
 func wireMoved(openSig *ui.Signal[bool], component string) {
@@ -180,39 +70,96 @@ func onClosed(open *ui.Signal[bool], fn func()) {
 	})
 }
 
-// dialog shows a styled panel over a dim while open, under the name assistive
-// technology reads it by. dimmed, when given, is told whether the panel went
-// away under a press on the dim: the kernel folds that press and the Escape
-// key into one dismissal, and a dialog holding a half-typed form tells the two
-// apart - the key puts a dialog away, the click need not.
-func dialog(root ui.Element, open *bool, width float32, name string, dimmed *bool, body func()) *ui.Signal[bool] {
+// dialogOpts tune the base a dialog is drawn on.
+type dialogOpts struct {
+	// Label names the panel for assistive technology.
+	Label string
+	// Hold, when given, says whether the dim is answering for anyone: a form
+	// whose answers are still being typed keeps the dialog up, as the 0.x
+	// dimmed flag did, while Escape, the close button and the confirm row
+	// still work.
+	Hold func() bool
+	// Own says the caller sounds and reports the panel's going away itself, as
+	// Modal and ShortcutSheet do, so the base leaves a dismissal to it.
+	Own bool
+}
+
+// leaving is a dialog's open flag and how it last came down. A press on
+// the dim and the Escape key are the kernel's one dismissal: no answer
+// came back, so the base says the panel is down with a Close cue and
+// a report to the host. A button that did answer marks it with Choose:
+// its own cue has spoken, and the caller tells the host itself when it
+// should hear.
+//
+// 0.x could read this off the kernel's Dismissed(), which only counted the
+// press and the key; 1.0's dismiss writes the same open signal a button does,
+// so the two say which they are.
+type leaving struct {
+	*ui.Signal[bool]
+	answered *ui.Signal[bool]
+}
+
+// Choose puts the panel away with an answer in hand.
+func (l *leaving) Choose() {
+	l.answered.Set(true)
+	l.Set(false)
+}
+
+// dialog shows a styled panel over a dim while open, on the base every dialog
+// shares: the dim press, Escape and every button come down through one open
+// signal, and how it came down decides what the panel says on its way. The
+// caller keeps the signal - a palette's search state rides the same one - and
+// makes it with hostOpen so the host's own writes reach the panel.
+func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts, body func()) *leaving {
+	if open == nil {
+		panic("overlay: nil open state")
+	}
 	c := ui.Current()
-	t := c.Theme()
-	openSig := ptrBool(open)
-	bindOpen(root, open, openSig)
-	ui.DialogBase(openSig, func(backdrop, panel ui.Element) {
+	t := ui.Untrack(c.Theme)
+	root.Style(s.Width(s.Fill), s.Height(s.Fill))
+	answered := ui.NewSignal(false)
+	ui.DialogBase(open, func(backdrop, panel ui.Element) {
+		// 1.0 的浮层只在按在层外时自己收起，而对话框的背板铺满窗口，按在背板上
+		// 永远算层内；所以收起背板这一下得自己接。点击不冒泡，面板里的按钮按中
+		// 的是自己，不会连带把这条跑一遍。
 		backdrop.OnClick(func() {
-			if dimmed != nil {
-				*dimmed = true
+			if o.Hold != nil && o.Hold() {
+				return
 			}
+			open.Set(false)
 		})
 		kit.Arrive(backdrop.Style(s.Background(kit.Shade(0.4))), s.Transform{}, 0)
 		panel.Style(s.Width(s.Fill)).Style(s.MaxWidth(width)).Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
-		if name != "" {
-			panel.Label(name)
+		if o.Label != "" {
+			panel.Label(o.Label)
 		}
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(body)
 	})
-	// The kernel stays silent: every overlay picks its own cues through moved,
-	// as it did when the view ran per frame.
-	return openSig
+	down := &leaving{Signal: open, answered: answered}
+	ui.Watch(open.Get, func(v, was bool) {
+		switch {
+		case v && !was:
+			// 每一次打开都从「还没人答」开始：上一轮的选择不留给下一轮。
+			answered.Set(false)
+		case was && !v:
+			if answered.Peek() {
+				answered.Set(false)
+				return
+			}
+			if !o.Own {
+				sound.Play(sound.Close)
+				root.SetChanged()
+			}
+		}
+	})
+	return down
 }
 
 // heading is a title row with a close button.
 func heading(title, closeLabel string) (shut ui.Element) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -229,7 +176,7 @@ func heading(title, closeLabel string) (shut ui.Element) {
 // primary is a filled button in tone; its caller cues.
 func primary(label string, tone, ink s.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(t.Radius)))
 	bHot := wireHover(b)
@@ -237,10 +184,15 @@ func primary(label string, tone, ink s.Color) ui.Element {
 		Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 }
 
-// side runs an overlay panel with a backdrop while open.
-func side(root ui.Element, open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func(), onDismiss func()) *ui.Signal[bool] {
+// side runs an overlay panel with a backdrop while open. It hands back
+// the same leaving bundle a dialog does: a button that answers sounds its
+// own cue and tells the host itself, and marks the going away with Choose
+// so the panel does not say it a second time; the dim press and Escape
+// are the kernel's one dismissal, and the panel cues and reports those.
+func side(root ui.Element, open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func(), onDismiss func()) *leaving {
 	openSig := ptrBool(open)
 	bindOpen(root, open, openSig)
+	answered := ui.NewSignal(false)
 	dismiss := func() { openSig.Set(false) }
 	ui.Show(openSig, func() {
 		ui.Overlay(func() {
@@ -254,16 +206,28 @@ func side(root ui.Element, open *bool, label string, place func(back ui.Element)
 			})
 		})
 	})
-	if onDismiss != nil {
-		onClosed(openSig, onDismiss)
-	}
-	return openSig
+	ui.Watch(openSig.Get, func(v, was bool) {
+		switch {
+		case v && !was:
+			// 每一次打开都从「还没人答」开始：上一轮的选择不留给下一轮。
+			answered.Set(false)
+		case was && !v:
+			if answered.Peek() {
+				answered.Set(false)
+				return
+			}
+			if onDismiss != nil {
+				onDismiss()
+			}
+		}
+	})
+	return &leaving{Signal: openSig, answered: answered}
 }
 
 // bottom places a side panel on the window's bottom edge.
 func bottom() func(back ui.Element) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return func(back ui.Element) ui.Element {
 		back.Style(s.Justify(s.Center)).Style(s.Align(s.End))
 		// TODO(mygo 1.0): .MaxWidth(t.Space(120)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -276,7 +240,7 @@ func bottom() func(back ui.Element) ui.Element {
 // quiet is a ghost button; its caller cues.
 func quiet(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
 	bHot := wireHover(b)
@@ -284,10 +248,12 @@ func quiet(label string) ui.Element {
 		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
-// entries lists menu items; pick runs for a click.
-func entries(items []MenuItem, on int, pick func(i int)) {
+// entries lists menu items; on is the row ticked, pick runs for a click.
+// on is a binding rather than an int, so the tick follows the host's
+// *chosen without the menu being rebuilt.
+func entries(items []MenuItem, on func() int, pick func(i int)) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// TODO(mygo 1.0): .Width(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(s.Width(t.Space(60)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
@@ -298,7 +264,7 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 				kit.Muted(it.Group).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(600), s.Padding(t.Space(1), 0, 0, 0))
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(i == on)).Key(i)
+			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(func() bool { return i == on() })).Key(i)
 			bHot := wireHover(b)
 			ink := s.Palette.Text
 			if it.Disabled {
@@ -313,7 +279,7 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 				switch {
 				case it.Disabled:
 					return s.Palette.Surface
-				case i == on:
+				case i == on():
 					return s.Palette.Accent.Alpha(0.12)
 				default:
 					return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))

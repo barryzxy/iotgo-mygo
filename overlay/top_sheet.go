@@ -22,7 +22,7 @@ func TopSheet(title string, open *bool, o TopSheetOptions, content func()) ui.El
 		panic(fmt.Sprintf("overlay: TopSheet %q needs open and content", title))
 	}
 	def(&o.Close, "Close")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	place := func(back ui.Element) ui.Element {
 		back.Style(s.Align(s.Start))
@@ -30,14 +30,14 @@ func TopSheet(title string, open *bool, o TopSheetOptions, content func()) ui.El
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		return ui.Column().Style(s.Grow(1), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(3)))
 	}
-	openSig := side(root, open, title, place, s.Transform{Y: -t.Space(24)}, func() {
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	var down *leaving
+	down = side(root, open, title, place, s.Transform{Y: -t.Space(24)}, func() {
 		heading(title, o.Close).OnClick(func() {
-			*open = false
+			down.Choose()
 			root.SetChanged()
 		})
 		content()
 	}, func() { root.SetChanged() })
-	moved(openSig, "TopSheet", func() { sound.Play(sound.Open) }, nil)
+	moved(down.Signal, "TopSheet", func() { sound.Play(sound.Open) }, nil)
 	return root
 }

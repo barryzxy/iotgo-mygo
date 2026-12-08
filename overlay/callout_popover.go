@@ -19,7 +19,7 @@ func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, te
 	if open == nil || title == "" {
 		panic(fmt.Sprintf("overlay: CalloutPopover %q needs open", title))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink, glyph := toned(t, tone)
 	root := ui.Box()
 	openSig := hostOpen(root, open)

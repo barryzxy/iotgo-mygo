@@ -22,7 +22,7 @@ func Coachmark(anchor ui.Element, title, text string, open *bool, o CoachmarkOpt
 		panic(fmt.Sprintf("overlay: Coachmark %q needs open", title))
 	}
 	def(&o.GotIt, "Got it")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
 	ui.Show(openSig, func() {

@@ -16,6 +16,9 @@ import (
 // DangerDialogOptions tune a DangerDialog.
 type DangerDialogOptions struct {
 	Cancel, Confirm string
+	// Confirmed runs as the confirm button is clicked, before the dialog
+	// closes. 同 ConfirmDialogOptions.Confirmed：OnClick 只有一个槽位。
+	Confirmed func()
 }
 
 // DangerDialog confirms a destructive action in the danger color.
@@ -26,9 +29,10 @@ func DangerDialog(title, text string, open *bool, o DangerDialogOptions) (root, 
 	}
 	def(&o.Cancel, "Cancel")
 	def(&o.Confirm, "Delete")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = ui.Box()
-	openSig := dialog(root, open, t.Space(100), title, nil, func() {
+	var openSig *leaving
+	openSig = dialog(root, hostOpen(root, open), t.Space(100), dialogOpts{Label: title}, func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(3)), s.Align(s.Start)).Children(func() {
 			// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -45,17 +49,21 @@ func DangerDialog(title, text string, open *bool, o DangerDialogOptions) (root, 
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
-			button.Ghost(o.Cancel).OnClick(func() {
-				*open = false
+			kit.Click(button.Ghost(o.Cancel), sound.Tap, func() {
+				openSig.Choose()
+				root.SetChanged()
 			})
 			confirm = button.Destructive(o.Confirm)
-			confirm.OnClick(func() {
-				*open = false
+			kit.Click(confirm, sound.Delete, func() {
+				// 同 ConfirmDialog：答案经 Options 交出去，这条不报 root。
+				openSig.Choose()
 				kit.Log("DangerDialog", "confirmed")
+				if o.Confirmed != nil {
+					o.Confirmed()
+				}
 			})
 		})
 	})
-	onClosed(openSig, func() { root.SetChanged() })
-	moved(openSig, "DangerDialog", func() { sound.Play(sound.Warning) }, nil)
+	moved(openSig.Signal, "DangerDialog", func() { sound.Play(sound.Warning) }, nil)
 	return root, confirm
 }

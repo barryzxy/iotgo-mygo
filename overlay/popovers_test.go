@@ -70,8 +70,7 @@ func TestConfirmPopover(t *testing.T) {
 		a.OnClick(func() {
 			open = !open
 		})
-		_, y := ConfirmPopover(a, &open, ConfirmPopoverOptions{Question: "Delete it?"})
-		y.OnClick(func() { yes++ })
+		ConfirmPopover(a, &open, ConfirmPopoverOptions{Question: "Delete it?", OnYes: func() { yes++ }})
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Delete file")

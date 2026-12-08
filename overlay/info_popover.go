@@ -17,7 +17,7 @@ func InfoPopover(label, text string, open *bool) ui.Element {
 	if label == "" || text == "" || open == nil {
 		panic(fmt.Sprintf("overlay: InfoPopover %q needs text and open", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	openSig := hostOpen(root, open)
 	root.Children(func() {

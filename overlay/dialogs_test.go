@@ -39,9 +39,12 @@ func TestModal(t *testing.T) {
 func TestConfirmAndDangerDialogs(t *testing.T) {
 	open, yes, changed := true, 0, 0
 	tt := ui.NewTester(func() {
-		root, confirm := ConfirmDialog("Publish?", "Everyone will see it.", &open, ConfirmDialogOptions{})
+		// 动作从选项进来：1.0 的 OnClick 只有一个槽位，宿主再往返回的按钮上挂
+		// 一个，组件自己那下收起就没了。
+		root, _ := ConfirmDialog("Publish?", "Everyone will see it.", &open, ConfirmDialogOptions{
+			Confirmed: func() { yes++ },
+		})
 		root.OnChange(func() { changed++ })
-		confirm.OnClick(func() { yes++ })
 	}, 600, 400)
 	click(t, tt, "Confirm")
 	if open || yes != 1 {
@@ -69,8 +72,9 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 
 	open, yes = false, 0
 	td := ui.NewTester(func() {
-		_, confirm := DangerDialog("Delete project?", "This cannot be undone.", &open, DangerDialogOptions{})
-		confirm.OnClick(func() { yes++ })
+		DangerDialog("Delete project?", "This cannot be undone.", &open, DangerDialogOptions{
+			Confirmed: func() { yes++ },
+		})
 	}, 600, 400)
 	before = baseline()
 	open = true

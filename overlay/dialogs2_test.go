@@ -89,11 +89,17 @@ func TestRenameDialog(t *testing.T) {
 }
 
 func TestSessionTimeout(t *testing.T) {
-	deadline, open, stays, changed := time.Now().Add(5*time.Second), true, 0, 0
+	// 1.0 的 Tester 从纪元起步走表，deadline 只能按窗口的钟落点，不能拿
+	// time.Now() 去和 c.Now() 比：开门那刻取一次窗口时间，两次落点都从它算。
+	var start time.Time
+	deadline, open, stays, changed := time.Time{}, true, 0, 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		root, stay, _ := SessionTimeout(deadline, &open, SessionTimeoutOptions{})
-		stay.OnClick(func() { stays++ })
+		start = ui.Current().Now()
+		if deadline.IsZero() {
+			deadline = start.Add(5 * time.Second)
+		}
+		root, _, _ := SessionTimeout(&deadline, &open, SessionTimeoutOptions{OnStay: func() { stays++ }})
 		root.OnChange(func() { changed++ })
 	}, 600, 400)
 	if !tt.HasText("You will be signed out in 5 s.") {
@@ -108,14 +114,17 @@ func TestSessionTimeout(t *testing.T) {
 		t.Fatalf("stay: open %v, stays %d", open, stays)
 	}
 	cues(t, before, sound.Warning, sound.Tap)
-	deadline, open = time.Now().Add(2*time.Second), true
+	deadline, open = start.Add(1100*time.Millisecond+2*time.Second), true
 	tt.Frame()
 	tt.Advance(3 * time.Second)
 	if open || changed != 2 {
 		t.Errorf("expiry: open %v, changed %d", open, changed)
 	}
 	panics(t, "no deadline", func() {
-		render(func() { o := true; SessionTimeout(time.Time{}, &o, SessionTimeoutOptions{}) })
+		render(func() {
+			o, zero := true, time.Time{}
+			SessionTimeout(&zero, &o, SessionTimeoutOptions{})
+		})
 	})
 }
 
@@ -123,8 +132,7 @@ func TestFeedbackWidget(t *testing.T) {
 	text, open, sent := "", false, 0
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Justify(s.End), s.Padding(16)).Children(func() {
-			_, send := FeedbackWidget(&text, &open, FeedbackWidgetOptions{})
-			send.OnClick(func() { sent++ })
+			FeedbackWidget(&text, &open, FeedbackWidgetOptions{OnSend: func(string) { sent++ }})
 		})
 	}, 600, 500)
 	before := baseline()

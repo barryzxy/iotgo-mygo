@@ -34,10 +34,11 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 	}
 	def(&o.Copy, "Copy link")
 	def(&o.Copied, "Copied")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	copiedFresh := ui.NewSignal(false)
-	openSig := side(root, open, title, bottom(), style.Transform{Y: t.Space(60)}, func() {
+	var down *leaving
+	down = side(root, open, title, bottom(), style.Transform{Y: t.Space(60)}, func() {
 		ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.1)))
 		ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(3))).FocusGroup(ui.Horizontal).Children(func() {
 			for i, s := range targets {
@@ -52,7 +53,8 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 					})
 				})
 				b.OnClick(func() {
-					*chosen, *open = i, false
+					*chosen = i
+					down.Choose()
 					root.SetChanged()
 					sound.Play(sound.Pop)
 					kit.Log("ShareSheet", "shared", "index", i)
@@ -77,8 +79,8 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 				c.WriteClipboard(link)
 				copiedFresh.Set(true)
 				c.After(1500*time.Millisecond, func() {
+					// 只是把按钮的字换回去：宿主的值没动，就不报变化。
 					copiedFresh.Set(false)
-					root.SetChanged()
 				})
 				root.SetChanged()
 				sound.Play(sound.Pop)
@@ -86,6 +88,6 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 			})
 		})
 	}, func() { root.SetChanged() })
-	moved(openSig, "ShareSheet", nil, nil)
+	moved(down.Signal, "ShareSheet", nil, nil)
 	return root
 }

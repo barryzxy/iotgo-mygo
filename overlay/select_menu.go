@@ -30,19 +30,26 @@ func SelectMenu(label string, options []string, chosen *int, open *bool, o Selec
 	def(&o.Placeholder, "Select")
 	def(&o.Search, "Search")
 	def(&o.Empty, "No matches")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(style.AlignSelf(style.Start))
 	openSig := hostOpen(root, open)
+	// 选中的是宿主的 *chosen：视图只装配一次，装配时读一遍就会把占位符焊死，
+	// 所以照 hostOpen 的办法把它镜像成信号，触发器上的字读这个信号。
+	pick := hostInt(root, chosen)
 	st := newSearchState(openSig, nil)
 	root.Children(func() {
 		trigger := kit.Press(ui.ButtonBase().Label(label).Style(style.MinWidth(t.Space(48)), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border))).Expanded(openSig)
 		triggerHot := wireHover(trigger)
 		trigger.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(openSig.Get() || triggerHot.Get())) }, ui.Snappy).Get)).Children(func() {
-			if *chosen < 0 {
-				kit.Muted(o.Placeholder).Style(style.Grow(1), style.SingleLine(true))
-			} else {
-				ui.Text(options[*chosen]).Style(style.Grow(1), style.SingleLine(true))
-			}
+			// 占位符与名字按有没有选过切换，选中的名字读在绑定里：换一项只换字，
+			// 不必把整块重挂。
+			ui.DynamicOn(func() bool { return pick.Get() < 0 }, func(none bool) {
+				if none {
+					kit.Muted(o.Placeholder).Style(style.Grow(1), style.SingleLine(true))
+					return
+				}
+				ui.Text(func() string { return options[pick.Get()] }).Style(style.Grow(1), style.SingleLine(true))
+			})
 			turn := ui.AnimateTo(func() float32 { return unit(openSig.Get()) }, ui.Snappy)
 			ui.Icon(icon.Must("chevrons-up-down")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx), style.TextColor(style.Palette.TextMuted), style.Rotate(func() float32 { return 180 * turn.Get() }))
 		})
@@ -57,13 +64,18 @@ func SelectMenu(label string, options []string, chosen *int, open *bool, o Selec
 			search.Placeholder(o.Search).Label(label).AutoFocus()
 			search.Style(style.Width(style.Fill))
 			wireOpenFocus(openSig, search)
-			results(root, search, st, len(options), func(i int) string { return options[i] }, func(int) string { return "" }, nil,
-				func(i int) {
-					*chosen = i
-					openSig.Set(false)
-					sound.Play(sound.Select)
-					kit.Log("SelectMenu", "chose", "index", i)
-				}, o.Empty, nil)
+			name := func(i int) string { return options[i] }
+			group := func(int) string { return "" }
+			chose := func(i int) {
+				// 写回信号而不是直接写 *chosen：触发器上的字读信号，慢一拍就是
+				// 面板关了、按钮还挂着旧名字。
+				pick.Set(i)
+				openSig.Set(false)
+				sound.Play(sound.Select)
+				kit.Log("SelectMenu", "chose", "index", i)
+			}
+			st.keys(search, nil, func(q string) []int { return hits(q, len(options), name, group, nil) }, chose)
+			results(st, len(options), name, group, nil, chose, o.Empty, nil)
 		})
 		onClosed(openSig, func() { root.SetChanged() })
 	})

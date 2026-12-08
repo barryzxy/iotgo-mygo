@@ -24,7 +24,7 @@ func FloatingDialog(title string, open *bool, at *ui.Point, o FloatingDialogOpti
 		panic(fmt.Sprintf("overlay: FloatingDialog %q needs open, a finite place and content", title))
 	}
 	def(&o.Close, "Close")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	width := o.Width
 	if width == 0 {
 		width = t.Space(110)

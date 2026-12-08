@@ -19,7 +19,7 @@ type BottomSheetOptions struct {
 // BottomSheet is dragged between snap heights, or down to close.
 func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hs := o.Heights
 	if hs == nil {
 		hs = []float32{t.Space(50), t.Space(100)}
@@ -78,13 +78,17 @@ func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, cont
 					Animation: ui.Snappy,
 					Bounds:    &ui.Rect{H: top},
 					OnSettle: func(at ui.Point) {
+						// 落回已经选中的那一档不再说一遍：OnSettle 每次到静止都会跑，
+						// 而 settle 自己又把它送回原位，第二次到站只是同一个结果。
 						if at.Y >= top {
-							sound.Play(sound.Swipe)
-							shut()
+							if openSig.Peek() {
+								sound.Play(sound.Swipe)
+								shut()
+							}
 							return
 						}
 						for i, h := range hs {
-							if at.Y == top-h {
+							if at.Y == top-h && i != *snap {
 								settle(i)
 							}
 						}

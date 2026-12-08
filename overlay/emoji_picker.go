@@ -43,7 +43,7 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 		}
 	}
 	def(&o.Empty, "No emoji found")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	query := ui.NewSignal("")
 	root := ui.Column().Style(style.Width(t.Space(80)), style.Gap(t.Space(2)))
 	shown := *chosen

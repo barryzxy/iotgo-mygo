@@ -32,12 +32,15 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 	def(&o.Back, "Back")
 	def(&o.Next, "Next")
 	def(&o.Done, "Done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
+	// 走到第几步也镜像成信号：洞的位置由 AnimateTo 跟着锚点走，它要能被「步数变了」
+	// 唤醒；直接读宿主的 *step，那个普通变量改了没人通知，动画就不会起身。
+	stepSig := hostInt(root, step)
 	last := len(steps) - 1
 	move := func(to int) {
-		*step = to
+		stepSig.Set(to)
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("Tour", "step", "index", to)
@@ -49,7 +52,7 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 	}
 	ui.Show(openSig, func() {
 		pad := t.Space(2)
-		target := func() ui.Element { return anchors[*step] }
+		target := func() ui.Element { return anchors[stepSig.Get()] }
 		bounds := func() ui.Rect { return target().Bounds() }
 		r := bounds()
 		used := []float32{r.X, r.Y, r.W, r.H}
@@ -81,32 +84,37 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 			hole := ui.Box().Style(style.Position(style.Absolute), style.Left(func() float32 { return x.Get() }), style.Top(func() float32 { return y.Get() }), style.Width(func() float32 { return w.Get() }), style.Height(func() float32 { return h.Get() }))
 			kit.Arrive(scrim, style.Transform{}, 0).Children(func() {
 				ui.AttachTo(hole, ui.Placement{Side: ui.SideBottom, Offset: t.Space(3)}, func(ui.Element) {
-					shown := *step
-					card := ui.Column().Style(style.Margin(t.Space(3), 0, 0, 0), style.Width(t.Space(72)), style.Padding(theme.InsetCard.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.
-						Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.2)})).Key(shown)
-					kit.Arrive(card, style.Transform{Y: t.Space(2)}, 0).Children(func() {
-						kit.Muted(fmt.Sprintf("%d / %d", shown+1, len(steps))).Style(style.FontSize(t.Rem(0.8)))
-						ui.Text(steps[shown].Title).Style(style.FontWeight(style.Bold))
-						kit.Muted(steps[shown].Text)
-						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Justify(style.End)).Children(func() {
-							quiet(o.Back).Disabled(shown == 0).OnClick(func() {
-								move(shown - 1)
-							})
-							if shown < last {
-								primary(o.Next, style.Palette.Accent, style.Palette.AccentText).OnClick(func() {
-									move(shown + 1)
+					// 卡片的字与按钮按步数取，所以它得随步数重建；key 换成新的一步，
+					// 旧卡才走退场、新卡才播入场，而不是同一张卡就地改字。
+					ui.DynamicOn(stepSig.Get, func(shown int) {
+						card := ui.Column().Style(style.Margin(t.Space(3), 0, 0, 0), style.Width(t.Space(72)), style.Padding(theme.InsetCard.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.
+							Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.2)})).Key(shown)
+						kit.Arrive(card, style.Transform{Y: t.Space(2)}, 0).Children(func() {
+							kit.Muted(fmt.Sprintf("%d / %d", shown+1, len(steps))).Style(style.FontSize(t.Rem(0.8)))
+							ui.Text(steps[shown].Title).Style(style.FontWeight(style.Bold))
+							kit.Muted(steps[shown].Text)
+							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Justify(style.End)).Children(func() {
+								quiet(o.Back).Disabled(shown == 0).OnClick(func() {
+									move(shown - 1)
 								})
-								return
-							}
-							primary(o.Done, style.Palette.Accent, style.Palette.AccentText).OnClick(func() {
-								sound.Play(sound.Tick)
-								shut()
+								if shown < last {
+									primary(o.Next, style.Palette.Accent, style.Palette.AccentText).OnClick(func() {
+										move(shown + 1)
+									})
+									return
+								}
+								primary(o.Done, style.Palette.Accent, style.Palette.AccentText).OnClick(func() {
+									sound.Play(sound.Tick)
+									shut()
+								})
 							})
 						})
 					})
 				})
 			})
-			scrim.OnShortcut(0, ui.KeyEscape, func() {
+			// Escape 落在挡住整屏的背板上，而它不收键盘焦点：要用 OverlayShortcut，
+			// OnShortcut 只送给拿着焦点的元素。
+			scrim.OverlayShortcut(0, ui.KeyEscape, func() {
 				shut()
 			})
 		})

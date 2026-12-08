@@ -14,7 +14,7 @@ func PopoverCard(anchor ui.Element, open *bool, content func()) ui.Element {
 	if open == nil || content == nil {
 		panic("overlay: PopoverCard needs open and content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

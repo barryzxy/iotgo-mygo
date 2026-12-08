@@ -21,7 +21,7 @@ func CommandPalette(label string, commands []MenuItem, chosen *int, open *bool, 
 		panic("overlay: CommandPalette needs open")
 	}
 	def(&o.Empty, "No matching commands")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
 	st := newSearchState(openSig, nil)
@@ -32,21 +32,27 @@ func CommandPalette(label string, commands []MenuItem, chosen *int, open *bool, 
 			root.SetChanged()
 		}
 	})
-	openSigDialog := dialog(root, open, t.Space(120), label, nil, func() {
+	var dlg *leaving
+	dlg = dialog(root, openSig, t.Space(120), dialogOpts{Label: label}, func() {
 		field := ui.SearchField(st.q)
 		field.Label(label)
 		field.Style(s.Width(s.Fill))
-		results(root, field, st, len(commands), func(i int) string { return commands[i].Label },
-			func(int) string { return "" }, nil, func(i int) {
-				*chosen = i
-				openSig.Set(false)
-				recency.Touch(commands[i].Label)
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("CommandPalette", "chose", "index", i)
-			}, o.Empty, func(i int) float64 { return recency.Bonus(commands[i].Label) })
+		name := func(i int) string { return commands[i].Label }
+		group := func(int) string { return "" }
+		bonus := func(i int) float64 { return recency.Bonus(commands[i].Label) }
+		pick := func(i int) {
+			*chosen = i
+			dlg.Choose()
+			recency.Touch(commands[i].Label)
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("CommandPalette", "chose", "index", i)
+		}
+		// 字段只在开门时存在，键按 nil 的 live 常开。
+		st.keys(field, nil, func(q string) []int { return hits(q, len(commands), name, group, bonus) }, pick)
+		results(st, len(commands), name, group, nil, pick, o.Empty, bonus)
 	})
-	onClosed(openSigDialog, func() { root.SetChanged() })
+	// 选中的那条自己报（上面），dim 与 Escape 那条由底座报。
 	moved(openSig, "CommandPalette", func() { sound.Play(sound.Open) }, nil)
 	return root
 }

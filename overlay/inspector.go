@@ -31,11 +31,11 @@ func Inspector(title string, props []Prop, open *bool, o InspectorOptions) ui.El
 		}
 	}
 	def(&o.Close, "Close")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
 	from := t.Space(72)
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		from = -from
 	}
 	ui.Show(openSig, func() {

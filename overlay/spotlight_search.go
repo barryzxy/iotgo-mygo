@@ -35,22 +35,28 @@ func SpotlightSearch(label string, groups []ResultGroup, chosen *[2]int, open *b
 		}
 	}
 	def(&o.Empty, "No results")
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Box()
 	openSig := hostOpen(root, open)
 	st := newSearchState(openSig, nil)
-	openSigDialog := dialog(root, open, t.Space(150), label, nil, func() {
+	var dlg *leaving
+	dlg = dialog(root, openSig, t.Space(150), dialogOpts{Label: label}, func() {
 		field := ui.SearchField(st.q)
 		field.Label(label).Style(s.Width(s.Fill), s.FontSize(t.Rem(1.3)))
-		results(root, field, st, len(flat), func(i int) string { return groups[flat[i][0]].Results[flat[i][1]] },
-			func(i int) string { return groups[flat[i][0]].Title }, nil, func(i int) {
-				*chosen = flat[i]
-				openSig.Set(false)
-				sound.Play(sound.Select)
-				kit.Log("SpotlightSearch", "chose", "group", flat[i][0], "index", flat[i][1])
-			}, o.Empty, nil)
+		name := func(i int) string { return groups[flat[i][0]].Results[flat[i][1]] }
+		group := func(i int) string { return groups[flat[i][0]].Title }
+		pick := func(i int) {
+			*chosen = flat[i]
+			dlg.Choose()
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("SpotlightSearch", "chose", "group", flat[i][0], "index", flat[i][1])
+		}
+		// 字段只在开门时存在，键按 nil 的 live 常开。
+		st.keys(field, nil, func(q string) []int { return hits(q, len(flat), name, group, nil) }, pick)
+		results(st, len(flat), name, group, nil, pick, o.Empty, nil)
 	})
-	onClosed(openSigDialog, func() { root.SetChanged() })
+	// 选中的那条自己报（上面），dim 与 Escape 那条由底座报。
 	moved(openSig, "SpotlightSearch", nil, nil)
 	return root
 }
