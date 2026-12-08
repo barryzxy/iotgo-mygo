@@ -18,7 +18,7 @@ func Orbit(n int, item func(i int), o OrbitOptions) ui.Element {
 	if n < 1 || item == nil {
 		panic("motion: Orbit needs n ≥ 1 and an item")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	r, slot := positive("Orbit", "Radius", o.Radius, t.Space(12)), t.Space(8)
 	turn := ui.Loop(8*time.Second, ui.Linear)
 	root := ui.Box().Style(s.Width(2*r+slot), s.Height(2*r+slot), s.NoShrink(true))

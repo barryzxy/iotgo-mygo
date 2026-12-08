@@ -20,7 +20,7 @@ func Stagger(n int, item func(i int), o StaggerOptions) ui.Element {
 	if o.Step == 0 {
 		o.Step = 40 * time.Millisecond
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)))
 	return root.Children(func() {
 		for i := range n {

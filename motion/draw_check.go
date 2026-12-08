@@ -17,7 +17,7 @@ func DrawCheck(label string, run *ui.Signal[uint64]) ui.Element {
 	if label == "" {
 		panic("motion: DrawCheck needs a label")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	d, w := t.Space(12), t.Space(1)
 	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label)
 	progress := awaitFrames(run, redraw)

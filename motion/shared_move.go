@@ -34,7 +34,7 @@ func SharedMove(items []string, open *ui.Signal[int], detail func(i int), o Shar
 	if o.Back == "" {
 		o.Back = "Back"
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)))
 	id := root.ID()
 	fly := func(i int) s.Attr {

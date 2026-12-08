@@ -11,7 +11,7 @@ func Presence(shown *ui.Signal[bool], content func()) ui.Element {
 	if shown == nil || content == nil {
 		panic("motion: Presence needs a shown signal and content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	pop := s.Of(
 		s.Enter(s.Scale(0.95), s.Y(t.Space(2)), s.Opacity(0)),
 		s.Exit(s.Scale(0.95), s.Y(t.Space(2)), s.Opacity(0)),

@@ -20,7 +20,7 @@ func TiltCard(content func(), o TiltCardOptions) ui.Element {
 	if content == nil {
 		panic("motion: TiltCard needs content")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.RotationFactor <= 0 {
 		o.RotationFactor = 16
 	}
@@ -45,7 +45,7 @@ func TiltCard(content func(), o TiltCardOptions) ui.Element {
 
 	sp := ui.SpringOptions{Stiffness: orFloat(o.Stiffness, 240), Damping: orFloat(o.Damping, 22), Mass: orFloat(o.Mass, 0.7)}
 	rx := func() float32 {
-		if !over.Get() || still() || used[0] <= 0 || used[1] <= 0 {
+		if !over.Get() || prefersStill() || used[0] <= 0 || used[1] <= 0 {
 			return 0
 		}
 		dir := float32(1)
@@ -56,7 +56,7 @@ func TiltCard(content func(), o TiltCardOptions) ui.Element {
 		return -(pt.Y/used[1] - 0.5) * o.RotationFactor * dir
 	}
 	ry := func() float32 {
-		if !over.Get() || still() || used[0] <= 0 || used[1] <= 0 {
+		if !over.Get() || prefersStill() || used[0] <= 0 || used[1] <= 0 {
 			return 0
 		}
 		dir := float32(1)
@@ -67,7 +67,7 @@ func TiltCard(content func(), o TiltCardOptions) ui.Element {
 		return (pt.X/used[0] - 0.5) * o.RotationFactor * dir
 	}
 	sc := func() float32 {
-		if over.Get() && !still() {
+		if over.Get() && !prefersStill() {
 			return o.HoverScale
 		}
 		return 1

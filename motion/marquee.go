@@ -14,5 +14,5 @@ func Marquee(o MarqueeOptions, content func()) ui.Element {
 	if content == nil {
 		panic("motion: Marquee needs content")
 	}
-	return marquee(false, positive("Marquee", "Speed", o.Speed, c.Theme().Space(10)), content)
+	return marquee(false, positive("Marquee", "Speed", o.Speed, ui.Untrack(c.Theme).Space(10)), content)
 }

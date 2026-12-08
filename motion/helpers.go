@@ -32,8 +32,19 @@ func staggerReplay(delay time.Duration, seg []ui.Keyframe) []ui.Keyframe {
 // forever repeats a sequence while built.
 var forever = ui.KeyframeOptions{Repeat: ui.RepeatForever}
 
-// still reports that the desktop asks for less motion.
-func still() bool { c := ui.Current(); return c.Preferences().ReduceMotion }
+// still reports that the desktop asks for less motion. A component body runs
+// once, so a read there is the setting as the component was made, and Untrack
+// says so; bindings that must stop the moment the setting changes use
+// prefersStill instead.
+func still() bool { return ui.Untrack(prefersStill) }
+
+// prefersStill is the tracked twin of still: read inside a style binding or a
+// ui.Watch compute, it re-runs when the desktop asks for less motion
+// (stillUnderReduceMotion turns that on mid-run and expects the loop to stop).
+func prefersStill() bool {
+	c := ui.Current()
+	return c.Preferences().ReduceMotion
+}
 
 // enterOnce eases from 0 to 1 as the component appears.
 func enterOnce() *ui.Animated {
@@ -228,7 +239,7 @@ type glyph struct {
 // letters lays out bold headline text letter by letter.
 func letters(text string) (gs []glyph, w, h float32) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	head := style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700))
 	body := style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700), style.TextColor(style.Palette.Text))
 	runes := []rune(text)
@@ -260,7 +271,7 @@ func along(b ui.Size, vertical bool) float32 {
 // marquee loops copies of content enough to fill the view.
 func marquee(vertical bool, v float32, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	gap := t.Space(8)
 	root := ui.Box()
 	if vertical {
@@ -292,7 +303,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 		switch {
 		case vertical:
 			track.Style(style.Y(func() float32 { return -offset.Get() }))
-		case c.Direction() == ui.RightToLeft:
+		case ui.Untrack(c.Direction) == ui.RightToLeft:
 			track.Style(style.X(func() float32 { return offset.Get() }))
 		default:
 			track.Style(style.X(func() float32 { return -offset.Get() }))
@@ -318,7 +329,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 	// 走动逐帧推进：没量到、悬停或减动都停手，停下便不再向窗口要帧。
 	move := ui.OnFrame(func(f ui.Frame) bool {
 		cyc := cycle.Peek()
-		if cyc <= 0 || still() {
+		if cyc <= 0 || prefersStill() {
 			return false
 		}
 		offset.Update(func(o float32) float32 {
@@ -327,7 +338,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 		return true
 	})
 	ui.Watch(func() bool {
-		return cycle.Get() > 0 && !hovered.Get() && !still()
+		return cycle.Get() > 0 && !hovered.Get() && !prefersStill()
 	}, func(goOn, _ bool) {
 		if goOn {
 			move.Start()

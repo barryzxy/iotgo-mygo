@@ -41,7 +41,7 @@ func slideFrom(from func() Side, content func()) ui.Element {
 				panic("motion: SlideIn has an unknown side")
 			}
 			c := ui.Current()
-			d := c.Theme().Space(10)
+			d := ui.Untrack(c.Theme).Space(10)
 			k := enterOnce()
 			offset := func() (float32, float32) {
 				var ox, oy float32

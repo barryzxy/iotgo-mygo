@@ -11,7 +11,7 @@ func ScrollReveal(n int, row func(i int)) ui.Element {
 	if n < 0 || row == nil {
 		panic("motion: ScrollReveal needs n ≥ 0 and a row")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	return ui.Column().Style(s.Gap(t.Space(2))).Children(func() {
 		for i := range n {
 			idx := i

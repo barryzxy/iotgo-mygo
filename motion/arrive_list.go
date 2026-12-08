@@ -12,7 +12,7 @@ import (
 // ArriveList slides new items in; the rest make room.
 func ArriveList(read func() []string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)))
 	arrive := listArrive(t)
 	// 谁是新来的要跨变化比一下，比的对象就是 WatchFunc 递来的上一版；首轮没有上一版，

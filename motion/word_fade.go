@@ -14,7 +14,7 @@ func WordFade(text string) ui.Element {
 	if len(words) == 0 {
 		panic("motion: WordFade needs words")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	return ui.Box().Children(func() {
 		ui.Row().Key(text).Style(s.Wrap(true), s.Gap(t.Rem(0.3))).Children(func() {
 			for i, w := range words {

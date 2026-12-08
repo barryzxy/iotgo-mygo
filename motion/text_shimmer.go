@@ -30,7 +30,7 @@ func TextShimmer(text string, o TextShimmerOptions) ui.Element {
 	if text == "" {
 		panic("motion: TextShimmer needs text")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.Duration <= 0 {
 		o.Duration = 2 * time.Second
 	}
@@ -54,7 +54,7 @@ func TextShimmer(text string, o TextShimmerOptions) ui.Element {
 	band := t.Space(10)
 	loop := ui.Loop(o.Duration, ui.Linear)
 	root.DrawOver(func(p *ui.Painter, r ui.Rect) {
-		if !still() {
+		if !prefersStill() {
 			p.RepaintNext()
 		}
 	})
@@ -83,7 +83,7 @@ func shimmerWave(text string, o TextShimmerOptions, base, peak s.Color) ui.Eleme
 		ui.Row().Style(s.Align(s.Center)).Children(func() {
 			for i, r := range runes {
 				if r == ' ' {
-					ui.Box().Key(i).Style(s.Width(ui.Current().Theme().Space(2)))
+					ui.Box().Key(i).Style(s.Width(ui.Untrack(ui.Current().Theme).Space(2)))
 					continue
 				}
 				glow := func() float32 {

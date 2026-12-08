@@ -18,7 +18,7 @@ var lag = ui.Animation{Spring: ui.SpringOptions{Duration: 600 * time.Millisecond
 // Follower's dot trails the pointer on a spring.
 func Follower(o FollowerOptions) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	h := positive("Follower", "Height", o.Height, t.Space(40))
 	stage := ui.Box().Style(s.Width(s.Fill), s.Height(h), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
 	size := func() []float32 { b := stage.LayoutBounds(); return []float32{b.W, b.H} }

@@ -34,7 +34,7 @@ func BorderTrail(o BorderTrailOptions, content func()) ui.Element {
 	if content == nil {
 		panic("motion: BorderTrail needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if o.Duration <= 0 {
 		o.Duration = 4500 * time.Millisecond
 	}
@@ -53,7 +53,7 @@ func BorderTrail(o BorderTrailOptions, content func()) ui.Element {
 
 	spin := ui.Loop(o.Duration, ui.Linear)
 	angle := func() float32 {
-		if still() {
+		if prefersStill() {
 			return 0
 		}
 		a := spin.Get() * 360

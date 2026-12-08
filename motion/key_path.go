@@ -9,7 +9,7 @@ import (
 
 // KeyPath loops a dot around a rectangle of keyframes.
 func KeyPath() ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	w, h, d := t.Space(40), t.Space(16), t.Space(3)
 	ms := time.Millisecond
 	xs := []ui.Keyframe{{Value: 0}, {At: 600 * ms, Value: w - d, Ease: ui.EaseInOut}, {At: 1200 * ms, Value: w - d},

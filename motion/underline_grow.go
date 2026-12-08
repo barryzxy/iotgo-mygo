@@ -10,7 +10,7 @@ func UnderlineGrow(text string) ui.Element {
 	if text == "" {
 		panic("motion: UnderlineGrow needs text")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	hover := ui.NewSignal(false)
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Padding(0, 0, t.Space(1), 0))
 	root.OnHover(func(in bool) { hover.Set(in) })

@@ -17,7 +17,7 @@ func slidePages(key *ui.Signal[int], shift float32, content func()) {
 	box.Children(func() {
 		ui.DynamicOn(key.Get, func(k int) {
 			d := shift
-			if ui.Current().Direction() == ui.RightToLeft {
+			if ui.Untrack(ui.Current().Direction) == ui.RightToLeft {
 				d = -d
 			}
 			if !first && k < prev {

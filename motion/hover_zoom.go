@@ -12,7 +12,7 @@ func HoverZoom(content func()) ui.Element {
 		panic("motion: HoverZoom needs content")
 	}
 	hot := ui.NewSignal(false)
-	root := ui.Box().Style(s.Overflow(s.Clip), s.Radius(c.Theme().Radius))
+	root := ui.Box().Style(s.Overflow(s.Clip), s.Radius(ui.Untrack(c.Theme).Radius))
 	root.OnHover(func(in bool) { hot.Set(in) })
 	scale := ui.AnimateTo(func() float32 {
 		if hot.Get() {

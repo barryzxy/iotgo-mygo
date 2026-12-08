@@ -17,7 +17,7 @@ func ScrollProgress(label string, state *ui.ScrollState, o ScrollProgressOptions
 	if label == "" || state == nil {
 		panic("motion: ScrollProgress needs a label and a scroll state")
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.Height <= 0 {
 		o.Height = t.Space(1)
 	}
@@ -41,7 +41,7 @@ func ScrollProgress(label string, state *ui.ScrollState, o ScrollProgressOptions
 		}
 		fill := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.InsetStart(0), s.Radius(o.Radius), s.Background(bar))
 		fill.Style(s.Width(func() s.Length {
-			if still() {
+			if prefersStill() {
 				return s.Percent(100 * frac())
 			}
 			return s.Percent(100 * shown.Get())

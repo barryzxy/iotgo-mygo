@@ -21,7 +21,7 @@ func Shuffle(items []string, o ShuffleOptions) ui.Element {
 	if o.Label == "" {
 		o.Label = "Shuffle"
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Start))
 	order := ui.NewSignalFunc(identity(len(items)), slices.Equal)
 	slide := shuffleSlide

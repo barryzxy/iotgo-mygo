@@ -21,7 +21,7 @@ func CursorFollower(stage func(), badge func(), o CursorFollowerOptions) ui.Elem
 	if badge == nil {
 		panic("motion: CursorFollower needs a badge")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	o.Height = positive("CursorFollower", "Height", o.Height, t.Space(48))
 	if o.Radius <= 0 {
 		o.Radius = t.Radius
@@ -67,7 +67,7 @@ func CursorFollower(stage func(), badge func(), o CursorFollowerOptions) ui.Elem
 		ui.Show(over.Get, func() {
 			// 进场那几帧的透明度与缩放都是动画值：写成绑定才看得见中间态。
 			alpha := func() float32 {
-				if still() {
+				if prefersStill() {
 					return 1
 				}
 				return clamp32(vis.Get(), 0, 1)

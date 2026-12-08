@@ -14,12 +14,12 @@ func LetterPull(text string) ui.Element {
 		panic("motion: LetterPull needs text")
 	}
 	gs, w, h := letters(text)
-	drop := c.Theme().Space(4)
+	drop := ui.Untrack(c.Theme).Space(4)
 	// 起跑时刻只在第一帧问一次，之后逐帧自绘：它是绘制内部的时钟，不必修信号。
 	var start time.Time
 	return ui.Box().Children(func() {
 		ui.Box().Key(text).Style(s.Width(w), s.Height(h)).Role(ui.RoleText).Label(text).Draw(func(p *ui.Painter, r ui.Rect) {
-			if still() {
+			if prefersStill() {
 				for _, g := range gs {
 					p.RichText(r.X+g.x, r.Y, 0, g.span)
 				}

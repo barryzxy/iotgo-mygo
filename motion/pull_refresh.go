@@ -30,7 +30,7 @@ func PullRefresh(refreshing *bool, o PullRefreshOptions, content func()) ui.Elem
 	if o.Busy == "" {
 		o.Busy = "Refreshing…"
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	reach, hold, give := t.Space(12), t.Space(10), t.Space(60)
 	root := ui.Column().Style(s.Overflow(s.ClipY))
 	drag := ui.NewSignal(ui.Point{})

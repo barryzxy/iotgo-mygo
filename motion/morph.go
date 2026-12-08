@@ -13,7 +13,7 @@ func Morph(label string, open *bool, content func()) ui.Element {
 	if label == "" || open == nil || content == nil {
 		panic("motion: Morph needs a label, an open pointer and content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	show := ui.NewSignal(*open)
 	ui.Watch(show.Get, func(v, _ bool) { *open = v })
 	page := ui.NewSignal(unitInt(*open))

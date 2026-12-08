@@ -13,7 +13,7 @@ func Jump(run *ui.Signal[uint64], content func()) ui.Element {
 	if content == nil {
 		panic("motion: Jump needs content")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ms := time.Millisecond
 	root := ui.Box()
 	y := onChange(run, []ui.Keyframe{{Value: 0}, {At: 160 * ms, Value: -t.Space(3), Ease: ui.EaseOut},

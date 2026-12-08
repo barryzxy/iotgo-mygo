@@ -15,7 +15,7 @@ type MorphingPopoverOptions struct {
 
 // MorphingPopover is a compact trigger that springs open into a floating panel.
 func MorphingPopover(open *bool, triggerLabel string, content func(), o MorphingPopoverOptions) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.Width <= 0 {
 		o.Width = 280
 	}

@@ -14,5 +14,5 @@ func FlipIn(content func()) ui.Element {
 	k := enterOnce()
 	root := ui.Box()
 	sy := func() float32 { return max(k.Get(), 0.001) }
-	return root.Style(s.Origin(0.5, 0), s.Perspective(c.Theme().Space(200)), s.RotateX(func() float32 { return -90 * (1 - k.Get()) }), s.ScaleY(sy), ui.LiveOpacity(k.Get)).Children(content)
+	return root.Style(s.Origin(0.5, 0), s.Perspective(ui.Untrack(c.Theme).Space(200)), s.RotateX(func() float32 { return -90 * (1 - k.Get()) }), s.ScaleY(sy), ui.LiveOpacity(k.Get)).Children(content)
 }

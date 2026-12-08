@@ -27,7 +27,7 @@ func CardStack(n int, top *ui.Signal[int], card func(i int), o CardStackOptions)
 	if o.Empty == "" {
 		o.Empty = "No more cards"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	away := t.Space(120)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))))
 	drag := ui.NewSignal(ui.Point{})

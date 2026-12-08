@@ -60,7 +60,7 @@ func TextRoll(text string, o TextRollOptions) ui.Element {
 	row.OnHover(func(in bool) { hover.Set(in) })
 	// Trigger 是普通值：想重放就换 key 让这一行重挂，而不是在体内回写。
 	row.Key(o.Trigger)
-	ui.Watch(func() bool { return hover.Get() && !still() }, func(in, _ bool) {
+	ui.Watch(func() bool { return hover.Get() && !prefersStill() }, func(in, _ bool) {
 		if in {
 			phase.Set(0)
 			clock.Start()

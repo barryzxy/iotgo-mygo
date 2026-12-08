@@ -13,7 +13,7 @@ func FlipCard(label string, flipped *ui.Signal[bool], front, back func()) ui.Ele
 	if label == "" || flipped == nil || front == nil || back == nil {
 		panic("motion: FlipCard needs a label, a flipped signal and two faces")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.ButtonBase().Label(label)
 	kit.Click(root, sound.Swipe, func() {
 		flipped.Set(!flipped.Get())

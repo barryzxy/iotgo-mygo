@@ -31,7 +31,7 @@ func Typewriter(read func() string, o TypewriterOptions) ui.Element {
 			if text == "" {
 				panic("motion: Typewriter needs text")
 			}
-			t := ui.Current().Theme()
+			t := ui.Untrack(ui.Current().Theme)
 			runes := []rune(text)
 			prog := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: time.Duration(len(runes)) * o.Every, Value: float32(len(runes)), Ease: ui.Linear}})
 			typed := ui.NewSignal(0)

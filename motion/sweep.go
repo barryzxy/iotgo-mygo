@@ -15,7 +15,7 @@ func Sweep(run *ui.Signal[uint64], text string) ui.Element {
 	if text == "" {
 		panic("motion: Sweep needs text")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	k := runFrames(run, sweep)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start))
 	return root.Children(func() {

@@ -24,7 +24,7 @@ type ToolbarDynamicOptions struct {
 // ToolbarDynamic is a compact pill that springs wider into a live search bar.
 func ToolbarDynamic(query *string, o ToolbarDynamicOptions) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if o.Placeholder == "" {
 		o.Placeholder = "Search"
 	}

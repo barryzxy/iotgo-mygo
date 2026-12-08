@@ -10,7 +10,7 @@ func BlurIn(content func()) ui.Element {
 	if content == nil {
 		panic("motion: BlurIn needs content")
 	}
-	d := c.Theme().Space(8)
+	d := ui.Untrack(c.Theme).Space(8)
 	k := enterOnce()
 	root := ui.Box()
 	root.Blur(func() float64 { return float64(d * (1 - k.Get())) })

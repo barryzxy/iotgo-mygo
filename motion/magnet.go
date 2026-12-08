@@ -27,7 +27,7 @@ func Magnet(content func(), o MagnetOptions) ui.Element {
 	if o.Range <= 0 {
 		o.Range = 90
 	}
-	root := ui.Box().Style(s.Padding(ui.Current().Theme().Space(6)), s.Align(s.Center), s.Justify(s.Center))
+	root := ui.Box().Style(s.Padding(ui.Untrack(ui.Current().Theme).Space(6)), s.Align(s.Center), s.Justify(s.Center))
 	size := func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} }
 	used := size()
 	kit.Settle(root, used, size)
@@ -42,7 +42,7 @@ func Magnet(content func(), o MagnetOptions) ui.Element {
 
 	sp := ui.SpringOptions{Stiffness: orFloat(o.Stiffness, 260), Damping: orFloat(o.Damping, 14), Mass: orFloat(o.Mass, 0.4)}
 	target := func() (tx, ty float32) {
-		if !over.Get() || still() || used[0] <= 0 || used[1] <= 0 {
+		if !over.Get() || prefersStill() || used[0] <= 0 || used[1] <= 0 {
 			return 0, 0
 		}
 		pt := pos.Get()

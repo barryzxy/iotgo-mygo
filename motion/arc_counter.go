@@ -24,7 +24,7 @@ func ArcCounter(label string, value, total float64, o ArcCounterOptions) ui.Elem
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	d, w := t.Space(24), t.Space(2)
 	target := float32(value / total)
 	frames := []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: target, Ease: ui.EaseOut}}

@@ -13,10 +13,10 @@ func WaveText(text string) ui.Element {
 		panic("motion: WaveText needs text")
 	}
 	gs, w, h := letters(text)
-	amp := ui.Current().Theme().Space(1)
+	amp := ui.Untrack(ui.Current().Theme).Space(1)
 	start := ui.NewSignal(ui.Current().Now())
 	return ui.Box().Style(s.Width(w), s.Height(h+2*amp)).Role(ui.RoleText).Label(text).Draw(func(p *ui.Painter, r ui.Rect) {
-		if still() {
+		if prefersStill() {
 			for _, g := range gs {
 				p.RichText(r.X+g.x, r.Y+amp, 0, g.span)
 			}

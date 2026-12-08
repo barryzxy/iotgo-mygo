@@ -18,11 +18,11 @@ func SwipeActions(actions []string, chosen *int, content func()) ui.Element {
 			panic("motion: SwipeActions actions need labels")
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	each := t.Space(20)
 	reveal := each * float32(len(actions))
 	open := -reveal
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		open = reveal
 	}
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Overflow(s.ClipX), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))

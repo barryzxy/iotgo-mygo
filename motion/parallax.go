@@ -19,7 +19,7 @@ func Parallax(depths []float32, layer func(i int), o ParallaxOptions) ui.Element
 	for _, d := range depths {
 		finite("Parallax", float64(d))
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Box().Style(s.Width(s.Fill), s.Height(positive("Parallax", "Height", o.Height, t.Space(40))), s.Overflow(s.Clip), s.Radius(t.Radius))
 	size := func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} }
 	used := size()

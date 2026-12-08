@@ -24,7 +24,7 @@ func TransitionPanel(active *ui.Signal[int], panels []func(), o TransitionPanelO
 			panic("motion: TransitionPanel panels need content")
 		}
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.Duration <= 0 {
 		o.Duration = 260 * time.Millisecond
 	}

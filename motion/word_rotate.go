@@ -31,7 +31,7 @@ func WordRotate(words []string, o WordRotateOptions) ui.Element {
 		o.Every = 2 * time.Second
 	}
 	col := pickColor(o.Color, s.Palette.Text)
-	h := c.Theme().Rem(1.25)
+	h := ui.Untrack(c.Theme).Rem(1.25)
 	if o.FontSize > 0 {
 		h = o.FontSize * 1.25
 	}

@@ -21,7 +21,7 @@ type ToolbarExpandableOptions struct {
 
 // ToolbarExpandable draws an icon bar with an expanding drawer panel.
 func ToolbarExpandable(items []ToolbarItem, activeIndex *int, o ToolbarExpandableOptions) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.Width <= 0 {
 		o.Width = 280
 	}

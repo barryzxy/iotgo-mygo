@@ -41,7 +41,7 @@ func Magnify(items []MagnifyItem, picked *int, o MagnifyOptions) ui.Element {
 		}
 		icon.Must(it.Icon)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size, gap, pad := t.Space(10), t.Space(2), t.Space(2)
 	n := float32(len(items))
 	width := 2 + 2*pad + n*size + (n-1)*gap
@@ -53,7 +53,7 @@ func Magnify(items []MagnifyItem, picked *int, o MagnifyOptions) ui.Element {
 		over.Set(true)
 	})
 	root.OnHover(func(in bool) { over.Set(in) })
-	rtl := c.Direction() == ui.RightToLeft
+	rtl := ui.Untrack(c.Direction) == ui.RightToLeft
 	scaleAt := func(i int) float32 {
 		center := 1 + pad + float32(i)*(size+gap) + size/2
 		if rtl {

@@ -51,7 +51,7 @@ func SpinningText(text string, o SpinningTextOptions) ui.Element {
 	return stage.Children(func() {
 		// 转角是循环进度：写成绑定，环才一格一格转，而不是建件那刻定死。
 		base := func() float32 {
-			if still() || n == 0 {
+			if prefersStill() || n == 0 {
 				return 0
 			}
 			b := spin.Get() * 360

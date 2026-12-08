@@ -21,7 +21,7 @@ func Rings(o RingsOptions) ui.Element {
 	if o.Count == 0 {
 		o.Count = 3
 	}
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	d := t.Space(16)
 	spin := ui.Loop(2400*time.Millisecond, ui.Linear)
 	root := ui.Box().Style(s.Width(d), s.Height(d), s.NoShrink(true))

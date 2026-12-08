@@ -24,7 +24,7 @@ func Sequence(run *ui.Signal[uint64], title, body string, o SequenceOptions) (ro
 	if o.Action == "" {
 		o.Action = "Continue"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = kit.Card().Style(s.Padding(t.Space(4)), s.Gap(t.Space(2)), s.Align(s.Start))
 	seg := replay(240*time.Millisecond, ui.EaseOut)
 	a := runFrames(run, seg)

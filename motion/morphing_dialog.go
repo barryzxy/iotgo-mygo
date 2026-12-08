@@ -15,7 +15,7 @@ type MorphingDialogOptions struct {
 
 // MorphingDialog is a clickable preview card that springs open into a centered modal.
 func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialogOptions) ui.Element {
-	t := ui.Current().Theme()
+	t := ui.Untrack(ui.Current().Theme)
 	if o.ModalWidth <= 0 {
 		o.ModalWidth = 440
 	}
