@@ -21,7 +21,9 @@ func QualityMenu(label string, names []string, at *int, open *bool, o QualityMen
 		}
 	}
 	chosen("QualityMenu", label, at, 0, len(names))
-	b := opener(label, names[*at], *open)
-	menu(b, "QualityMenu", label, names, at, open)
+	sel := host(at)
+	shown := host(open)
+	b := opener(label, func() string { return names[sel.Get()] }, shown)
+	menu(b, "QualityMenu", label, names, sel, shown)
 	return b
 }

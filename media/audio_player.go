@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -39,46 +38,39 @@ func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o A
 	}
 	def(&o.Play, "Play")
 	def(&o.Seek, "Position")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).Label(label)
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// 播放键与时钟共用同一对指针，两边都用 host 镜像，谁的写入都能被对面看见。
+	on := host(playing)
+	at := advance(root, pos, total, playing, "AudioPlayer")
 	beat := ui.NewSignal[int](-1)
-	sing := func() {
-		if i := min(int(*pos/clip.Beat), len(clip.Notes)-1); i != beat.Peek() {
+	sing := func(d time.Duration) {
+		if i := min(int(d/clip.Beat), len(clip.Notes)-1); i != beat.Peek() {
 			beat.Set(i)
 			if hz := clip.Notes[i]; hz > 0 {
 				sound.PlayNote(hz)
 			}
 		}
 	}
-	// track follows *playing whichever control changed it.
-	track := func() {
-		if advance(root, now, pos, total, playing, "AudioPlayer") {
+	ui.Watch(at.Get, func(v, _ time.Duration) {
+		if on.Peek() {
+			sing(v)
+		}
+	})
+	// 停了就忘掉上一个音符，再按播放时从头响。
+	ui.Watch(on.Get, func(v, _ bool) {
+		if !v {
 			beat.Set(-1)
 		}
-	}
-	track()
+	})
 	return kit.Arrive(root, s.Transform{}, 0).Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).OnChange(func() {
-			root.SetChanged()
-			track()
-		})
-		if *playing {
-			sing()
-			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-			c.AnimationFrame()
-		}
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		playHead(root, on, o.Play, t.Space(10))
 		SeekBar(o.Seek, pos, total, total, SeekBarOptions{Step: clip.Beat}).Style(s.Grow(1)).OnChange(func() {
 			root.SetChanged()
 			beat.Set(-1)
-			if *playing {
-				sing()
+			if on.Peek() {
+				sing(at.Peek())
 			}
 		})
 	})

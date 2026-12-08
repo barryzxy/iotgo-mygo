@@ -2,7 +2,6 @@ package media
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -25,16 +24,13 @@ func ImageView(label string, image *ui.Bitmap, o ImageViewOptions) ui.Element {
 		panic(fmt.Sprintf("media: ImageView %q needs a label and a valid fit", label))
 	}
 	size("ImageView", label, &o.Ratio, 4.0/3)
-	t := c.Theme()
-	// TODO(mygo 1.0): .AspectRatio(o.Ratio) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Rows(s.Tracks(s.Fr(1))), s.Width(s.Fill), s.AspectRatio(o.Ratio), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {
+		// 图有没有是建件时定下的，所以两支都是常量分支；占位只留给真还在等的人。
 		if image == nil {
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-			feedback.Skeleton().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill), s.Radius(0)).
-				Transition(ui.ElementTransition{Duration: 250 * time.Millisecond, Exit: &ui.Motion{}}).Key("wait")
+			feedback.Skeleton().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill), s.Radius(0)).Key("wait")
 			return
 		}
 		img := ui.Image(image).Fit(o.Fit).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill)).Key("image")

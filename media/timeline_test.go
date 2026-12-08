@@ -24,20 +24,20 @@ func inkNear(tt *ui.Tester, x, y float32, c color.RGBA) bool {
 func TestCaptions(t *testing.T) {
 	lines := []Caption{{0, time.Second, "Hello"}, {2 * time.Second, 3 * time.Second, "World"}}
 	pos := 500 * time.Millisecond
-	tt := ui.NewTester(padded(func() { Captions("Subs", lines, pos, CaptionsOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { Captions("Subs", lines, &pos, CaptionsOptions{}) }), 400, 200)
 	tt.Frame()
 	if !slices.Contains(tt.Texts(), "Hello") {
 		t.Fatalf("texts %q, want Hello", tt.Texts())
 	}
 	pos = 1500 * time.Millisecond
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	settles(t, tt, "gap")
 	if slices.Contains(tt.Texts(), "Hello") || slices.Contains(tt.Texts(), "World") {
 		t.Errorf("texts %q in the gap", tt.Texts())
 	}
 	pos = 2500 * time.Millisecond
-	tt.Frame()
-	if !tt.FramePending() {
+	tt.Advance(50 * time.Millisecond)
+	if !moving(tt) {
 		t.Error("caption does not fade in")
 	}
 	settles(t, tt, "caption")
@@ -49,7 +49,10 @@ func TestCaptions(t *testing.T) {
 		"empty":   {{0, time.Second, ""}},
 		"reverse": {{time.Second, time.Second, "a"}},
 	} {
-		panics(t, name, func() { render(func() { Captions("x", bad, 0, CaptionsOptions{}) }) })
+		panics(t, name, func() {
+			p := time.Duration(0)
+			render(func() { Captions("x", bad, &p, CaptionsOptions{}) })
+		})
 	}
 }
 
@@ -57,10 +60,9 @@ func TestChapters(t *testing.T) {
 	chs := []Chapter{{"Intro", 0}, {"Verse", 30 * time.Second}, {"Chorus", time.Minute}}
 	pos, changed := 45*time.Second, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Chapters("Parts", chs, &pos, ChaptersOptions{}).Changed() {
+		Chapters("Parts", chs, &pos, ChaptersOptions{}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 400, 300)
 	tt.Frame()
 	before := baseline()
@@ -82,11 +84,9 @@ func TestChapters(t *testing.T) {
 func TestStories(t *testing.T) {
 	idx, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Stories("Story", 3, &idx, func(i int) { ui.Textf("Slide %d", i+1) }, StoriesOptions{Every: time.Second}).Changed() {
+		Stories("Story", 3, &idx, func(i int) { ui.Textf("Slide %d", i+1) }, StoriesOptions{Every: time.Second}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 400, 420)
 	tt.Frame()
 	before := baseline()
@@ -95,14 +95,14 @@ func TestStories(t *testing.T) {
 		t.Fatalf("at %d after one slide's time, want 1", idx)
 	}
 	r := find(t, tt, "Story")
-	tt.ClickAt(r.X+r.W*0.8, r.Y+r.H/2)
+	clickAt(tt, r.X+r.W*0.8, r.Y+r.H/2)
 	tt.Frame()
-	tt.ClickAt(r.X+r.W*0.8, r.Y+r.H/2)
+	clickAt(tt, r.X+r.W*0.8, r.Y+r.H/2)
 	tt.Frame()
 	if idx != 2 {
 		t.Errorf("at %d after two taps on the right, want 2", idx)
 	}
-	tt.ClickAt(r.X+r.W*0.1, r.Y+r.H/2)
+	clickAt(tt, r.X+r.W*0.1, r.Y+r.H/2)
 	tt.Frame()
 	if idx != 1 {
 		t.Errorf("at %d after a tap on the left, want 1", idx)
@@ -137,8 +137,9 @@ func TestFilmstrip(t *testing.T) {
 	pos := 5 * time.Second
 	frames := []*ui.Bitmap{red, red, red, red}
 	tt := ui.NewTester(padded(func() {
-		acc = rgba(style.Palette.Accent)
-		Filmstrip("Reel", frames, pos, 10*time.Second, FilmstripOptions{})
+		// 1.0 里 style.Palette.Accent 是主题 token，比像素要用解析后的颜色。
+		acc = rgba(ui.Current().Theme().Accent)
+		Filmstrip("Reel", frames, &pos, 10*time.Second, FilmstripOptions{})
 	}), 500, 200)
 	tt.Frame()
 	settles(t, tt, "film")
@@ -148,13 +149,14 @@ func TestFilmstrip(t *testing.T) {
 		t.Error("no playhead at the middle")
 	}
 	pos = 8 * time.Second
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	settles(t, tt, "playhead")
 	if !inkNear(tt, r.X+r.W*0.8, y, acc) || inkNear(tt, r.X+r.W/2, y, acc) {
 		t.Error("playhead did not move to 80%")
 	}
 	panics(t, "pos past total", func() {
-		render(func() { Filmstrip("x", frames, 11*time.Second, 10*time.Second, FilmstripOptions{}) })
+		p := 11 * time.Second
+		render(func() { Filmstrip("x", frames, &p, 10*time.Second, FilmstripOptions{}) })
 	})
 }
 
@@ -162,30 +164,32 @@ func TestScrubber(t *testing.T) {
 	pos, changed := time.Duration(0), 0
 	frames := []*ui.Bitmap{red, green, blue}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Scrubber("Scrub", frames, &pos, 30*time.Second, ScrubberOptions{}).Changed() {
+		Scrubber("Scrub", frames, &pos, 30*time.Second, ScrubberOptions{}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 500, 300)
 	tt.Frame()
 	r := find(t, tt, "Scrub")
 	shows := func(c color.RGBA) bool {
+		// 一帧只拍一次：at() 每次都去拍一张，扫这片像素要几十秒。
+		img := tt.Image()
 		for y := r.Y - 100; y < r.Y; y += 2 {
 			for x := r.X; x < r.X+r.W; x += 2 {
-				if at(tt, x, y, c) {
+				p := img.RGBAAt(int(x), int(y))
+				if near(p.R, c.R) && near(p.G, c.G) && near(p.B, c.B) {
 					return true
 				}
 			}
 		}
 		return false
 	}
-	tt.Move(r.X+r.W*0.85, r.Y+r.H/2)
+	move(tt, r.X+r.W*0.85, r.Y+r.H/2)
 	tt.Frame()
 	settles(t, tt, "preview")
 	if !shows(blueInk) || shows(greenInk) {
 		t.Error("hover at 85% should preview the last frame")
 	}
-	tt.Move(r.X+r.W*0.45, r.Y+r.H/2)
+	move(tt, r.X+r.W*0.45, r.Y+r.H/2)
 	tt.Frame()
 	settles(t, tt, "preview")
 	if !shows(greenInk) {
@@ -208,10 +212,9 @@ func TestScrubber(t *testing.T) {
 func TestSpeedMenu(t *testing.T) {
 	speed, open, changed := 1.0, false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SpeedMenu("Speed", []float64{0.5, 1, 1.5, 2}, &speed, &open, SpeedMenuOptions{}).Changed() {
+		SpeedMenu("Speed", []float64{0.5, 1, 1.5, 2}, &speed, &open, SpeedMenuOptions{}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 400, 400)
 	tt.Frame()
 	before := baseline()
@@ -298,7 +301,7 @@ func TestVideoFrame(t *testing.T) {
 		t.Error("overlay still shown while playing")
 	}
 	playing = false
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	held := pos
 	tt.Advance(time.Second)
 	if pos != held {

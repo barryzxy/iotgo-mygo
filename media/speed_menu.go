@@ -31,8 +31,17 @@ func SpeedMenu(label string, speeds []float64, speed *float64, open *bool, o Spe
 	if at < 0 {
 		panic(fmt.Sprintf("media: SpeedMenu %q speed must be one of its speeds", label))
 	}
-	b := opener(label, names[at], *open)
-	menu(b, "SpeedMenu", label, names, &at, open)
-	*speed = speeds[at]
+	// 打开的是速度的下标，宿主的 *speed 跟着它走：选完一项两处读的是同一个数。
+	sp := host(speed)
+	sel := ui.NewSignal(at)
+	ui.Watch(sp.Get, func(v float64, _ float64) {
+		if i := slices.Index(speeds, v); i >= 0 && i != sel.Peek() {
+			sel.Set(i)
+		}
+	})
+	shown := host(open)
+	ui.Watch(sel.Get, func(i, _ int) { *speed = speeds[i] })
+	b := opener(label, func() string { return names[sel.Get()] }, shown)
+	menu(b, "SpeedMenu", label, names, sel, shown)
 	return b
 }

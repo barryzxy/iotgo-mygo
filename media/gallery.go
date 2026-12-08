@@ -34,101 +34,92 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 	def(&o.Back, "Previous")
 	def(&o.Forth, "Next")
 	def(&o.Close, "Close")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
-	shown, last := *open, len(images)-1
+	shown := host(open)
+	last := len(images) - 1
 	set := func(to int, cue sound.Cue, event string) {
-		*open = to
+		if to == shown.Peek() {
+			return
+		}
+		shown.Set(to)
 		root.SetChanged()
 		sound.Play(cue)
 		kit.Log("Gallery", event, "index", to)
 	}
 	root.Children(func() {
 		for r := 0; r <= last; r += o.Columns {
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+			r := r
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Key(r).Children(func() {
 				for i := r; i < r+o.Columns; i++ {
-					c.Key(i)
+					i := i
 					if i > last {
-						ui.Box().Style(s.Grow(1), s.Basis(0))
+						ui.Box().Style(s.Grow(1), s.Basis(0)).Key(i)
 						continue
 					}
 					name := fmt.Sprintf(o.Item, i+1)
-					tile := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Grow(1), s.Basis(0), s.AspectRatio(1), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.
-						Surface)))
+					tile := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Grow(1), s.Basis(0), s.AspectRatio(1), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface))).Key(i)
+					tileHot := kit.Hover(tile)
+					// 悬停放大交给绑定：图自己读那条信号，过场由 ui.Animate 补。
 					tile.Children(func() {
-						pose := s.Transform{}
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						if tile.Hovered() {
-							pose.Scale = 1.06
-						}
-						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-						ui.Image(images[i]).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).AnimatePose(pose, ui.Snappy)
+						ui.Image(images[i]).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill),
+							s.Scale(func() float32 { return 1 + 0.06*unit(tileHot.Get()) }),
+							ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}))
 					})
 					kit.Arrive(tile, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond)
-					tile.OnClick(func() {
-						set(i, sound.Open, "opened")
-					})
+					tile.OnClick(func() { set(i, sound.Open, "opened") })
 				}
-			}).Key(r)
+			})
 		}
 	})
-	if shown < 0 {
-		return root
-	}
 	back, forth, prev, next := ends()
 	ink := s.Palette.Background
 	if t.Dark {
 		ink = s.Palette.Text
 	}
-	arrow := func(name, glyph string, off bool) bool {
+	arrow := func(name, glyph string, off func() bool, fn func()) {
 		b := round(name, glyph, t.Space(11)).Disabled(off)
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(ui.AnimateColorTo(func() s.Color {
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			return ink.Alpha(0.12 + 0.12*unit(b.Hovered()))
-		}, ui.Snappy).Get).TextColor(ink)
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		return b.Clicked()
+		bHot := kit.Hover(b)
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12 + 0.12*unit(bHot.Get())) }, ui.Snappy).Get), s.TextColor(ink))
+		b.OnClick(fn)
 	}
-	ui.Overlay(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		scrim := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.Center), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Modal().Role(ui.RoleDialog).Label(label)
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		kit.Arrive(scrim.Style(s.Background(kit.Shade(0.88))), s.Transform{}, 0).Children(func() {
-			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
-				if arrow(o.Close, "x", false) {
-					set(-1, sound.Close, "closed")
+	ui.Show(func() bool { return shown.Get() >= 0 }, func() {
+		ui.Overlay(func() {
+			scrim := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.Center), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Modal().Role(ui.RoleDialog).Label(label)
+			scrim.OverlayShortcut(0, ui.KeyEscape, func() { set(-1, sound.Close, "closed") })
+			scrim.OverlayShortcut(0, prev, func() {
+				if v := shown.Peek(); v > 0 {
+					set(v-1, sound.Swipe, "shown")
 				}
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-				if arrow(o.Back, back, shown == 0) {
-					set(shown-1, sound.Swipe, "shown")
+			scrim.OverlayShortcut(0, next, func() {
+				if v := shown.Peek(); v < last {
+					set(v+1, sound.Swipe, "shown")
 				}
-				// TODO(mygo 1.0): .MaxWidth(t.Space(140)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Style(s.Grow(1), s.MaxWidth(t.Space(140))).Children(func() {
-					kit.Slide(shown, func() {
-						ui.Image(images[shown]).Style(s.Width(s.Fill), s.AspectRatio(1.4)).Label(fmt.Sprintf(o.Item, shown+1))
+			})
+			kit.Arrive(scrim.Style(s.Background(kit.Shade(0.88))), s.Transform{}, 0).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
+					arrow(o.Close, "x", func() bool { return false }, func() { set(-1, sound.Close, "closed") })
+				})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					arrow(o.Back, back, func() bool { return shown.Get() == 0 }, func() {
+						if v := shown.Peek(); v > 0 {
+							set(v-1, sound.Swipe, "shown")
+						}
+					})
+					ui.Box().Style(s.Grow(1), s.MaxWidth(t.Space(140))).Children(func() {
+						kit.Slide(shown, func() {
+							ui.Image(images[shown.Get()]).Style(s.Width(s.Fill), s.AspectRatio(1.4)).Label(fmt.Sprintf(o.Item, shown.Get()+1))
+						})
+					})
+					arrow(o.Forth, forth, func() bool { return shown.Get() == last }, func() {
+						if v := shown.Peek(); v < last {
+							set(v+1, sound.Swipe, "shown")
+						}
 					})
 				})
-				if arrow(o.Forth, forth, shown == last) {
-					set(shown+1, sound.Swipe, "shown")
-				}
 			})
 		})
-		switch {
-		case scrim.OverlayShortcut(0, ui.KeyEscape):
-			set(-1, sound.Close, "closed")
-		case scrim.OverlayShortcut(0, prev) && shown > 0:
-			set(shown-1, sound.Swipe, "shown")
-		case scrim.OverlayShortcut(0, next) && shown < last:
-			set(shown+1, sound.Swipe, "shown")
-		}
 	})
 	return root
 }

@@ -14,15 +14,17 @@ import (
 
 func rgba(c s.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(s.Padding(10)).Children(func() { view() }) }
+// padded builds view inside a 10 DIP frame, the way a page holds a component.
+func padded(view func()) func() {
+	return func() { ui.Column().Style(s.Padding(10)).Children(view) }
 }
 
 func TestSeekBar(t *testing.T) {
 	pos := 30 * time.Second
 	var acc s.Color
 	tt := ui.NewTester(padded(func() {
-		acc = s.Palette.Accent
+		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色。
+		acc = ui.Current().Theme().Accent
 		SeekBar("Seek", &pos, time.Minute, 2*time.Minute, SeekBarOptions{})
 	}), 420, 200)
 	settles(t, tt, "seek bar")
@@ -40,9 +42,9 @@ func TestSeekBar(t *testing.T) {
 	if pos != 35*time.Second || !slices.Contains(tt.Texts(), "0:35") {
 		t.Errorf("pos %v after Right, want 35s", pos)
 	}
-	tt.Press(r.X+r.W*0.75, r.Y+r.H/2)
+	press(tt, r.X+r.W*0.75, r.Y+r.H/2)
 	tt.Frame()
-	tt.Release(r.X+r.W*0.75, r.Y+r.H/2)
+	release(tt, r.X+r.W*0.75, r.Y+r.H/2)
 	tt.Frame()
 	if d := pos - 90*time.Second; d < -6*time.Second || d > 6*time.Second {
 		t.Errorf("pos %v after a press at three quarters", pos)
@@ -62,10 +64,9 @@ func TestAudioPlayer(t *testing.T) {
 	clip := Clip{Notes: []float64{440, 0, 523.25}, Beat: 500 * time.Millisecond}
 	pos, playing, changed := time.Duration(0), false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if AudioPlayer("Tune", clip, &pos, &playing, AudioPlayerOptions{}).Changed() {
+		AudioPlayer("Tune", clip, &pos, &playing, AudioPlayerOptions{}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 500, 200)
 	tt.Frame()
 	before := baseline()
@@ -111,17 +112,18 @@ func TestAudioPlayerOutsidePause(t *testing.T) {
 	click(t, tt, "Play")
 	tt.Advance(400 * time.Millisecond)
 	playing = false
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	paused := pos
 	tt.Advance(2 * time.Second)
 	if pos != paused {
 		t.Fatalf("pos moved from %v to %v while paused", paused, pos)
 	}
 	playing = true
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
+	start := pos
 	tt.Advance(100 * time.Millisecond)
-	if d := pos - paused - 100*time.Millisecond; d < -40*time.Millisecond || d > 40*time.Millisecond {
-		t.Errorf("pos %v after resuming at %v for 100 ms", pos, paused)
+	if d := pos - start - 100*time.Millisecond; d < -40*time.Millisecond || d > 40*time.Millisecond {
+		t.Errorf("pos %v after resuming at %v for 100 ms", pos, start)
 	}
 }
 
@@ -129,11 +131,12 @@ func TestWaveform(t *testing.T) {
 	var acc s.Color
 	levels := []float64{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 	tt := ui.NewTester(padded(func() {
-		acc = s.Palette.Accent
-		Waveform("Clip", levels, 0.5, WaveformOptions{})
+		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色。
+		acc = ui.Current().Theme().Accent
+		Waveform("Clip", levels, func() float64 { return 0.5 }, WaveformOptions{})
 	}), 420, 200)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("bars do not grow in")
 	}
 	settles(t, tt, "waveform")
@@ -141,25 +144,29 @@ func TestWaveform(t *testing.T) {
 	if !at(tt, r.X+r.W*0.25, r.Y+r.H/2, rgba(acc)) || at(tt, r.X+r.W*0.85, r.Y+r.H/2, rgba(acc)) {
 		t.Error("played half should be accent, the rest not")
 	}
-	panics(t, "level above 1", func() { render(func() { Waveform("x", []float64{2}, 0, WaveformOptions{}) }) })
-	panics(t, "played below 0", func() { render(func() { Waveform("x", levels, -0.1, WaveformOptions{}) }) })
+	panics(t, "level above 1", func() {
+		render(func() { Waveform("x", []float64{2}, func() float64 { return 0 }, WaveformOptions{}) })
+	})
+	panics(t, "played below 0", func() {
+		render(func() { Waveform("x", levels, func() float64 { return -0.1 }, WaveformOptions{}) })
+	})
 }
 
 func TestSpectrum(t *testing.T) {
 	playing := true
-	tt := ui.NewTester(padded(func() { Spectrum("Spec", playing, SpectrumOptions{}) }), 420, 200)
+	tt := ui.NewTester(padded(func() { Spectrum("Spec", &playing, SpectrumOptions{}) }), 420, 200)
 	tt.Advance(200 * time.Millisecond)
 	a := bytes.Clone(tt.Image().Pix)
 	tt.Advance(300 * time.Millisecond)
-	if bytes.Equal(a, tt.Image().Pix) || !tt.FramePending() {
+	if bytes.Equal(a, tt.Image().Pix) || !moving(tt) {
 		t.Error("bars do not move while playing")
 	}
 	playing = false
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	settles(t, tt, "stopped spectrum")
 	playing = true
-	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	tt.Frame()
+	tt.SetReduceMotion(true)
+	tt.Advance(50 * time.Millisecond)
 	settles(t, tt, "spectrum under reduced motion")
 }
 
@@ -167,16 +174,12 @@ func TestPlayerControls(t *testing.T) {
 	playing, shuffle, rep := false, false, RepeatOff
 	changed, prevs, nexts := 0, 0, 0
 	tt := ui.NewTester(func() {
-		root, prev, next := PlayerControls("Player", &playing, &shuffle, &rep, PlayerControlsOptions{})
-		if root.Changed() {
+		PlayerControls("Player", &playing, &shuffle, &rep, PlayerControlsOptions{
+			OnPrevious: func() { prevs++ },
+			OnNext:     func() { nexts++ },
+		}).OnChange(func() {
 			changed++
-		}
-		if prev.Clicked() {
-			prevs++
-		}
-		if next.Clicked() {
-			nexts++
-		}
+		})
 	}, 500, 200)
 	tt.Frame()
 	before := baseline()
@@ -239,7 +242,7 @@ func TestPlaylist(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	tt.Advance(time.Second)
-	if !tt.FramePending() || slices.Contains(tt.Texts(), "2") || !slices.Contains(tt.Texts(), "1") {
+	if !moving(tt) || slices.Contains(tt.Texts(), "2") || !slices.Contains(tt.Texts(), "1") {
 		t.Errorf("the playing row should show moving bars for its number: %q", tt.Texts())
 	}
 	panics(t, "no length", func() {
@@ -250,11 +253,9 @@ func TestPlaylist(t *testing.T) {
 
 func TestNowPlaying(t *testing.T) {
 	track := Track{Title: "Blue Hour", Artist: "Kai", Length: 3 * time.Minute}
-	tt := ui.NewTester(padded(func() { NowPlaying(track, time.Minute, NowPlayingOptions{}) }), 500, 300)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("NowPlaying does not arrive")
-	}
+	pos := time.Minute
+	tt := ui.NewTester(padded(func() { NowPlaying(track, &pos, NowPlayingOptions{}) }), 500, 300)
+	// 1.0 首次装配不播 Enter：这里只等它静止，再看内容。
 	settles(t, tt, "now playing")
 	for _, s := range []string{"Blue Hour", "Kai", "1:00", "3:00"} {
 		if !slices.Contains(tt.Texts(), s) {
@@ -262,20 +263,22 @@ func TestNowPlaying(t *testing.T) {
 		}
 	}
 	panics(t, "pos past length", func() {
-		render(func() { NowPlaying(track, 4*time.Minute, NowPlayingOptions{}) })
+		p := 4 * time.Minute
+		render(func() { NowPlaying(track, &p, NowPlayingOptions{}) })
 	})
 }
 
 func TestMiniBar(t *testing.T) {
 	track := Track{Title: "Blue Hour", Artist: "Kai", Length: 4 * time.Minute}
 	playing, changed := false, 0
+	pos := 2 * time.Minute
 	var acc s.Color
 	tt := ui.NewTester(padded(func() {
-		acc = s.Palette.Accent
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MiniBar(track, &playing, 2*time.Minute, MiniBarOptions{}).Changed() {
+		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色。
+		acc = ui.Current().Theme().Accent
+		MiniBar(track, &playing, &pos, MiniBarOptions{}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 500, 200)
 	settles(t, tt, "mini bar")
 	r := find(t, tt, "Blue Hour")
@@ -297,21 +300,22 @@ func TestLyrics(t *testing.T) {
 		lines = append(lines, Line{At: time.Duration(i) * 2 * time.Second, Text: "Line " + string(rune('A'+i))})
 	}
 	pos := time.Duration(0)
-	tt := ui.NewTester(padded(func() { Lyrics("Song", lines, pos, LyricsOptions{}) }), 420, 300)
+	tt := ui.NewTester(padded(func() { Lyrics("Song", lines, &pos, LyricsOptions{}) }), 420, 300)
 	settles(t, tt, "lyrics")
 	view := find(t, tt, "Song")
 	if r, ok := tt.Find("Line L"); ok && r.Y+r.H > view.Y && r.Y < view.Y+view.H && r.H > 1 {
 		t.Fatalf("last line visible at the start: %v in %v", r, view)
 	}
 	pos = 23 * time.Second
-	tt.Frame()
+	tt.Advance(50 * time.Millisecond)
 	settles(t, tt, "lyrics")
 	if r := find(t, tt, "Line L"); r.Y < view.Y || r.Y+r.H > view.Y+view.H+1 {
 		t.Errorf("lit line %v not scrolled into %v", r, view)
 	}
 	panics(t, "falling times", func() {
+		p := time.Duration(0)
 		render(func() {
-			Lyrics("x", []Line{{At: time.Second, Text: "a"}, {At: 0, Text: "b"}}, 0, LyricsOptions{})
+			Lyrics("x", []Line{{At: time.Second, Text: "a"}, {At: 0, Text: "b"}}, &p, LyricsOptions{})
 		})
 	})
 }
@@ -337,9 +341,9 @@ func TestPodcastCard(t *testing.T) {
 func TestRecorder(t *testing.T) {
 	state, changed := Idle, 0
 	tt := ui.NewTester(padded(func() {
-		if Recorder("Memo", &state, 0.6, RecorderOptions{}).Changed() {
+		Recorder("Memo", &state, 0.6, RecorderOptions{}).OnChange(func() {
 			changed++
-		}
+		})
 	}), 500, 300)
 	tt.Frame()
 	before := baseline()

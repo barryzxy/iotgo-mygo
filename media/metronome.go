@@ -5,7 +5,6 @@ import (
 	"math"
 	"time"
 
-	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -39,68 +38,76 @@ func Metronome(label string, bpm *float64, playing *bool, o MetronomeOptions) ui
 	def(&o.Tempo, "Tempo")
 	def(&o.Play, "Play")
 	def(&o.Format, "%.0f BPM")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Gap(t.Space(4)), s.Align(s.Center)).Label(label)
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	start := ui.NewSignal(time.Time{})
-	beat := ui.NewSignal(0)
-	tempo := ui.NewSignal(*bpm)
-	period := func(b float64) float64 { return float64(time.Minute) / b }
-	count := func() {
-		// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-		switch {
-		case !*playing:
-			*start = time.Time{}
-		case start.IsZero():
-			*start, *beat, *tempo = now, 0, *bpm
-		default:
-			if *tempo != *bpm {
-				ph := float64(now.Sub(*start)) / period(*tempo)
-				*start, *tempo = now.Add(-time.Duration(ph*period(*bpm))), *bpm
-			}
-			for n := int(float64(now.Sub(*start)) / period(*bpm)); *beat < n; *beat++ {
-				sound.Play(sound.Tick)
-			}
+	on := host(playing)
+	tempo := host(bpm)
+	period := func(b float64) time.Duration { return time.Duration(float64(time.Minute) / b) }
+	// 落拍与摆手分成两条线：声音由定时器链一拍一拍排下去，减少动效时照样响；
+	// 手臂由帧循环催着摆，只在播放且不要求减少动效时要帧，静止时不打扰窗口。
+	var beat int
+	var lastBeat time.Time
+	var body ui.Element
+	var swing *ui.FrameLoop
+	beatNext := func() {}
+	beatNext = func() {
+		if !on.Peek() {
+			return
 		}
+		beat++
+		lastBeat = c.Now()
+		sound.Play(sound.Tick)
+		body.Repaint()
+		c.After(period(tempo.Peek()), beatNext)
 	}
-	count()
+	swing = ui.OnFrame(func(ui.Frame) bool {
+		if !on.Peek() || c.Preferences().ReduceMotion {
+			return false
+		}
+		body.Repaint()
+		return true
+	})
+	ui.Watch(on.Get, func(v, _ bool) {
+		if !v {
+			beat, lastBeat = 0, time.Time{}
+			swing.Stop()
+			body.Repaint()
+			return
+		}
+		beat, lastBeat = 0, c.Now()
+		c.After(period(tempo.Peek()), beatNext)
+		swing.Start()
+		kit.Log("Metronome", "toggled", "playing", true)
+	})
 	return root.Children(func() {
-		body := ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(32))).Style(s.NoShrink(true))
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		body = ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(32))).Style(s.NoShrink(true))
 		ui.Column().Style(s.Gap(t.Space(2))).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).OnChange(func() {
-				root.SetChanged()
-				kit.Log("Metronome", "toggled", "playing", *playing)
-				count()
-			})
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			playHead(root, on, o.Play, t.Space(10))
 			choice.Stepper(o.Tempo, bpm, o.Min, o.Max, 1, choice.StepperOptions{Format: o.Format}).OnChange(func() {
 				root.SetChanged()
-				count()
+				kit.Log("Metronome", "tempo", "bpm", tempo.Peek())
 			})
 		})
-		const swing = 25
-		var turn float64
-		if *playing {
-			p := period(*bpm)
-			ph := float64(now.Sub(*start)) / p
-			if c.Preferences().ReduceMotion {
-				turn = swing
-				if int(ph)%2 == 1 {
-					turn = -swing
-				}
-			} else {
-				turn = swing * math.Cos(math.Pi*ph)
-				// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-				c.AnimationFrame()
-			}
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(time.Duration(p) - time.Duration(math.Mod(float64(now.Sub(*start)), p)))
-		}
+		const swingAngle = 25
 		body.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+			// 姿态归 Draw 自己算：读 Peek 不记账，所以摆动时由这里催下一帧。
+			turn := 0.0
+			if on.Peek() {
+				switch {
+				case p.ReduceMotion() && beat%2 == 1:
+					turn = -swingAngle
+				case p.ReduceMotion():
+					turn = swingAngle
+				default:
+					per := period(tempo.Peek())
+					ph := 0.0
+					if !lastBeat.IsZero() {
+						ph = float64(p.Now().Sub(lastBeat)%per) / float64(per)
+					}
+					turn = swingAngle * math.Cos(math.Pi*ph)
+					p.RepaintNext()
+				}
+			}
 			var shell ui.Path
 			shell.MoveTo(r.X+r.W*0.12, r.Y+r.H).LineTo(r.X+r.W*0.88, r.Y+r.H).LineTo(r.X+r.W*0.66, r.Y+r.H*0.04).
 				LineTo(r.X+r.W*0.34, r.Y+r.H*0.04).Close()

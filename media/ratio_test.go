@@ -25,10 +25,10 @@ func stacked(h int) *ui.Bitmap {
 }
 
 // lower checks the image fills its frame.
-func lower(t *testing.T, view func(c *ui.Context)) {
+func lower(t *testing.T, view func()) {
 	t.Helper()
-	tt := ui.NewTester(func() { ui.Column().Style(s.Width(480)).Children(func() { view() }) }, 520, 720)
-	tt.SetPreferences(ui.Preferences{ReduceMotion: true, TextScale: 1})
+	tt := ui.NewTester(func() { ui.Column().Style(s.Width(480)).Children(view) }, 520, 720)
+	tt.SetReduceMotion(true)
 	tt.Advance(2 * time.Second)
 	r := find(t, tt, "View")
 	if !at(tt, r.X+r.W/2, r.Y+r.H*0.6, blueInk) {

@@ -28,89 +28,98 @@ func Stories(label string, n int, at *int, slide func(i int), o StoriesOptions) 
 	if o.Every == 0 {
 		o.Every = 5 * time.Second
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("Stories", label, &o.Height, t.Space(80))
-	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface))
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	since := ui.NewSignal(now)
-	last := ui.NewSignal(*at)
-	if *last != *at {
-		*since, *last = now, *at
-	}
-	step := func(to int, event string) {
+	sel := host(at)
+	// 一段的起点住进信号：翻页、后退与自动前进都从零重新数。
+	since := ui.NewSignal(c.Now())
+	prog := ui.NewSignal[float32](0)
+	step := func(to int, event string, cue bool) {
 		to = max(0, min(n-1, to))
-		if to == *at {
+		if to == sel.Peek() {
 			return
 		}
-		*at = to
-		*since, *last = now, to
+		sel.Set(to)
 		root.SetChanged()
-		sound.Play(sound.Tick)
+		// 自动前进不打拍子：只有用户翻页才响，走表本身是静音的。
+		if cue {
+			sound.Play(sound.Tick)
+		}
 		kit.Log("Stories", event, "index", to)
 	}
+	// 自动前进靠帧循环走表：一段走满就翻页，末尾停表，回头再走。
+	var loop *ui.FrameLoop
+	loop = ui.OnFrame(func(f ui.Frame) bool {
+		if sel.Peek() >= n-1 {
+			return false
+		}
+		p := float32(f.Now.Sub(since.Peek())) / float32(o.Every)
+		if p >= 1 {
+			step(sel.Peek()+1, "advanced", false)
+			return true
+		}
+		prog.Set(p)
+		return true
+	})
+	ui.Watch(sel.Get, func(v, _ int) {
+		since.Set(c.Now())
+		prog.Set(0)
+		if v < n-1 {
+			loop.Start()
+		} else {
+			loop.Stop()
+		}
+	})
 	b := root.LayoutBounds()
 	kit.Settle(root, []float32{b.W}, func() []float32 { return []float32{root.LayoutBounds().W} })
 	_, _, prev, next := ends()
-	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	switch {
-	case root.Shortcut(0, ui.KeyEnter), root.Shortcut(0, ui.KeySpace), root.Shortcut(0, next):
-		step(*at+1, "skipped")
-	case root.Shortcut(0, prev):
-		step(*at-1, "back")
-	case root.Clicked():
-		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-		x, _, _ := root.PointerPosition()
-		back := x < b.W/3
-		if c.Direction() == ui.RightToLeft {
-			back = x > b.W*2/3
+	skip := func(string) { step(sel.Peek()+1, "skipped", true) }
+	root.OnShortcut(0, ui.KeyEnter, func() { skip("skipped") })
+	root.OnShortcut(0, ui.KeySpace, func() { skip("skipped") })
+	root.OnShortcut(0, next, func() { skip("skipped") })
+	root.OnShortcut(0, prev, func() { step(sel.Peek()-1, "back", true) })
+	root.OnPointer(func(ev ui.PointerEvent) {
+		if ev.Kind != ui.PointerPress {
+			return
+		}
+		w := root.LayoutBounds().W
+		back := ev.X < w/3
+		if ui.Untrack(c.Direction) == ui.RightToLeft {
+			back = ev.X > w*2/3
 		}
 		if back {
-			step(*at-1, "back")
+			step(sel.Peek()-1, "back", true)
 		} else {
-			step(*at+1, "skipped")
+			skip("skipped")
 		}
-	}
-	if *at < n-1 && now.Sub(*since) >= o.Every {
-		*at++
-		*since, *last = now, *at
-		root.SetChanged()
-		kit.Log("Stories", "advanced", "index", *at)
-	}
-	if *at < n-1 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(o.Every - now.Sub(*since))
-	}
-	shown := *at
+	})
 	ink := s.Palette.Background
 	if t.Dark {
 		ink = s.Palette.Text
 	}
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Width(s.Fill), s.Height(o.Height)).Children(func() {
-			kit.Slide(shown, func() {
-				// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Slide(sel, func() {
+				shown := sel.Get()
 				ui.Box().Style(s.Width(s.Fill), s.Height(o.Height)).Children(func() { slide(shown) })
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(0), s.Gap(t.Space(1)), s.Padding(t.Space(2))).Children(func() {
 			for i := range n {
+				i := i
 				seg := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(t.Space(0.75)), s.Radius(999), s.Background(ink.Alpha(0.35)), s.Overflow(s.Clip)).Key(i)
 				seg.Children(func() {
-					// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					fill := ui.Box().Style(s.Height(t.Space(0.75)), s.Radius(999), s.Background(ink))
-					p := unit(i < shown)
-					if i == shown {
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-						p = fill.Keyframes(*since, []ui.Keyframe{{Value: 0}, {At: o.Every, Value: 1}})
-					}
-					// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
-					fill.Style(s.Width(s.Percent(100 * p)))
+					ui.Box().Style(s.Height(t.Space(0.75)), s.Radius(999), s.Background(ink),
+						s.Width(func() s.Length {
+							switch {
+							case i < sel.Get():
+								return s.Percent(100)
+							case i > sel.Get():
+								return s.Percent(0)
+							}
+							return s.Percent(100 * prog.Get())
+						}))
 				})
 			}
 		})

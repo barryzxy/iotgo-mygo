@@ -40,21 +40,29 @@ func Equalizer(label string, bands []string, gains []float64, o EqualizerOptions
 			panic(fmt.Sprintf("media: Equalizer %q bands need names", label))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("Equalizer", label, &o.Height, t.Space(32))
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Label(label)
 	return root.Children(func() {
 		curve := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(16)), style.Radius(t.Radius), style.Background(style.Palette.Surface))
-		gs := make([]float32, len(gains))
-		for i, g := range gains {
-			gs[i] = curve.AnimateTo(fmt.Sprint("gain.", i), float32(g/o.Range), ui.Snappy)
+		// 每条增益都是滑杆直接写的宿主字段，曲线读它的补间值：拖动时只有曲线的
+		// 那一格在动，不必重挂整块。1.0 的补间要读得到变化，所以每条增益配一份
+		// 宿主镜像，滑杆一改就把它推进信号。
+		sigs := make([]*ui.Signal[float64], len(gains))
+		gs := make([]*ui.Animated, len(gains))
+		for i := range gains {
+			i := i
+			sigs[i] = host(&gains[i])
+			gs[i] = ui.AnimateTo(func() float32 { return float32(sigs[i].Get() / o.Range) }, ui.Snappy)
 		}
+		repaintOn(curve, gs...)
 		curve.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+			settling(p, gs...)
 			mid := r.Y + r.H/2
 			p.Fill(ui.Rect{X: r.X, Y: mid, W: r.W, H: 1}, style.Palette.Border, 0)
 			at := func(i int) int { return max(0, min(len(gs)-1, i)) }
 			x := func(i int) float32 { return r.X + r.W*(float32(at(i))+0.5)/float32(len(gs)) }
-			y := func(i int) float32 { return mid - gs[at(i)]*r.H*0.42 }
+			y := func(i int) float32 { return mid - gs[at(i)].Get()*r.H*0.42 }
 			var line, area ui.Path
 			line.MoveTo(r.X, y(0)).LineTo(x(0), y(0))
 			area.MoveTo(r.X, mid).LineTo(r.X, y(0)).LineTo(x(0), y(0))

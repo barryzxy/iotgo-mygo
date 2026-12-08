@@ -12,32 +12,28 @@ import (
 func TestPiano(t *testing.T) {
 	note, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Piano("Keys", &note, PianoOptions{Keys: 7}).Changed() {
-			changed++
-		}
+		Piano("Keys", &note, PianoOptions{Keys: 7}).OnChange(func() { changed++ })
 	}), 500, 300)
 	settles(t, tt, "piano")
 	before := baseline()
 	k := find(t, tt, "C4")
 	x, y := k.X+k.W/2, k.Y+k.H*0.85
-	tt.Press(x, y)
+	press(tt, x, y)
+	tt.Frame()
+	tt.Advance(40 * time.Millisecond)
+	if !moving(tt) {
+		t.Error("the key does not press down")
+	}
+	release(tt, x, y)
 	tt.Frame()
 	if note != 60 {
 		t.Fatalf("note %d on pressing C4, want 60", note)
 	}
 	cues(t, before, sound.Note)
-	tt.Advance(40 * time.Millisecond)
-	if !tt.FramePending() {
-		t.Error("the key does not press down")
-	}
-	tt.Release(x, y)
-	tt.Frame()
-	cues(t, before, sound.Note)
 	b := find(t, tt, "C#4")
-	tt.Press(b.X+b.W/2, b.Y+b.H/2)
+	press(tt, b.X+b.W/2, b.Y+b.H/2)
 	tt.Frame()
-	tt.Release(b.X+b.W/2, b.Y+b.H/2)
+	release(tt, b.X+b.W/2, b.Y+b.H/2)
 	tt.Frame()
 	if note != 61 {
 		t.Errorf("note %d on pressing C#4, want 61", note)
@@ -88,15 +84,18 @@ func TestDrumPad(t *testing.T) {
 	x, y := r.X+r.W/2, r.Y+r.H*0.8
 	rest := tt.Image().RGBAAt(int(x), int(y))
 	before := baseline()
-	tt.Press(x, y)
+	press(tt, x, y)
 	tt.Frame()
+	// 1.0 的按钮在抬起时才成交，闪光跟着这一击走，所以取样在松手之后。
+	release(tt, x, y)
+	tt.Frame()
+	tt.Advance(30 * time.Millisecond)
+	tt.Frame()
+	lit := tt.Image().RGBAAt(int(x), int(y))
+	settles(t, tt, "drum pad")
 	if hit != 1 {
 		t.Fatalf("hit %d, want 1", hit)
 	}
-	tt.Advance(30 * time.Millisecond)
-	lit := tt.Image().RGBAAt(int(x), int(y))
-	tt.Release(x, y)
-	settles(t, tt, "drum pad")
 	if absDiff(lit.R, rest.R)+absDiff(lit.G, rest.G)+absDiff(lit.B, rest.B) < 30 {
 		t.Errorf("pad did not flash: %v at rest, %v struck", rest, lit)
 	}

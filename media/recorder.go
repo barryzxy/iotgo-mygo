@@ -2,7 +2,6 @@ package media
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -39,24 +39,45 @@ func Recorder(label string, state *Take, level float64, o RecorderOptions) ui.El
 	def(&o.Pause, "Pause")
 	def(&o.Resume, "Resume")
 	def(&o.Stop, "Stop")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Label(label)
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	banked := ui.NewSignal(0)
-	since := ui.NewSignal(now)
-	seen := ui.NewSignal(Idle)
+	st := host(state)
+	// 计时住在一个信号里：录着的时候由帧循环每秒（其实是每帧）刷新，
+	// 暂停时停在那儿，停下时归零。
+	var banked time.Duration
+	var since time.Time
+	took := ui.NewSignal[time.Duration](0)
+	var loop *ui.FrameLoop
+	loop = ui.OnFrame(func(f ui.Frame) bool {
+		if st.Peek() != Recording {
+			return false
+		}
+		took.Set(banked + f.Now.Sub(since))
+		return true
+	})
+	ui.Watch(st.Get, func(v, was Take) {
+		now := c.Now()
+		if was == Recording {
+			banked += now.Sub(since)
+		}
+		if v == Idle {
+			kit.Log("Recorder", "length", "seconds", banked.Seconds())
+			banked = 0
+		}
+		took.Set(banked)
+		if v == Recording {
+			since = now
+			loop.Start()
+			return
+		}
+		loop.Stop()
+	})
 	var dot, meter, main, stop ui.Element
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			dot = ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(3))).Style(s.Radius(999), s.Background(s.Palette.Danger))
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			meter = ui.Row().Style(s.Grow(1), s.Align(s.Center), s.Gap(t.Space(3)))
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			main = kit.Press(ui.ButtonBase().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 			stop = kit.Press(ui.ButtonBase().Label(o.Stop).Tooltip(o.Stop).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
@@ -64,63 +85,68 @@ func Recorder(label string, state *Take, level float64, o RecorderOptions) ui.El
 		})
 	})
 	act := func(to Take, event string) {
-		*state = to
+		st.Set(to)
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Recorder", event)
 	}
-	switch {
-	case main.Clicked() && *state == Recording:
-		act(Paused, "paused")
-	case main.Clicked():
+	main.OnClick(func() {
+		if st.Peek() == Recording {
+			act(Paused, "paused")
+			return
+		}
 		act(Recording, "recording")
-	case stop.Clicked() && *state != Idle:
-		act(Idle, "stopped")
-	}
-	if *state != *seen {
-		if *seen == Recording {
-			*banked += now.Sub(*since)
-		}
-		if *state == Recording {
-			*since = now
-		}
-		if *state == Idle {
-			// TODO(mygo 1.0): .Seconds is not in 1.0: see docs/ui/migration.md
-			kit.Log("Recorder", "length", "seconds", banked.Seconds())
-			*banked = 0
-		}
-		*seen = *state
-	}
-	took := *banked
-	on := *state == Recording
-	if on {
-		took += now.Sub(*since)
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(time.Second - took%time.Second)
-	}
-	glow := float32(0.3)
-	if on {
-		glow = 0.4 + 0.6*float32(math.Abs(math.Sin(math.Pi*float64(dot.Loop("pulse", 1200*time.Millisecond, ui.Linear)))))
-	}
-	dot.Style(ui.LiveOpacity(dot.AnimateTo("glow", glow, ui.Snappy)))
-	meter.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Numeric(clock(took)).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold))
-		feedback.LevelMeter(label, level*float64(unit(on))).Style(s.Grow(1))
 	})
-	name, glyph, fg, bg := o.Record, "circle", s.Palette.Danger, s.Palette.Danger.Alpha(0.12)
-	switch *state {
-	case Recording:
-		name, glyph, fg, bg = o.Pause, "pause", s.Palette.Text, s.Palette.SurfaceHover
-	case Paused:
-		name = o.Resume
+	stop.OnClick(func() {
+		if st.Peek() != Idle {
+			act(Idle, "stopped")
+		}
+	})
+	// 呼吸灯只在录制时闪：一条永动的循环值，按状态取用。
+	pulse := ui.Loop(1200*time.Millisecond, ui.Linear)
+	dot.Style(s.Opacity(func() float32 {
+		if st.Get() != Recording {
+			return 0.3
+		}
+		return 0.4 + 0.6*float32(math.Abs(math.Sin(math.Pi*float64(pulse.Get()))))
+	}), ui.Animate(&ui.Transition{Animation: ui.Snappy}))
+	meter.Children(func() {
+		kit.Numeric(func() string { return clock(took.Get()) }).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold))
+		feedback.LevelMeter(label, func() float64 { return level * float64(unit(st.Get() == Recording)) }).Style(s.Grow(1))
+	})
+	name := func() string {
+		switch st.Get() {
+		case Recording:
+			return o.Pause
+		case Paused:
+			return o.Resume
+		}
+		return o.Record
 	}
-	// TODO(mygo 1.0): .TextColor(main.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Background(main.AnimateColor("bg", bg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	main.Label(name).Tooltip(name).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get), s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).
+	glyph := func() *ui.SVG {
+		if st.Get() == Recording {
+			return icon.Must("pause")
+		}
+		return icon.Must("circle")
+	}
+	fg := func() s.Color {
+		if st.Get() == Recording {
+			return s.Palette.Text
+		}
+		return s.Palette.Danger
+	}
+	bg := func() s.Color {
+		if st.Get() == Recording {
+			return s.Palette.SurfaceHover
+		}
+		return s.Palette.Danger.Alpha(0.12)
+	}
+	main.Label(name).Tooltip(name).Style(s.TextColor(ui.AnimateColorTo(fg, ui.Snappy).Get), s.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).
 		Children(func() {
-			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+			ui.Icon(glyph).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		})
-	stop.Disabled(*state == Idle).Children(func() { ui.Icon(icon.Must("square")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
+	stop.Disabled(func() bool { return st.Get() == Idle }).Children(func() {
+		ui.Icon(icon.Must("square")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+	})
 	return root
 }

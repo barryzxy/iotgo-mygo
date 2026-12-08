@@ -35,90 +35,101 @@ func Cropper(label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.El
 	for i, d := range [4]string{"Top left corner", "Top right corner", "Bottom left corner", "Bottom right corner"} {
 		def(&o.Corners[i], d)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	w, h := image.Size()
-	// TODO(mygo 1.0): .AspectRatio(float32(w) / float32(h)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(float32(w)/float32(h)), s.Radius(t.Radius), s.Overflow(s.Clip)).Label(label)
-	b := root.LayoutBounds()
-	kit.Settle(root, []float32{b.W, b.H}, func() []float32 { r := root.LayoutBounds(); return []float32{r.W, r.H} })
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.NewSignal(false)
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	glide := ui.ElementTransition{Animation: &ui.Snappy}
+	// 裁剪框住进信号：拖动、按键都只改这一份，四个遮罩与手柄跟着它算位置。
+	k := host(crop)
+	at := func() Crop { return k.Get() }
+	pct := func(v float64) s.Length { return s.Percent(float32(v * 100)) }
+	set := func(n Crop) {
+		if n != k.Peek() {
+			k.Set(n)
+			root.SetChanged()
+		}
+	}
+	tick := func(event string) {
+		sound.Play(sound.Tick)
+		kit.Log("Cropper", event, "x", k.Peek().X, "y", k.Peek().Y, "w", k.Peek().W, "h", k.Peek().H)
+	}
+	// 百分比是浮点运算的结果，用 s.Of 把「框一变、位置跟着变」收成一条样式。
+	glide := ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true})
 	g := t.Space(3.5)
 	var frame ui.Element
 	var shades, grips [4]ui.Element
 	root.Children(func() {
 		ui.Image(image).Style(s.Width(s.Fill), s.Height(s.Fill))
 		for i := range shades {
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			shades[i] = ui.Box().Style(s.Position(s.Absolute), s.Background(kit.Shade(0.5))).Transition(glide).Key(i)
+			shades[i] = ui.Box().Style(s.Position(s.Absolute), s.Background(kit.Shade(0.5))).Style(glide).Key(i)
 		}
-		// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		frame = ui.Box().Style(s.Position(s.Absolute), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).Focusable().Label(o.Move).Tooltip(o.Move).Transition(glide)
+		frame = ui.Box().Style(s.Position(s.Absolute), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).Style(glide).Focusable().Label(o.Move).Tooltip(o.Move)
 		frame.Children(func() {
 			for i := range grips {
+				i := i
 				grips[i] = ui.Box().Style(s.Position(s.Absolute), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(g), s.Height(g)).
 					Label(o.Corners[i]).Key(i)
+				gHot := kit.Hover(grips[i])
+				gDown := kit.Pressed(grips[i])
+				// 手柄按住或悬停就鼓一点：两条读数合成一个姿态绑定。
+				grips[i].Style(s.Scale(func() float32 {
+					if gDown.Get() || gHot.Get() {
+						return 1.25
+					}
+					return 1
+				}), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}))
+				drag(grips[i], func(dx, dy float32) {
+					r := root.LayoutBounds()
+					if r.W <= 0 || r.H <= 0 {
+						return
+					}
+					set(resize(k.Peek(), i, float64(dx/r.W), float64(dy/r.H), o.Min))
+				}, func(moved bool) {
+					if moved {
+						tick("dragged")
+					}
+				})
 			}
 		})
 	})
-	set := func(n Crop) {
-		if n != *crop {
-			*crop = n
-			root.SetChanged()
+	drag(frame, func(dx, dy float32) {
+		r := root.LayoutBounds()
+		if r.W <= 0 || r.H <= 0 {
+			return
 		}
-	}
-	tick := func(event string) {
-		sound.Play(sound.Tick)
-		kit.Log("Cropper", event, "x", crop.X, "y", crop.Y, "w", crop.W, "h", crop.H)
-	}
-	held := false
-	for i, grip := range grips {
-		dx, dy, on := grip.Dragged()
-		if on && b.W > 0 && b.H > 0 {
-			held = true
-			set(resize(*crop, i, float64(dx/b.W), float64(dy/b.H), o.Min))
-			*moved = *moved || dx != 0 || dy != 0
+		set(shift(k.Peek(), float64(dx/r.W), float64(dy/r.H)))
+	}, func(moved bool) {
+		if moved {
+			tick("dragged")
 		}
-		pose := s.Transform{}
-		if on || grip.Hovered() {
-			pose.Scale = 1.25
-		}
-		grip.AnimatePose(pose, ui.Snappy)
-	}
-	if dx, dy, on := frame.Dragged(); on && !held && b.W > 0 && b.H > 0 {
-		held = true
-		set(shift(*crop, float64(dx/b.W), float64(dy/b.H)))
-		*moved = *moved || dx != 0 || dy != 0
-	}
-	if !held && *moved {
-		*moved = false
-		tick("dragged")
-	}
-	for _, k := range []struct {
+	})
+	for _, key := range []struct {
 		key    ui.Key
 		dx, dy float64
 	}{{ui.KeyLeft, -0.01, 0}, {ui.KeyRight, 0.01, 0}, {ui.KeyUp, 0, -0.01}, {ui.KeyDown, 0, 0.01}} {
-		if frame.Shortcut(0, k.key) {
-			set(shift(*crop, k.dx, k.dy))
+		key := key
+		frame.OnShortcut(0, key.key, func() {
+			set(shift(k.Peek(), key.dx, key.dy))
 			tick("moved")
-		}
-		if frame.Shortcut(ui.Shift, k.key) {
-			set(resize(*crop, 3, k.dx, k.dy, o.Min))
+		})
+		frame.OnShortcut(ui.Shift, key.key, func() {
+			set(resize(k.Peek(), 3, key.dx, key.dy, o.Min))
 			tick("resized")
-		}
+		})
 	}
-	k := *crop
-	pct := func(v float64) float32 { return float32(v * 100) }
-	frame.Style(s.Left(s.Percent(pct(k.X)))).Style(s.Top(s.Percent(pct(k.Y)))).Style(s.Width(s.Percent(pct(k.W)))).Style(s.Height(s.Percent(pct(k.H))))
-	shades[0].Left(0).Right(0).Top(0).HeightPercent(pct(k.Y))
-	shades[1].Left(0).Right(0).TopPercent(pct(k.Y + k.H)).Bottom(0)
-	shades[2].Left(0).TopPercent(pct(k.Y)).HeightPercent(pct(k.H)).WidthPercent(pct(k.X))
-	shades[3].LeftPercent(pct(k.X + k.W)).Right(0).TopPercent(pct(k.Y)).HeightPercent(pct(k.H))
-	grips[0].Left(-g / 2).Top(-g / 2)
-	grips[1].Right(-g / 2).Top(-g / 2)
-	grips[2].Left(-g / 2).Bottom(-g / 2)
-	grips[3].Right(-g / 2).Bottom(-g / 2)
+	frame.Style(
+		s.Left(func() s.Length { return pct(at().X) }),
+		s.Top(func() s.Length { return pct(at().Y) }),
+		s.Width(func() s.Length { return pct(at().W) }),
+		s.Height(func() s.Length { return pct(at().H) }))
+	shades[0].Style(s.Left(0), s.Right(0), s.Top(0), s.Height(func() s.Length { return pct(at().Y) }))
+	shades[1].Style(s.Left(0), s.Right(0), s.Top(func() s.Length { return pct(at().Y + at().H) }), s.Bottom(0))
+	shades[2].Style(s.Left(0), s.Top(func() s.Length { return pct(at().Y) }), s.Height(func() s.Length { return pct(at().H) }),
+		s.Width(func() s.Length { return pct(at().X) }))
+	shades[3].Style(s.Left(func() s.Length { return pct(at().X + at().W) }), s.Right(0), s.Top(func() s.Length { return pct(at().Y) }),
+		s.Height(func() s.Length { return pct(at().H) }))
+	grips[0].Style(s.Left(-g / 2)).Style(s.Top(-g / 2))
+	grips[1].Style(s.Right(-g / 2)).Style(s.Top(-g / 2))
+	grips[2].Style(s.Left(-g / 2)).Style(s.Bottom(-g / 2))
+	grips[3].Style(s.Right(-g / 2)).Style(s.Bottom(-g / 2))
 	return root
 }

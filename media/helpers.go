@@ -3,9 +3,10 @@ package media
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -75,13 +76,49 @@ func tracked(component string, k Track) {
 	}
 }
 
+// ptr mirrors a host field in a signal the component owns: every move of the
+// signal lands on the field, so the host reads what the user did.
+func ptr[T comparable](p *T) *ui.Signal[T] {
+	if p == nil {
+		panic("media: nil state")
+	}
+	sig := ui.NewSignal(*p)
+	ui.Watch(sig.Get, func(v, _ T) { *p = v })
+	return sig
+}
+
+// host mirrors a host field two components share, as a play button and a seek
+// bar share a position: writes land on the field at once, and a poll brings
+// back the writes a sibling makes to it, which nothing else would since the
+// view runs once. last keeps the poll from mistaking the mirror's own write
+// for a sibling's, and from undoing one that has not run yet.
+func host[T comparable](p *T) *ui.Signal[T] {
+	if p == nil {
+		panic("media: nil state")
+	}
+	c := ui.Current()
+	sig := ui.NewSignal(*p)
+	last := *p
+	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
+	var poll func()
+	poll = func() {
+		if v := *p; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
+	return sig
+}
+
 // cover is a track's art, or a music glyph.
 func cover(art *ui.Bitmap, side float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(s.Width(side), s.Height(side)).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface), s.Align(s.Center), s.Justify(s.Center))
 	return b.Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		// 封面是建件时定下的：art 不会在挂载期间换人，所以这是一支常量分支，
+		// 不需要 ui.Show。
 		if art != nil {
 			ui.Image(art).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			return
@@ -93,10 +130,8 @@ func cover(art *ui.Bitmap, side float32) ui.Element {
 // round is an icon button; the caller plays its cue.
 func round(name, glyph string, side float32) ui.Element {
 	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(side), s.Height(side)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get))
+	bHot := kit.Hover(b)
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get))
 	return b.Children(func() {
 		ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 	})
@@ -106,22 +141,33 @@ func round(name, glyph string, side float32) ui.Element {
 func ends() (back, forth string, prev, next ui.Key) {
 	c := ui.Current()
 	back, forth, prev, next = "chevron-left", "chevron-right", ui.KeyLeft, ui.KeyRight
-	if c.Direction() == ui.RightToLeft {
+	if ui.Untrack(c.Direction) == ui.RightToLeft {
 		back, forth, prev, next = forth, back, next, prev
 	}
 	return back, forth, prev, next
 }
 
-// released plays Tick after a drag or key move.
-func released(s ui.Element, component string, value float64) {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.NewSignal(false)
-	*moved = *moved || s.Changed()
-	if _, _, held := s.Dragged(); *moved && !held {
-		*moved = false
+// forward is the way along the line: +1 left to right, -1 right to
+// left. 用 memo 而不是当场读：1.0 把视图装配一次，建件时读到的方向会一直冻在那里，
+// 宿主后来把线调头，键和姿态都得跟着变，memo 才会重读。
+func forward() *ui.Memo[int] {
+	c := ui.Current()
+	return ui.NewMemo(func() int {
+		if c.Direction() == ui.RightToLeft {
+			return -1
+		}
+		return 1
+	})
+}
+
+// released plays Tick and logs once the user lets a slider go: 1.0 reports
+// the change after the drag, so the cue rides OnChange instead of the
+// per-frame edge compare the immediate version needed.
+func released(e ui.Element, component string, value func() float64) {
+	e.OnChange(func() {
 		sound.Play(sound.Tick)
-		kit.Log(component, "changed", "value", value)
-	}
+		kit.Log(component, "changed", "value", value())
+	})
 }
 
 // fits reports whether a crop lies inside the image.
@@ -157,15 +203,17 @@ func resize(k Crop, i int, dx, dy, least float64) Crop {
 // look draws an image in filter f.
 func look(image *ui.Bitmap, f Filter) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Rows(s.Tracks(s.Fr(1))), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-		img := ui.Image(image).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill))
+		// Grayscale 是 *ui.ImageElement 自己的方法，Style 之后就只剩 Element 了，
+		// 所以先摆好涂灰再贴样式。
+		img := ui.Image(image).Fit(ui.Cover)
 		var tint s.Color
 		switch f {
 		case Mono:
-			img.Grayscale()
+			img.Grayscale(true)
 		case Soft:
-			img.Blur(t.Space(0.75))
+			img.Style(s.Blur(t.Space(0.75)))
 		case Warm:
 			tint = s.Palette.Warning.Alpha(0.25)
 		case Cool:
@@ -173,79 +221,160 @@ func look(image *ui.Bitmap, f Filter) ui.Element {
 		case Faded:
 			tint = s.Palette.Background.Alpha(0.4)
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		img.Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill))
+		// 滤镜是建件时的参数，同 cover：条件按常量分支处理即可。
 		if f >= Warm {
-			// TODO(mygo 1.0): .Background(tint) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill), s.Background(tint))
 		}
 	})
 }
 
-// advance runs pos while *playing; true when play restarts.
-func advance(root ui.Element, now time.Time, pos *time.Duration, total time.Duration, playing *bool, component string) bool {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.NewSignal(time.Time{})
-	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-	switch {
-	case !*playing:
-		*last = time.Time{}
-	case last.IsZero():
-		if *pos >= total {
-			*pos = 0
+// advance moves pos on while playing in a frame loop, asking for frames
+// only while it runs. 1.0 has no per-frame body to add a delta in: the
+// loop is the clock, and it hands back the position's signal, which is
+// what bindings and watchers read, with the host's field following it.
+func advance(root ui.Element, pos *time.Duration, total time.Duration, playing *bool, component string) *ui.Signal[time.Duration] {
+	at := host(pos)
+	on := host(playing)
+	var loop *ui.FrameLoop
+	loop = ui.OnFrame(func(f ui.Frame) bool {
+		if !on.Peek() {
+			return false
 		}
-		*last = now
-		return true
-	default:
-		*pos = min(total, *pos+now.Sub(*last))
-		*last = now
-		if *pos >= total {
-			*playing, *last = false, time.Time{}
+		at.Set(min(total, at.Peek()+f.Delta))
+		root.Repaint()
+		if at.Peek() >= total {
+			on.Set(false)
+			// 播到头是这件自己的值变了：喊一声，宿主的 OnChange 才收得到。
 			root.SetChanged()
 			kit.Log(component, "ended")
+			return false
 		}
-	}
-	return false
+		return true
+	})
+	// 播完了再按播放，从头来一遍；暂停则让循环停手，不在看不到时索要帧。
+	ui.Watch(on.Get, func(v, _ bool) {
+		if !v {
+			loop.Stop()
+			return
+		}
+		if at.Peek() >= total {
+			at.Set(0)
+		}
+		loop.Start()
+	})
+	return at
 }
 
-// spin gives e's turn, coasting to rest when stopped.
-func spin(e ui.Element, playing bool, rps float32) float32 {
+// spin turns while playing, in turns from 0: the caller reads it in a
+// rotation binding, and the loop asks for frames only while it turns.
+func spin(root ui.Element, playing *bool, rps float32) *ui.Signal[float32] {
 	c := ui.Current()
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	turn := ui.NewSignal(0)
-	last := ui.NewSignal(now)
-	speed := e.AnimateTo("speed", rps*unit(playing && !c.Preferences().ReduceMotion), ui.Smooth)
-	*turn = math.Mod(*turn+float64(speed)*now.Sub(*last).Seconds(), 1)
-	*last = now
-	if speed != 0 {
-		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-		c.AnimationFrame()
-	}
-	return float32(*turn)
+	on := host(playing)
+	turn := ui.NewSignal[float32](0)
+	var loop *ui.FrameLoop
+	loop = ui.OnFrame(func(f ui.Frame) bool {
+		// 减少动效是当场读的偏好：打开之后这一帧就停手，不再要帧。
+		if !on.Peek() || c.Preferences().ReduceMotion {
+			return false
+		}
+		turn.Set(float32(math.Mod(float64(turn.Peek())+float64(rps)*f.Delta.Seconds(), 1)))
+		root.Repaint()
+		return true
+	})
+	ui.Watch(on.Get, func(v, _ bool) {
+		if v {
+			loop.Start()
+		}
+	})
+	return turn
 }
 
-// bands gives n sprung bar heights from 0 to 1.
-func bands(e ui.Element, n int, playing bool) []float32 {
+// bands gives n sprung bar heights from 0 to 1: the sway is a function
+// of a clock signal the loop advances, so the drawing reads it without a
+// rebuild.
+func bands(root ui.Element, n int, playing *bool) []*ui.Animated {
 	c := ui.Current()
-	live := playing && !c.Preferences().ReduceMotion
-	sec := float64(c.Now().UnixMilli()%600000) / 1000
-	hs := make([]float32, n)
+	on := host(playing)
+	sec := ui.NewSignal[float64](0)
+	var loop *ui.FrameLoop
+	loop = ui.OnFrame(func(f ui.Frame) bool {
+		if !on.Peek() || c.Preferences().ReduceMotion {
+			return false
+		}
+		sec.Set(sec.Peek() + f.Delta.Seconds())
+		return true
+	})
+	ui.Watch(on.Get, func(v, _ bool) {
+		if v {
+			loop.Start()
+		}
+	})
+	hs := make([]*ui.Animated, n)
 	for i := range hs {
+		i := i
 		f := float64(i) / float64(n)
-		aim := 0.06
-		switch {
-		case live:
-			aim = (0.15 + 0.85*math.Abs(math.Sin(sec*(2.1+1.7*f)+float64(i)*0.9))) * (1 - 0.55*f)
-		case playing:
-			aim = 0.6 * (1 - 0.55*f)
-		}
-		hs[i] = e.AnimateTo(fmt.Sprint("bar.", i), float32(aim), ui.Snappy)
+		hs[i] = ui.AnimateTo(func() float32 {
+			switch {
+			case !on.Get():
+				return 0
+			case c.Preferences().ReduceMotion:
+				return float32(0.6 * (1 - 0.55*f))
+			}
+			return float32((0.15 + 0.85*math.Abs(math.Sin(sec.Get()*(2.1+1.7*f)+float64(i)*0.9))) * (1 - 0.55*f))
+		}, ui.Snappy)
 	}
-	if live {
-		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-		c.AnimationFrame()
-	}
+	// Draw 不跟信号：effect 盯着每条柱子，动一格就重画一格。
+	repaintOn(root, hs...)
 	return hs
+}
+
+// drag calls move per step of a press on e, within its box: it ends
+// once the press lets go, and says whether the pointer moved. 1.0 hands
+// pointer events over one by one, so the press keeps its start.
+func drag(e ui.Element, move func(dx, dy float32), end func(moved bool)) {
+	var down ui.Point
+	moved := false
+	e.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			down, moved = ui.Point{X: ev.X, Y: ev.Y}, false
+		case ui.PointerMove:
+			dx, dy := ev.X-down.X, ev.Y-down.Y
+			if dx == 0 && dy == 0 {
+				return
+			}
+			down, moved = ui.Point{X: ev.X, Y: ev.Y}, true
+			move(dx, dy)
+		case ui.PointerRelease, ui.PointerCancel:
+			end(moved)
+			moved = false
+		}
+	})
+}
+
+// playHead is the transport's play and pause button, bound to the same signal
+// the clock reads: a click moves the signal, so the icon and the loop follow
+// without a rebuild, and a clip that ends can stop itself through it.
+func playHead(root ui.Element, on *ui.Signal[bool], label string, side float32) ui.Element {
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).
+		Style(s.Width(side), s.Height(side), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
+		Checked(func() bool { return on.Get() }))
+	b.Children(func() {
+		ui.Icon(func() *ui.SVG {
+			if on.Get() {
+				return icon.Must("pause")
+			}
+			return icon.Must("play")
+		}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+	})
+	b.OnClick(func() {
+		on.Set(!on.Get())
+		root.SetChanged()
+		sound.Play(sound.Toggle)
+		kit.Log("PlayButton", "toggled", "playing", on.Get())
+	})
+	return b
 }
 
 // white reports whether MIDI note m is a white key.
@@ -266,30 +395,46 @@ func named(m int) string {
 	return fmt.Sprintf("%s%d", names[m%12], m/12-1)
 }
 
-// strike reports a pointer, Enter or Space press.
-func strike(e ui.Element) bool {
-	return struck(e) || e.Shortcut(0, ui.KeyEnter) || e.Shortcut(0, ui.KeySpace)
+// onStrike runs fn when e is clicked; keyboard activation comes with the
+// button base, so Enter and Space need no shortcut of their own.
+func onStrike(e ui.Element, fn func()) {
+	e.OnClick(fn)
 }
 
-// flash dips to 1 and back per strike.
-func flash(e ui.Element, run int) float32 {
-	if run == 0 {
-		return 0
-	}
-	return e.Keyframes(run, []ui.Keyframe{{Value: 1}, {At: 180 * time.Millisecond, Value: 0, Ease: ui.EaseOut}})
-}
-
-// struck reports a pointer press on e, once per press.
-func struck(e ui.Element) bool {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hit := ui.NewSignal[bool](false)
-	e.HandleInput(func(ev ui.InputEvent) bool {
-		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
-			hit.Set(true)
+// repaintOn redraws el while any of xs moves. 1.0 的 Draw 不跟信号：绘制里读一次
+// 补间值不会把元素标脏，外面把值改了画面就停在旧的一格。effect 盯着这些值，
+// 动一下就重画一次，settling 再把剩下的帧接上。
+func repaintOn(el ui.Element, xs ...*ui.Animated) {
+	ui.Effect(func() {
+		for _, x := range xs {
+			_ = x.Get()
 		}
-		return false
+		el.Repaint()
 	})
-	was := hit.Peek()
-	hit.Set(false)
-	return was
+}
+
+// settling asks for another frame while any of xs still moves. 1.0 的 Draw 不跟信号：
+// 绘制里读到的动画值不会自己把元素标脏，所以读到还在动的值就得自己催下一帧。
+func settling(p *ui.Painter, xs ...*ui.Animated) {
+	for _, x := range xs {
+		if !x.Settled() {
+			p.AnimationFrame()
+			return
+		}
+	}
+}
+
+// flash dips to 1 and back per strike: each run of the counter makes it
+// jump to 1 and fall back, which the caller reads in a binding.
+// 用「跳到 1 再回落」而不是重播关键帧：Keyframes 的第一段从值当前所在处起步，
+// 静止在 0 时重播只会一路走 0，闪不起来。
+func flash(run *ui.Signal[int]) *ui.Animated {
+	dip := ui.NewAnimated(0, ui.Animation{Duration: 180 * time.Millisecond, Ease: ui.EaseOut})
+	ui.Watch(run.Get, func(v, was int) {
+		if v != was {
+			dip.Jump(1)
+			dip.Set(0)
+		}
+	})
+	return dip
 }

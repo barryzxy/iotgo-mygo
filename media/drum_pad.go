@@ -39,39 +39,41 @@ func DrumPad(label string, pads []sound.Piece, hit *int, o DrumPadOptions) ui.El
 	if o.Columns == 0 {
 		o.Columns = 3
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	tones := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
+	sel := host(hit)
 	padEls := make([]ui.Element, len(pads))
 	root.Children(func() {
 		for r := 0; r < len(pads); r += o.Columns {
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+			r := r
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Key(r).Children(func() {
 				for i := r; i < r+o.Columns; i++ {
-					c.Key(i)
+					i := i
 					if i >= len(pads) {
-						ui.Box().Style(s.Grow(1), s.Basis(0))
+						ui.Box().Style(s.Grow(1), s.Basis(0)).Key(i)
 						continue
 					}
-					padEls[i] = kit.Press(ui.ButtonBase().Label(o.Names[i]).Style(s.Grow(1), s.Basis(0), s.AspectRatio(1.4), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5)))
+					padEls[i] = kit.Press(ui.ButtonBase().Label(o.Names[i]).Style(s.Grow(1), s.Basis(0), s.AspectRatio(1.4), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5))).Key(i)
 				}
-			}).Key(r)
+			})
 		}
 	})
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for i, b := range padEls {
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+		i, b := i, b
+		// 一击一闪：每次击键让关键帧重放一段亮起到回落，颜色绑定读它。
 		run := ui.NewSignal(0)
-		if strike(b) {
-			*run++
-			*hit = i
+		tint := tones[i%len(tones)]
+		lit := flash(run)
+		onStrike(b, func() {
+			run.Set(run.Peek() + 1)
+			sel.Set(i)
 			root.SetChanged()
 			sound.PlayDrum(pads[i])
 			kit.Log("DrumPad", "hit", "pad", i)
-		}
-		tint := tones[i%len(tones)]
-		lit := flash(b, *run)
-		b.Background(tint.Alpha(0.14+0.6*lit)).Border(1, tint.Alpha(0.4+0.4*lit)).
+		})
+		b.Style(s.Background(func() s.Color { return tint.Alpha(0.14 + 0.6*lit.Get()) }), s.BorderWidth(1),
+			s.BorderColor(func() s.Color { return tint.Alpha(0.4 + 0.4*lit.Get()) })).
 			Children(func() { ui.Text(o.Names[i]).Style(s.SingleLine(true), s.FontWeight(s.Bold)) })
 	}
 	return root

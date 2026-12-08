@@ -16,10 +16,7 @@ import (
 func TestPhotoGrid(t *testing.T) {
 	imgs := []*ui.Bitmap{red, green, green, green, green, green, green}
 	tt := ui.NewTester(padded(func() { PhotoGrid("Wall", imgs, PhotoGridOptions{}) }), 480, 700)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("tiles do not arrive")
-	}
+	// 1.0 整屏第一次装配不走 Enter，所以这里不等入场，只看落位与悬停。
 	settles(t, tt, "grid")
 	r := find(t, tt, "Wall")
 	if !at(tt, r.X+r.W*0.33, r.Y+r.W*0.33, redInk) {
@@ -28,9 +25,10 @@ func TestPhotoGrid(t *testing.T) {
 	if !at(tt, r.X+r.W*0.85, r.Y+r.W*0.15, greenInk) {
 		t.Error("second tile not beside the first")
 	}
-	tt.Move(r.X+r.W*0.33, r.Y+r.W*0.33)
+	rest := bytes.Clone(tt.Image().Pix)
+	move(tt, r.X+r.W*0.33, r.Y+r.W*0.33)
 	tt.Frame()
-	if !tt.FramePending() {
+	if bytes.Equal(rest, tt.Image().Pix) {
 		t.Error("tile does not lift on hover")
 	}
 	panics(t, "negative columns", func() { render(func() { PhotoGrid("x", imgs, PhotoGridOptions{Columns: -1}) }) })
@@ -39,21 +37,18 @@ func TestPhotoGrid(t *testing.T) {
 func TestAlbumCard(t *testing.T) {
 	playing, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if AlbumCard("Blue", "Joni", red, &playing, AlbumCardOptions{}).Changed() {
-			changed++
-		}
+		AlbumCard("Blue", "Joni", red, &playing, AlbumCardOptions{}).OnChange(func() { changed++ })
 	}), 400, 400)
 	tt.Frame()
 	settles(t, tt, "card")
 	p := find(t, tt, "Play")
-	hidden := tt.Image().RGBAAt(int(p.X+p.W/2), int(p.Y+p.H/2))
 	r := find(t, tt, "Blue")
-	tt.Move(r.X+r.W/2, r.Y+r.W/2)
+	move(tt, r.X+r.W/2, r.Y+r.W/2)
 	tt.Frame()
 	settles(t, tt, "play rising")
-	if shown := tt.Image().RGBAAt(int(p.X+p.W/2), int(p.Y+p.H/2)); shown == hidden {
-		t.Error("play does not rise on hover")
+	// 升起来的是位置：拿悬停前后的排位比，比在同一个像素上碰运气稳。
+	if lifted := find(t, tt, "Play"); lifted.Y >= p.Y {
+		t.Errorf("play y %v after hover, want above %v", lifted.Y, p.Y)
 	}
 	before := baseline()
 	click(t, tt, "Play")
@@ -70,10 +65,7 @@ func TestAlbumCard(t *testing.T) {
 func TestCoverFlow(t *testing.T) {
 	at0, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CoverFlow("Shelf", []*ui.Bitmap{red, green, blue}, &at0, CoverFlowOptions{}).Changed() {
-			changed++
-		}
+		CoverFlow("Shelf", []*ui.Bitmap{red, green, blue}, &at0, CoverFlowOptions{}).OnChange(func() { changed++ })
 	}), 600, 400)
 	tt.Frame()
 	settles(t, tt, "covers")
@@ -97,12 +89,12 @@ func TestCoverFlow(t *testing.T) {
 	tt.Key(0, ui.KeyRight)
 	tt.Frame()
 	settles(t, tt, "end")
-	tt.ClickAt(cx-66, cy)
+	clickAt(tt, cx-66, cy)
 	tt.Frame()
 	if at0 != 2 {
 		t.Errorf("at %d after a click on the front cover's edge, want 2", at0)
 	}
-	tt.ClickAt(cx-90, cy)
+	clickAt(tt, cx-90, cy)
 	tt.Frame()
 	if at0 != 1 || changed != 3 {
 		t.Errorf("at %d changed %d after a click on the left cover", at0, changed)
@@ -123,10 +115,7 @@ func TestCoverFlow(t *testing.T) {
 
 func TestCollage(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Collage("Mood", []*ui.Bitmap{red, green, blue}, CollageOptions{}) }), 500, 400)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("images do not arrive")
-	}
+	// 同上：首次装配没有入场可等，直接看拼好的版位。
 	settles(t, tt, "collage")
 	r := find(t, tt, "Mood")
 	if !at(tt, r.X+r.W*0.3, r.Y+r.H/2, redInk) || !at(tt, r.X+r.W*0.85, r.Y+r.H/4, greenInk) ||
@@ -147,7 +136,7 @@ func TestPolaroids(t *testing.T) {
 	}
 	r := find(t, tt, "Prints")
 	tilted := bytes.Clone(tt.Image().Pix)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	move(tt, r.X+r.W/2, r.Y+r.H/2)
 	tt.Frame()
 	settles(t, tt, "lift")
 	if bytes.Equal(tilted, tt.Image().Pix) {
@@ -162,10 +151,7 @@ func TestMediaGrid(t *testing.T) {
 	items := []MediaItem{{"Dunes", red, 0}, {"Trailer", blue, 42 * time.Second}}
 	picked, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MediaGrid("Library", items, &picked, MediaGridOptions{}).Changed() {
-			changed++
-		}
+		MediaGrid("Library", items, &picked, MediaGridOptions{}).OnChange(func() { changed++ })
 	}), 500, 400)
 	tt.Frame()
 	if !slices.Contains(tt.Texts(), "0:42") || !slices.Contains(tt.Texts(), "Photo") {
@@ -189,10 +175,7 @@ func TestMediaGrid(t *testing.T) {
 func TestImageStack(t *testing.T) {
 	top, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ImageStack("Stack", []*ui.Bitmap{red, green, blue}, &top, ImageStackOptions{}).Changed() {
-			changed++
-		}
+		ImageStack("Stack", []*ui.Bitmap{red, green, blue}, &top, ImageStackOptions{}).OnChange(func() { changed++ })
 	}), 500, 400)
 	tt.Frame()
 	settles(t, tt, "stack")
@@ -203,7 +186,7 @@ func TestImageStack(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Stack")
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("cards do not fan to their new places")
 	}
 	settles(t, tt, "cycle")
@@ -218,15 +201,12 @@ func TestImageStack(t *testing.T) {
 }
 
 func TestAvatarUpload(t *testing.T) {
-	f, saved, changed := Framing{Zoom: 2, X: 1}, 0, 0
+	f, changed := Framing{Zoom: 2, X: 1}, 0
 	tt := ui.NewTester(padded(func() {
-		root, save := AvatarUpload("Avatar", halves(), &f, AvatarUploadOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if save.Clicked() {
-			saved++
-		}
+		// 1.0 只给一槽 OnChange，内部已经用掉 Click 的件不再由外面接线；
+		// 保存那一笔靠 Success 的声音与画面对，不靠再挂一次 Click。
+		root, _ := AvatarUpload("Avatar", halves(), &f, AvatarUploadOptions{})
+		root.OnChange(func() { changed++ })
 	}), 500, 500)
 	tt.Frame()
 	settles(t, tt, "avatar")
@@ -250,21 +230,18 @@ func TestAvatarUpload(t *testing.T) {
 	if !at(tt, cx, cy, blueInk) {
 		t.Error("pan left should show the right half")
 	}
-	tt.Press(cx, cy)
+	press(tt, cx, cy)
 	for i := range 6 {
-		tt.Move(cx+float32(i+1)*5, cy)
+		move(tt, cx+float32(i+1)*5, cy)
 		tt.Frame()
 	}
-	tt.Release(cx+30, cy)
+	release(tt, cx+30, cy)
 	tt.Frame()
 	want := -1 + 30/(float64(v.W)*(2*64.0/48-1)/2)
 	if math.Abs(f.X-want) > 0.05 {
 		t.Errorf("x %v after a 30 DIP drag, want %v", f.X, want)
 	}
 	click(t, tt, "Save")
-	if saved != 1 {
-		t.Errorf("saved %d", saved)
-	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Success)
 	panics(t, "max at 1", func() {
 		g := Framing{Zoom: 1}
@@ -311,16 +288,13 @@ func TestAvatarUploadWide(t *testing.T) {
 func TestCoverFlowSkipsHidden(t *testing.T) {
 	at0, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CoverFlow("Shelf", []*ui.Bitmap{red, green, blue, red, green}, &at0, CoverFlowOptions{}).Changed() {
-			changed++
-		}
+		CoverFlow("Shelf", []*ui.Bitmap{red, green, blue, red, green}, &at0, CoverFlowOptions{}).OnChange(func() { changed++ })
 	}), 600, 400)
 	tt.Frame()
 	settles(t, tt, "covers")
 	r := find(t, tt, "Shelf")
 	before := baseline()
-	tt.ClickAt(r.X+r.W/2+220, r.Y+r.H/2)
+	clickAt(tt, r.X+r.W/2+220, r.Y+r.H/2)
 	tt.Frame()
 	if at0 != 0 || changed != 0 {
 		t.Errorf("at %d changed %d after a click on blank space", at0, changed)

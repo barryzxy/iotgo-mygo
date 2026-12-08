@@ -55,12 +55,26 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 500, 400, 1) }
+func render(view func()) { ui.Render(view, 500, 400, 1) }
+
+// press, move, release, clickAt and scroll keep the shapes these tests read
+// in over 1.0's pointer API, which names the button and takes a point.
+func press(tt *ui.Tester, x, y float32)   { tt.PressButton(ui.Point{X: x, Y: y}, 0, 1) }
+func move(tt *ui.Tester, x, y float32)    { tt.MoveTo(ui.Point{X: x, Y: y}) }
+func release(tt *ui.Tester, x, y float32) { tt.ReleaseButton(ui.Point{X: x, Y: y}, 0) }
+func clickAt(tt *ui.Tester, x, y float32) { tt.ClickAt(ui.Point{X: x, Y: y}) }
+func scroll(tt *ui.Tester, x, y, dx, dy float32) {
+	tt.Scroll(ui.Point{X: x, Y: y}, dx, dy)
+}
+
+// moving reports whether anything still turns, springs or redraws: 1.0 asks
+// for a frame while it does, and only a timer waits quietly at rest.
+func moving(tt *ui.Tester) bool { return tt.Animating() || tt.FrameRequested() }
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if moving(tt) {
 		t.Errorf("%s still moving", what)
 	}
 }

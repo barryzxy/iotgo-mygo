@@ -16,16 +16,16 @@ type CassetteOptions struct {
 }
 
 // Cassette turns its reels while playing.
-func Cassette(label, title string, playing bool, o CassetteOptions) ui.Element {
+func Cassette(label, title string, playing *bool, o CassetteOptions) ui.Element {
 	c := ui.Current()
-	if label == "" {
-		panic(fmt.Sprintf("media: Cassette %q needs a label", label))
+	if label == "" || playing == nil {
+		panic(fmt.Sprintf("media: Cassette %q needs a label and state", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("Cassette", label, &o.Width, t.Space(64))
 	w, h := o.Width, o.Width*0.62
 	root := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleImage).Label(label)
-	turn := float64(spin(root, playing, 0.8))
+	turn := spin(root, playing, 0.8)
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X + r.W*0.08, Y: r.Y + r.H*0.1, W: r.W * 0.84, H: r.H * 0.52}, s.Palette.Background, t.Radius)
 		win := ui.Rect{X: r.X + r.W*0.24, Y: r.Y + r.H*0.32, W: r.W * 0.52, H: r.H * 0.24}
@@ -35,7 +35,7 @@ func Cassette(label, title string, playing bool, o CassetteOptions) ui.Element {
 			cy := win.Y + win.H/2
 			p.Fill(ui.Rect{X: cx - rad, Y: cy - rad, W: 2 * rad, H: 2 * rad}, s.Palette.Background, rad)
 			for j := range 6 {
-				a := 2 * math.Pi * (turn + float64(j)/6)
+				a := 2 * math.Pi * (float64(turn.Get()) + float64(j)/6)
 				dx, dy := float32(math.Cos(a)), float32(math.Sin(a))
 				var spoke ui.Path
 				spoke.MoveTo(cx+dx*rad*0.3, cy+dy*rad*0.3).LineTo(cx+dx*rad*0.82, cy+dy*rad*0.82)

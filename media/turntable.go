@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/egoist/mygo/style"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,54 +15,44 @@ type TurntableOptions struct {
 }
 
 // Turntable spins a record while playing; the arm swings on.
-func Turntable(label string, art *ui.Bitmap, playing bool, o TurntableOptions) ui.Element {
+func Turntable(label string, art *ui.Bitmap, playing *bool, o TurntableOptions) ui.Element {
 	c := ui.Current()
-	if label == "" {
-		panic(fmt.Sprintf("media: Turntable %q needs a label", label))
+	if label == "" || playing == nil {
+		panic(fmt.Sprintf("media: Turntable %q needs a label and state", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("Turntable", label, &o.Size, t.Space(48))
 	d, pad := o.Size, t.Space(4)
-	ink := style.Palette.Background
+	ink := s.Palette.Background
 	if t.Dark {
-		ink = style.Palette.Text
+		ink = s.Palette.Text
 	}
-	root := ui.Box().Style(style.Width(d+2*pad+t.Space(12)), style.Height(d+2*pad)).Style(style.Radius(t.Radius), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+	root := ui.Box().Style(s.Width(d+2*pad+t.Space(12)), s.Height(d+2*pad), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Left(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Top(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		disc := ui.Box().Style(style.Position(style.Absolute), style.Left(pad), style.Top(pad), style.Radius(999), style.Background(kit.Shade(0.88)), style.Align(style.Center), style.Justify(style.Center)).Style(style.Width(d), style.Height(d))
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		disc.Style(style.Rotate(360 * spin(disc, playing, 0.55))).Draw(kit.Inside(d/2, func(p *ui.Painter, r ui.Rect) {
+		// 播放与否是宿主字段：spin 拿它的指针起表，手臂读同一面信号，
+		// 于是两者看到的是同一个 on。
+		on := host(playing)
+		disc := ui.Box().Style(s.Position(s.Absolute), s.Left(pad), s.Top(pad), s.Radius(999), s.Background(kit.Shade(0.88)), s.Align(s.Center), s.Justify(s.Center), s.Width(d), s.Height(d))
+		turn := spin(disc, playing, 0.55)
+		disc.Style(s.Rotate(func() float32 { return 360 * turn.Get() })).Draw(kit.Inside(d/2, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
 			for k := range 6 {
 				var ring ui.Path
 				ring.Circle(cx, cy, r.W*(0.24+0.04*float32(k)))
 				p.StrokePath(&ring, 1, ink.Alpha(0.1))
 			}
-			s := t.Space(1.5)
-			p.Fill(ui.Rect{X: cx - s/2, Y: r.Y + r.H*0.06, W: s, H: s}, ink.Alpha(0.35), s/2)
+			dot := t.Space(1.5)
+			p.Fill(ui.Rect{X: cx - dot/2, Y: r.Y + r.H*0.06, W: dot, H: dot}, ink.Alpha(0.35), dot/2)
 		})).Children(func() {
-			cover(art, d*0.36).Style(style.Radius(999))
+			cover(art, d*0.36).Style(s.Radius(999))
 		})
-		// TODO(mygo 1.0): .Right(pad - t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Top(pad - t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Style(style.Position(style.Absolute), style.Right(pad-t.Space(1.75)), style.Top(pad-t.Space(1.75)), style.Radius(999), style.Background(style.Palette.
-			Border)).Style(style.Width(t.Space(5.5)), style.Height(t.Space(5.5)))
-
-		// TODO(mygo 1.0): .Right(pad + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Top(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Width(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Height(d * 0.72) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
-		arm := ui.Box().Style(style.Position(style.Absolute), style.Right(pad+t.Space(1)), style.Top(pad), style.Width(t.Space(1.5)), style.Height(d*0.72), style.Radius(999), style.Background(style.Palette.
-			TextMuted)).Style(style.Origin(0.5, 0))
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		arm.AnimatePose(style.Transform{Rotate: 26 * unit(playing)}, ui.Bouncy).Children(func() {
-			// TODO(mygo 1.0): .Left(-t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(style.Position(style.Absolute), style.Bottom(0), style.Left(-t.Space(1)), style.Radius(t.Space(0.75)), style.Background(style.Palette.Text)).Style(style.Width(t.Space(3.5)), style.Height(t.Space(5)))
-		})
+		ui.Box().Style(s.Position(s.Absolute), s.Right(pad-t.Space(1.75)), s.Top(pad-t.Space(1.75)), s.Radius(999), s.Background(s.Palette.Border), s.Width(t.Space(5.5)), s.Height(t.Space(5.5)))
+		// 手臂绕顶端转：转动量读 on 的补间，按下放针、抬起回位都由它一处管。
+		arm := ui.Box().Style(s.Position(s.Absolute), s.Right(pad+t.Space(1)), s.Top(pad), s.Width(t.Space(1.5)), s.Height(d*0.72), s.Radius(999), s.Background(s.Palette.TextMuted), s.Origin(0.5, 0))
+		arm.Style(s.Rotate(func() float32 { return 26 * unit(on.Get()) }), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Bouncy})).
+			Children(func() {
+				ui.Box().Style(s.Position(s.Absolute), s.Bottom(0), s.Left(-t.Space(1)), s.Radius(t.Space(0.75)), s.Background(s.Palette.Text), s.Width(t.Space(3.5)), s.Height(t.Space(5)))
+			})
 	})
 }

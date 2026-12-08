@@ -28,9 +28,9 @@ func halves() *ui.Bitmap {
 }
 
 func TestImageView(t *testing.T) {
-	var img *ui.Bitmap
+	// 1.0 的视图只装一次，所以「图到了」是另装一棵树，而不是让同一棵重读变量。
 	tt := ui.NewTester(func() {
-		ui.Column().Style(s.Padding(10)).Children(func() { ImageView("Shot", img, ImageViewOptions{}) })
+		ui.Column().Style(s.Padding(10)).Children(func() { ImageView("Shot", nil, ImageViewOptions{}) })
 	}, 400, 400)
 	tt.Frame()
 	r := find(t, tt, "Shot")
@@ -38,13 +38,14 @@ func TestImageView(t *testing.T) {
 		t.Error("red shown before the image")
 	}
 	tt.Advance(400 * time.Millisecond)
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("placeholder does not shimmer")
 	}
-	img = red
-	tt.Frame()
-	settles(t, tt, "image")
-	if !at(tt, r.X+r.W/2, r.Y+r.H/2, redInk) {
+	loaded := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(10)).Children(func() { ImageView("Shot", red, ImageViewOptions{}) })
+	}, 400, 400)
+	settles(t, loaded, "image")
+	if !at(loaded, r.X+r.W/2, r.Y+r.H/2, redInk) {
 		t.Error("image not shown")
 	}
 	panics(t, "no label", func() { render(func() { ImageView("", red, ImageViewOptions{}) }) })
@@ -96,7 +97,8 @@ func TestCarousel(t *testing.T) {
 	}, 500, 400)
 	settles(t, tt, "carousel")
 	view := find(t, tt, "Tour")
-	if r, ok := tt.Find("Body 1"); ok && r.W > 1 {
+	// 1.0 里屏外的页也照样报 box，只能看它落在不在 view 里。
+	if r, ok := tt.Find("Body 1"); ok && r.X < view.X+view.W-1 {
 		t.Errorf("slide 1 visible before turning: %v", r)
 	}
 	before := baseline()
@@ -105,7 +107,7 @@ func TestCarousel(t *testing.T) {
 		t.Fatalf("at %d after Next, want 1", shown)
 	}
 	tt.Advance(30 * time.Millisecond)
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("slides do not spring")
 	}
 	settles(t, tt, "carousel")
@@ -119,12 +121,12 @@ func TestCarousel(t *testing.T) {
 		t.Errorf("at %d, want 2", shown)
 	}
 	x, y := view.X+view.W/2, view.Y+view.H/2
-	tt.Press(x, y)
+	press(tt, x, y)
 	for _, dx := range []float32{40, 80, 160} {
-		tt.Move(x+dx, y)
+		move(tt, x+dx, y)
 		tt.Frame()
 	}
-	tt.Release(x+160, y)
+	release(tt, x+160, y)
 	tt.Frame()
 	if shown != 1 {
 		t.Errorf("at %d after a drag right, want 1", shown)
@@ -149,14 +151,10 @@ func TestCarouselKeys(t *testing.T) {
 func TestSlideshow(t *testing.T) {
 	shown, changed := 0, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Slideshow("Show", 3, &shown, func(i int) { ui.Text(fmt.Sprint("Frame ", i)) }, SlideshowOptions{Every: time.Second}).Changed() {
-			changed++
-		}
+		Slideshow("Show", 3, &shown, func(i int) { ui.Text(fmt.Sprint("Frame ", i)) }, SlideshowOptions{Every: time.Second}).OnChange(func() { changed++ })
 	}, 500, 400)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !moving(tt) {
 		t.Error("progress bar does not run")
 	}
 	for i, want := range []int{1, 2, 0} {
@@ -209,7 +207,7 @@ func TestZoomImage(t *testing.T) {
 	r := find(t, tt, "Map")
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
 	before := baseline()
-	tt.Scroll(cx, cy, 0, -40)
+	scroll(tt, cx, cy, 0, -40)
 	tt.Frame()
 	if z != 1.25 {
 		t.Fatalf("zoom %v after a wheel notch, want 1.25", z)
@@ -227,7 +225,7 @@ func TestZoomImage(t *testing.T) {
 	if z != 1 {
 		t.Errorf("zoom %v after 0, want 1", z)
 	}
-	tt.Scroll(cx, cy, 0, 40)
+	scroll(tt, cx, cy, 0, 40)
 	tt.Frame()
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
 	z = 2
@@ -237,12 +235,12 @@ func TestZoomImage(t *testing.T) {
 		t.Fatal("right of center is not blue at zoom 2")
 	}
 	before = baseline()
-	tt.Press(cx, cy)
+	press(tt, cx, cy)
 	for _, dx := range []float32{20, 40, 60} {
-		tt.Move(cx+dx, cy)
+		move(tt, cx+dx, cy)
 		tt.Frame()
 	}
-	tt.Release(cx+60, cy)
+	release(tt, cx+60, cy)
 	settles(t, tt, "pan")
 	if !at(tt, cx+12, cy, redInk) {
 		t.Error("a drag right did not pan the red half under center")
@@ -273,9 +271,9 @@ func TestCompare(t *testing.T) {
 	if math.Abs(split-0.51) > 1e-9 {
 		t.Errorf("split %v after Right, want 0.51", split)
 	}
-	tt.Press(r.X+r.W*0.25, y)
+	press(tt, r.X+r.W*0.25, y)
 	tt.Frame()
-	tt.Release(r.X+r.W*0.25, y)
+	release(tt, r.X+r.W*0.25, y)
 	settles(t, tt, "compare")
 	if math.Abs(split-0.25) > 0.03 {
 		t.Errorf("split %v after a press at a quarter", split)
@@ -309,24 +307,30 @@ func TestCropper(t *testing.T) {
 	if math.Abs(crop.X-0.21) > 1e-9 || math.Abs(crop.W-0.41) > 1e-9 {
 		t.Errorf("crop %+v after Right and Shift+Right", crop)
 	}
-	f := find(t, tt, "Crop area")
-	x, y := f.X+f.W/2, f.Y+f.H/2
-	tt.Press(x, y)
+	// 框的位移走补间：等它到站，量到的才是框真正落的位置。
+	settles(t, tt, "crop")
+	// 框里按裁剪比例取点：1.0 里标了 Label 的绝对定位盒子，Find 报的不是它
+	// 铺开的那个框，按比例算才落在框里。
+	x, y := r.X+r.W*float32(crop.X+crop.W/2), r.Y+r.H*float32(crop.Y+crop.H/2)
+	press(tt, x, y)
 	for _, dx := range []float32{10, 20, 30} {
-		tt.Move(x+dx, y)
+		move(tt, x+dx, y)
 		tt.Frame()
 	}
-	tt.Release(x+30, y)
+	release(tt, x+30, y)
 	tt.Frame()
 	if want := 0.21 + 30/float64(r.W); math.Abs(crop.X-want) > 0.01 {
 		t.Errorf("x %v after a 30 DIP drag, want %v", crop.X, want)
 	}
-	g := find(t, tt, "Bottom right corner")
-	gx, gy := g.X+g.W/2, g.Y+g.H/2
-	tt.Press(gx, gy)
-	tt.Move(gx+500, gy+500)
+	// 框挪到位再抓手把：把手是长在框上的，框还在路上时按的是旧位置。
+	settles(t, tt, "crop")
+	// 角上的把手骑在框边上、一半露在外面，往框里偏两像素按，才既在把手
+	// 里又在框里（正压在边上会被判到旁边的蒙层上）。
+	gx, gy := r.X+r.W*float32(crop.X+crop.W)-2, r.Y+r.H*float32(crop.Y+crop.H)-2
+	press(tt, gx, gy)
+	move(tt, gx+500, gy+500)
 	tt.Frame()
-	tt.Release(gx+500, gy+500)
+	release(tt, gx+500, gy+500)
 	tt.Frame()
 	if crop.X+crop.W > 1+1e-9 || crop.Y+crop.H > 1+1e-9 || math.Abs(crop.X+crop.W-1) > 1e-6 {
 		t.Errorf("crop %+v did not stop at the image edge", crop)

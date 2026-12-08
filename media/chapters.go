@@ -30,45 +30,53 @@ func Chapters(label string, chapters []Chapter, pos *time.Duration, o ChaptersOp
 			panic(fmt.Sprintf("media: Chapters %q chapters need titles and rising starts", label))
 		}
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Label(label)
-	rows := make([]ui.Element, len(chapters))
-	root.Children(func() {
+	at := host(pos)
+	// 当前章节是 pos 的函数：点一行写回 pos，高亮与字色都跟着换，不必重挂。
+	now := func() int {
+		n := -1
 		for i, ch := range chapters {
-			rows[i] = kit.Press(ui.ButtonBase().Label(ch.Title).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Key(i)
-			kit.Arrive(rows[i], s.Transform{Y: t.Space(1.5)}, time.Duration(i)*30*time.Millisecond)
+			if at.Get() >= ch.At {
+				n = i
+			}
 		}
-	})
-	for i, r := range rows {
-		r.OnClick(func() {
-			if *pos != chapters[i].At {
-				*pos = chapters[i].At
+		return n
+	}
+	return root.Children(func() {
+		for i, ch := range chapters {
+			i, ch := i, ch
+			on := func() bool { return i == now() }
+			r := kit.Press(ui.ButtonBase().Label(ch.Title).Checked(on).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Key(i)
+			hot := kit.Hover(r)
+			// 入场与换色一次说清：Enter 管从哪儿来，Colors 管高亮溜过去。
+			r.Style(
+				s.Enter(s.Translate(0, t.Space(1.5))),
+				s.Background(ui.AnimateColorTo(func() s.Color {
+					if on() {
+						return s.Palette.Accent.Alpha(0.1)
+					}
+					return s.Palette.SurfaceHover.Alpha(unit(hot.Get()))
+				}, ui.Snappy).Get),
+				ui.Animate(&ui.Transition{Pose: true, Opacity: true, Colors: true, Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut, Delay: time.Duration(i) * 30 * time.Millisecond}}),
+			).Children(func() {
+				kit.Numeric(clock(ch.At)).Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(12)), s.NoShrink(true))
+				ui.Text(ch.Title).Style(s.SingleLine(true), s.Grow(1), s.TextColor(ui.AnimateColorTo(func() s.Color {
+					if on() {
+						return s.Palette.Accent
+					}
+					return s.Palette.Text
+				}, ui.Snappy).Get))
+			})
+			r.OnClick(func() {
+				if at.Peek() == ch.At {
+					return
+				}
+				at.Set(ch.At)
 				root.SetChanged()
 				sound.Play(sound.Select)
 				kit.Log("Chapters", "jumped", "index", i)
-			}
-		})
-	}
-	now := -1
-	for i, ch := range chapters {
-		if *pos >= ch.At {
-			now = i
+			})
 		}
-	}
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	for i, r := range rows {
-		on := i == now
-		bg, fg := s.Palette.SurfaceHover.Alpha(unit(r.Hovered())), s.Palette.Text
-		if on {
-			bg, fg = s.Palette.Accent.Alpha(0.1), s.Palette.Accent
-		}
-		r.Checked(on).Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get).Children(func() {
-			// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(clock(chapters[i].At)).Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(12)), s.NoShrink(true))
-			// TODO(mygo 1.0): .TextColor(r.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(chapters[i].Title).Style(s.SingleLine(true), s.Grow(1), s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
-		})
-	}
-	return root
+	})
 }

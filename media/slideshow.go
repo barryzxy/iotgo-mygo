@@ -27,45 +27,43 @@ func Slideshow(label string, n int, at *int, slide func(i int), o SlideshowOptio
 	if o.Every == 0 {
 		o.Every = 4 * time.Second
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size("Slideshow", label, &o.Height, t.Space(48))
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
-	now := c.Now()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	since := ui.NewSignal(now)
-	last := ui.NewSignal(*at)
-	if *last != *at {
-		*since, *last = now, *at
-	}
-	if n > 1 && now.Sub(*since) >= o.Every {
-		*at = (*at + 1) % n
-		*since, *last = now, *at
-		root.SetChanged()
-		kit.Log("Slideshow", "advanced", "index", *at)
-	}
+	sel := host(at)
+	since := ui.NewSignal(c.Now())
+	prog := ui.NewSignal[float32](0)
 	if n > 1 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(o.Every - now.Sub(*since))
-	}
-	shown := *at
-	return root.Children(func() {
-		// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
-			kit.Slide(shown, func() { slide(shown) })
+		// 一圈一圈地走：走满一段进一张，环形前进，进度条跟着这一段回零。
+		ui.OnFrame(func(f ui.Frame) bool {
+			p := float32(f.Now.Sub(since.Peek())) / float32(o.Every)
+			if p >= 1 {
+				sel.Set((sel.Peek() + 1) % n)
+				root.SetChanged()
+				kit.Log("Slideshow", "advanced", "index", sel.Peek())
+				return true
+			}
+			prog.Set(p)
+			return true
 		})
-		// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	}
+	ui.Watch(sel.Get, func(v, _ int) {
+		since.Set(c.Now())
+		prog.Set(0)
+	})
+	return root.Children(func() {
+		ui.Box().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
+			kit.Slide(sel, func() { slide(sel.Get()) })
+		})
 		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1)), s.Radius(999), s.Background(s.Palette.Border), s.Overflow(s.Clip))
 		bar.Children(func() {
-			// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			fill := ui.Box().Style(s.Height(t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent))
-			p := float32(1)
-			if n > 1 {
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-				p = fill.Keyframes(*since, []ui.Keyframe{{Value: 0}, {At: o.Every, Value: 1}})
-			}
-			// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
-			fill.Style(s.Width(s.Percent(100 * p)))
+			ui.Box().Style(s.Height(t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent),
+				s.Width(func() s.Length {
+					if n > 1 {
+						return s.Percent(100 * prog.Get())
+					}
+					return s.Percent(100)
+				}))
 		})
 	})
 }
