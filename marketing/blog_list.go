@@ -33,44 +33,35 @@ func BlogList(posts []Post, opened *string, o BlogListOptions) ui.Element {
 		panic(fmt.Sprintf("marketing: BlogList %q needs an opened post among its posts", o.Title))
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(1)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
+	// The opened title lives on the host's field: a signal mirrors it so the
+	// click moves what was already drawn.
+	sel := ptrString(opened)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(1), t.Space(2), t.Space(1))).Children(func() {
 			glyph("newspaper", 16).Style(s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			kit.Chip(strconv.Itoa(len(posts)), s.Palette.TextMuted)
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 		list.Children(func() {
 			if len(posts) == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6), 0)).Children(func() {
-					// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					glyph("newspaper", 28).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.84)), s.NoShrink(true))
 				})
 				return
 			}
 			for i, p := range posts {
-				on := p.Title == *opened
+				on := func() bool { return sel.Get() == p.Title }
 				b := kit.Press(ui.ButtonBase().Label(p.Title).Checked(on).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius))).Key(strconv.Quote(p.Title))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				bHot := kit.
+					Hover(b)
+
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, 0.08*unit(on))
+					return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(t.Accent, 0.08*unit(on()))
 				}, ui.Snappy).Get))
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				nudge := b.AnimateTo("nudge", unit(b.Hovered()), ui.Snappy)
+				nudge := ui.AnimateTo(func() float32 { return unit(bHot.Get()) }, ui.Snappy)
 				kit.Stagger(list, b, i).Children(func() {
 					thumb := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(12))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover))
 					thumb.Children(func() {
@@ -80,34 +71,24 @@ func BlogList(posts []Post, opened *string, o BlogListOptions) ui.Element {
 							glyph("newspaper", 18).Style(s.TextColor(s.Palette.TextMuted))
 						}
 					})
-					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 							if p.Tag != "" {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(p.Tag).Style(s.FontSize(t.Rem(0.68)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
 								dot()
 							}
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(p.Author).Style(s.FontSize(t.Rem(0.68)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						})
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(p.Title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(on))), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+						ui.Text(p.Title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(on())) }, ui.Snappy).Get), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						meta(p, o.PostWords)
 					})
-					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					glyph("chevron-right", 16).Style(s.TextColor(s.Palette.TextMuted)).Translate(t.Space(0.75)*nudge, 0)
+					glyph("chevron-right", 16).Style(s.TextColor(s.Palette.TextMuted)).Style(ui.LivePose(func() s.Transform { return s.Transform{X: t.Space(0.75) * nudge.Get()} }))
 				})
-				// TODO(mygo 1.0): this handler changes *opened, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				b.OnClick(func() {
 					sound.Play(sound.Tap)
 					kit.Log("BlogList", "opened", "index", i)
-					if !on {
-						*opened = p.Title
-						root.SetChanged()
+					if !on() {
+						sel.Set(p.Title)
 					}
 				})
 			}

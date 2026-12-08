@@ -16,7 +16,8 @@ func testPlans() []Plan {
 func TestPricingTablePick(t *testing.T) {
 	plans, picked := testPlans(), "Starter"
 	yearly := false
-	tt := ui.NewTester(padded(func() { PricingTable(plans, &picked, PricingTableOptions{Yearly: yearly}) }), 620, 600)
+	gen := ui.NewSignal(0)
+	tt := ui.NewTester(padded(host(gen, func() { PricingTable(plans, &picked, PricingTableOptions{Yearly: yearly}) })), 620, 600)
 	settles(t, tt)
 	if !exact(tt, "Free") || !exact(tt, "$24") || !exact(tt, "Current plan") {
 		t.Errorf("prices: %q", tt.Texts())
@@ -28,12 +29,16 @@ func TestPricingTablePick(t *testing.T) {
 		t.Errorf("picked %q", picked)
 	}
 	yearly = true
+	bump(gen)
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "$19") {
 		t.Errorf("yearly: %q", tt.Texts())
 	}
-	swapUnderPress(t, tt, "Choose Collective", func() { plans[0], plans[2] = plans[2], plans[0] })
+	swapUnderPress(t, tt, "Choose Collective", func() {
+		plans[0], plans[2] = plans[2], plans[0]
+		bump(gen)
+	})
 	if picked != "Studio" {
 		t.Errorf("a reorder under the press picked %q", picked)
 	}
@@ -46,12 +51,14 @@ func TestPricingTablePick(t *testing.T) {
 
 func TestPricingCardCurrent(t *testing.T) {
 	current := true
-	tt := ui.NewTester(padded(func() { PricingCard(testPlans()[1], PricingCardOptions{Current: current}) }), 360, 500)
+	gen := ui.NewSignal(0)
+	tt := ui.NewTester(padded(host(gen, func() { PricingCard(testPlans()[1], PricingCardOptions{Current: current}) })), 360, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Current plan")
 	cues(t, before)
 	current = false
+	bump(gen)
 	tt.Frame()
 	before = baseline()
 	click(t, tt, "Choose Studio")
@@ -64,7 +71,8 @@ func TestPricingCardCurrent(t *testing.T) {
 func TestBillingSwitchRolls(t *testing.T) {
 	yearly := false
 	monthly, perYear := 24.0, 228.0
-	tt := ui.NewTester(padded(func() { BillingSwitch(monthly, perYear, &yearly, BillingSwitchOptions{}) }), 420, 300)
+	gen := ui.NewSignal(0)
+	tt := ui.NewTester(padded(host(gen, func() { BillingSwitch(monthly, perYear, &yearly, BillingSwitchOptions{}) })), 420, 300)
 	settles(t, tt)
 	if !exact(tt, "Save 20%") || !exact(tt, "$24") {
 		t.Errorf("monthly: %q", tt.Texts())
@@ -80,6 +88,7 @@ func TestBillingSwitchRolls(t *testing.T) {
 	click(t, tt, "Yearly")
 	cues(t, before)
 	perYear = 300
+	bump(gen)
 	tt.Frame()
 	if exact(tt, "Save 20%") || slices.ContainsFunc(tt.Texts(), func(s string) bool { return len(s) > 4 && s[:4] == "Save" }) {
 		t.Errorf("a dearer year shows a saving: %q", tt.Texts())

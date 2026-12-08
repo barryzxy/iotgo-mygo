@@ -106,6 +106,9 @@ var migrated1_0 = map[string]bool{
 	// 项目件：清单/评论/投票等列表由 rev + ui.For + ui.Dynamic 驱动，选择器按
 	// 名字定位，装配期量不到盒子的地方改读 Size()，残留的 SetChanged 已清空。
 	"project": true,
+	// 营销件：主题走 Untrack，宿主指针经 ptr* 镜像成信号，进场、数字与星标
+	// 都绑在 1.0 的动画上；装配期量不到的宽度改走 Settle 信号。
+	"marketing": true,
 }
 
 // checkImports enforces downward imports between module packages.

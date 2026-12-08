@@ -16,7 +16,7 @@ type PricingCardOptions struct {
 func PricingCard(p Plan, o PricingCardOptions) (root, choose ui.Element) {
 	validPlan("PricingCard", p)
 	o.fill()
-	root, choose = planCard(p, o.Yearly, o.Current, o.PlanWords)
+	root, choose = planCard(p, o.Yearly, func() bool { return o.Current }, o.PlanWords)
 	choose.OnClick(func() {
 		if !o.Current {
 			sound.Play(sound.Tap)

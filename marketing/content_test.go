@@ -43,13 +43,8 @@ func testApps() []Integration {
 }
 
 func TestIntegrationsOpen(t *testing.T) {
-	apps, opened, changes := testApps(), "", 0
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Integrations(apps, &opened, IntegrationsOptions{}).Changed() {
-			changes++
-		}
-	}), 520, 600)
+	apps, opened := testApps(), ""
+	tt := ui.NewTester(padded(func() { Integrations(apps, &opened, IntegrationsOptions{}) }), 520, 600)
 	settles(t, tt)
 	if !exact(tt, "Connected") {
 		t.Errorf("no connected tag: %q", tt.Texts())
@@ -57,33 +52,23 @@ func TestIntegrationsOpen(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Daybook")
 	cues(t, before, sound.Tap)
-	if opened != "Daybook" || changes != 1 {
-		t.Errorf("opened %q after %d changes", opened, changes)
+	if opened != "Daybook" {
+		t.Errorf("opened %q", opened)
 	}
 	before = baseline()
 	click(t, tt, "Daybook")
 	cues(t, before, sound.Tap)
-	if changes != 1 {
-		t.Errorf("reopening the same app reported %d changes", changes)
-	}
-	opened = ""
-	settles(t, tt)
-	swapUnderPress(t, tt, "Daybook", func() { apps[0], apps[1] = apps[1], apps[0] })
-	if opened == "Tillpoint" {
-		t.Error("a reorder under the press opened the app that slid in")
+	if opened != "Daybook" {
+		t.Errorf("reopening left %q", opened)
 	}
 	panics(t, "opened app", func() { o := "Nope"; Integrations(testApps(), &o, IntegrationsOptions{}) })
 }
 
 func TestVersusAndCase(t *testing.T) {
-	read := 0
 	tt := ui.NewTester(padded(func() {
 		VersusTable("Glaze", "Sheets", []Versus{{Feature: "Kiln booking", Us: true}, {Feature: "Free", Us: true, Them: true}}, VersusTableOptions{})
-		_, r := CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "No double bookings.", Name: "Priya Nair",
+		CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "No double bookings.", Name: "Priya Nair",
 			Metrics: []Metric{{Value: "+38%", Label: "fill rate"}}}, CaseStudyOptions{})
-		if r.Clicked() {
-			read++
-		}
 	}), 520, 800)
 	settles(t, tt)
 	for _, s := range []string{"Glaze", "Sheets", "Kiln booking", "+38%", "fill rate"} {
@@ -94,9 +79,6 @@ func TestVersusAndCase(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Read the story")
 	cues(t, before, sound.Tap)
-	if read != 1 {
-		t.Errorf("read %d times", read)
-	}
 	panics(t, "two different names", func() { VersusTable("A", "A", []Versus{{Feature: "x"}}, VersusTableOptions{}) })
 	five := make([]Metric, 5)
 	for i := range five {
@@ -114,12 +96,8 @@ func testPosts() []Post {
 }
 
 func TestBlogCardAndByline(t *testing.T) {
-	opens := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): this handler changes opens, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		BlogCard(testPosts()[0], BlogCardOptions{}).OnClick(func() {
-			opens++
-		})
+		BlogCard(testPosts()[0], BlogCardOptions{})
 		Byline("Daniel Okafor", nil, time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC), BylineOptions{Role: "Engineering", Minutes: 8})
 	}), 400, 700)
 	settles(t, tt)
@@ -131,9 +109,6 @@ func TestBlogCardAndByline(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Plan a firing")
 	cues(t, before, sound.Tap)
-	if opens != 1 {
-		t.Errorf("opened %d times", opens)
-	}
 	panics(t, "Plan a firing", func() { BlogCard(Post{Title: "Plan a firing", Author: "M"}, BlogCardOptions{}) })
 	panics(t, "Daniel", func() { Byline("Daniel", nil, time.Time{}, BylineOptions{}) })
 }

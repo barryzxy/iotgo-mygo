@@ -185,7 +185,8 @@ func testRoles() []Opening {
 
 func TestCareersFilterAndOpen(t *testing.T) {
 	roles, opened := testRoles(), ""
-	tt := ui.NewTester(padded(func() { Careers(roles, &opened, CareersOptions{}) }), 480, 700)
+	gen := ui.NewSignal(0)
+	tt := ui.NewTester(padded(host(gen, func() { Careers(roles, &opened, CareersOptions{}) })), 480, 700)
 	settles(t, tt)
 	if !exact(tt, "3 open roles") {
 		t.Errorf("count: %q", tt.Texts())
@@ -207,15 +208,21 @@ func TestCareersFilterAndOpen(t *testing.T) {
 		t.Errorf("opened %q", opened)
 	}
 	opened, roles = "", roles[:1]
+	bump(gen)
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "1 open role") || !exact(tt, "Go engineer") {
 		t.Errorf("a vanished team kept its filter: %q", tt.Texts())
 	}
 	roles, opened = testRoles(), ""
+	bump(gen)
+	tt.Frame()
 	click(t, tt, "All teams")
 	settles(t, tt)
-	swapUnderPress(t, tt, "Product designer", func() { roles[0], roles[1] = roles[1], roles[0] })
+	swapUnderPress(t, tt, "Product designer", func() {
+		roles[0], roles[1] = roles[1], roles[0]
+		bump(gen)
+	})
 	if opened == "Go engineer" {
 		t.Error("a reorder under the press opened the role that slid in")
 	}
@@ -226,40 +233,17 @@ func TestCareersFilterAndOpen(t *testing.T) {
 }
 
 func TestOptionalCopyKeepsFocus(t *testing.T) {
-	more, hits := false, 0
-	word := func(s string) string {
-		if more {
-			return s
-		}
-		return ""
-	}
-	opened := ""
-	focusHolds(t, "Integrations", "Daybook", &more, &hits, func() {
-		before := opened
-		Integrations(testApps(), &opened, IntegrationsOptions{Title: word("Works with your tools")})
-		if opened != before {
-			hits++
-			opened = ""
-		}
+	more := ui.NewSignal(false)
+	opened, downloaded := "", ""
+	focusHolds(t, "Integrations", "Daybook", more, func() {
+		Integrations(testApps(), &opened, IntegrationsOptions{Title: "Works with your tools"})
 	})
-	more, hits = false, 0
-	focusHolds(t, "Download", "Download for macOS", &more, &hits, func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Download([]Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"}},
-			DownloadOptions{Title: word("Get Glaze")}).Changed() {
-			hits++
-		}
+	focusHolds(t, "Download", "Download for macOS", more, func() {
+		Download([]Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"}},
+			DownloadOptions{Title: "Get Glaze", Opened: &downloaded})
 	})
-	more, hits = false, 0
-	focusHolds(t, "CaseStudy", "Read the story", &more, &hits, func() {
-		var cover *ui.Bitmap
-		if more {
-			cover = photo()
-		}
-		_, r := CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "q", Name: "Priya Nair", Cover: cover,
+	focusHolds(t, "CaseStudy", "Read the story", more, func() {
+		CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "q", Name: "Priya Nair", Cover: photo(),
 			Metrics: []Metric{{Value: "1", Label: "x"}}}, CaseStudyOptions{})
-		if r.Clicked() {
-			hits++
-		}
 	})
 }

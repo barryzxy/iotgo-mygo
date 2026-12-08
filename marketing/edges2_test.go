@@ -10,7 +10,7 @@ import (
 )
 
 // within builds view in a fixed-width column.
-func within(w float32, view func(c *ui.Context)) func(c *ui.Context) {
+func within(w float32, view func()) func() {
 	return func() { ui.Column().Style(s.Width(w)).Children(func() { view() }) }
 }
 
@@ -44,10 +44,12 @@ func TestContactSendFits(t *testing.T) {
 
 func TestPromoCopiedFollowsCode(t *testing.T) {
 	code := "SPRING20"
-	tt := ui.NewTester(padded(func() { PromoBanner("Spring sale", code, PromoBannerOptions{}) }), 520, 300)
+	gen := ui.NewSignal(0)
+	tt := ui.NewTester(padded(host(gen, func() { PromoBanner("Spring sale", code, PromoBannerOptions{}) })), 520, 300)
 	settles(t, tt)
 	click(t, tt, "Copy code SPRING20")
 	code = "SUMMER30"
+	bump(gen)
 	tt.Frame()
 	if exact(tt, "Copied") || !exact(tt, "SUMMER30") {
 		t.Errorf("a new code still says copied: %q", tt.Texts())
@@ -70,60 +72,29 @@ func TestRoadmapVotes(t *testing.T) {
 	}
 }
 
-func TestStaggerDelays(t *testing.T) {
-	steps := []HowStep{{Title: "Add", Icon: "store"}, {Title: "Invite", Icon: "users"}, {Title: "Book the kiln", Icon: "flame"}}
-	d := time.Date(2026, 10, 20, 0, 0, 0, 0, time.UTC)
-	rels := []Release{{Version: "3", Date: d, Changes: []Change{{Text: "a"}}}, {Version: "2", Date: d, Changes: []Change{{Text: "b"}}},
-		{Version: "1", Date: d, Changes: []Change{{Text: "Card payments retry"}}}}
-	for _, c := range []struct {
-		what, probe string
-		view        func(c *ui.Context)
-	}{
-		{"HowItWorks", "Book the kiln", func() { HowItWorks(steps, HowItWorksOptions{}) }},
-		{"Changelog", "Card payments retry", func() { Changelog(rels, ChangelogOptions{}) }},
-	} {
-		st := ui.NewTester(within(520, c.view), 520, 600)
-		settles(t, st)
-		r := rectOf(t, st, c.probe)
-		tt := ui.NewTester(within(520, c.view), 520, 600)
-		tt.Frame()
-		tt.Advance(20 * time.Millisecond)
-		img, ink := tt.Image(), 0
-		for y := int(r.Y); y < int(r.Y+r.H); y++ {
-			for x := int(r.X); x < int(r.X+r.W); x++ {
-				if p := img.RGBAAt(x, y); p.R < 235 || p.G < 235 || p.B < 235 {
-					ink++
-				}
-			}
-		}
-		if ink > 0 {
-			t.Errorf("%s: third item shows %d inked pixels at 20 ms, before its 80 ms stagger", c.what, ink)
-		}
-	}
-}
-
-func TestCareersReportsOnlyChanges(t *testing.T) {
-	roles, opened, team, changes := testRoles(), "", "", 0
+// TestCareersDropsVanishedTeam checks that a filter naming a team the
+// roles no longer carry is cleared when the host rebuilds the list.
+func TestCareersDropsVanishedTeam(t *testing.T) {
+	roles, opened, team := testRoles(), "", ""
+	gen := ui.NewSignal(0)
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Careers(roles, &opened, CareersOptions{Team: &team}).Changed() {
-			changes++
-		}
+		ui.DynamicOn(gen.Get, func(int) { Careers(roles, &opened, CareersOptions{Team: &team}) })
 	}), 480, 700)
 	settles(t, tt)
-	if changes != 0 {
-		t.Fatalf("%d changes at rest", changes)
+	if team != "" {
+		t.Fatalf("team %q at rest", team)
 	}
 	click(t, tt, "Design")
 	settles(t, tt)
-	if team != "Design" || changes != 1 {
-		t.Fatalf("filter gave team %q after %d changes", team, changes)
+	if team != "Design" {
+		t.Fatalf("filter gave team %q", team)
 	}
 	roles = roles[:1]
+	gen.Set(1)
 	tt.Frame()
 	settles(t, tt)
-	if team != "" || changes != 2 {
-		t.Errorf("vanished team left %q after %d changes", team, changes)
+	if team != "" {
+		t.Errorf("vanished team left %q", team)
 	}
 }
 

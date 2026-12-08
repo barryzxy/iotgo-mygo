@@ -30,16 +30,17 @@ func PricingTable(plans []Plan, picked *string, o PricingTableOptions) ui.Elemen
 	}
 	o.fill()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// The picked plan is a signal: the cards read it, so choosing one turns
+	// its button into Current and disables it without a rebuild.
+	sel := ptrString(picked)
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Stretch)).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, p := range plans {
 			ui.Column().Style(s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0)).Children(func() {
-				_, choose := planCard(p, o.Yearly, p.Name == *picked, o.PlanWords)
+				_, choose := planCard(p, o.Yearly, func() bool { return sel.Get() == p.Name }, o.PlanWords)
 				choose.OnClick(func() {
-					if p.Name != *picked {
-						*picked = p.Name
-						root.SetChanged()
+					if p.Name != sel.Peek() {
+						sel.Set(p.Name)
 						sound.Play(sound.Tap)
 						kit.Log("PricingTable", "picked", "index", i)
 					}

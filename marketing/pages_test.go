@@ -12,24 +12,14 @@ import (
 func photo() *ui.Bitmap { return ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 6))) }
 
 func TestHeroActions(t *testing.T) {
-	var picks []bool
 	tt := ui.NewTester(padded(func() {
-		_, a, b := Hero("Run your studio", "One place.", "Start trial", "Book demo", HeroOptions{Eyebrow: "New"})
-		if a.Clicked() {
-			picks = append(picks, true)
-		}
-		if b.Clicked() {
-			picks = append(picks, false)
-		}
+		Hero("Run your studio", "One place.", "Start trial", "Book demo", HeroOptions{Eyebrow: "New"})
 	}), 520, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Start trial")
 	click(t, tt, "Book demo")
 	cues(t, before, sound.Tap, sound.Tap)
-	if len(picks) != 2 || !picks[0] || picks[1] {
-		t.Errorf("picks %v", picks)
-	}
 	panics(t, "two different actions", func() { Hero("T", "", "Go", "Go", HeroOptions{}) })
 }
 
@@ -91,7 +81,7 @@ func TestLogoCloudLoops(t *testing.T) {
 		LogoCloud([]Logo{{"Clayworks", "flame"}, {"Greenware", "leaf"}}, LogoCloudOptions{})
 	}), 520, 300)
 	settles(t, tt)
-	if !tt.FramePending() || !exact(tt, "Trusted by teams at") {
+	if !tt.FrameRequested() || !exact(tt, "Trusted by teams at") {
 		t.Errorf("marquee: %q", tt.Texts())
 	}
 	panics(t, "two logos or more", func() { LogoCloud([]Logo{{"A", "sun"}}, LogoCloudOptions{}) })

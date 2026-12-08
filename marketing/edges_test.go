@@ -10,59 +10,47 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// focusHolds clicks name, shows optional copy, then presses Space.
-func focusHolds(t *testing.T, what, name string, more *bool, hits *int, view func(c *ui.Context)) {
+// focusHolds clicks name, makes room above the view, then presses Space:
+// the press must reach the same action, so the two clicks play two cues.
+func focusHolds(t *testing.T, what, name string, more *ui.Signal[bool], view func()) {
 	t.Helper()
-	tt := ui.NewTester(padded(view), 520, 700)
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(style.Fill)).Children(func() {
+			// Room above pushes the view down without remaking it, as a
+			// line of copy above it does: the elements stay.
+			ui.Show(more.Get, func() { ui.Box().Style(style.Width(style.Fill), style.Height(120)) })
+			view()
+		})
+	}), 520, 700)
 	settles(t, tt)
+	before := baseline()
 	click(t, tt, name)
-	*more = true
+	more.Set(true)
 	tt.Frame()
 	settles(t, tt)
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
-	if *hits != 2 {
-		t.Errorf("%s: %d activations after copy appeared, want 2", what, *hits)
+	if got := heard(before); len(got) != 2 {
+		t.Errorf("%s: %d activations after copy appeared, want 2", what, len(got))
 	}
 }
 
 func TestActionsKeepFocus(t *testing.T) {
-	more, hits := false, 0
-	word := func(s string) string {
-		if more {
-			return s
-		}
-		return ""
-	}
-	focusHolds(t, "Hero", "Start", &more, &hits, func() {
-		_, first, _ := Hero("Run your studio", word("Kilns, classes and members."), "Start", "Tour", HeroOptions{Eyebrow: word("New")})
-		if first.Clicked() {
-			hits++
-		}
+	more := ui.NewSignal(false)
+	focusHolds(t, "Hero", "Start", more, func() {
+		Hero("Run your studio", "Kilns, classes and members.", "Start", "Tour", HeroOptions{Eyebrow: "New"})
 	})
-	more, hits = false, 0
-	focusHolds(t, "HeroSplit", "Start", &more, &hits, func() {
-		_, b := HeroSplit("Run your studio", "", "Start", photo(), HeroSplitOptions{Eyebrow: word("New")})
-		if b.Clicked() {
-			hits++
-		}
+	focusHolds(t, "HeroSplit", "Start", more, func() {
+		HeroSplit("Run your studio", "", "Start", photo(), HeroSplitOptions{Eyebrow: "New"})
 	})
-	more, hits = false, 0
-	focusHolds(t, "CTA", "Start", &more, &hits, func() {
-		_, b := CTA("Ready?", word("Free for 14 days."), "Start", CTAOptions{})
-		if b.Clicked() {
-			hits++
-		}
+	focusHolds(t, "CTA", "Start", more, func() {
+		CTA("Ready?", "Free for 14 days.", "Start", CTAOptions{})
 	})
-	more, hits, at := false, 0, 0
 	quotes := []Quote{{Text: "Fewer missed firings.", Name: "Maya Chen"}, {Text: "Classes fill.", Name: "Priya Nair"},
 		{Text: "Billing runs itself.", Name: "Lucas Martin"}}
-	focusHolds(t, "Testimonials", "Next quote", &more, &hits, func() {
-		before := at
-		Testimonials(quotes, &at, TestimonialsOptions{Title: word("Loved by studios")})
-		if at != before {
-			hits++
-		}
+	at := 0
+	focusHolds(t, "Testimonials", "Next quote", more, func() {
+		Testimonials(quotes, &at, TestimonialsOptions{Title: "Loved by studios"})
 	})
 }
 
@@ -131,7 +119,7 @@ func TestSiteNavMenuScrolls(t *testing.T) {
 	settles(t, tt)
 	r := rectOf(t, tt, "Page 02")
 	for range 8 {
-		tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 400)
+		tt.Scroll(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 400)
 		tt.Advance(500 * time.Millisecond)
 	}
 	if l, ok := tt.Find("Page 40"); !ok || l.H == 0 || l.Y+l.H > 400 {

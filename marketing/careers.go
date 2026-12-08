@@ -44,126 +44,122 @@ func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
 		panic(fmt.Sprintf("marketing: Careers %q needs an opened role among its roles", o.Title))
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
+	// The filter may be the host's field or the component's own, but either
+	// way it is a signal: the view is assembled once, and only signals move
+	// what it drew.
+	own := ""
 	team := o.Team
 	if team == nil {
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		team = ui.NewSignal("")
+		team = &own
 	}
-	if *team != "" && !slices.Contains(teams, *team) {
-		*team = ""
-		root.SetChanged()
+	sel := ptrString(team)
+	open := ptrString(opened)
+	// A team the host names but the roles lack is dropped, so the filter
+	// never agrees with nothing the list can show.
+	if v := sel.Peek(); v != "" && !slices.Contains(teams, v) {
+		sel.Set("")
 		kit.Log("Careers", "filter reset")
 	}
-	var shown []Opening
-	for _, r := range roles {
-		if *team == "" || r.Team == *team {
-			shown = append(shown, r)
+	// shown filters at read time: the list is made inside a DynamicOn, so a
+	// filter change remakes it instead of leaving the first roles in place.
+	shown := func() []Opening {
+		var out []Opening
+		v := sel.Get()
+		for _, r := range roles {
+			if v == "" || r.Team == v {
+				out = append(out, r)
+			}
 		}
+		return out
 	}
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			glyph("briefcase", 16).Style(s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.98)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Title).Style(s.FontSize(t.Rem(0.98)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-			kit.Chip(counted(len(shown), o.One, o.Count), s.Palette.Accent)
+			ui.Dynamic(func() {
+				kit.Chip(counted(len(shown()), o.One, o.Count), s.Palette.Accent)
+			})
 		})
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, tm := range append([]string{""}, teams...) {
-				name, on := tm, tm == *team
+				name := tm
 				if tm == "" {
 					name = o.All
 				}
+				on := func() bool { return sel.Get() == tm }
 				b := kit.Press(ui.ButtonBase().Label(name).Checked(on).Style(s.NoShrink(true), s.Padding(t.Space(1), t.Space(3)), s.Radius(999))).Key(strconv.Quote(tm))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+				bHot := kit.
+					Hover(b)
+
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return t.SurfaceHover.Alpha(unit(bHot.Get())).Mix(t.Accent, unit(on()))
+				}, ui.Snappy).Get))
 				b.Children(func() {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					ink := t.TextMuted.Mix(t.Text, unit(b.Hovered()))
-					if on {
-						ink = s.Palette.AccentText
+					ink := func() s.Color {
+						if on() {
+							return s.Palette.AccentText
+						}
+						return t.TextMuted.Mix(t.Text, unit(bHot.Get()))
 					}
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(name).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
+					ui.Text(name).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(ink, ui.Snappy).Get), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
-					if !on {
-						*team = tm
-						root.SetChanged()
+					if !on() {
+						sel.Set(tm)
 						sound.Play(sound.Select)
 						kit.Log("Careers", "filtered", "index", i)
 					}
 				})
 			}
 		}).Key("filters")
-		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Key("list")
-		list.Children(func() {
-			if len(shown) == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6), 0)).Children(func() {
-					// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					glyph("briefcase", 28).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.84)), s.NoShrink(true))
-				})
-				return
-			}
-			for i, r := range shown {
-				on := r.Title == *opened
-				b := kit.Press(ui.ButtonBase().Label(r.Title).Checked(on).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius))).Key(strconv.Quote(r.Title))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, 0.08*unit(on))
-				}, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				nudge := b.AnimateTo("nudge", unit(b.Hovered()), ui.Snappy)
-				kit.Stagger(list, b, i).Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(r.Title).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(on))), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							ui.Text(r.Team).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
-							dot()
-							glyph("map-pin", 12).Style(s.TextColor(s.Palette.TextMuted))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(r.Place).Style(s.FontSize(t.Rem(0.72)), s.MinWidth(0), s.SingleLine(true))
-							dot()
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(r.Kind).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true), s.SingleLine(true))
-						})
+		ui.DynamicOn(sel.Get, func(string) {
+			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Key("list")
+			list.Children(func() {
+				rows := shown()
+				if len(rows) == 0 {
+					ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6), 0)).Children(func() {
+						glyph("briefcase", 28).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
+						kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.84)), s.NoShrink(true))
 					})
-					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					glyph("arrow-up-right", 16).Style(s.TextColor(s.Palette.TextMuted)).Translate(t.Space(0.5)*nudge, -t.Space(0.5)*nudge)
-				})
-				// TODO(mygo 1.0): this handler changes *opened, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				b.OnClick(func() {
-					sound.Play(sound.Tap)
-					kit.Log("Careers", "opened", "index", i)
-					if !on {
-						*opened = r.Title
-						root.SetChanged()
-					}
-				})
-			}
+					return
+				}
+				for i, r := range rows {
+					on := func() bool { return open.Get() == r.Title }
+					b := kit.Press(ui.ButtonBase().Label(r.Title).Checked(on).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius))).Key(strconv.Quote(r.Title))
+					bHot := kit.
+						Hover(b)
+
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(t.Accent, 0.08*unit(on()))
+					}, ui.Snappy).Get))
+					b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+					nudge := ui.AnimateTo(func() float32 { return unit(bHot.Get()) }, ui.Snappy)
+					kit.Stagger(list, b, i).Children(func() {
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+							ui.Text(r.Title).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(on())) }, ui.Snappy).Get), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+							ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+								ui.Text(r.Team).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
+								dot()
+								glyph("map-pin", 12).Style(s.TextColor(s.Palette.TextMuted))
+								kit.Muted(r.Place).Style(s.FontSize(t.Rem(0.72)), s.MinWidth(0), s.SingleLine(true))
+								dot()
+								kit.Muted(r.Kind).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true), s.SingleLine(true))
+							})
+						})
+						glyph("arrow-up-right", 16).Style(s.TextColor(s.Palette.TextMuted)).Style(ui.LivePose(func() s.Transform {
+							return s.Transform{X: t.Space(0.5) * nudge.Get(), Y: -t.Space(0.5) * nudge.Get()}
+						}))
+					})
+					b.OnClick(func() {
+						sound.Play(sound.Tap)
+						kit.Log("Careers", "opened", "index", i)
+						if !on() {
+							open.Set(r.Title)
+						}
+					})
+				}
+			})
 		})
 	})
 	return root

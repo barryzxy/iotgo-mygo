@@ -24,56 +24,51 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 	def(&o.Send, "Subscribe")
 	def(&o.Sent, "You're on the list")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Background(t.Background.Mix(t.Accent, 0.04)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// The host's field and sent flag are mirrored in signals: the view is
+	// assembled once, and only signals move what it drew.
+	mail, done := ptrString(email), ptrBool(sent)
+	ok := func() bool { return validEmail(mail.Get()) && !done.Get() }
 	root = card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(6), t.Space(5)), s.Background(t.Background.Mix(t.Accent, 0.04))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			tile("mail", s.Palette.Accent, t.Space(11))
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill))
 				if o.Text != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Wrap(true))
 				}
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			in := emailField(o.Label, email)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			in := emailField(o.Label, mail)
 			in.OnChange(func() {
-				*sent = false
-				root.SetChanged()
-				kit.Log("Newsletter", "edited", "runes", utf8.RuneCountInString(*email))
+				done.Set(false)
+				kit.Log("Newsletter", "edited", "runes", utf8.RuneCountInString(mail.Peek()))
 			})
-			ok := validEmail(*email) && !*sent
-			send = action(o.Send, "arrow-right", true, t.Space(60)).Disabled(!ok).Key("send")
-			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-			if (send.Clicked() || in.Submitted()) && ok {
-				*sent = true
-				root.SetChanged()
+			send = action(o.Send, "arrow-right", true, t.Space(60)).Disabled(func() bool { return !ok() }).Key("send")
+			submit := func() {
+				if !ok() {
+					return
+				}
+				done.Set(true)
 				sound.Play(sound.Success)
 				kit.Log("Newsletter", "subscribed")
 			}
+			send.OnClick(submit)
+			in.OnSubmit(submit)
 		})
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if *sent {
+			ui.Show(done.Get, func() {
 				note := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Key("sent")
 				kit.Arrive(note, s.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 					glyph("circle-check", 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Sent).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 				})
-			} else if o.Note != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.Wrap(true))
-			}
+			}, func() {
+				if o.Note != "" {
+					kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.Wrap(true))
+				}
+			})
 		})
 	})
 	return root, send
