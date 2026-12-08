@@ -62,44 +62,51 @@ func Recurrence(label string, rule *Rule, o RecurrenceOptions) ui.Element {
 	def(&o.Interval, "Interval")
 	def(&o.Unit, "Unit")
 	def(&o.Days, "Days")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	loc := locale()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	first := int(c.Region().Peek().FirstWeekday)
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3))).Label(label)
-	return kit.Arrive(root, style.Transform{Y: 4}, 0).Children(func() {
-		every, unit, changed := float64(rule.Every), o.Units[rule.Unit], false
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.Stepper(o.Interval, &every, 1, 99, 1, choice.StepperOptions{}).Changed() {
-				rule.Every, changed = int(every), true
-			}
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.Dropdown(o.Unit, o.Units[:], &unit).Changed() {
-				rule.Unit, changed = Unit(slices.Index(o.Units[:], unit)), true
-			}
-		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if rule.Unit == UnitWeek {
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			ui.Box().Transition(kit.Enter).Children(func() {
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				changed = choice.DayToggles(o.Days, &rule.Days, choice.DayTogglesOptions{
-					Letters: i18n.Weekdays(loc, i18n.Narrow, true), Names: i18n.Weekdays(loc, i18n.Wide, true),
-				}).Changed() || changed
-			}).Key("days")
-		}
-		kit.Muted(summary(*rule, o)).ContentTransition(ui.ContentTransition{})
-		if changed {
+	// 三个控件各写宿主的一格，概要读信号重写；视图只装配一轮。
+	every := ui.NewSignal(float64(rule.Every))
+	unit := ui.NewSignal(int(rule.Unit))
+	days := ui.NewSignal(rule.Days)
+	// 控件仍收指针：本地值即镜像，OnChange 时把宿主和信号一起更新。通报来的时候
+	// 控件刚写完自己的信号，本地镜像还是上一档，所以这活推到下一拍再做，
+	// 和 data/density_switch 同一口径。
+	count, name, week := float64(rule.Every), o.Units[rule.Unit], rule.Days
+	report := func() {
+		ui.Current().After(0, func() {
+			rule.Every = int(count)
+			rule.Unit = Unit(slices.Index(o.Units[:], name))
+			rule.Days = week
+			every.Set(count)
+			unit.Set(int(rule.Unit))
+			days.Set(week)
 			root.SetChanged()
 			kit.Log("Recurrence", "changed", "every", rule.Every, "unit", int(rule.Unit))
-		}
+		})
+	}
+	return kit.Arrive(root, style.Transform{Y: 4}, 0).Children(func() {
+		ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+			choice.Stepper(o.Interval, &count, 1, 99, 1, choice.StepperOptions{}).OnChange(report)
+			choice.Dropdown(o.Unit, o.Units[:], &name).OnChange(report)
+		})
+		// 星期只在按周重复时出现：分支随单位重建，值仍在本地镜像里。
+		ui.Show(func() bool { return Unit(unit.Get()) == UnitWeek }, func() {
+			ui.Box().Style(kit.Enter).Children(func() {
+				choice.DayToggles(o.Days, &week, choice.DayTogglesOptions{
+					Letters: i18n.Weekdays(loc, i18n.Narrow, true), Names: i18n.Weekdays(loc, i18n.Wide, true),
+				}).OnChange(report)
+			}).Key("days")
+		})
+		kit.Muted(func() string {
+			return summary(Rule{Every: int(every.Get()), Unit: Unit(unit.Get()), Days: days.Get()}, o, loc, first)
+		}).ContentTransition(ui.ContentTransition{})
 	})
 }
 
 // summary writes a rule in words.
-func summary(r Rule, o RecurrenceOptions) string {
-	c := ui.Current()
+func summary(r Rule, o RecurrenceOptions, loc string, first int) string {
 	s := o.One[r.Unit]
 	if r.Every > 1 {
 		s = fmt.Sprintf(o.Many[r.Unit], r.Every)
@@ -107,7 +114,7 @@ func summary(r Rule, o RecurrenceOptions) string {
 	if r.Unit != UnitWeek {
 		return s
 	}
-	names, first := i18n.Weekdays(locale(), i18n.Abbreviated, true), int(c.Region().FirstWeekday)
+	names := i18n.Weekdays(loc, i18n.Abbreviated, true)
 	var on []string
 	for i := range 7 {
 		if d := (first + i) % 7; r.Days[d] {

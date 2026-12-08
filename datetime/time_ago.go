@@ -16,7 +16,6 @@ type TimeAgoOptions struct {
 
 // TimeAgo says how long ago at was, updating on time.
 func TimeAgo(at time.Time, o TimeAgoOptions) ui.Element {
-	c := ui.Current()
 	if at.IsZero() {
 		panic("datetime: TimeAgo needs a time")
 	}
@@ -25,25 +24,32 @@ func TimeAgo(at time.Time, o TimeAgoOptions) ui.Element {
 	def(&o.Hours, "%d h ago")
 	def(&o.Days, "%d d ago")
 	loc := locale()
-	ago := max(c.Now().Sub(at), 0)
-	var text string
-	var step time.Duration
-	switch {
-	case ago < time.Minute:
-		text, step = o.Now, time.Minute
-	case ago < time.Hour:
-		text, step = fmt.Sprintf(o.Minutes, int(ago/time.Minute)), time.Minute
-	case ago < 24*time.Hour:
-		text, step = fmt.Sprintf(o.Hours, int(ago/time.Hour)), time.Hour
-	case ago < 7*24*time.Hour:
-		text, step = fmt.Sprintf(o.Days, int(ago/(24*time.Hour))), 24*time.Hour
-	default:
-		text = i18n.FormatDate(loc, at, i18n.DateOptions{Skeleton: "yMMMd"})
-	}
-	if step > 0 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(step - ago%step)
-	}
-	return ui.Text(text).ContentTransition(ui.ContentTransition{}).
+	// 走到下一档边界才换字，一档里不必每秒醒；超过一周就交给日期，链子自己停。
+	now := waking(func(now time.Time) time.Duration {
+		ago := max(now.Sub(at), 0)
+		switch {
+		case ago < time.Hour:
+			return time.Minute - ago%time.Minute
+		case ago < 24*time.Hour:
+			return time.Hour - ago%time.Hour
+		case ago < 7*24*time.Hour:
+			return 24*time.Hour - ago%(24*time.Hour)
+		}
+		return 0
+	})
+	return ui.Text(func() string {
+		ago := max(now.Get().Sub(at), 0)
+		switch {
+		case ago < time.Minute:
+			return o.Now
+		case ago < time.Hour:
+			return fmt.Sprintf(o.Minutes, int(ago/time.Minute))
+		case ago < 24*time.Hour:
+			return fmt.Sprintf(o.Hours, int(ago/time.Hour))
+		case ago < 7*24*time.Hour:
+			return fmt.Sprintf(o.Days, int(ago/(24*time.Hour)))
+		}
+		return i18n.FormatDate(loc, at, i18n.DateOptions{Skeleton: "yMMMd"})
+	}).ContentTransition(ui.ContentTransition{}).
 		Tooltip(i18n.FormatDate(loc, at, i18n.DateOptions{Skeleton: "yMMMdjm"}))
 }

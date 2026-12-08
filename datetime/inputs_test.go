@@ -14,11 +14,12 @@ func TestAgenda(t *testing.T) {
 	events := []Event{{"Standup", day, day.Add(15 * time.Minute)}, {"Review", day.Add(5 * time.Hour), day.Add(6 * time.Hour)},
 		{"Retro", day.AddDate(0, 0, 1), day.AddDate(0, 0, 1).Add(time.Hour)}}
 	picked, changed := -1, 0
+	// 行是装配时给的一份值：1.0 的视图不会自己再读切片，宿主少一条就换份单子重装。
+	keep := ui.NewSignal(len(events))
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Agenda("Week", events, &picked, AgendaOptions{}).Changed() {
-			changed++
-		}
+		ui.DynamicOn(keep.Get, func(int) {
+			Agenda("Week", events[:keep.Peek()], &picked, AgendaOptions{}).OnChange(func() { changed++ })
+		})
 	}, 500, 400)
 	if !tt.HasText("Wed, Mar 4, 2026") || !tt.HasText("Thu, Mar 5, 2026") {
 		t.Fatalf("day headers %q", tt.Texts())
@@ -29,16 +30,16 @@ func TestAgenda(t *testing.T) {
 		t.Errorf("picked %d, changed %d", picked, changed)
 	}
 	cues(t, before, sound.Tap)
-	events = events[:2]
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("removed row did not transition out")
+	keep.Set(2)
+	settles(t, tt, "Agenda shorter")
+	if tt.HasText("Retro") {
+		t.Errorf("removed row stayed: %q", tt.Texts())
 	}
-	settles(t, tt, "Agenda")
-	events, picked = nil, -1
-	tt.Frame()
-	if !tt.HasText("Nothing scheduled") {
-		t.Errorf("empty %q", tt.Texts())
+	// 清空也是一份新单子：空态才看得见。
+	none := -1
+	empty := ui.NewTester(func() { Agenda("Week", nil, &none, AgendaOptions{}) }, 500, 200)
+	if !empty.HasText("Nothing scheduled") {
+		t.Errorf("empty %q", empty.Texts())
 	}
 	twins := []Event{{"Sync", day, day.Add(time.Hour)}, {"Sync", day, day.Add(2 * time.Hour)}, {"Sync", day, day.Add(2 * time.Hour)}}
 	p := -1
@@ -58,12 +59,12 @@ func TestAgenda(t *testing.T) {
 func TestBirthdayPickerClamps(t *testing.T) {
 	date := time.Date(2000, 1, 31, 8, 0, 0, 0, time.Local)
 	changed := 0
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if BirthdayPicker("Birthday", &date, BirthdayPickerOptions{}).Changed() {
-			changed++
-		}
-	}, 600, 500)
+	// 生日窗是「从今年往回数」：钟停在测试自己的 1970 起跑点上，2000 就落到窗外，
+	// 所以这一支把钟摆到 2026 再挂，窗口才包得住 2000。
+	now := time.Date(2026, 3, 4, 9, 0, 0, 0, time.Local)
+	tt := ui.NewTesterWith(func() {
+		BirthdayPicker("Birthday", &date, BirthdayPickerOptions{}).OnChange(func() { changed++ })
+	}, 600, 500, ui.TesterOptions{Now: now})
 	before := baseline()
 	click(t, tt, "Month")
 	click(t, tt, "February")
@@ -84,7 +85,11 @@ func TestBirthdayPickerClamps(t *testing.T) {
 
 func TestDateWheelClamps(t *testing.T) {
 	date := time.Date(2026, 1, 31, 8, 0, 0, 0, time.Local)
-	tt := ui.NewTester(func() { DateWheel("Date", &date, DateWheelOptions{}) }, 600, 400)
+	// 年份窗默认从「今年」往回数一百年，钟停在 1970 的测试起跑点上就包不住
+	// 2026，所以这里把钟摆在同一年再挂。
+	now := time.Date(2026, 3, 4, 9, 0, 0, 0, time.Local)
+	tt := ui.NewTesterWith(func() { DateWheel("Date", &date, DateWheelOptions{}) }, 600, 400,
+		ui.TesterOptions{Now: now})
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyTab)
@@ -131,17 +136,16 @@ func TestBusinessHours(t *testing.T) {
 	week[time.Monday] = Hours{true, 9 * time.Hour, 17 * time.Hour}
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if BusinessHours("Hours", &week, BusinessHoursOptions{}).Changed() {
-			changed++
-		}
+		BusinessHours("Hours", &week, BusinessHoursOptions{}).OnChange(func() { changed++ })
 	}, 600, 600)
 	before := baseline()
 	click(t, tt, "Tuesday")
 	if !week[time.Tuesday].Open {
 		t.Error("Tuesday did not open")
 	}
-	click(t, tt, "Monday opens")
+	// 时间框的标签挂在外壳上，外壳自己不吃点击，吃点击的是里面的时/分格子；
+	// 点「9」就落在时格上，接着的 Up 才是往前走一格。
+	click(t, tt, "9")
 	tt.Key(0, ui.KeyUp)
 	tt.Frame()
 	if from := week[time.Monday].From; from != 10*time.Hour && from != 9*time.Hour+time.Minute || changed != 2 {
@@ -158,20 +162,16 @@ func TestBusinessHours(t *testing.T) {
 }
 
 func TestHolidayListMarksToday(t *testing.T) {
-	var list []Holiday
-	tt := ui.NewTester(func() {
-		if list != nil {
-			HolidayList("Holidays", list, HolidayListOptions{})
-		}
-	}, 500, 300)
-	next := tomorrow(tt.Now())
-	list = []Holiday{{"Founders", tt.Now().AddDate(0, 0, -3)}, {"Picnic", next.Add(9 * time.Hour)}}
-	tt.Frame()
+	// 单子挂载前就备好：1.0 的视图只装配一轮，之后改切片它看不见。
+	noon := time.Date(2026, 3, 4, 12, 0, 0, 0, time.Local)
+	list := []Holiday{{"Founders", noon.AddDate(0, 0, -3)}, {"Picnic", tomorrow(noon).Add(9 * time.Hour)}}
+	tt := ui.NewTesterWith(func() { HolidayList("Holidays", list, HolidayListOptions{}) }, 500, 300, ui.TesterOptions{Now: noon})
 	settles(t, tt, "HolidayList")
 	if tt.HasText("Today") {
 		t.Error("no holiday is today yet")
 	}
-	tt.Advance(next.Sub(tt.Now()) + time.Second)
+	// 走过午夜：守夜的哨兵按明天零点醒来，「今天」那枚才落到 Picnic 上。
+	tt.Advance(tomorrow(noon).Sub(noon) + time.Second)
 	if !tt.HasText("Today") {
 		t.Error("the mark did not move to the new day")
 	}
@@ -182,17 +182,14 @@ func TestWeekStrip(t *testing.T) {
 	day := time.Date(2026, 3, 4, 9, 30, 0, 0, time.Local)
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if WeekStrip("Week", &day).Changed() {
-			changed++
-		}
+		WeekStrip("Week", &day).OnChange(func() { changed++ })
 	}, 600, 120)
 	before := baseline()
 	click(t, tt, "Fri, Mar 6, 2026")
 	if !day.Equal(time.Date(2026, 3, 6, 9, 30, 0, 0, time.Local)) || changed != 1 {
 		t.Errorf("day %v, changed %d", day, changed)
 	}
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("the mark did not slide")
 	}
 	cues(t, before, sound.Select)
@@ -227,28 +224,27 @@ func TestCronField(t *testing.T) {
 }
 
 func TestDateNav(t *testing.T) {
-	day := time.Date(2026, 3, 31, 9, 0, 0, 0, time.Local)
+	// 钟从三月三十一日九点起走：点「Today」落到哪一刻，都还在这天里。
+	start := time.Date(2026, 3, 31, 9, 0, 0, 0, time.Local)
+	day := start
 	changed := 0
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DateNav(&day, DateNavOptions{Unit: UnitMonth}).Changed() {
-			changed++
-		}
-	}, 600, 120)
+	tt := ui.NewTesterWith(func() {
+		DateNav(&day, DateNavOptions{Unit: UnitMonth}).OnChange(func() { changed++ })
+	}, 600, 120, ui.TesterOptions{Now: start})
 	if !tt.HasText("March 2026") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	before := baseline()
 	click(t, tt, "Next")
-	if !day.Equal(time.Date(2026, 4, 30, 9, 0, 0, 0, time.Local)) || !tt.FramePending() {
-		t.Errorf("next month: %v, sliding %v", day, tt.FramePending())
+	if !day.Equal(time.Date(2026, 4, 30, 9, 0, 0, 0, time.Local)) || !tt.FrameRequested() {
+		t.Errorf("next month: %v, sliding %v", day, tt.FrameRequested())
 	}
 	settles(t, tt, "DateNav")
 	if !tt.HasText("April 2026") {
 		t.Errorf("label %q", tt.Texts())
 	}
 	click(t, tt, "Today")
-	if !sameDay(day, tt.Now()) || changed != 2 {
+	if !sameDay(day, start) || changed != 2 {
 		t.Errorf("today: %v, changed %d", day, changed)
 	}
 	cues(t, before, sound.Tap, sound.Tap)

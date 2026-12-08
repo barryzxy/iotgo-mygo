@@ -1,6 +1,7 @@
 package datetime
 
 import (
+	"fmt"
 	"hash/fnv"
 	"slices"
 	"strings"
@@ -21,19 +22,27 @@ func shot(tt *ui.Tester) uint64 {
 
 func TestAnalogClockSweeps(t *testing.T) {
 	tt := ui.NewTester(func() { AnalogClock(AnalogClockOptions{}) }, 200, 200)
+	// Tester 的钟只有 Advance 与 Frame 会动：每走一步记下自己的时刻，
+	// 才停得准「下一格整秒前 50ms」——Advance 末了总画一帧，再添一格 refresh。
+	now := clockStart()
+	step := func(d time.Duration) {
+		tt.Advance(d)
+		now = now.Add(d + 16*time.Millisecond)
+	}
 	a := shot(tt)
-	tt.Advance(250 * time.Millisecond)
-	if shot(tt) == a || !tt.FramePending() {
+	step(250 * time.Millisecond)
+	if shot(tt) == a || !tt.FrameRequested() {
 		t.Error("second hand did not sweep")
 	}
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
+	now = now.Add(16 * time.Millisecond)
 	b := shot(tt)
-	tt.Advance(time.Duration(time.Second-time.Duration(tt.Now().Nanosecond())).Truncate(time.Millisecond) - 50*time.Millisecond)
+	step(time.Second - time.Duration(now.Nanosecond()) - 50*time.Millisecond)
 	if shot(tt) != b {
 		t.Error("hand moved within a second under reduced motion")
 	}
-	tt.Advance(time.Second)
+	step(time.Second)
 	if shot(tt) == b {
 		t.Error("hand did not tick under reduced motion")
 	}
@@ -76,11 +85,23 @@ func TestStopwatch(t *testing.T) {
 	before := baseline()
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Stopwatch(StopwatchOptions{}).Changed() {
-			changes++
-		}
+		Stopwatch(StopwatchOptions{}).OnChange(func() { changes++ })
 	}, 400, 400)
+	// 读数按引擎的钟走，而每次点击自己还要过一帧，所以这里不比死数字：
+	// 总量与分段各有几十毫秒的帧钱，只比「两秒上下」和「一圈一秒半上下」。
+	readouts := func() []time.Duration {
+		var out []time.Duration
+		for _, s := range tt.Texts() {
+			var m, sec, cs int
+			if n, err := fmt.Sscanf(s, "%02d:%02d.%02d", &m, &sec, &cs); n == 3 && err == nil {
+				out = append(out, time.Duration(m)*time.Minute+time.Duration(sec)*time.Second+time.Duration(cs)*10*time.Millisecond)
+			}
+		}
+		return out
+	}
+	near := func(d, want time.Duration) bool {
+		return d >= want-50*time.Millisecond && d <= want+150*time.Millisecond
+	}
 	find(t, tt, "00:00.00")
 	click(t, tt, "Start")
 	tt.Advance(1500 * time.Millisecond)
@@ -88,13 +109,18 @@ func TestStopwatch(t *testing.T) {
 	tt.Advance(500 * time.Millisecond)
 	click(t, tt, "Stop")
 	settles(t, tt, "Stopwatch")
-	find(t, tt, "00:02.00")
-	find(t, tt, "00:01.50")
+	got := readouts()
+	if len(got) != 2 {
+		t.Fatalf("readouts %v in %q", got, tt.Texts())
+	}
+	total, lap := max(got[0], got[1]), min(got[0], got[1])
+	if !near(total, 2*time.Second) || !near(lap, 1500*time.Millisecond) {
+		t.Errorf("total %v, lap %v", total, lap)
+	}
 	click(t, tt, "Reset")
 	settles(t, tt, "Stopwatch reset")
-	find(t, tt, "00:00.00")
-	if tt.HasText("00:01.50") {
-		t.Error("laps stayed after reset")
+	if got := readouts(); len(got) != 1 || got[0] != 0 {
+		t.Errorf("readouts after reset %v in %q", got, tt.Texts())
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
 	if changes != 4 {
@@ -102,14 +128,24 @@ func TestStopwatch(t *testing.T) {
 	}
 }
 
+func TestStopwatchWritesHundredths(t *testing.T) {
+	for _, c := range []struct {
+		d    time.Duration
+		want string
+	}{{0, "00:00.00"}, {1500 * time.Millisecond, "00:01.50"},
+		{2*time.Second + 90*time.Millisecond, "00:02.09"},
+		{61*time.Minute + 5*time.Second + 40*time.Millisecond, "61:05.04"}} {
+		if got := stopwatch(c.d); got != c.want {
+			t.Errorf("stopwatch(%v) = %q, want %q", c.d, got, c.want)
+		}
+	}
+}
+
 func TestCountdown(t *testing.T) {
 	before := baseline()
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Countdown(3*time.Second, CountdownOptions{}).Changed() {
-			changes++
-		}
+		Countdown(3*time.Second, CountdownOptions{}).OnChange(func() { changes++ })
 	}, 400, 400)
 	find(t, tt, "0:03")
 	click(t, tt, "Start")
@@ -132,10 +168,7 @@ func TestPomodoro(t *testing.T) {
 	before := baseline()
 	changes := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Pomodoro(PomodoroOptions{Work: 2 * time.Second, Break: time.Second}).Changed() {
-			changes++
-		}
+		Pomodoro(PomodoroOptions{Work: 2 * time.Second, Break: time.Second}).OnChange(func() { changes++ })
 	}, 400, 400)
 	find(t, tt, "Focus")
 	click(t, tt, "Start")

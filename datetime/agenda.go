@@ -42,38 +42,35 @@ func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Eleme
 		}
 	}
 	def(&o.Empty, "Nothing scheduled")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	loc := locale()
 	at := func(x time.Time) string { return i18n.FormatDate(loc, x, i18n.DateOptions{Skeleton: "jm"}) }
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
-	shown := *picked
+	// 选中项跟宿主指针走：点一行只挪信号，行自己换色。
+	pick := indexState(picked)
 	return kit.Arrive(root, s.Transform{Y: 4}, 0).Children(func() {
 		if len(events) == 0 {
 			kit.Muted(o.Empty)
 			return
 		}
 		for i, e := range events {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if i == 0 || !sameDay(e.Start, events[i-1].Start) {
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Text(i18n.FormatDate(loc, e.Start, i18n.DateOptions{Skeleton: "yMMMEd"})).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.
-					TextMuted)).Transition(kit.Enter).Key(fmt.Sprint("day", e.Start.Format(time.DateOnly)))
+					TextMuted)).Style(kit.Enter).Key(fmt.Sprint("day", e.Start.Format(time.DateOnly)))
 			}
 			row := kit.Press(ui.ButtonBase().Label(e.Title).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).
-				Checked(shown == i).Transition(kit.Enter).Key(eventKey{e, i - slices.Index(events, e)})
-			bg := s.Palette.Accent.Alpha(0)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			switch {
-			case shown == i:
-				bg = s.Palette.Accent.Alpha(0.14)
-			case row.Hovered():
-				bg = s.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				Checked(func() bool { return pick.Get() == i }).Style(kit.Enter).Key(eventKey{e, i - slices.Index(events, e)})
+			rowHot := kit.Hover(row)
+			// 选中与悬停都在闭包里判，点一下不必重建这一行。
+			row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				switch {
+				case pick.Get() == i:
+					return s.Palette.Accent.Alpha(0.14)
+				case rowHot.Get():
+					return s.Palette.SurfaceHover
+				}
+				return s.Palette.Accent.Alpha(0)
+			}, ui.Snappy).Get)).Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 					ui.Box().Style(s.Width(t.Space(1)), s.Height(t.Space(5))).Style(s.Radius(999), s.Background(s.Palette.Accent))
 					kit.Numeric(at(e.Start)+" – "+at(e.End)).Style(s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
@@ -81,7 +78,7 @@ func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Eleme
 				})
 			})
 			kit.Click(row, sound.Tap, func() {
-				*picked = i
+				pick.Set(i)
 				root.SetChanged()
 				kit.Log("Agenda", "picked", "index", i)
 			})

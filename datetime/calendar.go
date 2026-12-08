@@ -24,27 +24,30 @@ func Calendar(date *time.Time, o CalendarOptions) ui.Element {
 	}
 	def(&o.Previous, "Previous month")
 	def(&o.Next, "Next month")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cursor := ui.NewSignal(*date)
-	return root.Children(func() {
-		m := monthOf(*cursor)
-		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMMM"}), o.Previous, o.Next)
-		back.OnClick(func() {
-			*cursor = addMonths(m, -1)
-		})
-		ahead.OnClick(func() {
-			*cursor = addMonths(m, 1)
-		})
-		m = monthOf(*cursor)
-		day, _ := grid(m, cursor, false, func(d time.Time) look { return look{chosen: sameDay(d, *date)} })
-		if !day.IsZero() {
-			*date = onDay(day, *date)
-			root.SetChanged()
-			sound.Play(sound.Select)
-			kit.Log("Calendar", "picked", "day", day.Day())
-		}
+	// held 跟着宿主指针走，cursor 是这个视图自己在看哪个月：
+	// 翻月只挪 cursor，选中只换 held，两者都不重跑视图。
+	held := dateState(date)
+	cursor := ui.NewSignalFunc(*date, func(a, b time.Time) bool { return a.Equal(b) })
+	root.Children(func() {
+		back, ahead := head(func() string {
+			return i18n.FormatDate(locale(), monthOf(cursor.Get()), i18n.DateOptions{Skeleton: "yMMMM"})
+		}, o.Previous, o.Next)
+		// 翻月按钮自带一声 Tap，OnClick 是单槽，宿主要挂自己的动作就
+		// 用 kit.Click 把那声补回来，否则按钮的响就没了。
+		kit.Click(back, sound.Tap, func() { cursor.Set(addMonths(cursor.Peek(), -1)) })
+		kit.Click(ahead, sound.Tap, func() { cursor.Set(addMonths(cursor.Peek(), 1)) })
+		// 格子不随月份重建，只读 cursor：换月后键盘焦点还在格子上。
+		grid(func() time.Time { return monthOf(cursor.Get()) }, cursor.Get, false, ui.NewSignal(time.Time{}),
+			func(d time.Time) look {
+				return look{chosen: func() bool { return sameDay(d, held.Get()) }}
+			}, func(day time.Time) {
+				held.Set(onDay(day, held.Peek()))
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("Calendar", "picked", "day", day.Day())
+			}, func(d time.Time) { cursor.Set(d) })
 	})
+	return root
 }

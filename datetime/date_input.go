@@ -15,12 +15,13 @@ func DateInput(label string, date *time.Time) ui.Element {
 	if label == "" || date == nil {
 		panic("datetime: DateInput needs a label and a date")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start)), s.Transform{Y: t.Space(2)}, 0)
+	// DateInput 要一份信号：宿主指针由 dateState 双向镜像，挑完的日期写回去。
+	held := dateState(date)
 	return root.Children(func() {
 		ui.Field(label, func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			kit.Change(ui.DateInput(date), sound.Select, func() {
+			kit.Change(ui.DateInput(held), sound.Select, func() {
 				root.SetChanged()
 				kit.Log("DateInput", "picked")
 			})

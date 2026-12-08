@@ -36,42 +36,59 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 			panic("datetime: TimeSlots selection must be a free slot")
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	loc := locale()
-	shown, changed := pick, false
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
+	// 宿主那格是最终答案：点了就写回去，外面改了也回到它指的格子。
+	held := dateState(selected)
+	sel := ui.NewSignal(pick)
+	ui.Watch(held.Get, func(v, _ time.Time) {
+		if v.IsZero() {
+			return
+		}
+		if i := slices.IndexFunc(slots, v.Equal); i >= 0 {
+			sel.Set(i)
+		}
+	})
+	// root 先声明后赋值：格子是在 RadioGroup 的构造回调里建的，那时的 root 还没到手，
+	// 但处理器要到点下去之后才跑，那时它已经指向这组按钮。
+	var root ui.Element
+	root = ui.RadioGroup(func() {
 		for i, s := range slots {
 			name := i18n.FormatDate(loc, s, i18n.DateOptions{Skeleton: "jm"})
-			// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep pick in a *ui.Signal and pass it
-			b := ui.RadioBase(&pick, i).Label(name).Disabled(busy[i]).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)).Key(i)
-			bg, edge, fg := style.Palette.Background, style.Palette.Border, style.Palette.Text
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			switch {
-			case i == shown:
-				bg, edge, fg = style.Palette.Accent, style.Palette.Accent, style.Palette.AccentText
-			case !busy[i] && b.Hovered():
-				bg = style.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, ui.Snappy).Get))
+			b := ui.RadioBase(sel, i).Label(name).Disabled(busy[i]).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)).Key(i)
+			bHot := kit.Hover(b)
+			// 选中、悬停与占掉的三种装束都在闭包里算，读取信号才知道换没换格。
+			b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+				switch {
+				case i == sel.Get():
+					return style.Palette.Accent
+				case !busy[i] && bHot.Get():
+					return style.Palette.SurfaceHover
+				}
+				return style.Palette.Background
+			}, ui.Snappy).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+				if i == sel.Get() {
+					return style.Palette.Accent
+				}
+				return style.Palette.Border
+			}, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color {
+				if i == sel.Get() {
+					return style.Palette.AccentText
+				}
+				return style.Palette.Text
+			}, ui.Snappy).Get))
 			kit.Press(b).Children(func() {
 				text := kit.Numeric(name)
 				if busy[i] {
-					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 					text.Style(style.Strikethrough(true))
 				}
 			})
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Change(b, sound.Select, func() {
+				held.Set(slots[i])
+				root.SetChanged()
+				kit.Log("TimeSlots", "picked", "index", i)
+			})
 		}
 	}).Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
-	if changed {
-		*selected = slots[pick]
-		root.SetChanged()
-		kit.Log("TimeSlots", "picked", "index", pick)
-	}
 	return root
 }

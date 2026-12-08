@@ -24,34 +24,32 @@ func YearPicker(date *time.Time, o YearPickerOptions) ui.Element {
 	}
 	def(&o.Previous, "Previous decade")
 	def(&o.Next, "Next decade")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Width(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.Width(t.Space(72)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// held 跟宿主指针走，decade 是翻到哪个十年。
+	held := dateState(date)
 	decade := ui.NewSignal(date.Year() - (date.Year()%10+10)%10)
-	return root.Children(func() {
-		loc := locale()
+	root.Children(func() {
 		year := func(y int) string {
-			return i18n.FormatDate(loc, time.Date(y, 1, 1, 0, 0, 0, 0, time.UTC), i18n.DateOptions{Skeleton: "y"})
+			return i18n.FormatDate(locale(), time.Date(y, 1, 1, 0, 0, 0, 0, time.UTC), i18n.DateOptions{Skeleton: "y"})
 		}
-		back, ahead := head(year(*decade)+" – "+year(*decade+9), o.Previous, o.Next)
-		back.OnClick(func() {
-			*decade -= 10
-		})
-		ahead.OnClick(func() {
-			*decade += 10
-		})
-		labels := make([]string, 12)
-		for i := range labels {
-			labels[i] = year(*decade - 1 + i)
-		}
-		kit.Slide(*decade, func() {
+		back, ahead := head(func() string {
+			return year(decade.Get()) + " – " + year(decade.Get()+9)
+		}, o.Previous, o.Next)
+		kit.Click(back, sound.Tap, func() { decade.Set(decade.Peek() - 10) })
+		kit.Click(ahead, sound.Tap, func() { decade.Set(decade.Peek() + 10) })
+		// 换十年换的是另一批年份，按十年重建；同年份里选中只换色。
+		kit.Slide(decade.Get, func() {
+			base := decade.Peek()
+			labels := make([]string, 12)
+			for i := range labels {
+				labels[i] = year(base - 1 + i)
+			}
 			tiles(labels, 3, func(i int, label string) {
-				y := *decade - 1 + i
-				// TODO(mygo 1.0): this handler changes *date, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				tile(label, date.Year() == y, i == 0 || i == 11).OnClick(func() {
-					*date = withYearMonth(*date, y, date.Month())
+				y := base - 1 + i
+				tile(label, func() bool { return held.Get().Year() == y }, i == 0 || i == 11).OnClick(func() {
+					d := held.Peek()
+					held.Set(withYearMonth(d, y, d.Month()))
 					root.SetChanged()
 					sound.Play(sound.Select)
 					kit.Log("YearPicker", "picked", "year", y)
@@ -59,4 +57,5 @@ func YearPicker(date *time.Time, o YearPickerOptions) ui.Element {
 			})
 		})
 	})
+	return root
 }

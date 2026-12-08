@@ -23,70 +23,95 @@ func Stopwatch(o StopwatchOptions) ui.Element {
 	def(&o.Stop, "Stop")
 	def(&o.Lap, "Lap %d")
 	def(&o.Reset, "Reset")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .MinWidth(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)), s.MinWidth(t.Space(64)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// 跑没跑、起点、已停的累计、圈时与「此刻」都是信号：秒数以 10ms 一格自己往前走，
+	// 视图只装配一轮，停表的读数由这些信号带着重画。
 	running := ui.NewSignal(false)
 	from := ui.NewSignal(time.Time{})
-	banked := ui.NewSignal(0)
-	laps := ui.NewSignal(nil)
-	now := c.Now()
-	elapsed := *banked
-	if *running {
-		elapsed += now.Sub(*from)
-		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-		c.AnimationFrame()
+	banked := ui.NewSignal(time.Duration(0))
+	// 圈时是切片，不能坐信号（信号的值要比得了），所以留在闭包里，条数当信号。
+	var laps []time.Duration
+	lapCount := ui.NewSignal(0)
+	now := ui.NewSignal(c.Now())
+	var cancel func()
+	var tick func()
+	tick = func() {
+		if !running.Peek() {
+			return
+		}
+		now.Set(c.Now())
+		cancel = c.After(10*time.Millisecond, tick)
+	}
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+	// 读数把停表累计和这一段的走动加在一起：停着的时候链子不再续，窗口不会为静止的读数醒。
+	elapsed := func() time.Duration {
+		d := banked.Get()
+		if running.Get() {
+			d += now.Get().Sub(from.Get())
+		}
+		return d
+	}
+	start := func() {
+		from.Set(c.Now())
+		running.Set(true)
+		tick()
+		root.SetChanged()
+		sound.Play(sound.Tick)
+		kit.Log("Stopwatch", "running", "on", true)
+	}
+	stop := func() {
+		banked.Set(banked.Peek() + c.Now().Sub(from.Peek()))
+		running.Set(false)
+		root.SetChanged()
+		sound.Play(sound.Tick)
+		kit.Log("Stopwatch", "running", "on", false)
 	}
 	return root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(2.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Numeric(stopwatch(elapsed)).Style(s.FontSize(t.Rem(2.25)), s.FontWeight(600))
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(func() string { return stopwatch(elapsed()) }).Style(s.FontSize(t.Rem(2.25)), s.FontWeight(600))
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
-			toggle := o.Start
-			if *running {
-				toggle = o.Stop
-			}
-			// TODO(mygo 1.0): this handler changes *banked, *running, *from, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			act(toggle, true).OnClick(func() {
-				if *running {
-					*banked, *running = elapsed, false
-				} else {
-					*from, *running = now, true
-				}
-				sound.Play(sound.Tick)
-				root.SetChanged()
-				kit.Log("Stopwatch", "running", "on", *running)
+			// 开始和停止共用一颗位置：跟按钮同一件事，随跑没跑换字。
+			ui.Show(running.Get, func() {
+				act(o.Stop, true).OnClick(stop)
+			}, func() {
+				act(o.Start, true).OnClick(start)
 			})
-			// TODO(mygo 1.0): this handler changes *laps, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			act(fmt.Sprintf(o.Lap, len(*laps)+1), false).Disabled(!*running).OnClick(func() {
-				*laps = append(*laps, elapsed)
-				sound.Play(sound.Tick)
-				root.SetChanged()
-				kit.Log("Stopwatch", "lap", "count", len(*laps))
+			// 圈号写在按钮上，跟着圈数变，所以整颗在圈数上重建。
+			ui.DynamicOn(lapCount.Get, func(int) {
+				act(fmt.Sprintf(o.Lap, len(laps)+1), false).Disabled(func() bool { return !running.Get() }).OnClick(func() {
+					laps = append(laps, elapsed())
+					lapCount.Set(len(laps))
+					root.SetChanged()
+					sound.Play(sound.Tick)
+					kit.Log("Stopwatch", "lap", "count", len(laps))
+				})
 			})
-			act(o.Reset, false).Disabled(*running || elapsed == 0).OnClick(func() {
-				*banked, *laps = 0, nil
-				sound.Play(sound.Tick)
+			act(o.Reset, false).Disabled(func() bool { return running.Get() || elapsed() == 0 }).OnClick(func() {
+				banked.Set(0)
+				laps = nil
+				lapCount.Set(0)
 				root.SetChanged()
+				sound.Play(sound.Tick)
 				kit.Log("Stopwatch", "reset")
 			})
 		})
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for i := len(*laps) - 1; i >= 0; i-- {
-			split := (*laps)[i]
-			if i > 0 {
-				split -= (*laps)[i-1]
+		// 圈表倒序挂着，新的一圈从上面滑进来。
+		ui.DynamicOn(lapCount.Get, func(int) {
+			for i := len(laps) - 1; i >= 0; i-- {
+				split := laps[i]
+				if i > 0 {
+					split -= laps[i-1]
+				}
+				kit.Arrive(ui.Row().Key(i).Style(s.Width(s.Fill)), s.Transform{Y: -t.Space(2)}, 0).Children(func() {
+					kit.Muted(fmt.Sprintf(o.Lap, i+1)).Style(s.Grow(1))
+					ui.Text(stopwatch(split))
+				})
 			}
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-			ui.Row().Key(i).Style(s.Width(s.Fill)).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)}}).Children(func() {
-				kit.Muted(fmt.Sprintf(o.Lap, i+1)).Style(s.Grow(1))
-				ui.Text(stopwatch(split))
-			})
-		}
+		})
 	})
 }
 

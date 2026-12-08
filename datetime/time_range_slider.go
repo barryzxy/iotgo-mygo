@@ -29,32 +29,32 @@ func TimeRangeSlider(label string, from, to *time.Duration, o TimeRangeSliderOpt
 		*from < 0 || *from > *to || *to > day || *from%o.Step != 0 || *to%o.Step != 0 {
 		panic(fmt.Sprintf("datetime: TimeRangeSlider %q needs 0 <= from <= to <= 24h on a %v step", label, o.Step))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	loc := locale()
 	write := func(d time.Duration) string {
 		return i18n.FormatDate(loc, time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC).Add(d), i18n.DateOptions{Skeleton: "jm"})
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
+	// 宿主两端的时长由 hostState 看着，滑条读的是它们折成的分钟：外面写了，滑条跟着走。
+	heldFrom, heldTo := hostState(from, nil), hostState(to, nil)
+	lo := ui.NewSignal(float64(heldFrom.Peek()) / float64(time.Minute))
+	hi := ui.NewSignal(float64(heldTo.Peek()) / float64(time.Minute))
+	ui.Watch(heldFrom.Get, func(d, _ time.Duration) { lo.Set(float64(d) / float64(time.Minute)) })
+	ui.Watch(heldTo.Get, func(d, _ time.Duration) { hi.Set(float64(d) / float64(time.Minute)) })
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-			kit.Numeric(write(*from)).Style(s.FontWeight(600))
+			kit.Numeric(func() string { return write(time.Duration(lo.Get() * float64(time.Minute))) }).Style(s.FontWeight(600))
 			kit.Muted("–")
-			kit.Numeric(write(*to)).Style(s.FontWeight(600))
+			kit.Numeric(func() string { return write(time.Duration(hi.Get() * float64(time.Minute))) }).Style(s.FontWeight(600))
 		})
-		lo, hi := from.Minutes(), to.Minutes()
-		// TODO(mygo 1.0): ui.RangeSlider takes a signal in 1.0, not a pointer: keep lo in a *ui.Signal and pass it
-		// TODO(mygo 1.0): ui.RangeSlider takes a signal in 1.0, not a pointer: keep hi in a *ui.Signal and pass it
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		kit.Change(ui.RangeSlider(&lo, &hi, 0, day.Minutes(), o.Step.Minutes()).Label(label).Style(s.Width(s.Fill)), sound.Tick, func() {
-			*from, *to = onStep(lo, o.Step), onStep(hi, o.Step)
+		kit.Change(ui.RangeSlider(lo, hi, 0, day.Minutes(), o.Step.Minutes()).Label(label).Style(s.Width(s.Fill)), sound.Tick, func() {
+			heldFrom.Set(onStep(lo.Peek(), o.Step))
+			heldTo.Set(onStep(hi.Peek(), o.Step))
 			root.SetChanged()
 			kit.Log("TimeRangeSlider", "changed")
 		})
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.SpaceBetween)).Children(func() {
 			for h := 0; h <= 24; h += 6 {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(write(time.Duration(h) * time.Hour)).Style(s.FontSize(t.Rem(0.75)))
 			}
 		})

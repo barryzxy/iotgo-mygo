@@ -24,51 +24,57 @@ func RangeCalendar(start, end *time.Time, o RangeCalendarOptions) ui.Element {
 	}
 	def(&o.Previous, "Previous month")
 	def(&o.Next, "Next month")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cursor := ui.NewSignal(*start)
+	// 两个端点各跟宿主指针走；选第二个点之前，右端跟着指针下的日子预览。
+	lo, hi := dateState(start), dateState(end)
+	cursor := ui.NewSignalFunc(*start, func(a, b time.Time) bool { return a.Equal(b) })
 	picking := ui.NewSignal(false)
 	hover := ui.NewSignal(time.Time{})
-	return root.Children(func() {
-		m := monthOf(*cursor)
-		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMMM"}), o.Previous, o.Next)
-		back.OnClick(func() {
-			*cursor = addMonths(m, -1)
-		})
-		ahead.OnClick(func() {
-			*cursor = addMonths(m, 1)
-		})
-		lo, hi := *start, *end
-		// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-		if *picking && !hover.IsZero() {
-			lo, hi = *start, *hover
-			if hi.Before(lo) {
-				lo, hi = hi, lo
+	span := func() (time.Time, time.Time) {
+		a, b := lo.Get(), hi.Get()
+		if picking.Get() {
+			// 读 Get 不读 Peek：预览带要跟着指针下的日子重算，Peek 不会订阅。
+			if h := hover.Get(); !h.IsZero() {
+				b = h
 			}
 		}
-		day, over := grid(monthOf(*cursor), cursor, false, func(d time.Time) look {
-			edge := sameDay(d, lo) || sameDay(d, hi)
-			return look{chosen: edge, band: !edge && d.After(lo) && d.Before(hi)}
-		})
-		if !sameDay(over, *hover) || over.IsZero() != hover.IsZero() {
-			*hover = over
-			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-			c.AnimationFrame()
+		if b.Before(a) {
+			a, b = b, a
 		}
-		if day.IsZero() {
-			return
-		}
-		if !*picking {
-			*start, *end, *picking = onDay(day, *start), onDay(day, *end), true
-		} else if dayBefore(day, *start) {
-			*start, *picking = onDay(day, *start), false
-		} else {
-			*end, *picking = onDay(day, *end), false
-		}
-		root.SetChanged()
-		sound.Play(sound.Select)
-		kit.Log("RangeCalendar", "picked", "picking", *picking)
+		return a, b
+	}
+	root.Children(func() {
+		back, ahead := head(func() string {
+			return i18n.FormatDate(locale(), monthOf(cursor.Get()), i18n.DateOptions{Skeleton: "yMMMM"})
+		}, o.Previous, o.Next)
+		kit.Click(back, sound.Tap, func() { cursor.Set(addMonths(cursor.Peek(), -1)) })
+		kit.Click(ahead, sound.Tap, func() { cursor.Set(addMonths(cursor.Peek(), 1)) })
+		grid(func() time.Time { return monthOf(cursor.Get()) }, cursor.Get, false, hover, func(d time.Time) look {
+			return look{
+				chosen: func() bool { a, b := span(); return sameDay(d, a) || sameDay(d, b) },
+				band: func() bool {
+					a, b := span()
+					return !sameDay(d, a) && !sameDay(d, b) && d.After(a) && d.Before(b)
+				},
+			}
+		}, func(day time.Time) {
+			switch {
+			case !picking.Peek():
+				lo.Set(onDay(day, lo.Peek()))
+				hi.Set(onDay(day, hi.Peek()))
+				picking.Set(true)
+			case dayBefore(day, lo.Peek()):
+				lo.Set(onDay(day, lo.Peek()))
+				picking.Set(false)
+			default:
+				hi.Set(onDay(day, hi.Peek()))
+				picking.Set(false)
+			}
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("RangeCalendar", "picked", "picking", picking.Peek())
+		}, func(d time.Time) { cursor.Set(d) })
 	})
+	return root
 }

@@ -26,49 +26,61 @@ func Countdown(total time.Duration, o CountdownOptions) ui.Element {
 	def(&o.Start, "Start")
 	def(&o.Pause, "Pause")
 	def(&o.Reset, "Reset")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(3)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// 跑没跑、跑到哪、还剩多久都是信号：环和按钮读它们，视图只装配一轮。
 	running := ui.NewSignal(false)
 	ends := ui.NewSignal(time.Time{})
 	left := ui.NewSignal(total)
-	now := c.Now()
-	if *running {
-		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-		*left = max(ends.Sub(now), 0)
-		if *left == 0 {
-			*running = false
+	// tick 每一步只等下一个整秒边界，秒数才会整格往下跳；停下就断链，
+	// 静止的倒计时不再醒来。链在组件离场时也撤掉。
+	var cancel func()
+	var tick func()
+	tick = func() {
+		if !running.Peek() {
+			return
+		}
+		rem := max(ends.Peek().Sub(c.Now()), 0)
+		left.Set(rem)
+		if rem == 0 {
+			running.Set(false)
 			sound.Play(sound.Warning)
 			root.SetChanged()
 			kit.Log("Countdown", "done")
-		} else {
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(min(*left, *left%time.Second+time.Millisecond))
+			return
 		}
+		cancel = c.After(min(rem, rem%time.Second+time.Millisecond), tick)
 	}
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
 	return root.Children(func() {
-		ring(float32(*left)/float32(total), style.Palette.Accent, func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(clock(*left)).Style(style.FontSize(t.Rem(1.75)), style.FontWeight(600))
+		ring(func() float32 { return float32(left.Get()) / float32(total) }, func() style.Color { return style.Palette.Accent }, func() {
+			kit.Numeric(func() string { return clock(left.Get()) }).Style(style.FontSize(t.Rem(1.75)), style.FontWeight(600))
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(2))).Children(func() {
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if *running {
-				// TODO(mygo 1.0): this handler changes *running, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				button.Outline(o.Pause).OnClick(func() {
-					*running = false
+			// 开始与暂停是同一个位置上的两副脸：跑起来就换一颗，状态读信号。
+			// 三颗按钮各自带走一声 Tap，OnClick 是单槽，所以用 kit.Click 挂动作。
+			ui.Show(running.Get, func() {
+				kit.Click(button.Outline(o.Pause), sound.Tap, func() {
+					running.Set(false)
 					root.SetChanged()
 					kit.Log("Countdown", "paused")
 				})
-			} else if button.Solid(o.Start).Disabled(*left == 0).Clicked() {
-				*ends, *running = now.Add(*left), true
-				root.SetChanged()
-				kit.Log("Countdown", "started")
-			}
-			button.Ghost(o.Reset).Disabled(*left == total).OnClick(func() {
-				*left, *running = total, false
+			}, func() {
+				kit.Click(button.Solid(o.Start).Disabled(func() bool { return left.Get() == 0 }), sound.Tap, func() {
+					ends.Set(c.Now().Add(left.Peek()))
+					running.Set(true)
+					root.SetChanged()
+					kit.Log("Countdown", "started")
+					tick()
+				})
+			})
+			kit.Click(button.Ghost(o.Reset).Disabled(func() bool { return left.Get() == total }), sound.Tap, func() {
+				left.Set(total)
+				running.Set(false)
 				root.SetChanged()
 				kit.Log("Countdown", "reset")
 			})

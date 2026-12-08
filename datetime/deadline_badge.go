@@ -23,32 +23,50 @@ func DeadlineBadge(due time.Time, o DeadlineBadgeOptions) ui.Element {
 	def(&o.Overdue, "Overdue")
 	def(&o.Today, "Due today")
 	def(&o.Later, "In %d d")
-	t := c.Theme()
-	now := c.Now()
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-	c.After(tomorrow(now).Sub(now))
-	n := days(now, due)
-	text, bg := fmt.Sprintf(o.Later, n), s.Palette.Accent
-	switch {
-	case n < 0:
-		text, bg = o.Overdue, s.Palette.Danger
-	case n == 0:
-		text, bg = o.Today, s.Palette.Warning
+	t := ui.Untrack(c.Theme)
+	// 剩几天只在午夜变：等到明天零点再算一次，平日不必每秒醒来。
+	at := waking(func(now time.Time) time.Duration { return tomorrow(now).Sub(now) })
+	left := func() int { return days(at.Get(), due) }
+	text := func() string {
+		switch n := left(); {
+		case n < 0:
+			return o.Overdue
+		case n == 0:
+			return o.Today
+		default:
+			return fmt.Sprintf(o.Later, n)
+		}
 	}
-	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.TextColor(s.Palette.AccentText))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Smooth).Get))
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if n < 0 {
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-		k := 1 + 0.06*root.Loop("pulse", 1200*time.Millisecond, ui.Bounce(ui.EaseInOut))
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		root.Style(s.ScaleX(k), s.ScaleY(k))
+	// 底色与脉动都读「还剩几天」：过了午夜自己换一档，逾期那支才呼吸。
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+		switch n := left(); {
+		case n < 0:
+			return s.Palette.Danger
+		case n == 0:
+			return s.Palette.Warning
+		default:
+			return s.Palette.Accent
+		}
+	}, ui.Smooth).Get))
+	// 呼吸只在逾期那支转：不逾期就停住，帧别白白地一直要下去。
+	pulse := ui.Loop(1200*time.Millisecond, ui.Bounce(ui.EaseInOut))
+	breath := []ui.Keyframe{{Value: 0}, {At: 1200 * time.Millisecond, Value: 1, Ease: ui.Bounce(ui.EaseInOut)}}
+	ui.Watch(left, func(n, _ int) {
+		if n < 0 {
+			pulse.Play(breath, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+		} else {
+			pulse.Stop()
+		}
+	})
+	zoom := func() float32 {
+		if left() < 0 {
+			return 1 + 0.06*pulse.Get()
+		}
+		return 1
 	}
+	root.Style(s.ScaleX(zoom), s.ScaleY(zoom))
 	return root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(text).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{})
 	})
 }

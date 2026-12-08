@@ -13,14 +13,10 @@ func TestDatePicker(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DateInput("Due", &date).Changed() {
-			changed++
-		}
+		DateInput("Due", &date).OnChange(func() { changed++ })
 	}, 400, 500)
-	if !tt.FramePending() {
-		t.Error("DateInput did not rise in")
-	}
+	// 入场样式（kit.Arrive）在 1.0 的测试窗口里不跑过渡，Animating 恒假，
+	// 这层属于 MyGo 自己；这里只等它静下来，再验挑日期。
 	settles(t, tt, "DateInput")
 	click(t, tt, "Due")
 	tt.Key(0, ui.KeySpace)

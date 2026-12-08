@@ -24,32 +24,34 @@ func MiniCalendar(date *time.Time, marks []time.Time, o MiniCalendarOptions) ui.
 	}
 	def(&o.Previous, "Previous month")
 	def(&o.Next, "Next month")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(1)), s.AlignSelf(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cursor := ui.NewSignal(*date)
-	return root.Children(func() {
-		m := monthOf(*cursor)
-		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMM"}), o.Previous, o.Next)
-		back.OnClick(func() {
-			*cursor = addMonths(m, -1)
-		})
-		ahead.OnClick(func() {
-			*cursor = addMonths(m, 1)
-		})
-		day, _ := grid(monthOf(*cursor), cursor, true, func(d time.Time) look {
-			marked := false
-			for _, k := range marks {
-				marked = marked || sameDay(d, k)
-			}
-			return look{chosen: sameDay(d, *date), dot: marked}
-		})
-		if !day.IsZero() {
-			*date = onDay(day, *date)
-			root.SetChanged()
-			sound.Play(sound.Select)
-			kit.Log("MiniCalendar", "picked", "day", day.Day())
-		}
+	// 与 Calendar 同一套：held 跟宿主走，cursor 记着看哪个月，marks 是静态入参。
+	held := dateState(date)
+	cursor := ui.NewSignalFunc(*date, func(a, b time.Time) bool { return a.Equal(b) })
+	root.Children(func() {
+		back, ahead := head(func() string {
+			return i18n.FormatDate(locale(), monthOf(cursor.Get()), i18n.DateOptions{Skeleton: "yMMM"})
+		}, o.Previous, o.Next)
+		kit.Click(back, sound.Tap, func() { cursor.Set(addMonths(cursor.Peek(), -1)) })
+		kit.Click(ahead, sound.Tap, func() { cursor.Set(addMonths(cursor.Peek(), 1)) })
+		// 月份交给格子的信号：换月只换日子，格子不重建，焦点不丢。
+		grid(func() time.Time { return monthOf(cursor.Get()) }, cursor.Get, true, ui.NewSignal(time.Time{}),
+			func(d time.Time) look {
+				marked := false
+				for _, k := range marks {
+					marked = marked || sameDay(d, k)
+				}
+				return look{
+					chosen: func() bool { return sameDay(d, held.Get()) },
+					dot:    func() bool { return marked },
+				}
+			}, func(day time.Time) {
+				held.Set(onDay(day, held.Peek()))
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("MiniCalendar", "picked", "day", day.Day())
+			}, func(d time.Time) { cursor.Set(d) })
 	})
+	return root
 }

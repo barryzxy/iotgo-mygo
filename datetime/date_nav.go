@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/i18n"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -28,55 +29,75 @@ func DateNav(day *time.Time, o DateNavOptions) ui.Element {
 	def(&o.Previous, "Previous")
 	def(&o.Next, "Next")
 	def(&o.Today, "Today")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	loc := locale()
 	now := c.Now()
-	shown := *day
+	first := int(c.Region().Peek().FirstWeekday)
+	epoch := time.Date(2000, 1, 2, 0, 0, 0, 0, day.Location())
+	held := dateState(day)
 	write := func(skeleton string, x time.Time) string {
 		return i18n.FormatDate(loc, x, i18n.DateOptions{Skeleton: skeleton})
 	}
-	start := shown.AddDate(0, 0, -((int(shown.Weekday()) - int(c.Region().FirstWeekday) + 7) % 7))
-	epoch := time.Date(2000, 1, 2, 0, 0, 0, 0, shown.Location())
-	title, index := write("yMMMEd", shown), days(epoch, shown)
-	switch o.Unit {
-	case UnitWeek:
-		title, index = write("MMMd", start)+" – "+write("yMMMd", start.AddDate(0, 0, 6)), days(epoch, start)/7
-	case UnitMonth:
-		title, index = write("yMMMM", shown), monthIndex(shown)
-	case UnitYear:
-		title, index = write("y", shown), shown.Year()
+	weekStart := func(at time.Time) time.Time {
+		return at.AddDate(0, 0, -((int(at.Weekday()) - first + 7) % 7))
 	}
-	step := func(n int) time.Time {
+	// 标题和滑动序号都从信号读：点一下换一天，视图不必重跑。
+	title := func() string {
+		at := held.Get()
 		switch o.Unit {
 		case UnitWeek:
-			return day.AddDate(0, 0, 7*n)
+			start := weekStart(at)
+			return write("MMMd", start) + " – " + write("yMMMd", start.AddDate(0, 0, 6))
 		case UnitMonth:
-			return addMonths(*day, n)
+			return write("yMMMM", at)
 		case UnitYear:
-			return withYearMonth(*day, day.Year()+n, day.Month())
+			return write("y", at)
 		}
-		return day.AddDate(0, 0, n)
+		return write("yMMMEd", at)
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	index := func() int {
+		at := held.Get()
+		switch o.Unit {
+		case UnitWeek:
+			return days(epoch, weekStart(at)) / 7
+		case UnitMonth:
+			return monthIndex(at)
+		case UnitYear:
+			return at.Year()
+		}
+		return days(epoch, at)
+	}
+	step := func(n int) time.Time {
+		at := held.Peek()
+		switch o.Unit {
+		case UnitWeek:
+			return at.AddDate(0, 0, 7*n)
+		case UnitMonth:
+			return addMonths(at, n)
+		case UnitYear:
+			return withYearMonth(at, at.Year()+n, at.Month())
+		}
+		return at.AddDate(0, 0, n)
+	}
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center))
 	move := func(to time.Time, event string) {
-		*day = to
+		held.Set(to)
 		root.SetChanged()
 		kit.Log("DateNav", event)
 	}
 	return root.Children(func() {
-		button.IconButton(o.Previous, "chevron-left", button.IconButtonOptions{}).OnClick(func() {
+		// 按钮自带一声 Tap，OnClick 是单槽，宿主挂动作就用 kit.Click 补回来。
+		kit.Click(button.IconButton(o.Previous, "chevron-left", button.IconButtonOptions{}), sound.Tap, func() {
 			move(step(-1), "previous")
 		})
-		// TODO(mygo 1.0): .MinWidth(t.Space(52)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.MinWidth(t.Space(52)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			kit.Slide(index, func() { ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 		})
-		button.IconButton(o.Next, "chevron-right", button.IconButtonOptions{}).OnClick(func() {
+		kit.Click(button.IconButton(o.Next, "chevron-right", button.IconButtonOptions{}), sound.Tap, func() {
 			move(step(1), "next")
 		})
-		button.Outline(o.Today).Disabled(sameDay(*day, now)).OnClick(func() {
-			move(onDay(now, *day), "today")
+		kit.Click(button.Outline(o.Today).Disabled(func() bool { return sameDay(held.Get(), now) }), sound.Tap, func() {
+			move(onDay(now, held.Peek()), "today")
 		})
 	})
 }

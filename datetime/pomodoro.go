@@ -35,56 +35,87 @@ func Pomodoro(o PomodoroOptions) ui.Element {
 	def(&o.Rest, "Break")
 	def(&o.Start, "Start")
 	def(&o.Pause, "Pause")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(3)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// 相位、剩余与跑没跑都是信号：环、字与按钮读它们，视图只装配一轮。
 	resting := ui.NewSignal(false)
 	running := ui.NewSignal(false)
 	ends := ui.NewSignal(time.Time{})
-	left := ui.NewSignal[time.Duration](o.Work)
-	now := c.Now()
-	if *running {
-		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-		left.Set(max(ends.Sub(now), 0))
-		if left.Peek() == 0 {
-			*resting = !*resting
-			left.Set(o.Work)
-			if *resting {
-				left.Set(o.Break)
-			}
-			*ends = now.Add(left.Peek())
-			sound.Play(sound.Notify)
-			root.SetChanged()
-			kit.Log("Pomodoro", "switched", "resting", *resting)
+	left := ui.NewSignal(o.Work)
+	// 一段走完就翻到另一段：相位、时长与铃声一起换，链子接着走。
+	var cancel func()
+	var tick func()
+	span := func() time.Duration {
+		if resting.Peek() {
+			return o.Break
 		}
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(min(left.Peek(), left.Peek()%time.Second+time.Millisecond))
+		return o.Work
 	}
-	phase, span, tint := o.Focus, o.Work, s.Palette.Accent
-	if *resting {
-		phase, span, tint = o.Rest, o.Break, s.Palette.Success
+	turn := func() {
+		resting.Set(!resting.Peek())
+		d := span()
+		left.Set(d)
+		ends.Set(c.Now().Add(d))
+		sound.Play(sound.Notify)
+		root.SetChanged()
+		kit.Log("Pomodoro", "switched", "resting", resting.Peek())
 	}
+	tick = func() {
+		if !running.Peek() {
+			return
+		}
+		rem := max(ends.Peek().Sub(c.Now()), 0)
+		left.Set(rem)
+		if rem == 0 {
+			turn()
+		}
+		// 每一步只等下一个整秒边界，秒数才整格往下跳。
+		wait := left.Peek()
+		cancel = c.After(min(wait, wait%time.Second+time.Millisecond), tick)
+	}
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
 	return root.Children(func() {
-		ring(float32(left.Peek())/float32(span), tint, func() {
+		face := ring(func() float32 { return float32(left.Get()) / float32(span()) }, func() s.Color {
+			// 颜色在 Draw 里取，所以只 Peek；换边那一下由下面的 effect 补帧。
+			if resting.Peek() {
+				return s.Palette.Success
+			}
+			return s.Palette.Accent
+		}, func() {
 			ui.Column().Style(s.Align(s.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Numeric(clock(left.Peek())).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))
-				kit.Muted(phase).ContentTransition(ui.ContentTransition{})
+				kit.Numeric(func() string { return clock(left.Get()) }).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))
+				kit.Muted(func() string {
+					if resting.Get() {
+						return o.Rest
+					}
+					return o.Focus
+				}).ContentTransition(ui.ContentTransition{})
 			})
 		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if *running {
-			// TODO(mygo 1.0): this handler changes *running, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			button.Outline(o.Pause).OnClick(func() {
-				*running = false
+		// 专注与休息一换，环要重描一次：Draw 只 Peek，不会自己跟着信号。
+		ui.Effect(func() {
+			resting.Get()
+			face.Repaint()
+		})
+		ui.Show(running.Get, func() {
+			// 按钮自带一声 Tap，OnClick 是单槽，宿主挂动作就用 kit.Click 补回来。
+			kit.Click(button.Outline(o.Pause), sound.Tap, func() {
+				running.Set(false)
 				root.SetChanged()
 				kit.Log("Pomodoro", "paused")
 			})
-		} else if button.Solid(o.Start).Clicked() {
-			*ends, *running = now.Add(left.Peek()), true
-			root.SetChanged()
-			kit.Log("Pomodoro", "started")
-		}
+		}, func() {
+			kit.Click(button.Solid(o.Start), sound.Tap, func() {
+				ends.Set(c.Now().Add(left.Peek()))
+				running.Set(true)
+				root.SetChanged()
+				kit.Log("Pomodoro", "started")
+				tick()
+			})
+		})
 	})
 }

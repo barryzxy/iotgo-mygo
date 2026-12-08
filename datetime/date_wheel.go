@@ -32,24 +32,37 @@ func DateWheel(label string, date *time.Time, o DateWheelOptions) ui.Element {
 	if label == "" || date == nil || o.First > o.Last || date.Year() < o.First || date.Year() > o.Last {
 		panic(fmt.Sprintf("datetime: DateWheel %q needs a date from %d to %d", label, o.First, o.Last))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	months := i18n.Months(locale(), i18n.Abbreviated, true)
+	held := dateState(date)
 	d, m, y := date.Day()-1, int(date.Month())-1, date.Year()-o.First
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 日轮的格数跟着年月走：换月换年才重排，日轮自己转不重排（焦点留得住）。
+	turned, gen := y*100+m, ui.NewSignal(0)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
-	return root.Children(func() {
-		changed := choice.Wheel(o.Day, numbers(1, daysIn(*date)), &d).Changed().Key("day")
-
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		changed = choice.Wheel(o.Month, months[:], &m).Changed() || changed
-		c.Key("year").Key("month")
-
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		changed = choice.Wheel(o.Year, numbers(o.First, o.Last), &y).Changed() || changed
-		if changed {
-			*date = withYearMonth(date.AddDate(0, 0, d+1-date.Day()), o.First+y, time.Month(m+1))
-			root.SetChanged()
-			kit.Log("DateWheel", "turned")
+	// 三个轮子各存自己的下标，选完再合成一个时刻写回宿主。轮子直接写指针，
+	// 通报来时已是新值，不必再延后一拍。
+	apply := func() {
+		at := held.Peek()
+		mo := time.Month(m + 1)
+		first := time.Date(o.First+y, mo, 1, at.Hour(), at.Minute(), at.Second(), at.Nanosecond(), at.Location())
+		day := min(d+1, daysIn(first))
+		held.Set(time.Date(o.First+y, mo, day, at.Hour(), at.Minute(), at.Second(), at.Nanosecond(), at.Location()))
+		if k := y*100 + m; k != turned {
+			turned = k
+			gen.Set(gen.Peek() + 1)
 		}
+		root.SetChanged()
+		kit.Log("DateWheel", "turned")
+	}
+	return root.Children(func() {
+		// 换到二月只剩 28 格：先夹住已选的那天再建。
+		ui.DynamicOn(gen.Get, func(int) {
+			at := held.Peek()
+			n := daysIn(time.Date(o.First+y, time.Month(m+1), 1, 0, 0, 0, 0, at.Location()))
+			d = min(d, n-1)
+			choice.Wheel(o.Day, numbers(1, n), &d).Key("day").OnChange(apply)
+		})
+		choice.Wheel(o.Month, months[:], &m).Key("month").OnChange(apply)
+		choice.Wheel(o.Year, numbers(o.First, o.Last), &y).Key("year").OnChange(apply)
 	})
 }

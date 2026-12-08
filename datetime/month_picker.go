@@ -24,29 +24,28 @@ func MonthPicker(date *time.Time, o MonthPickerOptions) ui.Element {
 	}
 	def(&o.Previous, "Previous year")
 	def(&o.Next, "Next year")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Width(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.Width(t.Space(72)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// held 跟宿主指针走，year 是这个视图翻到哪一年。
+	held := dateState(date)
 	year := ui.NewSignal(date.Year())
-	return root.Children(func() {
-		loc := locale()
-		shown := time.Date(*year, 1, 1, 0, 0, 0, 0, time.UTC)
-		back, ahead := head(i18n.FormatDate(loc, shown, i18n.DateOptions{Skeleton: "y"}), o.Previous, o.Next)
-		back.OnClick(func() {
-			(*year)--
-		})
-		ahead.OnClick(func() {
-			(*year)++
-		})
-		names := i18n.Months(loc, i18n.Abbreviated, true)
-		kit.Slide(*year, func() {
+	root.Children(func() {
+		back, ahead := head(func() string {
+			return i18n.FormatDate(locale(), time.Date(year.Get(), 1, 1, 0, 0, 0, 0, time.UTC), i18n.DateOptions{Skeleton: "y"})
+		}, o.Previous, o.Next)
+		kit.Click(back, sound.Tap, func() { year.Set(year.Peek() - 1) })
+		kit.Click(ahead, sound.Tap, func() { year.Set(year.Peek() + 1) })
+		names := i18n.Months(locale(), i18n.Abbreviated, true)
+		// 换年换的是另一批名字，按年重建；同一年里选中只换色。
+		kit.Slide(year.Get, func() {
+			y := year.Peek()
 			tiles(names[:], 3, func(i int, name string) {
 				mo := time.Month(i + 1)
-				// TODO(mygo 1.0): this handler changes *date, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				tile(name, date.Year() == *year && date.Month() == mo, false).OnClick(func() {
-					*date = withYearMonth(*date, *year, mo)
+				tile(name, func() bool {
+					d := held.Get()
+					return d.Year() == y && d.Month() == mo
+				}, false).OnClick(func() {
+					held.Set(withYearMonth(held.Peek(), y, mo))
 					root.SetChanged()
 					sound.Play(sound.Select)
 					kit.Log("MonthPicker", "picked", "month", i+1)
@@ -54,4 +53,5 @@ func MonthPicker(date *time.Time, o MonthPickerOptions) ui.Element {
 			})
 		})
 	})
+	return root
 }

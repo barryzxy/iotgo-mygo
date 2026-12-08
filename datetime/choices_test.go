@@ -11,20 +11,15 @@ import (
 func TestAlarmRow(t *testing.T) {
 	var days [7]bool
 	on, changed := true, 0
-	var r ui.Rect
 	before := baseline()
 	at := time.Date(2026, 3, 2, 7, 30, 0, 0, time.UTC)
 	tt := ui.NewTester(func() {
-		row := AlarmRow("Wake up", at, &days, &on, AlarmRowOptions{})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if row.Changed() {
-			changed++
-		}
-		r = row.LayoutBounds()
+		AlarmRow("Wake up", at, &days, &on, AlarmRowOptions{}).OnChange(func() { changed++ })
 	}, 600, 160)
 	click(t, tt, "Monday")
-	tt.ClickAt(r.X+r.W-ui.LightTheme().Space(4)-12, r.Y+r.H/2)
-	tt.Frame()
+	// 开关的标签与时间下面那行说明同名，Click 会挑其中真正吃点击的那个
+	// （开关本身），所以按标签点就够了，不必自己算行尾的坐标。
+	click(t, tt, "Wake up")
 	if !days[1] || on || changed != 2 {
 		t.Fatalf("days %v, on %v, changed %d", days, on, changed)
 	}
@@ -49,13 +44,14 @@ func TestZoneSelect(t *testing.T) {
 }
 
 func TestRelativeDate(t *testing.T) {
+	now := clockStart()
 	var date time.Time
 	tt := ui.NewTester(func() { RelativeDate("Remind me", &date, RelativeDateOptions{}) }, 500, 200)
-	date = tt.Now()
+	date = now
 	tt.Frame()
 	before := baseline()
 	click(t, tt, "Tomorrow")
-	if !sameDay(date, tt.Now().AddDate(0, 0, 1)) {
+	if !sameDay(date, now.AddDate(0, 0, 1)) {
 		t.Errorf("date %v", date)
 	}
 	cues(t, before, sound.Select)
@@ -65,16 +61,17 @@ func TestRelativeDate(t *testing.T) {
 }
 
 func TestPresetRange(t *testing.T) {
+	now := clockStart()
 	var start, end time.Time
 	tt := ui.NewTester(func() { PresetRange("Period", &start, &end, PresetRangeOptions{}) }, 600, 300)
-	start, end = tt.Now(), tt.Now()
+	start, end = now, now
 	tt.Frame()
 	if tt.HasText("From") {
 		t.Fatal("custom inputs shown for a preset")
 	}
 	before := baseline()
 	click(t, tt, "7 days")
-	if !sameDay(start, tt.Now().AddDate(0, 0, -6)) || !sameDay(end, tt.Now()) {
+	if !sameDay(start, now.AddDate(0, 0, -6)) || !sameDay(end, now) {
 		t.Errorf("range %v to %v", start, end)
 	}
 	click(t, tt, "Custom")

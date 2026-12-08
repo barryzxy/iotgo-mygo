@@ -36,20 +36,24 @@ func DurationPicker(label string, d *time.Duration, o DurationPickerOptions) ui.
 		*d > time.Duration(o.MaxHours)*time.Hour+time.Hour-step || *d%step != 0 {
 		panic(fmt.Sprintf("datetime: DurationPicker %q needs a duration on a %v step", label, step))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	held := hostState(d, nil)
 	h, m := float64(*d/time.Hour), float64(*d%time.Hour/time.Minute)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3))).Label(label)
-	return root.Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		a := choice.Stepper(o.Hours, &h, 0, float64(o.MaxHours), 1, choice.StepperOptions{Format: o.HourFormat}).Changed()
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		b := choice.Stepper(o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
-			choice.StepperOptions{Format: o.MinuteFormat}).Changed()
-		if a || b {
-			*d = time.Duration(h)*time.Hour + time.Duration(m)*time.Minute
+	// 两个步进器各写一个小数，合起来再落回宿主时长。通报来的时候步进器刚写完
+	// 自己的信号，h 与 m 还是镜像过来的上一档，所以合时长的活推到下一拍，
+	// 和 data/density_switch 同一口径。
+	apply := func() {
+		c := ui.Current()
+		c.After(0, func() {
+			held.Set(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute)
 			root.SetChanged()
-			kit.Log("DurationPicker", "changed", "minutes", int(d.Minutes()))
-		}
+			kit.Log("DurationPicker", "changed", "minutes", int(held.Peek().Minutes()))
+		})
+	}
+	return root.Children(func() {
+		choice.Stepper(o.Hours, &h, 0, float64(o.MaxHours), 1, choice.StepperOptions{Format: o.HourFormat}).Key("hours").OnChange(apply)
+		choice.Stepper(o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
+			choice.StepperOptions{Format: o.MinuteFormat}).Key("minutes").OnChange(apply)
 	})
 }

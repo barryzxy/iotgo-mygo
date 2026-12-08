@@ -13,10 +13,7 @@ func TestMonthCalendar(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Calendar(&date, CalendarOptions{}).Changed() {
-			changed++
-		}
+		Calendar(&date, CalendarOptions{}).OnChange(func() { changed++ })
 	}, 400, 400)
 	find(t, tt, "March 2026")
 	click(t, tt, "March 12, 2026")
@@ -80,7 +77,7 @@ func TestRangeCalendar(t *testing.T) {
 	plain := cellInk(t, tt, "March 25, 2026")
 	click(t, tt, "March 12, 2026")
 	r := find(t, tt, "March 15, 2026")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	settles(t, tt, "RangeCalendar preview")
 	if cellInk(t, tt, "March 13, 2026") <= plain {
@@ -123,11 +120,8 @@ func TestWeekPicker(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		first = c.Region().FirstWeekday
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if WeekPicker(&week, WeekPickerOptions{}).Changed() {
-			changed++
-		}
+		first = c.Region().Peek().FirstWeekday
+		WeekPicker(&week, WeekPickerOptions{}).OnChange(func() { changed++ })
 	}, 400, 400)
 	click(t, tt, "March 12, 2026")
 	if week.Weekday() != first || week.After(time.Date(2026, 3, 12, 0, 0, 0, 0, time.UTC)) || changed != 1 {
@@ -141,10 +135,7 @@ func TestDateRangePicker(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DateRangePicker("Trip", &start, &end, DateRangePickerOptions{}).Changed() {
-			changed++
-		}
+		DateRangePicker("Trip", &start, &end, DateRangePickerOptions{}).OnChange(func() { changed++ })
 	}, 500, 500)
 	find(t, tt, "Mar 2, 2026 – Mar 2, 2026")
 	click(t, tt, "Trip")

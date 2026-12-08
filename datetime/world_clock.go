@@ -39,39 +39,46 @@ func WorldClock(zones []Zone, o WorldClockOptions) ui.Element {
 	def(&o.Same, "Same time")
 	def(&o.Ahead, "%s h ahead")
 	def(&o.Behind, "%s h behind")
-	t := c.Theme()
-	now := c.Now()
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-	c.After(time.Minute - time.Duration(now.Second())*time.Second - time.Duration(now.Nanosecond()))
-	_, here := now.Zone()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
+	// 各地时间一分钟一跳，指针由信号带走；本地时区只问一次。
+	at := ticking(c.Now(), time.Minute)
+	_, here := c.Now().Zone()
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	return root.Children(func() {
+	loc := locale()
+	root.Children(func() {
 		for i, z := range zones {
-			at := now.In(z.Location)
-			_, there := at.Zone()
-			hours := strconv.FormatFloat(float64(there-here)/3600, 'f', -1, 64)
-			offset := o.Same
-			if there > here {
-				offset = fmt.Sprintf(o.Ahead, hours)
-			} else if there < here {
-				offset = fmt.Sprintf(o.Behind, hours[1:])
+			// 太阳月亮与偏移都随时间走，所以都在闭包里算。
+			offset := func() string {
+				_, there := at.Get().In(z.Location).Zone()
+				hours := strconv.FormatFloat(float64(there-here)/3600, 'f', -1, 64)
+				switch {
+				case there > here:
+					return fmt.Sprintf(o.Ahead, hours)
+				case there < here:
+					return fmt.Sprintf(o.Behind, hours[1:])
+				}
+				return o.Same
 			}
-			sky := "moon"
-			if at.Hour() >= 6 && at.Hour() < 18 {
-				sky = "sun"
+			day := func() bool {
+				h := at.Get().In(z.Location).Hour()
+				return h >= 6 && h < 18
 			}
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Key(z.Name).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0))
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Icon(icon.Must(sky)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
+				ui.Show(day, func() {
+					ui.Icon(icon.Must("sun")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
+				}, func() {
+					ui.Icon(icon.Must("moon")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
+				})
 				ui.Column().Style(s.Grow(1)).Children(func() {
 					ui.Text(z.Name).Style(s.FontWeight(500))
 					kit.Muted(offset)
 				})
-				kit.Numeric(i18n.FormatDate(locale(), at, i18n.DateOptions{Skeleton: "jm"})).Style(s.FontWeight(600))
+				kit.Numeric(func() string {
+					return i18n.FormatDate(loc, at.Get().In(z.Location), i18n.DateOptions{Skeleton: "jm"})
+				}).Style(s.FontWeight(600))
 			})
 		}
 	})
+	return root
 }

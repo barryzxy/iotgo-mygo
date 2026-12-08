@@ -44,21 +44,29 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 400, 600, 1) }
+func render(view func()) { ui.Render(view, 400, 600, 1) }
 
+// clockStart is the instant a Tester's clock starts from: package ui
+// picks a fixed one after the Unix epoch so no test ever reads the wall
+// clock, and a component that asks the window for the time sees this.
+func clockStart() time.Time { return time.Unix(1_000_000, 0) }
+
+// settles waits for a view to come to rest. It steps by frames rather
+// than one long stretch, because a wake landing mid-animation starts
+// another frame.
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	for i := 0; i < 250 && (tt.FrameRequested() || tt.Animating()); i++ {
+		tt.Advance(16 * time.Millisecond)
+	}
+	if tt.FrameRequested() || tt.Animating() {
 		t.Errorf("%s still moving", what)
 	}
 }
 
-// onMinute steps tt just past the next whole minute.
-func onMinute(tt *ui.Tester) {
-	n := tt.Now()
-	tt.Advance(time.Minute - time.Duration(n.Second())*time.Second - time.Duration(n.Nanosecond()) + 10*time.Millisecond)
-}
+// onMinute steps tt past the next whole minute: the clock starts at a fixed
+// second within the minute, so a whole minute always crosses one boundary.
+func onMinute(tt *ui.Tester) { tt.Advance(time.Minute) }
 
 // baseline fills Recent with Swipe, which datetime never plays.
 func baseline() []sound.Cue {

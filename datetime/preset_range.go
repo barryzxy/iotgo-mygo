@@ -45,44 +45,49 @@ func PresetRange(label string, start, end *time.Time, o PresetRangeOptions) ui.E
 	def(&o.From, "From")
 	def(&o.To, "To")
 	labels = append(labels, o.Custom)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	today := c.Now()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	lo, hi := dateState(start), dateState(end)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	custom := ui.NewSignal[bool](false)
+	// 自定义是唯一的一个开关：预设写两端日期，自定义才展开两个框。
+	custom := ui.NewSignal(false)
 	pick := len(o.Presets)
 	for i, p := range o.Presets {
-		if !custom.Peek() && sameDay(*end, today) && sameDay(*start, today.AddDate(0, 0, 1-p.Days)) {
+		if sameDay(hi.Peek(), today) && sameDay(lo.Peek(), today.AddDate(0, 0, 1-p.Days)) {
 			pick = i
 		}
 	}
-	return root.Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		choice.Segments(label, labels, &pick).OnChange(func() {
-			if custom.Set(pick == len(o.Presets)); !custom.Peek() {
-				*start, *end = onDay(today.AddDate(0, 0, 1-o.Presets[pick].Days), *start), onDay(today, *end)
-			}
-			root.SetChanged()
-			kit.Log("PresetRange", "picked", "index", pick)
-		})
-		if pick == len(o.Presets) {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-			ui.Row().Key("custom").Style(s.Gap(t.Space(2))).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)},
-				Exit: &ui.Motion{Collapse: true}}).Children(func() {
-				from := ui.DateInput(start).Label(o.From)
-				to := ui.DateInput(end).Label(o.To)
-				if kit.Changed(from, sound.Select) || kit.Changed(to, sound.Select) {
-					if dayBefore(*end, *start) {
-						*start, *end = onDay(*end, *start), onDay(*start, *end)
-					}
-					root.SetChanged()
-					kit.Log("PresetRange", "custom")
-				}
-			})
+	// 两头倒着挑时对调，日期照挑，钟点跟着原来那端走。
+	settle := func() {
+		if dayBefore(hi.Peek(), lo.Peek()) {
+			a, b := hi.Peek(), lo.Peek()
+			lo.Set(onDay(a, b))
+			hi.Set(onDay(b, a))
 		}
+		root.SetChanged()
+		kit.Log("PresetRange", "custom")
+	}
+	return root.Children(func() {
+		choice.Segments(label, labels, &pick).OnChange(func() {
+			// 分段控件在这一次通报之后才把选中项写进 pick，通报里读到的还是
+			// 正要退场的那个下标；挑日期的活推到下一拍再做，和
+			// data/density_switch 同一口径。
+			c := ui.Current()
+			c.After(0, func() {
+				custom.Set(pick == len(o.Presets))
+				if !custom.Peek() {
+					lo.Set(onDay(today.AddDate(0, 0, 1-o.Presets[pick].Days), lo.Peek()))
+					hi.Set(onDay(today, hi.Peek()))
+				}
+				root.SetChanged()
+				kit.Log("PresetRange", "picked", "index", pick)
+			})
+		})
+		ui.Show(custom.Get, func() {
+			ui.Row().Key("custom").Style(s.Gap(t.Space(2)), kit.Enter).Children(func() {
+				kit.Change(ui.DateInput(lo).Label(o.From), sound.Select, settle)
+				kit.Change(ui.DateInput(hi).Label(o.To), sound.Select, settle)
+			})
+		})
 	})
 }

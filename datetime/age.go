@@ -24,19 +24,31 @@ func Age(birth time.Time, o AgeOptions) ui.Element {
 		panic(fmt.Sprintf("datetime: Age needs a birth date before now, not %v", birth))
 	}
 	def(&o.Unit, "years")
-	years := now.Year() - birth.Year()
-	if now.Month() < birth.Month() || now.Month() == birth.Month() && now.Day() < birth.Day() {
-		years--
+	// whole 是这一刻的满年数，只在生日那一刻会变。
+	whole := func(at time.Time) int64 {
+		years := at.Year() - birth.Year()
+		if at.Month() < birth.Month() || at.Month() == birth.Month() && at.Day() < birth.Day() {
+			years--
+		}
+		return int64(years)
 	}
-	next := time.Date(birth.Year()+years+1, birth.Month(), birth.Day(), 0, 0, 0, 0, now.Location())
-	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-	c.After(next.Sub(now))
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	years := ui.NewSignal(whole(now))
+	// 下一个生日再算一次：满年数一年只变一次，不值得每秒醒来。
+	var arm func()
+	arm = func() {
+		at := c.Now()
+		next := time.Date(birth.Year()+int(whole(at))+1, birth.Month(), birth.Day(), 0, 0, 0, 0, at.Location())
+		c.After(next.Sub(at), func() {
+			years.Set(whole(c.Now()))
+			arm()
+		})
+	}
+	arm()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(2))).Role(ui.RoleText).
-		Label(fmt.Sprintf("%d %s", years, o.Unit))
+		Label(func() string { return fmt.Sprintf("%d %s", years.Get(), o.Unit) })
 	return root.Children(func() {
-		motion.RollingDigits(int64(years))
+		motion.RollingDigits(years.Get)
 		kit.Muted(o.Unit)
 	})
 }

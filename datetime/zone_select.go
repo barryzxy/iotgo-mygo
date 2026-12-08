@@ -23,13 +23,11 @@ type ZoneSelectOptions struct {
 
 // ZoneSelect picks a time zone from a filtered list.
 func ZoneSelect(label string, zone *string, o ZoneSelectOptions) ui.Element {
-	c := ui.Current()
 	if o.Zones == nil {
 		o.Zones = zones
 	}
-	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start)), s.Transform{Y: c.Theme().Space(2)}, 0)
+	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start)), s.Transform{Y: ui.Untrack(ui.Current().Theme).Space(2)}, 0)
 	return root.Children(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		choice.SearchDropdown(label, o.Zones, zone, o.Search).OnChange(func() {
 			root.SetChanged()
 			kit.Log("ZoneSelect", "picked")

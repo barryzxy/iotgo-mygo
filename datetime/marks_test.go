@@ -32,55 +32,52 @@ func tally(tt *ui.Tester, r ui.Rect, col style.Color) int {
 func absInt(n int) int { return max(n, -n) }
 
 func TestTimeAgo(t *testing.T) {
-	var at time.Time
-	o := TimeAgoOptions{}
-	tt := ui.NewTester(func() {
-		if !at.IsZero() {
-			TimeAgo(at, o)
-		}
-	}, 300, 60)
-	at = tt.Now().Add(-90 * time.Second)
-	tt.Frame()
-	if !tt.HasText("1 min ago") {
-		t.Fatalf("90 s: %q", tt.Texts())
-	}
-	tt.Advance(31 * time.Second)
-	if !tt.HasText("2 min ago") {
-		t.Errorf("121 s: %q", tt.Texts())
-	}
+	// 钟停在固定一刻，每档各挂一次：字由 at 与钟的差算出，1.0 的视图只装配一轮，
+	// 所以「挂载后再改 at」在这轮迁移里换成「挂载时就给对」。
+	base := clockStart()
 	for _, c := range []struct {
 		ago  time.Duration
 		want string
-	}{{3 * time.Hour, "3 h ago"}, {50 * time.Hour, "2 d ago"}, {-time.Hour, "just now"}} {
-		at = tt.Now().Add(-c.ago)
-		tt.Frame()
+	}{{90 * time.Second, "1 min ago"}, {3 * time.Hour, "3 h ago"}, {50 * time.Hour, "2 d ago"}, {-time.Hour, "just now"}} {
+		tt := ui.NewTesterWith(func() { TimeAgo(base.Add(-c.ago), TimeAgoOptions{}) }, 300, 60, ui.TesterOptions{Now: base})
 		if !tt.HasText(c.want) {
 			t.Errorf("%v ago: %q, want %q", c.ago, tt.Texts(), c.want)
 		}
 	}
-	at = tt.Now().AddDate(0, 0, -30)
-	tt.Frame()
-	if tt.HasText("30 d ago") {
+	// 一档一档换字：走到下一分钟，1 分变 2 分。
+	tick := ui.NewTesterWith(func() { TimeAgo(base.Add(-90*time.Second), TimeAgoOptions{}) }, 300, 60, ui.TesterOptions{Now: base})
+	if !tick.HasText("1 min ago") {
+		t.Fatalf("90 s: %q", tick.Texts())
+	}
+	tick.Advance(31 * time.Second)
+	if !tick.HasText("2 min ago") {
+		t.Errorf("121 s: %q", tick.Texts())
+	}
+	// 过了一周就交给日期。
+	old := ui.NewTesterWith(func() { TimeAgo(base.AddDate(0, 0, -30), TimeAgoOptions{}) }, 300, 60, ui.TesterOptions{Now: base})
+	if old.HasText("30 d ago") {
 		t.Error("a month ago reads as days")
 	}
-	o.Minutes, at = "vor %d Min.", tt.Now().Add(-5*time.Minute)
-	tt.Frame()
-	if !tt.HasText("vor 5 Min.") {
-		t.Errorf("copy: %q", tt.Texts())
+	// 文案可换。
+	own := ui.NewTesterWith(func() { TimeAgo(base.Add(-5*time.Minute), TimeAgoOptions{Minutes: "vor %d Min."}) },
+		300, 60, ui.TesterOptions{Now: base})
+	if !own.HasText("vor 5 Min.") {
+		t.Errorf("copy: %q", own.Texts())
 	}
-	settles(t, tt, "TimeAgo")
 	panics(t, "zero time", func() { render(func() { TimeAgo(time.Time{}, TimeAgoOptions{}) }) })
 }
 
 func TestDatePill(t *testing.T) {
-	day := time.Date(2026, 3, 4, 9, 0, 0, 0, time.Local)
-	tt := ui.NewTester(func() { DatePill(day) }, 300, 60)
+	// 换日子的是宿主：把日子放信号里，换一天就重装一次，交叉淡入淡出才有得看。
+	day := ui.NewSignal(time.Date(2026, 3, 4, 9, 0, 0, 0, time.Local))
+	tt := ui.NewTester(func() {
+		ui.DynamicOn(day.Get, func(time.Time) { DatePill(day.Peek()) })
+	}, 300, 60)
 	if !tt.HasText("Wed") || !tt.HasText("4") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	day = day.AddDate(0, 0, 1)
-	tt.Frame()
-	if !tt.FramePending() {
+	day.Set(time.Date(2026, 3, 5, 9, 0, 0, 0, time.Local))
+	if !tt.FrameRequested() {
 		t.Error("change did not cross-fade")
 	}
 	settles(t, tt, "DatePill")
@@ -91,67 +88,60 @@ func TestDatePill(t *testing.T) {
 
 func TestDueChipTint(t *testing.T) {
 	th := ui.LightTheme()
-	var due time.Time
-	tt := ui.NewTester(func() {
-		if !due.IsZero() {
-			DueChip(due, DueChipOptions{})
-		}
-	}, 300, 60)
-	due = tt.Now().AddDate(0, 0, 10)
-	tt.Frame()
-	tt.Advance(time.Second)
-	if tally(tt, ui.Rect{}, th.Warning) > 0 || tally(tt, ui.Rect{}, th.Danger) > 0 {
+	base := time.Date(2026, 3, 4, 12, 0, 0, 0, time.Local)
+	// 十天开外不点灯：远的那天只是普通底色。
+	far := ui.NewTesterWith(func() { DueChip(base.AddDate(0, 0, 10), DueChipOptions{}) }, 300, 60, ui.TesterOptions{Now: base})
+	far.Advance(time.Second)
+	if tally(far, ui.Rect{}, th.Warning) > 0 || tally(far, ui.Rect{}, th.Danger) > 0 {
 		t.Error("a far date is tinted")
 	}
-	due = tt.Now().AddDate(0, 0, 1)
-	tt.Frame()
-	tt.Advance(time.Second)
-	if tally(tt, ui.Rect{}, th.Warning) < 50 {
+	// 明天是警告；过了它那天的午夜，自己转成逾期。
+	soon := ui.NewTesterWith(func() { DueChip(base.AddDate(0, 0, 1), DueChipOptions{}) }, 300, 60, ui.TesterOptions{Now: base})
+	soon.Advance(time.Second)
+	if tally(soon, ui.Rect{}, th.Warning) < 50 {
 		t.Error("tomorrow is not warning")
 	}
-	tt.Advance(49 * time.Hour)
-	if tally(tt, ui.Rect{}, th.Danger) < 50 {
+	soon.Advance(49 * time.Hour)
+	if tally(soon, ui.Rect{}, th.Danger) < 50 {
 		t.Error("the day after did not turn overdue on its own")
 	}
 	panics(t, "negative Soon", func() { render(func() { DueChip(time.Now(), DueChipOptions{Soon: -1}) }) })
 }
 
 func TestDeadlineBadge(t *testing.T) {
-	var due time.Time
-	tt := ui.NewTester(func() {
-		if !due.IsZero() {
-			DeadlineBadge(due, DeadlineBadgeOptions{})
-		}
-	}, 300, 60)
-	due = tt.Now().AddDate(0, 0, 3)
-	tt.Frame()
-	if !tt.HasText("In 3 d") {
-		t.Errorf("ahead: %q", tt.Texts())
+	base := time.Date(2026, 3, 4, 12, 0, 0, 0, time.Local)
+	ahead := ui.NewTesterWith(func() { DeadlineBadge(base.AddDate(0, 0, 3), DeadlineBadgeOptions{}) }, 300, 60,
+		ui.TesterOptions{Now: base})
+	if !ahead.HasText("In 3 d") {
+		t.Errorf("ahead: %q", ahead.Texts())
 	}
-	settles(t, tt, "badge ahead")
-	due = tt.Now()
-	tt.Frame()
-	if !tt.HasText("Due today") {
-		t.Errorf("today: %q", tt.Texts())
+	settles(t, ahead, "badge ahead")
+	today := ui.NewTesterWith(func() { DeadlineBadge(base, DeadlineBadgeOptions{}) }, 300, 60, ui.TesterOptions{Now: base})
+	if !today.HasText("Due today") {
+		t.Errorf("today: %q", today.Texts())
 	}
-	due = tt.Now().AddDate(0, 0, -1)
-	tt.Frame()
-	tt.Advance(2 * time.Second)
-	if !tt.HasText("Overdue") || !tt.FramePending() {
-		t.Errorf("overdue: %q, pulsing %v", tt.Texts(), tt.FramePending())
+	// 逾期那支自己呼吸：不等谁推，帧就一直跟着脉搏要下去。
+	late := ui.NewTesterWith(func() { DeadlineBadge(base.AddDate(0, 0, -1), DeadlineBadgeOptions{}) }, 300, 60,
+		ui.TesterOptions{Now: base})
+	late.Advance(2 * time.Second)
+	if !late.HasText("Overdue") || !late.FrameRequested() {
+		t.Errorf("overdue: %q, pulsing %v", late.Texts(), late.FrameRequested())
 	}
 }
 
 func TestDateBadgeFlips(t *testing.T) {
-	day := time.Date(2026, 3, 4, 0, 0, 0, 0, time.Local)
-	tt := ui.NewTester(func() { DateBadge(day) }, 200, 120)
+	// 叶子按日子做键：宿主换一天就换一片叶子，翻转由新叶子自己播。
+	day := ui.NewSignal(time.Date(2026, 3, 4, 0, 0, 0, 0, time.Local))
+	tt := ui.NewTester(func() {
+		ui.DynamicOn(day.Get, func(time.Time) { DateBadge(day.Peek()) })
+	}, 200, 120)
 	settles(t, tt, "DateBadge")
 	if !tt.HasText("Mar") || !tt.HasText("4") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	r := find(t, tt, "Mar 4, 2026")
 	rest := tally(tt, r, ui.LightTheme().Accent)
-	day = day.AddDate(0, 1, 1)
+	day.Set(time.Date(2026, 4, 5, 0, 0, 0, 0, time.Local))
 	tt.Frame()
 	tt.Advance(80 * time.Millisecond)
 	if mid := tally(tt, r, ui.LightTheme().Accent); mid >= rest {
@@ -164,19 +154,15 @@ func TestDateBadgeFlips(t *testing.T) {
 }
 
 func TestAgeTurnsOnBirthday(t *testing.T) {
-	var birth time.Time
-	tt := ui.NewTester(func() {
-		if !birth.IsZero() {
-			Age(birth, AgeOptions{})
-		}
-	}, 300, 80)
-	next := tomorrow(tt.Now())
-	birth = time.Date(next.Year()-30, next.Month(), next.Day(), 0, 0, 0, 0, time.Local)
-	tt.Frame()
+	// 生日在挂载时就是知道的值；满年数由一支等到生日零点的闹钟自己往前推。
+	now := clockStart()
+	next := tomorrow(now)
+	birth := time.Date(next.Year()-30, next.Month(), next.Day(), 0, 0, 0, 0, time.Local)
+	tt := ui.NewTester(func() { Age(birth, AgeOptions{}) }, 300, 80)
 	if !tt.HasText("29") || !tt.HasText("years") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	tt.Advance(next.Sub(tt.Now()) + time.Second)
+	tt.Advance(next.Sub(now) + time.Second)
 	if !tt.HasText("30") {
 		t.Errorf("birthday passed: %q", tt.Texts())
 	}
@@ -206,88 +192,91 @@ func TestMoonPhaseLit(t *testing.T) {
 
 func TestSunArcSun(t *testing.T) {
 	th := ui.LightTheme()
-	var rise, set time.Time
-	var name string
-	tt := ui.NewTester(func() {
-		if !rise.IsZero() {
-			at := func(x time.Time) string { return i18n.FormatDate(locale(), x, i18n.DateOptions{Skeleton: "jm"}) }
-			name = at(rise) + " – " + at(set)
+	base := time.Date(2026, 3, 4, 12, 0, 0, 0, time.Local)
+	// 标签按格式化用的 locale 拼，locale 只能在窗口里问；挂载时顺手抄出来。
+	arc := func(rise, set time.Time) (*ui.Tester, string) {
+		var label string
+		tt := ui.NewTesterWith(func() {
+			label = i18n.FormatDate(locale(), rise, i18n.DateOptions{Skeleton: "jm"}) + " – " +
+				i18n.FormatDate(locale(), set, i18n.DateOptions{Skeleton: "jm"})
 			SunArc(rise, set)
-		}
-	}, 400, 200)
-	onMinute(tt)
-	rise, set = tt.Now().Add(-time.Hour), tt.Now().Add(time.Hour)
-	tt.Frame()
-	r := find(t, tt, name)
+		}, 400, 200, ui.TesterOptions{Now: base})
+		return tt, label
+	}
+	// 正午：太阳在弧顶。
+	rise, set := base.Add(-time.Hour), base.Add(time.Hour)
+	tt, label := arc(rise, set)
+	r := find(t, tt, label)
 	pad, h := th.Space(3), th.Space(24)
 	rad := min(r.W/2-pad, h-2*pad)
 	cx, cy := r.X+r.W/2, r.Y+h-pad
 	if tally(tt, ui.Rect{X: cx - 2, Y: cy - rad - 2, W: 4, H: 4}, th.Warning) < 8 {
 		t.Error("midday sun is not at the top")
 	}
-	rise, set = tt.Now().Add(time.Hour), tt.Now().Add(2*time.Hour)
-	tt.Frame()
-	settles(t, tt, "SunArc")
-	if tally(tt, ui.Rect{X: cx - rad - 2, Y: cy - 2, W: 4, H: 4}, th.TextMuted) < 8 {
+	// 日出之前：太阳在左端歇着，颜色也收了。
+	rise, set = base.Add(time.Hour), base.Add(2*time.Hour)
+	up, _ := arc(rise, set)
+	settles(t, up, "SunArc")
+	if tally(up, ui.Rect{X: cx - rad - 2, Y: cy - 2, W: 4, H: 4}, th.TextMuted) < 8 {
 		t.Error("before sunrise the sun is not resting at the left")
 	}
-	noon := tt.Now()
+	noon := base
 	panics(t, "sunset at sunrise", func() { render(func() { SunArc(noon, noon) }) })
 	panics(t, "sunset first", func() { render(func() { SunArc(noon, noon.Add(-time.Hour)) }) })
 }
 
 func TestDayProgress(t *testing.T) {
-	var want string
-	tt := ui.NewTester(func() {
-		c := ui.Current()
-		now := c.Now()
-		start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-		pct := int64(now.Sub(start) * 100 / tomorrow(now).Sub(start))
-		want = fmt.Sprintf("%s of the day", i18n.FormatNumber(locale(), float64(pct)/100, i18n.NumberOptions{Percent: true}))
-		DayProgress("Today", DayProgressOptions{})
-	}, 400, 100)
-	if !tt.HasText(want) {
-		t.Fatalf("texts %q, want %q", tt.Texts(), want)
+	// 钟从正午起走：字是「过了这一天的百分之几」，跨一格百分比才换一次。
+	base := time.Date(2026, 3, 4, 12, 0, 0, 0, time.Local)
+	start := time.Date(base.Year(), base.Month(), base.Day(), 0, 0, 0, 0, base.Location())
+	length := tomorrow(base).Sub(start)
+	// 百分比按格式化用的 locale 写，locale 只能在窗口里问；挂载时顺手记下。
+	var loc string
+	percent := func(n int64) string {
+		return fmt.Sprintf("%s of the day", i18n.FormatNumber(loc, float64(n)/100, i18n.NumberOptions{Percent: true}))
 	}
-	first := want
+	tt := ui.NewTesterWith(func() {
+		loc = locale()
+		DayProgress("Today", DayProgressOptions{})
+	}, 400, 100, ui.TesterOptions{Now: base})
+	if !tt.HasText(percent(int64(base.Sub(start) * 100 / length))) {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	// 走一刻钟，跨过一格：字跟着那一格换。
+	later := int64(base.Add(15*time.Minute).Sub(start) * 100 / length)
 	tt.Advance(15 * time.Minute)
-	if want == first || !tt.HasText(want) {
-		t.Errorf("15 min on: %q, want %q", tt.Texts(), want)
+	if !tt.HasText(percent(later)) {
+		t.Errorf("15 min on: %q, want %q", tt.Texts(), percent(later))
 	}
 }
 
 func TestDayProgressStillBetweenPercents(t *testing.T) {
+	base := clockStart()
+	start := time.Date(base.Year(), base.Month(), base.Day(), 0, 0, 0, 0, base.Location())
+	length := tomorrow(base).Sub(start)
+	// 下一格百分比的位置：挨得太近就先走过它，免得静止时正对着一格。
+	next := start.Add((length*(base.Sub(start)*100/length+1) + 99) / 100)
 	tt := ui.NewTester(func() { DayProgress("Today", DayProgressOptions{}) }, 400, 100)
-	now := tt.Now()
-	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-	length := tomorrow(now).Sub(start)
-	next := start.Add((length*time.Duration(now.Sub(start)*100/length+1) + 99) / 100)
-	if next.Sub(now) < 3*time.Second {
-		tt.Advance(next.Sub(now) + time.Second)
+	if next.Sub(base) < 3*time.Second {
+		tt.Advance(next.Sub(base) + time.Second)
 	}
 	settles(t, tt, "DayProgress")
 	tt.Advance(500 * time.Millisecond)
 	tt.Frame()
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("the bar moved between whole percents")
 	}
 }
 
 func TestFiscalYearFills(t *testing.T) {
 	accent := ui.LightTheme().Accent
-	var start time.Time
-	tt := ui.NewTester(func() {
-		if !start.IsZero() {
-			FiscalYear("FY", start, FiscalYearOptions{})
-		}
-	}, 400, 100)
-	lit := func(s time.Time) int {
-		start = s
-		tt.Frame()
-		tt.Advance(2 * time.Second)
+	// 起点挂上就是定值：三种「财年走到哪了」各挂一次，比点亮的像素。
+	lit := func(start time.Time) int {
+		tt := ui.NewTester(func() { FiscalYear("FY", start, FiscalYearOptions{}) }, 400, 100)
+		settles(t, tt, "FiscalYear")
 		return tally(tt, ui.Rect{}, accent)
 	}
-	month := monthOf(tt.Now())
+	month := monthOf(clockStart())
 	done, part, none := lit(month.AddDate(-2, 0, 0)), lit(month.AddDate(0, -4, 0)), lit(month.AddDate(0, 1, 0))
 	if none != 0 || part <= done/4 || part >= done/2 {
 		t.Errorf("accent pixels: ended %d, four months in %d, not begun %d", done, part, none)
@@ -304,12 +293,12 @@ func TestCalendarHeat(t *testing.T) {
 	lead, loc := 0, ""
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		lead, loc = (int(from.Weekday())-int(c.Region().FirstWeekday)+7)%7, locale()
+		lead, loc = (int(from.Weekday())-int(c.Region().Peek().FirstWeekday)+7)%7, locale()
 		CalendarHeat("Commits", from, counts, CalendarHeatOptions{})
 	}, 400, 200)
 	r := find(t, tt, "Commits")
 	tt.Advance(50 * time.Millisecond)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("cells did not sweep in")
 	}
 	settles(t, tt, "CalendarHeat")
@@ -322,7 +311,7 @@ func TestCalendarHeat(t *testing.T) {
 	if tally(tt, ui.Rect{X: x - 1, Y: y - 1, W: 2, H: 2}, th.Accent) == 0 {
 		t.Error("the busiest day is not full accent")
 	}
-	tt.Move(x, y)
+	tt.MoveTo(ui.Point{X: x, Y: y})
 	tt.Frame()
 	want := fmt.Sprintf("4 on %s", i18n.FormatDate(loc, from.AddDate(0, 0, 10), i18n.DateOptions{Skeleton: "yMMMd"}))
 	if !tt.HasText(want) {

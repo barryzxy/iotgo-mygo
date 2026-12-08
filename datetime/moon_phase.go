@@ -31,15 +31,16 @@ func MoonPhase(day time.Time, o MoonPhaseOptions) ui.Element {
 		o.Names = [8]string{"New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon",
 			"Waning gibbous", "Last quarter", "Waning crescent"}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cycles := day.Sub(newMoon).Hours() / 24 / synodic
 	name := o.Names[int((cycles-math.Floor(cycles))*8+0.5)%8]
 	size := t.Space(16)
 	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(name).Tooltip(name)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	shown := float64(ui.AnimateTo(func() float32 { return float32(cycles) }, ui.Smooth).Get())
+	// 入场时月面从零扫到今天的角度：插值自己带着走，effect 盯它重画。
+	shown := ui.AnimateTo(func() float32 { return float32(cycles) }, ui.Smooth)
+	ui.Effect(func() { _ = shown.Get(); root.Repaint() })
 	return kit.Arrive(root, s.Transform{Scale: 0.8}, 0).Draw(func(p *ui.Painter, r ui.Rect) {
-		f := shown - math.Floor(shown)
+		f := float64(shown.Peek()) - math.Floor(float64(shown.Peek()))
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-1
 		var disc ui.Path
 		p.FillPath(disc.Circle(cx, cy, rad), s.Palette.Surface)

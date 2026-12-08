@@ -135,20 +135,20 @@ var migrated1_0 = map[string]bool{
 	// 入场与脉冲改用绘制期的时钟（kit.Ramp/kit.Cycle），悬停读数交给信号
 	// 加 DynamicOn，状态变更由宿主重建，测试夹具也补了 rebuilt。
 	"dashboard": true,
-	// 数据件：主题与方向在装配时经 Untrack 读一次，宿主指针经 host/bind 镜像
-	// 成信号；选择不再重建整列（Peek + 列表自己的游标信号），列的正文放进
-	// Dynamic 跟随折叠，腾挪与跳动的位姿势交给 LivePose，测试按 1.0 的按键、
-	// 双击与「按下即选中」改写。
+	// 数据件：主题与方向经 Untrack 读一次，宿主指针镜像成信号；选列不重建，
+	// 正文交给 Dynamic 跟着折叠，腾挪位姿势走 LivePose。
 	"data": true,
-	// 开发工具件：主题走 Untrack，宿主指针经 ptr* 镜像成信号；Draw 里的入场
-	// 进度一律 Peek，再由 follow 的 Effect 要重绘；选中项与页签走 Dynamic，
-	// 信号读在 Dynamic 自己那段（Children 闭包里读会被 vet 拦），测试按点击
-	// 后断言状态改写。
+	// 开发工具件：主题走 Untrack，指针镜像成信号；Draw 里只 Peek 再由 Effect
+	// 要重绘，选中项与页签走 Dynamic（Children 闭包里读会被 vet 拦）。
 	"devtools": true,
-	// 桌面件：主题经 theme() 的 Untrack 读一次，宿主指针经 host/bind 镜像成
-	// 信号；绘制里的进度条按定值画，折叠转角绑信号本身，测试按 1.0 的点击、
-	// 双击与「宿主重画后按下落空」改写。
+	// 桌面件：主题经 theme() 的 Untrack 读一次，指针镜像成信号；绘制里的
+	// 进度条按定值画，折叠转角绑信号本身。
 	"desktop": true,
+	// 复合件：装配期读一次主题，交互态走信号，mygo vet 与三条守卫零命中。
+	"components": true,
+	// 日期件：主题与区域经 Untrack/Peek 读一次，宿主时刻经信号镜像；轮子只在
+	// 外部换档时重排（焦点留得住），绘制里的针与环只 Peek、由 Effect 补帧。
+	"datetime": true,
 }
 
 // checkImports enforces downward imports between module packages.
