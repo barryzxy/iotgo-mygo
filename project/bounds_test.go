@@ -2,6 +2,7 @@ package project
 
 import (
 	"fmt"
+	"image/color"
 	"testing"
 	"time"
 
@@ -10,7 +11,7 @@ import (
 )
 
 // narrow lays view out 320 DIP wide, padded 10.
-func narrow(view func(c *ui.Context)) func(c *ui.Context) {
+func narrow(view func()) func() {
 	return padded(func() { ui.Column().Style(s.Width(320)).Children(func() { view() }) })
 }
 
@@ -31,9 +32,9 @@ func TestTimelineShrinkNeverGrows(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("Spike")
 	x, y := r.X+r.W+60, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Move(x-20, y)
-	tt.Release(x-20, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x - 20, Y: y})
+	tt.Release(ui.Point{X: x - 20, Y: y})
 	tt.Frame()
 	if tasks[0].End > 0.11 {
 		t.Errorf("a shrink grew the span to %v", tasks[0].End)
@@ -44,10 +45,7 @@ func TestBoardNoOpDropReportsNothing(t *testing.T) {
 	lanes := []Lane{{Title: "To do", Cards: []Task{{ID: "a", Title: "Alpha"}, {ID: "b", Title: "Beta"}}}}
 	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Board(&lanes, BoardOptions{}).Changed() {
-			changes++
-		}
+		Board(&lanes, BoardOptions{}).OnChange(func() { changes++ })
 	}), 500, 400)
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
@@ -93,20 +91,18 @@ func TestBurndownAxisFits(t *testing.T) {
 	}
 }
 
-func TestRoadmapCurrentAnimates(t *testing.T) {
+func TestRoadmapMarksCurrentQuarter(t *testing.T) {
 	quarters := []Quarter{{Label: "Q3", Items: []string{"Trips"}}, {Label: "Q4", Items: []string{"Sync"}}}
-	current := "Q3"
-	tt := ui.NewTester(padded(func() { Roadmap(quarters, RoadmapOptions{Current: current}) }), 600, 300)
-	settles(t, tt)
-	r, _ := tt.Find("Q4")
-	x, y := int(r.X)-4, int(r.Y+r.H/2)
-	current = "Q4"
-	tt.Frame()
-	tt.Advance(16 * time.Millisecond)
-	mid := tt.Image().RGBAAt(x, y)
-	settles(t, tt)
-	if end := tt.Image().RGBAAt(x, y); mid == end {
-		t.Errorf("the current quarter's fill jumped to %v", end)
+	// Current 是装配期定的值：1.0 的视图不重跑，改它不会换来一段过渡，所以比
+	// 两次装配的着色，验当前那一列确实被单独染出来。
+	tint := func(current string) color.RGBA {
+		tt := ui.NewTester(padded(func() { Roadmap(quarters, RoadmapOptions{Current: current}) }), 600, 300)
+		settles(t, tt)
+		r, _ := tt.Find("Q4")
+		return tt.Image().RGBAAt(int(r.X)-4, int(r.Y+r.H/2))
+	}
+	if tint("Q4") == tint("Q3") {
+		t.Errorf("the current quarter is not tinted apart: %v", tint("Q4"))
 	}
 }
 
@@ -148,7 +144,7 @@ func TestBurndownLongLabelsStayApart(t *testing.T) {
 }
 
 func TestSprintHeaderCountsFromDayOne(t *testing.T) {
-	now := time.Now()
+	now := testerNow()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	for _, tc := range []struct {
 		start time.Time

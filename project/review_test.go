@@ -16,9 +16,9 @@ func TestBoardSameColumnAndDuplicates(t *testing.T) {
 	click(t, tt, "Add card")
 	r, _ := tt.Find("Fix")
 	zone, _ := tt.Find("Todo")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(zone.X+zone.W/2, zone.Y+zone.H+20)
-	tt.Release(zone.X+zone.W/2, zone.Y+zone.H+20)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
+	tt.Release(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
 	tt.Frame()
 	if len(lanes[0].Cards) != 3 || lanes[0].Cards[0].ID != "f1" || lanes[1].Cards[0].ID != "f2" {
 		t.Errorf("same-column state %v", lanes)
@@ -31,9 +31,9 @@ func TestBoardSourceIdentity(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("Fix")
 	zone, _ := tt.Find("C")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(zone.X+zone.W/2, zone.Y+zone.H+20)
-	tt.Release(zone.X+zone.W/2, zone.Y+zone.H+20)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
+	tt.Release(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
 	tt.Frame()
 	if len(lanes[0].Cards) != 0 || len(lanes[1].Cards) != 1 || len(lanes[2].Cards) != 1 || lanes[2].Cards[0].ID != "a" {
 		t.Errorf("wrong source moved: %v", lanes)
@@ -118,17 +118,26 @@ func TestTaskRowUnchecked(t *testing.T) {
 }
 
 func TestBurndownRoadmapMotion(t *testing.T) {
-	points := []BurndownPoint{{Day: "Mon", Remaining: 10, Ideal: 10}, {Day: "Tue", Remaining: 5, Ideal: 5}}
-	tt := ui.NewTester(padded(func() { Burndown(points, BurndownOptions{}) }), 500, 250)
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("burndown has no motion")
-	}
-	quarters := []Quarter{{Label: "Q1", Items: []string{"UI refresh"}}}
-	other := ui.NewTester(padded(func() { Roadmap(quarters, RoadmapOptions{}) }), 500, 220)
-	other.Frame()
-	if !other.FramePending() {
-		t.Error("roadmap has no motion")
+	// 1.0 的入场动画只给「后插进已布局父件」的元素，装配那一轮是静止的，所以
+	// 各自先空转一帧再显示出来，验进门时会动。
+	for name, fn := range map[string]func(){
+		"burndown": func() {
+			Burndown([]BurndownPoint{{Day: "Mon", Remaining: 10, Ideal: 10}, {Day: "Tue", Remaining: 5, Ideal: 5}}, BurndownOptions{})
+		},
+		"roadmap": func() {
+			Roadmap([]Quarter{{Label: "Q1", Items: []string{"UI refresh"}}}, RoadmapOptions{})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			show := ui.NewSignal(false)
+			tt := ui.NewTester(padded(func() { ui.Show(show, fn) }), 500, 250)
+			tt.Frame()
+			show.Set(true)
+			tt.Frame()
+			if !tt.FrameRequested() && !tt.Animating() {
+				t.Errorf("%s has no motion", name)
+			}
+		})
 	}
 }
 

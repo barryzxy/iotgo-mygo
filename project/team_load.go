@@ -61,18 +61,12 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 		seen := view.LayoutBounds().W
 		kit.Settle(view, []float32{seen}, func() []float32 { return []float32{view.LayoutBounds().W} })
 		view.Children(func() {
-			// TODO(mygo 1.0): .Width(max(seen, t.Space(32)+float32(n)*(cell+t.Space(1)))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			grid := ui.Column().Style(s.Width(max(seen, t.Space(32)+float32(n)*(cell+t.Space(1)))), s.Gap(t.Space(1)), s.Padding(t.Space(3)))
 			grid.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
-					// TODO(mygo 1.0): .Width(t.Space(26)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(s.Width(t.Space(26)), s.NoShrink(true))
 					for i, name := range o.Weeks {
 						ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Justify(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(name).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 						}).Key(i)
 					}
@@ -80,28 +74,18 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 				for i, week := range weeks {
 					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Key(week.Person)
 					kit.Stagger(grid, row, i).Children(func() {
-						// TODO(mygo 1.0): .Width(t.Space(26)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(t.Space(26)), s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							display.Avatar(week.Person, nil).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.FontSize(t.Rem(0.5)))
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(week.Person).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						})
 						for j, load := range week.Loads {
-							c.Key(j)
 							ink, alpha := s.Palette.Accent, 0.08+0.42*float32(load)
 							if load > 1 {
 								ink, alpha = s.Palette.Danger, 0.3+0.2*float32(load-1)
 							}
-							// TODO(mygo 1.0): .MinWidth(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Height(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Height(t.Space(8)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1)))
-							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+							// 格子以列号当身份，Key 挂在构造上。
+							box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Height(t.Space(8)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1))).Key(j)
 							box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(alpha) }, ui.Smooth).Get)).Children(func() {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(load*100))).Style(s.FontSize(t.Rem(0.62)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 							})
 						}

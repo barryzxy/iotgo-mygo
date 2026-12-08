@@ -135,10 +135,10 @@ func TestWhiteboard(t *testing.T) {
 	r, _ := tt.Find("Idea")
 	before := baseline()
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	t.Logf("rect %v focused %v", r, tt.Focused("Idea"))
-	tt.Move(x+40, y+20)
-	tt.Release(x+40, y+20)
+	tt.MoveTo(ui.Point{X: x + 40, Y: y + 20})
+	tt.Release(ui.Point{X: x + 40, Y: y + 20})
 	tt.Frame()
 	if notes[0].X <= 0.1 || notes[0].Y <= 0.1 {
 		t.Errorf("note did not move: %+v", notes[0])
@@ -228,7 +228,7 @@ func TestQuickAdd(t *testing.T) {
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add")
-	if !created || due.IsZero() || due.Day() != time.Now().AddDate(0, 0, 1).Day() {
+	if !created || due.IsZero() || due.Day() != testerNow().AddDate(0, 0, 1).Day() {
 		t.Errorf("created %v due %v", created, due)
 	}
 	cues(t, before, sound.Pop)

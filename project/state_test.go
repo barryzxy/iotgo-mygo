@@ -14,8 +14,8 @@ func TestTimelineStationaryTrack(t *testing.T) {
 	r, _ := tt.Find("Task")
 	before := baseline()
 	x, y := r.X+r.W+50, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Release(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
 	if tasks[0].End != 0.11 {
 		t.Errorf("stationary press resized to %v", tasks[0].End)
@@ -33,9 +33,9 @@ func TestBoardDuplicateSourceIndex(t *testing.T) {
 	r = other
 	r.Y = other.Y + (other.Y - first.Y)
 	zone, _ := tt.Find("B")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(zone.X+zone.W/2, zone.Y+zone.H+20)
-	tt.Release(zone.X+zone.W/2, zone.Y+zone.H+20)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
+	tt.Release(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
 	tt.Frame()
 	if len(lanes[0].Cards) != 2 || lanes[0].Cards[0].ID != "f1" || lanes[0].Cards[1].ID != "o" || lanes[1].Cards[0].ID != "f3" {
 		t.Errorf("wrong duplicate removed: %v", lanes[0].Cards)
@@ -43,7 +43,7 @@ func TestBoardDuplicateSourceIndex(t *testing.T) {
 }
 
 func TestSprintHeaderNextChange(t *testing.T) {
-	now := time.Now()
+	now := testerNow()
 	midnight := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, now.Location())
 	start, end := now.Add(-24*time.Hour), midnight.AddDate(0, 0, 1).Add(time.Hour)
 	tt := ui.NewTester(padded(func() {
@@ -68,7 +68,10 @@ func TestTimeTrackerResume(t *testing.T) {
 	click(t, tt, "Stop")
 	previous := total
 	tt.Advance(time.Second)
+	// 1.0 的视图只装配一次：宿主把 running 拨真，得重搭一个才看得见。
 	running = true
+	tt = ui.NewTester(padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 180)
+	// 只画一帧：settles 会推进两秒，那段时间算进新开的这一轮，读数就超了。
 	tt.Frame()
 	tt.Advance(100 * time.Millisecond)
 	click(t, tt, "Stop")

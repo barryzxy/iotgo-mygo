@@ -1,6 +1,7 @@
 package project
 
 import (
+	"fmt"
 	"math"
 	"time"
 
@@ -25,79 +26,112 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 	def(&o.Running, "Running")
 	def(&o.Paused, "Paused")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	started := ui.NewSignal(time.Time{})
-	wasRunning := ui.NewSignal[bool](*running)
-	if *running != wasRunning.Peek() {
-		if *running {
-			*started = c.Now()
+	// 起停与起始时刻各一条信号：宿主 *bool 经 ptrBool 映射过来，发起时刻自己
+	// 持有；读数、圆环色、tag 与按钮脸都读它们。
+	runningSig := ptrBool(running)
+	startedSig := ui.NewSignal(time.Time{})
+	if runningSig.Peek() && startedSig.Peek().IsZero() {
+		startedSig.Set(c.Now())
+	}
+	// 走秒：跑着时推 tick，读数的 memo 盯它；停机后 arm 不再排下一次，
+	// 关机时用 OnCleanup 撤掉还没到的那一次。
+	tick := ui.NewSignal(0)
+	var cancel func()
+	var arm func()
+	arm = func() {
+		// 先撤旧的一颗：停机再开机时，上一次排的定时器若还在，会多推一格。
+		if cancel != nil {
+			cancel()
+			cancel = nil
 		}
-		wasRunning.Set(*running)
+		if !runningSig.Peek() {
+			return
+		}
+		// 读数只显示整秒，所以下一次刷新要落在「存量 + 已跑」跨过整秒的那一刻，
+		// 而不是固定一秒之后：固定一格会在半秒处读一次（1.5s 存 + 1.5s 跑只剩 2 秒）。
+		// 余数分开取模再相加，免得存量逼近上限时相加溢出。
+		rem := (*total%time.Second + c.Now().Sub(startedSig.Peek())%time.Second) % time.Second
+		cancel = c.After(time.Second-rem, func() {
+			tick.Set(tick.Peek() + 1)
+			arm()
+		})
 	}
-	if *running && (*started).IsZero() {
-		*started = c.Now()
-	}
+	arm()
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
 	// Seconds add without overflow; Durations near the limit would not.
-	secs := int64(*total / time.Second)
-	if *running {
-		elapsed := c.Now().Sub(*started)
-		frac := *total%time.Second + elapsed%time.Second
-		secs += int64(elapsed/time.Second) + int64(frac/time.Second)
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(time.Second - frac%time.Second)
-	}
-	ink := t.TextMuted.Mix(t.Success, unit(*running))
-	root.Children(func() {
-		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(root.AnimateColor("tint", ink, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.14) }, ui.Snappy).Get), s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)).
-			Children(func() { glyph("timer", 18) })
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(o.Task).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-				state := o.Paused
-				if *running {
-					state = o.Running
-				}
-				kit.Arrive(tag(state, ink), s.Transform{Scale: 0.8}, 0).Key(*running)
-			})
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Textf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60).Style(s.Font("monospace"), s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold))
-		})
-		name, icon, fill := o.Start, "play", s.Palette.Accent
-		if *running {
-			name, icon, fill = o.Stop, "square", s.Palette.Danger
+	clock := ui.NewMemo(func() string {
+		tick.Get()
+		secs := int64(*total / time.Second)
+		if runningSig.Get() {
+			elapsed := c.Now().Sub(startedSig.Get())
+			frac := *total%time.Second + elapsed%time.Second
+			secs += int64(elapsed/time.Second) + int64(frac/time.Second)
 		}
-		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))).Key("toggle")
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill.Mix(t.Text, 0.12*unit(b.Hovered())) }, ui.Snappy).Get))
-		b.Children(func() {
-			kit.Arrive(glyph(icon, 16), s.Transform{Scale: 0.5, Rotate: -45}, 0).Key(icon)
+		return fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)
+	})
+	ink := ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Success, unit(runningSig.Get())) }, ui.Snappy)
+	root.Children(func() {
+		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(func() s.Color { return ink.Get().Alpha(0.14) }), s.TextColor(ink.Get)).
+			Children(func() { glyph("timer", 18) })
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				ui.Text(o.Task).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+				// 跑/停以 Show 换那颗 tag，各用当场的墨色，别在装配时定死。
+				ui.Show(func() bool { return runningSig.Get() }, func() {
+					kit.Arrive(tag(o.Running, t.Success), s.Transform{Scale: 0.8}, 0)
+				}, func() {
+					tag(o.Paused, t.TextMuted)
+				})
+			})
+			ui.Text(clock).Style(s.Font("monospace"), s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold))
 		})
-		// TODO(mygo 1.0): this handler changes *total, *running, *started, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		// 标签跟着开关走：跑着时这颗按钮说的是「停」，否则「开始」。
+		// 旧写法把 o.Start 钉死，点了开始就再也找不到「停」。
+		b := kit.Press(ui.ButtonBase().Label(func() string {
+			if runningSig.Get() {
+				return o.Stop
+			}
+			return o.Start
+		}).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))).Key("toggle")
+		bHot := kit.
+			Hover(b)
+
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			fill := s.Palette.Accent
+			if runningSig.Get() {
+				fill = s.Palette.Danger
+			}
+			return fill.Mix(t.Text, 0.12*unit(bHot.Get()))
+		}, ui.Snappy).Get))
+		b.Children(func() {
+			ui.Show(func() bool { return runningSig.Get() }, func() {
+				kit.Arrive(glyph("square", 16), s.Transform{Scale: 0.5, Rotate: -45}, 0)
+			}, func() {
+				kit.Arrive(glyph("play", 16), s.Transform{Scale: 0.5, Rotate: -45}, 0)
+			})
+		})
 		b.OnClick(func() {
-			if *running {
-				elapsed := c.Now().Sub(*started)
+			if runningSig.Peek() {
+				elapsed := c.Now().Sub(startedSig.Peek())
 				if elapsed > time.Duration(math.MaxInt64)-*total {
 					panic("project: TimeTracker total overflow")
 				}
 				*total += elapsed
-				*running = false
+				runningSig.Set(false)
 			} else {
-				*started = c.Now()
-				*running = true
+				startedSig.Set(c.Now())
+				runningSig.Set(true)
 			}
-			root.SetChanged()
+			// 开关拨完统一排定时器：停机时 arm 会先撤掉还挂着的那颗，开机时再排新的。
+			arm()
+			tick.Set(tick.Peek() + 1)
 			sound.Play(sound.Toggle)
-			kit.Log("TimeTracker", "toggled", "running", *running)
+			kit.Log("TimeTracker", "toggled", "running", runningSig.Peek())
 		})
 	})
 	return root

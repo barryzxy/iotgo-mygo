@@ -3,7 +3,6 @@ package project
 import (
 	"fmt"
 	"math"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -13,7 +12,7 @@ import (
 )
 
 // panics wants a panic whose message holds want.
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -31,17 +30,17 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 		t.Fatalf("%q missing", name)
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
 }
 
 func drag(tt *ui.Tester, from, to ui.Rect) {
-	tt.Press(from.X+from.W/2, from.Y+from.H/2)
-	tt.Move(to.X+to.W/2, to.Y+to.H/2)
-	tt.Release(to.X+to.W/2, to.Y+to.H/2)
+	tt.Press(ui.Point{X: from.X + from.W/2, Y: from.Y + from.H/2}, 0)
+	tt.MoveTo(ui.Point{X: to.X + to.W/2, Y: to.Y + to.H/2})
+	tt.Release(ui.Point{X: to.X + to.W/2, Y: to.Y + to.H/2})
 	tt.Frame()
 }
 
@@ -82,22 +81,24 @@ func TestPickersKeepIdentityAcrossReorder(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Assignee(people, &selected, AssigneeOptions{}) }), 500, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Maya Chen", func() { people[0], people[1] = people[1], people[0] })
-	if selected != -1 {
+	// 1.0 的行不随宿主换序而挪：按下去的是 Maya 那一行，松手仍算 Maya，
+	// 落盘按名字找到它换位后的下标，而不是装配时的 0。
+	if selected != 1 {
 		t.Errorf("Assignee picked %d after a reorder", selected)
 	}
 	labels, on := []string{"Mobile", "Backend"}, []bool{false, false}
 	tt = ui.NewTester(padded(func() { Labels(labels, &on) }), 500, 200)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mobile", func() { labels[0], labels[1] = labels[1], labels[0] })
-	if slices.Contains(on, true) {
-		t.Errorf("Labels toggled a moved label: %v", on)
+	if !on[1] || on[0] {
+		t.Errorf("Labels toggled %v after a reorder, want the moved label", on)
 	}
 	items := []Subtask{{Title: "Cache"}, {Title: "Queue"}}
 	tt = ui.NewTester(padded(func() { Subtasks(&items, SubtasksOptions{}) }), 500, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Cache", func() { items[0], items[1] = items[1], items[0] })
-	if items[0].Done || items[1].Done {
-		t.Errorf("Subtasks toggled a moved item: %v", items)
+	if !items[1].Done || items[0].Done {
+		t.Errorf("Subtasks toggled %v after a reorder, want the moved item", items)
 	}
 }
 
@@ -111,7 +112,7 @@ func TestPickerChecks(t *testing.T) {
 }
 
 func TestSprintHeaderStates(t *testing.T) {
-	now := time.Now()
+	now := testerNow()
 	midnight := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, now.Location())
 	far := time.Date(2500, 1, 1, 0, 0, 0, 0, time.UTC)
 	today := time.Date(now.UTC().Year(), now.UTC().Month(), now.UTC().Day(), 0, 0, 0, 0, time.UTC)
@@ -154,11 +155,11 @@ func TestTimelineKeepsIdentityAcrossReorder(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("Research")
 	x, y := r.X+r.W+50, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tasks[0], tasks[1] = tasks[1], tasks[0]
 	tt.Frame()
-	tt.Move(x+100, y)
-	tt.Release(x+100, y)
+	tt.MoveTo(ui.Point{X: x + 100, Y: y})
+	tt.Release(ui.Point{X: x + 100, Y: y})
 	tt.Frame()
 	if tasks[0].End != 0.4 || tasks[1].End <= 0.2 {
 		t.Errorf("drag resized the wrong task: %v", tasks)

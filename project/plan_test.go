@@ -27,7 +27,9 @@ func TestDependenciesKeepIdentity(t *testing.T) {
 		t.Error("release opened the link that slid in")
 	}
 	blocked[0].Status, blocked[1].Status = Done, Done
-	tt.Frame()
+	// 1.0 的视图只装配一次：宿主改了状态，得重搭一个才看得见。
+	tt = ui.NewTester(padded(func() { Dependencies(blocked, nil, &opened, DependenciesOptions{}) }), 500, 400)
+	settles(t, tt)
 	if !exact(tt, "Unblocked") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -49,7 +51,9 @@ func TestWatchersCountsYou(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	people, watching = nil, false
-	tt.Frame()
+	// 1.0 的视图只装配一次：换了入参就得重新搭一个，光请一帧看不到变化。
+	tt = ui.NewTester(padded(func() { Watchers(people, &watching, WatchersOptions{}) }), 500, 200)
+	settles(t, tt)
 	if !exact(tt, "No watchers yet") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -64,7 +68,9 @@ func TestWorkloadOverCapacity(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	people[0].Load = 0.9
-	tt.Frame()
+	// 1.0 的视图只装配一次：宿主改了负载，得重搭一个才看得见。
+	tt = ui.NewTester(padded(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
+	settles(t, tt)
 	if !exact(tt, "Balanced") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -200,7 +206,9 @@ func TestOKRScoreAndValues(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	results = []KeyResult{{Title: "Grow", Current: 1e6, Target: 2e6}}
-	tt.Frame()
+	// 1.0 的视图只装配一次：换了一批关键结果，得重搭一个才看得见。
+	tt = ui.NewTester(padded(func() { OKR("Ship", results, OKROptions{}) }), 500, 300)
+	settles(t, tt)
 	if !exact(tt, "1000000/2000000") || !exact(tt, "50%") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -241,7 +249,7 @@ func TestReleaseShipsOnce(t *testing.T) {
 	before := baseline()
 	r, _ := tt.Find("Ship")
 	click(t, tt, "Ship")
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	if !shipped || exact(tt, "Draft") {
 		t.Errorf("shipped %v texts %q", shipped, tt.Texts())
@@ -286,6 +294,9 @@ func TestQuickAddNote(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	title = "Write notes"
+	// 1.0 的视图只装配一次：宿主换了标题，得重搭一个才看得见。
+	tt = ui.NewTester(padded(func() { QuickAdd(&title, &due, &created, QuickAddOptions{}) }), 500, 200)
+	settles(t, tt)
 	click(t, tt, "Add")
 	if !exact(tt, "Added · no due date") {
 		t.Errorf("texts %q", tt.Texts())
@@ -328,17 +339,14 @@ func TestWhiteboardStillDragAndRepeats(t *testing.T) {
 	notes := []StickyNote{{ID: "n1", Text: "Edge", X: 0, Y: 0.2}}
 	changes := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Whiteboard(&notes).Changed() {
-			changes++
-		}
+		Whiteboard(&notes).OnChange(func() { changes++ })
 	}), 600, 400)
 	settles(t, tt)
 	before := baseline()
 	r, _ := tt.Find("Edge")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(r.X+r.W/2-40, r.Y+r.H/2)
-	tt.Release(r.X+r.W/2-40, r.Y+r.H/2)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2 - 40, Y: r.Y + r.H/2})
+	tt.Release(ui.Point{X: r.X + r.W/2 - 40, Y: r.Y + r.H/2})
 	tt.Frame()
 	if changes != 0 || notes[0].X != 0 {
 		t.Errorf("a drag into the wall reported %d changes, note %+v", changes, notes[0])

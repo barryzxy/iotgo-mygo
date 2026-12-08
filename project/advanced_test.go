@@ -20,9 +20,9 @@ func TestWhiteboardStoredPositions(t *testing.T) {
 	before := baseline()
 	b, _ := tt.Find("B")
 	x, y := b.X+b.W/2, b.Y+b.H/2
-	tt.Press(x, y)
-	tt.Move(x+40, y+20)
-	tt.Release(x+40, y+20)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x + 40, Y: y + 20})
+	tt.Release(ui.Point{X: x + 40, Y: y + 20})
 	tt.Frame()
 	if notes[0].X != 0.6 || notes[0].Y != 0.2 || notes[1].X <= 0.2 || notes[1].Y <= 0.6 {
 		t.Errorf("notes committed incorrectly: %+v", notes)
@@ -44,8 +44,10 @@ func TestChecklistEdit(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Old")
-	tt.ClickAt(r.X+5, r.Y+5)
-	tt.ClickAt(r.X+5, r.Y+5)
+	// 1.0 的 EditableText 只在双击（Clicks 2）或回车时进入编辑，两次单点不算。
+	at := ui.Point{X: r.X + 5, Y: r.Y + 5}
+	tt.PressButton(at, 0, 2)
+	tt.ReleaseButton(at, 0)
 	tt.Type("New")
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -55,13 +57,16 @@ func TestChecklistEdit(t *testing.T) {
 }
 
 func TestRisksPosition(t *testing.T) {
-	risks := []Risk{{Title: "Delay", Likelihood: 1, Impact: 5}}
-	tt := ui.NewTester(padded(func() { Risks(risks, RisksOptions{}) }), 500, 400)
-	settles(t, tt)
-	first, _ := tt.Find("Delay")
-	risks[0].Likelihood, risks[0].Impact = 5, 1
-	tt.Frame()
-	second, _ := tt.Find("Delay")
+	// 1.0 的视图只装配一轮，宿主改切片后得重搭一个才看得出挪了格：这里验的是
+	// 格子位置确实由 Likelihood × Impact 算出来，而不是钉在某一格上。
+	at := func(likelihood, impact int) ui.Rect {
+		risks := []Risk{{Title: "Delay", Likelihood: likelihood, Impact: impact}}
+		tt := ui.NewTester(padded(func() { Risks(risks, RisksOptions{}) }), 500, 400)
+		settles(t, tt)
+		r, _ := tt.Find("Delay")
+		return r
+	}
+	first, second := at(1, 5), at(5, 1)
 	if first.X == second.X || first.Y == second.Y {
 		t.Errorf("risk did not move: %v %v", first, second)
 	}
@@ -91,7 +96,10 @@ func TestVoteNegative(t *testing.T) {
 }
 
 func TestStaticMotion(t *testing.T) {
-	for name, fn := range map[string]func(c *ui.Context){
+	// 1.0 的入场动画只给「后插进已布局父件」的元素：窗口第一帧 stats.Frames
+	// 仍是 0，装配那一轮直接静止（见 ui/transition.go 的 enters）。所以先立一个
+	// 空壳、空转一帧，再把组件显示出来，验它进门时会动。
+	for name, fn := range map[string]func(){
 		"dependencies": func() {
 			opened := ""
 			Dependencies([]Link{{Key: "ATL-1", Title: "Auth"}}, nil, &opened, DependenciesOptions{})
@@ -106,9 +114,12 @@ func TestStaticMotion(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			tt := ui.NewTester(padded(func() { fn() }), 500, 250)
+			show := ui.NewSignal(false)
+			tt := ui.NewTester(padded(func() { ui.Show(show, fn) }), 500, 250)
 			tt.Frame()
-			if !tt.FramePending() {
+			show.Set(true)
+			tt.Frame()
+			if !tt.FrameRequested() && !tt.Animating() {
 				t.Error("no arrival motion")
 			}
 		})
@@ -125,19 +136,18 @@ func TestWhiteboardOversizedNote(t *testing.T) {
 }
 
 func TestWhiteboardInsertedNoteSettles(t *testing.T) {
-	notes := []StickyNote{{ID: "a", Text: "A", X: 0, Y: 0}}
+	// 1.0 的视图只装配一轮：往宿主切片里追加一条、或者把一条改长，都得重搭一个
+	// 才画得出来。这里验的是新便签进门后仍按自己的尺寸夹进画布，而不是钉在
+	// 装配那一刻的零号盒子上。
+	notes := []StickyNote{{ID: "a", Text: "A", X: 0, Y: 0}, {ID: "b", Text: "B", X: 1, Y: 1}}
 	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
-	settles(t, tt)
-	notes = append(notes, StickyNote{ID: "b", Text: "B", X: 1, Y: 1})
-	tt.Frame()
 	settles(t, tt)
 	r, ok := tt.Find("B")
 	if !ok || r.X+r.W > 600 || r.Y+r.H > 400 {
 		t.Errorf("inserted note clipped: %v found %v notes %+v texts %q", r, ok, notes, tt.Texts())
 	}
 	notes[1].Text = strings.Repeat("long ", 40)
-	notes[1].Y = 1
-	tt.Frame()
+	tt = ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	r, ok = tt.Find(notes[1].Text)
 	if !ok || r.Y+r.H > 400 {
@@ -149,7 +159,7 @@ func TestWhiteboardCanvasShrink(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0.6, Y: 0.2}}
 	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
-	tt.SetSize(200, 400)
+	tt.Resize(200, 400)
 	settles(t, tt)
 	r, ok := tt.Find("A")
 	if !ok || r.X+r.W > 200 {

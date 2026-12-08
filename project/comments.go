@@ -38,96 +38,102 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 	def(&o.Empty, "No comments yet")
 	t := c.Theme()
 	root = card()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.NewSignal[string]("")
+	// draft 是宿主的 *string 在 1.0 里的样子：输入框只认信号，发送后再由信号
+	// 写回宿主，界面上读草稿也一律读这条信号。
+	draftSig := ptrString(draft)
+	// 视图在 1.0 只装配一次：发完一条改的是宿主切片，线程、空态与计数都读
+	// 这条版本号，推一格才换得动屏幕。
+	rev := ui.NewSignal(0)
+	bump := func() { rev.Set(rev.Peek() + 1) }
+	// 回车与发送键共用这一手：1.0 里没有「事后再看有没有新草稿」的时机，落盘
+	// 只能写在事件回调里；草稿信号清空后经 Watch 写回宿主指针。
+	sendIt := func(text string) {
+		if text == "" {
+			return
+		}
+		*comments = append(*comments, Comment{Author: o.Author, Text: text})
+		draftSig.Set("")
+		bump()
+		sound.Play(sound.Send)
+		kit.Log("Comments", "sent", "runes", utf8.RuneCountInString(text))
+	}
 	root.Children(func() {
-		kit.CardHead("messages-square", o.Title, func() { kit.Chip(fmt.Sprint(len(*comments)), s.Palette.TextMuted) })
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.CardHead("messages-square", o.Title, func() {
+			// 计数随 rev 重做：1.0 的 Chip 是被动件，数字定在构造时。
+			ui.Dynamic(func() {
+				rev.Get()
+				kit.Chip(fmt.Sprint(len(*comments)), s.Palette.TextMuted)
+			})
+		})
 		thread := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3)))
 		thread.Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if len(*comments) == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Show(func() bool {
+				rev.Get()
+				return len(*comments) == 0
+			}, func() {
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					glyph("message-square-dashed", 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Empty).Style(s.FontSize(t.Rem(0.8)))
 				})
-			}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, comment := range *comments {
+			})
+			// 线程只追加：按位次认行，发一条就在末尾添一行，早先的行不动。
+			ui.For(func() []int {
+				rev.Get()
+				out := make([]int, len(*comments))
+				for i := range out {
+					out[i] = i
+				}
+				return out
+			}, func(i int) int { return i }, func(i int) {
+				comment := (*comments)[i]
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start)).Key(i)
 				kit.Stagger(thread, row, i).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					display.Avatar(comment.Author, nil).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.FontSize(t.Rem(0.65)))
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(comment.Author).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 							if comment.When != "" {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Muted(comment.When).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 							}
 						})
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(comment.Text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.
 							SurfaceHover.Alpha(0.6)))
 					})
 				})
-			}
+			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			display.Avatar(o.Author, nil).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.FontSize(t.Rem(0.6)))
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			field := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			field.Children(func() {
-				in := ui.TextInputBase(draft).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Grow(1), s.MinWidth(0))
+				// Label 与 Style 返回的是 ui.Element，会把带 OnTextKey 的输入框
+				// 句柄「降级」，所以事件先挂，样式后写。
+				in := ui.TextInputBase(draftSig)
+				in.Placeholder(o.Placeholder)
+				// 回车发送与按发送键走同一条路：1.0 的视图只装配一次，没有「事后
+				// 再看一眼有没有新草稿」的机会，发送动作必须在事件里就地完成。
 				in.OnTextKey(func(k ui.TextKey) bool {
 					if k.Key != ui.KeyEnter || strings.TrimSpace(k.Text()) == "" {
 						return false
 					}
-					pending.Set(strings.TrimSpace(k.Text()))
+					sendIt(strings.TrimSpace(k.Text()))
 					k.SetText("")
 					return true
 				})
-				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				in.Label(o.Placeholder).Style(s.Grow(1), s.MinWidth(0))
+				// 焦点与草稿都在信号里，边框色读它们即可，不再每帧问控件。
 				field.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(in.Focused())) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				in.OnChange(func() {
-					root.SetChanged()
-				})
 			})
-			empty := strings.TrimSpace(*draft) == ""
 			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.
-				AccentText)).Disabled(empty))
-			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get))
+				AccentText)).Disabled(func() bool { return strings.TrimSpace(draftSig.Get()) == "" }))
+			sendHot := kit.Hover(send)
+			send.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Accent.Mix(t.AccentHover, unit(sendHot.Get()))
+			}, ui.Snappy).Get))
 			send.Children(func() { glyph("send", 14) })
+			send.OnClick(func() { sendIt(strings.TrimSpace(draftSig.Get())) })
 		})
 	})
-	if pending.Peek() != "" || send.Clicked() {
-		text := pending.Peek()
-		if text == "" {
-			text = strings.TrimSpace(*draft)
-		}
-		if text != "" {
-			*comments = append(*comments, Comment{Author: o.Author, Text: text})
-			*draft = ""
-			send.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Send)
-			kit.Log("Comments", "sent", "runes", utf8.RuneCountInString(text))
-		}
-		pending.Set("")
-	}
 	return root, send
 }

@@ -52,13 +52,10 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 		kit.CardHead("trending-down", o.Title, func() {
 			kit.Chip(fmt.Sprintf(o.Left, strconv.FormatFloat(last.Remaining, 'f', -1, 64)), ink)
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): .Height(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			chart := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(36)))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			draw := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+			// 画布的生长动画是一条独立的值，绘制回调每帧读它推进进度。
+			draw := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for i := range 5 {
 					y := r.Y + r.H*float32(i)/4
@@ -84,11 +81,11 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 				end, _ := at(len(points)-1, 0)
 				area.LineTo(end, r.Y+r.H).Close()
 				p.StrokePath(&ideal, 1.5, s.Palette.TextMuted.Alpha(0.45))
-				p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * draw, H: r.H}, 0, func() { p.FillPath(&area, ink.Alpha(0.12)) })
-				p.StrokePath(actual.Trim(0, draw), 2, ink)
+				p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * draw.Get(), H: r.H}, 0, func() { p.FillPath(&area, ink.Alpha(0.12)) })
+				p.StrokePath(actual.Trim(0, draw.Get()), 2, ink)
 				for i, point := range points {
 					x, y := at(i, point.Remaining)
-					if x > r.X+r.W*draw+1 {
+					if x > r.X+r.W*draw.Get()+1 {
 						break
 					}
 					ring, dot := t.Space(0.75), t.Space(0.5)
@@ -122,15 +119,12 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 					if from > at {
 						ui.Box().Style(s.Grow(float32(from-at)), s.Basis(0))
 					}
-					// TODO(mygo 1.0): .Grow(float32(to - from)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Grow(float32(to-from)), s.Basis(0), s.MinWidth(0), s.Justify(justify)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(points[i].Day).Style(s.FontSize(t.Rem(0.6)), s.MinWidth(0), s.SingleLine(true))
 					})
 					at = to
 				}
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(3))).Children(func() {
 				legend(o.Actual, ink)
 				legend(o.Ideal, s.Palette.TextMuted.Alpha(0.45))
@@ -144,10 +138,8 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 func legend(name string, ink s.Color) {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 		ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(1))).Style(s.Radius(999), s.Background(ink))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(name).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 	})
 }

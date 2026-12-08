@@ -32,124 +32,157 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 	def(&o.NewItem, "New item")
 	def(&o.Toggle, "Toggle %s")
 	def(&o.Empty, "No items yet")
-	done := 0
 	ids := make([]string, len(*items))
 	for i, item := range *items {
 		if item.Title == "" {
 			panic(fmt.Sprintf("project: Checklist %q item %q is empty", o.Title, item.ID))
 		}
 		ids[i] = item.ID
-		if item.Done {
-			done++
-		}
 	}
 	unique("Checklist", ids)
 	t := c.Theme()
-	share, ink := 0.0, s.Palette.Accent
-	if len(*items) > 0 {
-		share = float64(done) / float64(len(*items))
-	}
-	if len(*items) > 0 && done == len(*items) {
-		ink = s.Palette.Success
+	// 视图在 1.0 只装配一次，回调改的是宿主切片：列表、计数与空态都读这条
+	// 版本号，改完推一格，屏幕上才跟着换。
+	rev := ui.NewSignal(0)
+	bump := func() { rev.Set(rev.Peek() + 1) }
+	// tally 每次都从宿主切片现算勾了几条，计数与进度条共用一份；开头读 rev，
+	// 让念它的绑定（Chip、进度条）把这条版本号记成依赖。
+	tally := func() (done int, ink s.Color) {
+		rev.Get()
+		for _, item := range *items {
+			if item.Done {
+				done++
+			}
+		}
+		if len(*items) > 0 && done == len(*items) {
+			return done, s.Palette.Success
+		}
+		return done, s.Palette.Accent
 	}
 	root := card()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	made := ui.NewSignal(0)
+	made := 0
+	// at 每次现查宿主切片里的下标：回调里别的事可能已经换过顺序或删过条目，
+	// 按 ID 找才点得准当场看见的那一行。
+	at := func(id string) int {
+		return slices.IndexFunc(*items, func(item ChecklistItem) bool { return item.ID == id })
+	}
 	root.Children(func() {
 		kit.CardHead("list-checks", o.Title, func() {
-			kit.Chip(fmt.Sprintf(o.Count, done, len(*items)), ink)
+			// 计数与墨色一起随 rev 重做：1.0 的 Chip 是被动件，颜色定在构造时。
+			ui.Dynamic(func() {
+				done, ink := tally()
+				kit.Chip(fmt.Sprintf(o.Count, done, len(*items)), ink)
+			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(2.5), t.Space(2)))
 		list.Children(func() {
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(s.Width(s.Fill), s.Padding(0, t.Space(1), t.Space(1.5), t.Space(1))).Children(func() { progress(share, ink) })
-			if len(*items) == 0 {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// 进度条不进 Dynamic：条子自己念着 rev，目标一挪填充滑过去，不重建。
+			ui.Box().Style(s.Width(s.Fill), s.Padding(0, t.Space(1), t.Space(1.5), t.Space(1))).Children(func() {
+				progressOf(func() float64 {
+					done, _ := tally()
+					if len(*items) == 0 {
+						return 0
+					}
+					return float64(done) / float64(len(*items))
+				}, func() s.Color {
+					_, ink := tally()
+					return ink
+				})
+			})
+			ui.Show(func() bool {
+				rev.Get()
+				return len(*items) == 0
+			}, func() {
 				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.8)), s.Padding(t.Space(1.5), t.Space(1)))
-			}
+			})
 			rows := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Key("rows")
 			rows.Children(func() {
-				// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				for i, item := range *items {
-					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1)), s.Radius(t.Radius)).Key(item.ID)
-					last := ui.NewSignal[string](item.Title)
+				// 列表按 ID 认行，宿主里换了顺序行也跟着挪；宿主切片只换自己那一条，
+				// 行内勾选与编辑都走信号，行不重建，进场动画也就不会重播。
+				ui.For(func() []string {
+					rev.Get()
+					out := make([]string, len(*items))
+					for i, item := range *items {
+						out[i] = item.ID
+					}
+					return out
+				}, func(id string) string { return id }, func(id string) {
+					i := at(id)
+					if i < 0 {
+						return
+					}
+					item := (*items)[i]
+					// EditableText 在 1.0 只认信号：标题与勾选各一条，控件写信号，
+					// 信号再抄回宿主切片；空标题就地退回切片里上一次的值。
+					title, done := ui.NewSignal(item.Title), ui.NewSignal(item.Done)
+					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1)), s.Radius(t.Radius))
 					kit.Stagger(rows, row, i).Children(func() {
-						// TODO(mygo 1.0): .Radius(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						box := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Toggle, item.Title)).Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1.25))).Checked(item.Done))
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+						box := kit.Press(ui.ButtonBase().Label(func() string { return fmt.Sprintf(o.Toggle, title.Get()) }).Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1.25))).Checked(done.Get))
+						boxHot := kit.Hover(
+							box)
+
 						box.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-							return t.Background.Mix(t.SurfaceHover, unit(box.Hovered())).Mix(t.Success, unit(item.Done))
+							return t.Background.Mix(t.SurfaceHover, unit(boxHot.Get())).Mix(t.Success, unit(done.Get()))
 						}, ui.Snappy).Get))
-						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-						box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Success, unit(item.Done)) }, ui.Snappy).Get))
+						box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Success, unit(done.Get())) }, ui.Snappy).Get))
 						box.Children(func() {
-							if item.Done {
+							ui.Show(done.Get, func() {
 								kit.Arrive(glyph("check", 14).Style(s.TextColor(s.Palette.AccentText)), s.Transform{Scale: 0.4}, 0)
-							}
+							})
 						})
-						// TODO(mygo 1.0): this handler changes (*items)[i].Done, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 						box.OnClick(func() {
-							(*items)[i].Done = !(*items)[i].Done
-							root.SetChanged()
-							sound.Play(sound.Toggle)
-							kit.Log("Checklist", "toggled", "index", i, "done", (*items)[i].Done)
-						})
-						// TODO(mygo 1.0): ui.EditableText takes a signal in 1.0, not a pointer: keep (*items)[i].Title in a *ui.Signal and pass it
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						edit := ui.EditableText(&(*items)[i].Title).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
-						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						edit.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.TextMuted, unit(item.Done)) }, ui.Snappy).Get))
-						if item.Done {
-							// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-							edit.Strikethrough()
-						}
-						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-						if edit.Changed() {
-							if strings.TrimSpace((*items)[i].Title) == "" {
-								(*items)[i].Title = last.Peek()
-								kit.Log("Checklist", "empty rejected")
-							} else {
-								last.Set((*items)[i].Title)
-								root.SetChanged()
-								sound.Play(sound.Pop)
-								kit.Log("Checklist", "edited", "index", i)
+							on := !done.Peek()
+							done.Set(on)
+							if j := at(id); j >= 0 {
+								(*items)[j].Done = on
 							}
-						} else {
-							last.Set((*items)[i].Title)
-						}
+							bump()
+							sound.Play(sound.Toggle)
+							kit.Log("Checklist", "toggled", "id", id, "done", on)
+						})
+						// 划线与灰字是「完成」态的两副面孔，都跟着 done 信号走：
+						// 1.0 里它们都是样式属性，直接写进 Style 即可。
+						edit := ui.EditableText(title).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.Strikethrough(done.Get))
+						edit.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.TextMuted, unit(done.Get())) }, ui.Snappy).Get))
+						edit.OnChange(func() {
+							next := strings.TrimSpace(title.Get())
+							j := at(id)
+							if next == "" {
+								if j >= 0 {
+									title.Set((*items)[j].Title)
+								}
+								kit.Log("Checklist", "empty rejected")
+								return
+							}
+							if j >= 0 {
+								(*items)[j].Title = next
+							}
+							sound.Play(sound.Pop)
+							kit.Log("Checklist", "edited", "id", id)
+						})
 					})
-				}
+				})
 			})
 			add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(1)), s.Radius(t.Radius))).Key("add")
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(add.Hovered())) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			add.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(add.Hovered())) }, ui.Snappy).Get))
+			addHot := kit.
+				Hover(add)
+
+			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(addHot.Get())) }, ui.Snappy).Get))
+			add.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(addHot.Get())) }, ui.Snappy).Get))
 			add.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 					glyph("plus", 16)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Add).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			})
-			// TODO(mygo 1.0): this handler changes *made, *items, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			add.OnClick(func() {
 				id := ""
-				for id == "" || slices.Contains(ids, id) {
-					*made++
-					id = fmt.Sprint("new-", *made)
+				for id == "" || at(id) >= 0 {
+					made++
+					id = fmt.Sprint("new-", made)
 				}
 				*items = append(*items, ChecklistItem{ID: id, Title: o.NewItem})
-				root.SetChanged()
+				bump()
 				sound.Play(sound.Pop)
 				kit.Log("Checklist", "added", "count", len(*items))
 			})

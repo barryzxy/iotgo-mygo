@@ -2,6 +2,7 @@ package project
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -33,51 +34,85 @@ func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 	}
 	unique("Timeline", names)
 	t := c.Theme()
+	// at 每次现查任务在位次里的下标：宿主换过顺序后，装配时的下标就写到别人身上了。
+	at := func(title string) int {
+		return slices.IndexFunc(*tasks, func(task TimelineTask) bool { return task.Title == title })
+	}
 	palette := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		if len(o.Ticks) > 0 {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
-				// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(24)), s.NoShrink(true))
 				ui.Row().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 					for i, tick := range o.Ticks {
 						ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0)).Children(func() {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(tick).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
 						}).Key(i)
 					}
 				})
 			})
 		}
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, task := range *tasks {
 			ink := palette[i%len(palette)]
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Key(task.Title)
 			kit.Stagger(root, row, i).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(task.Title).Style(s.FontSize(t.Rem(0.8)), s.Width(t.Space(24)), s.NoShrink(true), s.SingleLine(true))
-				// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				track := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(t.Space(7)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Cursor(s.CursorResizeEW))
-				// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-				moved := ui.NewSignal[bool](false)
-				// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-				dx, _, held := track.Dragged()
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				trackHot := kit.
+					Hover(track)
+
+				moved := ui.NewSignal(false)
+				held := ui.NewSignal(false)
+				// 1.0 里拖拽是事件，不是每帧回头问控件：按下记起点，移动按增量
+				// 改右端，松开报一声。柱子两端各拿一条信号，动画与绘制都读它们。
+				start, end := ui.NewSignal(task.Start), ui.NewSignal(task.End)
+				// 落盘按标题找人：拖动途中宿主重排过，旧下标已经指向别的任务。
+				ui.Watch(end.Get, func(v, _ float64) {
+					if j := at(task.Title); j >= 0 {
+						(*tasks)[j].End = v
+					}
+				})
+				var lastX float32
+				track.OnPointer(func(ev ui.PointerEvent) {
+					switch ev.Kind {
+					case ui.PointerPress:
+						lastX = ev.X
+						held.Set(true)
+					case ui.PointerMove:
+						if !held.Peek() {
+							return
+						}
+						dx, width := ev.X-lastX, track.LayoutBounds().W
+						lastX = ev.X
+						if dx == 0 || width <= 0 {
+							return
+						}
+						next := min(1, max(start.Peek()+min(0.05, end.Peek()-start.Peek()), end.Peek()+float64(dx)/float64(width)))
+						if next != end.Peek() {
+							end.Set(next)
+
+							moved.Set(true)
+						}
+					case ui.PointerRelease, ui.PointerCancel:
+						if !held.Peek() {
+							return
+						}
+						held.Set(false)
+						if moved.Peek() {
+							moved.Set(false)
+							sound.Play(sound.Tick)
+							kit.Log("Timeline", "resized", "index", at(task.Title))
+						}
+					}
+				})
 				track.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					return s.Palette.SurfaceHover.Alpha(0.5).Mix(t.SurfaceHover, unit(track.Hovered()))
+					return s.Palette.SurfaceHover.Alpha(0.5).Mix(t.SurfaceHover, unit(trackHot.Get()))
 				}, ui.Snappy).Get))
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				fill := track.AnimateColor("ink", ink.Alpha(0.7).Mix(ink, unit(held || moved.Peek())), ui.Snappy)
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				lo := track.AnimateTo("lo", float32(task.Start), ui.Snappy)
-				hi := track.AnimateTo("hi", float32(task.End), ui.Snappy)
+				// 柱身颜色跟着「正被拖」与「这次拖过」两条信号走。
+				fill := ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.7).Mix(ink, unit(held.Get() || moved.Get())) }, ui.Snappy)
+				lo := ui.AnimateTo(func() float32 { return float32(start.Get()) }, ui.Snappy)
+				hi := ui.AnimateTo(func() float32 { return float32(end.Get()) }, ui.Snappy)
 				kit.Settle(track, []float32{track.LayoutBounds().W}, func() []float32 { return []float32{track.LayoutBounds().W} })
 				ticks := len(o.Ticks)
 				track.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
@@ -86,27 +121,11 @@ func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 						p.Line(x, r.Y, x, r.Y+r.H, 1, s.Palette.Border.Alpha(0.7))
 					}
 					inset := t.Space(1)
-					bar := ui.Rect{X: r.X + r.W*lo, Y: r.Y + inset, W: r.W * (hi - lo), H: r.H - 2*inset}
-					p.Fill(bar, fill, t.Space(1))
+					bar := ui.Rect{X: r.X + r.W*lo.Get(), Y: r.Y + inset, W: r.W * (hi.Get() - lo.Get()), H: r.H - 2*inset}
+					p.Fill(bar, fill.Get(), t.Space(1))
 					grip := t.Space(0.5)
 					p.Fill(ui.Rect{X: bar.X + bar.W - 3*grip, Y: bar.Y + bar.H/4, W: grip, H: bar.H / 2}, s.Palette.AccentText.Alpha(0.8), grip/2)
 				}))
-				if held {
-					width := track.LayoutBounds().W
-					if dx != 0 && width > 0 {
-						cur := (*tasks)[i]
-						next := min(1, max(cur.Start+min(0.05, cur.End-cur.Start), cur.End+float64(dx)/float64(width)))
-						if next != (*tasks)[i].End {
-							(*tasks)[i].End = next
-							root.SetChanged()
-							moved.Set(true)
-						}
-					}
-				} else if moved.Peek() {
-					moved.Set(false)
-					sound.Play(sound.Tick)
-					kit.Log("Timeline", "resized", "index", i)
-				}
 			})
 		}
 	})

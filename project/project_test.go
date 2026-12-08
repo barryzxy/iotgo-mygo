@@ -19,9 +19,9 @@ func TestBoard(t *testing.T) {
 	}
 	r, _ := tt.Find("Task")
 	zone, _ := tt.Find("Doing")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(zone.X+zone.W/2, zone.Y+zone.H+20)
-	tt.Release(zone.X+zone.W/2, zone.Y+zone.H+20)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
+	tt.Release(ui.Point{X: zone.X + zone.W/2, Y: zone.Y + zone.H + 20})
 	tt.Frame()
 	if len(lanes[0].Cards) != 1 || len(lanes[1].Cards) != 1 || lanes[1].Cards[0].ID != "t1" {
 		t.Errorf("lanes %v", lanes)
@@ -122,7 +122,7 @@ func TestEstimate(t *testing.T) {
 }
 
 func TestSprintHeader(t *testing.T) {
-	start := time.Now()
+	start := testerNow()
 	end := start.AddDate(0, 0, 10)
 	tt := ui.NewTester(padded(func() { SprintHeader("Sprint 1", start, end, SprintHeaderOptions{}) }), 500, 180)
 	settles(t, tt)
@@ -153,9 +153,9 @@ func TestTimeline(t *testing.T) {
 	r, _ := tt.Find("Task")
 	before := baseline()
 	x, y := r.X+r.W+50, r.Y+r.H/2
-	tt.Press(x, y)
-	tt.Move(x+100, y)
-	tt.Release(x+100, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x + 100, Y: y})
+	tt.Release(ui.Point{X: x + 100, Y: y})
 	tt.Frame()
 	if tasks[0].End <= 0.5 {
 		t.Errorf("end %v", tasks[0].End)
@@ -240,9 +240,9 @@ func TestBacklog(t *testing.T) {
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")
 	before := baseline()
-	tt.Press(b.X+b.W/2, b.Y+b.H/2)
-	tt.Move(a.X+a.W/2, a.Y+a.H/2)
-	tt.Release(a.X+a.W/2, a.Y+a.H/2)
+	tt.Press(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2}, 0)
+	tt.MoveTo(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2})
+	tt.Release(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2})
 	tt.Frame()
 	if issues[0].Title != "Beta" {
 		t.Errorf("issues %v", issues)

@@ -27,7 +27,6 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 	}
 	unique("Whiteboard", ids)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(80)), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	step := t.Space(5)
@@ -40,72 +39,93 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 		}
 	}))
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, note := range *notes {
 			if note.ID == "" || note.Text == "" || note.X < 0 || note.X > 1 || note.Y < 0 || note.Y > 1 || !finite(note.X) || !finite(note.Y) {
 				panic(fmt.Sprintf("project: Whiteboard has an invalid note %q", note.ID))
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 
 			ink := labelInk(t, note.ID)
-			// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(t.Background.Mix(ink, 0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Border(ink.Alpha(0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			card := ui.ButtonBase().Style(style.Position(style.Absolute), style.Width(t.Space(36)), style.Padding(t.Space(2.5)), style.Radius(t.Space(1)), style.Background(t.Background.Mix(ink, 0.16)), style.BorderWidth(1), style.BorderColor(ink.Alpha(0.35)), style.Cursor(style.CursorGrab)).Focusable().Label(note.Text).Key(note.ID)
 
-			room := func() []float32 {
-				a, s := root.LayoutBounds(), card.LayoutBounds()
-				return []float32{a.W, a.H, max(0, a.W-s.W), max(0, a.H-s.H)}
+			// 白板与便签的盒子要等布局之后才有：Size 是那之后的读数，位置每次
+			// 重算都现读，窗口一缩、便签一长，能走到的界也跟着收。
+			area, noteSize := root.Size(), card.Size()
+			// 位置先在这里夹一次，之后由两条信号当家：拖动只改信号，宿主切片
+			// 经 Watch 跟着走，Left/Top 绑在信号上才动得起来。
+			px := ui.NewSignal(max(0, min(1, (*notes)[i].X)))
+			py := ui.NewSignal(max(0, min(1, (*notes)[i].Y)))
+			ui.Watch(px.Get, func(v, _ float64) { (*notes)[i].X = v })
+			ui.Watch(py.Get, func(v, _ float64) { (*notes)[i].Y = v })
+			// 摆放要等到布局期现算：装配那一轮 root 与卡片都是 0 号盒子，把当场的
+			// 宽度钉进闭包，便签就全叠在左上角。界是「容器减去自己」的那一段。
+			place := func(sig *ui.Signal[float64], vertical bool) func() float32 {
+				return func() float32 {
+					a, n := area.Get(), noteSize.Get()
+					span, slack := a.Width, max(0, a.Width-n.Width)
+					if vertical {
+						span, slack = a.Height, max(0, a.Height-n.Height)
+					}
+					if span <= 0 {
+						return 0
+					}
+					limit := float64(slack) / float64(span)
+					return float32(max(0, min(limit, sig.Get()))) * span
+				}
 			}
-			used := room()
-			kit.Settle(card, used, room)
-			xLimit, yLimit := 1.0, 1.0
-			if used[0] > 0 {
-				xLimit = float64(used[2]) / float64(used[0])
-			}
-			if used[1] > 0 {
-				yLimit = float64(used[3]) / float64(used[1])
-			}
-			(*notes)[i].X = max(0, min(xLimit, (*notes)[i].X))
-			(*notes)[i].Y = max(0, min(yLimit, (*notes)[i].Y))
-			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-			card.Style(style.Left(float32((*notes)[i].X) * used[0])).Style(style.Top(float32((*notes)[i].Y) * used[1]))
-			// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-			dx, dy, held := card.Dragged()
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			lift := card.AnimateTo("lift", unit(held), ui.Snappy)
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			card.AnimatePose(style.Transform{Scale: 1 + 0.03*unit(held)}, ui.Snappy)
-			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-			card.Style(style.Shadow(style.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 9*lift, Spread: 0, Color: kit.Shade(0.06 + 0.08*lift)}))
-			card.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(note.Text).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill))
-			})
-			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-			moved := ui.NewSignal[bool](false)
-			if held {
-				if used[0] > 0 && used[1] > 0 && (dx != 0 || dy != 0) {
-					x := max(0, min(xLimit, (*notes)[i].X+float64(dx)/float64(used[0])))
-					y := max(0, min(yLimit, (*notes)[i].Y+float64(dy)/float64(used[1])))
-					if x != (*notes)[i].X || y != (*notes)[i].Y {
-						(*notes)[i].X, (*notes)[i].Y = x, y
-						root.SetChanged()
-						moved.Set(true)
+			card.Style(style.Left(place(px, false)), style.Top(place(py, true)))
+			// 拖动是事件而不是每帧的询问：按下记起点，移动按增量改位置，松开报一声。
+			held, moved := ui.NewSignal(false), ui.NewSignal(false)
+			var lastX, lastY float32
+			card.OnPointer(func(ev ui.PointerEvent) {
+				switch ev.Kind {
+				case ui.PointerPress:
+					lastX, lastY = ev.X, ev.Y
+					held.Set(true)
+				case ui.PointerMove:
+					if !held.Peek() {
+						return
+					}
+					dx, dy := ev.X-lastX, ev.Y-lastY
+					lastX, lastY = ev.X, ev.Y
+					// 事件里量得到当下的盒子，撞墙的界按便签自己的大小现算。
+					a, n := root.LayoutBounds(), card.LayoutBounds()
+					if a.W <= 0 || a.H <= 0 || (dx == 0 && dy == 0) {
+						return
+					}
+					xLimit := float64(max(0, a.W-n.W)) / float64(a.W)
+					yLimit := float64(max(0, a.H-n.H)) / float64(a.H)
+					x := max(0, min(xLimit, px.Peek()+float64(dx)/float64(a.W)))
+					y := max(0, min(yLimit, py.Peek()+float64(dy)/float64(a.H)))
+					if x == px.Peek() && y == py.Peek() {
+						return
+					}
+					px.Set(x)
+					py.Set(y)
+
+					moved.Set(true)
+				case ui.PointerRelease, ui.PointerCancel:
+					if !held.Peek() {
+						return
+					}
+					held.Set(false)
+					if moved.Peek() {
+						moved.Set(false)
+						sound.Play(sound.Drop)
+						kit.Log("Whiteboard", "moved", "id", note.ID)
 					}
 				}
-			} else if moved.Peek() {
-				moved.Set(false)
-				sound.Play(sound.Drop)
-				kit.Log("Whiteboard", "moved", "id", note.ID)
-			}
+			})
+			// 拿起来就浮起：缩放与阴影都读「正被拖」这条信号，阴影高度再叠
+			// 一条动画值，松手后自己落回去。
+			lift := ui.AnimateTo(func() float32 { return unit(held.Get()) }, ui.Snappy)
+			card.Style(style.Scale(func() float32 { return 1 + 0.03*unit(held.Get()) }))
+			card.Style(style.Shadow(func() style.BoxShadow {
+				return style.BoxShadow{X: 0, Y: 1 + 3*lift.Get(), Blur: 3 + 9*lift.Get(), Spread: 0, Color: kit.Shade(0.06 + 0.08*lift.Get())}
+			}))
+			card.Children(func() {
+				ui.Text(note.Text).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill))
+			})
 		}
-	})
-	kit.Settle(root, []float32{root.LayoutBounds().W, root.LayoutBounds().H}, func() []float32 {
-		return []float32{root.LayoutBounds().W, root.LayoutBounds().H}
 	})
 	return root
 }

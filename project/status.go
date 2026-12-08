@@ -20,28 +20,25 @@ func Status(status *TaskStatus, o StatusOptions) ui.Element {
 	def(&o.Doing, "Doing")
 	def(&o.Done, "Done")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 选中状态与优先级同型：一条信号当值，三颗 chip 都读它。
+	statusSig := ui.NewSignal(*status)
+	ui.Watch(statusSig.Get, func(v, _ TaskStatus) { *status = v })
 	root := ui.Row().Style(s.Wrap(true), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, value := range []TaskStatus{Todo, Doing, Done} {
 			name := statusText(value, o.Todo, o.Doing, o.Done)
 			icon, ink := statusLook(t, value)
-			on := *status == value
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
+			on := func() bool { return statusSig.Get() == value }
 			b := pill(name, on, ink, func() {
-				kit.Arrive(glyph(icon, 14).Style(s.TextColor(ink)), s.Transform{Scale: 0.6}, 0).Key(on)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Arrive(glyph(icon, 14).Style(s.TextColor(ink)), s.Transform{Scale: 0.6}, 0)
 				ui.Text(name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			kit.Stagger(root, b, int(value)).Key(int(value))
 
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
-				if !on {
-					*status = value
-					root.SetChanged()
+				if !on() {
+					statusSig.Set(value)
+
 					sound.Play(sound.Select)
 					kit.Log("Status", "selected", "status", value)
 				}
