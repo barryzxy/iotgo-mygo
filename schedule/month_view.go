@@ -101,7 +101,8 @@ func MonthView(month time.Time, events []Event, selected *string, o MonthViewOpt
 // monthChip is one selectable event line in a cell.
 //
 // sel is the mirror of the host's selection made by MonthView: the chip is built
-// once, so being the chosen one is something it asks on every frame, and a click
+// once, so being the chosen one is something it asks on every frame, and a
+// click
 // writes the answer the other forty-one chips will read.
 func monthChip(e Event, sel *ui.Signal[string]) {
 	c := ui.Current()

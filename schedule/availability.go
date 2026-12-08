@@ -40,7 +40,8 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 	if headed {
 		cols = len(o.Days)
 	}
-	// Each cell's entry in the caller's slice gets a signal of its own: a slice is
+	// Each cell's entry in the caller's slice gets a signal of its own: a slice
+	// is
 	// not comparable, so it cannot be one signal's value, while an entry of it can
 	// be. The grid and the legend then read the same state the click writes.
 	picks := make([]*ui.Signal[bool], len(*cells))
@@ -110,7 +111,8 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 // availCell is cell i, built in grid row row.
 //
 // picks holds one signal per cell, mirroring the caller's slice: the cell is made
-// once, so whether it is picked is a reading and not a value taken while building.
+// once, so whether it is picked is a reading and not a value taken while
+// building.
 func availCell(grid ui.Element, cells *[]bool, picks []*ui.Signal[bool], i, row int, o AvailabilityOptions) {
 	c := ui.Current()
 	t := c.Theme()
@@ -126,7 +128,8 @@ func availCell(grid ui.Element, cells *[]bool, picks []*ui.Signal[bool], i, row 
 	}
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Height(t.Space(7)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1))).Checked(on).Disabled(!free)).Key(key)
 	hovered := hover(b)
-	// A busy cell is shut and has nothing to warm; a free one warms under the
+	// A busy cell is shut and has nothing to warm; a free one warms under
+	// the
 	// pointer and deepens when picked, so one animated color reads both.
 	ink := func() s.Color {
 		if !free {

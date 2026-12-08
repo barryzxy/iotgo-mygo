@@ -48,9 +48,9 @@ func TestEventBlockReset(t *testing.T) {
 	r, _ := tt.Find("Design review")
 	for range 2 {
 		x, y := r.X+r.W/2, r.Y+r.H/2
-		tt.Press(x, y)
-		tt.Move(x, y+30)
-		tt.Release(x, y+30)
+		tt.Press(ui.Point{X: x, Y: y}, 0)
+		tt.MoveTo(ui.Point{X: x, Y: y + 30})
+		tt.Release(ui.Point{X: x, Y: y + 30})
 		tt.Frame()
 	}
 	if event.Start.Hour() != 10 {
@@ -67,9 +67,9 @@ func TestDragCreateInterval(t *testing.T) {
 	r, _ := tt.Find("Drag to create")
 	x, y := r.X+r.W/2, r.Y+10
 	before := baseline()
-	tt.Press(x, y)
-	tt.Move(x, y+48)
-	tt.Release(x, y+48)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x, Y: y + 48})
+	tt.Release(ui.Point{X: x, Y: y + 48})
 	tt.Frame()
 	if !created || end.Sub(start) != time.Hour {
 		t.Errorf("created %v interval %v", created, end.Sub(start))
@@ -82,12 +82,12 @@ func TestDragMotion(t *testing.T) {
 	tt := ui.NewTester(padded(func() { EventBlock(&event) }), 500, 300)
 	settles(t, tt)
 	r, _ := tt.Find("Design review")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2+20)
-	if !tt.FramePending() {
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2 + 20})
+	if !tt.FrameRequested() {
 		t.Error("drag has no visual motion")
 	}
-	tt.Release(r.X+r.W/2, r.Y+r.H/2+20)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2 + 20})
 }
 
 func TestBookingInvalidSlot(t *testing.T) {

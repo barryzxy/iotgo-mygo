@@ -17,9 +17,9 @@ func TestDragCreateRejectsInvalid(t *testing.T) {
 		r, _ := tt.Find("Drag to create")
 		before := baseline()
 		x, y := r.X+r.W/2, r.Y+20
-		tt.Press(x, y)
-		tt.Move(x, y+delta)
-		tt.Release(x, y+delta)
+		tt.Press(ui.Point{X: x, Y: y}, 0)
+		tt.MoveTo(ui.Point{X: x, Y: y + delta})
+		tt.Release(ui.Point{X: x, Y: y + delta})
 		tt.Frame()
 		if created {
 			t.Errorf("delta %v created invalid interval", delta)

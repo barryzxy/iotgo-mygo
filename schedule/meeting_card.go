@@ -31,7 +31,8 @@ func MeetingCard(title string, when time.Time, attendees []string, joined *bool,
 	def(&o.People, "%d people")
 	t := c.Theme()
 	// The join flag is mirrored so the button can report being shut, and the row
-	// inside it can pick its glyph and word, on every frame instead of on a pass
+	// inside it can pick its glyph and word, on every frame instead of on a
+	// pass
 	// the old rebuild used to ask for.
 	joinedBy := ptrBool(joined)
 	root := card()

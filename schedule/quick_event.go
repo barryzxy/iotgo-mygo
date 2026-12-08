@@ -31,8 +31,10 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(3)))
-	// add is the one way an event is made, so the button and the Enter key agree
-	// on what counts as a title and on the sound and the log line it earns.
+	// add is the one way an event is made, so the button and the Enter
+	// key agree
+	// on what counts as a title and on the sound and the log line it
+	// earns.
 	add := func() {
 		typed := strings.TrimSpace(text.Get())
 		if typed == "" {
