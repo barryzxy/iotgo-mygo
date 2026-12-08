@@ -34,7 +34,8 @@ func AgentAvatar(name string, image *ui.Bitmap, working func() bool) ui.Element 
 		}
 		amt := on.Get()
 		var ring, arc ui.Path
-		p.StrokePath(ring.Circle(cx, cy, rad), w, t.Border.Mix(s.Palette.Accent.Alpha(0.3+0.4*glow), amt))
+		// Palette tokens mix as black: resolve the accent before the ring mixes it.
+		p.StrokePath(ring.Circle(cx, cy, rad), w, t.Border.Mix(t.Resolve(s.Palette.Accent).Alpha(0.3+0.4*glow), amt))
 		if amt > 0 {
 			p.Transform(ui.Rotation(turn).Around(cx, cy), func() { p.StrokePath(arc.Circle(cx, cy, rad).Trim(0, 0.3*amt), w, s.Palette.Accent) })
 		}
