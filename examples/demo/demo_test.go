@@ -1,8 +1,10 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,6 +30,27 @@ func TestAutoRenderSurvives(t *testing.T) {
 	// 造参整体错的话会全部进不了 stage，一条都没崩反而说明根本没渲染。
 	if len(a.broken) >= len(a.items) {
 		t.Fatalf("%d 个组件全都渲染不出来，多半是造参整体错了", len(a.broken))
+	}
+}
+
+// TestLogEventInBodyQueuesInsteadOfWriting 事件在组件体里只许进队列，推信号得等
+// 回到窗口线程（drain）：在体里写信号，真窗口上会被 mygo 报「组件体里写信号」，那条
+// 诊断自己走 log.Printf 又回到同一个 handler，日志锁重入——go run ./examples/demo
+// 一开窗就 all goroutines are asleep 死锁，就是这么来的。
+func TestLogEventInBodyQueuesInsteadOfWriting(t *testing.T) {
+	a := newApp()
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		a.useCtx(c)
+		a.note("crychic: button click") // 开窗这几帧里 kit.Log 就是这么叫进来的
+		kit.Muted("舞台")
+	}, 400, 300)
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Fatalf("组件体里推了信号: %q", got)
+	}
+	// NewTester 的第一帧就跑完了 Post 交出去的 drain，事件该已经落在状态栏上。
+	if got := a.lastNote(); !strings.Contains(got, "button click") {
+		t.Fatalf("事件没搬进状态栏，最后一条是 %q", got)
 	}
 }
 

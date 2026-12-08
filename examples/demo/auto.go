@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/display"
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
@@ -14,22 +15,36 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// demoPage 是示例页：把当前筛选出的导出件全放进一个滚动区，不翻页。
+// pageSize 是示例页一屏最多铺几张卡。
+//
+// 整表一千五百多张卡铺在一页里，一次重画就是十几秒的布局与绘制；而造参自学本来
+// 就要靠「有卡片炸了 -> 推 rev 重画 -> 学到的参数生效」一步步推进，一开窗两者叠在
+// 一起，窗口线程就再没空闲处理消息了（表现为打开即卡死）。把一页的卡片数压到这个
+// 量级，重画回到百毫秒级，自学几轮就收敛；想看别的包用侧栏或搜索缩小范围。
+const pageSize = 60
+
+// demoPage 是示例页：把当前筛选出的导出件铺进一个滚动区，一页最多 pageSize 张。
 //
 // 整段跑在 body 的 DynamicOn 里，「筛出来是空的」这种判断每轮重画都要重新走一遍，
 // 所以这里不必再套一层 ui.Show：重画本身就是那个 if 的触发条件。
 func (a *App) demoPage() {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
 	list := a.filtered()
+	shown := list
+	if len(shown) > pageSize {
+		shown = shown[:pageSize]
+	}
 	ui.Column().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
 		layout.PageHeader("组件示例", layout.PageHeaderOptions{
-			Subtitle: fmt.Sprintf("%d 个可自动渲染的导出件 · 单页滚动查看 · 造不出参数的只在目录页",
-				len(a.items)),
+			Subtitle: fmt.Sprintf("%d 个可自动渲染的导出件 · 本页 %d 条 · 造不出参数的只在目录页",
+				len(a.items), len(shown)),
 			Actions: func() {
 				display.Badge(a.pkgLabel(), display.BadgeOptions{})
 			},
 		}).Style(style.NoShrink(true))
-		items := make([]func(), 0, len(list))
-		for i, w := range list {
+		items := make([]func(), 0, len(shown))
+		for i, w := range shown {
 			w, n := w, i
 			items = append(items, func() { a.card(w, n) })
 		}
@@ -37,6 +52,11 @@ func (a *App) demoPage() {
 			if len(items) == 0 {
 				ui.Text("没有匹配的导出件").Style(style.TextColor(style.Palette.TextMuted))
 				return
+			}
+			if rest := len(list) - len(shown); rest > 0 {
+				// 截断要说清：否则「全部」看起来就像只有六个包。
+				kit.Muted(fmt.Sprintf("还有 %d 条没画：用侧栏选包，或在搜索框里缩小范围", rest)).
+					Style(style.FontSize(t.Rem(0.8)))
 			}
 			layout.AutoGrid(360, items)
 		}).Style(style.Grow(1), style.MinHeight(0))

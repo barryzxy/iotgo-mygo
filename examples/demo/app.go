@@ -7,6 +7,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -40,6 +41,16 @@ type App struct {
 
 	notes  []string // kit.Log 捕获到的组件事件
 	mirror bool     // 事件同时写终端
+
+	// 事件从 slog 进来，而 slog 的 handler 可能是任何线程、甚至握着别的日志锁时被调用的
+	// （mygo 的 react 诊断自己走 log.Printf，那个 Printf 会回到同一个默认 handler）。
+	// 所以 handler 里只许动 noteMu 护着的队列，推信号一律留给回到窗口线程上的 drain：
+	// 在 handler 里写信号会触发「组件体里写信号」那条诊断，诊断再 log.Printf 回来就是
+	// 日志锁重入，go run ./examples/demo 一开窗就 all goroutines are asleep 死锁。
+	noteMu sync.Mutex  // 护着 queue 与 queued
+	queue  []string    // 还没搬进 notes 的事件
+	queued bool        // 已经约过一次 drain
+	ctx    *ui.Context // 窗口造出来时记下；别的 goroutine 上的 Post 靠它
 
 	mode      int                 // 0 跟随系统、1 浅色、2 深色
 	accent    int                 // 强调色下标，-1 用系统强调色
@@ -105,11 +116,14 @@ type hook struct{ app *App }
 
 func (h hook) Enabled(_ context.Context, l slog.Level) bool { return l <= slog.LevelDebug }
 
+// Handle 只收事件、只排队，不碰界面状态，也不写日志：它可能是音效错误监视那种别的
+// goroutine 调进来的，也可能是 mygo 的诊断在 log.Printf 里握着自己的锁时调进来的。
+// 在这两种处境里推信号，前者会 panic（没有当前窗口），后者会与日志锁死锁。
 func (h hook) Handle(_ context.Context, r slog.Record) error {
-	h.app.note(r.Message)
 	if h.app.mirror {
 		fmt.Fprintf(os.Stderr, "%s %s\n", r.Level, r.Message)
 	}
+	h.app.note(r.Message)
 	return nil
 }
 
@@ -117,13 +131,54 @@ func (h hook) WithAttrs([]slog.Attr) slog.Handler { return h }
 
 func (h hook) WithGroup(string) slog.Handler { return h }
 
-// note 留最近几条组件事件；超出就从头丢，状态栏只看得到最新的。
+// note 收一条事件进队列，并约一次搬运；谁都能调，但不许在这里碰界面状态。
 //
-// 事件都从控件的事件处理里来，也就是窗口线程上，所以这里直接推状态栏那条信号。
+// 事件有两条来路：kit.Log 与造参失败都在组件体里发生，音效的错误监视在别的 goroutine
+// 上。前者直接写信号就是「owned scope 里写信号」，后者连当前窗口都没有——两条都得绕开，
+// 所以只入队，推信号交给 drain。
+func (a *App) note(msg string) {
+	a.noteMu.Lock()
+	// 队列只是过一手，留几条就够；开窗前攒下的（真开窗时 drain 会一并搬走）也不必无限长。
+	a.queue = append(a.queue, msg)
+	if n := keepNotes * 4; len(a.queue) > n {
+		a.queue = a.queue[len(a.queue)-n:]
+	}
+	// 一次 drain 会把队列搬空，所以排队期间再来多少条也只约一次重画。
+	ctx, post := a.ctx, !a.queued
+	if post && ctx != nil {
+		a.queued = true
+	}
+	a.noteMu.Unlock()
+	if post && ctx != nil {
+		ctx.Post(a.drain)
+	}
+}
+
+// useCtx 记下窗口的上下文，给别的 goroutine 上的 Post 用。
+//
+// 读写都走 noteMu：音效的错误监视在后台 goroutine 上喊 handler，跟这里记窗口是并发的。
+func (a *App) useCtx(c *ui.Context) {
+	a.noteMu.Lock()
+	a.ctx = c
+	a.noteMu.Unlock()
+}
+
+// drain 把队列搬进 notes，再推一次 notesRev。
+//
+// 它由 Post 交到窗口线程上跑：untracked、也不在任何组件体里，所以这里的信号写既合法
+// 也不会触发诊断——这就是 handler 里不能写信号、只能排队的原因。
+//
 // 只推 notesRev 不推 rev：点一下控件就把主区整片重画，会把卡片里正在编辑的输入框
 // 焦点一起丢掉，那就不是「看看它报什么事件」而是「一点就断」。
-func (a *App) note(msg string) {
-	a.notes = append(a.notes, msg)
+func (a *App) drain() {
+	a.noteMu.Lock()
+	msgs := a.queue
+	a.queue, a.queued = nil, false
+	a.noteMu.Unlock()
+	if len(msgs) == 0 {
+		return
+	}
+	a.notes = append(a.notes, msgs...)
 	if len(a.notes) > keepNotes {
 		a.notes = a.notes[len(a.notes)-keepNotes:]
 	}
@@ -176,6 +231,11 @@ func callable(w comp) bool {
 // 1.0 里它只跑一次，所以这里只搭骨架：标题、侧栏、搜索框这些不随状态换形状的件
 // 都画一次；会变的那几块各自套 ui.DynamicOn，跟着信号重画。
 func (a *App) view() {
+	// 先记窗口的上下文：handler 在别的 goroutine 上也得能把 drain 约回来。
+	// 顺手约一次，开窗前与开窗这一帧里记下的事件要到 drain 里才进状态栏。
+	c := ui.Current()
+	a.useCtx(c)
+	c.Post(a.drain)
 	a.install()
 	layout.AppFrame(func() { a.topBar() }, func() { a.body() }, func() { a.statusBar() })
 }

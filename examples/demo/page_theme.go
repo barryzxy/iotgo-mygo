@@ -68,7 +68,11 @@ func (a *App) install() {
 		Radius:         radiusValues[min(a.radiusIdx, len(radiusValues)-1)],
 		ThinScrollbars: a.thin,
 	})
-	sound.SetEnabled(a.cues)
+	// 音效开关是进程级的：值没变就别再调一遍。SetEnabled 每次都写一条 debug 事件，
+	// 主区每重画一轮就把状态栏里刚点出来的那条组件事件顶掉，状态栏就没法看了。
+	if sound.Enabled() != a.cues {
+		sound.SetEnabled(a.cues)
+	}
 	sound.SetVolume(clamp01(a.volume.Peek()))
 	// Tester 读不到窗口主题，就把真装出去的那份记在 App 上：
 	// 面板与安装点断了线，测试与状态栏都能立刻看出来。
