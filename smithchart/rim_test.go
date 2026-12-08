@@ -307,7 +307,7 @@ func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 	}, 400, 400)
 	tt.Frame()
 	img := tt.Image()
-	white := s.Color{R: 255, G: 255, B: 255, A: 255}
+	white := s.RGB(255, 255, 255)
 	d := diskFor(ui.Rect{W: 400, H: 400}, rimRoom(pal, labels))
 	if d.R <= 0 {
 		t.Fatal("a box of 400 leaves no disk at all")

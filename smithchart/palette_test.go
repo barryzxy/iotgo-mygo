@@ -15,7 +15,7 @@ func shownPalette(t *testing.T) Palette {
 	t.Helper()
 	var pal Palette
 	tt := ui.NewTester(func() {
-		pal = DefaultPalette(ui.Current().Theme())
+		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 	}, 40, 40)
 	tt.Frame()
 	if pal.Disk.A == 0 || pal.Text.A == 0 {
@@ -86,7 +86,7 @@ func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	var theme Palette
 	given := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}
 	tt := ui.NewTester(func() {
-		theme = DefaultPalette(ui.Current().Theme())
+		theme = DefaultPalette(ui.Untrack(ui.Current().Theme))
 		Chart(Props{
 			Label:   "Feeder",
 			Grid:    Grid{Density: DensityCoarse, Admittance: true, AdmittanceDensity: DensityCoarse},
@@ -182,7 +182,7 @@ func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 	var th *ui.Theme
 	var d Palette
 	tt := ui.NewTester(func() {
-		theme := *ui.Current().Theme()
+		theme := *ui.Untrack(ui.Current().Theme)
 		th, d = &theme, DefaultPalette(&theme)
 	}, 40, 40)
 	tt.Frame()

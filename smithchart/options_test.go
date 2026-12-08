@@ -302,7 +302,7 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 		var view View
 		var pal Palette
 		tt := ui.NewTester(func() {
-			pal = DefaultPalette(ui.Current().Theme())
+			pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 			Chart(Props{
 				View:    &view,
 				Palette: &pal,
@@ -329,7 +329,7 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 	// chart off.
 	var pal Palette
 	tt := ui.NewTester(func() {
-		pal = DefaultPalette(ui.Current().Theme())
+		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 		Chart(Props{
 			Palette: &pal,
 			Label:   "Feeder",

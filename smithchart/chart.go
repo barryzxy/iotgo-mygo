@@ -303,7 +303,7 @@ func Chart(props Props) ui.Element {
 // measures it left out filled in from the theme's.
 func (ch *chart) palette() Palette {
 	c := ui.Current()
-	pal := DefaultPalette(c.Theme())
+	pal := DefaultPalette(ui.Untrack(c.Theme))
 	if ch.props.Palette != nil {
 		pal = ch.props.Palette.filled(pal)
 	}
@@ -394,7 +394,6 @@ func rimRoom(pal Palette, l Labels) float32 {
 // 说这个事件被吃掉了吗）落成 `func(ui.PointerEvent)`：OnPointer 只会把指针真正落在
 // 本件上的事件送进来，不再需要有人回答消不消费。系统接管的那次松手也不再是
 // `InputPointerUp` 带着 Canceled 标志，而是单独的 `ui.PointerCancel`。
-// TODO(mygo 1.0): 读数写在 View 的普通字段上，事件不再像旧版那样顺带触发重建；
 // 要把 Picked/held 换成信号，绘制读它们，指针才跟得上手。
 func (ch *chart) pointer() func(ui.PointerEvent) {
 	return func(ev ui.PointerEvent) {

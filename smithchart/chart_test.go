@@ -119,7 +119,7 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	if n := painted(img, 0, 140, 80, 40, pal.Tick); n == 0 {
 		t.Error("the rim's scale left no mark outside the disk's edge")
 	}
-	if n := paintedBlend(img, 0, 140, 80, 40, pal.Small, s.Color{R: 255, G: 255, B: 255, A: 255}); n == 0 {
+	if n := paintedBlend(img, 0, 140, 80, 40, pal.Small, s.RGBA(255, 255, 255, 1)); n == 0 {
 		t.Error("the scale's number at the short circuit was not painted")
 	}
 	if n := painted(img, 100, 150, 120, 20, pal.Tick); n > 0 {
@@ -391,7 +391,7 @@ func TestChartPicture(t *testing.T) {
 		var view View
 		var pal Palette
 		tt := ui.NewTester(func() {
-			pal = DefaultPalette(ui.Current().Theme())
+			pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 			Chart(Props{
 				View:    &view,
 				Palette: &pal,
@@ -420,7 +420,7 @@ func TestChartPicture(t *testing.T) {
 	// read. None of the pixels are asserted.
 	var pal Palette
 	tt := ui.NewTester(func() {
-		pal = DefaultPalette(ui.Current().Theme())
+		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 		Chart(Props{
 			Palette: &pal,
 			Label:   "Feeder",
