@@ -15,7 +15,6 @@ type BillingSwitchOptions struct{ Monthly, Yearly, Save, Currency, Per, Billed s
 
 // BillingSwitch flips monthly and yearly billing; cue Toggle.
 func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOptions) ui.Element {
-	c := ui.Current()
 	if yearly == nil || !(monthly >= 0.01 && monthly <= 1e9) || !(perYear >= 0.01 && perYear <= 1e10) {
 		panic(fmt.Sprintf("marketing: BillingSwitch needs a yearly state and prices of at least 0.01, got %v and %v", monthly, perYear))
 	}
@@ -25,7 +24,7 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 	def(&o.Currency, "$")
 	def(&o.Per, "/ month")
 	def(&o.Billed, "%s billed yearly")
-	t := c.Theme()
+	t := theme()
 	// The host's flag is mirrored: a click moves the signal, every binding
 	// follows, and the pointer is written back for the app.
 	sel := ptrBool(yearly)
@@ -37,10 +36,16 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			pill := ui.Row().Style(s.NoShrink(true), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
 			x := ui.AnimateTo(func() float32 { return unit(sel.Get()) }, ui.Snappy)
+			// The knob moves inside a paint callback, so it needs a frame of
+			// its own: follow the spring in an effect and draw what it peeked.
+			ui.Effect(func() {
+				x.Get()
+				pill.Repaint()
+			})
 			pill.Draw(func(p *ui.Painter, r ui.Rect) {
 				pad := t.Space(1)
 				w := (r.W - 2*pad) / 2
-				p.Fill(ui.Rect{X: r.X + pad + x.Get()*w, Y: r.Y + pad, W: w, H: r.H - 2*pad}, s.Palette.Background, 999)
+				p.Fill(ui.Rect{X: r.X + pad + x.Peek()*w, Y: r.Y + pad, W: w, H: r.H - 2*pad}, s.Palette.Background, 999)
 			})
 			pill.Children(func() {
 				for i, name := range [2]string{o.Monthly, o.Yearly} {

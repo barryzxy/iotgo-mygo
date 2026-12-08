@@ -33,7 +33,6 @@ type PublicRoadmapOptions struct {
 
 // PublicRoadmap shows planned, in progress and done.
 func PublicRoadmap(items []RoadItem, o PublicRoadmapOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Empty, "Nothing here yet")
 	def(&o.Vote, "%d vote")
 	def(&o.Votes, "%d votes")
@@ -48,7 +47,7 @@ func PublicRoadmap(items []RoadItem, o PublicRoadmapOptions) ui.Element {
 		titles[i] = it.Title
 	}
 	unique("PublicRoadmap", titles)
-	t := c.Theme()
+	t := theme()
 	marks := [3]string{"circle-dashed", "loader-circle", "circle-check"}
 	inks := [3]style.Color{style.Palette.TextMuted, style.Palette.Accent, style.Palette.Success}
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4))).Role(ui.RoleGroup)

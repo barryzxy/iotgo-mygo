@@ -16,7 +16,6 @@ type AppRatingOptions struct{ Store, Icon, Ratings, One string }
 
 // AppRating is a store rating summary; counts[0] holds five stars.
 func AppRating(score float64, counts [5]int, o AppRatingOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Store, "App Store")
 	def(&o.Icon, "smartphone")
 	def(&o.Ratings, "%s ratings")
@@ -32,7 +31,7 @@ func AppRating(score float64, counts [5]int, o AppRatingOptions) ui.Element {
 		total += n
 		most = max(most, n)
 	}
-	t := c.Theme()
+	t := theme()
 	label := o.Ratings
 	if total == 1 {
 		label = o.One
@@ -64,8 +63,15 @@ func AppRating(score float64, counts [5]int, o AppRatingOptions) ui.Element {
 						grow := ui.Keyframes([]ui.Keyframe{{Value: 0},
 							{At: time.Duration(i)*80*time.Millisecond + 500*time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 						fill := ui.AnimateTo(func() float32 { return share }, ui.Smooth)
+						// Paint only sees what it draws: read both movers in
+						// an effect so each frame they change asks for a repaint.
+						ui.Effect(func() {
+							fill.Get()
+							grow.Get()
+							bar.Repaint()
+						})
 						bar.Draw(func(p *ui.Painter, r ui.Rect) {
-							if v := fill.Get() * grow.Get(); v > 0 {
+							if v := fill.Peek() * grow.Peek(); v > 0 {
 								p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*v), H: r.H}, s.Palette.Warning, r.H/2)
 							}
 						})

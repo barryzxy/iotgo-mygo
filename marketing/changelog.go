@@ -41,7 +41,6 @@ type ChangelogOptions struct {
 
 // Changelog lists release notes, newest first.
 func Changelog(releases []Release, o ChangelogOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Date, "Jan 2, 2006")
 	def(&o.Latest, "Latest")
 	for i, d := range [3]string{"New", "Improved", "Fixed"} {
@@ -63,7 +62,7 @@ func Changelog(releases []Release, o ChangelogOptions) ui.Element {
 		versions[i] = r.Version
 	}
 	unique("Changelog", versions)
-	t := c.Theme()
+	t := theme()
 	inks := [3]s.Color{s.Palette.Success, s.Palette.Accent, s.Palette.Warning}
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {

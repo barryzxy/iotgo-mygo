@@ -13,11 +13,10 @@ import (
 
 // AnnouncePill is a tagged news link; cue Tap.
 func AnnouncePill(tag, text string) ui.Element {
-	c := ui.Current()
 	if strings.TrimSpace(tag) == "" || strings.TrimSpace(text) == "" {
 		panic(fmt.Sprintf("marketing: AnnouncePill %q needs a tag and text", text))
 	}
-	t := c.Theme()
+	t := theme()
 	b := kit.Press(ui.ButtonBase().Label(text).Style(s.NoShrink(true), s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)))
 	bHot := kit.Hover(b)

@@ -20,7 +20,6 @@ type FeatureGridOptions struct {
 
 // FeatureGrid lays features out in a grid; they stagger in.
 func FeatureGrid(features []Feature, o FeatureGridOptions) ui.Element {
-	c := ui.Current()
 	if o.Columns == 0 {
 		o.Columns = 2
 	}
@@ -35,7 +34,7 @@ func FeatureGrid(features []Feature, o FeatureGridOptions) ui.Element {
 		titles[i] = f.Title
 	}
 	unique("FeatureGrid", titles)
-	t := c.Theme()
+	t := theme()
 	inks := [4]s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {

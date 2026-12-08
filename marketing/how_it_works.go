@@ -19,7 +19,6 @@ type HowItWorksOptions struct{ Title, Text string }
 
 // HowItWorks shows two to six numbered steps.
 func HowItWorks(steps []HowStep, o HowItWorksOptions) ui.Element {
-	c := ui.Current()
 	if len(steps) < 2 || len(steps) > 6 {
 		panic(fmt.Sprintf("marketing: HowItWorks %q needs 2 to 6 steps, got %d", o.Title, len(steps)))
 	}
@@ -31,7 +30,7 @@ func HowItWorks(steps []HowStep, o HowItWorksOptions) ui.Element {
 		titles[i] = s.Title
 	}
 	unique("HowItWorks", titles)
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		heading(o.Title, o.Text)

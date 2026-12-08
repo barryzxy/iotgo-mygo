@@ -22,7 +22,6 @@ type ContactSectionOptions struct{ Title, Text, Name, Email, Message, Send, Sent
 
 // ContactSection is contact info beside a form; cue Success.
 func ContactSection(info []ContactInfo, form *ContactForm, sent *bool, o ContactSectionOptions) (root, send ui.Element) {
-	c := ui.Current()
 	def(&o.Title, "Get in touch")
 	def(&o.Name, "Your name")
 	def(&o.Email, "Email address")
@@ -40,7 +39,7 @@ func ContactSection(info []ContactInfo, form *ContactForm, sent *bool, o Contact
 		labels[i] = in.Label
 	}
 	unique("ContactSection", labels)
-	t := c.Theme()
+	t := theme()
 	// The form fields and sent flag are mirrored in signals: the fields edit
 	// the signals in place, and the button and note bind to them.
 	nameIn, emailIn, textIn := ptrString(&form.Name), ptrString(&form.Email), ptrString(&form.Text)

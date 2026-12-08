@@ -21,7 +21,6 @@ type BentoFeaturesOptions struct{ Title, Text string }
 
 // BentoFeatures lays features out in tiles of two widths.
 func BentoFeatures(tiles []Bento, o BentoFeaturesOptions) ui.Element {
-	c := ui.Current()
 	if len(tiles) == 0 {
 		panic(fmt.Sprintf("marketing: BentoFeatures %q needs tiles", o.Title))
 	}
@@ -33,7 +32,7 @@ func BentoFeatures(tiles []Bento, o BentoFeaturesOptions) ui.Element {
 		titles[i] = b.Title
 	}
 	unique("BentoFeatures", titles)
-	t := c.Theme()
+	t := theme()
 	inks := [4]s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {

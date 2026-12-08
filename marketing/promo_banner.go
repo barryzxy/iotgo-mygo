@@ -22,7 +22,7 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 	if strings.TrimSpace(text) == "" || strings.TrimSpace(code) == "" {
 		panic(fmt.Sprintf("marketing: PromoBanner %q needs text and a code", code))
 	}
-	t := c.Theme()
+	t := theme()
 	root = ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(4)), s.Radius(t.Radius*1.5), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
 		AccentText)).Role(ui.RoleGroup)

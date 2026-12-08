@@ -20,7 +20,6 @@ type CookieBannerOptions struct {
 
 // CookieBanner asks for cookie consent; cue Tap.
 func CookieBanner(consent *Consent, o CookieBannerOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Text, "We use cookies to keep you signed in and, with your consent, to measure and improve the site.")
 	def(&o.Accept, "Accept all")
 	def(&o.Settings, "Settings")
@@ -34,7 +33,7 @@ func CookieBanner(consent *Consent, o CookieBannerOptions) ui.Element {
 	if consent == nil {
 		panic("marketing: CookieBanner needs a consent")
 	}
-	t := c.Theme()
+	t := theme()
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// Each consent flag and the settings state are mirrored in signals: a
 	// choice moves what the banner drew instead of asking for a new view.

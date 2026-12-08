@@ -22,7 +22,6 @@ type TestimonialsOptions struct{ Title, Prev, Next, Dot string }
 
 // Testimonials pages through quotes; cue Swipe.
 func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Prev, "Previous quote")
 	def(&o.Next, "Next quote")
 	def(&o.Dot, "Quote %d")
@@ -34,7 +33,7 @@ func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
 			panic(fmt.Sprintf("marketing: Testimonials quote by %q needs text, a name and a rating of 0 to 5", q.Name))
 		}
 	}
-	t := c.Theme()
+	t := theme()
 	// The position is a signal: the page and the arrows bind to it, and the
 	// view itself is assembled only once.
 	pos := ptrInt(at)

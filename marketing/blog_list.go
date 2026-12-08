@@ -19,7 +19,6 @@ type BlogListOptions struct {
 
 // BlogList lists posts by title; cue Tap.
 func BlogList(posts []Post, opened *string, o BlogListOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Title, "Latest posts")
 	def(&o.Empty, "No posts yet")
 	o.fill()
@@ -32,7 +31,7 @@ func BlogList(posts []Post, opened *string, o BlogListOptions) ui.Element {
 	if opened == nil || *opened != "" && !slices.Contains(titles, *opened) {
 		panic(fmt.Sprintf("marketing: BlogList %q needs an opened post among its posts", o.Title))
 	}
-	t := c.Theme()
+	t := theme()
 	root := card().Style(s.Gap(t.Space(1)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// The opened title lives on the host's field: a signal mirrors it so the
 	// click moves what was already drawn.

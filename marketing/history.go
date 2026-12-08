@@ -17,7 +17,6 @@ type HistoryOptions struct{ Title, Text string }
 
 // History is a company timeline.
 func History(steps []Milestone, o HistoryOptions) ui.Element {
-	c := ui.Current()
 	if len(steps) == 0 {
 		panic(fmt.Sprintf("marketing: History %q needs milestones", o.Title))
 	}
@@ -26,7 +25,7 @@ func History(steps []Milestone, o HistoryOptions) ui.Element {
 			panic(fmt.Sprintf("marketing: History %q milestone %q needs a year and a title", o.Title, s.Title))
 		}
 	}
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		heading(o.Title, o.Text)

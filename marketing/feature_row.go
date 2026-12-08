@@ -21,7 +21,6 @@ type FeatureRowOptions struct{ Title, Text string }
 
 // FeatureRow sets text beside media, sides alternating.
 func FeatureRow(rows []Showcase, o FeatureRowOptions) ui.Element {
-	c := ui.Current()
 	if len(rows) == 0 {
 		panic(fmt.Sprintf("marketing: FeatureRow %q needs rows", o.Title))
 	}
@@ -34,7 +33,7 @@ func FeatureRow(rows []Showcase, o FeatureRowOptions) ui.Element {
 		titles[i] = r.Title
 	}
 	unique("FeatureRow", titles)
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(6))).Role(ui.RoleGroup)
 	root.Children(func() {
 		heading(o.Title, o.Text)

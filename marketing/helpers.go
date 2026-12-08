@@ -29,6 +29,15 @@ func unit(v bool) float32 {
 	return 0
 }
 
+// theme is the window's theme, read once on purpose: a 1.0 view is made
+// once, so this is the theme it was made with until the host draws it
+// again. It is what the pages want for radii, spaces and type sizes, and
+// Untrack keeps the read out of frames it does not belong to.
+func theme() *ui.Theme {
+	c := ui.Current()
+	return ui.Untrack(c.Theme)
+}
+
 // watchBack follows read each frame and stores what it finds in sig, so a
 // host that writes its own field still reaches every binding: a 1.0 view is
 // assembled once, and only a signal moves what it drew.
@@ -73,21 +82,18 @@ func glyph(name string, size float32) ui.Element {
 
 // card is the shared arriving card surface.
 func card() ui.Element {
-	c := ui.Current()
-	return kit.Arrive(surface(), style.Transform{Y: c.Theme().Space(2)}, 0)
+	return kit.Arrive(surface(), style.Transform{Y: theme().Space(2)}, 0)
 }
 
 // surface is a card that leaves arrival to its caller.
 func surface() ui.Element {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.Text.Alpha(0.06)}))
 }
 
 // tile is a tinted icon square.
 func tile(mark string, ink style.Color, size float32) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -111,15 +117,13 @@ func number(n any) string {
 
 // avatar is a photo or initials circle units wide.
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	return display.Avatar(name, photo).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // action is a pill button; room caps its label.
 func action[V style.LengthValue](label, mark string, solid bool, room V) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.NoShrink(true), style.Padding(t.Space(2.25), t.Space(4)), style.Radius(999)))
 	bHot := kit.Hover(b)
 	// The hover is read inside each binding: a value taken once here would
@@ -150,16 +154,14 @@ func validEmail(s string) bool {
 
 // emailField is a bordered email input; it returns the input.
 func emailField(label string, email *ui.Signal[string]) *ui.TextInputElement {
-	c := ui.Current()
-	return fieldIn(ui.Row().Style(style.Grow(1), style.Basis(c.Theme().Space(40)), style.MinWidth(0)), label, "mail", email)
+	return fieldIn(ui.Row().Style(style.Grow(1), style.Basis(theme().Space(40)), style.MinWidth(0)), label, "mail", email)
 }
 
 // fieldIn fills frame with a mark and an input. The value is a signal: the
 // field edits it in place, and the component's bindings follow it. It
 // returns the input itself, so the caller can wire its submit.
 func fieldIn(frame ui.Element, label, mark string, value *ui.Signal[string]) *ui.TextInputElement {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	frame.Style(style.Gap(t.Space(2))).Style(style.Align(style.Center)).Style(style.Padding(t.Space(2), t.Space(3))).Style(style.Radius(999)).Style(style.Background(style.Palette.Background))
 	frame.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(frame.FocusWithin())) }, ui.Snappy).Get))
 	var in *ui.TextInputElement
@@ -174,8 +176,7 @@ func fieldIn(frame ui.Element, label, mark string, value *ui.Signal[string]) *ui
 
 // heading is a centered section title and line.
 func heading(title, text string) {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	if title == "" && text == "" {
 		return
 	}
@@ -242,8 +243,7 @@ func validPlan(component string, p Plan) {
 
 // planCard draws one plan; current disables its button.
 func planCard(p Plan, yearly bool, current func() bool, w PlanWords) (root, button ui.Element) {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	root = card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(5)))
 	if p.Highlight {
 		root.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(style.Palette.Accent)).Style(style.Background(t.Background.Mix(t.Accent, 0.04)))
@@ -315,8 +315,7 @@ func planCard(p Plan, yearly bool, current func() bool, w PlanWords) (root, butt
 
 // arrow is a round outlined icon button.
 func arrow(label, mark string) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
 	bHot := kit.
 		Hover(b)
@@ -390,23 +389,27 @@ func counted(n int, one, many string) string {
 
 // dot joins two meta texts with a drawn dot.
 func dot() {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
 // track is a switch drawing with a sliding knob. Both states are read
 // inside the bindings, so the knob slides as the signal moves.
 func track(on, hover func() bool) {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	b := ui.Box().Style(style.Width(t.Space(9)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Radius(999))
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover())).Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
 	x := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
+	// A painted knob does not follow the spring by itself: read it on every
+	// frame it moves and ask the box for that frame, then draw the peeked value.
+	ui.Effect(func() {
+		x.Get()
+		b.Repaint()
+	})
 	pad := t.Space(0.5)
 	b.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		p.Fill(ui.Rect{X: r.X + pad + x.Get()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
+		p.Fill(ui.Rect{X: r.X + pad + x.Peek()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
 
@@ -434,8 +437,7 @@ func validPost(component string, p Post) {
 
 // meta is read time then the date, which truncates.
 func meta(p Post, w PostWords) {
-	c := ui.Current()
-	t := c.Theme()
+	t := theme()
 	row := ui.Row().Style(style.Width(style.Fill), style.MinWidth(0), style.Gap(t.Space(1.5)), style.Align(style.Center))
 	// The width settles after the first paint; the bound follows it.
 	seen := ui.NewSignal(row.LayoutBounds().W)

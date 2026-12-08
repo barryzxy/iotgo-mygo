@@ -23,7 +23,6 @@ type IntegrationsOptions struct{ Title, Text, Connected string }
 
 // Integrations is a grid of app tiles; cue Tap.
 func Integrations(apps []Integration, opened *string, o IntegrationsOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Connected, "Connected")
 	names := make([]string, len(apps))
 	for i, a := range apps {
@@ -36,7 +35,7 @@ func Integrations(apps []Integration, opened *string, o IntegrationsOptions) ui.
 		panic(fmt.Sprintf("marketing: Integrations %q needs apps and an opened app among them", o.Title))
 	}
 	unique("Integrations", names)
-	t := c.Theme()
+	t := theme()
 	// The opened app is a signal: every tile binds to it, so the view stays
 	// assembled and the highlight still moves.
 	sel := ptrString(opened)

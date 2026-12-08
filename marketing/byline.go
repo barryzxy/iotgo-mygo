@@ -19,12 +19,11 @@ type BylineOptions struct {
 
 // Byline is an author with the date and read time.
 func Byline(author string, photo *ui.Bitmap, date time.Time, o BylineOptions) ui.Element {
-	c := ui.Current()
 	o.fill()
 	if strings.TrimSpace(author) == "" || date.IsZero() || o.Minutes < 0 || o.Minutes > 600 {
 		panic(fmt.Sprintf("marketing: Byline %q needs a date and 0 to 600 minutes", author))
 	}
-	t := c.Theme()
+	t := theme()
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
 	kit.Arrive(root, s.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 		kit.Arrive(avatar(author, photo, 10), s.Transform{Scale: 0.7}, 80*time.Millisecond)

@@ -16,11 +16,10 @@ type HeroOptions struct{ Eyebrow string }
 
 // Hero is a headline with two actions; cue Tap.
 func Hero(title, text, primary, secondary string, o HeroOptions) (root, first, second ui.Element) {
-	c := ui.Current()
 	if strings.TrimSpace(title) == "" || strings.TrimSpace(primary) == "" || strings.TrimSpace(secondary) == "" || primary == secondary {
 		panic(fmt.Sprintf("marketing: Hero %q needs a title and two different actions", title))
 	}
-	t := c.Theme()
+	t := theme()
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(10), t.Space(6)), s.Align(s.Center), s.Background(t.Background.Mix(t.Accent, 0.05)))
 	rise := func(e ui.Element, i int) ui.Element {
 		return kit.Arrive(e, s.Transform{Y: t.Space(4)}, time.Duration(i)*90*time.Millisecond)

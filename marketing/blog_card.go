@@ -12,10 +12,9 @@ type BlogCardOptions struct{ PostWords }
 
 // BlogCard is a post card with a cover; cue Tap.
 func BlogCard(p Post, o BlogCardOptions) ui.Element {
-	c := ui.Current()
 	validPost("BlogCard", p)
 	o.fill()
-	t := c.Theme()
+	t := theme()
 	root := kit.Press(ui.ButtonBase().Label(p.Title).Style(s.Direction(s.Vertical), s.Align(s.Stretch), s.Width(s.Fill), s.Radius(t.Radius*1.5), s.Overflow(s.Clip)))
 	rootHot := kit.
 		Hover(root)

@@ -20,7 +20,6 @@ type FAQOptions struct{ Title string }
 
 // FAQ opens one answer at a time; cue Toggle.
 func FAQ(items []QA, open *string, o FAQOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Title, "Frequently asked questions")
 	questions := make([]string, len(items))
 	for i, q := range items {
@@ -33,7 +32,7 @@ func FAQ(items []QA, open *string, o FAQOptions) ui.Element {
 	if len(items) == 0 || open == nil || *open != "" && !slices.Contains(questions, *open) {
 		panic(fmt.Sprintf("marketing: FAQ %q needs questions and an open one among them", o.Title))
 	}
-	t := c.Theme()
+	t := theme()
 	root := card().Role(ui.RoleList)
 	// The open question is mirrored in a signal: the row's colour, its
 	// turning chevron and the collapse all bind to it.

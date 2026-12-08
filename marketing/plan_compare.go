@@ -27,7 +27,6 @@ type PlanCompareOptions struct{ Title, Highlight, Yes, No string }
 
 // PlanCompare is a feature matrix; it scrolls when narrow.
 func PlanCompare(plans []string, rows []CompareRow, o PlanCompareOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Title, "Compare plans")
 	def(&o.Yes, "Included")
 	def(&o.No, "Not included")
@@ -43,7 +42,7 @@ func PlanCompare(plans []string, rows []CompareRow, o PlanCompareOptions) ui.Ele
 		features[i] = r.Feature
 	}
 	unique("PlanCompare", features)
-	t := c.Theme()
+	t := theme()
 	cell, name, gap := t.Space(20), t.Space(36), t.Space(1)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {

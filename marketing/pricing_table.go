@@ -18,7 +18,6 @@ type PricingTableOptions struct {
 
 // PricingTable sets plans side by side; cue Tap.
 func PricingTable(plans []Plan, picked *string, o PricingTableOptions) ui.Element {
-	c := ui.Current()
 	names := make([]string, len(plans))
 	for i, p := range plans {
 		validPlan("PricingTable", p)
@@ -29,7 +28,7 @@ func PricingTable(plans []Plan, picked *string, o PricingTableOptions) ui.Elemen
 		panic("marketing: PricingTable needs plans and a picked name among them")
 	}
 	o.fill()
-	t := c.Theme()
+	t := theme()
 	// The picked plan is a signal: the cards read it, so choosing one turns
 	// its button into Current and disables it without a rebuild.
 	sel := ptrString(picked)

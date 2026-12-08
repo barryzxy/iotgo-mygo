@@ -35,7 +35,7 @@ func StatsBand(stats []Stat, o StatsBandOptions) ui.Element {
 		labels[i] = s.Label
 	}
 	unique("StatsBand", labels)
-	t := c.Theme()
+	t := theme()
 	locale := c.Region().Peek().FormatLocale(c.Locale())
 	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(6), t.Space(4)), style.Background(t.Background.Mix(t.Accent, 0.05))).Role(ui.RoleGroup)
 	root.Children(func() {

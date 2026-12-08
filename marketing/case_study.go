@@ -26,7 +26,6 @@ type CaseStudyOptions struct{ Read string }
 
 // CaseStudy is a customer story card; cue Tap.
 func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
-	c := ui.Current()
 	def(&o.Read, "Read the story")
 	if strings.TrimSpace(cs.Company) == "" || strings.TrimSpace(cs.Icon) == "" || strings.TrimSpace(cs.Quote) == "" ||
 		strings.TrimSpace(cs.Name) == "" || len(cs.Metrics) == 0 || len(cs.Metrics) > 4 {
@@ -37,7 +36,7 @@ func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
 			panic(fmt.Sprintf("marketing: CaseStudy %q metric needs a value and a label", cs.Company))
 		}
 	}
-	t := c.Theme()
+	t := theme()
 	root = card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	root.Children(func() {
 		if cs.Cover != nil {

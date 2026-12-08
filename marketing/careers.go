@@ -23,7 +23,6 @@ type CareersOptions struct {
 
 // Careers lists open roles by team; cue Tap.
 func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Title, "Open roles")
 	def(&o.All, "All teams")
 	def(&o.Empty, "No open roles right now")
@@ -43,7 +42,7 @@ func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
 	if opened == nil || *opened != "" && !slices.Contains(titles, *opened) {
 		panic(fmt.Sprintf("marketing: Careers %q needs an opened role among its roles", o.Title))
 	}
-	t := c.Theme()
+	t := theme()
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// The filter may be the host's field or the component's own, but either
 	// way it is a signal: the view is assembled once, and only signals move
@@ -53,14 +52,16 @@ func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
 	if team == nil {
 		team = &own
 	}
-	sel := ptrString(team)
-	open := ptrString(opened)
 	// A team the host names but the roles lack is dropped, so the filter
-	// never agrees with nothing the list can show.
-	if v := sel.Peek(); v != "" && !slices.Contains(teams, v) {
-		sel.Set("")
+	// never agrees with nothing the list can show. The field is corrected
+	// before the signal is made: a view's body does not write signals, so
+	// the signal simply starts at the cleaned value.
+	if v := *team; v != "" && !slices.Contains(teams, v) {
+		*team = ""
 		kit.Log("Careers", "filter reset")
 	}
+	sel := ptrString(team)
+	open := ptrString(opened)
 	// shown filters at read time: the list is made inside a DynamicOn, so a
 	// filter change remakes it instead of leaving the first roles in place.
 	shown := func() []Opening {

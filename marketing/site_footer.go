@@ -57,7 +57,7 @@ func SiteFooter(brand string, columns []FooterColumn, o SiteFooterOptions) ui.El
 		names[i] = s.Label
 	}
 	unique("SiteFooter", names)
-	t := c.Theme()
+	t := theme()
 	// Opened is reported to the host, never read back: no rebuild is due.
 	open := func(url string, args ...any) {
 		c.OpenURL(url)

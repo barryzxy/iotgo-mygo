@@ -24,7 +24,6 @@ type PartnersOptions struct{ Title, Text string }
 
 // Partners shows partner tiers, the top one larger.
 func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
-	c := ui.Current()
 	if len(tiers) == 0 {
 		panic(fmt.Sprintf("marketing: Partners %q needs tiers", o.Title))
 	}
@@ -43,7 +42,7 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 	}
 	unique("Partners", names)
 	unique("Partners", all)
-	t := c.Theme()
+	t := theme()
 	inks := []s.Color{s.Palette.Warning, s.Palette.TextMuted, s.Palette.Accent}
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {

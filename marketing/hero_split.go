@@ -19,12 +19,11 @@ type HeroSplitOptions struct {
 
 // HeroSplit is a hero with media beside; cue Tap.
 func HeroSplit(title, text, act string, media *ui.Bitmap, o HeroSplitOptions) (root, button ui.Element) {
-	c := ui.Current()
 	if strings.TrimSpace(title) == "" || strings.TrimSpace(act) == "" || media == nil {
 		panic(fmt.Sprintf("marketing: HeroSplit %q needs a title, an action and media", title))
 	}
 	unique("HeroSplit", o.Points)
-	t := c.Theme()
+	t := theme()
 	root = card().Style(s.Overflow(s.Clip))
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(6)), s.Align(s.Center), s.Padding(t.Space(6))).Children(func() {

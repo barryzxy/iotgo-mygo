@@ -21,7 +21,6 @@ type VersusTableOptions struct{ Title, Yes, No string }
 
 // VersusTable compares us with them.
 func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Yes, "Yes")
 	def(&o.No, "No")
 	if strings.TrimSpace(us) == "" || strings.TrimSpace(them) == "" || us == them || len(rows) == 0 {
@@ -32,7 +31,7 @@ func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Elemen
 		features[i] = r.Feature
 	}
 	unique("VersusTable", features)
-	t := c.Theme()
+	t := theme()
 	col := t.Space(20)
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleTable)
 	mark := func(has, ours bool) {

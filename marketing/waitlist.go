@@ -20,7 +20,6 @@ type WaitlistOptions struct {
 
 // Waitlist joins an email, showing its place; cue Success.
 func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Element) {
-	c := ui.Current()
 	def(&o.Title, "Join the waitlist")
 	if email == nil || place == nil || o.Count < 0 || o.Count >= 1e12 || *place < 0 || *place > o.Count+1 {
 		panic(fmt.Sprintf("marketing: Waitlist %q needs state, a count of 0 to 1e12 and a place of 0 to count+1", o.Title))
@@ -31,7 +30,7 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 	def(&o.Waiting, "%s people waiting")
 	def(&o.Place, "#%s")
 	def(&o.Joined, "You're in line")
-	t := c.Theme()
+	t := theme()
 	// The host's field and place are mirrored in signals: the view is
 	// assembled once, and joining remakes only what a place changes.
 	mail, spot := ptrString(email), ptrInt(place)

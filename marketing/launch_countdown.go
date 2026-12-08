@@ -17,7 +17,6 @@ type LaunchCountdownOptions struct {
 
 // LaunchCountdown counts down to a launch.
 func LaunchCountdown(launch time.Time, o LaunchCountdownOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Live, "We're live")
 	for i, d := range [4]string{"Days", "Hours", "Minutes", "Seconds"} {
 		def(&o.Units[i], d)
@@ -25,7 +24,7 @@ func LaunchCountdown(launch time.Time, o LaunchCountdownOptions) ui.Element {
 	if launch.IsZero() {
 		panic(fmt.Sprintf("marketing: LaunchCountdown %q needs a launch time", o.Title))
 	}
-	t := c.Theme()
+	t := theme()
 	left := countdown(launch)
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(6), t.Space(5)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {

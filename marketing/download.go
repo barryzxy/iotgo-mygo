@@ -35,7 +35,7 @@ func Download(platforms []Platform, o DownloadOptions) ui.Element {
 		names[i] = p.Name
 	}
 	unique("Download", names)
-	t := c.Theme()
+	t := theme()
 	var opened *ui.Signal[string]
 	if o.Opened != nil {
 		opened = ptrString(o.Opened)

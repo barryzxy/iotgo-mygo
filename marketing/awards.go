@@ -18,7 +18,6 @@ type AwardsOptions struct{ Title string }
 
 // Awards is a row of award badges.
 func Awards(awards []Award, o AwardsOptions) ui.Element {
-	c := ui.Current()
 	if len(awards) == 0 {
 		panic(fmt.Sprintf("marketing: Awards %q needs awards", o.Title))
 	}
@@ -27,7 +26,7 @@ func Awards(awards []Award, o AwardsOptions) ui.Element {
 		titles[i] = a.Title
 	}
 	unique("Awards", titles)
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		heading(o.Title, "")

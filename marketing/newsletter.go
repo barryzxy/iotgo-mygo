@@ -15,7 +15,6 @@ type NewsletterOptions struct{ Title, Text, Label, Send, Sent, Note string }
 
 // Newsletter signs up a valid email; cue Success.
 func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.Element) {
-	c := ui.Current()
 	def(&o.Title, "Get the monthly letter")
 	if email == nil || sent == nil {
 		panic(fmt.Sprintf("marketing: Newsletter %q needs an email and a sent state", o.Title))
@@ -23,7 +22,7 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 	def(&o.Label, "Email address")
 	def(&o.Send, "Subscribe")
 	def(&o.Sent, "You're on the list")
-	t := c.Theme()
+	t := theme()
 	// The host's field and sent flag are mirrored in signals: the view is
 	// assembled once, and only signals move what it drew.
 	mail, done := ptrString(email), ptrBool(sent)

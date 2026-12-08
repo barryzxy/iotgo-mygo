@@ -23,7 +23,6 @@ type TeamOptions struct {
 
 // Team lays people out in a grid of lifting cards.
 func Team(members []Member, o TeamOptions) ui.Element {
-	c := ui.Current()
 	if o.Columns == 0 {
 		o.Columns = 3
 	}
@@ -35,7 +34,7 @@ func Team(members []Member, o TeamOptions) ui.Element {
 		names[i] = m.Name
 	}
 	unique("Team", names)
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		heading(o.Title, o.Text)

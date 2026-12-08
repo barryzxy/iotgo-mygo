@@ -17,13 +17,12 @@ type SiteNavOptions struct{ Menu string }
 
 // SiteNav folds its links into a menu; cue Open.
 func SiteNav(brand string, links []string, active *string, act string, o SiteNavOptions) (root, button ui.Element) {
-	c := ui.Current()
 	if strings.TrimSpace(brand) == "" || strings.TrimSpace(act) == "" || len(links) == 0 || active == nil || *active != "" && !slices.Contains(links, *active) {
 		panic(fmt.Sprintf("marketing: SiteNav %q needs links, an action and an active link among them", brand))
 	}
 	unique("SiteNav", links)
 	def(&o.Menu, "Menu")
-	t := c.Theme()
+	t := theme()
 	root = ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(4)), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Background(style.Palette.
 		Background)).Role(ui.RoleToolbar)

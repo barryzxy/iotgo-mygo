@@ -25,7 +25,6 @@ type SocialProofOptions struct {
 
 // SocialProof is overlapping avatars and a loved-by count.
 func SocialProof(faces []Face, count int, o SocialProofOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Text, "Loved by %s studios")
 	if len(faces) == 0 || len(faces) > 8 || count < len(faces) || !(o.Rating >= 0 && o.Rating <= 5) || math.IsNaN(o.Rating) {
 		panic(fmt.Sprintf("marketing: SocialProof needs 1 to 8 faces, a count of at least %d and a rating of 0 to 5", len(faces)))
@@ -35,7 +34,7 @@ func SocialProof(faces []Face, count int, o SocialProofOptions) ui.Element {
 		names[i] = f.Name
 	}
 	unique("SocialProof", names)
-	t := c.Theme()
+	t := theme()
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row().Style(s.NoShrink(true), s.Align(s.Center)).Children(func() {

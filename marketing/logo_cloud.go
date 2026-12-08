@@ -17,7 +17,6 @@ type LogoCloudOptions struct{ Title string }
 
 // LogoCloud scrolls customer logos in a loop; hover pauses it.
 func LogoCloud(logos []Logo, o LogoCloudOptions) ui.Element {
-	c := ui.Current()
 	def(&o.Title, "Trusted by teams at")
 	if len(logos) < 2 {
 		panic(fmt.Sprintf("marketing: LogoCloud %q needs two logos or more", o.Title))
@@ -30,7 +29,7 @@ func LogoCloud(logos []Logo, o LogoCloudOptions) ui.Element {
 		names[i] = l.Name
 	}
 	unique("LogoCloud", names)
-	t := c.Theme()
+	t := theme()
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(4), 0)).Role(ui.RoleGroup).Label(o.Title)
 	root.Children(func() {
 		kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true))

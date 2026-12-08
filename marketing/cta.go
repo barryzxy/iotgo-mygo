@@ -16,11 +16,10 @@ type CTAOptions struct{ Note string }
 
 // CTA is a call-to-action band with one action; cue Tap.
 func CTA(title, text, act string, o CTAOptions) (root, button ui.Element) {
-	c := ui.Current()
 	if strings.TrimSpace(title) == "" || strings.TrimSpace(act) == "" {
 		panic(fmt.Sprintf("marketing: CTA %q needs a title and an action", title))
 	}
-	t := c.Theme()
+	t := theme()
 	root = card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(8), t.Space(5)), s.Align(s.Center), s.Overflow(s.Clip), s.BorderWidth(0), s.BorderColor(s.Palette.Border), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
 		AccentText)).Role(ui.RoleGroup)
