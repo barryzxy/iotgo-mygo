@@ -94,6 +94,12 @@ var migrated1_0 = map[string]bool{
 	// 导航件：主题/方向/偏好走 Untrack，装配期读数走 Peek，页签栏的指示块在
 	// Draw 里只 Peek、由 Effect 要重绘，选择切换改由 Watch 的 apply 落笔。
 	"navigation": true,
+	// 媒体件：主题/方向走 Untrack，宿主状态经信号镜像，跳转与播放头在
+	// DynamicOn 里绑；比像素的颜色一律取主题解析后的值。
+	"media": true,
+	// 会话件：消息、列表与输入框都吃 1.0 的懒建与替换式 OnClick，
+	// 锚点交给 markdown 的 Anchor，宿主数组按指针镜像成信号。
+	"chat": true,
 }
 
 // checkImports enforces downward imports between module packages.
