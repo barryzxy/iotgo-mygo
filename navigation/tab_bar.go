@@ -91,9 +91,9 @@ type TabBarOptions struct {
 	// TabLayout lays out one tab.
 	TabLayout func(tab ui.Element, i int)
 	// Prefix and Suffix flank the whole strip.
-	Prefix, Suffix func(c *ui.Context)
+	Prefix, Suffix func()
 	// Leading and Trailing flank one tab.
-	Leading, Trailing func(c *ui.Context, i int, size float32)
+	Leading, Trailing func(i int, size float32)
 	// Menu is a tab's context menu.
 	Menu func(i int) func(*ui.Menu)
 	// BeforeLeave vetoes a switch the user asked for.

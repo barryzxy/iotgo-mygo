@@ -32,8 +32,13 @@ func items(component, label string, list []NavItem, active *int) {
 // so the highlight glides and colors follow, instead of the old per-frame poll.
 // narrow is a binding (0..1) so a collapsing host can fade the labels as it
 // animates.
-func navList(component string, id uint64, list []NavItem, active *int, narrow func() float32) {
+//
+// root 是要挂 OnChange 的那个元素（SideNav/NavRail 返回的那个）：选中换了人就得
+// SetChanged 通知宿主一声。指针回灌只到 *active 为止，宿主没有第二条路能知道你
+// 换了内容——少了这一句，它只能每帧把 *active 读回来比对。
+func navList(component string, root ui.Element, list []NavItem, active *int, narrow func() float32) {
 	t := ui.Untrack(ui.Current().Theme)
+	id := root.ID()
 	sel := ptrInt(active)
 	ui.Dynamic(func() {
 		shown := sel.Get()
@@ -63,6 +68,7 @@ func navList(component string, id uint64, list []NavItem, active *int, narrow fu
 			kit.Click(b, sound.Select, func() {
 				if sel.Peek() != i {
 					sel.Set(i)
+					root.SetChanged()
 					kit.Log(component, "picked", "index", i)
 				}
 			})

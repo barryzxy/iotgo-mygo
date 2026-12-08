@@ -30,7 +30,6 @@ func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o Col
 	root := ui.Column().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(2)), s.Overflow(s.Clip)).FocusGroup(ui.Vertical).Label(label)
 	isOpen := ptrBool(open)
 	k := ui.AnimateTo(func() float32 { return unit(isOpen.Get()) }, ui.Bouncy)
-	id := root.ID()
 	root.Style(s.Width(func() float32 { return narrow + (wide-narrow)*k.Get() })).Children(func() {
 		ui.Dynamic(func() {
 			on := isOpen.Get()
@@ -53,7 +52,7 @@ func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o Col
 				kit.Log("CollapsibleNav", "toggled", "open", isOpen.Peek())
 			})
 		})
-		navList("CollapsibleNav", id, list, active, func() float32 { return 1 - k.Get() })
+		navList("CollapsibleNav", root, list, active, func() float32 { return 1 - k.Get() })
 	})
 	return root
 }

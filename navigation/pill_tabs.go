@@ -10,10 +10,10 @@ type PillTabsOptions struct {
 	Placement TabPlacement
 	Justify   TabJustify
 	NoSlide   bool
-	Prefix    func(c *ui.Context)
-	Suffix    func(c *ui.Context)
-	Leading   func(c *ui.Context, i int, size float32)
-	Trailing  func(c *ui.Context, i int, size float32)
+	Prefix    func()
+	Suffix    func()
+	Leading   func(i int, size float32)
+	Trailing  func(i int, size float32)
 }
 
 // PillTabs are tabs whose pill slides to the chosen one.

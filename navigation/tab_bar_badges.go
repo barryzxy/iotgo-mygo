@@ -39,7 +39,7 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 			cur.Set(i)
 			kit.Log("TabBarBadges", "picked", "index", i)
 		},
-		Trailing: func(c *ui.Context, i int, _ float32) {
+		Trailing: func(i int, _ float32) {
 			badge := ui.Row().Style(s.Padding(0, t.Space(1.5)), s.Radius(999), s.FontSize(t.Rem(0.75)))
 			badge.Style(
 				s.Background(ui.AnimateColorTo(func() s.Color {

@@ -93,10 +93,10 @@ type tabsConfig struct {
 	tabStyle    func(tab ui.Element, index int, selected bool)
 	layout      func(root ui.Element)
 	tabLayout   func(tab ui.Element, i int)
-	prefix      func(c *ui.Context)
-	suffix      func(c *ui.Context)
-	leading     func(c *ui.Context, i int, size float32)
-	trailing    func(c *ui.Context, i int, size float32)
+	prefix      func()
+	suffix      func()
+	leading     func(i int, size float32)
+	trailing    func(i int, size float32)
 	menu        func(i int) func(*ui.Menu)
 	beforeLeave func(from, to int) bool
 	// onChanged, onClosed and onAdded report the user's actions; in the run-once
@@ -278,12 +278,12 @@ func (cfg tabsConfig) compactAdd() bool {
 }
 
 // tabBuildSlot gives each bar slot stable identity.
-func tabBuildSlot(key string, build func(*ui.Context)) {
+func tabBuildSlot(key string, build func()) {
 	c := ui.Current()
 	if build == nil {
 		return
 	}
-	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(ui.Untrack(c.Theme).Space(1))).Children(func() { build(c) })
+	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(ui.Untrack(c.Theme).Space(1))).Children(func() { build() })
 }
 
 // tabConfigureList separates axis limits from content.
@@ -356,7 +356,7 @@ func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	t := ui.Untrack(c.Theme)
 	size := t.Space(3.5) * cfg.scale()
 	if cfg.leading != nil {
-		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(c, i, size) })
+		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(i, size) })
 	} else if item.Icon != nil {
 		ui.Icon(item.Icon).Key("icon").Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 	}
@@ -367,7 +367,7 @@ func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 		text.Style(style.Shrink(0))
 	}
 	if cfg.trailing != nil {
-		ui.Row().Key("trailing").Style(style.NoShrink(true)).Children(func() { cfg.trailing(c, i, size) })
+		ui.Row().Key("trailing").Style(style.NoShrink(true)).Children(func() { cfg.trailing(i, size) })
 	} else if item.Badge != "" {
 		ui.Text(item.Badge).Key("badge").Style(style.NoShrink(true), style.FontSize(size*.85), style.Padding(0, t.Space(1)), style.Radius(t.Radius), style.Background(style.Palette.
 			Text.Alpha(.08)))
