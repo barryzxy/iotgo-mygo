@@ -30,28 +30,23 @@ func KPIGrid(tiles []KPI) ui.Element {
 		names[i] = tile.Label
 	}
 	unique("KPIGrid", names)
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, tile := range tiles {
 			box := kit.Card().Style(s.Gap(t.Space(1.5)), s.Padding(theme.InsetCard.Pad()), s.MinWidth(0)).Key(tile.Label)
-			// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			box.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, 0.5*unit(box.Hovered())) }, ui.Snappy).Get))
+			boxHot := kit.
+				Hover(box)
+
+			box.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, 0.5*unit(boxHot.Get())) }, ui.Snappy).Get))
 			kit.Stagger(root, box, i).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					if tile.Icon != "" {
 						ui.Icon(icon.Must(tile.Icon)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true))
 					}
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(tile.Label).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(tile.Value).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.5)), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 					if tile.Delta != "" {
@@ -63,7 +58,6 @@ func KPIGrid(tiles []KPI) ui.Element {
 					for j, value := range tile.Points {
 						points[j] = Point{Value: value}
 					}
-					// TODO(mygo 1.0): .Height(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					series(fmt.Sprintf("KPIGrid tile %q", tile.Label), points, s.Palette.Accent).Style(s.Height(t.Space(10)))
 				}
 			})

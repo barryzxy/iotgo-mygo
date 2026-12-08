@@ -51,58 +51,53 @@ func Uptime(days []UptimeDay, o UptimeOptions) ui.Element {
 	for i, name := range [...]string{"Operational", "Degraded", "Outage"} {
 		def(&o.States[i], name)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	root.Children(func() {
 		kit.CardHead("activity", o.Title, func() {
 			share := float64(up) / float64(len(days))
 			kit.Chip(fmt.Sprintf(o.Uptime, fmt.Sprintf("%.2f%%", 100*share)), statusInk(t, Up).Mix(t.Danger, unit(share < 0.99)))
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad())).Children(func() {
-			hover := -1
-			// TODO(mygo 1.0): .Height(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// 悬停日与读数行共享：一根信号记住下标，下面的图例用 DynamicOn 跟着重建。
+			hot := ui.NewSignal(-1)
 			bars := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(10)), s.Gap(t.Space(0.5)), s.Align(s.Stretch))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			sweep := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+			sweep := kit.Ramp(900*time.Millisecond, ui.EaseOut)
 			bars.Children(func() {
 				for i, day := range days {
 					bar := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill)).Key(i)
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					if bar.Hovered() {
-						hover = i
-					}
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					ink := ui.AnimateColorTo(func() style.Color {
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						return statusInk(t, day.Status).Alpha(0.75 + 0.25*unit(bar.Hovered()))
-					}, ui.Snappy).Get()
-					grow := min(1, max(0, sweep*float32(len(days)+6)-float32(i))/6)
+					barHot := kit.Hover(bar)
+
+					ink := ui.AnimateColorTo(func() s.Color {
+						return statusInk(t, day.Status).Alpha(0.75 + 0.25*unit(barHot.Get()))
+					}, ui.Snappy)
 					bar.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+						// 扫过的进度按时间基在 Draw 里推进，跑满就不再索帧。
+						grow := min(1, max(0, sweep(p)*float32(len(days)+6)-float32(i))/6)
 						h := r.H * grow
-						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - h, W: r.W, H: h}, ink, t.Space(0.5))
+						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - h, W: r.W, H: h}, ink.Get(), t.Space(0.5))
 					}))
+					bar.OnHover(func(in bool) {
+						if in {
+							hot.Set(i)
+						} else if hot.Get() == i {
+							hot.Set(-1)
+						}
+					})
 				}
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				if hover < 0 {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(days[0].Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(days[len(days)-1].Label).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
-					return
-				}
-				day := days[hover]
-				// TODO(mygo 1.0): .Background(statusInk(t, day.Status)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(statusInk(t, day.Status)))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(day.Label).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Muted(o.States[day.Status]).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			ui.DynamicOn(hot.Get, func(idx int) {
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					if idx < 0 {
+						kit.Muted(days[0].Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1))
+						kit.Muted(days[len(days)-1].Label).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
+						return
+					}
+					day := days[idx]
+					ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(statusInk(t, day.Status)))
+					ui.Text(day.Label).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
+					kit.Muted(o.States[day.Status]).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+				})
 			})
 		})
 	})

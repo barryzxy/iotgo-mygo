@@ -10,14 +10,34 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() { view() }) }
+// buildOf 是最近一个 padded 视图的重画信号：1.0 里视图只画一次、参数是普通值，
+// 测试改了参数就推它一格，重画的也只是自己这一个视图。
+var buildOf *ui.Signal[int]
+
+func padded(view func()) func() {
+	return func() {
+		build := ui.NewSignal(0)
+		buildOf = build
+		ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() {
+			ui.DynamicOn(build.Get, func(int) { view() })
+		})
+	}
+}
+
+// rebuilt 把 padded 视图按测试改过的参数再画一次。
+func rebuilt(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if buildOf == nil {
+		t.Fatal("rebuilt before any padded view")
+	}
+	buildOf.Set(buildOf.Peek() + 1)
+	tt.Frame()
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("animation did not settle")
 	}
 }
@@ -166,9 +186,10 @@ func TestRealtime(t *testing.T) {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	count = 12
+	rebuilt(t, tt)
 	tt.Advance(time.Second)
-	if !tt.HasText("12") || !tt.FramePending() {
-		t.Errorf("count %q, pulse pending %v", tt.Texts(), tt.FramePending())
+	if !tt.HasText("12") || !tt.FrameRequested() {
+		t.Errorf("count %q, pulse pending %v", tt.Texts(), tt.FrameRequested())
 	}
 	panics := func() {
 		defer func() {
@@ -186,7 +207,7 @@ func TestActivityFeed(t *testing.T) {
 	tt := ui.NewTester(padded(func() { ActivityFeed(events, ActivityFeedOptions{}) }), 500, 180)
 	settles(t, tt)
 	events = append([]Activity{{ID: "n", Text: "New event", Time: "now"}}, events...)
-	tt.Frame()
+	rebuilt(t, tt)
 	if !tt.HasText("New event") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -219,14 +240,18 @@ func TestStatusGrid(t *testing.T) {
 	}
 }
 
-func TestStatusGridMotion(t *testing.T) {
+func TestStatusGridRestylesOnRebuild(t *testing.T) {
 	services := []Service{{Name: "API", Status: Up}}
 	tt := ui.NewTester(padded(func() { StatusGrid(services, StatusGridOptions{}) }), 500, 250)
 	settles(t, tt)
+	cell := rectOf(t, tt, "API")
+	before := tt.Image().RGBAAt(int(cell.X+cell.W-4), int(cell.Y+cell.H/2))
+	// 1.0 的状态色在装配时定下、不会自己补间，重建后格子才换上告警色。
 	services[0].Status = Down
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("status color does not animate")
+	rebuilt(t, tt)
+	settles(t, tt)
+	if after := tt.Image().RGBAAt(int(cell.X+cell.W-4), int(cell.Y+cell.H/2)); after == before {
+		t.Error("outage did not restyle the cell")
 	}
 }
 
@@ -277,14 +302,18 @@ func TestDevices(t *testing.T) {
 	}
 }
 
-func TestCohortMotion(t *testing.T) {
+func TestCohortRestylesOnRebuild(t *testing.T) {
 	rows := []CohortRow{{Label: "Jan", Values: []float64{1, 0.8, 0.6, 0.4, 0.2}}}
 	tt := ui.NewTester(padded(func() { Cohort(rows, CohortOptions{}) }), 500, 300)
 	settles(t, tt)
+	cell := rectOf(t, tt, "80%")
+	before := tt.Image().RGBAAt(int(cell.X+4), int(cell.Y+cell.H/2))
+	// 留存色的浓淡在装配时按数值定下，宿主改了数值要重建才换色。
 	rows[0].Values[1] = 0.2
-	tt.Frame()
-	if !tt.FramePending() {
-		t.Error("retention color does not animate")
+	rebuilt(t, tt)
+	settles(t, tt)
+	if after := tt.Image().RGBAAt(int(cell.X+4), int(cell.Y+cell.H/2)); after == before {
+		t.Error("lower retention did not restyle the cell")
 	}
 }
 

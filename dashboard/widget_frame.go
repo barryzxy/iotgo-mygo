@@ -23,39 +23,36 @@ func WidgetFrame(title string, o WidgetFrameOptions, content func()) ui.Element 
 	def(&o.Menu, "Widget actions")
 	def(&o.Refresh, "Refresh")
 	def(&o.Icon, "layout-dashboard")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	loads := ui.NewSignal(0)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
 			ui.Icon(icon.Must(o.Icon)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			if o.Note != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 			}
 			menu := kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Key("menu")
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			menu.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())) }, ui.Snappy).Get))
+			menuHot := kit.
+				Hover(menu)
+
+			menu.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(menuHot.Get())) }, ui.Snappy).Get))
 			menu.Children(func() { ui.Icon(icon.Must("ellipsis")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			menu.Menu(func(m *ui.Menu) {
-				if m.Item(o.Refresh).Chosen() {
-					*loads++
-					root.SetChanged()
+				m.Item(o.Refresh).OnClick(func() {
+					// 每次刷新推一格：版本号变了，下面的 DynamicOn 才重做正文。
+					loads.Set(loads.Peek() + 1)
 					sound.Play(sound.Tap)
-					kit.Log("WidgetFrame", "refreshed", "loads", *loads)
-				}
+					kit.Log("WidgetFrame", "refreshed", "loads", loads.Peek())
+				})
 			})
 		})
-		body := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad())).Key(*loads)
-		kit.Arrive(body, s.Transform{Y: t.Space(1)}, 0).Children(content)
+		ui.DynamicOn(loads.Get, func(n int) {
+			body := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad())).Key(n)
+			kit.Arrive(body, s.Transform{Y: t.Space(1)}, 0).Children(content)
+		})
 	})
 	return root
 }

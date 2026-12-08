@@ -128,6 +128,10 @@ var migrated1_0 = map[string]bool{
 	// 学习件：模板值在装配时经 Untrack 读一次，宿主状态全走指针镜像的
 	// 信号；画出来的弧与连线由 Effect 要重绘，入场与脉冲走绘制期的时钟。
 	"learn": true,
+	// 面板件：主题走 Untrack，宿主指针经 ptr* 镜像成信号；绘制回调里的
+	// 入场与脉冲改用绘制期的时钟（kit.Ramp/kit.Cycle），悬停读数交给信号
+	// 加 DynamicOn，状态变更由宿主重建，测试夹具也补了 rebuilt。
+	"dashboard": true,
 }
 
 // checkImports enforces downward imports between module packages.

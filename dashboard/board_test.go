@@ -21,14 +21,14 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 
 func hover(t *testing.T, tt *ui.Tester, x, y float32) {
 	t.Helper()
-	tt.Move(x, y)
+	tt.MoveTo(ui.Point{X: x, Y: y})
 	tt.Advance(time.Second)
 }
 
-func panicsWith(t *testing.T, view func(c *ui.Context)) { panicsSaying(t, "dashboard: ", view) }
+func panicsWith(t *testing.T, view func()) { panicsSaying(t, "dashboard: ", view) }
 
 // panicsSaying wants a panic whose message holds want.
-func panicsSaying(t *testing.T, want string, view func(c *ui.Context)) {
+func panicsSaying(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -49,12 +49,13 @@ func TestRevenueKeepsPeriodAcrossReorder(t *testing.T) {
 		t.Fatalf("total and change %q", tt.Texts())
 	}
 	r := rectOf(t, tt, "Year")
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	pt := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.Press(pt, 0)
 	tt.Frame()
+	// 1.0 里视图不随宿主改参数而重画，要宿主重建；换位后指针下已不是按下那颗。
 	periods[1], periods[2] = periods[2], periods[1]
-	tt.Frame()
-	tt.Release(x, y)
+	rebuilt(t, tt)
+	tt.Release(pt)
 	tt.Frame()
 	if period != "Week" {
 		t.Errorf("released over a moved choice and picked %q", period)
@@ -77,6 +78,8 @@ func TestRevenueChartMorphs(t *testing.T) {
 	settles(t, tt)
 	top, axis := rectOf(t, tt, "USD 4.00"), rectOf(t, tt, "a")
 	click(t, tt, "Year")
+	// 换周期后宿主重建这张卡：新旧两组点各自从零长出来，中途两帧应当不同。
+	rebuilt(t, tt)
 	tt.Advance(80 * time.Millisecond)
 	mid := tt.Image()
 	settles(t, tt)
@@ -193,9 +196,9 @@ func TestActivityFeedEmptyAndArrival(t *testing.T) {
 		t.Fatalf("empty %q", tt.Texts())
 	}
 	events = []Activity{{ID: "a", Actor: "Maya Chen", Text: "deployed api", Time: "2m"}}
-	tt.Frame()
-	if !tt.FramePending() || !tt.HasText("Maya Chen ") {
-		t.Errorf("arrival %v texts %q", tt.FramePending(), tt.Texts())
+	rebuilt(t, tt)
+	if !tt.FrameRequested() || !tt.HasText("Maya Chen ") {
+		t.Errorf("arrival %v texts %q", tt.FrameRequested(), tt.Texts())
 	}
 }
 

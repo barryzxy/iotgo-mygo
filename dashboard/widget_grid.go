@@ -22,65 +22,57 @@ func WidgetGrid(titles *[]string, o WidgetGridOptions) ui.Element {
 	}
 	unique("WidgetGrid", *titles)
 	def(&o.Hint, "Drag to reorder")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	gridID := ui.NewSignal(new(int))
-	moveTitle, moveTo := "", -1
+	// gridID 是这张网格的身份证：拖起方和放下方必须拿到同一个指针，
+	// 别处同类型网格的拖拽值才进不来，所以不能用值拷贝。
+	gridID := new(int)
+	// 视图 1.0 只装配一次：换过次序推一格版本号，格子自己会挪位。
+	rev := ui.NewSignal(0)
+	// at 现查一个标题的位次：格子被挪过之后，装配时记下的下标就不作数了。
+	at := func(title string) int { return slices.Index(*titles, title) }
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for i, title := range *titles {
-			tile := kit.Card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.MinWidth(0), s.Cursor(s.CursorGrab), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})).Focusable().Label(title).Drag(widgetDrag{id: *gridID, title: title}).Key(title)
+		ui.For(func() []string { rev.Get(); return *titles }, func(title string) string { return title }, func(title string) {
+			tile := kit.Card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.MinWidth(0), s.Cursor(s.CursorGrab), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})).Focusable().Label(title).Drag(widgetDrag{id: gridID, title: title}).Key(title)
+			tileHot := kit.Hover(tile)
 
-			over := false
-			// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
-			if d, ok := ui.DragOver[widgetDrag](tile); ok && d.id == *gridID && d.title != title {
-				over = true
-			}
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			lift := unit(tile.Hovered()) * 0.5
-			// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
+			// 拖到上面的高亮由回调推进信号：1.0 不再每帧回头问控件。
+			over := ui.NewSignal(false)
+			tile.OnDragOver(func(d widgetDrag, on bool) { over.Set(on && d.id == gridID && d.title != title) })
 			tile.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-				return t.Background.Mix(t.Surface, lift).Mix(s.Palette.Accent.Alpha(0.1), unit(over)).
-					Mix(t.Surface, unit(tile.Dragging()))
-			}, ui.Snappy).Get)).Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(over)) }, ui.Snappy).Get))
-			kit.Stagger(root, tile, i).Children(func() {
-				ink := palette(t, i)
-				// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				lift := unit(tileHot.Get()) * 0.5
+				return t.Background.Mix(t.Surface, lift).Mix(s.Palette.Accent.Alpha(0.1), unit(over.Get()))
+			}, ui.Snappy).Get)).Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(over.Get())) }, ui.Snappy).Get))
+			kit.Stagger(root, tile, ui.Untrack(func() int { return at(title) })).Children(func() {
+				ink := palette(t, at(title))
 				ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12)), s.TextColor(ink)).
 					Children(func() {
 						ui.Icon(icon.Must("layout-dashboard")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					})
-				// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.7)), s.Width(s.Fill), s.SingleLine(true))
 				})
 				ui.Icon(icon.Must("grip-vertical")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
 			})
-			// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
-			if d, ok := ui.Drop[widgetDrag](tile); ok && d.id == *gridID {
-				moveTitle, moveTo = d.title, i
-			}
-		}
+			// 放下当场改切片并推一格版本号：1.0 的视图只跑一次，
+			// 不能像旧写法那样把结果攒到循环后面统一处理。
+			tile.OnDrop(func(d widgetDrag, _ ui.Point) {
+				if d.id != gridID || d.title == title {
+					return
+				}
+				from, to := at(d.title), at(title)
+				if from < 0 || to < 0 {
+					return
+				}
+				moved := (*titles)[from]
+				*titles = slices.Insert(slices.Delete(*titles, from, from+1), to, moved)
+				rev.Set(rev.Peek() + 1)
+				sound.Play(sound.Drop)
+				kit.Log("WidgetGrid", "moved", "from", from, "to", to)
+			})
+		})
 	})
-	if moveTitle != "" {
-		from := slices.Index(*titles, moveTitle)
-		if from >= 0 && from != moveTo {
-			*titles = slices.Delete(*titles, from, from+1)
-			*titles = slices.Insert(*titles, moveTo, moveTitle)
-			root.SetChanged()
-			sound.Play(sound.Drop)
-			kit.Log("WidgetGrid", "moved", "from", from, "to", moveTo)
-		}
-	}
 	return root
 }
 

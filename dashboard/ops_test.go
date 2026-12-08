@@ -42,11 +42,11 @@ func TestWidgetGridHighlightsDropTarget(t *testing.T) {
 	a, b := rectOf(t, tt, "Revenue"), rectOf(t, tt, "Churn")
 	before := tt.Image().RGBAAt(int(b.X+b.W-6), int(b.Y+b.H/2))
 	// The ghost then covers only the target's left side.
-	tt.Press(a.X+a.W-8, a.Y+a.H/2)
-	tt.Move(b.X+8, b.Y+b.H/2)
+	tt.Press(ui.Point{X: a.X + a.W - 8, Y: a.Y + a.H/2}, 0)
+	tt.MoveTo(ui.Point{X: b.X + 8, Y: b.Y + b.H/2})
 	tt.Advance(time.Second)
 	over := tt.Image().RGBAAt(int(b.X+b.W-6), int(b.Y+b.H/2))
-	tt.Release(b.X+8, b.Y+b.H/2)
+	tt.Release(ui.Point{X: b.X + 8, Y: b.Y + b.H/2})
 	tt.Frame()
 	if over == before {
 		t.Error("the drop target does not light up under a drag")
@@ -192,7 +192,7 @@ func TestInsightsEmptyAndMetric(t *testing.T) {
 		t.Fatalf("empty %q", tt.Texts())
 	}
 	cards = []Insight{{Title: "Trials up", Body: "More trials.", Metric: "+18%"}}
-	tt.Frame()
+	rebuilt(t, tt)
 	settles(t, tt)
 	if !tt.HasText("+18%") || tt.HasText("No insights yet") {
 		t.Errorf("texts %q", tt.Texts())

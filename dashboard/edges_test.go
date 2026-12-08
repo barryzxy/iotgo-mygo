@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func narrow(view func(c *ui.Context)) func(c *ui.Context) {
+func narrow(view func()) func() {
 	return padded(func() { ui.Column().Style(style.Width(320)).Children(func() { view() }) })
 }
 

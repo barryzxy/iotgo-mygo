@@ -82,14 +82,11 @@ func TestRangeBarDST(t *testing.T) {
 	}
 }
 
+// 刷新一次重做一次正文，并敲一声 Tap。
 func TestWidgetFrame(t *testing.T) {
-	changed := 0
+	runs := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if WidgetFrame("Revenue", WidgetFrameOptions{}, func() { ui.Text("Body") }).Changed() {
-			changed++
-		}
+		WidgetFrame("Revenue", WidgetFrameOptions{}, func() { runs++; ui.Text("Body") })
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()
@@ -98,8 +95,8 @@ func TestWidgetFrame(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if changed != 1 {
-		t.Errorf("changed %d", changed)
+	if runs != 2 {
+		t.Errorf("runs %d, want 2", runs)
 	}
 	cues(t, before, sound.Tap)
 }
@@ -111,9 +108,9 @@ func TestWidgetGrid(t *testing.T) {
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")
 	before := baseline()
-	tt.Press(a.X+a.W/2, a.Y+a.H/2)
-	tt.Move(b.X+b.W/2, b.Y+b.H/2)
-	tt.Release(b.X+b.W/2, b.Y+b.H/2)
+	tt.Press(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2}, 0)
+	tt.MoveTo(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
+	tt.Release(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Frame()
 	if !slices.Equal(titles, []string{"Beta", "Alpha"}) {
 		t.Errorf("titles %v", titles)
@@ -127,9 +124,9 @@ func TestWidgetGridUpward(t *testing.T) {
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")
-	tt.Press(b.X+b.W/2, b.Y+b.H/2)
-	tt.Move(a.X+a.W/2, a.Y+a.H/2)
-	tt.Release(a.X+a.W/2, a.Y+a.H/2)
+	tt.Press(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2}, 0)
+	tt.MoveTo(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2})
+	tt.Release(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2})
 	tt.Frame()
 	if !slices.Equal(titles, []string{"Beta", "Alpha"}) {
 		t.Errorf("titles %v", titles)
@@ -140,20 +137,16 @@ func TestWidgetGridIsolation(t *testing.T) {
 	aTitles := []string{"Alpha", "Beta"}
 	bTitles := []string{"Gamma", "Alpha"}
 	tt := ui.NewTester(padded(func() {
-		c := ui.Current()
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
-		WidgetGrid(&aTitles, WidgetGridOptions{})
-		c.Key("grid-b").Key("grid-a")
-
-		WidgetGrid(&bTitles, WidgetGridOptions{})
+		// 两张网格各自钉在带 key 的列里：跨网格的拖拽值必须被 gridID 挡住。
+		ui.Column().Key("grid-a").Children(func() { WidgetGrid(&aTitles, WidgetGridOptions{}) })
+		ui.Column().Key("grid-b").Children(func() { WidgetGrid(&bTitles, WidgetGridOptions{}) })
 	}), 500, 450)
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
 	g, _ := tt.Find("Gamma")
-	tt.Press(a.X+a.W/2, a.Y+a.H/2)
-	tt.Move(g.X+g.W/2, g.Y+g.H/2)
-	tt.Release(g.X+g.W/2, g.Y+g.H/2)
+	tt.Press(ui.Point{X: a.X + a.W/2, Y: a.Y + a.H/2}, 0)
+	tt.MoveTo(ui.Point{X: g.X + g.W/2, Y: g.Y + g.H/2})
+	tt.Release(ui.Point{X: g.X + g.W/2, Y: g.Y + g.H/2})
 	tt.Frame()
 	if !slices.Equal(aTitles, []string{"Alpha", "Beta"}) || !slices.Equal(bTitles, []string{"Gamma", "Alpha"}) {
 		t.Errorf("cross-grid drop: A %v B %v", aTitles, bTitles)
@@ -188,7 +181,7 @@ func TestAnomaly(t *testing.T) {
 	points := []Point{{Label: "A", Value: 1}, {Label: "B", Value: 3}}
 	tt := ui.NewTester(padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 250)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("anomaly point does not pulse")
 	}
 }

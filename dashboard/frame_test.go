@@ -8,25 +8,26 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// 带便签的头行里菜单仍在原处：点刷新照样重做正文。
 func TestWidgetFrameMenuSurvivesNote(t *testing.T) {
-	note, changes := "", 0
+	runs := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if WidgetFrame("Signups", WidgetFrameOptions{Note: note}, func() { ui.Text("1,246") }).Changed() {
-			changes++
-		}
+		WidgetFrame("Signups", WidgetFrameOptions{Note: "Updated 2m ago"}, func() {
+			runs++
+			ui.Text("1,246")
+		})
 	}), 500, 300)
 	settles(t, tt)
+	if runs != 1 {
+		t.Fatalf("body ran %d times, want 1", runs)
+	}
 	click(t, tt, "Widget actions")
-	note = "Updated 2m ago"
-	tt.Frame()
 	if err := tt.ChooseMenuItem("Refresh"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if changes != 1 {
-		t.Errorf("refresh after a note: %d changes, want 1", changes)
+	if runs != 2 {
+		t.Errorf("refresh after a note: body ran %d times, want 2", runs)
 	}
 }
 
