@@ -35,15 +35,15 @@ type MarkdownOptions struct {
 	// OnTask makes task boxes live: source line and state asked for.
 	OnTask func(line int, checked bool)
 	// CodeBlock builds fences in place of the default one.
-	CodeBlock func(c *ui.Context, b *markdown.CodeBlockView)
+	CodeBlock func(b *markdown.CodeBlockView)
 	// Code builds fences of the languages it lists, as "mermaid".
-	Code map[string]func(c *ui.Context, b *markdown.CodeBlockView)
+	Code map[string]func(b *markdown.CodeBlockView)
 	// WrapCode wraps code lines rather than scrolling them sideways.
 	WrapCode bool
 	// Math builds display-math blocks from their TeX.
-	Math func(c *ui.Context, tex string)
+	Math func(tex string)
 	// HTML builds HTML blocks from their source.
-	HTML func(c *ui.Context, html string)
+	HTML func(html string)
 	// Anchor scrolls to the heading of this slug on first show.
 	Anchor string
 	// Reveal tunes the fade cadence of MarkdownStream only.
@@ -74,41 +74,43 @@ func styleMarkdown(opts *markdown.Options, o MarkdownOptions) {
 	opts.WrapCode = o.WrapCode
 	opts.Math = o.Math
 	opts.HTML = o.HTML
-	opts.Anchor = o.Anchor
+	opts.Anchor = nil
+	if o.Anchor != "" {
+		// 1.0 的锚点是读数而非一次的值：落地时就那一处，所以闭包记下来。
+		anchor := o.Anchor
+		opts.Anchor = func() string { return anchor }
+	}
 	if o.Reveal != nil {
 		opts.Reveal = o.Reveal
 	}
 }
 
 // markdownCard is the shared chrome: an optional title bar over the native
-// view; stream picks the revealing renderer instead of the finished one.
-func markdownCard(src string, o MarkdownOptions, stream bool) ui.Element {
+// view; stream picks the revealing renderer instead of the finished one. src
+// is a ui.StringValue, so a stream may hand in a reader and follow its text.
+func markdownCard[V ui.StringValue](src V, o MarkdownOptions, stream bool) ui.Element {
 	c := ui.Current()
-	if !stream && strings.TrimSpace(src) == "" {
+	if text, ok := any(src).(string); ok && !stream && strings.TrimSpace(text) == "" {
 		panic(fmt.Sprintf("content: Markdown %q needs text", o.Title))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	opts := ui.NewSignal(&markdown.Options{})
-	styleMarkdown(*opts, o)
+	opts := &markdown.Options{}
+	styleMarkdown(opts, o)
 	return root.Children(func() {
 		if o.Title != "" {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetCard.Pad()), s.Background(s.Palette.
 				SurfaceHover), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
 				glyph("file-text", 16).Style(s.TextColor(s.Palette.TextMuted))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
 		}
 		ui.Column().Style(s.Width(s.Fill), s.Padding(theme.InsetSection.Pad())).Children(func() {
 			if stream {
-				markdown.Stream(src, *opts).Style(s.Width(s.Fill))
+				markdown.Stream(src, false, opts).Style(s.Width(s.Fill))
 			} else {
-				markdown.View(src, *opts).FillWidth()
+				markdown.View(src, opts).Style(s.Width(s.Fill))
 			}
 		}).Key("body")
 	})

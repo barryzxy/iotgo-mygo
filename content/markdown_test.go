@@ -43,12 +43,13 @@ func TestMarkdownWithFrontmatter(t *testing.T) {
 }
 
 func TestMarkdownStreamReveals(t *testing.T) {
-	doc := ""
+	// 流式的正文走信号：视图装配一次，后到的文字靠它跟进，空的开头不能炸。
+	doc := ui.NewSignal("")
 	tt := ui.NewTester(padded(func() {
 		MarkdownStream(doc, MarkdownOptions{Title: "reply"})
 	}), 640, 480)
 	tt.Frame() // an empty source must render, not panic
-	doc = "# Heading one\n\nBody words arrive here."
+	doc.Set("# Heading one\n\nBody words arrive here.")
 	tt.Frame()
 	settles(t, tt)
 	joined := strings.Join(tt.Texts(), " ")

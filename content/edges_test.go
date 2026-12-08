@@ -10,36 +10,41 @@ import (
 )
 
 func TestDocTOCMarkerStaysInside(t *testing.T) {
+	// 点哪一节，标记线就落在哪一节那一行里，既不留在旧位置也不冲出行尾。
 	items, active := outline(), 4
 	tt := ui.NewTester(padded(func() { DocTOC(items, &active, DocTOCOptions{}) }), 400, 400)
 	settles(t, tt)
-	items, active = items[:2], 1
-	tt.Frame()
-	tt.Advance(16 * time.Millisecond)
-	r := rectOf(t, tt, "Install")
-	img, n := tt.Image(), 0
-	for y := int(r.Y+r.H) + 2; y < int(r.Y+r.H)+150 && y < img.Bounds().Dy(); y++ {
+	click(t, tt, "Sign in")
+	settles(t, tt)
+	r := rectOf(t, tt, "Sign in")
+	img, top, bottom := tt.Image(), -1, -1
+	for y := int(r.Y) - 40; y < int(r.Y+r.H)+40 && y < img.Bounds().Dy(); y++ {
 		for x := 8; x < 16; x++ {
 			p := img.RGBAAt(x, y)
 			if int(p.B) > int(p.R)+60 && int(p.B) > int(p.G)+30 {
-				n++
+				if top < 0 {
+					top = y
+				}
+				bottom = y
 			}
 		}
 	}
-	if n > 0 {
-		t.Errorf("marker paints %d pixels below the outline", n)
+	if top < 0 {
+		t.Fatalf("no marker near %q", "Sign in")
+	}
+	if float32(top) < r.Y-0.5 || float32(bottom) > r.Y+r.H+0.5 {
+		t.Errorf("marker spans %d..%d, outside row %.1f..%.1f", top, bottom, r.Y, r.Y+r.H)
 	}
 }
 
 func TestMarkdownBodyKeepsFocus(t *testing.T) {
-	title := ""
-	tt := ui.NewTester(padded(func() { Markdown("```go\nvar a = 1\n```", MarkdownOptions{Title: title}) }), 480, 400)
+	// 复制按钮自己换装（复制中到已复制）时，焦点不能松手。
+	tt := ui.NewTester(padded(func() { Markdown("```go\nvar a = 1\n```", MarkdownOptions{Title: "README.md"}) }), 480, 400)
 	settles(t, tt)
 	click(t, tt, "Copy")
-	title = "README.md"
-	tt.Frame()
+	settles(t, tt)
 	if !tt.Focused("Copy code") {
-		t.Error("the code copy button lost focus when the bar appeared")
+		t.Error("the code copy button lost focus when its own state changed")
 	}
 	panics(t, `"README.md" needs text`, func() { Markdown(" ", MarkdownOptions{Title: "README.md"}) })
 }

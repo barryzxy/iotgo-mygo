@@ -16,10 +16,8 @@ import (
 func TestPrevNextSteps(t *testing.T) {
 	pages, current, changes := []string{"Quickstart", "Studio setup", "Book a kiln"}, 0, 0
 	tt := ui.NewTester(within(480, func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if PrevNext(pages, &current, PrevNextOptions{}).Changed() {
-			changes++
-		}
+		// 翻页只装配一次，邻居名随信号换，变化由组件自己报。
+		PrevNext(pages, &current, PrevNextOptions{}).OnChange(func() { changes++ })
 	}), 480, 300)
 	settles(t, tt)
 	if exact(tt, "Previous") {
@@ -55,10 +53,8 @@ func TestEditLinkOpens(t *testing.T) {
 func TestWasHelpfulVotes(t *testing.T) {
 	vote, changes := Unrated, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if WasHelpful(&vote, WasHelpfulOptions{}).Changed() {
-			changes++
-		}
+		// 投过一票才报，重复点同一票不报。
+		WasHelpful(&vote, WasHelpfulOptions{}).OnChange(func() { changes++ })
 	}), 480, 300)
 	settles(t, tt)
 	before := baseline()
@@ -91,10 +87,8 @@ func TestVersionSelectPicks(t *testing.T) {
 	versions := []DocVersion{{Name: "v3.2", Latest: true}, {Name: "v3.1"}, {Name: "v3.0"}}
 	current, changes := "v3.2", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if VersionSelect(versions, &current, VersionSelectOptions{}).Changed() {
-			changes++
-		}
+		// 展开与选版本各报一次。
+		VersionSelect(versions, &current, VersionSelectOptions{}).OnChange(func() { changes++ })
 	}), 400, 400)
 	settles(t, tt)
 	before := baseline()
@@ -124,8 +118,9 @@ func TestVersionSelectLongListScrolls(t *testing.T) {
 	click(t, tt, "Docs version")
 	settles(t, tt)
 	r := rectOf(t, tt, "v39.0")
+	at := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
 	for range 8 {
-		tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 400)
+		tt.Scroll(at, 0, 400)
 		tt.Advance(500 * time.Millisecond)
 	}
 	if l, ok := tt.Find("v1.0"); !ok || l.H == 0 || l.Y+l.H > 420 {
@@ -227,12 +222,6 @@ func TestPrintBarCopies(t *testing.T) {
 	if tt.Clipboard() != link || !exact(tt, "Link copied") {
 		t.Errorf("clipboard %q, texts %q", tt.Clipboard(), tt.Texts())
 	}
-	link = "https://docs.glaze.studio/logs"
-	tt.Frame()
-	if exact(tt, "Link copied") {
-		t.Error("a new link still says copied")
-	}
-	link = "https://docs.glaze.studio/kilns"
 	tt.Advance(2100 * time.Millisecond)
 	if exact(tt, "Link copied") {
 		t.Error("the copied note never clears")

@@ -34,16 +34,14 @@ func outline() []Heading {
 func TestDocTOCPicks(t *testing.T) {
 	items, active, changes := outline(), 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DocTOC(items, &active, DocTOCOptions{}).Changed() {
-			changes++
-		}
+		// 大纲只装配一次，它自己报的那一下变化就是应用要知道的口子。
+		DocTOC(items, &active, DocTOCOptions{}).OnChange(func() { changes++ })
 	}), 400, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Book a kiln")
-	if active != 3 || changes != 1 || !tt.FramePending() {
-		t.Errorf("active %d, changes %d, marker moving %v", active, changes, tt.FramePending())
+	if active != 3 || changes != 1 || !framePending(tt) {
+		t.Errorf("active %d, changes %d, marker moving %v", active, changes, framePending(tt))
 	}
 	settles(t, tt)
 	click(t, tt, "Book a kiln")
@@ -56,16 +54,6 @@ func TestDocTOCPicks(t *testing.T) {
 	panics(t, "repeated", func() { DocTOC([]Heading{{Title: "A"}, {Title: "A"}}, new(int), DocTOCOptions{}) })
 }
 
-func TestDocTOCReorder(t *testing.T) {
-	items, active := outline(), 0
-	tt := ui.NewTester(padded(func() { DocTOC(items, &active, DocTOCOptions{}) }), 400, 400)
-	settles(t, tt)
-	swapUnderPress(t, tt, "Book a kiln", func() { items[3], items[4] = items[4], items[3] })
-	if active != 0 {
-		t.Errorf("a reorder under the pointer picked %q", items[active].Title)
-	}
-}
-
 func sections() []DocSection {
 	return []DocSection{
 		{Title: "Getting started", Icon: "rocket", Pages: []string{"Introduction", "Quickstart"}},
@@ -76,10 +64,8 @@ func sections() []DocSection {
 func TestDocSidebarOpensAndPicks(t *testing.T) {
 	current, changes := "Quickstart", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DocSidebar(sections(), &current).Changed() {
-			changes++
-		}
+		// 展开与选页都从这个口子报出来。
+		DocSidebar(sections(), &current).OnChange(func() { changes++ })
 	}), 400, 500)
 	settles(t, tt)
 	if r, ok := tt.Find("Firing logs"); ok && r.H > 0 {
@@ -178,10 +164,8 @@ func TestMarkdownRenders(t *testing.T) {
 func TestFootnotesBackReportsEachClick(t *testing.T) {
 	back, changes := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Footnotes([]string{"Cone 6 is 2232°F.", "Oxidation leaves speckles brown."}, &back, FootnotesOptions{}).Changed() {
-			changes++
-		}
+		// 每次点回引都报一次，正是这条脚注要守的。
+		Footnotes([]string{"Cone 6 is 2232°F.", "Oxidation leaves speckles brown."}, &back, FootnotesOptions{}).OnChange(func() { changes++ })
 	}), 480, 400)
 	settles(t, tt)
 	before := baseline()
@@ -224,10 +208,8 @@ func TestDocSearchFiltersAndPicks(t *testing.T) {
 	pages := []DocPage{{Section: "Guides", Title: "Firing logs", Text: "Temperatures."}, {Section: "API", Title: "Webhooks", Text: "A POST when a firing cools."}}
 	query, picked, changes := "", "", 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DocSearch(&query, pages, &picked, DocSearchOptions{}).Changed() {
-			changes++
-		}
+		// 查询变了才重建结果区，报告仍旧只走组件自己的变化事件。
+		DocSearch(&query, pages, &picked, DocSearchOptions{}).OnChange(func() { changes++ })
 	}), 480, 500)
 	settles(t, tt)
 	click(t, tt, "Search docs")

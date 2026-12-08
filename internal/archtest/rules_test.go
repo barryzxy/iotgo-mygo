@@ -128,10 +128,18 @@ var migrated1_0 = map[string]bool{
 	// 学习件：模板值在装配时经 Untrack 读一次，宿主状态全走指针镜像的
 	// 信号；画出来的弧与连线由 Effect 要重绘，入场与脉冲走绘制期的时钟。
 	"learn": true,
+	// 阅读件：主题与桩值在装配时读一次，宿主指针经 ptr* 镜像成信号；换页、
+	// 换语言、过滤与「已复制」交给 Dynamic/Show，大纲标记线由 Effect 要重绘。
+	"content": true,
 	// 面板件：主题走 Untrack，宿主指针经 ptr* 镜像成信号；绘制回调里的
 	// 入场与脉冲改用绘制期的时钟（kit.Ramp/kit.Cycle），悬停读数交给信号
 	// 加 DynamicOn，状态变更由宿主重建，测试夹具也补了 rebuilt。
 	"dashboard": true,
+	// 数据件：主题与方向在装配时经 Untrack 读一次，宿主指针经 host/bind 镜像
+	// 成信号；选择不再重建整列（Peek + 列表自己的游标信号），列的正文放进
+	// Dynamic 跟随折叠，腾挪与跳动的位姿势交给 LivePose，测试按 1.0 的按键、
+	// 双击与「按下即选中」改写。
+	"data": true,
 }
 
 // checkImports enforces downward imports between module packages.

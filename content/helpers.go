@@ -34,15 +34,40 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// bindString mirrors host *string in a signal for text inputs.
-func bindString(ptr *string) *ui.Signal[string] {
+// watchBack reads the host's field on the frames right after assembly,
+// storing what it finds in sig: a 1.0 view is made once, so a field
+// the app wrote around the making still reaches every binding. The loop
+// stops the first time a frame finds nothing new: holding one open just to
+// look for writes nobody announced would never let the window idle.
+func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
+	ui.OnFrame(func(ui.Frame) bool {
+		v := read()
+		if same(sig.Peek(), v) {
+			return false
+		}
+		sig.Set(v)
+		return true
+	})
+}
+
+// ptrValue mirrors host *T in a signal, writing back as the signal moves: the
+// component owns the click, the host owns the field. What the app writes
+// itself lands through watchBack, before the first frame settles.
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("content: nil string state")
+		panic("content: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
 	return sig
 }
+
+// ptrString mirrors host *string in a signal for text inputs and picks.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrInt mirrors host *int in a signal for indices.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
 // glyph is a Lucide icon size DIP square.
 func glyph(name string, size float32) ui.Element {
@@ -52,22 +77,20 @@ func glyph(name string, size float32) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	return kit.Arrive(surface(), style.Transform{Y: c.Theme().Space(2)}, 0)
+	return kit.Arrive(surface(), style.Transform{Y: ui.Untrack(c.Theme).Space(2)}, 0)
 }
 
 // surface is a card that leaves arrival to its caller.
 func surface() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.Text.Alpha(0.06)}))
 }
 
 // tile is a tinted icon square.
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
@@ -75,11 +98,9 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 // head is a card title row with an icon tile.
 func head(mark, title string) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
 		tile(mark, style.Palette.Accent, t.Space(8))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 	})
 }
@@ -98,24 +119,21 @@ func unique(component string, items []string) {
 // avatar is a photo or initials circle units wide.
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	return display.Avatar(name, photo).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // dot joins two meta texts with a drawn dot.
 func dot() {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Background(style.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
 // meta wraps short facts, each capped to the line.
 func meta(parts ...string) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	row := ui.Row().Style(style.Width(style.Fill), style.MinWidth(0), style.Wrap(true), style.Gap(t.Space(1.5)), style.Align(style.Center))
 	seen := row.LayoutBounds().W
 	kit.Settle(row, []float32{seen}, func() []float32 { return []float32{row.LayoutBounds().W} })
@@ -133,8 +151,6 @@ func meta(parts ...string) {
 				dot()
 			}
 			first = false
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(s).Style(style.FontSize(t.Rem(0.74)), style.NoShrink(true), style.MaxWidth(room), style.SingleLine(true))
 		}
 	})
@@ -147,7 +163,7 @@ type highlighter struct {
 
 func newHighlighter(lang string) *highlighter {
 	c := ui.Current()
-	h := &highlighter{theme: editor.DefaultTheme(c.Theme())}
+	h := &highlighter{theme: editor.DefaultTheme(ui.Untrack(c.Theme))}
 	if l := editor.LanguageNamed(lang); l != nil {
 		h.tok = l.Tokenizer
 	}
