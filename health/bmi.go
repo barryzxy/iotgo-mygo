@@ -25,7 +25,7 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 	for i, b := range [...]string{"Underweight", "Healthy", "Overweight", "Obese"} {
 		def(&o.Bands[i], b)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	bmi := kg / (meters * meters)
 	cuts := [5]float64{15, 18.5, 25, 30, 40}
 	band := 3
@@ -37,23 +37,16 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 	}
 	inks := [4]s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
 	pos := float32((math.Max(15, math.Min(40, bmi)) - 15) / 25)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleMeter).Label(o.Title)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf("%.1f", math.Floor(bmi*10)/10)).Style(s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			kit.Arrive(kit.Chip(o.Bands[band], inks[band]), s.Transform{Scale: 0.7}, 0).Key(band)
 		})
-		// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(7)))
 		// 指针位置由 kg/m 算出，是值参数，装完就不会再变。旧写法的 scale.AnimateTo 首帧
 		// 直接返回目标（v0.11 建通道即定位），只有之后数据变了才弹，这里连补间带索要重绘
@@ -74,8 +67,6 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill)).Children(func() {
 			for i := range 4 {
 				share := float32((cuts[i+1] - cuts[i]) / 25)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Grow(share) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Bands[i]).Style(s.FontSize(t.Rem(0.6)), s.Grow(share), s.Basis(0), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 			}
 		})

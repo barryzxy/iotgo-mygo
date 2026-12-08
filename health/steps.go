@@ -38,7 +38,7 @@ func Steps[V kit.IntValue](steps V, goal int, o StepsOptions) ui.Element {
 	def(&o.Of, "of %s")
 	def(&o.Left, "%s to go")
 	def(&o.Done, "Goal reached")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	num := numbers()
 	// 达标与颜色都由 read() 派生：绑在属性上的取值函数每次重跑都重新读信号，步数涨过
 	// 目标那一刻，数字、进度条和达标提示才一起换。
@@ -49,29 +49,19 @@ func Steps[V kit.IntValue](steps V, goal int, o StepsOptions) ui.Element {
 		}
 		return s.Palette.Accent
 	})
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			kit.Arrive(tile("footprints", ink, t.Space(11)), s.Transform{Scale: 0.6, Rotate: -15}, 0)
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(func() string { return num(read()) }).Style(s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf(o.Of, num(goal))).Style(s.FontSize(t.Rem(0.78)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
 			})
 		})
-		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		meter(func() float64 { return min(1, float64(read())/float64(goal)) }, ink).Style(s.Height(t.Space(2)))
 		// 达标与否决定这块显示哪一支。旧的 c.Key(met) 只是让切换时元素重建、chip 的
 		// 入场重放；Show 换分支本来就重新做一遍，不需要额外的 key。
@@ -83,13 +73,10 @@ func Steps[V kit.IntValue](steps V, goal int, o StepsOptions) ui.Element {
 		if len(o.Week) == 0 {
 			return
 		}
-		// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		week := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Gap(t.Space(1.5)), s.Align(s.End))
 		week.Children(func() {
 			for i, n := range o.Week {
 				share := float32(float64(n) / float64(top))
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center), s.Justify(s.End))
 				col.Children(func() {
 					bar := ui.Box().Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
@@ -107,7 +94,6 @@ func Steps[V kit.IntValue](steps V, goal int, o StepsOptions) ui.Element {
 					}))
 					// Draw 不跟踪，起跳那几帧由 Effect 索要重绘。
 					ui.Effect(func() { grow.Get(); bar.Repaint() })
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Days[i]).Style(s.FontSize(t.Rem(0.62)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 			}

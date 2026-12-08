@@ -31,7 +31,7 @@ func ActivityRings(rings [3]Ring, o ActivityRingsOptions) ui.Element {
 	}
 	unique("ActivityRings", labels)
 	def(&o.Of, "%s / %s %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	num := numbers()
 	inks := [3]s.Color{s.Palette.Danger, s.Palette.Success, s.Palette.Accent}
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(5)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleGroup)

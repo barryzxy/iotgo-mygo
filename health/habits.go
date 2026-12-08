@@ -29,7 +29,7 @@ func Habits(habits, days []string, done *[][]bool, o HabitsOptions) ui.Element {
 	unique("Habits", days)
 	def(&o.Cell, "%s on %s")
 	def(&o.Streak, "%d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	cell := t.Space(8)
 	// 每格一条信号：底色、对勾、连击数都要跟着点一下变，视图却只装配一轮，读一次
 	// (*done)[i][j] 就定格在那里。宿主指针仍是数据的出处，每次变更由 Watch 抄回去。

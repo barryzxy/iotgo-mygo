@@ -27,18 +27,15 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	sel := ptrInt(region)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	u := t.Space(1)
 	// Front view: the person's right is the viewer's left.
 	shapes := [7][5]float32{
 		{17, 0, 10, 10, 999}, {12, 12, 20, 14, 3}, {13, 27, 18, 13, 3},
 		{4, 12, 7, 26, 3}, {33, 12, 7, 26, 3}, {13, 41, 8.5, 28, 3}, {22.5, 41, 8.5, 28, 3},
 	}
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4)), style.Align(style.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(style.FontSize(t.Rem(0.9)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 		figure := ui.Box().Style(style.Width(44*u), style.Height(70*u)).Style(style.NoShrink(true)).Role(ui.RoleRadioGroup)
 		figure.Children(func() {
@@ -66,7 +63,6 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 			if r >= 0 {
 				kit.Arrive(kit.Chip(o.Names[r], style.Palette.Danger), style.Transform{Scale: 0.7}, 0).Key(r)
 			} else {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Prompt).Style(style.FontSize(t.Rem(0.78)), style.NoShrink(true))
 			}
 		})

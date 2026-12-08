@@ -41,7 +41,7 @@ func HeartRate[V kit.IntValue](bpm V, samples []int, o HeartRateOptions) ui.Elem
 	for i, z := range [...]string{"Resting", "Fat burn", "Cardio"} {
 		def(&o.Zones[i], z)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 区间由心率落在哪个阈值段决定，收进一条 memo：心率跨过阈值那一刻，数字、chip 与
 	// 拍速一起换，不必谁去通知谁。
 	zone := ui.NewMemo(func() int {
@@ -62,13 +62,9 @@ func HeartRate[V kit.IntValue](bpm V, samples []int, o HeartRateOptions) ui.Elem
 	}
 	thump := ui.Keyframes(pulse(read()), ui.KeyframeOptions{Repeat: ui.RepeatForever})
 	ui.Watch(read, func(v, _ int) { thump.Play(pulse(v), ui.KeyframeOptions{Repeat: ui.RepeatForever}) })
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): .Background(style.Palette.Danger.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			beat := ui.Box().Style(style.Width(t.Space(11)), style.Height(t.Space(11))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Danger.Alpha(0.12)), style.TextColor(style.Palette.Danger))
 			beat.Children(func() {
 				g := glyph("heart", 22)
@@ -79,15 +75,10 @@ func HeartRate[V kit.IntValue](bpm V, samples []int, o HeartRateOptions) ui.Elem
 					return style.Transform{Scale: 1 + 0.2*max(0, 1-v*5)}
 				}))
 			})
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Title).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.End)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(func() string { return fmt.Sprint(read()) }).Style(style.FontSize(t.Rem(1.6)), style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Unit).Style(style.FontSize(t.Rem(0.78)), style.NoShrink(true))
 				})
 			})
@@ -96,7 +87,6 @@ func HeartRate[V kit.IntValue](bpm V, samples []int, o HeartRateOptions) ui.Elem
 			ui.DynamicOn(zone.Get, func(z int) { kit.Chip(o.Zones[z], inks[z]) })
 		})
 		trend(values, float64(lo)-5, float64(hi)+5, style.Palette.Danger, t.Space(20), math.NaN())
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(fmt.Sprintf(o.Range, lo, hi)).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 	})
 	return root

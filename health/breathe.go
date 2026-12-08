@@ -42,10 +42,8 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 	def(&o.Ready, "Ready when you are")
 	def(&o.Start, "Start")
 	def(&o.Stop, "Stop")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	total := o.Inhale + o.Hold + o.Exhale
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	// running 是宿主给的指针，但相位、圈径、按钮字样都要跟着它动，所以先在组件里
 	// 落成信号，Watch 只负责把值抄回宿主（视图只装配一轮，改指针没人重画）。
@@ -114,7 +112,6 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 		ui.Effect(func() { breath.Get(); orb.Repaint() })
 		orb.Children(func() {
 			ui.Show(run, func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(func() string { return fmt.Sprint(secs.Get()) }).Style(s.FontSize(t.Rem(1.3)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true}).Key("secs")
 			})
@@ -142,10 +139,8 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 		hot := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(hot.Get())) }, ui.Snappy).Get))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				ui.DynamicOn(mark.Get, func(m string) { glyph(m, 14).Key(m) })
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(label).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})

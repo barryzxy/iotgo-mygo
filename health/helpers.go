@@ -89,7 +89,7 @@ func glyph(name string, size float32) ui.Element {
 // 算好」报警，这里正是那种不需要绑定的情形（同 kit.Card）。
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)}))
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
@@ -101,7 +101,7 @@ func card() ui.Element {
 // （视图只装配一轮）。其余调用点照样传 style.Color，泛型自己收成取值函数。
 func tile[V style.ColorValue](mark string, ink V, size float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	read := readInk(ink)
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(func() style.Color { return read().Alpha(0.12) }), style.TextColor(read))
 	return box.Children(func() { glyph(mark, size*0.5) })
@@ -114,7 +114,7 @@ func tile[V style.ColorValue](mark string, ink V, size float32) ui.Element {
 // 绑不住的值就停在装配那一刻）。
 func meter[V ui.FloatValue, C style.ColorValue](share V, ink C) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	read := kit.ReadNum(share)
 	fill := readInk(ink)
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
@@ -193,7 +193,7 @@ func dial[V ui.FloatValue, C style.ColorValue](size float32, share V, ink C, ins
 // trend draws values from lo to hi as a line.
 func trend(values []float64, lo, hi float64, ink style.Color, height float32, guide float64) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(style.Fill), style.Height(height))
 	// 描线进度是一次性入场，跑完就停在满值；墨色是常量参数，装配时定死，
 	// 不再需要旧 AnimateColor 那种「同一个元素换色」的补间。

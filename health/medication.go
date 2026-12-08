@@ -38,7 +38,7 @@ func Medication(doses *[]Dose, o MedicationOptions) ui.Element {
 	def(&o.Count, "%d of %d taken")
 	def(&o.Mark, "%s at %s")
 	def(&o.Done, "All taken")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 每剂一条信号：视图只装配一轮，直接翻 (*doses)[i].Taken 既不会让行变色，也不会让
 	// 顶部的计数 chip 重算。Watch 负责把信号抄回宿主，宿主读到的仍是它给的那份切片。
 	marks := make([]*ui.Signal[bool], len(*doses))
@@ -68,8 +68,6 @@ func Medication(doses *[]Dose, o MedicationOptions) ui.Element {
 				}
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2)))
 		list.Children(func() {
 			for i, d := range *doses {
@@ -78,22 +76,16 @@ func Medication(doses *[]Dose, o MedicationOptions) ui.Element {
 				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Success.Alpha(0.06), unit(on.Get())) }, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					tile("pill", func() s.Color { return t.Accent.Mix(t.TextMuted, unit(on.Get())) }, t.Space(9))
-					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						name := ui.Text(d.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						// 旧写法是「服过就补一层灰」，绑定色只能整条给，所以把未服色写成主题正文色。
 						name.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.TextMuted, unit(on.Get())) }, ui.Snappy).Get))
 						if d.Amount != "" {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(d.Amount).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						}
 					})
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true), s.TextColor(s.Palette.TextMuted)).Children(func() {
 						glyph("clock", 12)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .MaxWidth(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(d.At).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true), s.MaxWidth(t.Space(18)), s.SingleLine(true))
 					})
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Mark, d.Name, d.At)).Checked(on).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).

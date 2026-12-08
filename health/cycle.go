@@ -37,7 +37,7 @@ func Cycle[V kit.IntValue](day V, length int, o CycleOptions) ui.Element {
 	for i, p := range [...]string{"Period", "Follicular", "Fertile", "Luteal"} {
 		def(&o.Phases[i], p)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ovulation := length - 14
 	phase := func(d int) int {
 		switch {
@@ -56,11 +56,8 @@ func Cycle[V kit.IntValue](day V, length int, o CycleOptions) ui.Element {
 	now := ui.NewMemo(func() int { return phase(read()) })
 	zoneInks := [4]s.Color{s.Palette.Danger, s.Palette.Accent, s.Palette.Success, s.Palette.Warning}
 	ink := ui.NewMemo(func() s.Color { return zoneInks[now.Get()] })
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 		size := t.Space(44)
 		wheel := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
@@ -90,9 +87,7 @@ func Cycle[V kit.IntValue](day V, length int, o CycleOptions) ui.Element {
 		// Draw 不跟踪：入场与指针滑动的帧靠 Effect 索要重绘，动画停下就不再要。
 		ui.Effect(func() { grow.Get(); at.Get(); wheel.Repaint() })
 		wheel.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(func() string { return fmt.Sprintf(o.Day, read()) }).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 				// chip 收纯文本，换区间就得重建这一块；key 取区间号，与旧的 c.Key(now)
 				// 同样让入场重放一次。颜色就按这个号现取，DynamicOn 的内容函数不跟踪，

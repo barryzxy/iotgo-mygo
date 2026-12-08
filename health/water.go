@@ -28,7 +28,7 @@ func Water(glasses *int, goal int, o WaterOptions) ui.Element {
 	def(&o.Of, "%s of %s ml")
 	def(&o.Glass, "Glass %d")
 	def(&o.Add, "Add a glass")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	num := numbers()
 	// 杯数是宿主指针，也是这些件唯一的事实来源：镜像成信号后，格子点亮、水量文本、
 	// 加号按钮的禁用都从它派生，Watch 负责把它抄回 *glasses。
