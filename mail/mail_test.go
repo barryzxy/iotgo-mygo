@@ -27,9 +27,9 @@ func TestMailRowSwipe(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("Release")
 	before := baseline()
-	tt.Press(r.X+5, r.Y+5)
-	tt.Move(r.X+500, r.Y+5)
-	tt.Release(r.X+500, r.Y+5)
+	tt.Press(ui.Point{X: r.X + 5, Y: r.Y + 5}, 0)
+	tt.MoveTo(ui.Point{X: r.X + 500, Y: r.Y + 5})
+	tt.Release(ui.Point{X: r.X + 500, Y: r.Y + 5})
 	tt.Advance(time.Second)
 	if !archived {
 		t.Error("message not archived")
@@ -42,9 +42,9 @@ func TestMailRowSwipeWide(t *testing.T) {
 	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 900, 700)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
-	tt.Press(r.X+5, r.Y+5)
-	tt.Move(r.X+600, r.Y+5)
-	tt.Release(r.X+600, r.Y+5)
+	tt.Press(ui.Point{X: r.X + 5, Y: r.Y + 5}, 0)
+	tt.MoveTo(ui.Point{X: r.X + 600, Y: r.Y + 5})
+	tt.Release(ui.Point{X: r.X + 600, Y: r.Y + 5})
 	tt.Advance(3 * time.Second)
 	if !archived {
 		t.Errorf("message not archived at rect %v", r)
@@ -56,7 +56,8 @@ func TestComposeWindow(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, send := ComposeWindow(&value, ComposeWindowOptions{})
-		sent = sent || send.Changed()
+		// The window is made once, so its own change event is what reports.
+		send.OnChange(func() { sent = true })
 	}), 500, 400)
 	settles(t, tt)
 	before := baseline()
@@ -72,7 +73,7 @@ func TestComposeWindowValidation(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, send := ComposeWindow(&value, ComposeWindowOptions{})
-		sent = sent || send.Changed()
+		send.OnChange(func() { sent = true })
 	}), 500, 400)
 	settles(t, tt)
 	if err := tt.Click("Send"); err != nil {
@@ -112,8 +113,7 @@ func TestFolders(t *testing.T) {
 
 func TestMailLabels(t *testing.T) {
 	selected := map[string]bool{}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	labels := []MailLabel{{ID: "work", Name: "Work", Color: s.Color{R: 1, A: 1}}}
+	labels := []MailLabel{{ID: "work", Name: "Work", Color: s.Hex("#e5484d")}}
 	tt := ui.NewTester(padded(func() { MailLabels(labels, &selected) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -151,18 +151,21 @@ func TestMailAttachments(t *testing.T) {
 }
 
 func TestSnooze(t *testing.T) {
-	var at time.Time
+	var at, start time.Time
 	tt := ui.NewTester(padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
-			at = c.Now()
+			// The card is made once, so the time it was made at is kept for
+			// what the choice should land on.
+			start = c.Now()
+			at = start
 		}
 		Snooze(&at, SnoozeOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Tomorrow")
-	want := tt.Now().AddDate(0, 0, 1)
+	want := start.AddDate(0, 0, 1)
 	if at.YearDay() != want.YearDay() || at.Hour() != 9 {
 		t.Errorf("at %v want %v", at, want)
 	}
@@ -170,18 +173,19 @@ func TestSnooze(t *testing.T) {
 }
 
 func TestSendLater(t *testing.T) {
-	var at time.Time
+	var at, start time.Time
 	tt := ui.NewTester(padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
-			at = c.Now()
+			start = c.Now()
+			at = start
 		}
 		SendLater(&at, SendLaterOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Tomorrow morning")
-	if at.Hour() != 9 || at.YearDay() != tt.Now().AddDate(0, 0, 1).YearDay() {
+	if at.Hour() != 9 || at.YearDay() != start.AddDate(0, 0, 1).YearDay() {
 		t.Errorf("at %v", at)
 	}
 	cues(t, before, sound.Select)

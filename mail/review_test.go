@@ -25,7 +25,8 @@ func TestUnsubscribeRejectsUnknownReason(t *testing.T) {
 	confirmed, reported := false, false
 	tt := ui.NewTester(padded(func() {
 		_, confirm := Unsubscribe([]string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
-		reported = reported || confirm.Changed()
+		// The card is made once, so its own change event is what reports.
+		confirm.OnChange(func() { reported = true })
 	}), 500, 300)
 	settles(t, tt)
 	if err := tt.Click("Unsubscribe"); err != nil {
@@ -44,7 +45,7 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 		CallScreen("Ana", c.Now().Add(-time.Minute), &ended, CallScreenOptions{})
 	}), 500, 250)
 	call.Advance(2 * time.Second)
-	if call.FramePending() {
+	if call.FrameRequested() {
 		t.Error("ended call timer still running")
 	}
 	incoming := ui.NewTester(padded(func() {
@@ -52,23 +53,26 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
 	}), 500, 300)
 	incoming.Advance(2 * time.Second)
-	if incoming.FramePending() {
+	if incoming.FrameRequested() {
 		t.Error("answered call ring still running")
 	}
 }
 
 func TestSendLaterNextMonday(t *testing.T) {
-	var at time.Time
+	var at, start time.Time
 	tt := ui.NewTester(padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
-			at = c.Now()
+			// The card is made once, so the time it was made at decides
+			// whether Monday is still ahead.
+			start = c.Now()
+			at = start
 		}
 		SendLater(&at, SendLaterOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Monday morning")
-	if at.Weekday() != time.Monday || !at.After(tt.Now()) || at.Hour() != 9 {
+	if at.Weekday() != time.Monday || !at.After(start) || at.Hour() != 9 {
 		t.Errorf("at %v", at)
 	}
 }

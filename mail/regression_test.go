@@ -15,12 +15,12 @@ func TestRecipientIdentityDuringReorder(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("ana@example.com")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tt.Frame()
 	to[0], to[1] = to[1], to[0]
 	tt.Frame()
 	r, _ = tt.Find("ana@example.com")
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	if len(to) != 1 || to[0] != "ben@example.com" {
 		t.Errorf("wrong recipient removed: %v", to)
@@ -33,12 +33,12 @@ func TestNotificationSettingIdentityDuringReorder(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("Replies Push")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tt.Frame()
 	settings[0], settings[1] = settings[1], settings[0]
 	tt.Frame()
 	r, _ = tt.Find("Replies Push")
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	if !settings[1].Push || settings[0].Push {
 		t.Errorf("wrong setting toggled: %+v", settings)
@@ -55,12 +55,12 @@ func TestUnsubscribeReasonIdentityDuringReorder(t *testing.T) {
 	settles(t, tt)
 	r, _ := tt.Find("Too many")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	tt.Frame()
 	reasons[0], reasons[1] = reasons[1], reasons[0]
 	tt.Frame()
 	r, _ = tt.Find("Too many")
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	if reason != "Too many" {
 		t.Errorf("reason %q", reason)
@@ -72,9 +72,9 @@ func TestMailRowArchiveConsumed(t *testing.T) {
 	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
-	tt.Press(r.X+5, r.Y+5)
-	tt.Move(r.X+500, r.Y+5)
-	tt.Release(r.X+500, r.Y+5)
+	tt.Press(ui.Point{X: r.X + 5, Y: r.Y + 5}, 0)
+	tt.MoveTo(ui.Point{X: r.X + 500, Y: r.Y + 5})
+	tt.Release(ui.Point{X: r.X + 500, Y: r.Y + 5})
 	tt.Advance(3 * time.Second)
 	if !archived {
 		t.Fatal("message not archived")
@@ -90,8 +90,16 @@ func TestMailRowArchiveConsumed(t *testing.T) {
 
 func TestEndedCallFreezesDuration(t *testing.T) {
 	ended := true
-	started := time.Now().Add(-65 * time.Second)
-	tt := ui.NewTester(padded(func() { CallScreen("Ana", started, &ended, CallScreenOptions{}) }), 500, 250)
+	var started time.Time
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		if started.IsZero() {
+			// The screen is made once, so the start is pinned to the tester's
+			// clock rather than the wall clock.
+			started = c.Now().Add(-65 * time.Second)
+		}
+		CallScreen("Ana", started, &ended, CallScreenOptions{})
+	}), 500, 250)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("01:05") {
 		t.Fatalf("texts %q", tt.Texts())
@@ -104,8 +112,16 @@ func TestEndedCallFreezesDuration(t *testing.T) {
 
 func TestCallerEndedCallFreezesCurrentDuration(t *testing.T) {
 	ended := false
-	started := time.Now().Add(-65 * time.Second)
-	tt := ui.NewTester(padded(func() { CallScreen("Ana", started, &ended, CallScreenOptions{}) }), 500, 250)
+	var started time.Time
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		if started.IsZero() {
+			// The screen is made once, so the start is pinned to the tester's
+			// clock rather than the wall clock.
+			started = c.Now().Add(-65 * time.Second)
+		}
+		CallScreen("Ana", started, &ended, CallScreenOptions{})
+	}), 500, 250)
 	tt.Advance(2 * time.Second)
 	ended = true
 	tt.Frame()

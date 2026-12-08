@@ -3,6 +3,9 @@ package mail
 
 import (
 	"fmt"
+	"maps"
+	"slices"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -64,10 +67,80 @@ func unique(component string, names []string) {
 	}
 }
 
+// watchBack follows read each frame and stores what it finds in sig, so a host
+// that writes its own field still reaches every binding of the signal: a 1.0
+// view is assembled once, and only a signal moves what it drew.
+func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
+	ui.OnFrame(func(ui.Frame) bool {
+		v := read()
+		if same(sig.Peek(), v) {
+			return false
+		}
+		sig.Set(v)
+		return true
+	})
+}
+
+// ptrValue mirrors host *T in a signal, writing back as the signal moves: the
+// component owns the click, the host owns the field. It also follows the
+// host's own writes each frame, so a field the app sets from outside reaches
+// what binds to it.
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
+	if ptr == nil {
+		panic("mail: nil " + what + " state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
+	return sig
+}
+
+// ptrString mirrors host *string in a signal.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrBool mirrors host *bool in a signal.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
+
+// ptrInt mirrors host *int in a signal.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
+
+// ptrTime mirrors host *time.Time in a signal.
+func ptrTime(ptr *time.Time) *ui.Signal[time.Time] { return ptrValue(ptr, "time") }
+
+// ptrSlice mirrors host *[]T in a signal, comparing by element. A slice is not
+// comparable, so the signal brings its own equality; the components here
+// always set a fresh slice, as a write through the old array is invisible to
+// the signal, and a host that replaces the array is followed each frame.
+func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
+	if ptr == nil {
+		panic("mail: nil " + what + " state")
+	}
+	same := func(a, b []T) bool { return slices.Equal(a, b) }
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), same)
+	ui.WatchFunc(sig.Get, func(v, _ []T) { *ptr = slices.Clone(v) }, same)
+	watchBack(sig, func() []T { return *ptr }, same)
+	return sig
+}
+
+// ptrMap mirrors host *map[K]V in a signal. A map is not comparable either,
+// so the signal compares by content and clones on the way in and out: a
+// component that toggles an entry sets a fresh map, and a host that replaces
+// the map is followed each frame.
+func ptrMap[K, V comparable](ptr *map[K]V, what string) *ui.Signal[map[K]V] {
+	if ptr == nil {
+		panic("mail: nil " + what + " state")
+	}
+	same := func(a, b map[K]V) bool { return maps.Equal(a, b) }
+	sig := ui.NewSignalFunc(maps.Clone(*ptr), same)
+	ui.WatchFunc(sig.Get, func(v, _ map[K]V) { *ptr = maps.Clone(v) }, same)
+	watchBack(sig, func() map[K]V { return *ptr }, same)
+	return sig
+}
+
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
@@ -79,95 +152,87 @@ func glyph(name string, size float32) ui.Element {
 // tile is a tinted rounded icon square.
 func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
 // avatar is a person's circle, units theme spaces wide.
 func avatar(name string, units float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	return display.Avatar(name, nil).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
-// rowInk is a row's animated hover and selected tint.
-func rowInk(t *ui.Theme, e ui.Element, on bool) ui.Element {
+// rowInk is a row's animated hover and selected tint; on rides a binding, so a
+// selection the host moves reaches the row without assembling it again.
+func rowInk(t *ui.Theme, e ui.Element, on func() bool) ui.Element {
+	hot := kit.Hover(e)
 	return e.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-		return t.Background.Mix(t.SurfaceHover, unit(e.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on))
+		return t.Background.Mix(t.SurfaceHover, unit(hot.Get())).Mix(t.Accent.Alpha(0.1), unit(on()))
 	}, ui.Snappy).Get))
 }
 
 // row is a full-width pressable list row.
-func row(label string, on bool) ui.Element {
+func row(label string, on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius)).Checked(on))
 	return rowInk(t, b, on)
 }
 
 // toggle is a labeled switch with a sliding knob.
-func toggle(label string, on bool) ui.Element {
+func toggle(label string, on func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(9)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return track(b, on, b.Hovered())
+	return track(b, on, kit.Hover(b))
 }
 
-// track paints e as a switch with a sliding knob.
-func track(e ui.Element, on, hover bool) ui.Element {
+// track paints e as a switch with a sliding knob; on and hover stay bindings,
+// so the knob follows the state without the view running again.
+func track(e ui.Element, on func() bool, hover *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	e.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-	x := e.AnimateTo("knob", unit(on), ui.Snappy)
+	t := ui.Untrack(c.Theme)
+	e.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+		return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover.Get())).Mix(t.Accent, unit(on()))
+	}, ui.Snappy).Get))
+	x := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
 	pad := t.Space(0.5)
 	return e.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
+		p.Fill(ui.Rect{X: r.X + pad + x.Peek()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
 
 // roundAction is a round icon button captioned below.
 func roundAction(label, mark string, bg, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Direction(style.Vertical), style.Align(style.Center), style.Gap(t.Space(1.5)), style.NoShrink(true)))
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	hover := unit(b.Hovered())
+	hover := kit.Hover(b)
 	return b.Children(func() {
 		circle := ui.Box().Style(style.Width(t.Space(12)), style.Height(t.Space(12))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink))
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		circle.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg.Mix(t.Text, 0.1*hover) }, ui.Snappy).Get)).Children(func() {
+		circle.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg.Mix(t.Text, 0.1*unit(hover.Get())) }, ui.Snappy).Get)).Children(func() {
 			kit.Arrive(glyph(mark, 18), style.Transform{Scale: 0.6}, 0).Key(mark)
 		})
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(label).Style(style.FontSize(t.Rem(0.72)), style.NoShrink(true))
 	})
 }
 
-// timeChoice is a row offering one time.
-func timeChoice(label, mark, when string, on, off bool) ui.Element {
+// timeChoice is a row offering one time; on rides a binding and off disables
+// the choice, as a time already gone cannot be picked.
+func timeChoice(label, mark, when string, on func() bool, off bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := row(label, on).Disabled(off)
 	b.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
 			glyph(mark, 16).Style(style.TextColor(style.Palette.Accent))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(when).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(on)
-			if on {
+			ui.Show(on, func() {
 				kit.Arrive(glyph("check", 14).Style(style.TextColor(style.Palette.Accent)), style.Transform{Scale: 0.5}, 0)
-			}
+			})
 		})
 	})
 	return b

@@ -22,68 +22,93 @@ func CallScreen(caller string, started time.Time, ended *bool, o CallScreenOptio
 	def(&o.End, "End")
 	def(&o.Live, "Connected")
 	def(&o.Ended, "Call ended")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	paper, ink := style.Palette.Text, style.Palette.Background
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(6), t.Space(4)), style.Radius(t.Radius), style.Background(paper), style.TextColor(ink)).Role(ui.RoleGroup)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	frozen := ui.NewSignal[time.Duration](c.Now().Sub(started).Truncate(time.Second))
-	wasEnded := ui.NewSignal[bool](*ended)
-	elapsed := c.Now().Sub(started).Truncate(time.Second)
-	if *ended && !wasEnded.Peek() {
-		frozen.Set(elapsed)
+	live := ptrBool(ended)
+	// A call ended from the far side is a host write, not a click: the
+	// loop below reads the flag on the frame clock, as a 1.0 view runs no
+	// pass to notice it. It stops itself the moment the flag is set, so an
+	// ended call leaves nothing asking for frames.
+	ui.OnFrame(func(ui.Frame) bool {
+		if live.Peek() {
+			return false
+		}
+		if *ended {
+			live.Set(true)
+			return false
+		}
+		return true
+	})
+	// elapsed is where the clock stood at the last whole second. 1.0 has no view
+	// to run every frame, so the timer is a chain of one-shot c.After calls: each
+	// one records the second and asks for the next. An ended call stops asking,
+	// which leaves the time standing where it stopped.
+	elapsed := ui.NewSignal(c.Now().Sub(started).Truncate(time.Second))
+	var tick func()
+	tick = func() {
+		c.After(time.Second-c.Now().Sub(started)%time.Second, func() {
+			if live.Peek() {
+				return
+			}
+			elapsed.Set(c.Now().Sub(started).Truncate(time.Second))
+			tick()
+		})
 	}
-	wasEnded.Set(*ended)
-	if *ended {
-		elapsed = frozen.Peek()
+	if !live.Peek() {
+		tick()
 	}
-	if !*ended {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(time.Second - c.Now().Sub(started)%time.Second)
+	// The halo pulses only while the call runs: ui.Loop asks for frames for as
+	// long as it moves, so an ended call stops it rather than let it spin.
+	pulse := ui.Loop(1600*time.Millisecond, ui.EaseOut)
+	if live.Peek() {
+		ui.Watch(live.Get, func(v, _ bool) {
+			if v {
+				pulse.Stop()
+			}
+		})
+	} else {
+		pulse.Stop()
 	}
 	root.Children(func() {
 		halo := ui.Box().Style(style.Width(t.Space(28)), style.Height(t.Space(28))).Style(style.Align(style.Center), style.Justify(style.Center))
-		pulse := float32(0)
-		if !*ended {
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			pulse = halo.Loop("halo", 1600*time.Millisecond, ui.EaseOut)
-		}
 		halo.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-			if *ended {
+			if live.Peek() {
 				return
 			}
+			phase := pulse.Peek()
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
-			rad := t.Space(10) + (r.W/2-t.Space(10))*pulse
-			p.Fill(ui.Rect{X: cx - rad, Y: cy - rad, W: 2 * rad, H: 2 * rad}, style.Palette.Success.Alpha(0.35*(1-pulse)), rad)
+			rad := t.Space(10) + (r.W/2-t.Space(10))*phase
+			p.Fill(ui.Rect{X: cx - rad, Y: cy - rad, W: 2 * rad, H: 2 * rad}, style.Palette.Success.Alpha(0.35*(1-phase)), rad)
 		}))
 		halo.Children(func() { avatar(caller, 20) })
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(caller).Style(style.FontSize(t.Rem(1.1)), style.FontWeight(style.Bold))
-		status, mark := o.Live, style.Palette.Success
-		if *ended {
-			status, mark = o.Ended, style.Palette.Danger
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-			ui.Box().Style(style.Width(t.Space(1.5)), style.Height(t.Space(1.5))).Style(style.Radius(999), style.Background(mark))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(ink.Alpha(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(status).Style(style.FontSize(t.Rem(0.78)), style.TextColor(ink.Alpha(0.75))).ContentTransition(ui.ContentTransition{})
+			ui.Box().Style(style.Width(t.Space(1.5)), style.Height(t.Space(1.5))).Style(style.Radius(999), style.Background(func() style.Color {
+				if live.Get() {
+					return style.Palette.Danger
+				}
+				return style.Palette.Success
+			}))
+			ui.Text(func() string {
+				if live.Get() {
+					return o.Ended
+				}
+				return o.Live
+			}).Style(style.FontSize(t.Rem(0.78)), style.TextColor(ink.Alpha(0.75))).ContentTransition(ui.ContentTransition{})
 		})
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Numeric(clock(elapsed)).Style(style.FontSize(t.Rem(1.4)), style.FontWeight(style.Bold), style.Padding(t.Space(1), 0, t.Space(3), 0))
-		end := roundAction(o.End, "phone-off", style.Palette.Danger, style.Palette.AccentText).Disabled(*ended)
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		kit.Numeric(func() string { return clock(elapsed.Get()) }).Style(style.FontSize(t.Rem(1.4)), style.FontWeight(style.Bold), style.Padding(t.Space(1), 0, t.Space(3), 0))
+		end := roundAction(o.End, "phone-off", style.Palette.Danger, style.Palette.AccentText).Disabled(live.Get)
 		end.OnClick(func() {
-			if !*ended {
-				*ended = true
-				root.SetChanged()
-				sound.Play(sound.Close)
-				kit.Log("CallScreen", "ended", "seconds", int64(elapsed.Seconds()))
+			if live.Peek() {
+				return
 			}
+			seconds := elapsed.Peek()
+			live.Set(true)
+			root.SetChanged()
+			sound.Play(sound.Close)
+			kit.Log("CallScreen", "ended", "seconds", int64(seconds.Seconds()))
 		})
 	})
 	return root

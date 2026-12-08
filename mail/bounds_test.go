@@ -10,8 +10,8 @@ import (
 )
 
 // narrow puts a view in a 320-DIP column.
-func narrow(view func(c *ui.Context)) func(c *ui.Context) {
-	return padded(func() { ui.Column().Style(style.Width(320)).Children(func() { view() }) })
+func narrow(view func()) func() {
+	return padded(func() { ui.Column().Style(style.Width(320)).Children(view) })
 }
 
 func inside(t *testing.T, tt *ui.Tester, name string) {
@@ -65,21 +65,20 @@ func TestLaterTodayLocalHour(t *testing.T) {
 func TestRepeatChoiceReportsOnce(t *testing.T) {
 	for _, tc := range []struct {
 		name, choice string
-		view         func(c *ui.Context, at *time.Time) ui.Element
+		view         func(at *time.Time) ui.Element
 	}{
 		{"Snooze", "Tomorrow", func(at *time.Time) ui.Element { return Snooze(at, SnoozeOptions{}) }},
 		{"SendLater", "Tomorrow morning", func(at *time.Time) ui.Element { return SendLater(at, SendLaterOptions{}) }},
 	} {
 		var at time.Time
 		changes := 0
+		// The card is made once, so the count comes from its own change event
+		// rather than from asking it again on every frame.
 		tt := ui.NewTester(padded(func() {
-			c := ui.Current()
 			if at.IsZero() {
-				at = c.Now()
+				at = ui.Current().Now()
 			}
-			if tc.view(&at).Changed() {
-				changes++
-			}
+			tc.view(&at).OnChange(func() { changes++ })
 		}), 500, 300)
 		settles(t, tt)
 		click(t, tt, tc.choice)
@@ -94,8 +93,7 @@ func TestRepeatChoiceReportsOnce(t *testing.T) {
 func TestChipsStayInside(t *testing.T) {
 	long := "Customer support and escalation for Europe and Asia Pacific"
 	selected := map[string]bool{}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	labels := []MailLabel{{ID: "work", Name: "Work", Color: style.Color{R: 1, A: 1}}, {ID: "cs", Name: long, Color: style.Color{B: 1, A: 1}}}
+	labels := []MailLabel{{ID: "work", Name: "Work", Color: style.Hex("#e5484d")}, {ID: "cs", Name: long, Color: style.Hex("#0090ff")}}
 	tt := ui.NewTester(narrow(func() { MailLabels(labels, &selected) }), 600, 300)
 	settles(t, tt)
 	inside(t, tt, long)

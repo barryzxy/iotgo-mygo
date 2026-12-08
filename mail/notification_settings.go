@@ -2,6 +2,7 @@ package mail
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -33,46 +34,72 @@ func NotificationSettings(settings *[]NotificationSetting, o NotificationSetting
 		events[i] = s.Event
 	}
 	unique("NotificationSettings", events)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	col := t.Space(14)
+	// rows mirrors the host slice: a toggle sets a fresh slice, and a row looks
+	// its own event up there, so a reordered list still flips the setting that
+	// was pressed rather than the one that took its place.
+	rows := ptrSlice(settings, "settings")
 	root := card()
 	root.Children(func() {
 		kit.CardHead("bell-ring", o.Title, nil)
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3))).Children(func() {
 			ui.Box().Style(style.Grow(1))
 			for _, ch := range []struct{ name, mark string }{{o.Email, "mail"}, {o.Push, "bell"}} {
-				// TODO(mygo 1.0): .Width(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(col), style.NoShrink(true), style.Gap(t.Space(1)), style.Justify(style.Center), style.Align(style.Center), style.TextColor(style.Palette.TextMuted)).Children(func() {
 					glyph(ch.mark, 12)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(ch.name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.NoShrink(true))
 				})
 			}
 		})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(style.Width(style.Fill), style.Padding(0, 0, t.Space(1.5), 0))
 		list.Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, setting := range *settings {
+			for i, setting := range rows.Get() {
 				line := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3))).Key(setting.Event)
 				kit.Stagger(list, line, i).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(setting.Event).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))
-					channels := []struct {
-						label string
-						value *bool
-					}{{o.Email, &(*settings)[i].Email}, {o.Push, &(*settings)[i].Push}}
+					// Each cell reads and flips its own field on the row with its
+					// event, the way the value is stored, so identity survives a
+					// reorder that moves the row elsewhere.
+					type cell struct {
+						name string
+						on   func(NotificationSetting) bool
+						flip func(*NotificationSetting)
+					}
+					channels := []cell{
+						{o.Email, func(v NotificationSetting) bool { return v.Email }, func(v *NotificationSetting) { v.Email = !v.Email }},
+						{o.Push, func(v NotificationSetting) bool { return v.Push }, func(v *NotificationSetting) { v.Push = !v.Push }},
+					}
+					checked := func(ch cell) func() bool {
+						return func() bool {
+							for _, v := range rows.Get() {
+								if v.Event == setting.Event {
+									return ch.on(v)
+								}
+							}
+							return false
+						}
+					}
 					for j, channel := range channels {
 						ui.Row().Style(style.Width(col), style.NoShrink(true), style.Justify(style.Center)).Children(func() {
-							b := toggle(fmt.Sprintf(o.Toggle, setting.Event, channel.label), *channel.value)
-							// TODO(mygo 1.0): this handler changes *channel.value, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+							b := toggle(fmt.Sprintf(o.Toggle, setting.Event, channel.name), checked(channel))
 							b.OnClick(func() {
-								*channel.value = !*channel.value
+								// The host's own slice is the order to write back: it
+								// may have moved rows, and the mirror only follows
+								// that on the next frame.
+								next := slices.Clone(*settings)
+								on := false
+								for k := range next {
+									if next[k].Event != setting.Event {
+										continue
+									}
+									channel.flip(&next[k])
+									on = channel.on(next[k])
+								}
+								rows.Set(next)
 								root.SetChanged()
 								sound.Play(sound.Toggle)
-								kit.Log("NotificationSettings", "toggled", "event", i, "channel", j, "on", *channel.value)
+								kit.Log("NotificationSettings", "toggled", "event", setting.Event, "channel", j, "on", on)
 							})
 						}).Key(j)
 					}

@@ -38,72 +38,70 @@ func Voicemail(messages []VoiceMessage, playing *int, o VoicemailOptions) ui.Ele
 	def(&o.Title, "Voicemail")
 	def(&o.Play, "Play")
 	def(&o.Pause, "Pause")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
+	play := ptrInt(playing)
 	root := card()
 	root.Children(func() {
 		kit.CardHead("voicemail", o.Title, func() { kit.Chip(fmt.Sprint(len(messages)), style.Palette.TextMuted) })
 		list := ui.Column().Style(style.Width(style.Fill))
 		list.Children(func() {
 			for i, m := range messages {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-
-				on := *playing == i
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				on := func() bool { return play.Get() == i }
 				item := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(2.5), t.Space(3))).Key(m.ID)
 
 				if i < len(messages)-1 {
-					// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 					item.Style(style.BorderWidth(0, 0, 1, 0)).Style(style.BorderColor(style.Palette.Border))
 				}
 				kit.Stagger(list, item, i).Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
-						label, mark := o.Play, "play"
-						if on {
-							label, mark = o.Pause, "pause"
-						}
-						b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(style.Palette.
-							AccentText)).Checked(on))
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())) }, ui.Snappy).Get))
-						b.Children(func() {
-							kit.Arrive(glyph(mark, 14), style.Transform{Scale: 0.5}, 0).Key(mark)
-						})
-						// TODO(mygo 1.0): this handler changes *playing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-						b.OnClick(func() {
-							if on {
-								*playing = -1
-							} else {
-								*playing = i
+						// The accessible name follows the state, so the button
+						// reads as Play or Pause without being made again.
+						b := kit.Press(ui.ButtonBase().Label(func() string {
+							if on() {
+								return o.Pause
 							}
+							return o.Play
+						}).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(style.Palette.
+							AccentText)).Checked(on))
+						bHot := kit.Hover(
+							b)
+
+						b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.AccentHover, unit(bHot.Get())) }, ui.Snappy).Get))
+						b.Children(func() {
+							// Only the glyph decides what to show from the state,
+							// so the icon is the one piece made anew on a toggle.
+							ui.Dynamic(func() {
+								mark := "play"
+								if on() {
+									mark = "pause"
+								}
+								kit.Arrive(glyph(mark, 14), style.Transform{Scale: 0.5}, 0).Key(mark)
+							})
+						})
+						b.OnClick(func() {
+							next := i
+							if on() {
+								next = -1
+							}
+							play.Set(next)
 							root.SetChanged()
 							sound.Play(sound.Toggle)
-							kit.Log("Voicemail", "toggled", "index", i, "playing", *playing == i)
+							kit.Log("Voicemail", "toggled", "index", i, "playing", next == i)
 						})
-						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
-							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(m.Sender).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Muted(m.Time).Style(style.FontSize(t.Rem(0.7)), style.NoShrink(true))
 							})
-							wave(m, on)
+							wave(m, play, i)
 						})
 						if m.Length > 0 {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(clock(m.Length)).Style(style.FontSize(t.Rem(0.72)), style.NoShrink(true))
 						}
 					})
+					// Collapse takes the binding, so the transcript opens and
+					// shuts with the state and the row stays where it is.
 					layout.Collapse(on, func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(m.Transcript).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Background(style.Palette.
 							SurfaceHover.Alpha(0.6)))
 					})
@@ -114,21 +112,30 @@ func Voicemail(messages []VoiceMessage, playing *int, o VoicemailOptions) ui.Ele
 	return root
 }
 
-// wave draws a message's bars; playing sweeps them in accent.
-func wave(m VoiceMessage, on bool) {
+// wave draws a message's bars; while it plays the sweep runs in accent.
+func wave(m VoiceMessage, play *ui.Signal[int], i int) {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	bars := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(6)))
 	length := m.Length
 	if length <= 0 {
 		length = 8 * time.Second
 	}
-	head := float32(0)
-	if on {
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-		head = bars.Loop("play", length, ui.Linear)
+	on := func() bool { return play.Get() == i }
+	// One sweep per message, kept across toggles: it plays while the message
+	// plays and stops where it is, so a paused card asks for no frames.
+	frames := []ui.Keyframe{{Value: 0}, {At: max(length, time.Millisecond), Value: 1, Ease: ui.Linear}}
+	head := ui.Loop(length, ui.Linear)
+	if !on() {
+		head.Stop()
 	}
+	ui.Watch(on, func(v, _ bool) {
+		if v {
+			head.Play(frames, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+			return
+		}
+		head.Stop()
+	})
 	h := fnv.New64a()
 	h.Write([]byte(m.ID))
 	seed := h.Sum64()
@@ -136,12 +143,15 @@ func wave(m VoiceMessage, on bool) {
 		const n = 32
 		w := r.W / n
 		s := seed
+		// Read the two in the draw, untracked: the sweep itself asks for the
+		// frames, so the bars follow it without a binding per bar.
+		at, playing := head.Peek(), play.Peek() == i
 		for k := range n {
 			s = s*6364136223846793005 + 1442695040888963407
 			level := 0.25 + 0.75*float32(s>>40)/float32(1<<24)
 			bh := r.H * level
 			ink := style.Palette.Border
-			if on && float32(k)/n < head {
+			if playing && float32(k)/n < at {
 				ink = style.Palette.Accent
 			}
 			p.Fill(ui.Rect{X: r.X + float32(k)*w + w*0.2, Y: r.Y + (r.H-bh)/2, W: w * 0.6, H: bh}, ink, w*0.3)

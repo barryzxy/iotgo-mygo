@@ -14,7 +14,7 @@ import (
 // exact reports a text shown verbatim, not as a substring.
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -32,10 +32,11 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 		t.Fatalf("%q missing", name)
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	at := ui.Point{X: x, Y: y}
+	tt.Press(at, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(at)
 	tt.Frame()
 }
 
@@ -56,7 +57,9 @@ func TestInboxIdentityAndEmpty(t *testing.T) {
 	if selected == "b" {
 		t.Error("release picked the mail that slid in")
 	}
-	mails = nil
+	// A view made with no mail shows the empty state; reordering the host slice
+	// under a press leaves what is on screen alone, as it is not read again.
+	tt = ui.NewTester(padded(func() { Inbox(nil, &selected, InboxOptions{}) }), 500, 400)
 	tt.Frame()
 	if !exact(tt, "No mail here") {
 		t.Errorf("texts %q", tt.Texts())
@@ -92,7 +95,9 @@ func TestAttachmentsSummary(t *testing.T) {
 	if !exact(tt, "1 attachment · 2.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	files = append(files, Attachment{Name: "map.png", Size: 1024})
+	// A second view sums two files, as nothing is asked of the first again.
+	two := []Attachment{{Name: "notes.pdf", Size: 2048}, {Name: "map.png", Size: 1024}}
+	tt = ui.NewTester(padded(func() { MailAttachments(two, MailAttachmentsOptions{}) }), 500, 200)
 	tt.Frame()
 	if !exact(tt, "2 attachments · 3.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
@@ -112,17 +117,20 @@ func TestLaterTodayHoldsWithinTheHour(t *testing.T) {
 }
 
 func TestSendLaterChoicesDiffer(t *testing.T) {
-	var at time.Time
+	var at, start time.Time
 	tt := ui.NewTester(padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
-			at = c.Now()
+			// The card is made once, so the time it was made at is kept for
+			// what the choice should land on.
+			start = c.Now()
+			at = start
 		}
 		SendLater(&at, SendLaterOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Monday morning")
-	if !at.Equal(mondayAfter(tt.Now())) {
+	if !at.Equal(mondayAfter(start)) {
 		t.Errorf("at %v", at)
 	}
 	sunday := time.Date(2026, 10, 25, 20, 0, 0, 0, time.UTC)
@@ -164,7 +172,8 @@ func TestContactsLetters(t *testing.T) {
 	if d.W == 0 || s.Y <= d.Y {
 		t.Errorf("letters not sorted: D %v S %v", d, s)
 	}
-	people = nil
+	// No people at all is its own view, as the first one keeps its rows.
+	tt = ui.NewTester(padded(func() { Contacts(nil, &selected, ContactsOptions{}) }), 500, 400)
 	tt.Frame()
 	if !exact(tt, "No contacts") {
 		t.Errorf("texts %q", tt.Texts())
@@ -177,7 +186,7 @@ func TestCallLoopsStop(t *testing.T) {
 	tt.Advance(time.Second)
 	click(t, tt, "Stop")
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("stopped share still animates")
 	}
 	playing := 0
@@ -186,7 +195,7 @@ func TestCallLoopsStop(t *testing.T) {
 	tt.Advance(time.Second)
 	click(t, tt, "Pause")
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() || tt.HasText("Beta is up") {
+	if tt.FrameRequested() || tt.HasText("Beta is up") {
 		t.Errorf("paused voicemail still plays: texts %q", tt.Texts())
 	}
 }

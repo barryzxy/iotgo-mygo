@@ -36,8 +36,16 @@ func TestContactCard(t *testing.T) {
 
 func TestCallScreen(t *testing.T) {
 	ended := false
-	started := time.Now().Add(-65 * time.Second)
-	tt := ui.NewTester(padded(func() { CallScreen("Ana", started, &ended, CallScreenOptions{}) }), 500, 500)
+	var started time.Time
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		if started.IsZero() {
+			// The screen is made once, so the start is pinned to the tester's
+			// clock rather than the wall clock.
+			started = c.Now().Add(-65 * time.Second)
+		}
+		CallScreen("Ana", started, &ended, CallScreenOptions{})
+	}), 500, 500)
 	tt.Advance(100 * time.Millisecond)
 	if !tt.HasText("01:05") {
 		t.Errorf("texts %q", tt.Texts())
@@ -138,7 +146,8 @@ func TestUnsubscribe(t *testing.T) {
 	confirmed, reported := false, false
 	tt := ui.NewTester(padded(func() {
 		_, confirm := Unsubscribe([]string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
-		reported = reported || confirm.Changed()
+		// The card is made once, so its own change event is what reports.
+		confirm.OnChange(func() { reported = true })
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
