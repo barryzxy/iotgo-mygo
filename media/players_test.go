@@ -23,8 +23,9 @@ func TestSeekBar(t *testing.T) {
 	pos := 30 * time.Second
 	var acc s.Color
 	tt := ui.NewTester(padded(func() {
-		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色。
-		acc = ui.Current().Theme().Accent
+		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色；
+		// 装配期读一次就走 Untrack，正面声明一次即可。
+		acc = ui.Untrack(ui.Current().Theme).Accent
 		SeekBar("Seek", &pos, time.Minute, 2*time.Minute, SeekBarOptions{})
 	}), 420, 200)
 	settles(t, tt, "seek bar")
@@ -131,8 +132,9 @@ func TestWaveform(t *testing.T) {
 	var acc s.Color
 	levels := []float64{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 	tt := ui.NewTester(padded(func() {
-		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色。
-		acc = ui.Current().Theme().Accent
+		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色；
+		// 装配期读一次就走 Untrack，正面声明一次即可。
+		acc = ui.Untrack(ui.Current().Theme).Accent
 		Waveform("Clip", levels, func() float64 { return 0.5 }, WaveformOptions{})
 	}), 420, 200)
 	tt.Frame()
@@ -274,8 +276,9 @@ func TestMiniBar(t *testing.T) {
 	pos := 2 * time.Minute
 	var acc s.Color
 	tt := ui.NewTester(padded(func() {
-		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色。
-		acc = ui.Current().Theme().Accent
+		// 1.0 里 style.Palette.* 是带 token 的引用，比像素要用主题解析后的颜色；
+		// 装配期读一次就走 Untrack，正面声明一次即可。
+		acc = ui.Untrack(ui.Current().Theme).Accent
 		MiniBar(track, &playing, &pos, MiniBarOptions{}).OnChange(func() {
 			changed++
 		})

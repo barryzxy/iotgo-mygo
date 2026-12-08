@@ -137,8 +137,9 @@ func TestFilmstrip(t *testing.T) {
 	pos := 5 * time.Second
 	frames := []*ui.Bitmap{red, red, red, red}
 	tt := ui.NewTester(padded(func() {
-		// 1.0 里 style.Palette.Accent 是主题 token，比像素要用解析后的颜色。
-		acc = rgba(ui.Current().Theme().Accent)
+		// 1.0 里 style.Palette.Accent 是主题 token，比像素要用解析后的颜色；
+		// 装配期读一次就走 Untrack，正面声明一次即可。
+		acc = rgba(ui.Untrack(ui.Current().Theme).Accent)
 		Filmstrip("Reel", frames, &pos, 10*time.Second, FilmstripOptions{})
 	}), 500, 200)
 	tt.Frame()
