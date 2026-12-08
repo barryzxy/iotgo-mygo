@@ -65,8 +65,9 @@ func inGamut(r, g, b float64) bool {
 // rgb turns oklch into a clamped color.
 func rgb(l, ch, h float64) s.Color {
 	r, g, b := lin3(l, ch, h)
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return s.Color{R: enc(r), G: enc(g), B: enc(b), A: 255}
+	// s.RGB rather than a Color literal: a literal leaves the unexported set
+	// flag false and every style attribute quietly drops it.
+	return s.RGB(enc(r), enc(g), enc(b))
 }
 
 // fit clamps oklch into sRGB by lowering chroma.

@@ -72,6 +72,11 @@ var migrated1_0 = map[string]bool{
 	"color":   true,
 	"files":   true,
 	"geo":     true,
+	// 底层叶子包：没有组件面，但同样吃过轮询读法与 ui.Local 那批旧写法，
+	// mygo vet 与三条守卫全绿之后一并纳入，免得改了这里没人拦。
+	"sound": true, "brand": true, "icon": true, "ansi": true, "series": true,
+	"tonal": true, "fuzzy": true, "formula": true, "mdstream": true,
+	"tileproj": true, "packager": true,
 }
 
 // checkImports enforces downward imports between module packages.
