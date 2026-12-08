@@ -53,25 +53,27 @@ func Toaster(o ToasterOptions) ui.Element {
 	if place == nil {
 		place = func() ToastPlacement { return ToastBottom | ToastRight }
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	edge := t.Space(4)
 	seen := make(map[uint64]bool)
 	ui.ToastViewportBase(func(viewport ui.Element) {
 		ui.DynamicOn(place, func(pl ToastPlacement) {
-			side, end := s.End, s.End
+			// 视口绝对定位到选定的角落，尺寸只由卡片撑出来。平铺在图层里时，
+			// 空栈也占着一条与内衬等高的横带，把下面那一排按钮的点击吃掉。
+			at := []s.Attr{s.Position(s.Absolute), s.Gap(t.Space(2))}
+			side := s.End
+			if pl&ToastTop != 0 {
+				at = append(at, s.Top(edge+o.Inset))
+			} else {
+				at = append(at, s.Bottom(edge+o.Inset))
+			}
 			if pl&ToastLeft != 0 {
 				side = s.Start
-			}
-			if pl&ToastTop != 0 {
-				end = s.Start
-			}
-			pad := [4]float32{edge, edge, edge, edge}
-			if pl&ToastTop != 0 {
-				pad[0] += o.Inset
+				at = append(at, s.Left(edge))
 			} else {
-				pad[2] += o.Inset
+				at = append(at, s.Right(edge))
 			}
-			viewport.Style(s.Padding(pad[0], pad[1], pad[2], pad[3]), s.Gap(t.Space(2)), s.Align(side), s.Justify(end))
+			viewport.Style(append(at, s.Align(side))...)
 		})
 	}, func(parts ui.ToastParts) {
 		tone := toastTone(parts.Type)

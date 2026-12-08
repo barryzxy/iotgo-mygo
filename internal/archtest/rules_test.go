@@ -113,6 +113,12 @@ var migrated1_0 = map[string]bool{
 	// Show/Dynamic，走马灯与进度条的相位交给 1.0 的动画；只在装配时读的
 	// 输入（账本、行情）按「视图装配一次」定死，测试也随之改成静态断言。
 	"finance": true,
+	// 游戏件与快捷键叶子：没有轮询读法，画布状态全在信号里，
+	// mygo vet 与三条守卫零命中，直接纳进名单。
+	"game": true, "hotkey": true,
+	// 窗口壳：主题经 Watch 装一次、标题与头部尺寸走 memo/绑定，
+	// 折叠动画交给 AnimateTo；装配期读数一律 Peek。
+	"shell": true,
 }
 
 // checkImports enforces downward imports between module packages.

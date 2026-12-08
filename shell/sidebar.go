@@ -235,7 +235,8 @@ const sidebarDuration = 220 * time.Millisecond
 // installTheme 把宿主给的主题装到窗口上，并在它变化时装第二次。主题的来源先做成
 // memo：宿主可能返回一个常量主题，直接 ui.Watch 它就会被判成「首轮没读到信号、
 // 再也不会跑第二次」的静态 effect，而 memo 节点本身就是一个可订阅的来源。
-func (f *Frame) installTheme(c *ui.Context) {
+func (f *Frame) installTheme() {
+	c := ui.Current()
 	theme := ui.NewMemo(f.options.Theme)
 	ui.Watch(theme.Get, func(t, _ *ui.Theme) {
 		if t != nil {
@@ -246,9 +247,8 @@ func (f *Frame) installTheme(c *ui.Context) {
 
 // view installs the theme, then the chrome, then the toast stack.
 func (f *Frame) view() {
-	c := ui.Current()
 	if f.options.Theme != nil {
-		f.installTheme(c)
+		f.installTheme()
 	}
 	g := newChrome()
 	f.build(g)

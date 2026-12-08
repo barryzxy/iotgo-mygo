@@ -27,7 +27,7 @@ func Header() float32 {
 // 这种「读了不会跟」的窗口值报成 untracked；包一层 Untrack 是明说「我只要现在这个
 // 值」，Header、CaptionRoom 与 toast 的内衬都这么问。要跟着主题变的写法是把它放进
 // 绑定或 memo，见 chrome.space。
-func bodyTheme() *ui.Theme { return ui.Untrack(ui.Current().Theme) }
+func bodyTheme() *ui.Theme { return ui.Untrack(func() *ui.Theme { return ui.Current().Theme() }) }
 
 // Gutter is the shell's one left inset: the room a page leaves between itself
 // and the window's edge. The header lines its title up with the same number,
