@@ -2,8 +2,9 @@ package shop
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
