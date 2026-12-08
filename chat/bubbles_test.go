@@ -14,8 +14,9 @@ func TestBubble(t *testing.T) {
 	var acc color.RGBA
 	m := Message{Sender: "me", Text: "Hi there", Mine: true, At: now}
 	tt := ui.NewTester(padded(func() {
-		// 1.0 里 style.Palette 是主题 token，比像素要用解析后的颜色。
-		acc = rgba(ui.Current().Theme().Accent)
+		// 1.0 里 style.Palette 是主题 token，比像素要用解析后的颜色；
+		// 主题在装配期取一次，走 Untrack 正面声明「读一次就够了」。
+		acc = rgba(ui.Untrack(ui.Current().Theme).Accent)
 		Bubble(m, BubbleOptions{ShowTime: true})
 	}), 400, 200)
 	settles(t, tt, "bubble")
