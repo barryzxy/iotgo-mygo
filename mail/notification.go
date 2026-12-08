@@ -23,7 +23,7 @@ func Notification(notice Notice, opened *bool) ui.Element {
 	if notice.Icon == "" {
 		notice.Icon = "bell"
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Press(ui.ButtonBase().Label(notice.Text).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)))
 	rootHot := kit.

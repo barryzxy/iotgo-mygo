@@ -69,7 +69,7 @@ func Caps(keys string, p Options) ui.Element {
 	apple := p.Platform == Apple || p.Platform == Auto && isApple()
 	parts := orderParts(splitKeys(keys), apple)
 	joined := p.Compact || p.Variant == Borderless
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	gap := float32(2)
 	if p.Variant == Borderless {
 		gap = 6
@@ -102,11 +102,6 @@ func capOf(t *ui.Theme, p Options) ui.Element {
 	if ink == (style.Color{}) {
 		ink = t.TextMuted
 	}
-	// TODO(mygo 1.0): .Height(fontSize * 1.8) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .MinWidth(fontSize * 1.6) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Radius(max(2, t.Radius-2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .FontSize(fontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	e := ui.Row().
 		Style(style.Align(style.Center), style.Justify(style.Center), style.Height(fontSize*1.8), style.MinWidth(fontSize*1.6), style.Padding(0, 6, 0, 6), style.Radius(max(2, t.Radius-2)), style.FontSize(fontSize), style.LineHeight(1.1), style.TextColor(ink), style.NoShrink(true))
 	switch p.Variant {
@@ -117,19 +112,13 @@ func capOf(t *ui.Theme, p Options) ui.Element {
 		if line == (style.Color{}) {
 			line = t.Border
 		}
-		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		e.Style(style.BorderWidth(1), style.BorderColor(line))
 	case Borderless:
-		// TODO(mygo 1.0): .PaddingX is an attribute now: put s.PaddingX(…) in the element's Style, given a signal or a function of the state
 		e.Style(style.PaddingX(2))
 		if p.Tight {
-			// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .PaddingX is an attribute now: put s.PaddingX(…) in the element's Style, given a signal or a function of the state
 			e.Style(style.PaddingX(0)).Style(style.MinWidth(0)).Style(style.Justify(style.Start))
 		}
 	default: // Filled
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		e.Style(style.Background(ink.Alpha(0.07)))
 	}
 	return e
@@ -141,18 +130,15 @@ func keyOf(index int, key string, apple bool) {
 	k := strings.ToLower(key)
 	// Apple 平台符号优先；非 Apple 平台使用英文缩写。
 	if apple {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if sym, ok := appleSymbols[k]; ok {
 			ui.Text(sym).Key(index).Style(style.SingleLine(true))
 			return
 		}
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if name, ok := plainNames[k]; ok {
 		ui.Text(name).Key(index).Style(style.SingleLine(true))
 		return
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if uni, ok := unicodeSymbols[k]; ok {
 		ui.Text(uni).Key(index).Style(style.SingleLine(true))
 		return

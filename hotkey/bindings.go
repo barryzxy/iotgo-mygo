@@ -47,6 +47,11 @@ func (b *Bindings) revision() *ui.Signal[int] {
 // 旧的注册随组件的重跑被 ui.Shortcut 的清理撤掉，新的按当下的键串重新注册。
 func (b *Bindings) bump() { b.revision().Set(b.revision().Peek() + 1) }
 
+// Revision 是键位表的第几次改动：Set、SetKeys、ApplyOverrides 与两个 restore
+// 各让它加一。在绑定里（tooltip、ui.Show、ui.Dynamic 的闭包）读它，录一次键
+// 就让那段重建；在视图体里读只是一次的数字，改键不会回头。
+func (b *Bindings) Revision() int { return b.revision().Get() }
+
 // Set 重建动作表，保留已录的键位覆盖。宿主动态增删动作后调它。
 func (b *Bindings) Set(actions ...Action) {
 	if b.index == nil {
@@ -170,28 +175,30 @@ func (b *Bindings) Conflicts(id, keys string) []string {
 // n 就成「新建」了，但功能键不在此列，见 EditsField；未开 Repeat 的动作不吃自动重复，
 // 按住不会抖——c.ShortcutRepeated 只在快捷键的回调里读才有意义。
 func (b *Bindings) Dispatch() {
-	// 读版本号，让键位一改就带着宿主重建、把注册换新；不读的话旧的注册会一直挂到
-	// 别的信号碰巧触发重建为止，改了键还按旧键走，界面上查不出来。
-	b.revision().Get()
-	for _, a := range b.order {
-		mods, key, ok := Binding(b.KeysOf(a.ID), Auto)
-		if !ok || a.Run == nil {
-			continue
+	// 键位一改就要把注册换新：订阅只认 Dynamic 体里的读，装配期直接读只会读一次，
+	// 旧注册会一直挂到别的信号碰巧触发重建为止，改了键还按旧键走，界面上查不出来。
+	ui.Dynamic(func() {
+		b.revision().Get()
+		for _, a := range b.order {
+			mods, key, ok := Binding(b.KeysOf(a.ID), Auto)
+			if !ok || a.Run == nil {
+				continue
+			}
+			ui.Shortcut(mods, key, func() {
+				c := ui.Current()
+				if !a.Available() {
+					return
+				}
+				if mods == 0 && c.FocusTakesText() && EditsField(key) {
+					return
+				}
+				if !a.Repeat && c.ShortcutRepeated() {
+					return
+				}
+				a.Run()
+			})
 		}
-		ui.Shortcut(mods, key, func() {
-			c := ui.Current()
-			if !a.Available() {
-				return
-			}
-			if mods == 0 && c.FocusTakesText() && EditsField(key) {
-				return
-			}
-			if !a.Repeat && c.ShortcutRepeated() {
-				return
-			}
-			a.Run()
-		})
-	}
+	})
 }
 
 // Caps 渲染某个动作当前生效键串的键帽行。空串或未注册的 ID 画不出东西，

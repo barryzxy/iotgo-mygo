@@ -196,3 +196,29 @@ func TestRevealedFollowsHeldModifiers(t *testing.T) {
 		t.Fatal("关掉揭示键后不该再亮起")
 	}
 }
+
+// 改过键位之后旧键必须当场失效：注册换新全靠 Dispatch 里那条跟随版本号的读，
+// 装配期直接读只会读一次，旧注册就挂到别处碰巧重建为止。
+func TestBindingsDispatchReRegistersOnKeyChange(t *testing.T) {
+	runs := 0
+	b := NewBindings(Action{ID: "save", Default: "f3", Run: func() { runs++ }})
+	tt := ui.NewTester(func() { b.Dispatch() }, 300, 200)
+	tt.Frame()
+	tt.Key(0, ui.KeyF3)
+	tt.Frame()
+	if runs != 1 {
+		t.Fatalf("出厂键应跑一次，实得 %d", runs)
+	}
+	b.SetKeys("save", "f5")
+	tt.Frame()
+	tt.Key(0, ui.KeyF3)
+	tt.Frame()
+	if runs != 1 {
+		t.Fatalf("改了键之后旧键不该再跑，实得 %d", runs)
+	}
+	tt.Key(0, ui.KeyF5)
+	tt.Frame()
+	if runs != 2 {
+		t.Fatalf("新键应跑一次，实得 %d", runs)
+	}
+}

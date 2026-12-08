@@ -54,7 +54,10 @@ func NotificationSettings(settings *[]NotificationSetting, o NotificationSetting
 		})
 		list := ui.Column().Style(style.Width(style.Fill), style.Padding(0, 0, t.Space(1.5), 0))
 		list.Children(func() {
-			for i, setting := range rows.Get() {
+			// The rows are made once: a toggle writes the host slice and marks the
+			// root changed, which is what brings the rows back, so read the mirror
+			// once on purpose rather than following it here.
+			for i, setting := range rows.Peek() {
 				line := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3))).Key(setting.Event)
 				kit.Stagger(list, line, i).Children(func() {
 					ui.Text(setting.Event).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))

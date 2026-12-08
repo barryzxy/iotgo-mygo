@@ -27,6 +27,8 @@ func Revealed() bool {
 	if revealMods == 0 || c == nil {
 		return false
 	}
+	// 这一句必须留在追踪里：它在 ui.Show 的条件里被读，按一下揭示键，
+	// 条件要重算、浮层才出现。包 Untrack 会让按住 Alt 一动不动。
 	return c.Modifiers()&revealMods != 0 && !c.FocusTakesText()
 }
 
@@ -40,7 +42,7 @@ func Float(anchor ui.Element, keys string, p Options) {
 	}
 	ui.Show(func() bool { return Revealed() }, func() {
 		c := ui.Current()
-		t := c.Theme()
+		t := ui.Untrack(c.Theme)
 		bg, fg := s.Palette.Inverse, s.Palette.InverseText
 		if bg == (s.Color{}) {
 			bg, fg = s.Palette.Text, s.Palette.Background

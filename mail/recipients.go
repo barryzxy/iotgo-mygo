@@ -57,7 +57,10 @@ func Recipients(to, cc, bcc *[]string, o RecipientsOptions) ui.Element {
 				// Avatar, cross, padding and gaps around the address.
 				text := func() float32 { return min(t.Space(52), max(0, room.Get()-t.Space(10)-12)) }
 				chips.Children(func() {
-					for j, address := range group.people.Get() {
+					// The chips are made once: a removal writes the mirror and marks
+					// the root changed, so read it once on purpose rather than follow
+					// it here.
+					for j, address := range group.people.Peek() {
 						chip := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Remove, address)).Style(s.Padding(t.Space(0.5), t.Space(1.5), t.Space(0.5), t.Space(0.5)), s.Radius(999), s.NoShrink(true))).Key(address)
 						chipHot := kit.Hover(chip)
 
