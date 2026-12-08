@@ -27,7 +27,7 @@ func Combo(label string, labels []string, bars, line Series, at *int, o ComboOpt
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Line, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewBand(labels...).Padding(0.3, 0.15)
 	yb := mc.NewLinear(extent(bars.Values...)).Nice(4)
 	yl := mc.NewLinear(extent(line.Values...)).Nice(4)

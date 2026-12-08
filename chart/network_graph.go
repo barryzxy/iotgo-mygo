@@ -33,7 +33,7 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 	}
 	chosen("NetworkGraph", label, at, n)
 	picked := sel(at)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ring := func() [][2]float32 {
 		out := make([][2]float32, n)
 		for i := range out {

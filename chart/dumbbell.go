@@ -20,7 +20,7 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 	chosen("Dumbbell", label, at, len(labels))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	up := slices.Clone(labels)
 	slices.Reverse(up)
 	y := mc.NewBand(up...)

@@ -30,7 +30,7 @@ func Funnel(label string, names []string, vs []float64, at *int, o FunnelOptions
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Rate, "%.0f%%")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleList).Label(label)
 	g := growth()
 	return root.Children(func() {

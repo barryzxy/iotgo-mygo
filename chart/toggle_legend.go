@@ -19,7 +19,7 @@ func ToggleLegend(label string, labels []string, series []Series, hidden *[]bool
 	if hidden == nil || len(*hidden) != len(series) {
 		panic(fmt.Sprintf("chart: ToggleLegend %q needs a hidden flag per series", label))
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		// The flags ride a bools bridge, so a toggle wakes the line's fades and

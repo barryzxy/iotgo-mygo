@@ -37,7 +37,7 @@ func RangeBand(label string, labels []string, mid, lo, hi []float64, at *int, o 
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: %s (%s–%s)")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
 	bottom, top := mc.Extent(append(append([]float64{}, lo...), hi...)...)
 	if bottom == top {

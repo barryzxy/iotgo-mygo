@@ -24,7 +24,7 @@ func Donut(label string, names []string, vs []float64, at *int, o DonutOptions) 
 	for _, v := range vs {
 		sum += v
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return pies(label, names, vs, at, o.Size, 0.62, o.Format, "Donut", func() {
 		ui.Column().Style(s.Align(s.Center)).Children(func() {
 			kit.Numeric(fmt.Sprintf(o.Format, sum)).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})

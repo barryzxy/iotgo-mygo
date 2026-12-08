@@ -30,7 +30,7 @@ func Histogram(label string, vs []float64, at *int, o HistogramOptions) ui.Eleme
 	chosen("Histogram", label, at, o.Bins)
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	lo, hi := mc.Extent(vs...)
 	if hi == lo {
 		hi = lo + 1

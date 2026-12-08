@@ -15,7 +15,7 @@ type CrosshairOptions = LineOptions
 func Crosshair(label string, labels []string, series []Series, at *int, o CrosshairOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return lines(label, labels, series, at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format, comp: "Crosshair",
 		// The cross follows the hover: the view runs once, so the marks live
 		// in a dynamic that reads the signal mc.Select moves.

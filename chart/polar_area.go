@@ -26,7 +26,7 @@ func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaO
 	chosen("PolarArea", label, at, len(names))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("PolarArea", label, o.Size, t.Space(56))
 	n := len(vs)
 	step := 2 * math.Pi / float64(n)

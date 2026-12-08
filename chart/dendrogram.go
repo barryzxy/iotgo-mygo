@@ -43,7 +43,7 @@ func Dendrogram(label string, leaves []string, joins []Join, at *int, o Dendrogr
 	}
 	chosen("Dendrogram", label, at, n)
 	picked := sel(at)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	xs := make([]float32, 2*n-1)
 	slot := 0
 	var walk func(id int)

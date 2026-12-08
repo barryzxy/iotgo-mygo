@@ -26,7 +26,7 @@ func RadialBars(label string, names []string, vs []float64, at *int, o RadialBar
 	chosen("RadialBars", label, at, len(names))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("RadialBars", label, o.Size, t.Space(56))
 	n := len(vs)
 	outer := size/2 - t.Space(1)

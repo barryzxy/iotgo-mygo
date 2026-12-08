@@ -19,7 +19,7 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 	chosen("Parallel", label, at, len(rows))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	scales := make([]mc.Linear, len(axes))
 	for a := range axes {
 		col := make([]float64, len(rows))

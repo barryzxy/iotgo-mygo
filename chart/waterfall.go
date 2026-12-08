@@ -25,7 +25,7 @@ func Waterfall(label string, labels []string, deltas []float64, at *int, o Water
 	named("Waterfall", label, all)
 	chosen("Waterfall", label, at, len(all))
 	picked := sel(at)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ends := []float64{0}
 	run := 0.0
 	for _, d := range deltas {

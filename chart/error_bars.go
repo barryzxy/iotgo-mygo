@@ -38,7 +38,7 @@ func ErrorBars(label string, labels []string, vs, errs []float64, at *int, o Err
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: %s ± %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	lo, hi := mc.Extent(ends...)
 	if hi == lo {
 		hi = lo + 1

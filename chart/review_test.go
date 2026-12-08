@@ -116,7 +116,7 @@ func TestLiftedSliceHits(t *testing.T) {
 		var size, outer, lift float32
 		tt := ui.NewTester(func() {
 			c := ui.Current()
-			th := c.Theme()
+			th := ui.Untrack(c.Theme)
 			size, lift = th.Space(56), th.Space(1.5)
 			outer = size/2 - th.Space(2)
 			if donut {
@@ -203,7 +203,7 @@ func TestLinePaintStaysInPlot(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// The series is painted with s.Palette.Accent, a token the theme fills in
 		// as it draws: the pixels hold the theme's color, not the token.
-		accent = ui.Current().Theme().Accent
+		accent = ui.Untrack(ui.Current().Theme).Accent
 		ui.Column().Style(s.Padding(60)).Children(func() {
 			Line("Visits", months, []Series{{Name: "Web", Values: []float64{8, 2, 10}}}, new(-1), LineOptions{})
 		})

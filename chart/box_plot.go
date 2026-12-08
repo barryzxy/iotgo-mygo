@@ -34,7 +34,7 @@ func BoxPlot(label string, groups []Group, at *int, o BoxPlotOptions) ui.Element
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: median %s, %s–%s")
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	qs := make([][5]float64, len(groups))
 	for i, g := range groups {
 		qs[i] = quartiles(g.Values)

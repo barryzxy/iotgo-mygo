@@ -19,7 +19,7 @@ func Lollipop(label string, labels []string, vs []float64, at *int, o LollipopOp
 	chosen("Lollipop", label, at, len(labels))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewBand(labels...)
 	y := mc.NewLinear(extent(vs...)).Nice(4)
 	ticks := y.Ticks(4)

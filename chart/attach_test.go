@@ -43,7 +43,7 @@ func TestComboDotsRideLine(t *testing.T) {
 	var dot float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		ink, dot = tone(c.Theme(), 1), c.Theme().Space(3)
+		ink, dot = tone(ui.Untrack(c.Theme), 1), ui.Untrack(c.Theme).Space(3)
 		Combo("x", months, Series{Name: "Bars", Values: []float64{1, 1, 10}}, Series{Name: "Line", Values: line}, &at, ComboOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
@@ -60,7 +60,7 @@ func TestRangeBandRingRidesLine(t *testing.T) {
 		c := ui.Current()
 		// The band is painted with s.Palette.Accent, a token the theme fills in
 		// as it draws: the tester's image holds the theme's color, not the token.
-		ink, dot = c.Theme().Accent, c.Theme().Space(3)
+		ink, dot = ui.Untrack(c.Theme).Accent, ui.Untrack(c.Theme).Space(3)
 		RangeBand("x", months, mid, lo, hi, &at, RangeBandOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
@@ -75,7 +75,7 @@ func TestThresholdPointsRideLine(t *testing.T) {
 	var dot float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		ink, dot = tone(c.Theme(), 0), c.Theme().Space(3)
+		ink, dot = tone(ui.Untrack(c.Theme), 0), ui.Untrack(c.Theme).Space(3)
 		Threshold("x", months, vs, 8, &at, ThresholdOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
@@ -89,7 +89,7 @@ func TestTreeLinksMeetBoxes(t *testing.T) {
 	var ink s.Color
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		ink = c.Theme().Border
+		ink = ui.Untrack(c.Theme).Border
 		TreeDiagram("x", []Node{{Name: "a", Children: kids}}, &at, TreeDiagramOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")

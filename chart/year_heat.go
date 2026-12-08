@@ -36,7 +36,7 @@ func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHe
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Date, "Jan 2")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	o.Cell = side("YearHeat", label, o.Cell, t.Space(3))
 	gap := t.Space(0.5)
 	step := o.Cell + gap

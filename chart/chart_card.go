@@ -26,7 +26,7 @@ func ChartCard(title, value string, delta float64, o ChartCardOptions, content f
 	}
 	finite("ChartCard", title, delta)
 	def(&o.Delta, "%+.1f%%")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	good := (delta >= 0) != o.Down
 	ink, glyph := s.Palette.Success, "trending-up"
 	if delta < 0 {

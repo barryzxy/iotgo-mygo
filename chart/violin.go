@@ -27,7 +27,7 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: median %s, %d values")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	lo, hi := mc.Extent(all...)
 	if hi == lo {
 		lo, hi = lo-1, hi+1

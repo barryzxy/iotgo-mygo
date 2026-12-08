@@ -31,7 +31,7 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 		panic(fmt.Sprintf("chart: ZoomChart %q needs from < to within %d labels", label, n))
 	}
 	def(&o.Brush, "Zoom range")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	// The range rides one signal, mirrored on the host's pointers by the poll
 	// below in both directions: the brush and the keys write the pointers and

@@ -34,7 +34,7 @@ func Marimekko(label string, cols []string, series []Series, at *int, o Marimekk
 	chosen("Marimekko", label, at, len(cols))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	y := mc.NewLinear(0, 100)
 	left := y.Ticks(4)
 	for i := range left {

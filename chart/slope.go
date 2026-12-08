@@ -20,7 +20,7 @@ func Slope(label string, names []string, from, to Series, at *int, o SlopeOption
 	chosen("Slope", label, at, len(names))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	lo, hi := mc.Extent(append(slices.Clone(vals[0]), vals[1]...)...)
 	if hi == lo {
 		hi = lo + 1

@@ -27,7 +27,7 @@ func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions
 	chosen("Waffle", label, at, len(names))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("Waffle", label, o.Size, t.Space(56))
 	gap := t.Space(0.75)
 	cell := (size - 9*gap) / 10

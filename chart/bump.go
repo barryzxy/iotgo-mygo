@@ -25,7 +25,7 @@ func Bump(label string, labels []string, series []Series, at *int, o BumpOptions
 	chosen("Bump", label, at, len(series))
 	picked := sel(at)
 	def(&o.Tip, "%s: #%d in %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	n := len(series)
 	ranks := make([][]float64, n)
 	for s := range ranks {

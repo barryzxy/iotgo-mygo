@@ -30,7 +30,7 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 	chosen("Population", label, at, len(groups))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewLinear(-max(top, 1), max(top, 1)).Nice(4)
 	ticks := x.Ticks(4)
 	for i := range ticks {

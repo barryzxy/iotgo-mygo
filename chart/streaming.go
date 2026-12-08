@@ -37,7 +37,7 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 		o.Window = 30
 	}
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// An arrival moves k one step left along the window and wakes the readouts;
 	// shift is set to k and eases back to nought, which is what slides the

@@ -97,7 +97,7 @@ func TestThresholdTurnsDanger(t *testing.T) {
 		tt := ui.NewTester(func() {
 			// s.Palette.Danger is a token the theme fills in as it draws, so the
 			// tester's pixels hold the theme's color and not the token.
-			danger = ui.Current().Theme().Danger
+			danger = ui.Untrack(ui.Current().Theme).Danger
 			Threshold("x", []string{"Jan", "Feb", "Mar", "Apr"}, vs, 6, new(-1), ThresholdOptions{})
 		}, 500, 340)
 		settles(t, tt, "chart")
@@ -116,7 +116,7 @@ func TestToggleLegendHides(t *testing.T) {
 	var green style.Color
 	tt := ui.NewTester(func() {
 		c := ui.Current()
-		green = tone(c.Theme(), 1)
+		green = tone(ui.Untrack(c.Theme), 1)
 		ToggleLegend("x", months, []Series{web, app}, &hidden, new(-1), ToggleLegendOptions{}).OnChange(func() { changed++ })
 	}, 500, 380)
 	settles(t, tt, "chart")

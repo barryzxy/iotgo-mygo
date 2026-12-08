@@ -25,7 +25,7 @@ func Threshold(label string, labels []string, vs []float64, limit float64, at *i
 	finite("Threshold", label, limit)
 	def(&o.Format, "%g")
 	def(&o.Limit, "Limit %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return lines(label, labels, []Series{{Name: label, Values: vs}}, at, look{curve: mc.CurveMonotone, h: o.Height,
 		format: o.Format, comp: "Threshold", also: []float64{limit},
 		over: func(_ ui.Element, y mc.Linear, xs []float32, aims [][]float32, _ *ui.Signal[int]) {

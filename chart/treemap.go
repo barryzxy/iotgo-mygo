@@ -60,7 +60,7 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 	chosen("Treemap", label, at, len(cells))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	vs := make([]float64, len(cells))
 	for i, cl := range cells {
 		vs[i] = cl.value

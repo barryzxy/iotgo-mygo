@@ -57,7 +57,7 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 	lay(roots, 0, 0, -1)
 	chosen("TreeDiagram", label, at, len(nodes))
 	picked := sel(at)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	y := func(depth int) float32 { return 1 - (float32(depth)+0.5)/float32(deepest+1) }
 	bw, bh := t.Space(22), t.Space(7)
 	root := ui.Column().Style(s.Width(s.Fill))

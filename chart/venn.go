@@ -39,7 +39,7 @@ func Venn(label string, sets []string, counts []float64, at *int, o VennOptions)
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Join, " & ")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("Venn", label, o.Size, t.Space(56))
 	r := size * 0.27
 	cx, cy := make([]float32, len(sets)), make([]float32, len(sets))

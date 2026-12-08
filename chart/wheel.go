@@ -121,7 +121,7 @@ func pies(label string, names []string, vs []float64, at *int, size, hole float3
 	chosen(comp, label, at, len(names))
 	picked := sel(at)
 	def(&format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size = side(comp, label, size, t.Space(56))
 	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	root.Children(func() {

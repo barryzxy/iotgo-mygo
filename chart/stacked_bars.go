@@ -18,7 +18,7 @@ func StackedBars(label string, labels []string, series []Series, at *int, o Stac
 	chosen("StackedBars", label, at, len(labels))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	segs := mc.Stack(vals, mc.StackStandard)
 	var ends []float64
 	for _, ss := range segs {

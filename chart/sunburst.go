@@ -71,7 +71,7 @@ func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element
 	chosen("Sunburst", label, at, len(parts))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("Sunburst", label, o.Size, t.Space(56))
 	hole := size * 0.12
 	width := (size/2 - t.Space(1) - hole) / float32(deepest+1)

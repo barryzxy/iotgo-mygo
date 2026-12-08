@@ -89,7 +89,7 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 		ys[i] = mc.Span{Lo: float32(tops[l] - size), Hi: float32(tops[l])}
 		tops[l] -= size + gap
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {

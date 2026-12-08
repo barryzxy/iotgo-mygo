@@ -44,7 +44,7 @@ func Pictogram(label string, names []string, vs []float64, glyph string, at *int
 	picked := sel(at)
 	def(&o.Format, "%g")
 	svg := icon.Must(glyph)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
 		for i, v := range vs {

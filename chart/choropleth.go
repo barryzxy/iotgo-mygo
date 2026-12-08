@@ -118,7 +118,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 		regs[pr.region][pr.poly][pr.ring] = pr.pts
 	}
 
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	spanX := max(lonHi-lonLo, 1e-9)
 	spanY := max(yHi-yLo, 1e-9)
@@ -263,7 +263,7 @@ func pointInRing(x, y float64, ring []ui.Point) bool {
 // legendScale is a bar from the low to the high value, so the shading reads.
 func legendScale(lo, hi float64, format string) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(2))).Draw(func(p *ui.Painter, r ui.Rect) {
 			p.FillGradient(r, ui.LinearGradient{Angle: 90, Stops: []ui.GradientStop{

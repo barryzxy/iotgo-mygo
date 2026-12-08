@@ -18,7 +18,7 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: open %s, high %s, low %s, close %s")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewBand(labels...).Padding(0.35, 0.15)
 	y := mc.NewLinear(lo, hi).Nice(4)
 	ticks := y.Ticks(4)

@@ -18,7 +18,7 @@ func Bars(label string, labels []string, vs []float64, at *int, o BarsOptions) u
 	chosen("Bars", label, at, len(labels))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewBand(labels...).Padding(0.3, 0.15)
 	y := mc.NewLinear(extent(vs...)).Nice(4)
 	ticks := y.Ticks(4)

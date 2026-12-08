@@ -27,7 +27,7 @@ func Annotated(label string, labels []string, series []Series, notes []Note, at 
 			panic(fmt.Sprintf("chart: Annotated %q notes need text on a known point", label))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return lines(label, labels, series, at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format, comp: "Annotated",
 		over: func(_ ui.Element, _ mc.Linear, xs []float32, aims [][]float32, _ *ui.Signal[int]) {
 			for k, n := range notes {

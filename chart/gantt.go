@@ -43,7 +43,7 @@ func Gantt(label string, tasks []Task, at *int, o GanttOptions) ui.Element {
 	chosen("Gantt", label, at, len(tasks))
 	picked := sel(at)
 	def(&o.Date, "Jan 2")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewTime(lo, hi)
 	ticks := x.Ticks(5)
 	up := slices.Clone(names)

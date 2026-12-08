@@ -35,7 +35,7 @@ func Bullet(label string, value, target float64, o BulletOptions) ui.Element {
 	}
 	def(&o.Format, "%g")
 	def(&o.Target, "target")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewLinear(0, top).Nice(4)
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {

@@ -18,7 +18,7 @@ import (
 // element the component hands back, so a pick can tell its OnChange.
 func mark(root ui.Element, picked *ui.Signal[int], i int, x, y func() mc.Span, ink style.Color, tip, comp string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(style.Dynamic(func() style.Attr {
 		return mc.RectStyle(x(), y())
 	})).Focusable().Label(tip).Tooltip(tip).Style(style.Radius(t.Radius / 2))
@@ -91,7 +91,7 @@ func grouped(comp, label string, labels []string, series []Series, at *int, o Li
 	vals, names := table(comp, label, labels, series)
 	chosen(comp, label, at, len(labels))
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	var all []float64
 	for _, vs := range vals {
 		all = append(all, vs...)
@@ -136,7 +136,7 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 	named(comp, label, names)
 	chosen(comp, label, at, len(points))
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	x := mc.NewLinear(extent(xs...)).Nice(5)
 	y := mc.NewLinear(extent(ys...)).Nice(4)
 	ticks := y.Ticks(4)
@@ -218,7 +218,7 @@ func spark(label string, vs []float64, o SparklineOptions, comp string, draw fun
 	}
 	finite(comp, label, vs...)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	for _, v := range []float32{o.Width, o.Height} {
 		if v < 0 || math.IsNaN(float64(v)) || math.IsInf(float64(v), 0) {
 			panic(fmt.Sprintf("chart: %s %q sizes must be finite and not negative", comp, label))

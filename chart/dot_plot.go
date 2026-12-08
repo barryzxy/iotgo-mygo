@@ -20,7 +20,7 @@ func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOpti
 	chosen("DotPlot", label, at, len(labels))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	up := slices.Clone(labels)
 	slices.Reverse(up)
 	y := mc.NewBand(up...)

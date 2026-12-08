@@ -191,7 +191,7 @@ func height(h float32) float32 {
 		panic("chart: Height must be finite and not negative")
 	}
 	if h == 0 {
-		return c.Theme().Space(56)
+		return ui.Untrack(c.Theme).Space(56)
 	}
 	return h
 }
@@ -210,7 +210,7 @@ func side(comp, label string, v, fallback float32) float32 {
 // plot is a labeled plot with muted axis labels.
 func plot(label string, axes mc.Axes, h float32, build func(area ui.Element)) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	axes.Label = func(_ mc.Side, tick mc.Tick) {
 		ui.Text(tick.Label).Style(s.NoWrap(true), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 	}
@@ -234,7 +234,7 @@ func grid(t *ui.Theme, ticks []mc.Tick) func(p *ui.Painter, r ui.Rect) {
 // the host's OnChange.
 func follow(root ui.Element, area ui.Element, picked *ui.Signal[int], hover *ui.Signal[int], xs []float32, top float32, describe func(i int) string, component string) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	mc.Select(area, mc.Selection{
 		Index:    hover,
 		Xs:       func() []float32 { return xs },
@@ -261,7 +261,7 @@ func follow(root ui.Element, area ui.Element, picked *ui.Signal[int], hover *ui.
 // legend lists series names by their colors.
 func legend(names []string) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(s.Wrap(true), s.Gap(t.Space(3))).Children(func() {
 		for i, n := range names {
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

@@ -36,7 +36,7 @@ func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Ele
 		}
 	}
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("GaugeChart", label, o.Size, t.Space(56))
 	inks := []style.Color{style.Palette.Success, style.Palette.Warning, style.Palette.Danger}
 	tip := fmt.Sprintf("%s: "+o.Format, label, value)

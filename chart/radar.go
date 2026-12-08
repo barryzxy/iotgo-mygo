@@ -32,7 +32,7 @@ func Radar(label string, spokes []string, series []Series, at *int, o RadarOptio
 	chosen("Radar", label, at, len(spokes))
 	picked := sel(at)
 	def(&o.Format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	size := side("Radar", label, o.Size, t.Space(56))
 	n := len(spokes)
 	step := 2 * math.Pi / float64(n)

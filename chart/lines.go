@@ -43,7 +43,7 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 	chosen(l.comp, label, at, len(labels))
 	picked := sel(at)
 	def(&l.format, "%g")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	how := mc.StackStandard
 	if l.center {
 		how = mc.StackCenter
