@@ -34,7 +34,7 @@ func Backlog(issues *[]Issue, o BacklogOptions) ui.Element {
 	}
 	unique("Backlog", keys)
 	def(&o.Total, "%d issues · %d pts")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	// gridID 是这张列表的身份证：拖起方和放下方必须拿到同一个指针，
 	// 才能把别处同类型组件的拖拽值挡在外面，所以这里不能用值拷贝。

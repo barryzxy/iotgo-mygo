@@ -26,7 +26,7 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 		ids[i] = note.ID
 	}
 	unique("Whiteboard", ids)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(80)), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	step := t.Space(5)

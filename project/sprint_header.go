@@ -24,7 +24,7 @@ func SprintHeader(name string, start, end time.Time, o SprintHeaderOptions) ui.E
 	def(&o.Ended, "Ended")
 	def(&o.Day, "Day %d of %d")
 	def(&o.DateFormat, "Jan 02")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	loc := end.Location()
 	// 「还剩几天」按自然日算，零点一到就得变：1.0 的视图只装配一次，所以让一条
 	// 信号在零点（或截止时刻）推一格，DynamicOn 的键读到它就把整块重算一遍。

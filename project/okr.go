@@ -37,7 +37,7 @@ func OKR(objective string, results []KeyResult, o OKROptions) ui.Element {
 	}
 	unique("OKR", titles)
 	score /= float64(len(results))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink := func(v float64) s.Color {
 		switch {
 		case v >= 0.7:

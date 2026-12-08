@@ -38,7 +38,7 @@ func Board(lanes *[]Lane, o BoardOptions) ui.Element {
 	def(&o.Add, "Add card")
 	def(&o.New, "New card")
 	def(&o.Empty, "Drop cards here")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	heads := []s.Color{s.Palette.TextMuted, s.Palette.Accent, s.Palette.Warning, s.Palette.Success}
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Role(ui.RoleGroup)
 	// 同 Backlog：gridID 只用来确认拖拽值和这张看板同源。

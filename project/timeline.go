@@ -33,7 +33,7 @@ func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 		names[i] = task.Title
 	}
 	unique("Timeline", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// at 每次现查任务在位次里的下标：宿主换过顺序后，装配时的下标就写到别人身上了。
 	at := func(title string) int {
 		return slices.IndexFunc(*tasks, func(task TimelineTask) bool { return task.Title == title })

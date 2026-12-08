@@ -166,7 +166,7 @@ func progressOf(value func() float64, color func() style.Color) ui.Element {
 	if v := ui.Untrack(value); v < 0 || v > 1 || !finite(v) {
 		panic("project: progress must be in [0,1]")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
 	// 1.0 把动画从元素上摘了下来：宽度与颜色各是一条自己跟着目标走的动画值，
 	// 绘制回调读它们，元素不再持有「progress」「ink」这样的名字。
@@ -181,7 +181,7 @@ func progressOf(value func() float64, color func() style.Color) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
@@ -194,7 +194,7 @@ func glyph(name string, size float32) ui.Element {
 // so the chip can follow a signal instead of a value frozen at build time.
 func pill(label string, on func() bool, ink style.Color, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.NoShrink(true)).Checked(on))
 	bHot := kit.
 		Hover(b)
@@ -212,7 +212,7 @@ func pill(label string, on func() bool, ink style.Color, content func()) ui.Elem
 // tile is a tinted rounded icon square.
 func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
@@ -227,7 +227,7 @@ func tag(text string, ink style.Color) ui.Element {
 // 把 0 钉进 MaxWidth 这张标签就永远只有几个像素宽。
 func fitTag(text string, ink style.Color, room func() float32) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	limit := func() float32 { return min(t.Space(40), max(0, room()-t.Space(5.5))) }
 	return ui.Row().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(0.25), t.Space(1.5)), style.Radius(999), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() {
 		ui.Box().Style(style.Width(t.Space(1.5)), style.Height(t.Space(1.5))).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))

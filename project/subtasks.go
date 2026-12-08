@@ -32,7 +32,7 @@ func Subtasks(items *[]Subtask, o SubtasksOptions) ui.Element {
 	unique("Subtasks", names)
 	def(&o.Title, "Subtasks")
 	def(&o.Count, "%d of %d")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 视图在 1.0 只装配一次：勾选改的是宿主切片，计数、进度与每行的脸色都读
 	// 这条版本号或行内信号，改完推一格屏幕才跟着换。
 	rev := ui.NewSignal(0)

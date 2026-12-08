@@ -37,7 +37,7 @@ func StandUp(people []StandUpPerson, o StandUpOptions) ui.Element {
 	def(&o.None, "No blockers")
 	def(&o.Blocked, "Blocked")
 	def(&o.OnTrack, "On track")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	// 卡片各自的 Stagger 只有在父列已经布局后插入时才放得出来（装配那一轮
 	// 列还没盒子）；给根再挂一条入场，整组进门时就不至于一动不动。

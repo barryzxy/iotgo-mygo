@@ -25,15 +25,17 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 	def(&o.Task, "Time tracked")
 	def(&o.Running, "Running")
 	def(&o.Paused, "Paused")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)))
 	// 起停与起始时刻各一条信号：宿主 *bool 经 ptrBool 映射过来，发起时刻自己
 	// 持有；读数、圆环色、tag 与按钮脸都读它们。
 	runningSig := ptrBool(running)
-	startedSig := ui.NewSignal(time.Time{})
-	if runningSig.Peek() && startedSig.Peek().IsZero() {
-		startedSig.Set(c.Now())
+	// 装配期不写信号：起跑时刻直接算成初值，跑着的就从装配这一刻开始计。
+	var started time.Time
+	if runningSig.Peek() {
+		started = c.Now()
 	}
+	startedSig := ui.NewSignal(started)
 	// 走秒：跑着时推 tick，读数的 memo 盯它；停机后 arm 不再排下一次，
 	// 关机时用 OnCleanup 撤掉还没到的那一次。
 	tick := ui.NewSignal(0)

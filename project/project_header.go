@@ -24,7 +24,7 @@ func ProjectHeader(name string, tab *string, tabs []string, o ProjectHeaderOptio
 		panic(fmt.Sprintf("project: ProjectHeader %q has no tab %q", name, *tab))
 	}
 	def(&o.Icon, "folder-kanban")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(3), t.Space(2), t.Space(3))).Children(func() {

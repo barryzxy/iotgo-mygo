@@ -40,7 +40,7 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 		ids[i] = item.ID
 	}
 	unique("Checklist", ids)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 视图在 1.0 只装配一次，回调改的是宿主切片：列表、计数与空态都读这条
 	// 版本号，改完推一格，屏幕上才跟着换。
 	rev := ui.NewSignal(0)

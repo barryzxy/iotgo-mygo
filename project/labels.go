@@ -16,7 +16,7 @@ func Labels(labels []string, selected *[]bool) ui.Element {
 		panic("project: Labels needs labels and selection")
 	}
 	unique("Labels", labels)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// at 每次现查标签在宿主切片里的位次：名单换过顺序后，装配时的下标就指错了格子。
 	at := func(label string) int {
 		return slices.IndexFunc(labels, func(l string) bool { return l == label })

@@ -34,7 +34,7 @@ func Vote(cards []string, votes *[]int, o VoteOptions) ui.Element {
 		total += n
 		top = max(top, n)
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 票数改的是宿主切片：总数、榜首与每张卡的圆点都读这条版本号，
 	// 投完推一格屏幕才跟着换（1.0 的视图只装配一次）。
 	rev := ui.NewSignal(0)

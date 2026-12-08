@@ -21,7 +21,7 @@ func Milestone(title, date string, value float64, o MilestoneOptions) ui.Element
 	def(&o.Date, "Due %s")
 	def(&o.Percent, "%d%%")
 	def(&o.Done, "Reached")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	reached := value == 1
 	ink := s.Palette.Accent
 	if reached {

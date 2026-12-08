@@ -22,7 +22,7 @@ func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.
 	}
 	unique("MindMap", branches)
 	def(&o.Add, "Add branch")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	nodeH, pad, gap, centerW, centerH := t.Space(9), t.Space(3), t.Space(2), t.Space(26), t.Space(11)
 	root := card()
 	root.Children(func() {

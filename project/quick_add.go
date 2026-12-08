@@ -26,7 +26,7 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 	def(&o.Added, "Added · %s")
 	def(&o.NoDue, "no due date")
 	def(&o.DateFormat, "Mon, Jan 2")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(2.5)))
 	// 标题与「加过一条」的回执各一条信号：输入框只认信号，回执还要能自己出现。
 	titleSig := ptrString(title)

@@ -46,7 +46,7 @@ func Dependencies(blockedBy, blocks []Link, opened *string, o DependenciesOption
 			open++
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	root.Children(func() {
 		kit.CardHead("git-branch", o.Title, func() {

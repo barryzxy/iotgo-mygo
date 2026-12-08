@@ -35,7 +35,7 @@ func Velocity(sprints []Sprint, o VelocityOptions) ui.Element {
 		sum += float64(sprint.Points)
 	}
 	mean := sum / float64(len(sprints))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	barH := t.Space(30)
 	root := card()
 	root.Children(func() {
@@ -66,10 +66,12 @@ func Velocity(sprints []Sprint, o VelocityOptions) ui.Element {
 					// 目标高度跟着数据走，绘制时两者相乘。
 					rise := ui.Keyframes(append(frames, ui.Keyframe{At: delay + 600*time.Millisecond, Value: 1, Ease: ui.EaseOut}))
 					share := ui.AnimateTo(func() float32 { return float32(sprint.Points) / float32(maxPoints) }, ui.Smooth)
+					// 绘制只吃缓存值：两条动画各由一条 Effect 盯住，变化就重画。
 					well.Draw(func(p *ui.Painter, r ui.Rect) {
-						h := r.H * share.Get() * rise.Get()
+						h := r.H * share.Peek() * rise.Peek()
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - h, W: r.W, H: h}, ink, t.Space(1))
 					})
+					ui.Effect(func() { share.Get(); rise.Get(); well.Repaint() })
 					kit.Muted(sprint.Name).Style(s.FontSize(t.Rem(0.65)), s.SingleLine(true), s.MinWidth(0))
 				}).Key(i)
 			}

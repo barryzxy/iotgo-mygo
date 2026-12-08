@@ -32,7 +32,7 @@ func Estimate(points *int, o EstimateOptions) ui.Element {
 	}
 	def(&o.Label, "Story points")
 	def(&o.Unit, "%d pts")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

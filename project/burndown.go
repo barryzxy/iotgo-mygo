@@ -40,7 +40,7 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 	if maxValue == 0 {
 		maxValue = 1
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	last := points[len(points)-1]
 	behind := last.Remaining > last.Ideal
 	ink := s.Palette.Accent
@@ -137,7 +137,7 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 // legend is a colored swatch and its name.
 func legend(name string, ink s.Color) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 		ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(1))).Style(s.Radius(999), s.Background(ink))
 		kit.Muted(name).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))

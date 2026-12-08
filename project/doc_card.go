@@ -21,7 +21,7 @@ func DocCard(title, lastEdit string, o DocCardOptions) ui.Element {
 	def(&o.LastEdit, "Edited %s")
 	def(&o.By, "Edited %s by %s")
 	def(&o.Icon, "file-text")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	meta := fmt.Sprintf(o.LastEdit, lastEdit)
 	if o.Author != "" {
 		meta = fmt.Sprintf(o.By, lastEdit, o.Author)

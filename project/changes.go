@@ -27,7 +27,7 @@ func Changes(entries []Change, o ChangesOptions) ui.Element {
 			panic(fmt.Sprintf("project: Changes %q entry %d needs text, time, and both or neither of from and to", o.Title, i))
 		}
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	root.Children(func() {
 		kit.CardHead("history", o.Title, func() { kit.Chip(fmt.Sprint(len(entries)), s.Palette.TextMuted) })

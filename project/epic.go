@@ -29,7 +29,7 @@ func Epic(title string, children []Task, o EpicOptions) ui.Element {
 	}
 	unique("Epic", ids)
 	def(&o.Done, "%d of %d done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	share := float64(done) / float64(len(children))
 	ink := s.Palette.Accent
 	if done == len(children) {

@@ -33,7 +33,7 @@ func Roadmap(quarters []Quarter, o RoadmapOptions) ui.Element {
 	}
 	unique("Roadmap", labels)
 	def(&o.Now, "Now")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {

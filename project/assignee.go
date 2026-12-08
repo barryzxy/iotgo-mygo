@@ -22,7 +22,7 @@ func Assignee(people []string, selected *int, o AssigneeOptions) ui.Element {
 	unique("Assignee", people)
 	def(&o.Title, "Assignee")
 	def(&o.None, "Unassigned")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中的是第几个人：宿主 *int 映成一条信号，chip 的名字与每行的脸色都读它，
 	// 点一下当场换，而不是把 on 定在装配那一轮。
 	sel := ptrInt(selected)

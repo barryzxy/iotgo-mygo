@@ -44,7 +44,7 @@ func Release(version string, items []ReleaseItem, shipped *bool, o ReleaseOption
 	def(&o.Added, "Added")
 	def(&o.Fixed, "Fixed")
 	def(&o.Changed, "Changed")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 出货状态是本卡唯一的可变值：把宿主指针映成信号，出货章、按钮脸和
 	// 禁用态都读同一份，点一下全卡自己换过来，不必重装配整张卡。
 	shippedSig := ptrBool(shipped)

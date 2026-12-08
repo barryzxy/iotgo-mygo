@@ -28,7 +28,7 @@ func IssueCard(issue Issue, o IssueCardOptions) ui.Element {
 	def(&o.High, "High")
 	def(&o.Medium, "Medium")
 	def(&o.Low, "Low")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	kind, kindInk := issueLook(t, issue.Type)
 	level, levelInk := priorityLook(t, issue.Priority)
 	root := kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3))).Role(ui.RoleGroup))

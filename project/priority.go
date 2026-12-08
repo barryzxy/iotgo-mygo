@@ -20,7 +20,7 @@ func Priority(level *PriorityLevel, o PriorityOptions) ui.Element {
 	def(&o.High, "High")
 	def(&o.Medium, "Medium")
 	def(&o.Low, "Low")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中等级只需一条信号：四颗 chip 都读它，点哪颗哪颗亮。
 	levelSig := ui.NewSignal(*level)
 	ui.Watch(levelSig.Get, func(v, _ PriorityLevel) { *level = v })

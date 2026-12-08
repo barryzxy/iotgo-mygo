@@ -22,7 +22,7 @@ func ProjectCard(name string, members []string, value float64, o ProjectCardOpti
 	def(&o.Members, "%d members")
 	def(&o.One, "1 member")
 	def(&o.Icon, "folder-kanban")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	ink := s.Palette.Accent
 	if value == 1 {
 		ink = s.Palette.Success

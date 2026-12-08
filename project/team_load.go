@@ -52,7 +52,7 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 		names[i] = week.Person
 	}
 	unique("TeamLoad", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	root.Children(func() {
 		kit.CardHead("users", o.Title, nil)

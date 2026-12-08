@@ -29,7 +29,7 @@ func Templates(templates []Template, selected *int) ui.Element {
 		titles[i] = template.Title
 	}
 	unique("Templates", titles)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中项是全组共享的一条信号：色、边、勾章与 Checked 都读它，点哪张卡
 	// 哪张自己亮起来，别在装配时把 on 算死。
 	selectedSig := ptrInt(selected)

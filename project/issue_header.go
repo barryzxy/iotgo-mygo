@@ -35,7 +35,7 @@ func IssueHeader(issue Issue, status TaskStatus, action *IssueAction, o IssueHea
 	def(&o.High, "High")
 	def(&o.Medium, "Medium")
 	def(&o.Low, "Low")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	kind, kindInk := issueLook(t, issue.Type)
 	_, stateInk := statusLook(t, status)
 	_, levelInk := priorityLook(t, issue.Priority)

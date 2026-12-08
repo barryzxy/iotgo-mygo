@@ -40,7 +40,7 @@ func Workload(people []WorkloadPerson, o WorkloadOptions) ui.Element {
 		}
 	}
 	unique("Workload", names)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := card()
 	root.Children(func() {
 		kit.CardHead("gauge", o.Title, func() {

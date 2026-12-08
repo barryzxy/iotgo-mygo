@@ -37,7 +37,7 @@ func Retro(columns *[]RetroColumn, o RetroOptions) ui.Element {
 	unique("Retro", titles)
 	def(&o.Add, "Add card")
 	def(&o.NewCard, "New card")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	looks := []struct {
 		glyph string
 		ink   s.Color

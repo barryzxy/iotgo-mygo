@@ -36,7 +36,7 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 	def(&o.Send, "Send")
 	def(&o.Author, "You")
 	def(&o.Empty, "No comments yet")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root = card()
 	// draft 是宿主的 *string 在 1.0 里的样子：输入框只认信号，发送后再由信号
 	// 写回宿主，界面上读草稿也一律读这条信号。

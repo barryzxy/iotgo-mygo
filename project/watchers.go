@@ -26,7 +26,7 @@ func Watchers(people []string, watching *bool, o WatchersOptions) ui.Element {
 	def(&o.Many, "%d watchers")
 	def(&o.None, "No watchers yet")
 	unique("Watchers", append([]string{o.You}, people...))
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 1.0 的视图只装配一次，宿主的 *bool 退成一条信号：头像、计数与按钮都念它，
 	// 开关一拨就整块跟着换，而不是像旧写法那样等下一轮重建。
 	on := ptrBool(watching)

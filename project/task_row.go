@@ -15,7 +15,7 @@ func TaskRow(task Task, done *bool) ui.Element {
 	if done == nil {
 		panic("project: TaskRow needs done")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)).Role(ui.RoleGroup)
 	rootHot := kit.
 		Hover(root)

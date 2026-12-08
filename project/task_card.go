@@ -11,7 +11,7 @@ import (
 func TaskCard(task Task) ui.Element {
 	c := ui.Current()
 	validTask("TaskCard", task)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Role(ui.RoleGroup))
 	rootHot := kit.
 		Hover(root)
@@ -24,7 +24,7 @@ func TaskCard(task Task) ui.Element {
 // taskFace is a task's labels, title, avatar and due line.
 func taskFace(task Task) {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	if len(task.Labels) > 0 {
 		row := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1)))
 		// 卡片在装配时还没量过，宽度为 0；Size 是布局之后才更新的读数，

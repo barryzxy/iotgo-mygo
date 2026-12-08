@@ -19,7 +19,7 @@ func Status(status *TaskStatus, o StatusOptions) ui.Element {
 	def(&o.Todo, "To do")
 	def(&o.Doing, "Doing")
 	def(&o.Done, "Done")
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	// 选中状态与优先级同型：一条信号当值，三颗 chip 都读它。
 	statusSig := ui.NewSignal(*status)
 	ui.Watch(statusSig.Get, func(v, _ TaskStatus) { *status = v })

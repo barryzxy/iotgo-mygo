@@ -39,7 +39,7 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 		titles[i] = risk.Title
 	}
 	unique("Risks", titles)
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	level := func(score int) (string, s.Color) {
 		switch {
 		case score >= 12:
