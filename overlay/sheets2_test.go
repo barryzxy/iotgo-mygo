@@ -24,7 +24,6 @@ func TestShareSheet(t *testing.T) {
 	targets := []ShareTarget{{"Mail", "mail"}, {"Messages", "message-circle"}}
 	chosen, open, changed := -1, true, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		ShareSheet("Share", "https://crychic.dev/a", targets, &chosen, &open, ShareSheetOptions{}).OnChange(func() { changed++ })
 	}, 500, 500)
 	settles(t, tt, "sheet")
@@ -74,7 +73,6 @@ func TestMiniPlayer(t *testing.T) {
 	th := ui.LightTheme()
 	playing, changed := false, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		MiniPlayer("Song", "Band", &playing, 0.5, MiniPlayerOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	if !tt.FrameRequested() {
@@ -105,8 +103,6 @@ func TestMiniPlayer(t *testing.T) {
 func TestFloatingPanel(t *testing.T) {
 	at, changed := ui.Point{}, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		FloatingPanel("Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text("Brush") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	settles(t, tt, "panel")
@@ -128,8 +124,6 @@ func TestFloatingPanel(t *testing.T) {
 func TestPiPBox(t *testing.T) {
 	corner, changed := 0, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		PiPBox("Call", &corner, PiPBoxOptions{Height: 300}, func() { ui.Text("Ada") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	settles(t, tt, "box")
@@ -153,8 +147,6 @@ func TestSheetStack(t *testing.T) {
 	titles := []string{"Settings", "Account", "Password"}
 	depth, changed := 0, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		SheetStack(titles, &depth, func(i int) {
 			ui.Text(titles[i] + " body")
 			btn := ui.ButtonBase().Label("Deeper "+titles[i]).Style(style.Width(120), style.Height(32))

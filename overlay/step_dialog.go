@@ -49,9 +49,7 @@ func StepDialog(title string, steps []string, step *int, open *bool, page func(i
 	}
 	var openSig *leaving
 	openSig = dialog(root, hostOpen(root, open), t.Space(110), dialogOpts{Label: title}, func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.1)))
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 			for i := range steps {
 				bar := ui.Box().Style(style.Grow(1), style.Height(t.Space(1)), style.Radius(999)).Key(i)
@@ -59,20 +57,15 @@ func StepDialog(title string, steps []string, step *int, open *bool, page func(i
 				bar.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(i <= at.Get())) }, ui.Snappy).Get))
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(func() string { return fmt.Sprintf(o.Count, at.Get()+1, len(steps)) }).Style(style.TextColor(style.Palette.TextMuted), style.FontSize(t.Rem(0.8)))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(func() string { return steps[at.Get()] }).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
 		})
 		kit.Slide(at, func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// 这一页按当时的步数建，建完就不该跟：Slide 在步数变了之后才换页，
 			// 所以这里是有意只读一次（Peek），不是漏了绑定。
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() { page(at.Peek()) })
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Justify(style.End)).Children(func() {
 			// 退一页：第一页上不许退，Disabled 读在绑定里，走到第一页就灰掉。
 			back := quiet(o.Back)

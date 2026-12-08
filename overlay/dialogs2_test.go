@@ -14,7 +14,6 @@ func TestShortcutSheet(t *testing.T) {
 	groups := []ShortcutGroup{{"Edit", []Shortcut{{"Copy", []string{"Ctrl", "C"}}}}, {"View", []Shortcut{{"Zoom in", []string{"Ctrl", "+"}}}}}
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		ShortcutSheet("Shortcuts", groups, &open, ShortcutSheetOptions{}).OnChange(func() { changed++ })
 	}, 700, 500)
 	before := baseline()
@@ -40,8 +39,6 @@ func TestShortcutSheet(t *testing.T) {
 func TestStepDialog(t *testing.T) {
 	step, open, changed := 0, true, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		StepDialog("Checkout", []string{"Name", "Plan", "Pay"}, &step, &open, func(i int) { ui.Text(fmt.Sprint("Page ", i)) },
 			StepDialogOptions{Count: "Paso %d de %d"}).OnChange(func() { changed++ })
 	}, 600, 500)

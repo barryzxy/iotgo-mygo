@@ -37,7 +37,6 @@ func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (roo
 		panel.Style(s.Margin(t.Space(1.5), 0, 0, 0)).Style(s.Padding(t.Space(3))).Style(s.Gap(t.Space(2))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 		ui.Text(o.Question).Style(s.FontWeight(s.Bold))
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 			quiet(o.No).OnClick(func() {
 				answer("no")

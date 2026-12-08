@@ -49,26 +49,20 @@ func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutS
 	t := ui.Untrack(c.Theme)
 	root := ui.Box()
 	var openSig *leaving
-	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	// Own：这件自己用 moved 播开与合两声，底座就别再补一个 Close。
 	openSig = dialog(root, hostOpen(root, open), t.Space(150), dialogOpts{Label: title, Own: true}, func() {
 		heading(title, o.Close).OnClick(func() {
 			openSig.Set(false)
 		})
-		// TODO(mygo 1.0): .MaxHeight(t.Space(110)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(110))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(6))).Children(func() {
 				for g, grp := range groups {
 					col := ui.Column().Style(style.Width(t.Space(60)), style.Gap(t.Space(2))).Key(g)
 					kit.Arrive(col, style.Transform{Y: t.Space(2)}, time.Duration(g)*40*time.Millisecond).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(grp.Title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.75)))
 						for i, s := range grp.Shortcuts {
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 								ui.Text(s.Label).Style(style.Grow(1))
-								// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Row().Style(style.Gap(t.Space(1))).Children(func() {
 									for _, k := range s.Keys {
 										typography.Kbd(k, nil)
