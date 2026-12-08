@@ -13,7 +13,7 @@ func MediaCard(title, body string, image *ui.Bitmap) ui.Element {
 	if image == nil {
 		panic("display: MediaCard needs an image")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hovered := ui.NewSignal(false)
 	root := kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).OnHover(hovered.Set)
 	return root.Children(func() {

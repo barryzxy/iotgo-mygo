@@ -11,7 +11,7 @@ import (
 // OrSeparator puts a label between two growing lines.
 func OrSeparator(label string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	grow := ui.Keyframes([]ui.Keyframe{
 		{Value: 0},
 		{At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut},

@@ -11,7 +11,7 @@ import (
 // StatusBadge is a pill with a status dot and text.
 func StatusBadge(text string, live func() bool) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Padding(theme.InsetChip.Pad()), s.Radius(999), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))

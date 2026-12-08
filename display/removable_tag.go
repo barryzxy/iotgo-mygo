@@ -16,7 +16,7 @@ func RemovableTag(text string, visible func() bool, onRemove func()) ui.Element 
 	if visible == nil || onRemove == nil {
 		panic("display: RemovableTag needs visibility")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	spring := ui.Snappy
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Overflow(s.Clip), ui.Animate(&ui.Transition{Animation: spring, Size: true}))
 	return root.Children(func() {

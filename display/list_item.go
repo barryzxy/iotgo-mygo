@@ -19,7 +19,7 @@ type ListItemOptions struct {
 // ListItem is an icon, text and trailing slot row.
 func ListItem(title, subtitle string, o ListItemOptions, trailing func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	var root ui.Element
 	if o.Clickable {
 		root = ui.ButtonBase().Label(title).Style(s.Width(s.Fill), s.Justify(s.Start))

@@ -14,13 +14,12 @@ func Thumbnail(image *ui.Bitmap, iconName string) ui.Element {
 	if image == nil && iconName == "" {
 		panic("display: Thumbnail needs an image or icon")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(t.Space(10)), s.Height(t.Space(10)))
 
 	root.Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if image != nil {
 			img := ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).ContentTransition(ui.ContentTransition{}).Key("image")
 			kit.Arrive(img, s.Transform{}, 0)

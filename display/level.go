@@ -21,7 +21,7 @@ func Level(level int, progress func() float64, o LevelOptions) ui.Element {
 	if level < 0 || !finite(p) || p < 0 || p > 1 {
 		panic("display: Level needs a nonnegative level and progress")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
 		ui.Textf("%s %d", o.Label, level).Style(s.FontWeight(s.Bold))

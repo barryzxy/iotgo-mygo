@@ -19,7 +19,7 @@ type ChecklistItem struct {
 // Checklist fades rows in and grows their checks.
 func Checklist(items []ChecklistItem) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 		for i, item := range items {
 			item := item

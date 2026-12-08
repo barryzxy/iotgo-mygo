@@ -17,7 +17,7 @@ func Streak(days func() int) ui.Element {
 	if days() < 0 {
 		panic("display: Streak days must be non-negative")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center))
 	return root.Children(func() {
 		flame := ui.Icon(icon.Must("flame")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Warning))

@@ -16,7 +16,7 @@ func Achievement(name, iconName string, unlocked func() bool) ui.Element {
 	if name == "" {
 		panic("display: Achievement needs a name")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetChip.Pad()), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Overflow(s.Clip))
 	run := ui.NewSignal(uint64(0))

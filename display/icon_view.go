@@ -17,7 +17,7 @@ type IconViewOptions struct {
 func IconView(name string, o IconViewOptions) ui.Element {
 	c := ui.Current()
 	if o.Size == 0 {
-		o.Size = c.Theme().Space(4)
+		o.Size = ui.Untrack(c.Theme).Space(4)
 	}
 	if !finite(float64(o.Size)) || o.Size <= 0 {
 		panic("display: IconView size must be finite and positive")

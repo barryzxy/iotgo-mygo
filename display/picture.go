@@ -18,7 +18,6 @@ func Picture(image *ui.Bitmap, o PictureOptions) ui.Element {
 	if image == nil || o.Fit < ui.Contain || o.Fit > ui.FillBox {
 		panic("display: Picture needs an image and valid fit")
 	}
-	// TODO(mygo 1.0): .Radius(c.Theme().Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	img := ui.Image(image).Fit(o.Fit).Style(s.Radius(c.Theme().Radius), s.Overflow(s.Clip)).ContentTransition(ui.ContentTransition{})
+	img := ui.Image(image).Fit(o.Fit).Style(s.Radius(ui.Untrack(c.Theme).Radius), s.Overflow(s.Clip)).ContentTransition(ui.ContentTransition{})
 	return kit.Arrive(img, s.Transform{}, 0)
 }

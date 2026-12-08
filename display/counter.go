@@ -14,7 +14,7 @@ func Counter(target func() int) ui.Element {
 	if target() < 0 {
 		panic("display: Counter target must be non-negative")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	current := ui.NewSignal(0)
 	lastTarget := ui.NewSignal(-1)
 	progress := ui.NewAnimated(0, ui.Smooth)

@@ -9,8 +9,7 @@ import (
 // Feature is an icon box, title and text rising in.
 func Feature(iconName, title, text string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Children(func() {
 		IconBox(iconName, IconBoxOptions{})
 		ui.Text(title).Style(s.FontWeight(s.Bold))

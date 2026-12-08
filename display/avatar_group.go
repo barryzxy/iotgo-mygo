@@ -27,7 +27,7 @@ func AvatarGroup(names []string, o AvatarGroupOptions) ui.Element {
 	if o.Max < 1 {
 		panic("display: AvatarGroup Max must be positive")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hovered := ui.NewSignal(false)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center)).OnHover(hovered.Set)
 	overlap := ui.AnimateTo(func() float32 {

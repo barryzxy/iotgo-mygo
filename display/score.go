@@ -25,7 +25,7 @@ func Score(value func() float64, o ScoreOptions) ui.Element {
 			panic("display: Score value must fit Max")
 		}
 	})
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := formatLocale()
 	shown := ui.AnimateTo(func() float32 { return float32(value() / max) }, ui.Snappy)
 	root := ui.Box().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(t.Space(16)), s.Height(t.Space(16)))

@@ -12,7 +12,7 @@ func Placeholder(label string, w, h float32) ui.Element {
 	if !finite(float64(w)) || !finite(float64(h)) || w <= 0 || h <= 0 {
 		panic("display: Placeholder size must be finite and positive")
 	}
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	hovered := ui.NewSignal(false)
 	root := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.TextColor(s.Palette.TextMuted)).OnHover(hovered.Set)
 	root.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color {

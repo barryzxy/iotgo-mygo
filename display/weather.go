@@ -26,7 +26,7 @@ func Weather(condition func() WeatherCondition, temperature func() float64, unit
 			panic("display: Weather needs a condition, finite temperature and unit")
 		}
 	})
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := formatLocale()
 	names := [...]string{"sun", "cloud", "cloud-rain", "snowflake"}
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

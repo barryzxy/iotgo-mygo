@@ -9,14 +9,12 @@ import (
 // Activity shows actor, action, object and time fading in.
 func Activity(actor, action, object, when string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 		ui.Text(actor).Style(s.FontWeight(s.Bold))
 		kit.Muted(action)
 		ui.Text(object)
 		ui.Box().Style(s.Grow(1))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(when).Style(s.FontSize(t.Rem(0.85)))
 	})
 	return kit.Arrive(root, s.Transform{}, 0)

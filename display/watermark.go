@@ -10,7 +10,7 @@ import (
 // Watermark tiles faint text over its content.
 func Watermark(text string, content func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	fade := ui.Keyframes([]ui.Keyframe{
 		{Value: 0},
 		{At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut},

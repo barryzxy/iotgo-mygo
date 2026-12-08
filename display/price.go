@@ -18,7 +18,7 @@ func Price(current, old func() float64, currency string) ui.Element {
 			panic("display: Price needs nonnegative values and an old price")
 		}
 	})
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := formatLocale()
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		kit.Numeric(func() string { return currency + " " + formatMoneyLocale(locale, current()) }).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.25)))

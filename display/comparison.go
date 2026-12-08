@@ -11,7 +11,7 @@ import (
 // Comparison shows before and after values with an arrow.
 func Comparison(before, after func() float64) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	locale := formatLocale()
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		kit.Muted(func() string { return formatNumberLocale(locale, before()) })

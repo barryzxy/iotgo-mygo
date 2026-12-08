@@ -11,7 +11,7 @@ import (
 // Logo is a mark and wordmark; the mark turns in.
 func Logo(mark, wordmark string) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	t := ui.Untrack(c.Theme)
 	turn := ui.Keyframes([]ui.Keyframe{
 		{Value: -90},
 		{At: 200 * time.Millisecond, Value: 0, Ease: ui.EaseOut},
