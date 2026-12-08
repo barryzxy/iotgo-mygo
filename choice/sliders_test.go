@@ -100,7 +100,6 @@ func TestTickSlider(t *testing.T) {
 	changes := 0
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			StepSlider("Size", &v, 0, 4, 1, StepSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}}).OnChange(func() { changes++ })
 		})
 	}, 360, 160)
@@ -133,7 +132,6 @@ func TestRangeSlider(t *testing.T) {
 	changes := 0
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			RangeSlider("Price", &low, &high, 0, 100, 10, RangeSliderOptions{Format: "$%.0f"}).OnChange(func() { changes++ })
 		})
 	}, 360, 120)
