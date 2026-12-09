@@ -16,7 +16,14 @@ type BottomSheetOptions struct {
 	Heights []float32
 }
 
-// BottomSheet is dragged between snap heights, or down to close.
+// BottomSheet is an in-window panel dragged between snap heights, or down to
+// close. It is the desktop/library path: same process, same window, theme and
+// Tester stay in one view.
+//
+// On phones, prefer mygo.PresentSheet (a child *mygo.Window with native
+// detents). PresentSheet is window-level, not a ui.Element, so hosts that need
+// a system sheet open a window and call PresentSheet themselves; this package
+// does not wrap it.
 func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

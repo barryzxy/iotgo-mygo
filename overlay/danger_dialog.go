@@ -19,6 +19,9 @@ type DangerDialogOptions struct {
 	// Confirmed runs as the confirm button is clicked, before the dialog
 	// closes. 同 ConfirmDialogOptions.Confirmed：OnClick 只有一个槽位。
 	Confirmed func()
+	// Closed runs when the panel came down, confirmed or not — the cleanup
+	// hook for a host that keeps a target beside the open flag.
+	Closed func()
 }
 
 // DangerDialog confirms a destructive action in the danger color.
@@ -59,6 +62,6 @@ func DangerDialog(title, text string, open *bool, o DangerDialogOptions) (root, 
 			})
 		})
 	})
-	moved(openSig.Signal, "DangerDialog", func() { sound.Play(sound.Warning) }, nil)
+	moved(openSig.Signal, "DangerDialog", func() { sound.Play(sound.Warning) }, o.Closed)
 	return root, confirm
 }

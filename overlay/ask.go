@@ -15,6 +15,16 @@ import (
 type asking struct {
 	component, title, label, cancel, submit string
 	rename                                  bool
+	// submitted runs on the submit path only, after the draft landed in the
+	// host's value and the dialog began to leave: a view assembled once
+	// never re-reads the pointers it passed in, so committing a rename is
+	// the callback's job, not the next build's.
+	submitted func()
+	// closed runs once the panel came down, whichever way it came down. A
+	// host that keeps a target beside the open flag cleans it up on this
+	// call: the dismissal is the kernel's, and a view assembled once would
+	// never notice the flag flipping on its own.
+	closed func()
 }
 
 // ask is a one-line dialog submitting a draft.
@@ -24,7 +34,11 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 	root = ui.Box()
 	draft := ui.NewSignal(*value)
 	submitOK := func() bool {
-		d := strings.TrimSpace(draft.Peek())
+		// Get rather than Peek: the check rides on the send button's Disabled
+		// attribute, and an attribute re-evaluates only where it follows the
+		// signals it reads — a Peeked draft would freeze the button shut at
+		// the value the draft had when the dialog was built.
+		d := strings.TrimSpace(draft.Get())
 		return d != "" && (!a.rename || d != *value)
 	}
 	var openSig *leaving
@@ -36,6 +50,9 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 		root.SetChanged()
 		sound.Play(sound.Success)
 		kit.Log(a.component, "submitted", "length", len(*value))
+		if a.submitted != nil {
+			a.submitted()
+		}
 	}
 	openSig = dialog(root, hostOpen(root, open), t.Space(100), dialogOpts{Label: a.title}, func() {
 		ui.Text(a.title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
@@ -81,6 +98,7 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 		}
 	})
 	// 三条收起的路各报一次：提交与取消在上面的处理器里，dim 与 Escape 由底座报。
-	moved(openSig.Signal, a.component, nil, nil)
+	// closed 接在底座的收起沿上：提交那一路也会经过它，宿主的清理要写得幂等。
+	moved(openSig.Signal, a.component, nil, a.closed)
 	return root, send
 }

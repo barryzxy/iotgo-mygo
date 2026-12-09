@@ -28,6 +28,11 @@ type ModalOptions struct {
 	// built every frame, so a dialog that may be put away once it is clean
 	// says that here.
 	KeepOpen bool
+	// Closed runs when the panel came down, by any of the ways down. A
+	// host that keeps a target beside the open flag clears it here: the
+	// dismissal writes the flag, and a view assembled once never re-reads
+	// it to notice.
+	Closed func()
 }
 
 // Modal is a titled dialog scaling in over a dim.
@@ -80,7 +85,12 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 	})
 	// 收起只报一次：背板（KeepOpen 时压根不关）、Escape、关闭按钮与确认行都落到
 	// openSig 上，由这里统一通知宿主，别在各自的处理器里再 SetChanged 一遍。
-	onClosed(openSig.Signal, func() { root.SetChanged() })
+	onClosed(openSig.Signal, func() {
+		root.SetChanged()
+		if o.Closed != nil {
+			o.Closed()
+		}
+	})
 	wireMoved(openSig.Signal, "Modal")
 	return root
 }
