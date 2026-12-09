@@ -335,7 +335,8 @@ type Countdown struct {
 func countdown(until time.Time) *ui.Signal[Countdown] {
 	c := ui.Current()
 	locale := c.Region().Peek().FormatLocale(c.Locale())
-	left := ui.NewSignal(countdownAt(until, c.Now(), locale))
+	// 计时器自己维护的状态：初拍就在装配期跑一次，写上走 OwnedWrite 报备。
+	left := ui.NewSignal(countdownAt(until, c.Now(), locale)).OwnedWrite()
 	var cancel func()
 	var tick func()
 	tick = func() {

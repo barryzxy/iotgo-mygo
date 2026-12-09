@@ -27,8 +27,9 @@ func RetryIn(at time.Time, o RetryInOptions) ui.Element {
 	if o.Retry == "" {
 		o.Retry = "Retry"
 	}
-	label := ui.NewSignal(o.Retry)
-	waiting := ui.NewSignal(at.After(c.Now()))
+	// 计时器自己维护的状态：初拍就在装配期跑一次，写上走 OwnedWrite 报备。
+	label := ui.NewSignal(o.Retry).OwnedWrite()
+	waiting := ui.NewSignal(at.After(c.Now())).OwnedWrite()
 	var cancel func()
 	var tick func()
 	tick = func() {

@@ -12,7 +12,8 @@ import (
 // CountdownTo is days, hours, minutes and seconds to a time.
 func CountdownTo(target time.Time) ui.Element {
 	c := ui.Current()
-	shown := ui.NewSignal("")
+	// 计时器自己维护的状态：初拍就在装配期跑一次，写上走 OwnedWrite 报备。
+	shown := ui.NewSignal("").OwnedWrite()
 	var cancel func()
 	var tick func()
 	tick = func() {

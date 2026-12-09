@@ -343,7 +343,8 @@ func number(n any) string {
 // countdown is whole seconds left, ticking once a second as it runs out.
 func countdown(until time.Time) *ui.Signal[int64] {
 	c := ui.Current()
-	sig := ui.NewSignal(left(c.Now(), until))
+	// 计时器自己维护的状态：Effect 的首轮在装配期就跑，写上走 OwnedWrite 报备。
+	sig := ui.NewSignal(left(c.Now(), until)).OwnedWrite()
 	if sig.Peek() > 0 {
 		// 倒数每秒推进一格：Effect 里续一次 c.After，走到零就停，不留常驻帧循环。
 		ui.Effect(func() {

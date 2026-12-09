@@ -29,8 +29,9 @@ func FlashSale(title string, ends time.Time, o FlashSaleOptions) ui.Element {
 	t := ui.Untrack(c.Theme)
 	// 1.0 的视图只跑一次，倒计时靠“当前时间”信号驱动：沿用 display.CountdownTo 的
 	// tick 递归——每跳把 clock 推进到 c.Now()，再 c.After 到下一个整点秒续订；到点即停跳并置 ended。
-	clock := ui.NewSignal(c.Now())
-	ended := ui.NewSignal(false)
+	// 计时器自己维护的状态：初拍就在装配期跑一次，写上走 OwnedWrite 报备。
+	clock := ui.NewSignal(c.Now()).OwnedWrite()
+	ended := ui.NewSignal(false).OwnedWrite()
 	var cancel func()
 	var tick func()
 	tick = func() {

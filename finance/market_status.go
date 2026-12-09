@@ -32,7 +32,8 @@ func MarketStatus(open bool, next time.Time, o MarketStatusOptions) ui.Element {
 	if next.Nanosecond() > now.Nanosecond() {
 		secs++
 	}
-	left := ui.NewSignal(max(0, secs))
+	// 计时器自己维护的状态：Effect 的首轮在装配期就跑，写上走 OwnedWrite 报备。
+	left := ui.NewSignal(max(0, secs)).OwnedWrite()
 	// 倒计时每秒推进一格：ui.Effect 里续一次 c.After，走到终点就停，不留常驻帧循环。
 	if left.Peek() > 0 {
 		ui.Effect(func() {

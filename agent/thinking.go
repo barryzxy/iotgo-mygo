@@ -29,7 +29,8 @@ func Thinking(since time.Time, o ThinkingOptions) ui.Element {
 	def(&o.Format, "%ds")
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(3)), style.Radius(999), style.Background(style.Palette.Surface)).Role(ui.RoleStatus).Label(o.Label)
-	sec := ui.NewSignal(int64(0))
+	// 计时器自己维护的状态：Effect 的首轮在装配期就跑，写上走 OwnedWrite 报备。
+	sec := ui.NewSignal(int64(0)).OwnedWrite()
 	ui.Effect(func() {
 		var cancel func()
 		var tick func()

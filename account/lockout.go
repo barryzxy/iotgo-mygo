@@ -33,7 +33,8 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 		}
 		return max(0, s)
 	}
-	secs := ui.NewSignal(secsLeft())
+	// 计时器自己维护的状态：初拍就在装配期跑一次，写上走 OwnedWrite 报备（同 ui.Animated）。
+	secs := ui.NewSignal(secsLeft()).OwnedWrite()
 	var schedule func()
 	schedule = func() {
 		cur := ui.Current()

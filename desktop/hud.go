@@ -20,7 +20,8 @@ func hud(label string, mark func() string, level func() float32) ui.Element {
 		SurfaceHover.Alpha(0.94)), s.BorderWidth(1), s.BorderColor(t.
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: t.
 		Text.Alpha(0.12)})).Role(ui.RoleStatus).Label(label)
-	shown := ui.NewSignal(false)
+	// 计时器自己维护的状态：show 在装配期就先亮一下，写上走 OwnedWrite 报备。
+	shown := ui.NewSignal(false).OwnedWrite()
 	var fade func()
 	show := func() {
 		if fade != nil {
