@@ -10,19 +10,16 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// GeoPoint is a longitude/latitude pair in degrees. Latitudes past ±85.05 are
-// clamped for the draw: Web Mercator sends them to infinity, and the poles are
-// never a useful choropleth band.
+// GeoPoint 是经纬度（度）。|纬|>85.05 绘制时钳位：
+// Web Mercator 会到无穷，两极无意义着色带。
 type GeoPoint struct{ Lon, Lat float64 }
 
-// Polygon is an exterior ring of points followed by optional holes. Rings must not
-// cross the antimeridian. The fill uses the even-odd rule, so holes cut through the
-// exterior the same way an SVG does.
+// Polygon 是外环加点可选孔洞。环不得跨反子午线。
+// 填充用 even-odd 规则，孔洞像 SVG 一样镂空。
 type Polygon struct{ Rings [][]GeoPoint }
 
-// GeoRegion is one map area whose Value drives its shade. ID is stable (a country
-// or subdivision code); Label is what the tooltip shows; Polygons may hold several
-// disjoint parts (an archipelago, an exclave).
+// GeoRegion 是地图区域，Value 决定深浅。ID 稳定（国家/区划码）；
+// Label 供 tooltip；Polygons 可有多块不相连部分。
 type GeoRegion struct {
 	ID, Label string
 	Value     float64
@@ -31,16 +28,16 @@ type GeoRegion struct {
 
 // ChoroplethOptions 用于配置 Choropleth。
 type ChoroplethOptions struct {
-	// Height of the map; zero gives the default.
+	// Height 为地图高度；零则用默认。
 	Height float32
-	// Format prints a region value; "%g" when empty.
+	// Format 打印区域值；空则用 "%g"。
 	Format string
 }
 
-// maxMercatorLat is the Web Mercator cut-off where the projection stays finite.
+// maxMercatorLat 是 Web Mercator 纬度截止，投影保持有限。
 const maxMercatorLat = 85.0511287798
 
-// mercator projects a latitude to the Web Mercator y, in radians of the sphere.
+// mercator 把纬度投影为 Web Mercator 的 y（球面弧度）。
 func mercatorY(lat float64) float64 {
 	if lat > maxMercatorLat {
 		lat = maxMercatorLat
@@ -51,9 +48,8 @@ func mercatorY(lat float64) float64 {
 	return math.Log(math.Tan(math.Pi/4 + phi/2))
 }
 
-// Choropleth fills map regions by value, low to high, on a Web Mercator
-// fit to the given polygons. at is the picked region, or -1 for none;
-// hovering tips its label and value; a click selects it.
+// Choropleth 按值由低到高填充区域，Web Mercator 拟合多边形。
+// at 为选中区域，-1 为无；悬停提示 Label 与值；点击选中。
 func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(regions) == 0 {
@@ -65,7 +61,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 
 	ids := make([]string, len(regions))
 	vals := make([]float64, len(regions))
-	// Project every ring once and take the bounds so the whole map fits the box.
+	// 各环投影一次取边界，使整图装入盒子。
 	type pRing struct {
 		region, poly, ring int
 		pts                []ui.Point
@@ -106,7 +102,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 	if hi == lo {
 		hi = lo + 1
 	}
-	// Group flat rings back per region for the fill and the hit-test.
+	// 按区域重组环，供填充与命中测试。
 	regs := make([][][][]ui.Point, len(regions)) // region → polygon → ring
 	for _, pr := range all {
 		for len(regs[pr.region]) <= pr.poly {
@@ -124,11 +120,10 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 	spanY := max(yHi-yLo, 1e-9)
 	root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			// Regions are painted, so the growth comes from the painter's clock.
+			// 区域靠绘制，生长跟 Painter 时钟。
 			ramp := rampOf()
-			// A uniform scale with a margin, centred: the map keeps its aspect.
-			// hot is the hovered region, which the pointer moves below; the
-			// draw reads it alongside the pick, so both wake a repaint.
+			// 均匀缩放居中留边，保持纵横比。
+			// hot 为悬停区域，指针在下方更新；绘制与选中同读，皆触发重绘。
 			hot := ui.NewSignal(-1)
 			area.Draw(kit.Inside(t.Space(1), func(p *ui.Painter, r ui.Rect) {
 				at := picked.Get()
@@ -139,8 +134,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 					return offX + (pt.X-float32(lonLo))*float32(scale),
 						offY - (pt.Y-float32(yLo))*float32(scale) // mercator y grows up
 				}
-				// Regions in value order so a small high-value area is not lost
-				// under a large low-value neighbour.
+				// 按值序绘制，避免小高值区被大低值邻居盖住。
 				order := make([]int, len(regs))
 				for i := range order {
 					order[i] = i
@@ -167,7 +161,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 					}
 					path.FillRule(ui.EvenOdd)
 					p.FillPath(&path, ink.Alpha(alpha*ramp(p)))
-					// Hairline seams, brightest on the chosen region.
+					// 细线分界，选中区域最亮。
 					stroke := s.Palette.Background.Alpha(0.5 * ramp(p))
 					if at == ri || hot.Peek() == ri {
 						stroke = s.Palette.Text.Alpha(0.8 * ramp(p))
@@ -175,9 +169,8 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 					p.StrokePath(&path, 1, stroke)
 				}
 			}))
-			// Hit-test in mercator space, independent of the scale above: the
-			// pointer moves hot, the click picks it, and the tip binds to the
-			// hovered region.
+			// 在 mercator 空间命中测试，与上缩放独立：
+			// 指针改 hot，点击选中，tooltip 绑定悬停区。
 			hit := func(x, y float32) int {
 				return hitRegion(regs, x, y, lonLo, yLo, spanX, spanY, area)
 			}
@@ -202,8 +195,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 				}
 				return label
 			})
-			// A paint-time read wakes no signal, so an effect carries the hover
-			// into the map's repaints.
+			// 绘制期读不唤醒 signal；effect 把悬停带进地图重绘。
 			ui.Effect(func() { hot.Get(); area.Repaint() })
 		})
 		legendScale(lo, hi, o.Format)
@@ -211,7 +203,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 	return root
 }
 
-// sortByVal orders indices by ascending value (a tiny insertion sort keeps it stable).
+// sortByVal 按值升序排下标（插入排序保稳定）。
 func sortByVal(order []int, vals []float64) {
 	for i := 1; i < len(order); i++ {
 		for j := i; j > 0 && vals[order[j]] < vals[order[j-1]]; j-- {
@@ -220,9 +212,8 @@ func sortByVal(order []int, vals []float64) {
 	}
 }
 
-// hitRegion returns the region under the pointer, or -1. The point is mapped back
-// into mercator space with the same uniform scale the draw used, then tested with
-// the even-odd rule so holes reject the point.
+// hitRegion 返回指针下区域或 -1。点按绘制同款缩放映回 mercator，
+// 用 even-odd 测试，孔洞会拒绝命中。
 func hitRegion(regs [][][][]ui.Point, px, py float32, lonLo, yLo float64, spanX, spanY float64, area ui.Element) int {
 	r := area.Bounds()
 	scale := min(float64(r.W)/spanX, float64(r.H)/spanY)
@@ -230,7 +221,7 @@ func hitRegion(regs [][][][]ui.Point, px, py float32, lonLo, yLo float64, spanX,
 	offY := r.Y + float32((float64(r.H)-spanY*scale)/2)
 	mx := float64((px-offX)/float32(scale)) + lonLo
 	my := float64((offY-py)/float32(scale)) + yLo
-	// Regions are scanned largest-value last so the same layering wins the hit.
+	// 从大值到小值扫描，与绘制层序一致以命中。
 	for ri := len(regs) - 1; ri >= 0; ri-- {
 		inside := false
 		for _, poly := range regs[ri] {
@@ -247,7 +238,7 @@ func hitRegion(regs [][][][]ui.Point, px, py float32, lonLo, yLo float64, spanX,
 	return -1
 }
 
-// pointInRing is a ray-crossing test against one closed mercator ring.
+// pointInRing 对闭合 mercator 环做射线穿交测试。
 func pointInRing(x, y float64, ring []ui.Point) bool {
 	in := false
 	for i, j := 0, len(ring)-1; i < len(ring); j, i = i, i+1 {
@@ -260,7 +251,7 @@ func pointInRing(x, y float64, ring []ui.Point) bool {
 	return in
 }
 
-// legendScale is a bar from the low to the high value, so the shading reads.
+// legendScale 画低值到高值色条，帮助读深浅。
 func legendScale(lo, hi float64, format string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// caught is what a render threw, or "" while it said nothing.
+// caught 返回 render 抛出的内容，无则 ""。
 func caught(fn func()) (s string) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -24,8 +24,7 @@ func caught(fn func()) (s string) {
 	return s
 }
 
-// weighed orders rows by an order's column, as an app does when the table
-// reports one: the component names the column and the app sorts.
+// weighed 按排序列重排行，模拟表报告排序后应用排序。
 func weighed(rows [][]string, o ui.SortOrder) [][]string {
 	out := slices.Clone(rows)
 	slices.SortStableFunc(out, func(a, b []string) int {
@@ -44,9 +43,8 @@ func weighed(rows [][]string, o ui.SortOrder) [][]string {
 	return out
 }
 
-// TestGridTableWeighsByColumnID is why a grid table takes the kernel's
-// columns: a header click names the column by its ID, which is what the app
-// weighs its rows by, and not by the heading's text.
+// TestGridTableWeighsByColumnID 说明 GridTable 用内核列：
+// 表头点击按 ID 排序，应用按 ID 而非标题文案排序。
 func TestGridTableWeighsByColumnID(t *testing.T) {
 	cols := []ui.TableColumn{
 		{Title: "Name", ID: "name", Sortable: true},
@@ -54,9 +52,8 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	sort, sorted, changed := ui.SortOrder{}, 0, 0
-	// The rows follow the order the table reports. A view is made
-	// once in 1.0, so the app keeps the order it was told in a signal
-	// and shows the table again under it.
+	// 行序跟表报告的排序。1.0 视图只建一次，应用用 signal
+	// 存排序并在其下重挂表展示。
 	order := ui.NewSignal(ui.SortOrder{})
 	tt := ui.NewTester(func() {
 		ui.DynamicOn(order.Get, func(o ui.SortOrder) {
@@ -95,15 +92,13 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 		t.Errorf("Sorted ran %d times, want twice", sorted)
 	}
 	cues(t, before, sound.Tick, sound.Tick)
-	// The frame keeps reporting what the kernel's table reported, and more of
-	// it than the two orders: the caller can save the layout from the same
-	// notice. Untouched, it says nothing.
+	// frame 持续报告内核表的变化，不止排序两次；
+	// 调用方可从同一 OnChange 保存布局。未动则沉默。
 	if changed < sorted {
 		t.Errorf("Changed ran %d times, want at least the %d orders heard", changed, sorted)
 	}
-	// A header dragged sideways moves its column, which is the table's own news
-	// rather than an order or a choice: the frame passes it on, and says
-	// nothing else about it.
+	// 横拖表头移列，属表自身事件而非排序/选中；
+	// frame 转发且不多言。
 	heard, moved := baseline(), changed
 	r := find(t, tt, "Name")
 	tt.PressButton(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 1)
@@ -123,9 +118,8 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	cues(t, heard)
 }
 
-// TestGridTableSortable keeps the kernel's honesty about headings: one that
-// sorts tells a screen reader it does, once the rows follow it, and one that
-// does not is plain text.
+// TestGridTableSortable 检查可排序表头的无障碍：可排序声明排序态，
+// 不可排序为纯文本。
 func TestGridTableSortable(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name", Sortable: true}, {Title: "Note", ID: "note"}}
 	sort := ui.SortOrder{}
@@ -147,8 +141,8 @@ func TestGridTableSortable(t *testing.T) {
 	}
 }
 
-// TestGridTableFrame is the frame's own: the table stays the kernel's to
-// be measured and scrolled in, and is named by the label the app gives it.
+// TestGridTableFrame 检查 frame：表仍由内核测量滚动，
+// 名称来自应用 label。
 func TestGridTableFrame(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}}
 	tt := ui.NewTester(func() {
@@ -164,16 +158,14 @@ func TestGridTableFrame(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleTable, ""); !ok {
 		t.Errorf("no table inside the frame")
 	}
-	// The room a table is given is its own: rows scroll inside it instead of
-	// pushing the toolbar off the page.
+	// 表分得的空间归己：行在内滚动，不把工具条挤出页面。
 	rows := make([][]string, 500)
 	for i := range rows {
 		rows[i] = []string{strconv.Itoa(i)}
 	}
 	filled := ui.NewTester(func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
-			// A toolbar above: the table gets the room left, which is the
-			// only box its rows can scroll in.
+			// 上方工具条占一行；表吃剩余高度，行仅能在此滚动。
 			ui.Text("Toolbar").Style(style.NoShrink(true))
 			GridTable("Rows", cols, len(rows), func(r, col int) {
 				ui.Text(rows[r][col])
@@ -187,8 +179,7 @@ func TestGridTableFrame(t *testing.T) {
 	if filled.HasText("499") {
 		t.Errorf("every row was built")
 	}
-	// Two rows are no tall table, but the room it was offered is its own:
-	// the frame ends where the page does, rather than under the last row.
+	// 两行不算高表，但分得的空间仍吃满页面底，而非随行高截止。
 	room := ui.NewTester(func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			ui.Text("Toolbar").Style(style.NoShrink(true))
@@ -206,10 +197,8 @@ func TestGridTableFrame(t *testing.T) {
 			GridTable("x", nil, 0, func(int, int) {}, GridTableOptions{})
 		})
 	})
-	// Two columns sharing an ID would share the width, the place and the order
-	// the user gave one of them. The kernel notices twins as two elements under
-	// one parent, which is not what an app should have to read, so the
-	// component names the columns' IDs first.
+	// 重复 ID 会共用宽、位与排序。内核会把双子当同父两元素，
+	// 故组件先校验列 ID 唯一。
 	twins := []ui.TableColumn{{Title: "A"}, {Title: "B", ID: "A"}}
 	if got := caught(func() {
 		render(func() {
@@ -220,8 +209,7 @@ func TestGridTableFrame(t *testing.T) {
 	}
 }
 
-// TestGridTablePicks is the other half of a grid table's voice: rows are
-// chosen as a list's, and a choice that did not move is a double click.
+// TestGridTablePicks 检查选行：同列表选中，双击等同提交。
 func TestGridTablePicks(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}, {Title: "Size", ID: "size", Width: 60}}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
@@ -242,8 +230,7 @@ func TestGridTablePicks(t *testing.T) {
 	}
 	settles(t, tt, "chosen")
 	cues(t, before, sound.Select)
-	// Enter on the chosen row submits it, the click having left the focus
-	// with the table.
+	// 在选中行按 Enter 提交；点击后焦点仍在表上。
 	before = baseline()
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
@@ -251,9 +238,8 @@ func TestGridTablePicks(t *testing.T) {
 		t.Fatalf("Enter: submitted %d, picked %d", submitted, picked)
 	}
 	cues(t, before)
-	// The same row twice is a double click, which submits as Enter does and
-	// reports no choice that never moved. The tester counts the presses of
-	// a double click itself; two presses a frame apart are two single ones.
+	// 同一行连点两次为双击，等同 Enter 提交且不重复 Picked。
+	// Tester 自计双击；隔帧两击算两次单击。
 	before = baseline()
 	r := find(t, tt, "beta")
 	tt.PressButton(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 2)

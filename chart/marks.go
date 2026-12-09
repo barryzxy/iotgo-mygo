@@ -10,12 +10,10 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// mark is a focusable bar that tips, springs and picks. Its box arrives as a
-// function, because the view runs once: the element is styled from it each frame
-// the grow-in moves, so a bar rises without being made again. The choice rides a
-// sel signal, so a pick re-evaluates every mark's ink instead of rebuilding
-// the plot; the hover is a local signal for the same reason. root is the
-// element the component hands back, so a pick can tell its OnChange.
+// mark 是可聚焦柱，带提示、弹簧与选中。box 由函数给出，
+// 视图只跑一次，每帧样式跟生长动画而非重建柱。
+// 选中走 sel，重算墨色而非重建图；hover 用本地 signal。
+// root 为组件返回值，供 OnChange 感知用户选中。
 func mark(root ui.Element, picked *ui.Signal[int], i int, x, y func() mc.Span, ink style.Color, tip, comp string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -40,11 +38,8 @@ func mark(root ui.Element, picked *ui.Signal[int], i int, x, y func() mc.Span, i
 	return b
 }
 
-// spot is chart.Point for a mark that moves: the place and the size are read
-// as
-// the element is styled, so a growing dot stays centered as it swells. The size
-// rides Style and not BaseStyle, which decodes its attributes as constants and
-// so refuses a function.
+// spot 为可移动标记的 chart.Point：样式时读位置与尺寸，
+// 膨胀圆点保持居中。尺寸走 Style 非 BaseStyle（常量属性）。
 func spot(x, y, d func() float32) ui.Element {
 	var mark ui.Element
 	ui.Row().Style(
@@ -60,8 +55,8 @@ func spot(x, y, d func() float32) ui.Element {
 	return mark
 }
 
-// dot is a focusable point that tips, springs and picks. The ring lights on
-// hover or selection through an animated width rather than a restyled element.
+// dot 是可聚焦点，带提示、弹簧与选中。环用动画线宽高亮，
+// 而非重设元素样式。
 func dot(root ui.Element, picked *ui.Signal[int], i int, x, y, d func() float32, ink style.Color, tip, comp string) ui.Element {
 	b := spot(x, y, d).Focusable().Label(tip).Tooltip(tip).Style(style.Radius(999))
 	hover := ui.NewSignal(false)
@@ -85,7 +80,7 @@ func dot(root ui.Element, picked *ui.Signal[int], i int, x, y, d func() float32,
 	return b
 }
 
-// grouped sets each series' bars side by side per label.
+// grouped 每标签并排画各系列柱。
 func grouped(comp, label string, labels []string, series []Series, at *int, o LineOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table(comp, label, labels, series)
@@ -119,7 +114,7 @@ func grouped(comp, label string, labels []string, series []Series, at *int, o Li
 	})
 }
 
-// dots places points, sized by Size when sized.
+// dots 放点；sized 时按 Size 定直径。
 func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp string) ui.Element {
 	c := ui.Current()
 	var names []string
@@ -159,7 +154,7 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 	})
 }
 
-// sample checks groups and returns names and every value.
+// sample 校验分组并返回名称与全部值。
 func sample(comp, label string, groups []Group) (names []string, all []float64) {
 	for _, g := range groups {
 		if len(g.Values) == 0 {
@@ -172,7 +167,7 @@ func sample(comp, label string, groups []Group) (names []string, all []float64) 
 	return names, all
 }
 
-// ohlc checks candles and returns labels and the range.
+// ohlc 校验蜡烛并返回标签与区间。
 func ohlc(comp, label string, candles []Candle) (labels []string, lo, hi float64) {
 	if len(candles) == 0 {
 		panic(fmt.Sprintf("chart: %s %q needs candles", comp, label))
@@ -193,13 +188,13 @@ func ohlc(comp, label string, candles []Candle) (labels []string, lo, hi float64
 	return labels, lo, hi
 }
 
-// worded is a candle's tip in the caller's words.
+// worded 按调用方模板格式化蜡烛提示。
 func worded(o CandlesOptions, k Candle) string {
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
 	return fmt.Sprintf(o.Tip, k.Label, f(k.Open), f(k.High), f(k.Low), f(k.Close))
 }
 
-// sprung eases each candle's open, high, low, close fractions.
+// sprung 缓动每根蜡烛的 OHLC 纵坐标。
 func sprung(e ui.Element, y mc.Linear, candles []Candle) [][]float32 {
 	out := make([][]float32, len(candles))
 	for i, k := range candles {
@@ -208,9 +203,8 @@ func sprung(e ui.Element, y mc.Linear, candles []Candle) [][]float32 {
 	return out
 }
 
-// spark is a tiny drawing whose hovered value tips. The pointer lands through
-// OnPointerMove, and an Effect repaints the drawing when the hot index moves;
-// the tooltip is a binding, so it follows the same signal without a rebuild.
+// spark 是微型图，悬停显示值。OnPointerMove 定 hot，
+// Effect 在 hot 变时重绘；tooltip 绑定 signal 无需重建。
 func spark(label string, vs []float64, o SparklineOptions, comp string, draw func(p *ui.Painter, r ui.Rect, ys []float32, g float32, hot int, ink style.Color)) ui.Element {
 	c := ui.Current()
 	if label == "" || len(vs) == 0 {
@@ -255,8 +249,7 @@ func spark(label string, vs []float64, o SparklineOptions, comp string, draw fun
 	for i, v := range shown {
 		ys[i] = float32((v - lo) / (hi - lo))
 	}
-	// The path is painted, not styled, so no binding follows the growth for it:
-	// the painter's own clock carries the phase and asks for the next frame.
+	// 路径靠绘制非样式，生长无绑定；相位跟 Painter 时钟要下一帧。
 	ramp := rampOf()
 	ui.Effect(func() {
 		hot.Get()
@@ -265,7 +258,7 @@ func spark(label string, vs []float64, o SparklineOptions, comp string, draw fun
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { draw(p, r, ys, ramp(p), hot.Peek(), style.Palette.Accent) }))
 }
 
-// values checks a value per label.
+// values 校验每个标签一个数值。
 func values(comp, label string, labels []string, vs []float64) {
 	named(comp, label, labels)
 	if len(vs) != len(labels) {
@@ -274,7 +267,7 @@ func values(comp, label string, labels []string, vs []float64) {
 	finite(comp, label, vs...)
 }
 
-// table checks series of a value per label.
+// table 校验每标签每系列一个值。
 func table(comp, label string, labels []string, series []Series) (vals [][]float64, names []string) {
 	named(comp, label, labels)
 	if len(series) == 0 {
@@ -291,7 +284,7 @@ func table(comp, label string, labels []string, series []Series) (vals [][]float
 	return vals, names
 }
 
-// extent is lo to hi with zero, never empty.
+// extent 取含零的 lo..hi，保证非空区间。
 func extent(vs ...float64) (float64, float64) {
 	lo, hi := mc.Extent(vs...)
 	lo, hi = min(lo, 0), max(hi, 0)

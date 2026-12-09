@@ -19,7 +19,7 @@ type RangeBandOptions struct {
 	Tip string
 }
 
-// RangeBand draws a line inside a lo–hi band.
+// RangeBand 在 lo–hi 带内画线。
 func RangeBand(label string, labels []string, mid, lo, hi []float64, at *int, o RangeBandOptions) ui.Element {
 	c := ui.Current()
 	values("RangeBand", label, labels, mid)

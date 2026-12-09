@@ -16,18 +16,17 @@ type Action struct{ Label, Icon string }
 
 // BulkBarOptions 用于配置 BulkBar。
 type BulkBarOptions struct {
-	// Selected takes the count.
+	// Selected 接收 count 的格式化文案。
 	Selected, Clear string
-	// Chose reports the action the user picked, by its index.
+	// Chose 在用户选定操作后回调，参数为下标。
 	Chose func(i int)
-	// Cleared reports the user dropping the selection. The bar zeroes the
-	// count before it says so.
+	// Cleared 在用户清空选中时回调；栏会先清零 count。
 	Cleared func()
 }
 
-// BulkBar slides up actions while count > 0. The count is the host's,
-// read again as the bar shows: a view is built once in 1.0, so a
-// bar that took the count as a value would appear or stay away for good.
+// BulkBar 在 count>0 时滑出操作；count 归宿主，
+// 显示时再读。1.0 视图只装配一次，若把 count 当值
+// 传入会永远显/隐错。
 func BulkBar(count *int, actions []Action, chosen *int, o BulkBarOptions) ui.Element {
 	c := ui.Current()
 	actionsValid("BulkBar", actions)
@@ -49,8 +48,7 @@ func BulkBar(count *int, actions []Action, chosen *int, o BulkBarOptions) ui.Ele
 	root.Children(func() {
 		ui.Show(func() bool { return n.Get() > 0 }, func() {
 			bar := ui.Row().Key("bar").Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius*1.5), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.2)})).
-				// The bar drops away as the count reaches zero; the arrival is
-				// Arrive's below.
+				// count 归零时栏退出；入场由下方 Arrive 负责。
 				Style(s.Exit(s.Y(t.Space(6))), ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}))
 			kit.Arrive(bar, s.Transform{Y: t.Space(6)}, 0).Children(func() {
 				kit.Numeric(func() string { return fmt.Sprintf(o.Selected, n.Get()) }).Style(s.FontWeight(s.Bold), s.Grow(1))
@@ -76,8 +74,8 @@ func BulkBar(count *int, actions []Action, chosen *int, o BulkBarOptions) ui.Ele
 				clear := kit.Press(ui.ButtonBase().Label(o.Clear).Tooltip(o.Clear).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
 				clear.Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 				clear.OnClick(func() {
-					// The count goes through the signal, which writes the
-					// pointer too: the bar leaves and the host hears it.
+					// count 经 signal 写入，同步写指针；
+					// 栏收起并通知宿主。
 					n.Set(0)
 					root.SetChanged()
 					sound.Play(sound.Tap)

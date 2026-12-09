@@ -15,7 +15,7 @@ import (
 // Card 是标题、正文与 Lucide 图标。
 type Card struct{ Title, Text, Icon string }
 
-// CardList stacks cards that lift on hover.
+// CardList 堆叠卡片，悬停时抬起。
 func CardList(label string, cards []Card, chosen *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(cards) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(cards) {
@@ -37,8 +37,8 @@ func CardList(label string, cards []Card, chosen *int) ui.Element {
 			bHot := kit.
 				Hover(b)
 
-			// The lift is handed to the paint as an animated value: a view is
-			// made once, so a height read here would be the one it kept.
+			// 抬起作为动画值交给绘制；视图只建一次，
+			// 此处读高度会冻在装配值。
 			b.Style(ui.LivePose(ui.AnimatedPose{Y: ui.AnimateTo(func() float32 { return -t.Space(1) * unit(bHot.Get()) }, ui.Snappy)})).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}), s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(i == shown)) }, ui.Snappy).Get))
 			kit.Arrive(b, s.Transform{Y: t.Space(3)}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Children(func() {

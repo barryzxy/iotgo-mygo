@@ -12,7 +12,7 @@ import (
 // PolarAreaOptions 用于配置 PolarArea。
 type PolarAreaOptions = PieOptions
 
-// PolarArea sizes equal wedges by value.
+// PolarArea 按值定等角扇形大小。
 func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaOptions) ui.Element {
 	c := ui.Current()
 	values("PolarArea", label, names, vs)

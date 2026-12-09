@@ -21,7 +21,7 @@ type ZoomChartOptions struct {
 	Brush string
 }
 
-// ZoomChart shows from to to; a brush picks them.
+// ZoomChart 显示 from..to；brush 选取区间。
 func ZoomChart(label string, labels []string, series []Series, from, to *int, o ZoomChartOptions) ui.Element {
 	c := ui.Current()
 	vals, _ := table("ZoomChart", label, labels, series)

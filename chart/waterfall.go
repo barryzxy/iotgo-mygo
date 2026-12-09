@@ -15,7 +15,7 @@ type WaterfallOptions struct {
 	Format, Total string
 }
 
-// Waterfall steps up and down to a total.
+// Waterfall 阶梯起落至合计。
 func Waterfall(label string, labels []string, deltas []float64, at *int, o WaterfallOptions) ui.Element {
 	c := ui.Current()
 	values("Waterfall", label, labels, deltas)

@@ -19,7 +19,7 @@ type ViolinOptions struct {
 	Tip string
 }
 
-// Violin mirrors each group's density.
+// Violin 镜像各组密度曲线。
 func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 	c := ui.Current()
 	names, all := sample("Violin", label, groups)

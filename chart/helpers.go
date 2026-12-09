@@ -89,7 +89,7 @@ func springs(_ string, vs []float64) []float64 {
 	return out
 }
 
-// eased springs plotted fractions as marks' layout springs.
+// eased 把绘图分数缓动为标记的布局弹簧。
 func eased(_ string, fs []float32) []float32 {
 	out := make([]float32, len(fs))
 	for i := range fs {
@@ -99,7 +99,7 @@ func eased(_ string, fs []float32) []float32 {
 	return out
 }
 
-// finite panics on NaN or infinite values.
+// finite 遇到 NaN 或无穷则 panic。
 func finite(component, label string, vs ...float64) {
 	for _, v := range vs {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
@@ -108,17 +108,16 @@ func finite(component, label string, vs ...float64) {
 	}
 }
 
-// chosen checks a selection is -1 or below n.
+// chosen 检查选中在 -1..n-1。
 func chosen(component, label string, at *int, n int) {
 	if at == nil || *at < -1 || *at >= n {
 		panic(fmt.Sprintf("chart: %s %q needs a choice from -1 to %d", component, label, n-1))
 	}
 }
 
-// sel bridges the host's *int choice into a signal: the view runs once, so a
-// pick must move a signal for every mark's ink binding to re-evaluate, and the
-// Watch mirrors writes back onto the pointer the host reads. The poll lets the
-// host change the choice from outside without a remount.
+// sel 把宿主 *int 选中桥接为 signal：视图只跑一次，
+// 选中须动 signal 才能让标记墨色绑定重算；
+// Watch 写回宿主指针。轮询让宿主外改选中无需重挂。
 func sel(at *int) *ui.Signal[int] {
 	sig := ui.NewSignal(*at)
 	ui.Watch(sig.Get, func(v, _ int) { *at = v })
@@ -130,9 +129,8 @@ func sel(at *int) *ui.Signal[int] {
 	return sig
 }
 
-// choose picks i on a click; sel carries it to every mark's bindings, and the
-// root's SetChanged tells the host that it was the user who moved the choice,
-// which is what its OnChange waits for (the app writing its pointer is not).
+// choose 在点击时选中 i；经 sel 传到各标记绑定，
+// root.SetChanged 告诉宿主是用户改的选中（非应用写指针）。
 func choose(root ui.Element, picked *ui.Signal[int], i int, component string) {
 	picked.Set(i)
 	root.SetChanged()
@@ -140,15 +138,13 @@ func choose(root ui.Element, picked *ui.Signal[int], i int, component string) {
 	kit.Log(component, "chose", "index", i)
 }
 
-// bools bridges the host's *[]bool toggles into a signal, the way sel does an
-// *int: the view runs once, so hiding a series must wake the bindings that
-// read it. The equal func lets a signal hold a slice; the poll catches flags
-// the host flips without telling the component. Writes from the component land
-// on the host at the same step, so no Watch mirrors back.
+// bools 把宿主 *[]bool 桥成 signal，同 sel 对 *int：
+// 视图只跑一次，隐藏系列须唤醒读它的绑定。
+// equal 让 signal 持切片；轮询捕获宿主静默翻转。
+// 组件写回宿主同步完成，无需 Watch 镜像。
 func bools(p *[]bool) *ui.Signal[[]bool] {
-	// The signal holds a copy: the host's flags live in the array it handed
-	// over, so without a copy an in-place flip would compare equal to the
-	// value the signal already carries and wake nothing.
+	// signal 存副本：宿主标志在其数组里，
+	// 不复制则原位翻转会与 signal 判等而不唤醒。
 	sig := ui.NewSignalFunc(append([]bool(nil), *p...), func(a, b []bool) bool { return slices.Equal(a, b) })
 	kit.EveryTick(func() {
 		if !slices.Equal(*p, sig.Peek()) {
@@ -158,14 +154,14 @@ func bools(p *[]bool) *ui.Signal[[]bool] {
 	return sig
 }
 
-// def fills an empty copy field.
+// def 给空文案字段填默认值。
 func def(field *string, english string) {
 	if *field == "" {
 		*field = english
 	}
 }
 
-// height is h, or the default for zero.
+// height 取 h；零则用默认高度。
 func height(h float32) float32 {
 	c := ui.Current()
 	if h < 0 || math.IsNaN(float64(h)) || math.IsInf(float64(h), 0) {
@@ -177,7 +173,7 @@ func height(h float32) float32 {
 	return h
 }
 
-// side is a size v, or fallback for zero.
+// side 取尺寸 v；零则用 fallback。
 func side(comp, label string, v, fallback float32) float32 {
 	if v < 0 || math.IsNaN(float64(v)) || math.IsInf(float64(v), 0) {
 		panic(fmt.Sprintf("chart: %s %q sizes must be finite and not negative", comp, label))
@@ -188,7 +184,7 @@ func side(comp, label string, v, fallback float32) float32 {
 	return v
 }
 
-// plot is a labeled plot with muted axis labels.
+// plot 是带标签的绘图区，轴标签用 muted 样式。
 func plot(label string, axes mc.Axes, h float32, build func(area ui.Element)) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -198,7 +194,7 @@ func plot(label string, axes mc.Axes, h float32, build func(area ui.Element)) ui
 	return mc.Plot(axes, build).Label(label).Style(s.Width(s.Fill)).Style(s.Height(height(h))).Style(s.Gap(t.Space(1.5)))
 }
 
-// grid draws a hairline at each tick.
+// grid 在每个刻度处画细线。
 func grid(t *ui.Theme, ticks []mc.Tick) func(p *ui.Painter, r ui.Rect) {
 	return func(p *ui.Painter, r ui.Rect) {
 		for _, tick := range ticks {
@@ -208,11 +204,9 @@ func grid(t *ui.Theme, ticks []mc.Tick) func(p *ui.Painter, r ui.Rect) {
 	}
 }
 
-// follow tips the hovered point; a click picks it. picked is the component's
-// sel bridge, so a choose lands on the host pointer through its Watch; hover
-// is the component's own signal, which mc.Select moves as the pointer runs.
-// root is the element the component returns, so the choose reports itself to
-// the host's OnChange.
+// follow 提示悬停点，点击选中。picked 是组件的 sel 桥，
+// choose 经 Watch 写入宿主指针；hover 为组件 signal，
+// mc.Select 随指针更新。root 为组件返回值，用于 OnChange。
 func follow(root ui.Element, area ui.Element, picked *ui.Signal[int], hover *ui.Signal[int], xs []float32, top float32, describe func(i int) string, component string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -239,7 +233,7 @@ func follow(root ui.Element, area ui.Element, picked *ui.Signal[int], hover *ui.
 	})
 }
 
-// legend lists series names by their colors.
+// legend 按系列颜色列出名称。
 func legend(names []string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -253,7 +247,7 @@ func legend(names []string) {
 	})
 }
 
-// named checks names are non-empty and distinct.
+// named 检查名称非空且不重复。
 func named(component, label string, names []string) {
 	if label == "" || len(names) == 0 {
 		panic(fmt.Sprintf("chart: %s needs a label and names", component))
@@ -267,7 +261,7 @@ func named(component, label string, names []string) {
 	}
 }
 
-// minTime is the earlier of a and b.
+// minTime 返回 a、b 中较早者。
 func minTime(a, b time.Time) time.Time {
 	if b.Before(a) {
 		return b
@@ -275,7 +269,7 @@ func minTime(a, b time.Time) time.Time {
 	return a
 }
 
-// maxTime is the later of a and b.
+// maxTime 返回 a、b 中较晚者。
 func maxTime(a, b time.Time) time.Time {
 	if b.After(a) {
 		return b

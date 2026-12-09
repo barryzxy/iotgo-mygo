@@ -19,7 +19,7 @@ type ThresholdOptions struct {
 	Limit string
 }
 
-// Threshold draws a line; points past limit turn danger.
+// Threshold 画线；超限点变 danger。
 func Threshold(label string, labels []string, vs []float64, limit float64, at *int, o ThresholdOptions) ui.Element {
 	c := ui.Current()
 	finite("Threshold", label, limit)

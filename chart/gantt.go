@@ -24,7 +24,7 @@ type GanttOptions struct {
 	Date string
 }
 
-// Gantt draws task bars over time, first on top.
+// Gantt 按时间画任务条，首条在上。
 func Gantt(label string, tasks []Task, at *int, o GanttOptions) ui.Element {
 	c := ui.Current()
 	if len(tasks) == 0 {

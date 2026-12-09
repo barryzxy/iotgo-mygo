@@ -11,7 +11,7 @@ import (
 // StackedBarsOptions 用于配置 StackedBars。
 type StackedBarsOptions = LineOptions
 
-// StackedBars piles each series' bar per label.
+// StackedBars 每标签堆叠各系列柱。
 func StackedBars(label string, labels []string, series []Series, at *int, o StackedBarsOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table("StackedBars", label, labels, series)

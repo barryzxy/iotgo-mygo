@@ -14,7 +14,7 @@ type SparklineOptions struct {
 	Format string
 }
 
-// Sparkline is a tiny line without axes.
+// Sparkline 是无轴微型折线。
 func Sparkline(label string, vs []float64, o SparklineOptions) ui.Element {
 	return spark(label, vs, o, "Sparkline", func(p *ui.Painter, r ui.Rect, ys []float32, g float32, hot int, ink s.Color) {
 		xs := make([]float32, len(ys))

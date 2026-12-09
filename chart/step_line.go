@@ -8,7 +8,7 @@ import (
 // StepLineOptions 用于配置 StepLine。
 type StepLineOptions = LineOptions
 
-// StepLine draws series in steps.
+// StepLine 阶梯绘制系列。
 func StepLine(label string, labels []string, series []Series, at *int, o StepLineOptions) ui.Element {
 	return lines(label, labels, series, at, look{curve: mc.CurveStepAfter, h: o.Height, format: o.Format, comp: "StepLine"})
 }

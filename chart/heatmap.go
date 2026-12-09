@@ -12,7 +12,7 @@ import (
 // HeatmapOptions 用于配置 Heatmap。
 type HeatmapOptions = LineOptions
 
-// Heatmap shades cells by value; at counts row-major.
+// Heatmap 按值为格着色；at 行优先计数。
 func Heatmap(label string, rows, cols []string, vs [][]float64, at *int, o HeatmapOptions) ui.Element {
 	named("Heatmap", label, rows)
 	named("Heatmap", label, cols)

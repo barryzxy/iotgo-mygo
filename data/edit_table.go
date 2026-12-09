@@ -11,13 +11,13 @@ import (
 
 // EditTableOptions 用于配置 EditTable。
 type EditTableOptions struct {
-	// Edit takes the column and row number.
+	// Edit 为就地编辑的无障碍文案；带列名与行号。
 	Edit string
 	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
-// EditTable edits cells in place; at is -1, -1 idle.
+// EditTable 就地编辑单元格；at 为 -1,-1 表示空闲。
 func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditTableOptions) ui.Element {
 	c := ui.Current()
 	columns("EditTable", label, cols)
@@ -32,20 +32,17 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 	def(&o.Edit, "Edit %s, row %d")
 	t := ui.Untrack(c.Theme)
 	root := frame(label)
-	// where the editor is follows the field either way: opening a cell writes
-	// it, and a cell the app chose from the outside reaches the view a tick
-	// later.
+	// where 跟随字段双向同步：点开写入，
+	// 宿主外设选中延迟一帧到达视图。
 	where := host(at)
-	// The draft starts at the cell that is open, given to the signal
-	// as it is made: a write while the view is built would only
-	// report, never start one.
+	// draft 初值为打开格文本，交给 signal；
+	// 装配时写入只会报告，不会启动编辑。
 	start := ""
 	if at[0] >= 0 {
 		start = rows[at[0]][at[1]]
 	}
 	draft := ui.NewSignal(start)
-	// Opening a cell copies its text into the draft, so Escape throws the edit
-	// away without touching the row.
+	// 打开格把文本复制到 draft；Escape 丢弃编辑不改行。
 	ui.Watch(where.Get, func(v, was [2]int) {
 		if v != was && v[0] >= 0 {
 			draft.Set(rows[v[0]][v[1]])
@@ -55,9 +52,8 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 		head(root, "EditTable", cols, nil, nil, nil)
 		body(root, len(rows), o.Height, picks{}, func(i int) {
 			line(hovered(nil), cols, nil, func(col int) {
-				// Each cell shows its text or its editor as where says: 1.0's
-				// view is assembled once, so the choice of the two is a bound
-				// branch rather than a build-time test.
+				// 每格按 where 显示文本或编辑器；1.0 只装配一次，
+				// 用绑定分支而非构建时判断。
 				ui.Show(func() bool { return where.Get() == [2]int{i, col} }, func() {
 					in := ui.TextInput(draft)
 					in.Label(cols[col].Title)
@@ -69,7 +65,7 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 					})
 					in.OnShortcut(0, ui.KeyEscape, func() {
 						where.Set([2]int{-1, -1})
-						// The editor leaves with the change discarded.
+						// 退出编辑并丢弃修改。
 						sound.Play(sound.Close)
 						kit.Log("EditTable", "cancelled")
 					})
@@ -87,8 +83,7 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 						return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
 					}, ui.Snappy).Get)).Children(func() {
-						// The text reads the row as it paints, so a save shows
-						// the new cell without the table being made again.
+						// 绘制时读行文本，保存后无需重建表即可见新值。
 						ui.Text(func() string { return rows[i][col] }).Style(s.SingleLine(true))
 					})
 					kit.Click(b, sound.Open, func() {

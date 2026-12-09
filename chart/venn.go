@@ -21,7 +21,7 @@ type VennOptions struct {
 	Join string
 }
 
-// Venn overlaps 2 or 3 sets with region counts.
+// Venn 用区域计数重叠 2 或 3 集合。
 func Venn(label string, sets []string, counts []float64, at *int, o VennOptions) ui.Element {
 	c := ui.Current()
 	named("Venn", label, sets)

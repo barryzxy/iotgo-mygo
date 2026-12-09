@@ -10,7 +10,7 @@ import (
 // WaffleOptions 用于配置 Waffle。
 type WaffleOptions = PieOptions
 
-// Waffle fills a 10 by 10 grid by share.
+// Waffle 按占比填满 10×10 格。
 func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions) ui.Element {
 	c := ui.Current()
 	values("Waffle", label, names, vs)

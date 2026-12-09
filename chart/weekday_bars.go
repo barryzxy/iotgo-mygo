@@ -12,7 +12,7 @@ type WeekdayBarsOptions struct {
 	Days [7]string
 }
 
-// WeekdayBars sets each week's bar side by side per weekday.
+// WeekdayBars 每周各 weekday 并排画柱。
 func WeekdayBars(label string, weeks []Series, at *int, o WeekdayBarsOptions) ui.Element {
 	english := [7]string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
 	for i := range o.Days {

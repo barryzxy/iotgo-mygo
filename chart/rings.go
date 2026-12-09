@@ -12,7 +12,7 @@ import (
 // RingsOptions 用于配置 Rings; Format takes a percent。
 type RingsOptions = PieOptions
 
-// Rings draws progress rings; vs run 0 to 1.
+// Rings 画进度环；vs 为 0..1。
 func Rings(label string, names []string, vs []float64, at *int, o RingsOptions) ui.Element {
 	c := ui.Current()
 	values("Rings", label, names, vs)

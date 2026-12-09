@@ -45,9 +45,8 @@ func TestDirTree(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Expand src")
-	// The rows a fold brings in are made by the same frame that opens
-	// it, so they stand where they belong at once; what the fold owes
-	// is the rows.
+	// 折叠带入的行由打开它的同一帧生成，立刻就位；
+	// 折叠欠下的就是这些行。
 	if !open.Has("src") || !tt.HasText("lib") {
 		t.Fatalf("open: %q", tt.Texts())
 	}
@@ -65,8 +64,8 @@ func TestDirTree(t *testing.T) {
 	})
 }
 
-// TestTree checks the column a note browser draws: folders and their notes in
-// one list, a shut folder hiding its rows.
+// TestTree 检查笔记浏览器列：文件夹与笔记同列，
+// 关闭文件夹隐藏子行。
 func TestTree(t *testing.T) {
 	hits := 0
 	items := []Item{
@@ -95,8 +94,8 @@ func TestTree(t *testing.T) {
 	if !open.Has("f1") || !tt.HasText("502") {
 		t.Fatalf("open: %q", tt.Texts())
 	}
-	// The arrow opens a folder and nothing else: a click that meant to look
-	// inside must not also answer "which one did you pick".
+	// 箭头只开合文件夹；意在查看内部的点击
+	// 不应同时回答「你选了谁」。
 	if chosen != "" {
 		t.Errorf("the arrow chose %q", chosen)
 	}
@@ -105,26 +104,23 @@ func TestTree(t *testing.T) {
 	if chosen != "n2" {
 		t.Fatalf("chose %q", chosen)
 	}
-	// The leaf's choice reaches the host the frame it happens: a view
-	// assembled once never re-reads the chosen pointer, so opening the note
-	// is the callback's job, not the next frame's.
+	// 叶子选中当场通知宿主：视图只装配一次不会重读 chosen，
+	// 打开笔记靠回调而非下一帧。
 	if picked != "n2" {
 		t.Errorf("picked %q, want n2", picked)
 	}
-	// A row's own button is the row's business: the hit badge jumps the editor
-	// and leaves the choice where it was.
+	// 行内按钮归行自理：命中徽标跳编辑器且不改选中。
 	click(t, tt, "Jump to line 3")
 	if hits != 1 || chosen != "n2" {
 		t.Errorf("trailing tap: hits %d, chose %q", hits, chosen)
 	}
-	// A folder row opens what it holds, so the click that lands on a directory
-	// shows it instead of only naming it.
+	// 文件夹行点击应展开内容，而非只命名目录。
 	click(t, tt, "Sites")
 	if chosen != "f2" || open.Has("f2") {
 		t.Errorf("leaf folder: chose %q, open %v", chosen, open.Has("f2"))
 	}
-	// A folder row is Tap's business: the leaf hook stays where the last
-	// leaf left it, so a host doesn't open a folder like a file.
+	// 文件夹行走 Tap；Picked 仍是上次叶子值，
+	// 避免把文件夹当文件打开。
 	if picked != "n2" {
 		t.Errorf("the folder picked %q", picked)
 	}
@@ -143,14 +139,12 @@ func TestTree(t *testing.T) {
 	})
 }
 
-// TestTreeStale checks the cursor when the chosen row is not on screen: the
-// note was deleted, the folder shut, the filter moved on.
+// TestTreeStale 检查选中行不在屏上时光标：笔记删、文件夹关、过滤变。
 func TestTreeStale(t *testing.T) {
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Children: []Item{{Key: "n1", Name: "502"}}}}
 	open := ui.NewSet[string]()
-	// A choice that no longer has a row must sit the cursor on none. Leaving
-	// it at zero makes the first row already selected, so the first click on
-	// it changes nothing and answers nobody.
+	// 无对应行的选中须把光标置 none；留 0 等同已选首行，
+	// 首击无效。
 	chosen := "gone"
 	tapped := ""
 	tt := ui.NewTester(func() {
@@ -160,14 +154,13 @@ func TestTreeStale(t *testing.T) {
 	if tapped != "f1" || chosen != "f1" {
 		t.Fatalf("stale choice: tapped %q, chose %q", tapped, chosen)
 	}
-	// Tap takes the fold over: the tree leaves it alone so the host can open
-	// the folder and note where the next note lands, in one gesture or neither.
+	// Tap 接管折叠；树不自行开合，宿主一次手势决定打开与落点。
 	if open.Has("f1") {
 		t.Error("Tap was given but the tree folded the folder too")
 	}
 }
 
-// TestTreeEmpty checks a column with nothing in it still says something.
+// TestTreeEmpty 检查空列仍显示空状态文案。
 func TestTreeEmpty(t *testing.T) {
 	open := ui.NewSet[string]()
 	chosen := ""
@@ -181,9 +174,8 @@ func TestTreeEmpty(t *testing.T) {
 	}
 }
 
-// TestTreeKids checks a host that lists a shut folder without what is
-// inside it. The arrow is where that fold gets opened, so it has to stand
-// there even when this frame carries no children at all.
+// TestTreeKids 检查宿主列出无子节点的关闭文件夹：
+// 箭头仍须显示，即使本帧无 Children。
 func TestTreeKids(t *testing.T) {
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Kids: true}, {Key: "n9", Name: "502"}}
 	open := ui.NewSet[string]()
@@ -229,7 +221,7 @@ func TestJSONTree(t *testing.T) {
 	})
 }
 
-// tinted reports whether r holds ink near color k.
+// tinted 报告 r 内是否有接近颜色 k 的墨迹。
 func tinted(tt *ui.Tester, r ui.Rect, k style.Color) bool {
 	img := tt.Image()
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
@@ -257,7 +249,7 @@ func TestKVTable(t *testing.T) {
 	if !tinted(tt, find(t, tt, "Copy Port"), th.Success) {
 		t.Error("no check after copying")
 	}
-	// The check holds 1.5 s, then crossfades back.
+	// 对勾保持约 1.5s，再淡出恢复。
 	tt.Advance(2 * time.Second)
 	if tt.FrameRequested() || tinted(tt, find(t, tt, "Copy Port"), th.Success) {
 		t.Error("check did not turn back")
@@ -276,7 +268,7 @@ func TestPropertyGrid(t *testing.T) {
 	}, 500, 300)
 	settles(t, tt, "grid")
 	before := baseline()
-	// Name texts match the editors' labels: go by Tab.
+	// Name 文本与编辑器标签一致：用 Tab 定位。
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeySpace)
@@ -310,9 +302,8 @@ func TestPropertyGrid(t *testing.T) {
 	})
 }
 
-// TestTreeDragRows checks a row dragged onto another: the value that lands is
-// the one the host handed Drag, only the rows that said they take it answer,
-// and the press that dragged a row is not also a click on it.
+// TestTreeDragRows 检查拖到另一行：落地值为 Drag 给出，
+// 仅 Takes 的行响应；拖动 press 不算点击。
 func TestTreeDragRows(t *testing.T) {
 	items := []Item{
 		{Key: "p1", Name: "Alpha"},
@@ -334,7 +325,7 @@ func TestTreeDragRows(t *testing.T) {
 			Drop:  func(key string, v any) { dropped = append(dropped, key+":"+v.(string)) },
 		})
 	}, 400, 400)
-	// Beta takes nothing, so the row must stay silent rather than guess.
+	// Beta 不收拖入，行须静默而非猜测。
 	drag(tt, find(t, tt, "Note"), find(t, tt, "Beta"), 0)
 	if len(dropped) != 0 {
 		t.Fatalf("dropped on a row that takes nothing: %v", dropped)
@@ -343,32 +334,26 @@ func TestTreeDragRows(t *testing.T) {
 	if len(dropped) != 1 || dropped[0] != "p1:carry" {
 		t.Fatalf("dropped %v, want the value on the row that took it", dropped)
 	}
-	// A row is chosen as it is pressed, so the press that began the
-	// drag took the row with it: what the drag owes is the value, not
-	// a click it never was.
+	// press 时即选中；开始拖的 press 带走行：
+	// 拖放欠的是值，不是未曾发生的点击。
 	if chosen != "n1" {
 		t.Errorf("the drag left the choice at %q, want the row it carried", chosen)
 	}
-	// A row with nothing to drag still answers the click it always did.
+	// 不可拖行仍应正常响应点击。
 	click(t, tt, "Beta")
 	if chosen != "p2" {
 		t.Errorf("click after the drags: chose %q", chosen)
 	}
-	// And so does a row that has something to drag: the source is the list's
-	// own row, so a press that never moved is a click, not a short drag.
-	// A draggable tree that stopped answering clicks would be a dead
-	// sidebar.
+	// 可拖行亦同：拖源在列表行上，未移动的 press 算点击。
+	// 可拖树若不再响应点击，侧栏等同失效。
 	click(t, tt, "Note")
 	if chosen != "n1" {
 		t.Errorf("clicking a draggable row: chose %q, want %q", chosen, "n1")
 	}
 }
 
-// TestTreeRowMenu checks a row's context menu: the secondary click opens
-// what the host filled for that row, and a row the host declined pops
-// nothing at all. A left click still chooses: the flag a menu sets sits
-// outside the one a press looks for, and a tree that stopped answering
-// clicks would be a dead sidebar.
+// TestTreeRowMenu 检查行上下文菜单：副击打开宿主菜单，
+// 拒供给行不弹出。左击仍选中；菜单标志与 press 选中分离。
 func TestTreeRowMenu(t *testing.T) {
 	renamed, removed := "", ""
 	items := []Item{
@@ -388,8 +373,7 @@ func TestTreeRowMenu(t *testing.T) {
 						renamed = key
 					})
 					m.Separator()
-					// A refused action is still named, only unpressable: saying
-					// "no" by hiding the line leaves people hunting for it.
+					// 拒绝的操作仍显示但禁用；藏行会让人找不到。
 					m.Item("Delete").Disabled(true).OnClick(func() {
 						removed = key
 					})
@@ -402,7 +386,7 @@ func TestTreeRowMenu(t *testing.T) {
 	if menu := tt.Menu(); len(menu) != 3 || menu[0] != "Rename" || menu[1] != "-" || menu[2] != "Delete" {
 		t.Fatalf("menu %q, want the rename, a line and a disabled delete", menu)
 	}
-	// A row the host left nil has no menu: an empty pop reads as broken.
+	// 宿主返回 nil 的行无菜单：空弹窗像坏了。
 	tt.CloseMenu()
 	tt.RightClick("Note")
 	settles(t, tt, "row without a menu")
@@ -421,20 +405,17 @@ func TestTreeRowMenu(t *testing.T) {
 	if removed != "" {
 		t.Errorf("a disabled item was chosen: %q", removed)
 	}
-	// The list's own press is untouched: this is the one thing a menu could
-	// have broken, and it breaks quietly (a row that only answers the right
-	// button looks like a tree that ignores people).
+	// 列表自身 press 未破坏：菜单最可能弄坏此处；
+	// 只响应右键会像树忽略左击。
 	click(t, tt, "Note")
 	if chosen != "n1" {
 		t.Errorf("click after a menu: chose %q, want %q", chosen, "n1")
 	}
 }
 
-// TestTreeRowMenuKey checks the keyboard half of the hook: the menu key
-// opens the menu of the row under the cursor, so a row's rename and
-// delete need no pointer. The kernel does this for any list row that
-// carries a menu, which is what TreeOptions.Menu has to hand over — a
-// tree giving the arrow the menu instead would leave the key mute.
+// TestTreeRowMenuKey 检查菜单键：打开光标下行的菜单，
+// 重命名/删除无需指针。内核要求菜单挂在列表行上，
+// TreeOptions.Menu 须交出——给箭头会静音菜单键。
 func TestTreeRowMenuKey(t *testing.T) {
 	items := []Item{
 		{Key: "f1", Name: "Ports", Folder: true},
@@ -461,8 +442,7 @@ func TestTreeRowMenuKey(t *testing.T) {
 	if menu := tt.Menu(); len(menu) != 1 || menu[0] != "Rename" {
 		t.Fatalf("the menu key opened %q over the chosen folder row, want its rename", menu)
 	}
-	// The key follows the cursor, not the last click: move it to a leaf
-	// and the row the host declined must pop nothing, not the folder's.
+	// 菜单键跟光标非上次点击：移到无菜单叶子须不弹出。
 	tt.CloseMenu()
 	tt.Key(0, ui.KeyDown)
 	tt.Key(0, ui.KeyContextMenu)

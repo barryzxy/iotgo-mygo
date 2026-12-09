@@ -13,7 +13,7 @@ import (
 // ToggleLegendOptions 用于配置 ToggleLegend。
 type ToggleLegendOptions = LineOptions
 
-// ToggleLegend draws lines whose legend hides series by hidden.
+// ToggleLegend 画线；图例按 hidden 藏系列。
 func ToggleLegend(label string, labels []string, series []Series, hidden *[]bool, at *int, o ToggleLegendOptions) ui.Element {
 	c := ui.Current()
 	if hidden == nil || len(*hidden) != len(series) {

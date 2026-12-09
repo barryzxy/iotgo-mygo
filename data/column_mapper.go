@@ -14,13 +14,13 @@ import (
 
 // ColumnMapperOptions 用于配置 ColumnMapper。
 type ColumnMapperOptions struct {
-	// Skip names leaving a column unmapped.
+	// Skip 命名未映射列的文案。
 	Skip string
-	// Map names a column's menu; it takes the column.
+	// Map 命名列菜单；参数为列名。
 	Map string
 }
 
-// ColumnMapper maps source columns to fields; "" skips one.
+// ColumnMapper 把源列映射到字段；"" 跳过该列。
 func ColumnMapper(label string, sources, fields []string, mapping *[]string, o ColumnMapperOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(sources) == 0 || len(fields) == 0 || mapping == nil || len(*mapping) != len(sources) {
@@ -46,16 +46,14 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Children(func() {
 				ui.Text(src).Style(s.Grow(1), s.SingleLine(true))
 				arrow := ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-				// The arrow reads the mapping each frame it moves, so a row
-				// mapped after the view was made still turns accent.
+				// 箭头每帧读映射，视图建后映射的行仍变 accent。
 				arrow.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit((*mapping)[i] != "")) }, ui.Snappy).Get))
 				pick := (*mapping)[i]
 				if pick == "" {
 					pick = o.Skip
 				}
-				// The arrow follows the mapping as it is written, and the
-				// choice reports the pick it made: the pointer it also writes
-				// lands a tick after this handler.
+				// 箭头跟写入的映射；选中报告选择，
+				// 同步写的指针在 handler 后一 tick 落地。
 				choice.Select(fmt.Sprintf(o.Map, src), choice.SelectOptions[string]{Items: options, Selected: &pick, Changed: func(v string) {
 					if v == o.Skip {
 						v = ""

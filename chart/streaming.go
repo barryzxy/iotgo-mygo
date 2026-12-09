@@ -12,7 +12,7 @@ import (
 
 // StreamingOptions 用于配置 Streaming。
 type StreamingOptions struct {
-	// Window is how many values show; zero gives 30.
+	// Window 为可见点数；零则 30。
 	Window int
 	// Height 为图表高度；零则用默认。
 	Height float32
@@ -20,10 +20,8 @@ type StreamingOptions struct {
 	Format string
 }
 
-// Streaming scrolls its line left as values arrive. vs is taken as a
-// snapshot; a host that writes new values into the same backing array (the
-// way a fixed ring of samples refills itself) is followed, because the poll
-// below re-reads the last value each tick.
+// Streaming 随新值到达左滚折线。vs 作快照读取；
+// 宿主往同一环形缓冲写值可被轮询每 tick 跟踪。
 func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(vs) == 0 {
@@ -39,9 +37,8 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	def(&o.Format, "%g")
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// An arrival moves k one step left along the window and wakes the readouts;
-	// shift is set to k and eases back to nought, which is what slides the
-	// line in those frames. Less motion sends it to nought at once.
+	// 新值让 k 左移并唤醒读数；shift 设为 k 再缓回零，
+	// 驱动折线滑动；变动小时直接归零。
 	k := ui.NewSignal(0)
 	last := ui.NewSignal(vs[len(vs)-1])
 	shift := ui.NewAnimated(0, ui.Animation{Duration: 300 * time.Millisecond, Ease: ui.EaseOut})
@@ -53,8 +50,7 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 			kit.Log("Streaming", "arrived", "count", 1)
 		}
 	})
-	// The window's values ride on k; the extent springs with them, and the
-	// axes below re-tick as those animated bounds move.
+	// 窗口值随 k 变化；extent 弹簧跟随，下方轴随动画边界重刻。
 	seen := func() []float64 {
 		return vs[max(0, len(vs)-o.Window-k.Get()):]
 	}
@@ -75,13 +71,12 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 			kit.Numeric(func() string { return fmt.Sprintf(o.Format, last.Get()) }).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		plot(label, mc.Axes{Ticks: func(mc.Side) []mc.Tick {
-			// The axis springs between ranges: the ticks follow the animated
-			// bounds, so a jump in values walks the scale over rather than
-			// redrawing it in place.
+			// 轴在范围间弹簧；刻度跟动画边界，
+			// 值跳变时平移刻度而非原地重画。
 			lin := mc.NewLinear(float64(lo.Get()), float64(hi.Get())).Nice(4)
 			return lin.Ticks(4)
 		}}, o.Height, func(area ui.Element) {
-			// The trace is painted, so its grow-in rides the painter's clock.
+			// 轨迹是绘制出来的，生长跟 Painter 时钟。
 			ramp := rampOf()
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, mc.NewLinear(float64(lo.Get()), float64(hi.Get())).Nice(4).Ticks(4))(p, r)

@@ -12,7 +12,7 @@ import (
 // ParallelOptions 用于配置 Parallel。
 type ParallelOptions = LineOptions
 
-// Parallel draws rows across their own scaled axes.
+// Parallel 各行自有刻度横轴绘制。
 func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table("Parallel", label, axes, rows)

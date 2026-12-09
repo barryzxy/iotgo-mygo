@@ -17,7 +17,7 @@ type ComboOptions struct {
 	Format, Line string
 }
 
-// Combo draws bars left, a line right.
+// Combo 左柱右线。
 func Combo(label string, labels []string, bars, line Series, at *int, o ComboOptions) ui.Element {
 	c := ui.Current()
 	values("Combo", label, labels, bars.Values)

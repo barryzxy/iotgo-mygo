@@ -11,7 +11,7 @@ import (
 // MarimekkoOptions 用于配置 Marimekko。
 type MarimekkoOptions = LineOptions
 
-// Marimekko stacks shares in columns as wide as their totals.
+// Marimekko 列宽为合计，内堆份额。
 func Marimekko(label string, cols []string, series []Series, at *int, o MarimekkoOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table("Marimekko", label, cols, series)

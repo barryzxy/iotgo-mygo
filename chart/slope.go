@@ -13,7 +13,7 @@ import (
 // SlopeOptions 用于配置 Slope。
 type SlopeOptions = LineOptions
 
-// Slope joins each name's values across two columns.
+// Slope 连接每名在两列间的值。
 func Slope(label string, names []string, from, to Series, at *int, o SlopeOptions) ui.Element {
 	c := ui.Current()
 	vals, cols := table("Slope", label, names, []Series{from, to})

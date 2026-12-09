@@ -23,7 +23,7 @@ type branch struct {
 	x                  float32
 }
 
-// TreeDiagram links nodes as boxes; at indexes nodes.
+// TreeDiagram 用方框连节点；at 索引节点。
 func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(roots) == 0 {

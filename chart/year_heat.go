@@ -18,7 +18,7 @@ type YearHeatOptions struct {
 	Date string
 }
 
-// YearHeat shades a cell per day from start.
+// YearHeat 从 start 起逐日着色单元格。
 func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHeatOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(counts) == 0 || len(counts) > 371 {

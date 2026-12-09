@@ -19,7 +19,7 @@ type LineOptions struct {
 	Format string
 }
 
-// Line draws series as lines over axes.
+// Line 在坐标轴上画折线系列。
 func Line(label string, labels []string, series []Series, at *int, o LineOptions) ui.Element {
 	return lines(label, labels, series, at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format, comp: "Line"})
 }

@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// Flow is a value moving between two nodes.
+// Flow 是两节点间的流量值。
 type Flow struct {
 	From, To int
 	Value    float64
@@ -18,7 +18,7 @@ type Flow struct {
 // SankeyOptions 用于配置 Sankey。
 type SankeyOptions = LineOptions
 
-// Sankey links nodes by flows as wide as their value.
+// Sankey 按流量宽连节点。
 func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions) ui.Element {
 	c := ui.Current()
 	named("Sankey", label, nodes)

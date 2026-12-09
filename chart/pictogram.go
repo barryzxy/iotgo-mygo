@@ -19,7 +19,7 @@ type PictogramOptions struct {
 	Format string
 }
 
-// Pictogram fills a row of icons per name.
+// Pictogram 每名填充一行图标。
 func Pictogram(label string, names []string, vs []float64, glyph string, at *int, o PictogramOptions) ui.Element {
 	c := ui.Current()
 	values("Pictogram", label, names, vs)

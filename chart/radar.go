@@ -13,7 +13,7 @@ import (
 // RadarOptions 用于配置 Radar。
 type RadarOptions = PieOptions
 
-// Radar plots series on spokes; at picks a spoke.
+// Radar 在辐条上画系列；at 选辐条。
 func Radar(label string, spokes []string, series []Series, at *int, o RadarOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table("Radar", label, spokes, series)

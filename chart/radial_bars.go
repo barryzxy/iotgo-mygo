@@ -12,7 +12,7 @@ import (
 // RadialBarsOptions 用于配置 RadialBars。
 type RadialBarsOptions = PieOptions
 
-// RadialBars draws concentric arcs, the first outermost.
+// RadialBars 画同心弧，首系列在最外。
 func RadialBars(label string, names []string, vs []float64, at *int, o RadialBarsOptions) ui.Element {
 	c := ui.Current()
 	values("RadialBars", label, names, vs)

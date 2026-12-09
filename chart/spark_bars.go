@@ -9,7 +9,7 @@ import (
 // SparkBarsOptions 用于配置 SparkBars。
 type SparkBarsOptions = SparklineOptions
 
-// SparkBars are tiny bars without axes.
+// SparkBars 是无轴微型柱图。
 func SparkBars(label string, vs []float64, o SparkBarsOptions) ui.Element {
 	return spark(label, vs, o, "SparkBars", func(p *ui.Painter, r ui.Rect, ys []float32, g float32, hot int, ink s.Color) {
 		w := r.W / float32(len(ys))

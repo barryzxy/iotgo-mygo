@@ -17,7 +17,7 @@ type HistogramOptions struct {
 	Format string
 }
 
-// Histogram counts values into even bins.
+// Histogram 把值计入等宽 bin。
 func Histogram(label string, vs []float64, at *int, o HistogramOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(vs) == 0 || o.Bins < 0 {

@@ -10,7 +10,7 @@ type PieOptions struct {
 	Format string
 }
 
-// Pie slices a circle; the chosen slice lifts.
+// Pie 分圆；选中扇区抬起。
 func Pie(label string, names []string, vs []float64, at *int, o PieOptions) ui.Element {
 	return pies(label, names, vs, at, o.Size, 0, o.Format, "Pie", nil)
 }

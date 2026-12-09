@@ -10,7 +10,7 @@ import (
 // OHLCOptions 用于配置 OHLC。
 type OHLCOptions = CandlesOptions
 
-// OHLC ticks open and close on range lines.
+// OHLC 在区间线上标 open/close。
 func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 	c := ui.Current()
 	labels, lo, hi := ohlc("OHLC", label, candles)

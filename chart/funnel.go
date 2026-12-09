@@ -14,7 +14,7 @@ type FunnelOptions struct {
 	Format, Rate string
 }
 
-// Funnel narrows stages by value, each with its rate kept.
+// Funnel 按值收窄阶段，并保留各自比率。
 func Funnel(label string, names []string, vs []float64, at *int, o FunnelOptions) ui.Element {
 	c := ui.Current()
 	values("Funnel", label, names, vs)

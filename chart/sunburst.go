@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// Node is a named share; children sum up.
+// Node 是命名份额；子节点相加。
 type Node struct {
 	Name     string
 	Value    float64
@@ -27,7 +27,7 @@ type arcPart struct {
 	start, end float64
 }
 
-// Sunburst rings nested shares; at indexes nodes in order.
+// Sunburst 环套份额；at 按序索引节点。
 func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element {
 	c := ui.Current()
 	var parts []arcPart

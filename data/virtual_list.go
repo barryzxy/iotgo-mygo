@@ -14,37 +14,27 @@ import (
 type VirtualListOptions struct {
 	// Height 为列表高度；零则用默认。
 	Height float32
-	// RowPadding overrides the per-row inset (default theme.InsetRow).
-	// Dense trees and file lists use theme.InsetBar or theme.InsetChip to
-	// tighten vertical space.
+	// RowPadding 覆盖行内边距（默认 theme.InsetRow）。
+	// 密树与文件列表可用 InsetBar 或 InsetChip 压行距。
 	RowPadding theme.Inset
 	// KeepAccent 让选中行保持 accent，无论键盘在谁。
-	// keyboard focus. Without it the list follows AppKit: the accent marks
-	// the list the arrows move, so a chosen row falls back to the theme's
-	// pressed surface as soon as the focus leaves, and stops answering the
-	// pointer too. Set it for a list whose keys another control takes, as a
-	// file tree beside an editor or the results under a search field; the
-	// row then keeps one look for one meaning, focus or not.
+	// 无则随 AppKit：accent 标箭头所在列表，失焦选中行退回 pressed 色，
+	// 且不再响应指针。旁侧控件占键盘时须开，如编辑器旁文件树、
+	// 搜索框下结果；行义与外观保持一致。
 	KeepAccent bool
-	// DragRows lets a row be dragged out of the list, as Element.Drag
-	// drags a value: it hands the list's own row the value to carry, so
-	// the row keeps answering clicks and keys while it can also be dragged
-	// (a source set on an element inside the row takes the press, and the
-	// row stops choosing). Return nil for rows that stay put.
+	// DragRows 让行可拖出列表，类似 Element.Drag 携值；
+	// 挂在列表行上，行仍可点选与按键（行内拖源会抢 press 并
+	// 阻止选中）。不可拖返回 nil。
 	DragRows func(rows []int) any
-	// Picked reports the row the user chose, as the index it stands at
-	// this frame: a host keeps what the row means to it, a key or an
-	// id, rather than the place a filter happens to give it.
+	// Picked 报告用户选中行，为本帧下标；
+	// 宿主应存 key/id 等含义，而非过滤后的位置。
 	Picked func(row int)
 }
 
-// VirtualList builds rows in view. chosen may be nil, and the signal
-// holds the row chosen, -1 for none: it is the list's own, so moving
-// it moves the cursor without building the rows again, and a row the
-// user takes writes it back. row draws a row, and is handed the list's
-// own row element as well, which is where a context menu goes: the
-// menu key opens the menu of the row the list chose, and the kernel
-// asks that row, not what it holds.
+// VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
+// -1 为无；属列表自身，移动光标不必重建行，用户选中会写回。
+// row 绘制行，并拿到列表行元素以挂上下文菜单：
+// 菜单键向列表选中行索取，内核问行而非行内子件。
 func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r ui.ListRow), o VirtualListOptions) ui.Element {
 	c := ui.Current()
 	at := -1
@@ -65,9 +55,8 @@ func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r 
 			r := ui.Row().Style(s.Width(s.Fill), s.Padding(pad.Pad()))
 			kit.Arrive(r, s.Transform{Y: t.Space(2)}, 0).Children(func() { row(i, listRow) })
 		}).Label(label).Style(s.Grow(1))
-		// The knob belongs to the list, not to whatever wraps it: a host that
-		// paints a chosen row itself, on top of what the list paints, gives the
-		// choice two looks, and the focus picks which one shows.
+		// 选中态归列表，不由外包层绘制；宿主自绘会双外观，
+		// 焦点决定显示哪一种。
 		if chosen != nil {
 			l.Select(chosen)
 		}
@@ -80,9 +69,8 @@ func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r 
 		l.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Select)
-			// chosen may be nil, so the index is only read when there is one:
-			// the signal holds the row the user just took, where the pointer
-			// it mirrors lands a tick after this handler.
+			// chosen 可 nil，有 signal 才读下标；
+			// 其镜像指针在 handler 后一 tick 才落地。
 			if chosen != nil {
 				at := chosen.Peek()
 				kit.Log("VirtualList", "chose", "index", at)

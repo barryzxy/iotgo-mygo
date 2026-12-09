@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Feature is a name and, per plan, Has.
+// Feature 是名称及各方案是否具备 Has。
 type Feature struct {
 	Name string
 	Has  []bool
@@ -18,11 +18,11 @@ type Feature struct {
 
 // CompareTableOptions 用于配置 CompareTable。
 type CompareTableOptions struct {
-	// Yes and No name the marks.
+	// Yes 与 No 命名勾选标记文案。
 	Yes, No string
 }
 
-// CompareTable shows features across plans; checks draw in.
+// CompareTable 跨方案对比特性；勾选勾画入场。
 func CompareTable(label string, plans []string, features []Feature, o CompareTableOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(plans) == 0 || len(features) == 0 {
@@ -55,8 +55,8 @@ func CompareTable(label string, plans []string, features []Feature, o CompareTab
 					return
 				}
 				mark := ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Role(ui.RoleImage).Label(o.Yes)
-				// A keyframed value, not a keyframed element: the tick draws
-				// itself as the value reaches along, staggered by cell.
+				// 关键帧在值上而非元素：勾号随值推进自绘，
+				// 按单元格错峰。
 				k := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 					ui.KeyframeOptions{Delay: time.Duration(r*len(plans)+col) * 40 * time.Millisecond})
 				mark.Draw(func(p *ui.Painter, b ui.Rect) {
@@ -64,9 +64,8 @@ func CompareTable(label string, plans []string, features []Feature, o CompareTab
 					tick.MoveTo(b.X+b.W*0.2, b.Y+b.H*0.55).LineTo(b.X+b.W*0.42, b.Y+b.H*0.75).LineTo(b.X+b.W*0.8, b.Y+b.H*0.3)
 					p.StrokePath(tick.Trim(0, k.Peek()), t.Space(0.5), s.Palette.Success)
 				})
-				// A drawing is painted again only when it is told to: the
-				// tick follows the keyframes through the effect that repaints
-				// the mark as the value moves.
+				// 绘制仅在被要求时重画：勾号经 effect 跟关键帧，
+				// 随值移动重绘标记。
 				ui.Effect(func() { k.Get(); mark.Repaint() })
 			}).Key(r)
 		}

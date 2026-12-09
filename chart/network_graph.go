@@ -11,7 +11,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// Edge links two nodes by index.
+// Edge 用下标连接两节点。
 type Edge struct{ From, To int }
 
 // NetworkGraphOptions 用于配置 NetworkGraph。
@@ -20,7 +20,7 @@ type NetworkGraphOptions struct {
 	Height float32
 }
 
-// NetworkGraph rings nodes joined by edges; nodes drag.
+// NetworkGraph 环节点；节点可拖。
 func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o NetworkGraphOptions) ui.Element {
 	c := ui.Current()
 	named("NetworkGraph", label, nodes)
@@ -42,9 +42,8 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 		return out
 	}
 	root := ui.Column().Style(s.Width(s.Fill))
-	// The layout rebuilds only when the host swaps in a different node list,
-	// which the poll below notices; drags and arrow nudges ride on each node's
-	// own offset pose instead, so they never rebuild anything.
+	// 仅宿主换节点列表时重建布局，由下方轮询发现；
+	// 拖拽与方向键微调走各节点 offset pose，不触发重建。
 	version := ui.NewSignal(0)
 	last := n
 	kit.EveryTick(func() {
@@ -53,10 +52,8 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 			version.Set(last)
 		}
 	})
-	// landed notes a node coming to rest: the ink and edge draws read their
-	// signals themselves, so nothing must be rebuilt here. Moving a node is the
-	// user editing the graph, so the root reports a change even though no
-	// choice moved.
+	// landed 在节点落定时调用；墨色与边绘制自读 signal，无需重建。
+	// 移节点即编辑图，root 报告变化即使选中未变。
 	landed := func(i int) {
 		sound.Play(sound.Drop)
 		kit.Log("NetworkGraph", "moved", "index", i)
@@ -72,21 +69,15 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 			ui.Dynamic(func() {
 				version.Get()
 				ps := ring()
-				// offs outlive each node's place: Draggable writes them as the
-				// pointer drags and a release leaves them where the node rests,
-				// and setting one moves the node as well. A press that drags a
-				// node is no click, so OnClick can pick unconditionally.
+				// offs 持久于节点位：Draggable 随拖写偏移，松手保留；
+				// 设置 offs 亦移节点。拖节点的 press 不算点击，OnClick 可无条件选中。
 				offs := make([]*ui.Signal[ui.Point], n)
-				// Edges paint under the nodes, from the places plus the poses
-				// the nodes actually show at.
+				// 边画在节点下，连布局位加实际 pose 偏移。
 				board := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0))
-				// The edge's ink depends on the choice, and the board reads it while
-				// painting, which wakes no signal: an effect carries a pick into the
-				// board's repaints, as the one below does a node's pose.
+				// 边色随选中；绘制时读不唤醒 signal，由 effect 把选中/姿态带进重绘。
 				ui.Effect(func() { picked.Get(); board.Repaint() })
 				board.Draw(func(p *ui.Painter, r ui.Rect) {
-					// Painting reads without following: the effects above are what
-					// ask for this frame, so both readings are peeks.
+					// 绘制用 Peek 非订阅；本帧由上方 effect 触发，故皆 Peek。
 					at := picked.Peek()
 					for _, e := range edges {
 						ink := s.Palette.Border
@@ -103,19 +94,12 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 				for i, name := range nodes {
 					nodeAt := i
 					offs[nodeAt] = ui.NewSignal(ui.Point{})
-					// A paint-time read wakes no signal, so an effect carries
-					// each node's pose into the edge board's repaints.
+					// 绘制期读不唤醒 signal；effect 把节点 pose 带进边板重绘。
 					ui.Effect(func() { offs[nodeAt].Get(); board.Repaint() })
-					// The node carries the drag, and the label under it takes the
-					// same offset as a pose: the two go where the pointer puts
-					// them, and nothing rebuilds. A box over the whole area for
-					// each node would take every press, so only the topmost node
-					// could be dragged; what the pointer is after is the node's
-					// own face.
-					// Draggable reads the signal's bindings, so it goes to rest
-					// with the same spring an app would use.
-					// The node swells with the growth, so its size is read when
-					// the box is styled; mc.Point takes a plain number.
+					// 节点承载拖拽，标签用同 offset pose 跟随，不重建。
+					// 整区 box 会抢所有 press，仅顶层可拖；须拖节点本体。
+					// Draggable 读 signal 绑定，落点用同款弹簧。
+					// 节点随 growth 胀大，样式时读尺寸；mc.Point 用常数 d。
 					d := t.Space(4)
 					size := func() float32 { return d * g.Get() }
 					node := mc.Point(ps[nodeAt][0], ps[nodeAt][1], d, d).
@@ -132,8 +116,7 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 							if b.W <= 0 || b.H <= 0 {
 								return
 							}
-							// Nudge through the pose, the same route a drag
-							// takes: no rebuild, so focus stays on the node.
+							// 经 pose 微调，与拖拽同路；不重建，焦点留节点。
 							at := offs[nodeAt].Peek()
 							x := max(0.04*b.W, min(0.96*b.W, at.X+fx*b.W))
 							y := max(0.04*b.H, min(0.96*b.H, at.Y+fy*b.H))
@@ -141,15 +124,12 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 							landed(nodeAt)
 						})
 					}
-					// A press that drags the node is no click, so picking
-					// needs no guard against a finished drag.
+					// 拖节点的 press 非点击，选中无需防拖结束误触。
 					node.OnClick(func() { choose(root, picked, nodeAt, "NetworkGraph") })
 					hover := ui.NewSignal(false)
 					node.OnHover(func(in bool) { hover.Set(in) })
-					// Ink dims the others while one is picked; the border
-					// lights on hover or pick. Both are bindings that read
-					// the signals, so a pick or a hover rides through
-					// without a rebuild.
+					// 选中时其他节点变淡；悬停或选中亮边。皆绑定读 signal，
+					// 选中/悬停无需重建。
 					ink := ui.AnimateColorTo(func() s.Color {
 						ink := tone(t, nodeAt)
 						if at := picked.Get(); at >= 0 && at != nodeAt {
@@ -164,8 +144,7 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 						return s.Color{}
 					}), s.Background(ink.Get))
 					mc.Anchor(ps[nodeAt][0], ps[nodeAt][1], s.Center, s.Start, func() {
-						// The label rides the drag as a pose of its own, reading
-						// the same offset the node's Draggable writes.
+						// 标签用独立 pose 跟拖，读 Draggable 写的同 offset。
 						kit.Muted(name).Style(
 							s.NoWrap(true),
 							s.FontSize(t.Rem(0.75)),

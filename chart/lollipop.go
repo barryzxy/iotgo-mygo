@@ -12,7 +12,7 @@ import (
 // LollipopOptions 用于配置 Lollipop。
 type LollipopOptions = LineOptions
 
-// Lollipop draws a stem up to a dot per label.
+// Lollipop 每标签画茎到圆点。
 func Lollipop(label string, labels []string, vs []float64, at *int, o LollipopOptions) ui.Element {
 	c := ui.Current()
 	values("Lollipop", label, labels, vs)

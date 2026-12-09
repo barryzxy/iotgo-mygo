@@ -14,7 +14,7 @@ import (
 // PopulationOptions 用于配置 Population。
 type PopulationOptions = LineOptions
 
-// Population sets two bars back to back per group.
+// Population 每组背靠背双柱。
 func Population(label string, groups []string, left, right Series, at *int, o PopulationOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table("Population", label, groups, []Series{left, right})

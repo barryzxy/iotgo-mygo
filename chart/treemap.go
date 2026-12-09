@@ -20,7 +20,7 @@ type cell struct {
 	kids       []int
 }
 
-// Treemap nests rectangles by value; at indexes nodes.
+// Treemap 按值嵌套矩形；at 索引节点。
 func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(roots) == 0 {

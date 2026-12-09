@@ -13,15 +13,14 @@ import (
 
 // CSVPreviewOptions 用于配置 CSVPreview。
 type CSVPreviewOptions struct {
-	// Header names the switch; Column takes the number.
+	// Header 命名表头开关；Column 接收列号。
 	Header, Column, Empty string
 	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
-// CSVPreview tables CSV text; a switch sets the header. The text is the
-// host's, read again as it changes: a preview handed its text as a value
-// would keep showing the first text in 1.0, where a view is built once.
+// CSVPreview 表格化 CSV；开关定表头。text 归宿主，变更时再读；
+// 1.0 若把 text 当值传入会一直显示首段。
 func CSVPreview(label string, text *string, header *bool, o CSVPreviewOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || text == nil || header == nil {
@@ -32,9 +31,8 @@ func CSVPreview(label string, text *string, header *bool, o CSVPreviewOptions) u
 	def(&o.Empty, "No rows")
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup).Label(label)
-	// heads and body read the switch and the text as they paint: the table is
-	// made anew when the first row either names the columns or becomes a row,
-	// and when the text itself changes.
+	// 绘制时 heads/body 读开关与 text；首行定列或变正文、
+	// 或 text 变时重建表。
 	heads, bodySig := host(header), host(text)
 	type preview struct {
 		text  string
@@ -75,8 +73,7 @@ func CSVPreview(label string, text *string, header *bool, o CSVPreviewOptions) u
 	})
 }
 
-// bodyRows lays the preview's rows out: the body of a table, its cells read
-// from the parsed records.
+// bodyRows 排布预览行：表体单元格来自解析记录。
 func bodyRows(table ui.Element, n int, h float32, rows [][]string, cols []Column) {
 	body(table, n, h, picks{}, func(i int) {
 		line(hovered(nil), cols, nil, func(col int) { ui.Text(rows[i][col]).Style(s.SingleLine(true)) })

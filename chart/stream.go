@@ -8,7 +8,7 @@ import (
 // StreamOptions 用于配置 Stream。
 type StreamOptions = LineOptions
 
-// Stream stacks areas around a center line.
+// Stream 沿中线堆叠面积。
 func Stream(label string, labels []string, series []Series, at *int, o StreamOptions) ui.Element {
 	return lines(label, labels, series, at, look{curve: mc.CurveMonotone, fill: true, stack: true, center: true,
 		h: o.Height, format: o.Format, comp: "Stream"})

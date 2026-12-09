@@ -15,7 +15,7 @@ type Node struct {
 	Children []Node
 }
 
-// CheckTree cascades checks; checked holds leaf paths.
+// CheckTree 级联勾选；checked 存叶子路径。
 func CheckTree(label string, nodes []Node, checked *ui.Set[string]) ui.Element {
 	c := ui.Current()
 	if label == "" || len(nodes) == 0 || checked == nil {
@@ -23,7 +23,7 @@ func CheckTree(label string, nodes []Node, checked *ui.Set[string]) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Role(ui.RoleTree).Label(label)
-	// leaves lists the leaf paths under n.
+	// leaves 列出 n 下各叶子路径。
 	var leaves func(n Node, path string) []string
 	leaves = func(n Node, path string) []string {
 		if len(n.Children) == 0 {
@@ -45,9 +45,8 @@ func CheckTree(label string, nodes []Node, checked *ui.Set[string]) ui.Element {
 		for _, n := range ns {
 			path := at + n.Label
 			all := leaves(n, path)
-			// Every box counts its own leaves as the set changes, so a parent
-			// under a child the user ticked turns mixed on its own: a view is
-			// built once in 1.0 and nothing re-reads the set for it.
+			// 各框随集合变化自计叶子，父节点可自变 mixed；
+			// 1.0 只装配一次，不会为它重读集合。
 			got := ui.NewMemo(func() int {
 				k := 0
 				for _, p := range all {
