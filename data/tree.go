@@ -54,6 +54,17 @@ type TreeOptions struct {
 	// is more than choosing it; a chooser wants the choice alone and leaves
 	// this nil, and the tree then opens and shuts the folder itself.
 	Tap func(key string)
+	// Picked hands the host a leaf row's choice, by click or by key: the
+	// tree marks the row chosen and nothing more — what reading that note
+	// means is the host's business. A view assembled once cannot watch the
+	// chosen pointer it passed in, so a host that opens files from a tree
+	// needs this hook and not a frame boundary. Folder rows are Tap's.
+	Picked func(key string)
+	// Folded reports an arrow's turn: the set already changed, and the
+	// host that lists a shut folder without what is inside it owes a
+	// re-flatten to show the rows the fold reveals. A host whose items
+	// carry every child needs nothing here — the tree walks them itself.
+	Folded func(key string, open bool)
 	// Drag names the value a row carries when the pointer drags it out;
 	// nil leaves that row where it stands. The host chooses what that
 	// value is, and gets it back at Drop. It goes on the list's own row,
@@ -218,6 +229,10 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 			}
 			list := VirtualList(label, len(rows), idx, func(i int, r ui.ListRow) {
 				it := rows[i].item
+				// 无障碍：行本身要说得出自己是树里的一项，名字就是 item.Name；
+				// 否则屏幕阅读器只能听见一串 list item 却没有层级，测试也没办法
+				// 用 ui.RoleTreeItem + 名字定位到具体那一行。
+				r.Element().Role(ui.RoleTreeItem).Label(it.Name)
 				glyph := it.Icon
 				if glyph == "" {
 					if it.Folder {
@@ -235,12 +250,45 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 						r.Element().ContextMenu(build)
 					}
 				}
+				// What the row means runs on the click, not on the press that
+				// chose it: a press may still drag the row out, and an action
+				// taken as it goes down would rebuild the column under the
+				// drag it just began (a folder folded on its own press takes
+				// the drag source's node away with the rows). 1.0 reports a
+				// choice as the press lands, so the cursor still moves then;
+				// the action lands as the pointer is let go, as Clicked did
+				// before 1.0, and a drag never answers as a click.
+				r.Element().OnClick(func() {
+					sel.Set(it.Key)
+					// The arrow folds a branch; a row's click answers another
+					// question. A browser opens the folder it lands on, and only
+					// a host that knows what a folder means to it can say so —
+					// hence Tap.
+					if it.Folder {
+						if o.Tap != nil {
+							o.Tap(it.Key)
+						} else if it.foldable() {
+							toggle(open, it.Key)
+							if o.Folded != nil {
+								o.Folded(it.Key, open.PeekHas(it.Key))
+							}
+							root.SetChanged()
+						}
+					} else if o.Picked != nil {
+						o.Picked(it.Key)
+					}
+					kit.Log("Tree", "clicked", "key", it.Key)
+				})
 				// Kids counts as well: a shut folder whose children the host did
 				// not carry this frame still has to say it can be opened. A row
 				// borrows its indent and arrow from the helper every tree here
 				// uses; everything after the arrow belongs to the row itself.
 				branch(root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
-					it.foldable(), open, decorate(it), func() {
+					it.foldable(), open, decorate(it), func(key string, isOpen bool) {
+						if o.Folded != nil {
+							o.Folded(key, isOpen)
+						}
+					}, func() {
 						text := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center))
 						if o.RowHeight > 0 {
 							text.Style(s.Height(o.RowHeight))
@@ -263,24 +311,14 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 				DragRows:   dragRows,
 				// The list reports the row the user chose; the key is what the
 				// host keeps, so a column rebuilt for another filter stands the
-				// cursor on the same row again.
+				// cursor on the same row again. Choosing is all it does: the
+				// row's own click (above) carries what the key means.
 				Picked: func(i int) {
 					if !valid(i, len(rows)) {
 						return
 					}
 					it := rows[i].item
 					sel.Set(it.Key)
-					// The arrow folds a branch; a row's click answers another question.
-					// A browser opens the folder it lands on, and only a host that
-					// knows what a folder means to it can say so — hence Tap.
-					if it.Folder {
-						if o.Tap != nil {
-							o.Tap(it.Key)
-						} else if it.foldable() {
-							toggle(open, it.Key)
-						}
-						root.SetChanged()
-					}
 					kit.Log("Tree", "chose", "key", it.Key, "depth", rows[i].depth)
 				},
 			})
