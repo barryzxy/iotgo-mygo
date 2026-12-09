@@ -85,7 +85,7 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 				})
 			})
 		})
-		progressBar(func() float64 { return float64(used) / float64(total) }, ink())
+		progressBar(func() float64 { return float64(used) / float64(total) }, ink)
 	})
 	return root, upgrade
 }

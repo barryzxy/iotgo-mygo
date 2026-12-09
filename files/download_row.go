@@ -61,7 +61,7 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 				ink = style.Palette.Success
 			}
 			// progress 是入参快照，本件没有自己的进度信号，槽就直接落在这个数上。
-			progressBar(func() float64 { return progress }, ink)
+			progressBar(func() float64 { return progress }, func() style.Color { return ink })
 			ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
 				if done {
 					ui.Icon(icon.Must("circle-check")).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.Success))

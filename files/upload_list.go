@@ -95,7 +95,7 @@ func UploadList(label string, uploads *[]UploadItem, o UploadListOptions) ui.Ele
 							ink = s.Palette.Success
 						}
 						// 进度是这一轮装配时的快照：宿主想让它动，得推一个新的列表。
-						progressBar(func() float64 { return u.Progress }, ink)
+						progressBar(func() float64 { return u.Progress }, func() s.Color { return ink })
 						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 							sizeText(uploaded(u)).Style(s.FontSize(t.Rem(0.7)))
 							kit.Muted(o.Of).Style(s.FontSize(t.Rem(0.7)))

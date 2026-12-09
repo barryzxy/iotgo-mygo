@@ -63,9 +63,12 @@ func Starred(label string, list []FileItem, starred *[]bool, o StarredOptions) u
 							kit.Muted(f.Path).Style(style.FontSize(t.Rem(0.7)), style.Width(style.Fill), style.SingleLine(true))
 						}
 					})
-					name := o.Star + " " + f.Name
-					if on() {
-						name = o.Unstar + " " + f.Name
+					// 叫法随状态换：Label 收 getter 就跟着 on 走，不必等整行重装配。
+					name := func() string {
+						if on() {
+							return o.Unstar + " " + f.Name
+						}
+						return o.Star + " " + f.Name
 					}
 					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Checked(on))
 					bHot := kit.Hover(

@@ -84,7 +84,7 @@ func ZipList(label string, entries []ZipEntry, opened *int, o ZipListOptions) ui
 							detail := func(name string, bytes int64, share float64, ink s.Color) {
 								ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 									kit.Muted(name).Style(s.FontSize(t.Rem(0.75)), s.Width(t.Space(20)), s.NoShrink(true))
-									ui.Box().Style(s.Grow(1)).Children(func() { progressBar(func() float64 { return share }, ink) })
+									ui.Box().Style(s.Grow(1)).Children(func() { progressBar(func() float64 { return share }, func() s.Color { return ink }) })
 									sizeText(bytes).Style(s.FontSize(t.Rem(0.75)), s.Width(t.Space(14)), s.NoShrink(true))
 								})
 							}

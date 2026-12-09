@@ -223,11 +223,14 @@ func sizeText(size int64) ui.Element {
 // 只能由信号交付，补间才有目标可追。调用点手上若只有个快照，传 func() float64 { return v }
 // 就行，槽直接落在快照上——旧的元素级 AnimateTo 在这种情形下本来也无处可动。
 //
-// 绘制里读的是 Peek：补间自己会索要帧，绘制只需要拿当下这一帧的值，若在 Draw 里 Get 就
-// 变成「绘制订阅样式绑定」，那是 mygo vet 判错的形状。
-func progressBar(value func() float64, color style.Color) ui.Element {
+// 颜色同理收成取值函数：它会随「已升级」这类状态换色，装配时读一次就冻住了。
+//
+// 绘制里读的是 Peek / Untrack：补间自己会索要帧，绘制只需要拿当下这一帧的值，若在 Draw 里
+// Get 就变成「绘制订阅样式绑定」，那是 mygo vet 判错的形状。
+func progressBar(value func() float64, color func() style.Color) ui.Element {
 	c := ui.Current()
-	v0 := value()
+	// 校验只问这一次，取它走 Untrack：装配体里直接调用会被 1.0 记成「读一次就再也不跟」。
+	v0 := ui.Untrack(value)
 	if v0 < 0 || v0 > 1 || math.IsNaN(v0) || math.IsInf(v0, 0) {
 		panic("files: progress must be in [0,1]")
 	}
@@ -235,7 +238,7 @@ func progressBar(value func() float64, color style.Color) ui.Element {
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
 	w := ui.AnimateTo(func() float32 { return float32(value()) }, ui.Smooth)
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w.Peek(), H: r.H}, color, 999)
+		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w.Peek(), H: r.H}, ui.Untrack(color), 999)
 	}))
 	return bar
 }
