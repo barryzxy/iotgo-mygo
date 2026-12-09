@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
@@ -30,12 +31,12 @@ func SubmitButton(label string, state func() SubmitState) ui.Element {
 	// where the state is read, which is the frame the app first hands over a
 	// value the button cannot show.
 	//
-	// A watch runs its apply once at mount, and the state a button is made
-	// under is not a change it should announce, so the mount itself is what
-	// the watch skips. Reading the state out here in the body would be worse
-	// than noise: it is read once and followed by nothing.
-	var mounted bool
-	ui.Watch(func() SubmitState {
+	// kit.WhenMoved rather than ui.Watch: a watch applies once on the pass
+	// that assembled the button, and the state it was made under is not a
+	// change to announce. The old hand-rolled flag did the same job, but it
+	// was one more local to remember; WhenMoved compares against the last
+	// pass, so a host that rebuilds the page stays silent too.
+	kit.WhenMoved(func() SubmitState {
 		cur := state()
 		switch cur {
 		case SubmitIdle, SubmitLoading, SubmitSuccess, SubmitError:
@@ -44,10 +45,6 @@ func SubmitButton(label string, state func() SubmitState) ui.Element {
 		}
 		return cur
 	}, func(cur, _ SubmitState) {
-		if !mounted {
-			mounted = true
-			return
-		}
 		switch cur {
 		case SubmitSuccess:
 			sound.Play(sound.Success)

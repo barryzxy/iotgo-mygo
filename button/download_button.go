@@ -23,10 +23,13 @@ func progressButton(label string, progress any) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	shown := ui.AnimateTo(func() float32 { return float32(validateProgress()) }, ui.Snappy)
 
-	// Crossing full is heard once, which is what an edge is for: the watch
-	// says the value it moved from, so no flag has to be kept.
-	ui.Watch(func() bool { return validateProgress() >= 1 }, func(at, was bool) {
-		if at && !was {
+	// Crossing full is heard once, which is what an edge is for. It has to
+	// be kit.WhenMoved rather than ui.Watch though: progress comes from the
+	// app, so a button assembled on a finished download is already full, and
+	// the zero ui.Watch hands as "before" reads that as a crossing it just
+	// made — one chime per rebuild of the page.
+	kit.WhenMoved(func() bool { return validateProgress() >= 1 }, func(at, _ bool) {
+		if at {
 			sound.Play(sound.Success)
 		}
 	})

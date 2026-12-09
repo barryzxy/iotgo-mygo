@@ -49,9 +49,12 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 			}
 		})
 	})
-	ui.Watch(openSig.Get, func(v, was bool) {
+	// 关掉才响那一声（点开的那声在 OnClick 里）。写回 *open 只需要在真的翻了的时候做，
+	// 装配那一趟 openSig 就是按 *open 播的种子，两边本来就一致；比零值反倒让宿主每重装配
+	// 一轮白写一次、还顺手把 root 弄脏。
+	kit.WhenMoved(openSig.Get, func(v, _ bool) {
 		*open = v
-		if was && !v {
+		if !v {
 			sound.Play(sound.Close)
 			kit.Log("DropdownButton", "dismissed")
 		}
