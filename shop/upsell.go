@@ -66,10 +66,12 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 							return style.Of(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx), style.ScaleX(s), style.ScaleY(s))
 						}
 						b.Children(func() {
+							// 缩放随 pop 逐帧变，交给 Dynamic 让属性自己重算：在 Show 的分支里
+							// eager 读 pop 会被 1.0 记成「读一次就再也不跟」，整颗图标就不弹了。
 							ui.Show(on, func() {
-								ui.Icon(icon.Must("check")).Style(iconStyle()).ContentTransition(ui.ContentTransition{})
+								ui.Icon(icon.Must("check")).Style(style.Dynamic(iconStyle)).ContentTransition(ui.ContentTransition{})
 							}, func() {
-								ui.Icon(icon.Must("plus")).Style(iconStyle()).ContentTransition(ui.ContentTransition{})
+								ui.Icon(icon.Must("plus")).Style(style.Dynamic(iconStyle)).ContentTransition(ui.ContentTransition{})
 							})
 						})
 					})

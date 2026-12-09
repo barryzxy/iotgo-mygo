@@ -221,7 +221,8 @@ func moneyText(value float64, currency string) string {
 		panic("shop: money needs a currency and nonnegative value")
 	}
 	o := i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2}
-	return currency + " " + i18n.FormatNumber(c.Region().Get().FormatLocale(c.Locale()), value, o)
+	// 区域只决定这一串数字怎么排版，装配期问一次就够，取它走 Peek。
+	return currency + " " + i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), value, o)
 }
 
 // addButton is an accent pill for "add"-style actions; hover darkens it via

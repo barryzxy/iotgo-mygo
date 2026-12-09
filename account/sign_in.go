@@ -51,7 +51,9 @@ func SignIn(value *Credentials, providers []string, action *string, o SignInOpti
 		}
 		return o.Error
 	}
-	errSig := ui.NewSignal(errText())
+	// 这一份是起手的错误文字，取它走 Untrack：errText 读的是宿主的信号，装配体里直接
+	// Get 会被记成「读一次就再也不跟」，而真正跟着走的是下面那条 Watch / onFrame。
+	errSig := ui.NewSignal(ui.Untrack(errText))
 	errCue := func(e, was string) {
 		if e != "" && e != was {
 			sound.Play(sound.Error)

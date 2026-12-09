@@ -66,7 +66,9 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 		})
 		ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 		row(o.Delete, o.DeleteNote, func() {
-			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(armed.Get())
+			// Disabled 收取值函数：武装之后那颗按钮要立刻变灰，装配时读一次的话它
+			// 会一直停在「可点」上（1.0 也会把这一读记成读一次就再也不跟）。
+			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(armed.Get)
 			b.OnClick(func() {
 				if !armed.Get() {
 					armed.Set(true)

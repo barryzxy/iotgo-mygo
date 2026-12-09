@@ -66,7 +66,8 @@ func StoreLocator(stores []Store, picked *ui.Signal[string], o StoreLocatorOptio
 		m := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(44))).Key("map")
 		// shown is unwrapped, so the map pans the short way: unlike the latitude, the
 		// longitude is a fold across picks and has to keep the angle it reached.
-		shown := aim().Lng
+		// 起点取快照：经纬度各自有补间与 Watch 推着走，装配这一下不该挂订阅。
+		shown := ui.Untrack(aim).Lng
 		lat := ui.AnimateTo(func() float32 { return float32(aim().Lat) }, ui.Smooth)
 		lng := ui.NewAnimated(float32(shown), ui.Smooth)
 		ui.Watch(picked.Get, func(_, _ string) {

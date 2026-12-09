@@ -54,7 +54,8 @@ func ReadyCheck(others []Seat, ready *bool, o ReadyCheckOptions) ui.Element {
 				if all {
 					kit.Arrive(kit.Chip(o.All, s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 				} else {
-					kit.Chip(fmt.Sprintf(o.Count, numReady(), total), s.Palette.Warning)
+					// 计数走 getter：别人加入时这一行也跟着变，不必等 all 翻转才重装配。
+					kit.Chip(func() string { return fmt.Sprintf(o.Count, numReady(), total) }, s.Palette.Warning)
 				}
 			})
 		})

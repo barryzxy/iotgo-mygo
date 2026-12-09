@@ -129,7 +129,7 @@ func tile[M ui.StringValue, C style.ColorValue](mark M, ink C, size float32, lit
 	return box.Children(func() {
 		ui.Icon(func() *ui.SVG { return icon.Must(readMark()) }).
 			Style(style.Width(size*0.5), style.Height(size*0.5), style.NoShrink(true)).
-			ContentTransition(ui.ContentTransition{}).Key(readMark())
+			ContentTransition(ui.ContentTransition{}).Key(ui.Untrack(readMark))
 	})
 }
 
@@ -216,7 +216,7 @@ func round[L, M ui.StringValue](label L, mark M, size float32, bg, ink style.Col
 	return b.Children(func() {
 		ui.Icon(func() *ui.SVG { return icon.Must(readMark()) }).
 			Style(style.Width(size*0.45), style.Height(size*0.45), style.NoShrink(true)).
-			ContentTransition(ui.ContentTransition{}).Key(readMark())
+			ContentTransition(ui.ContentTransition{}).Key(ui.Untrack(readMark))
 	})
 }
 

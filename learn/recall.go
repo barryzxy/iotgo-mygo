@@ -51,7 +51,7 @@ func Recall(due [4]string, grade *int, o RecallOptions) ui.Element {
 				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return ink.Mix(t.AccentText, unit(on())) }, ui.Snappy).Get))
 				kit.Stagger(row, b, i).Children(func() {
 					ui.Text(name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
-					ui.Text(due[i]).Style(s.FontSize(t.Rem(0.66)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true), s.TextColor(t.TextMuted.Mix(t.AccentText, unit(on()))))
+					ui.Text(due[i]).Style(s.FontSize(t.Rem(0.66)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true), s.TextColor(func() s.Color { return t.TextMuted.Mix(t.AccentText, unit(on())) }))
 				})
 				b.OnClick(func() {
 					// 同一档再点一次不该再响一声，所以拿当前值判断，而不是装配期的那份。

@@ -58,7 +58,8 @@ func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Eleme
 		}
 		return sum
 	}
-	if !finite(due()) {
+	// 只校验这一下，取它走 Untrack：装配体里的读数不算订阅，金额跟着 done 走的是下面那些绑定。
+	if !finite(ui.Untrack(due)) {
 		panic("finance: Bills total overflows")
 	}
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)

@@ -85,11 +85,15 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 	})
 	root.Children(func() {
 		ui.DynamicOn(gen.Get, func(int) {
+			// 这一轮只为画得像：remain 里读 since，走 Untrack 取快照，秒针靠上面那条
+			// Effect 推着重绘，body 里挂订阅只会让每 250ms 多重建一次整排。
+			at := func(i int) time.Duration { return ui.Untrack(func() time.Duration { return remain(i) }) }
+			flag := ui.Untrack(flagged)
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				for i := range 2 {
 					on := *turn == i
-					low := remain(i) < 10*time.Second
-					out := remain(i) == 0 && flagged() && on
+					low := at(i) < 10*time.Second
+					out := at(i) == 0 && flag && on
 					ink := s.Palette.Accent
 					switch {
 					case out:
@@ -97,12 +101,12 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 					case low:
 						ink = s.Palette.Warning
 					}
-					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Press, o.Names[i])).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(t.Space(30)), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius*1.5)).Disabled(flagged() || *turn == 1-i)).Key(i)
+					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Press, o.Names[i])).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(t.Space(30)), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius*1.5)).Disabled(flag || *turn == 1-i)).Key(i)
 					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(ink, unit(on)) }, ui.Snappy).Get))
 					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.AccentText, unit(on)) }, ui.Snappy).Get))
 					b.Children(func() {
 						ui.Text(o.Names[i]).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.MaxWidth(t.Space(30)), s.SingleLine(true))
-						text := tenths(remain(i))
+						text := tenths(at(i))
 						if out {
 							text = o.Flag
 						}
@@ -123,7 +127,7 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 				}
 			})
 			p := kit.Press(ui.ButtonBase().Label(o.Pause).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true)).
-				Disabled(*turn < 0 || flagged()))
+				Disabled(*turn < 0 || flag))
 			p.OnHover(func(in bool) { pHot.Set(in) })
 			p.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(pHot.Get())) }, ui.Snappy).Get))
 			p.Children(func() {

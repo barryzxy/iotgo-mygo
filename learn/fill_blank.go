@@ -84,7 +84,8 @@ func FillBlank(before, after, answer string, text *string, checked *bool, o Fill
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			ui.Show(done.Get, func() {
 				mark, word := "circle-x", fmt.Sprintf(o.Wrong, answer)
-				if good() {
+				// 对错是判卷时那张快照，Show 只按 done 重建，这里读它走 Untrack。
+				if ui.Untrack(good) {
 					mark, word = "circle-check", o.Right
 				}
 				note := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(func() s.Color { return ink() }))

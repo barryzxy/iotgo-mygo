@@ -33,7 +33,8 @@ func IncomingCall(caller string, accepted, declined *bool, o IncomingCallOptions
 	// The rings ask for frames while they move, so an answered call stops the
 	// loop rather than let it spin behind a hidden animation.
 	ring := ui.Loop(1500*time.Millisecond, ui.Linear)
-	if done() {
+	// 起手那一下的应答状态取快照：之后变没变由下面那条 Watch 管，装配期不该挂订阅。
+	if ui.Untrack(done) {
 		ring.Stop()
 	} else {
 		ui.Watch(done, func(v, _ bool) {

@@ -117,7 +117,8 @@ func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
 		ui.DynamicOn(sel.Get, func(string) {
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Key("list")
 			list.Children(func() {
-				rows := shown()
+				// 筛选是 DynamicOn 的入参，重建已经由它触发；这里读它走 Untrack。
+				rows := ui.Untrack(shown)
 				if len(rows) == 0 {
 					ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6), 0)).Children(func() {
 						glyph("briefcase", 28).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))

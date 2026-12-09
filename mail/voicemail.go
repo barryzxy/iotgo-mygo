@@ -126,7 +126,8 @@ func wave(m VoiceMessage, play *ui.Signal[int], i int) {
 	// plays and stops where it is, so a paused card asks for no frames.
 	frames := []ui.Keyframe{{Value: 0}, {At: max(length, time.Millisecond), Value: 1, Ease: ui.Linear}}
 	head := ui.Loop(length, ui.Linear)
-	if !on() {
+	// 起手该不该跑取快照：之后的开停由下面那条 Watch 管。
+	if !ui.Untrack(on) {
 		head.Stop()
 	}
 	ui.Watch(on, func(v, _ bool) {
