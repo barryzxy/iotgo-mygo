@@ -113,20 +113,35 @@ func inked(tt *ui.Tester, x int, y0, y1 float32) bool {
 	return false
 }
 
-func TestSectionDividerGrows(t *testing.T) {
+// 发丝一帧就画满，而且自己不要帧：它不做进场，所以既不会在页面第一次装配时闪一下，
+// 也不会在宿主反复重装配时跟着重播。回归的是右栏横线「不停渲染」——宿主连着端口时
+// 每半秒推一格 rev，进场挂在装配上就是每半秒从左刷到右。
+func TestSectionDividerIsStatic(t *testing.T) {
+	rev := ui.NewSignal(0)
 	tt := ui.NewTester(func() {
-		Section("Title", func() { ui.Text("Body") })
+		ui.DynamicOn(rev.Get, func(int) {
+			Section("Title", func() { ui.Text("Body") })
+		})
 	}, 300, 200)
+	tt.Frame()
 	title, body := find(t, tt, "Title"), find(t, tt, "Body")
 	if body.Y <= title.Y {
 		t.Fatal("body above title")
 	}
-	if inked(tt, 280, title.Y+title.H, body.Y-1) {
-		t.Error("divider drawn before it grew")
-	}
-	settles(t, tt, "Section divider")
 	if !inked(tt, 280, title.Y+title.H, body.Y-1) {
-		t.Error("divider never reached the right edge")
+		t.Error("divider does not reach the right edge")
+	}
+	if framePending(tt) {
+		t.Error("the divider asks for frames before anything moved it")
+	}
+	// 重装配一轮：发丝还是那条，不该又动起来，也不该塌成空白。
+	rev.Set(1)
+	tt.Frame()
+	if framePending(tt) {
+		t.Error("rebuilding the section replayed its divider")
+	}
+	if !inked(tt, 280, title.Y+title.H, body.Y-1) {
+		t.Error("rebuilding left the divider blank")
 	}
 	quiet(t, tt)
 }

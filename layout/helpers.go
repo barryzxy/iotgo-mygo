@@ -26,13 +26,3 @@ var collapseMotion = s.Of(
 	s.Exit(s.Collapse(true)),
 	ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}),
 )
-
-func growScaleX() s.Attr {
-	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	return s.ScaleX(func() float32 { return grow.Get() })
-}
-
-func growScaleY() s.Attr {
-	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	return s.ScaleY(func() float32 { return grow.Get() })
-}

@@ -12,14 +12,14 @@ type DividerOptions struct {
 	Label string
 }
 
-// Divider is a hairline, labeled or not, growing from center.
+// Divider is a hairline, labeled or not. Like Section's rule it does not grow
+// in: 见 section.go，那条注释记的就是这段进场被反复重播的回归。
 func Divider(o DividerOptions) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
 		hair := func(key string) {
-			line := ui.Box().Key(key).Style(s.Grow(1), s.Basis(0), s.Height(1), s.Background(s.Palette.Border))
-			line.Style(growScaleX(), s.ScaleY(1))
+			ui.Box().Key(key).Style(s.Grow(1), s.Basis(0), s.Height(1), s.Background(s.Palette.Border))
 		}
 		hair("start")
 		if o.Label != "" {

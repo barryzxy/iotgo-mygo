@@ -60,7 +60,9 @@ func TestDivider(t *testing.T) {
 			Divider(DividerOptions{})
 		})
 	}, 300, 200)
-	settles(t, tt, "Divider growth")
+	if framePending(tt) {
+		t.Error("a divider that was just built asks for frames")
+	}
 	if !tt.HasText("or") {
 		t.Error("label missing")
 	}
@@ -75,7 +77,9 @@ func TestVDivider(t *testing.T) {
 			ui.Text("Right")
 		})
 	}, 300, 200)
-	settles(t, tt, "VDivider growth")
+	if framePending(tt) {
+		t.Error("a divider that was just built asks for frames")
+	}
 	if find(t, tt, "Right").X <= find(t, tt, "Left").X {
 		t.Error("divider disturbed the row")
 	}
