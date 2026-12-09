@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GarageOptions word the door; OpenDoor and CloseDoor take the name.
+// GarageOptions 使用单词“door”；OpenDoor 和 CloseDoor 使用名称。
 type GarageOptions struct{ Open, Closed, Opening, Closing, OpenDoor, CloseDoor string }
 
-// Garage opens and closes a garage door; cue Toggle.
+// 车库打开和关闭车库门；提示“切换”。
 func Garage(name string, open *bool, o GarageOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || open == nil {

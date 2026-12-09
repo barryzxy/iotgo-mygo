@@ -7,23 +7,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// rowView is one of a node's rows as the screen shows it: its label, what
-// comes after it, and the state its tag reports.
+// rowView 是屏上节点一行：标签、后续内容及 tag 所报状态。
 type rowView struct {
 	label string
 	text  string
 	state State
-	// tag is what the row reads, its own or the node's, which is how the
-	// lamp it wears can ask the same tag again as the values move.
+	// tag 为该行读取的 tag（自有或节点 tag），灯可随值更新再问同一 tag。
 	tag   string
 	kind  RowKind
 	color style.Color
 	trend []float64
 }
 
-// nodeView is a node's content worked out once a build, from its own tag and
-// its rows'. A screen asks its data here rather than in a paint, which runs
-// again for every frame.
+// nodeView 是一次构建算出的节点内容，来自节点与各行的 tag。画面在此取数而非 paint 内，paint 每帧可多次运行。
 type nodeView struct {
 	own     State
 	state   State
@@ -31,11 +27,7 @@ type nodeView struct {
 	rows    []rowView
 }
 
-// contentOf asks the data for a node and its
-// rows. A row with no tag of its
-// own shows the node's, which is how a stage's four lamps can share one
-// answer. bg is the canvas the screen sits on, which a faceless node's text
-// has to read against.
+// contentOf 向数据源查询节点与其行。行无自有 tag 时显示节点的，使四级四个灯可共享一答。bg 为画面画布，无面节点文字须对其可读。
 func contentOf(n *Node, pal Palette, v *values, bg style.Color) nodeView {
 	np := pal.Node(n.Style, n.Shape, bg)
 	self := v.value(n.Tag)
@@ -70,9 +62,7 @@ func contentOf(n *Node, pal Palette, v *values, bg style.Color) nodeView {
 	return out
 }
 
-// describe is what a state says in words, for a node's accessible
-// description. The screen's own labels come from the app; these do not, so
-// the app hands them over as Labels.
+// describe 为状态的文字表述，供节点可访问描述。画面自有标签由应用提供；此处不由，应用以 Labels 传入。
 func describe(st State, l Labels) string {
 	switch st {
 	case StateOff:
@@ -89,10 +79,7 @@ func describe(st State, l Labels) string {
 	return l.NoData
 }
 
-// about is what a node tells assistive technology about its condition. A
-// quality the app marked is the more important fact than the state it was
-// marked on: an operator who forced a value wants to hear that, not that
-// the lamp is green.
+// about 为节点向辅助技术自述的状况。应用标记的品质比其上的状态更重要：强置值应听到强置而非灯绿。
 func about(st State, q uint8, l Labels) string {
 	if word := qualityWord(q, l); word != "" {
 		return word
@@ -100,14 +87,10 @@ func about(st State, q uint8, l Labels) string {
 	return describe(st, l)
 }
 
-// buildNode places one node on the canvas. Its outline is painted and asked
-// about from the same geometry, so a triangle is only hit where it is
-// drawn; its name, rows and lamps are native text, which keeps the theme,
-// the tooltip and assistive technology for free.
+// buildNode 在画布上放置一节点。轮廓绘制与命中同一几何，三角只在绘制处可点；名、行与灯为原生文本，自带 theme、tooltip 与可访问性。
 func (s *screen) buildNode(n Node) {
 	box := func() ui.Rect { return nodeRect(n.Box, s.zoomNow()) }
-	// condition is what the node's tag says as the screen is drawn, asked
-	// again as the count the View keeps moves.
+	// condition 为绘制时 tag 所答，View 计数变化时重问。
 	condition := func() nodeView {
 		at := n
 		return contentOf(&at, s.pal, s.valuesNow(), s.bg)
@@ -129,17 +112,14 @@ func (s *screen) buildNode(n Node) {
 			shapeFor(&n, r, face.Radius*s.zoom).paint(p, face.Fill, border, width)
 		})
 	s.shown[n.ID] = el
-	// An answer whose source would not say when it measured it is shown, but
-	// shown as see-through, so it reads as an estimate.
+	// 源未提供测量时刻的答案仍显示，但半透明，读作估计值。
 	el = el.Style(ui.LiveOpacity(func() float32 {
 		if condition().quality == QualityUncertain {
 			return 0.6
 		}
 		return 1
 	}))
-	// A primitive is only hit where it paints, so the corner a triangle
-	// leaves empty belongs to the canvas. A symbol is line art with nothing
-	// to fill its box, so its box is what an operator aims at.
+	// 基元仅命中绘制处，三角空角归画布。符号线稿无填充，按框瞄准。
 	if n.Shape != ShapePath {
 		el = el.HitTest(func(x, y float32, r ui.Rect) bool {
 			return shapeFor(&n, r, np().Radius*s.zoom).contains(x, y)
@@ -151,10 +131,7 @@ func (s *screen) buildNode(n Node) {
 			return about(nv.state, nv.quality, s.labels)
 		}).
 		Style(style.Cursor(style.CursorPointer)).
-		// A node takes the keyboard focus, which is what lets Tab walk the
-		// parts of a screen and Enter do what a press does without anyone
-		// having to reach for the pointer. Only the nodes a screen shows are
-		// built, so only they are walked over.
+		// 节点可获键盘焦点，Tab 可走屏内部件，Enter 同按。仅显示节点被构建，故仅它们入 Tab 序。
 		Focusable().
 		OnHover(func(in bool) { s.enterNode(n, in) }).
 		OnClick(func() {
@@ -169,9 +146,7 @@ func (s *screen) buildNode(n Node) {
 		}
 	}
 	el.Children(func() {
-		// What a node says follows the tag it reads and the size it is drawn
-		// at, so its rows are made again as those move while the node, which
-		// the pointer holds and the keyboard walks, stands.
+		// 节点内容随 tag 与绘制尺寸变，行在 Dynamic 内重做，节点元素本身保持供指针与键盘。
 		ui.Dynamic(func() {
 			nv := condition()
 			s.buildContent(n, nv, np(), s.pal)
@@ -179,11 +154,7 @@ func (s *screen) buildNode(n Node) {
 	})
 }
 
-// buildContent lays a node's name and rows inside it. A frame of a group
-// keeps its title at the top and its
-// own state to itself, as its parts each
-// say theirs; a symbol keeps its name under the art; a stage centers what it
-// has.
+// buildContent 在节点内排列名称与行。组框标题在上且自有状态不归并子项；符号名在图下；级居中排内容。
 func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 	zoom := s.zoomNow()
 	box := nodeRect(n.Box, zoom)
@@ -210,16 +181,13 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 		if n.Title != "" {
 			text := ui.Text(n.Title).Style(style.FontSize(title), style.TextColor(np.Text), style.TextAlign(style.Center))
 			if n.Shape == ShapeGroup {
-				// A frame's name is written across the top of it, as a
-				// legend is, rather than beside the parts it holds.
+				// 框名横贯顶部，如图例，而非挤在子项旁。
 				text = text.Style(style.Width(style.Fill))
 			}
 		}
 		switch {
 		case n.RowLayout == RowBracket && len(nv.rows) > 1:
-			// The bracket and the shares under it are laid over the whole
-			// inside of the frame, so a frame that is not stretched by its
-			// parent still asks for its full width.
+			// 括号与下属均分铺满城框内宽，父级未撑开时仍要满宽。
 			ui.Column().Key("rows").Style(style.Width(style.Fill), style.Gap(gap)).Children(func() {
 				line := max(1, round(pal.PipeWidth*zoom*0.5))
 				ui.Box().Key("bracket").Style(style.Width(style.Fill), style.Height(round(dot*2))).Draw(func(p *ui.Painter, r ui.Rect) {
@@ -227,8 +195,7 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 						p.Line(r.X+seg[0], r.Y+seg[1], r.X+seg[2], r.Y+seg[3], line, pal.Pipe)
 					}
 				})
-				// Each item takes an equal share of the width, which is
-				// what puts the ticks of the bracket over them.
+				// 各项均分宽，使括号刻度对准它们。
 				ui.Row().Key("row").Children(func() {
 					for i, r := range nv.rows {
 						cell := ui.Box().Key(-i-1).Style(style.Grow(1), style.MinWidth(0))
@@ -237,10 +204,7 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 				})
 			})
 		case n.RowLayout == RowGrid && len(nv.rows) > 1:
-			// The rows go over as many columns as the node's width holds, so a
-			// node with more of them than its width can lay in a line keeps
-			// them inside its own frame instead of pushing text over whatever
-			// stands beside it.
+			// 行按节点宽度尽可能多列，避免挤破旁邻。
 			widths := make([]float32, len(nv.rows))
 			for i, r := range nv.rows {
 				widths[i] = rowWidth(r, row, gap, dot)
@@ -269,9 +233,7 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 		stateDot("own", func() State { return stateOf(s.valuesNow().value(n.Tag)) }, pal, dot).Style(style.Position(style.Absolute), style.Left(x), style.Top(y))
 	}
 	if marks(nv.quality) {
-		// The badge keeps clear of the lamp, so a node whose source is down
-		// or whose value was forced by a hand says both from corners of its
-		// own.
+		// 徽章避开灯，源故障或强置时两角各说一事。
 		size := max(7, round(dot*1.7))
 		var taken []Point
 		if lamp != (Point{}) {
@@ -282,11 +244,7 @@ func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 	}
 }
 
-// qualityMark is the badge a value that is not what the plant measured
-// wears: a few slanted lines over a small
-// square, in the color of why it is
-// marked. It says "this number came from somewhere else" without taking
-// the number away.
+// qualityMark 为非实测值佩戴的徽章：小方块上几条斜线，色随标记原因，表示数字来自别处却不抹掉数字。
 func qualityMark(q uint8, pal Palette, size float32) ui.Element {
 	color := pal.Accent
 	switch q {
@@ -305,13 +263,7 @@ func qualityMark(q uint8, pal Palette, size float32) ui.Element {
 		})
 }
 
-// buildRow is one line of a node's list:
-// a lamp and its label, or its label
-// and the number or word its tag reports
-// at the other end. Side by side puts
-// the lamp first and lets the label keep
-// its own width, as the columns of a
-// grid do.
+// buildRow 为节点列表一行：灯与标签，或标签与对端数字/文字。并排时灯在前，标签自宽，同网格列。
 func (s *screen) buildRow(i int, r rowView, size, gap, dot float32, pal Palette, compact bool) {
 	line := ui.Row().Key(i).Style(style.Gap(gap), style.Align(style.Center))
 	if !compact {
@@ -333,25 +285,18 @@ func (s *screen) buildRow(i int, r rowView, size, gap, dot float32, pal Palette,
 	})
 }
 
-// stateDot is a lamp: its color eases to what the tag says, an alarm
-// breathes rather than sits there, and a fine edge of its own keeps it from
-// running into whatever it sits on — dark on a light face, as the reference
-// screens edge their red hearts. at is the state as the tag reports it,
-// asked again as the values behind it move, which is what the color eases
-// between rather than a value fixed when the lamp was made.
+// stateDot 为状态灯：颜色缓动到 tag 所述，报警呼吸而非静止，细边与底下分离——亮面暗边如参考屏红心。at 随值移动重问，颜色在间缓动而非建灯时固定。
 func stateDot(key any, at func() State, pal Palette, size float32) ui.Element {
 	d := ui.Box().Key(key).Style(style.Width(size), style.Height(size)).Style(style.Radius(size / 2))
 	d = d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return pal.StateColor(at()) }, ui.Snappy).Get), style.BorderWidth(max(1, round(size/12))), style.BorderColor(pal.DotBorder))
 	st := at()
 	if st == StateAlarm || st == StateFault {
-		// An alarm breathes to be noticed; a fault, whose color is already
-		// the alarm's mixed with the warning's, flashes quicker than it.
+		// 报警慢呼吸引人注意；故障色已混警色与警告色，闪得更快。
 		period := 1200 * time.Millisecond
 		if st == StateFault {
 			period = 700 * time.Millisecond
 		}
-		// The breath is the loop's own: the dot follows it as it runs, and
-		// the loop ends when the node's element does.
+		// 呼吸由 loop 驱动，随节点元素结束而停。
 		pulse := ui.Loop(period, ui.Bounce(ui.EaseInOut))
 		d = d.Style(ui.LiveOpacity(func() float32 { return 0.55 + 0.45*pulse.Get() }))
 	}

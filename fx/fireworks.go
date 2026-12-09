@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Fireworks rises shells that open into sparks when run changes.
+// 烟花升空后，在运行变化时绽放出火花。
 func Fireworks(run *ui.Signal[uint64], content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

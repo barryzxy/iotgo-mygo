@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RunState is where an agent's run stands.
+// RunState 是where an agent's run stands。
 type RunState uint8
 
 // Run states.

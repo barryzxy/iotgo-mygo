@@ -16,6 +16,7 @@ func countingResolver(have map[string]Value) (Resolver, *int) {
 	}, calls
 }
 
+// TestValuesAsksEachTagOnce 验同一 tag 在一轮构建中只解析一次。
 func TestValuesAsksEachTagOnce(t *testing.T) {
 	res, calls := countingResolver(map[string]Value{
 		"a": {State: StateOn, Valid: true},
@@ -32,10 +33,9 @@ func TestValuesAsksEachTagOnce(t *testing.T) {
 	}
 }
 
+// TestMissingInvalidAndStaleAllReadUnknown 验缺失、无效、过期均不当有效量显示。
 func TestMissingInvalidAndStaleAllReadUnknown(t *testing.T) {
-	// A tag nothing answers, a value that says it is not to be trusted and
-	// a value nobody has refreshed for a minute must not show as a thing
-	// measured off.
+	// 无应答 tag、Invalid 与超时未刷新的一分钟内都应是 unknown。
 	res, _ := countingResolver(map[string]Value{
 		"off":   {State: StateOff, Valid: true},
 		"bad":   {State: StateOn, Valid: false},
@@ -57,12 +57,13 @@ func TestMissingInvalidAndStaleAllReadUnknown(t *testing.T) {
 			t.Errorf("stateOf(%q) = %v, want %v", tt.tag, got, tt.want)
 		}
 	}
-	// An empty tag asks nothing at all.
+	// 空 tag 不查询。
 	if got := v.value(""); got.Valid || got.State != StateUnknown {
 		t.Errorf("no tag = %+v, want nothing to show", got)
 	}
 }
 
+// TestSnapshotAnswersBeforeTheResolver 验 Snapshot 优先于 Resolver。
 func TestSnapshotAnswersBeforeTheResolver(t *testing.T) {
 	res, calls := countingResolver(map[string]Value{"a": {State: StateWarn, Valid: true}})
 	v := newData(res, Snapshot{"a": {State: StateAlarm, Valid: true}}, 0, testNow)
@@ -72,12 +73,13 @@ func TestSnapshotAnswersBeforeTheResolver(t *testing.T) {
 	if *calls != 0 {
 		t.Errorf("resolver called %d times, want the snapshot to answer first", *calls)
 	}
-	// A tag the snapshot never mentions still falls back.
+	// Snapshot 未覆盖的 tag 仍回退 Resolver。
 	if got := v.value("b"); got.Valid {
 		t.Error("a tag neither source answers came back valid")
 	}
 }
 
+// TestNumberAndUnits 验 number 格式化、单位空格与无效/坏格式。
 func TestNumberAndUnits(t *testing.T) {
 	if got := number(Value{Number: 15.23, Valid: true}, "%.1f", "dBm"); got != "15.2 dBm" {
 		t.Errorf("number = %q", got)
@@ -91,20 +93,20 @@ func TestNumberAndUnits(t *testing.T) {
 	if got := number(Value{Number: 3}, "%.1f", "V"); got == "3.0 V" {
 		t.Error("an invalid value printed its number as if it were live")
 	}
-	// A hand-written screen can still carry a verb a float cannot answer.
+	// 手填格式与 float 不符时显示 --。
 	if got := number(Value{Number: 3, Valid: true}, "%d", "V"); got != "--" {
 		t.Errorf("number = %q, want a dash rather than the formatter's complaint", got)
 	}
 }
 
+// TestLivePipeFollowsItsTagOrItsFlow 验 live 看 Flow 与 tag 的组合规则。
 func TestLivePipeFollowsItsTagOrItsFlow(t *testing.T) {
 	res, _ := countingResolver(map[string]Value{
 		"link.on":  {State: StateOn, Valid: true},
 		"link.off": {State: StateOff, Valid: true},
 	})
 	v := newData(res, nil, 0, testNow)
-	// A pipe that says what moves along it runs, and one whose tag says it
-	// has stopped does not, whatever it was drawn to do.
+	// 声明载流的动，tag 停则停；无 Flow 时 tag 可单独亮起。
 	for _, tt := range []struct {
 		l    Link
 		want bool
@@ -122,9 +124,7 @@ func TestLivePipeFollowsItsTagOrItsFlow(t *testing.T) {
 	}
 }
 
-// A pipe's color comes from what its tag reports, so a line can show an
-// alarm it still runs along, and one with no tag of its own shows nothing
-// rather than a trouble of its own.
+// TestPipeStateComesFromItsTag 验 linkState 来自 tag，无 tag 则 unknown。
 func TestPipeStateComesFromItsTag(t *testing.T) {
 	res, _ := countingResolver(map[string]Value{
 		"link.on":    {State: StateOn, Valid: true},
@@ -150,9 +150,9 @@ func TestPipeStateComesFromItsTag(t *testing.T) {
 	}
 }
 
+// TestHiddenNodesTakeTheirPipesWithThem 验隐藏节点及其连线不出现在可见集。
 func TestHiddenNodesTakeTheirPipesWithThem(t *testing.T) {
-	// A screen hides a stage the hardware does not have; a pipe running to
-	// it would otherwise end in thin air.
+	// 隐藏舞台时，连到它的管不应悬空可见。
 	doc := &Doc{
 		Name: "x", Width: 100, Height: 100,
 		Nodes: []Node{
@@ -173,6 +173,7 @@ func TestHiddenNodesTakeTheirPipesWithThem(t *testing.T) {
 	}
 }
 
+// TestSummaryNamesTheWorstState 验 summary 取最差行状态或节点自身。
 func TestSummaryNamesTheWorstState(t *testing.T) {
 	if got := summary(StateOn, []State{StateOn, StateAlarm}); got != "alarm" {
 		t.Errorf("summary = %q, want the row that needs the operator", got)
@@ -188,10 +189,7 @@ func TestSummaryNamesTheWorstState(t *testing.T) {
 	}
 }
 
-// A quality the app marks rides along with the value it belongs to, through
-// every check a value goes on its way to the screen: an answer that went
-// stale is shown as nothing and marked as nothing, and a value a hand put
-// in place keeps the mark whatever it says.
+// TestQualityTravelsWithItsValue 验 Quality 随 Value 经过期与展示检查保留。
 func TestQualityTravelsWithItsValue(t *testing.T) {
 	res, _ := countingResolver(map[string]Value{
 		"forced": {Number: 4, Valid: true, Quality: QualityForced},

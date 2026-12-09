@@ -14,19 +14,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Word is a term; Tone is Hz, 0 for none.
+// Word 是a term; Tone is Hz, 0 for none。
 type Word struct {
 	Term, Reading, Meaning, Example string
 	Tone                            float64
 }
 
-// VocabularyOptions word the list; Played, if set, counts tones.
+// VocabularyOptions 文案化list；Played, if set, 统计 tones.。
 type VocabularyOptions struct {
 	Title, Count, Listen string
 	Played               *int
 }
 
-// Vocabulary lists words; a row opens its example; cue Tap.
+// Vocabulary 列出words; a row opens its example; cue Tap。
 //
 // 展开哪一行与「刚听过」都是信号：展开列由 layout.Collapse 读信号开合，
 // 播放键的高亮和喇叭的弹跳跟 fresh 走，300ms 后自己落回去。

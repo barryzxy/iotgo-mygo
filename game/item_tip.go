@@ -8,13 +8,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Stat is one stat; Delta compares with worn gear.
+// Stat 是one stat; Delta compares with worn gear。
 type Stat struct {
 	Name         string
 	Value, Delta int
 }
 
-// ItemDetail is an item with stats; Text, Level optional.
+// ItemDetail 是an item with stats; Text, Level optional。
 type ItemDetail struct {
 	Name, Kind, Icon, Text string
 	Rarity                 Rarity
@@ -22,13 +22,13 @@ type ItemDetail struct {
 	Stats                  []Stat
 }
 
-// ItemTipOptions word the card; Rarities names Common to Legendary.
+// ItemTipOptions 文案化card；Rarities names Common to Legendary.。
 type ItemTipOptions struct {
 	Level    string
 	Rarities [5]string
 }
 
-// ItemTip is an item card with its stats.
+// ItemTip 是an item card with its stats。
 func ItemTip(it ItemDetail, o ItemTipOptions) ui.Element {
 	c := ui.Current()
 	if it.Name == "" || it.Icon == "" || it.Kind == "" || it.Level < 0 {

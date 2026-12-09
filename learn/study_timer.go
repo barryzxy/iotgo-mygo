@@ -18,7 +18,7 @@ type StudyTimerOptions struct {
 	Start, Pause, Skip, Working, Resting, Count string
 }
 
-// StudyTimer runs focus and break, counting sessions; cue Notify.
+// StudyTimer 运行focus and break, counting sessions；cue Notify。
 //
 // 计时全靠一个 c.After 链：跑着时每秒走一步，暂停就停步（不再要帧）。
 // 阶段、剩余秒和会话数都是信号，表盘、圆点与文字读它们，视图不再重建。
@@ -50,7 +50,7 @@ func StudyTimer(sessions *int, o StudyTimerOptions) (root, run, skip ui.Element)
 	left := ui.NewSignal(o.Focus)
 	whole := func(d time.Duration) int64 { return int64((d + time.Second - 1) / time.Second) }
 	secs := ui.NewSignal(whole(o.Focus))
-	// ends is where the running phase stops; only the ticker and the buttons read it.
+	// ends 是where the running phase stops; only the ticker and the buttons read it。
 	var ends time.Time
 	var cancel func()
 	// next ends the phase; a focus counts only when finished.

@@ -11,11 +11,11 @@ import (
 
 // StarsOptions tune Stars.
 type StarsOptions struct {
-	// Max is the rating scale; zero is five.
+	// Max 是the rating scale; zero is five。
 	Max int
 }
 
-// Stars is a read-only rating with halves and staggered fills.
+// Stars 是a read-only rating with halves and staggered fills。
 func Stars(rating float64, o StarsOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {

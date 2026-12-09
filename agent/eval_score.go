@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EvalCheck is one scored check of an EvalScore.
+// EvalCheck 是one scored check of an EvalScore。
 type EvalCheck struct {
 	Name        string
 	Score, Pass float64
 }
 
-// EvalScoreOptions word the passed count.
+// EvalScoreOptions 文案化passed count。
 type EvalScoreOptions struct {
 	Passed string
 }

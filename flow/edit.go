@@ -2,8 +2,8 @@ package flow
 
 import "strconv"
 
-// RemoveNodes drops the named nodes and every edge touching them, then records
-// the edit. It reports how many distinct, present nodes actually went away.
+// RemoveNodes 删除指定节点及所有相连边，并记录编辑。
+// 报告实际消失的不同且存在的节点数。
 func (g *FlowGraph) RemoveNodes(ids []string) int {
 	doomed := make(map[string]bool, len(ids))
 	present := 0
@@ -34,9 +34,8 @@ func (g *FlowGraph) RemoveNodes(ids []string) int {
 	return present
 }
 
-// DuplicateNodes copies the named nodes by dx, dy, giving each a fresh unique
-// ID. Edges whose both ends were duplicated come along, rewired to the copies.
-// It records one edit and returns the new node IDs in input order.
+// DuplicateNodes 将指定节点按 dx、dy 复制，并为每个生成唯一 ID。
+// 两端均被复制的边一并复制，改连到新副本。记录一次编辑并按输入顺序返回新 ID。
 func (g *FlowGraph) DuplicateNodes(ids []string, dx, dy float64) []string {
 	fresh := make(map[string]string, len(ids))
 	added := make([]FlowNode, 0, len(ids))
@@ -72,7 +71,7 @@ func (g *FlowGraph) DuplicateNodes(ids []string, dx, dy float64) []string {
 	return out
 }
 
-// freeID returns id with a numeric tail so it clashes with no existing node.
+// freeID 返回带数字后缀的 id，不与现有节点冲突。
 func (g *FlowGraph) freeID(id string) string {
 	if g.nodeIndex(id) < 0 {
 		return id

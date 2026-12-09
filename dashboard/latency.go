@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LatencyOptions word the card.
+// LatencyOptions 文案化card。
 type LatencyOptions struct{ Title, P50, P95, P99 string }
 
 // Latency shows three percentiles on tiles and a scale.

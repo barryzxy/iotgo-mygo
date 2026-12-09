@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MiniCartOptions word the popover; Each takes quantity and price.
+// MiniCartOptions 文案化popover；Each 取 quantity and price.。
 type MiniCartOptions struct{ Cart, Empty, Subtotal, Each, More string }
 
-// MiniCart is a counted bag opening the cart; cue Open.
+// MiniCart 是a counted bag opening the cart; cue Open。
 func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) ui.Element {
 	c := ui.Current()
 	if open == nil || currency == "" {

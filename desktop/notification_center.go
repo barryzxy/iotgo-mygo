@@ -13,16 +13,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DesktopNote is one notification.
+// DesktopNote 是one notification。
 type DesktopNote struct {
 	ID, App, Icon, Title, Text string
 	Time                       time.Time
 }
 
-// NotificationCenterOptions word the panel; Time is a layout.
+// NotificationCenterOptions 文案化panel；Time is a layout.。
 type NotificationCenterOptions struct{ Title, Clear, Empty, Time string }
 
-// NotificationCenter lists notifications by app; clear cues Delete.
+// NotificationCenter 列出notifications by app; clear cues Delete。
 func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root, clear ui.Element) {
 	def(&o.Title, "Notifications")
 	def(&o.Clear, "Clear all")

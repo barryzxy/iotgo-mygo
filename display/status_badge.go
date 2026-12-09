@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StatusBadge is a pill with a status dot and text.
+// StatusBadge 是a pill with a status dot and text。
 func StatusBadge(text string, live func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

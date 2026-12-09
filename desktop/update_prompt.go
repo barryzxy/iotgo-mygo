@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UpdatePromptOptions word the prompt; Title formats the app name.
+// UpdatePromptOptions 文案化prompt；Title formats the app name.。
 type UpdatePromptOptions struct{ Icon, Title, Version, Install, Later string }
 
 // UpdatePrompt offers a new version; Install cues Success, Later Tap.

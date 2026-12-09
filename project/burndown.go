@@ -10,14 +10,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BurndownPoint is one remaining and ideal pair.
+// BurndownPoint 是one remaining and ideal pair。
 type BurndownPoint struct {
 	Day       string
 	Remaining float64
 	Ideal     float64
 }
 
-// BurndownOptions word the chart; Left takes the remaining points.
+// BurndownOptions 文案化chart；Left 取 the remaining points.。
 type BurndownOptions struct{ Title, Left, Actual, Ideal string }
 
 // Burndown shows remaining against the ideal line.
@@ -134,7 +134,7 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 	return root
 }
 
-// legend is a colored swatch and its name.
+// legend 是a colored swatch and its name。
 func legend(name string, ink s.Color) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

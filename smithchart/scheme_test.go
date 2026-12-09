@@ -7,10 +7,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// schemePalette is a scheme as the chart draws it: filled from the theme's own look,
-// which is the way a scheme that names five roles keeps the disk, the rim and the
-// figures of the window it stands in. The theme itself is not handed out - a Palette
-// is made of values, while the theme a build was given belongs to the frame.
+// schemePalette 方案经主题填满后 Chart 实际绘制的 Palette；
+// 五角色方案保留窗体面、rim 与数字色。主题属帧，不随 Palette 传出。
 func schemePalette(t *testing.T, s Scheme, dark bool) Palette {
 	t.Helper()
 	th := ui.LightTheme()
@@ -24,11 +22,8 @@ func schemePalette(t *testing.T, s Scheme, dark bool) Palette {
 	return got
 }
 
-// A scheme is five roles and nothing else: it colours the line the reader came for,
-// the second net held as the other reading, the reference rings and the marks, and
-// leaves the face, the rim and the figures to the theme - which is what lets the same
-// scheme be offered in either appearance without a window inheriting a print's white
-// disk under a dark one.
+// TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone 方案仅五色角色：
+// 扫迹、导纳网、参考环与标记；面、rim、数字仍用主题，深浅窗通用。
 func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 	plain := schemePalette(t, Scheme(0), false)
 	for _, sch := range Schemes() {
@@ -53,15 +48,12 @@ func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 			got.Quality.A == 0 || got.Mark.A == 0 {
 			t.Errorf("%v left a role without ink: %+v", sch, got)
 		}
-		// The second net is the one asked to recede, which is the promise the four
-		// schemes are offered on: finer than the net the reading was taken on.
+		// 第二网应更细，四方案皆如此承诺。
 		if got.AdmittanceWidth >= got.RingWidth {
 			t.Errorf("%v strokes the second net %v against the first at %v, want it finer",
 				sch, got.AdmittanceWidth, got.RingWidth)
 		}
-		// The grid is the measurement's own hue let back into the face, not a sixth
-		// colour: a chart whose grid were as strong as its sweep is a chart whose
-		// sweep is one line among a hundred.
+		// 网格为测量色相弱混入面，非第六主色。
 		if got.Ring == got.Trace {
 			t.Errorf("%v draws its grid as strongly as the measurement over it", sch)
 		}
@@ -69,8 +61,7 @@ func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 			t.Errorf("%v strokes the standing-wave ring %v, want the reference line's own", sch, got.VSWRStyle)
 		}
 	}
-	// The two styles each scheme is named for, since colour is what a monotone copy
-	// is left without and the line is all it has to read the hierarchy off.
+	// 各方案两种线型：单色只靠线型分层。
 	for _, tc := range []struct {
 		s              Scheme
 		admit, quality Style
@@ -86,17 +77,13 @@ func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 				tc.s, got.AdmittanceStyle, got.QualityStyle, tc.admit, tc.quality)
 		}
 	}
-	// And a scheme this package does not carry is the chart with no scheme asked for,
-	// rather than a panic in the middle of a window that kept an old index.
+	// 未知方案等同未选，旧索引不致 panic。
 	if got := schemePalette(t, Scheme(99), false); got != plain {
 		t.Errorf("an unknown scheme reached the chart as %+v, want the theme's own %+v", got, plain)
 	}
 }
 
-// The deepest inks of the four schemes are what paper holds: #204099 and #222222
-// against a near-black face are the same hue, and a chart whose main line cannot be
-// found is a chart nobody reads. The hue survives; only the strength it is painted at
-// changes with the window.
+// TestASchemeReadsOnADarkFace 四方案最深色须在近黑面上可辨；色相保留，仅强度随窗变。
 func TestASchemeReadsOnADarkFace(t *testing.T) {
 	for _, sch := range Schemes() {
 		light, dark := schemePalette(t, sch, false), schemePalette(t, sch, true)
@@ -107,17 +94,14 @@ func TestASchemeReadsOnADarkFace(t *testing.T) {
 		if dark.Trace == dark.Disk || dark.Admittance == dark.Disk {
 			t.Errorf("%v on a dark face paints a line the colour of the disk: %+v", sch, dark)
 		}
-		// Still the same scheme in either window: the second net stays finer than the
-		// first, and the reference ring stays broken.
+		// 深浅窗仍为同一方案：第二网更细，参考环仍虚线。
 		if dark.AdmittanceWidth >= dark.RingWidth || dark.VSWRStyle != StyleDashed {
 			t.Errorf("%v changes its lines rather than its lightness under a dark face: %+v", sch, dark)
 		}
 	}
 }
 
-// The styles have to reach the pixels rather than only the struct: a broken line is
-// the same curve with less ink on it, and a chart whose AdmittanceStyle or
-// QualityStyle went unread would look styled in a test and plain in a window.
+// TestStylesReachThePaintedLines 线型须体现在像素：虚线即少墨，不能只改结构体。
 func TestStylesReachThePaintedLines(t *testing.T) {
 	count := func(style Style) int {
 		pal := flatPalette()
@@ -137,8 +121,7 @@ func TestStylesReachThePaintedLines(t *testing.T) {
 		t.Errorf("solid, dash-dot and dotted arcs painted %d, %d and %d pixels, want each fainter than the last",
 			whole, dashed, dotted)
 	}
-	// The second net's own two ways of receding, on one disk: a thinner stroke and a
-	// broken one both lay less of the same ink than the impedance net does.
+	// 第二网可同时靠细线与虚线减墨。
 	nets := func(width float32, style Style) int {
 		pal := flatPalette()
 		pal.AdmittanceWidth = width

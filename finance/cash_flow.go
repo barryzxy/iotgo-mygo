@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FlowMonth is one month's incoming and outgoing cash.
+// FlowMonth 是one month's incoming and outgoing cash。
 type FlowMonth struct {
 	Label   string
 	In, Out float64
 }
 
-// CashFlowOptions word the card; Net takes the signed net.
+// CashFlowOptions 文案化card；Net 取 the signed net.。
 type CashFlowOptions struct{ Title, In, Out, Net string }
 
 // CashFlow charts monthly in and out; hover shows a month.

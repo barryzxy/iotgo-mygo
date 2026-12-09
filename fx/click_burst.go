@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ClickBurst bursts particles from each click over content.
+// ClickBurst 会在每次点击内容时爆出粒子。
 func ClickBurst(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

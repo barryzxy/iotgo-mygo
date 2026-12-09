@@ -4,193 +4,193 @@
 
 ## 组件
 
-### `Aurora(c *ui.Context, content func())`
+### `Aurora(content func()) ui.Element`
 
 Aurora moves soft bands of theme colors behind content.
 
-### `Beam(c *ui.Context, from ui.Point; to ui.Point; content func())`
+### `Beam(from ui.Point; to ui.Point; content func()) ui.Element`
 
 Beam runs light between two box-fraction anchors behind content.
 
-### `Blob(c *ui.Context, content func())`
+### `Blob(content func()) ui.Element`
 
 Blob morphs a soft shape behind content.
 
-### `BorderBeam(c *ui.Context, content func())`
+### `BorderBeam(content func()) ui.Element`
 
 BorderBeam runs a light segment around content's border.
 
-### `Bubbles(c *ui.Context, content func())`
+### `Bubbles(content func()) ui.Element`
 
 Bubbles rises circles behind content, fading near the top.
 
-### `Caret(c *ui.Context, )`
+### `Caret() ui.Element`
 
 Caret is a blinking text caret one line tall.
 
-### `ClickBurst(c *ui.Context, content func())`
+### `ClickBurst(content func()) ui.Element`
 
 ClickBurst bursts particles from each click over content.
 
-### `Confetti(c *ui.Context, run uint64; content func())`
+### `Confetti(run *ui.Signal[uint64]; content func()) ui.Element`
 
 Confetti bursts falling, spinning pieces over content when run changes.
 
-### `ConicBorder(c *ui.Context, content func())`
+### `ConicBorder(content func()) ui.Element`
 
 ConicBorder rings content with a turning conic gradient.
 
-### `ConicSpin(c *ui.Context, content func())`
+### `ConicSpin(content func()) ui.Element`
 
 ConicSpin turns a soft conic gradient behind content.
 
-### `DotBackdrop(c *ui.Context, content func())`
+### `DotBackdrop(content func()) ui.Element`
 
 DotBackdrop draws a dot grid drifting behind content.
 
-### `DotGlobe(c *ui.Context, content func())`
+### `DotGlobe(content func()) ui.Element`
 
 DotGlobe turns a sphere of dots behind content.
 
-### `Fireworks(c *ui.Context, run uint64; content func())`
+### `Fireworks(run *ui.Signal[uint64]; content func()) ui.Element`
 
 Fireworks rises shells that open into sparks when run changes.
 
-### `Flicker(c *ui.Context, text string)`
+### `Flicker(text string) ui.Element`
 
 Flicker shows text dimming in bursts like a failing sign.
 
-### `FlowingText(c *ui.Context, text string)`
+### `FlowingText(text string) ui.Element`
 
 FlowingText fills text with gradient stops that keep moving.
 
-### `Frosted(c *ui.Context, content func())`
+### `Frosted(content func()) ui.Element`
 
 Frosted is a panel that blurs what lies behind it.
 
-### `GlowEffect(c *ui.Context, o GlowEffectOptions; content func())`
+### `GlowEffect(o GlowEffectOptions; content func()) ui.Element`
 
 GlowEffect 给内容包一圈多色流动的柔和光晕。
 
-### `GradientBackdrop(c *ui.Context, content func())`
+### `GradientBackdrop(content func()) ui.Element`
 
 GradientBackdrop fills behind content from accent to surface, turning slowly.
 
-### `GradientText(c *ui.Context, text string)`
+### `GradientText(text string) ui.Element`
 
 GradientText fills text from accent to success; it rises in.
 
-### `Grain(c *ui.Context, content func())`
+### `Grain(content func()) ui.Element`
 
 Grain flickers faint dither dots over content.
 
-### `GridBackdrop(c *ui.Context, content func())`
+### `GridBackdrop(content func()) ui.Element`
 
 GridBackdrop draws faint grid lines drifting behind content.
 
-### `Halftone(c *ui.Context, content func())`
+### `Halftone(content func()) ui.Element`
 
 Halftone sizes grid dots by a turning gradient behind content.
 
-### `LightRays(c *ui.Context, content func())`
+### `LightRays(content func()) ui.Element`
 
 LightRays fans swaying rays from the top left behind content.
 
-### `MagicCard(c *ui.Context, content func())`
+### `MagicCard(content func()) ui.Element`
 
 MagicCard is a card whose glow follows the pointer.
 
-### `MatrixRain(c *ui.Context, content func())`
+### `MatrixRain(content func()) ui.Element`
 
 MatrixRain drops columns of changing glyphs behind content.
 
-### `Mesh(c *ui.Context, content func())`
+### `Mesh(content func()) ui.Element`
 
 Mesh shifts a four-corner color mesh behind content.
 
-### `Meteors(c *ui.Context, content func())`
+### `Meteors(content func()) ui.Element`
 
 Meteors crosses streaks diagonally behind content.
 
-### `OrbitRings(c *ui.Context, content func())`
+### `OrbitRings(content func()) ui.Element`
 
 OrbitRings turns dots on concentric rings behind content.
 
-### `Particles(c *ui.Context, content func())`
+### `Particles(content func()) ui.Element`
 
 Particles drifts dots behind content, wrapping at the edges.
 
-### `Pattern(c *ui.Context, o PatternOptions; content func())`
+### `Pattern(o PatternOptions; content func()) ui.Element`
 
 Pattern drifts stripes or checks in theme tints behind content.
 
-### `Plasma(c *ui.Context, content func())`
+### `Plasma(content func()) ui.Element`
 
 Plasma colors cells by moving sine fields behind content.
 
-### `Rainfall(c *ui.Context, content func())`
+### `Rainfall(content func()) ui.Element`
 
 Rainfall drops slanted streaks behind content.
 
-### `RetroGrid(c *ui.Context, content func())`
+### `RetroGrid(content func()) ui.Element`
 
 RetroGrid scrolls a perspective grid toward the viewer behind content.
 
-### `RippleBackdrop(c *ui.Context, content func())`
+### `RippleBackdrop(content func()) ui.Element`
 
 RippleBackdrop expands rings from the center behind content.
 
-### `Scanlines(c *ui.Context, content func())`
+### `Scanlines(content func()) ui.Element`
 
 Scanlines rolls faint lines and a band down over content.
 
-### `ShimmerSurface(c *ui.Context, content func())`
+### `ShimmerSurface(content func()) ui.Element`
 
 ShimmerSurface passes a slow sheen over a surface behind content.
 
-### `ShineBorder(c *ui.Context, content func())`
+### `ShineBorder(content func()) ui.Element`
 
 ShineBorder passes a sheen along content's border.
 
-### `ShinyText(c *ui.Context, text string)`
+### `ShinyText(text string) ui.Element`
 
 ShinyText passes a sheen over muted text in a loop.
 
-### `Snowfall(c *ui.Context, content func())`
+### `Snowfall(content func()) ui.Element`
 
 Snowfall drops swaying flakes behind content.
 
-### `Sparkles(c *ui.Context, content func())`
+### `Sparkles(content func()) ui.Element`
 
 Sparkles blinks small stars around content.
 
-### `Spotlight(c *ui.Context, content func())`
+### `Spotlight(content func()) ui.Element`
 
 Spotlight casts a soft light following the pointer.
 
-### `Starfield(c *ui.Context, content func())`
+### `Starfield(content func()) ui.Element`
 
 Starfield sends points outward from the center behind content.
 
-### `Trail(c *ui.Context, content func())`
+### `Trail(content func()) ui.Element`
 
 Trail leaves dots fading behind the pointer over content.
 
-### `Vignette(c *ui.Context, content func())`
+### `Vignette(content func()) ui.Element`
 
 Vignette darkens content's edges toward the corners, breathing.
 
-### `WaterRipple(c *ui.Context, content func())`
+### `WaterRipple(content func()) ui.Element`
 
 WaterRipple expands a ring from each click over content.
 
-### `Waves(c *ui.Context, content func())`
+### `Waves(content func()) ui.Element`
 
 Waves moves layered sine lines behind content.
 
 ## 类型
 
-### `type GlowEffectOptions { Mode GlowMode (Mode 决定光晕怎么动，零值走 GlowRotate。); Colors []ui.Color (Colors 是光晕取用的色；少于两条时改用主题信号色。); Blur float32 (Blur 是光晕外扩的模糊半径。); Scale float32 (Scale 是光晕盒相对内容的放大。); Duration time.Duration (Duration 是一整圈或一次呼吸的周期。); Radius float32 (Radius 是光晕盒的圆角。); Opacity float32 (Opacity 是光晕的峰值不透明度。) }`
+### `type GlowEffectOptions { Mode GlowMode (Mode 决定光晕怎么动，零值走 GlowRotate。); Colors []s.Color (Colors 是光晕取用的色；少于两条时改用主题信号色。); Blur float32 (Blur 是光晕外扩的模糊半径。); Scale float32 (Scale 是光晕盒相对内容的放大。); Duration time.Duration (Duration 是一整圈或一次呼吸的周期。); Radius float32 (Radius 是光晕盒的圆角。); Opacity float32 (Opacity 是光晕的峰值不透明度。) }`
 
 ### `type GlowMode { string }`
 

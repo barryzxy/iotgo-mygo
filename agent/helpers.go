@@ -1,4 +1,4 @@
-// Package agent holds prompt, run and answer components.
+// Package agent 放prompt, run and answer components。
 package agent
 
 import (
@@ -128,7 +128,7 @@ func searchField(value *ui.Signal[string], placeholder string) ui.Element {
 	})
 }
 
-// StepState is the state of a step or tool call.
+// StepState 是the state of a step or tool call。
 type StepState uint8
 
 // Step states.
@@ -139,7 +139,7 @@ const (
 	StepFailed
 )
 
-// Source is a web page an answer cites.
+// Source 是a web page an answer cites。
 type Source struct {
 	Title, Host, URL, Snippet string
 }
@@ -150,7 +150,7 @@ func validSource(component string, s Source) {
 	}
 }
 
-// mark draws a state: dashed, spinning, checked or crossed.
+// mark 绘制 a state: dashed, spinning, checked or crossed.。
 func mark(s StepState) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -170,7 +170,7 @@ func mark(s StepState) ui.Element {
 	})
 }
 
-// stateBadge is a colored pill naming s.
+// stateBadge 是a colored pill naming s。
 func stateBadge(s StepState, pending, running, done, failed string) ui.Element {
 	text, v := pending, display.BadgeNeutral
 	switch s {
@@ -184,7 +184,7 @@ func stateBadge(s StepState, pending, running, done, failed string) ui.Element {
 	return display.Badge(text, display.BadgeOptions{Variant: v})
 }
 
-// tile is a tinted rounded square holding an icon.
+// tile 是a tinted rounded square holding an icon。
 func tile(glyph string, ink style.Color, side float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -192,7 +192,7 @@ func tile(glyph string, ink style.Color, side float32) ui.Element {
 		Children(func() { ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)) })
 }
 
-// hostTile is a site's first letter in a tinted square.
+// hostTile 是a site's first letter in a tinted square。
 func hostTile(host string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -214,7 +214,7 @@ func meterInk(share float64) style.Color {
 	return style.Palette.Accent
 }
 
-// bar is a thin track filled to share in ink.
+// bar 是a thin track filled to share in ink。
 func bar(key string, share float64, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -229,7 +229,7 @@ func bar(key string, share float64, ink style.Color) ui.Element {
 	}))
 }
 
-// round is an icon button; the caller plays its cue.
+// round 是an icon button; the caller plays its cue。
 func round(name, glyph string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -241,7 +241,7 @@ func round(name, glyph string) ui.Element {
 	})
 }
 
-// tag is a small muted pill of text.
+// tag 是a small muted pill of text。
 func tag(text string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

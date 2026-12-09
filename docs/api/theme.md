@@ -4,85 +4,9 @@
 
 ## 组件
 
-### `Apply(c *ui.Context, o Options)`
+### `Paint(el ui.Element; layer Layer) ui.Element`
 
-Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
-
-### `BlockGap(c *ui.Context, )`
-
-BlockGap 返回页面块与块竖排时应当留的间距（DIP，已按密度缩放）。
-
-### `ControlGap(c *ui.Context, )`
-
-ControlGap 返回竖排控件之间应当留的间距（DIP）。列里堆两个按钮时把它交给
-
-### `ControlMinHeight(c *ui.Context, )`
-
-ControlMinHeight 返回控件的最小高度（DIP）：即便内容为空，按钮与输入框
-
-### `ControlPadX(c *ui.Context, )`
-
-ControlPadX 返回控件的横向内衬（DIP，已按密度缩放）。
-
-### `ControlPadY(c *ui.Context, )`
-
-ControlPadY 返回控件的纵向内衬（DIP，已按密度缩放）。
-
-### `Edge(c *ui.Context, )`
-
-Edge 返回一条分隔线的宽度：浅色下 1 DIP，随字号略微增长。
-
-### `FontSize(c *ui.Context, rem float32)`
-
-FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。
-
-### `For(c *ui.Context, o Options)`
-
-For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
-
-### `Height(c *ui.Context, shape Shape; size Size)`
-
-Height 返回某族某档控件的高度（DIP，已按字号缩放）。
-
-### `Icon(c *ui.Context, size Size)`
-
-Icon 返回某档图标的边长（DIP，已按字号缩放）。
-
-### `Palette(c *ui.Context, )`
-
-Palette 从 c.Theme() 派生语义色。基色能直接映射的就映射，缺的
-
-### `RadiiOf(c *ui.Context, )`
-
-RadiiOf 返回当前帧的圆角刻度。基准取 Metrics.Radius（未设置时用
-
-### `Radius(c *ui.Context, kind RadiusKind)`
-
-Radius 返回某档圆角的像素值：以主题（或设计语言）的基准为中心，
-
-### `Scale(c *ui.Context, dip float32)`
-
-Scale 把一个按参考字号写的 DIP 度量换算成当前主题的 DIP。
-
-### `SeriesColor(c *ui.Context, index int)`
-
-SeriesColor 按索引返回分类色，供多序列图表与图例共用同一映射。
-
-### `ShadowsOf(c *ui.Context, layer Layer)`
-
-ShadowsOf 返回某层在当前明暗下的投影层，从低到高。
-
-### `Space(c *ui.Context, units float32)`
-
-Space 返回按主题间距单位缩放后的间距（units 为倍数）。密度用
-
-### `Style(c *ui.Context, role Role)`
-
-Style 返回某字阶角色在当前帧的样式。
-
-### `TextScale(c *ui.Context, )`
-
-TextScale 返回当前主题字号相对度量参考字号的倍数。系统放大文字、
+Paint 把某层投影画到元素上，按从低到高的顺序叠加。
 
 ## 函数
 
@@ -90,9 +14,33 @@ TextScale 返回当前主题字号相对度量参考字号的倍数。系统放�
 
 Anim 返回某类几何变化（位置、尺寸、缩放）的动画参数。
 
+### `Apply(o Options) `
+
+Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
+
 ### `Base(dark bool) *ui.Theme`
 
 Base 返回一套干净的基色主题，供无 Context 的场景（测试、离屏绘制）取用；
+
+### `BlockGap() float32`
+
+BlockGap 返回页面块与块竖排时应当留的间距（DIP，已按密度缩放）。
+
+### `ControlGap() float32`
+
+ControlGap 返回竖排控件之间应当留的间距（DIP）。列里堆两个按钮时把它交给
+
+### `ControlMinHeight() float32`
+
+ControlMinHeight 返回控件的最小高度（DIP）：即便内容为空，按钮与输入框
+
+### `ControlPadX() float32`
+
+ControlPadX 返回控件的横向内衬（DIP，已按密度缩放）。
+
+### `ControlPadY() float32`
+
+ControlPadY 返回控件的纵向内衬（DIP，已按密度缩放）。
 
 ### `Current() Language`
 
@@ -110,6 +58,10 @@ DefaultElevation 返回内置投影。抬起来的面受光于上方：内缘在
 
 DetectPlatform 把 runtime.GOOS 映射成最接近的外观平台；
 
+### `Edge() float32`
+
+Edge 返回一条分隔线的宽度：浅色下 1 DIP，随字号略微增长。
+
 ### `Effects() EffectTokens`
 
 Effects 返回发布中的效果 token。
@@ -126,9 +78,25 @@ Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色�
 
 FadeOut 是 Out 的非移动版本，与 Fade 同理。
 
+### `FontSize(rem float32) float32`
+
+FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。
+
+### `For(o Options) *ui.Theme`
+
+For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
+
 ### `HeadingFont() string`
 
 HeadingFont 返回标题字体栈，没有单独配置时与正文同族。
+
+### `Height(shape Shape; size Size) float32`
+
+Height 返回某族某档控件的高度（DIP，已按字号缩放）。
+
+### `Icon(size Size) float32`
+
+Icon 返回某档图标的边长（DIP，已按字号缩放）。
 
 ### `Instant() ui.Animation`
 
@@ -154,9 +122,9 @@ Motion 返回发布中的动效 token（时长已按 instant 归一）。
 
 Out 是离开动画：比进入更短、先慢后快，让人不必等它走完。
 
-### `Paint(el ui.Element; c *ui.Context; layer Layer) ui.Element`
+### `Palette() Colors`
 
-Paint 把某层投影画到元素上，按从低到高的顺序叠加。
+Palette 从 c.Theme() 派生语义色。基色能直接映射的就映射，缺的
 
 ### `PaletteOf(t *ui.Theme) Colors`
 
@@ -170,9 +138,41 @@ ProfileByName 按 id 找一档，找不到返回 false。
 
 Profiles 返回内置主题档，按展示顺序；返回副本防外部改写。
 
+### `RadiiOf() Radii`
+
+RadiiOf 返回当前帧的圆角刻度。基准取 Metrics.Radius（未设置时用
+
+### `Radius(kind RadiusKind) float32`
+
+Radius 返回某档圆角的像素值：以主题（或设计语言）的基准为中心，
+
 ### `SansFont() string`
 
 SansFont 返回正文字体栈；未配置时留空，让 MyGo 用系统的 UI 字体。
+
+### `Scale(dip float32) float32`
+
+Scale 把一个按参考字号写的 DIP 度量换算成当前主题的 DIP。
+
+### `SeriesColor(index int) s.Color`
+
+SeriesColor 按索引返回分类色，供多序列图表与图例共用同一映射。
+
+### `ShadowsOf(layer Layer) []Shadow`
+
+ShadowsOf 返回某层在当前明暗下的投影层，从低到高。
+
+### `Space(units float32) float32`
+
+Space 返回按主题间距单位缩放后的间距（units 为倍数）。密度用
+
+### `Style(role Role) ResolvedStyle`
+
+Style 返回某字阶角色在当前帧的样式。
+
+### `TextScale() float32`
+
+TextScale 返回当前主题字号相对度量参考字号的倍数。系统放大文字、
 
 ### `Typography() TypeTokens`
 
@@ -182,13 +182,13 @@ Typography 返回发布中的字体与字阶 token。
 
 Use 发布 t 作为设计语言，校验过的值整体替换当前发布的内容。
 
-### `WithAccent(base *ui.Theme; accent ui.Color) *ui.Theme`
+### `WithAccent(base *ui.Theme; accent s.Color) *ui.Theme`
 
 WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ## 类型
 
-### `type Colors { Background ui.Color; Foreground ui.Color; Surface ui.Color (Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；); SurfaceFg ui.Color; Card ui.Color; CardFg ui.Color; Popover ui.Color; PopoverFg ui.Color; Muted ui.Color (Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。); MutedForeground ui.Color; Subtle ui.Color (Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；); SubtleHover ui.Color; SubtlePress ui.Color; Selected ui.Color; SurfaceHover ui.Color; SurfacePressed ui.Color; Border ui.Color; BorderStrong ui.Color; Input ui.Color; Primary ui.Color; PrimaryFg ui.Color; PrimaryHover ui.Color; PrimaryPress ui.Color (PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，); Secondary ui.Color; SecondaryFg ui.Color; Accent ui.Color (Accent 与 Primary 同源：本库把主题的强调色当作主色用，); AccentFg ui.Color; Success ui.Color; SuccessFg ui.Color; Warning ui.Color; WarningFg ui.Color; Danger ui.Color; DangerFg ui.Color; Info ui.Color (Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。); InfoFg ui.Color; Ring ui.Color; Selection ui.Color; Backdrop ui.Color (Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。); BackdropMedia ui.Color; Scrollbar ui.Color; Inverse ui.Color; InverseFg ui.Color; Link ui.Color }`
+### `type Colors { Background style.Color; Foreground style.Color; Surface style.Color (Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；); SurfaceFg style.Color; Card style.Color; CardFg style.Color; Popover style.Color; PopoverFg style.Color; Muted style.Color (Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。); MutedForeground style.Color; Subtle style.Color (Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；); SubtleHover style.Color; SubtlePress style.Color; Selected style.Color; SurfaceHover style.Color; SurfacePressed style.Color; Border style.Color; BorderStrong style.Color; Input style.Color; Primary style.Color; PrimaryFg style.Color; PrimaryHover style.Color; PrimaryPress style.Color (PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，); Secondary style.Color; SecondaryFg style.Color; Accent style.Color (Accent 与 Primary 同源：本库把主题的强调色当作主色用，); AccentFg style.Color; Success style.Color; SuccessFg style.Color; Warning style.Color; WarningFg style.Color; Danger style.Color; DangerFg style.Color; Info style.Color (Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。); InfoFg style.Color; Ring style.Color; Selection style.Color; Backdrop style.Color (Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。); BackdropMedia style.Color; Scrollbar style.Color; Inverse style.Color; InverseFg style.Color; Link style.Color }`
 
 ### `type Density { uint8 }`
 
@@ -210,11 +210,11 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ### `type MotionTokens { State, Reveal, Shift, Roll, Page, Popup, Dialog, Drawer, Resize time.Duration; Ease ui.Easing (Ease 是没有别的曲线时的默认：减速停入新状态。); EaseTravel ui.Easing (EaseTravel 是「在两处静止之间移动」的曲线：指示条、对话框、高亮。); EaseResize ui.Easing (EaseResize 是尺寸变化的曲线。); EaseDrawer ui.Easing (EaseDrawer 是抽屉族的曲线。); EaseExit ui.Easing (EaseExit 是离开动画的曲线（先慢后快，更快消失）。) }`
 
-### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *ui.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。) }`
+### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。) }`
 
 ### `type Platform { string }`
 
-### `type Profile { Name string; Accent ui.Color; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material }`
+### `type Profile { Name string; Accent s.Color; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material }`
 
 ### `type Radii { XS, SM, MD, LG, XL, XXL, Full float32 }`
 
@@ -224,7 +224,7 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ### `type Role { uint8 }`
 
-### `type Shadow { X, Y, Blur, Spread float32; Color ui.Color; Inset bool }`
+### `type Shadow { X, Y, Blur, Spread float32; Color style.Color; Inset bool }`
 
 ### `type ShadowToken { X float32; Y float32; Blur float32; Spread float32; Color string; Inset bool }`
 

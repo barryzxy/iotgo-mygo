@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AgentAvatar is an avatar whose ring pulses while working.
+// AgentAvatar 是an avatar whose ring pulses while working。
 func AgentAvatar(name string, image *ui.Bitmap, working func() bool) ui.Element {
 	c := ui.Current()
 	if name == "" {

@@ -4,163 +4,163 @@
 
 ## 组件
 
-### `AccountCard(c *ui.Context, bank string; last4 string; o AccountCardOptions)`
+### `AccountCard(bank string; last4 string; o AccountCardOptions) ui.Element`
 
 AccountCard is a bank card face with a masked number.
 
-### `Allocation(c *ui.Context, label string; parts []AllocationPart)`
+### `Allocation(label string; parts []AllocationPart) ui.Element`
 
 Allocation shows shares as a donut; hover lifts a class.
 
-### `Balance(c *ui.Context, amount float64; currency string; hidden *bool; o BalanceOptions)`
+### `Balance(amount float64; currency string; hidden *bool; o BalanceOptions) ui.Element`
 
 Balance shows rolling digits with a hide toggle; cue Toggle.
 
-### `Bills(c *ui.Context, bills []Bill; paid *[]bool; currency string; o BillsOptions)`
+### `Bills(bills []Bill; paid *[]bool; currency string; o BillsOptions) ui.Element`
 
 Bills lists due bills under their unpaid total; cue Success.
 
-### `Budget(c *ui.Context, rows []BudgetItem; currency string; o BudgetOptions)`
+### `Budget(rows []BudgetItem; currency string; o BudgetOptions) ui.Element`
 
 Budget shows category budgets with bars warming as they fill.
 
-### `CardControls(c *ui.Context, frozen *bool; online *bool; limit *float64; currency string; o CardControlsOptions)`
+### `CardControls(frozen *bool; online *bool; limit *float64; currency string; o CardControlsOptions) ui.Element`
 
 CardControls switches freeze and online, sets a limit; cue Toggle.
 
-### `CashFlow(c *ui.Context, months []FlowMonth; currency string; o CashFlowOptions)`
+### `CashFlow(months []FlowMonth; currency string; o CashFlowOptions) ui.Element`
 
 CashFlow charts monthly in and out; hover shows a month.
 
-### `Categorize(c *ui.Context, transaction Transaction; categories []string; selected *int; currency string; o CategorizeOptions)`
+### `Categorize(transaction Transaction; categories []string; selected *int; currency string; o CategorizeOptions) ui.Element`
 
 Categorize picks a transaction's category from chips; cue Select.
 
-### `Converter(c *ui.Context, amount *string; rate float64; from string; to string; o ConverterOptions)`
+### `Converter(amount *string; rate float64; from string; to string; o ConverterOptions) ui.Element`
 
 Converter turns an amount into another currency; cue Tick.
 
-### `CreditScore(c *ui.Context, score int; o CreditScoreOptions)`
+### `CreditScore(score int; o CreditScoreOptions) ui.Element`
 
 CreditScore shows a score on a banded, sweeping arc.
 
-### `Depth(c *ui.Context, bids []BookLevel; asks []BookLevel; currency string; o DepthOptions)`
+### `Depth(bids []BookLevel; asks []BookLevel; currency string; o DepthOptions) ui.Element`
 
 Depth charts cumulative bids and asks as meeting steps.
 
-### `Dividends(c *ui.Context, payments []Dividend; currency string; o DividendsOptions)`
+### `Dividends(payments []Dividend; currency string; o DividendsOptions) ui.Element`
 
 Dividends lists payments by date under their total.
 
-### `ExchangeRate(c *ui.Context, pair string; rate float64; change float64; o ExchangeRateOptions)`
+### `ExchangeRate(pair string; rate float64; change float64; o ExchangeRateOptions) ui.Element`
 
 ExchangeRate shows a pair "BASE/QUOTE" with rate, change and trend.
 
-### `Holdings(c *ui.Context, positions []Holding; currency string; o HoldingsOptions)`
+### `Holdings(positions []Holding; currency string; o HoldingsOptions) ui.Element`
 
 Holdings lists positions with value and change under a total.
 
-### `Invoice(c *ui.Context, number string; status string; lines []Charge; tax float64; currency string; o InvoiceOptions)`
+### `Invoice(number string; status string; lines []Charge; tax float64; currency string; o InvoiceOptions) ui.Element`
 
 Invoice shows lines, subtotal, tax, total and a status chip.
 
-### `LoanCalc(c *ui.Context, principal float64; annualRate float64; years int; currency string; o LoanCalcOptions)`
+### `LoanCalc(principal float64; annualRate float64; years int; currency string; o LoanCalcOptions) ui.Element`
 
 LoanCalc shows the monthly payment and cost split; rolls.
 
-### `MarketStatus(c *ui.Context, open bool; next time.Time; o MarketStatusOptions)`
+### `MarketStatus(open bool; next time.Time; o MarketStatusOptions) ui.Element`
 
 MarketStatus shows open or closed with a countdown.
 
-### `Mortgage(c *ui.Context, principal float64; annualRate float64; years int; currency string; o MortgageOptions)`
+### `Mortgage(principal float64; annualRate float64; years int; currency string; o MortgageOptions) ui.Element`
 
 Mortgage charts principal against interest each year.
 
-### `NetWorth(c *ui.Context, points []NetPoint; currency string; o NetWorthOptions)`
+### `NetWorth(points []NetPoint; currency string; o NetWorthOptions) ui.Element`
 
 NetWorth charts assets minus debts over time.
 
-### `OrderBook(c *ui.Context, bids []BookLevel; asks []BookLevel; currency string; o OrderBookOptions)`
+### `OrderBook(bids []BookLevel; asks []BookLevel; currency string; o OrderBookOptions) ui.Element`
 
 OrderBook shows asks over bids with depth; changed rows flash.
 
-### `OrderTicket(c *ui.Context, quantity *int; price float64; currency string; o OrderTicketOptions)`
+### `OrderTicket(quantity *int; price float64; currency string; o OrderTicketOptions) ui.Element`
 
 OrderTicket sets a quantity, then buys or sells; cue Success.
 
-### `Payees(c *ui.Context, payees []Payee; query *string; selected *int; o PayeesOptions)`
+### `Payees(payees []Payee; query *string; selected *int; o PayeesOptions) ui.Element`
 
 Payees filters saved payees and picks one; cue Select.
 
-### `PaymentRequest(c *ui.Context, amount float64; payer string; currency string; paid *bool; o PaymentRequestOptions)`
+### `PaymentRequest(amount float64; payer string; currency string; paid *bool; o PaymentRequestOptions) ui.Element`
 
 PaymentRequest shows who asks for how much; cue Success.
 
-### `PnL(c *ui.Context, value float64; currency string; o PnLOptions)`
+### `PnL(value float64; currency string; o PnLOptions) ui.Element`
 
 PnL shows profit and loss in sign color; rolls.
 
-### `PriceAlert(c *ui.Context, direction AlertDirection; target float64; current float64; currency string; active *bool; o PriceAlertOptions)`
+### `PriceAlert(direction AlertDirection; target float64; current float64; currency string; active *bool; o PriceAlertOptions) ui.Element`
 
 PriceAlert rings its bell when a price crosses; cue Notify.
 
-### `Receipts(c *ui.Context, receipts []Receipt; currency string; o ReceiptsOptions)`
+### `Receipts(receipts []Receipt; currency string; o ReceiptsOptions) ui.Element`
 
 Receipts lists scanned receipts and their total.
 
-### `RiskMeter(c *ui.Context, level int; o RiskMeterOptions)`
+### `RiskMeter(level int; o RiskMeterOptions) ui.Element`
 
 RiskMeter marks risk one through five on a colored scale.
 
-### `SavingsGoal(c *ui.Context, name string; saved float64; target float64; date string; currency string; o SavingsGoalOptions)`
+### `SavingsGoal(name string; saved float64; target float64; date string; currency string; o SavingsGoalOptions) ui.Element`
 
 SavingsGoal shows saved progress toward a target date.
 
-### `Spending(c *ui.Context, rows []Spend; currency string; o SpendingOptions)`
+### `Spending(rows []Spend; currency string; o SpendingOptions) ui.Element`
 
 Spending shows a split bar and each category's share.
 
-### `SplitBill(c *ui.Context, total float64; people *int; currency string; o SplitBillOptions)`
+### `SplitBill(total float64; people *int; currency string; o SplitBillOptions) ui.Element`
 
 SplitBill splits a total among people; cue Tick.
 
-### `Statement(c *ui.Context, month string; rows []Transaction; currency string; o StatementOptions)`
+### `Statement(month string; rows []Transaction; currency string; o StatementOptions) ui.Element`
 
 Statement shows a month's rows, money in and out, net.
 
-### `Subscriptions(c *ui.Context, rows []Subscription; currency string; o SubscriptionsOptions)`
+### `Subscriptions(rows []Subscription; currency string; o SubscriptionsOptions) ui.Element`
 
 Subscriptions lists recurring charges with their next renewal.
 
-### `TaxSummary(c *ui.Context, income float64; deductions float64; rate float64; currency string; o TaxSummaryOptions)`
+### `TaxSummary(income float64; deductions float64; rate float64; currency string; o TaxSummaryOptions) ui.Element`
 
 TaxSummary shows income, deductions, taxable income and tax due.
 
-### `Ticker(c *ui.Context, symbol string; price float64; change float64; currency string; o TickerOptions)`
+### `Ticker(symbol string; price float64; change float64; currency string; o TickerOptions) ui.Element`
 
-Ticker shows a quote that flashes as the price moves.
+Ticker shows a quote, tinted by the side it moved to.
 
-### `TickerTape(c *ui.Context, items []TickerItem; currency string)`
+### `TickerTape(items []TickerItem; currency string) ui.Element`
 
 TickerTape scrolls a dark strip of quotes in a loop.
 
-### `TransactionRow(c *ui.Context, row Transaction; currency string)`
+### `TransactionRow(row Transaction; currency string) ui.Element`
 
 TransactionRow shows one transaction; it fades in.
 
-### `Transactions(c *ui.Context, rows []Transaction; currency string; o TransactionsOptions)`
+### `Transactions(rows []Transaction; currency string; o TransactionsOptions) ui.Element`
 
 Transactions lists rows under day headings, income in green.
 
-### `Transfer(c *ui.Context, from string; to string; amount *string; currency string; confirmed *bool; o TransferOptions)`
+### `Transfer(from string; to string; amount *string; currency string; confirmed *bool; o TransferOptions) ui.Element`
 
 Transfer moves an amount between accounts on confirm; cue Send.
 
-### `Wallet(c *ui.Context, coins []Coin; currency string; sent *int; o WalletOptions)`
+### `Wallet(coins []Coin; currency string; sent *int; o WalletOptions) ui.Element`
 
 Wallet shows coin balances under their total; cue Send.
 
-### `Watchlist(c *ui.Context, items []WatchItem; currency string; selected *int; o WatchlistOptions)`
+### `Watchlist(items []WatchItem; currency string; selected *int; o WatchlistOptions) ui.Element`
 
 Watchlist lists symbols with sparklines and change; cue Select.
 

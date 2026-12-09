@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InspectorRow is a labeled value.
+// InspectorRow 是a labeled value。
 type InspectorRow struct{ Label, Value string }
 
-// InspectorSection is a titled group of rows.
+// InspectorSection 是a titled group of rows。
 type InspectorSection struct {
 	Title string
 	Rows  []InspectorRow
 }
 
-// InspectorPane is folding sections of values; folds report; cue Toggle.
+// InspectorPane 是folding sections of values; folds report; cue Toggle。
 func InspectorPane(sections []InspectorSection) ui.Element {
 	titles := make([]string, len(sections))
 	for i, s := range sections {

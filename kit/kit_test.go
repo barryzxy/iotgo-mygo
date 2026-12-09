@@ -32,7 +32,7 @@ func count(cue sound.Cue) int {
 	return n
 }
 
-// posed poses an accent box at (50,50).
+// posed 把 accent 盒子摆在 (50,50)。
 //
 // 1.0 的视图函数不再收 *ui.Context（当前上下文用 ui.Current() 取），签名少一个参数。
 // bg、fill 要从当前主题取：style.Palette.* 在 1.0 是带 token 的调色板引用
@@ -252,7 +252,7 @@ func TestLog(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	t.Cleanup(func() { slog.SetDefault(old) })
 	Log("button", "click", "count", 2)
-	if s := buf.String(); !strings.Contains(s, `msg="crychic: button click" count=2`) {
+	if s := buf.String(); !strings.Contains(s, `msg="iotgo-mygo: button click" count=2`) {
 		t.Errorf("log = %q", s)
 	}
 }

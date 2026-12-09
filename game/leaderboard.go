@@ -9,14 +9,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Player is one ranked player; Prev 0 means new.
+// Player 是one ranked player; Prev 0 means new。
 type Player struct {
 	Name  string
 	Score int64
 	Prev  int
 }
 
-// LeaderboardOptions word the board.
+// LeaderboardOptions 文案化board。
 type LeaderboardOptions struct{ Title, New string }
 
 // Leaderboard ranks players by score with movement arrows.

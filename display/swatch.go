@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Swatch is a color sample with its hex value.
+// Swatch 是a color sample with its hex value。
 func Swatch(color s.Color) ui.Element {
 	c := ui.Current()
 	if color.A == 0 {

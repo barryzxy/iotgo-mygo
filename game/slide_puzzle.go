@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SlidePuzzleOptions word the puzzle; Moves takes a count.
+// SlidePuzzleOptions 文案化puzzle；Moves 取 a count.。
 type SlidePuzzleOptions struct{ Moves, Solved, Tile string }
 
 // SlidePuzzle slides tiles into the 0 gap; cues Tick, Success.

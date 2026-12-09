@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CreditScoreOptions word the gauge; Note sits under the band.
+// CreditScoreOptions 文案化gauge；Note sits under the band.。
 type CreditScoreOptions struct{ Title, Note, Poor, Fair, Good, Excellent string }
 
 // CreditScore shows a score on a banded, sweeping arc.

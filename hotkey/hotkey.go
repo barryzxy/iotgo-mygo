@@ -1,7 +1,7 @@
 // Package hotkey 提供快捷键字符串的解析、格式化与键帽渲染，是全库快捷键的单一权威实现。
 //
 // "mod+shift+k" 这类字符串是唯一的存储格式：mod 在 Apple 平台映射 ⌘(ui.Super)，
-// 其余平台映射 Ctrl。components 的 Hotkey 系列与 button 的 ShortcutButton 都委托到本包，
+// 其余平台映射 Ctrl。appkit 的 Hotkey 系列与 button 的 ShortcutButton 都委托到本包，
 // 避免解析规则各写一份。tier 1：只依赖 ui 与标准库，不 import 任何更高层。
 package hotkey
 

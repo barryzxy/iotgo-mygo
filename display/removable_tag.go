@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RemovableTag is a tag whose cross collapses it out.
+// RemovableTag 是a tag whose cross collapses it out。
 func RemovableTag(text string, visible func() bool, onRemove func()) ui.Element {
 	c := ui.Current()
 	if visible == nil || onRemove == nil {

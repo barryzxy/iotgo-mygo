@@ -1,4 +1,4 @@
-// Package shop holds storefront components.
+// Package shop 放店铺组件。
 package shop
 
 import (
@@ -15,20 +15,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Product is one sellable product.
+// Product 是one sellable product。
 type Product struct {
 	Name, Brand string
 	Price       float64
-	// OldPrice is the price before a sale, 0 without one.
+	// OldPrice 是the price before a sale, 0 without one。
 	OldPrice float64
 	Stock    int
 	Image    *ui.Bitmap
-	// Rating is the mean of Reviews ratings, 0 with none.
+	// Rating 是the mean of Reviews ratings, 0 with none。
 	Rating  float64
 	Reviews int
 }
 
-// CartItem is a product and its quantity.
+// CartItem 是a product and its quantity。
 type CartItem struct {
 	Product  Product
 	Quantity int
@@ -47,7 +47,7 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// ptrBool mirrors host *bool in a signal so bound widgets stay reactive;
+// ptrBool 镜像 host *bool in a signal so bound widgets stay reactive;。
 // changes flow signal -> pointer (ui.Watch), as in the choice helpers.
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
@@ -58,7 +58,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrInt mirrors host *int in a signal.
+// ptrInt 镜像 host *int in a signal.。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("shop: nil int state")
@@ -68,7 +68,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrString mirrors host *string in a signal.
+// ptrString 镜像 host *string in a signal.。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("shop: nil string state")
@@ -78,7 +78,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrFloat64 mirrors host *float64 in a signal.
+// ptrFloat64 镜像 host *float64 in a signal.。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("shop: nil float64 state")
@@ -88,7 +88,7 @@ func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	return sig
 }
 
-// ptrBoolSlice mirrors host *[]bool in a signal. Callers must clone before
+// ptrBoolSlice 镜像 host *[]bool in a signal. Callers must clone before。
 // flipping a flag so Set sees a distinct value, per the 1.0 signal rules.
 func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
 	if ptr == nil {
@@ -115,7 +115,7 @@ func validProduct(component string, p Product) {
 	}
 }
 
-// stars draws five stars, rating of them filled warm.
+// stars 绘制 five stars, rating of them filled warm.。
 func stars(rating float64, side float32) ui.Element {
 	if !(rating >= 0 && rating <= 5) {
 		panic(fmt.Sprintf("shop: stars need a rating in [0,5], got %v", rating))
@@ -158,7 +158,7 @@ func starPath(p *ui.Path, x, y, radius float32) {
 	p.Close()
 }
 
-// stepper is a minus, count, plus pill bound to a quantity signal; callers play cues.
+// stepper 是a minus, count, plus pill bound to a quantity signal; callers play cues。
 // 1.0 的组件只跑一次，数量必须住信号里，禁用态与数字才跟着点击滚动。
 func stepper(qty *ui.Signal[int], maxQty func() int, less, more string) (dec, inc ui.Element) {
 	c := ui.Current()
@@ -234,7 +234,7 @@ func addButton(label string) ui.Element {
 	return b.Style(style.Background(style.Palette.Accent), style.Hover(style.Background(t.AccentHover)), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 }
 
-// radio is a ring whose dot pops in when on.
+// radio 是a ring whose dot pops in when on。
 func radio(on func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -250,7 +250,7 @@ func radio(on func() bool) ui.Element {
 	})
 }
 
-// thumb is a square product image or a package tile.
+// thumb 是a square product image or a package tile。
 func thumb(img *ui.Bitmap, side float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -264,7 +264,7 @@ func thumb(img *ui.Bitmap, side float32) ui.Element {
 	return ui.Image(img).Fit(ui.Cover).Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Radius(t.Radius))
 }
 
-// checkbox is a square that fills and pops a check.
+// checkbox 是a square that fills and pops a check。
 func checkbox(on func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

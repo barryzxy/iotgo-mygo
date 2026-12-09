@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DocCrumbs is a doc page's path, current part last.
+// DocCrumbs 是a doc page's path, current part last。
 func DocCrumbs(path []string) ui.Element {
 	c := ui.Current()
 	if len(path) == 0 {

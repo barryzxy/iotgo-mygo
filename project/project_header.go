@@ -13,7 +13,7 @@ import (
 // ProjectHeaderOptions set the icon; Subtitle is optional.
 type ProjectHeaderOptions struct{ Icon, Subtitle string }
 
-// ProjectHeader shows icon, name, and tabs; cue Select.
+// ProjectHeader 显示icon, name, and tabs；cue Select。
 func ProjectHeader(name string, tab *string, tabs []string, o ProjectHeaderOptions) ui.Element {
 	c := ui.Current()
 	if name == "" || tab == nil || len(tabs) == 0 {

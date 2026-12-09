@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WaterOptions word the card; Size is millilitres per glass.
+// WaterOptions 文案化card；Size is millilitres per glass.。
 type WaterOptions struct {
 	Title, Of, Glass, Add string
 	Size                  int

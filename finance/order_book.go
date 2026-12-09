@@ -11,12 +11,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BookLevel is one order book price and amount.
+// BookLevel 是one order book price and amount。
 type BookLevel struct {
 	Price, Amount float64
 }
 
-// OrderBookOptions word the book; Spread takes the gap.
+// OrderBookOptions 文案化book；Spread 取 the gap.。
 type OrderBookOptions struct{ Title, Bids, Asks, Price, Amount, Spread string }
 
 // sides validates a book and sorts each side descending.
@@ -37,7 +37,7 @@ func sides(component string, bids, asks []BookLevel) ([]BookLevel, []BookLevel) 
 	return bids, asks
 }
 
-// OrderBook shows asks over bids with depth; changed rows flash.
+// OrderBook 显示asks over bids with depth；changed rows flash.。
 func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.Element {
 	c := ui.Current()
 	if currency == "" {

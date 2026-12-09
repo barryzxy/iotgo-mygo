@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DeviceOptions word the tile; Switch takes the name.
+// DeviceOptions 为磁贴命名；Switch 使用该名称。
 type DeviceOptions struct{ Room, On, Off, Switch string }
 
-// Device is a tile that switches one device; cue Toggle.
+// “设备”是一个切换一个设备的图块；提示“切换”。
 func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || mark == "" || on == nil {
@@ -48,7 +48,7 @@ func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 			pad := t.Space(0.5)
 			track.Draw(func(p *ui.Painter, r ui.Rect) {
 				d := r.H - 2*pad
-				// Paint follows no signal; the spring asks its own frames.
+				// 色彩不循迹，春意自成帧。
 				p.Fill(ui.Rect{X: r.X + pad + knob.Peek()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, s.Palette.Background, d/2)
 			})
 		})

@@ -59,7 +59,7 @@ func (p Piece) String() string {
 	return pieceNames[p]
 }
 
-// Pieces lists every drum piece in order.
+// Pieces 列出every drum piece in order。
 func Pieces() []Piece {
 	out := make([]Piece, pieceCount)
 	for i := range out {
@@ -75,7 +75,7 @@ func (c Cue) String() string {
 	return names[c]
 }
 
-// Cues lists every cue in order.
+// Cues 列出every cue in order。
 func Cues() []Cue {
 	out := make([]Cue, cueCount)
 	for i := range out {
@@ -141,7 +141,7 @@ func emit(c Cue, cache **audio.Sound, fresh func() []float32, attrs ...any) {
 		}
 	}
 	mu.Unlock()
-	slog.Debug("crychic: sound", append(attrs, "played", on)...)
+	slog.Debug("iotgo-mygo: sound", append(attrs, "played", on)...)
 	if !on {
 		return
 	}
@@ -160,9 +160,9 @@ func watch() {
 func noteErr(last, err error) error {
 	switch {
 	case err != nil && (last == nil || err.Error() != last.Error()):
-		slog.Warn("crychic: sound output unavailable", "err", err)
+		slog.Warn("iotgo-mygo: sound output unavailable", "err", err)
 	case err == nil && last != nil:
-		slog.Info("crychic: sound output back")
+		slog.Info("iotgo-mygo: sound output back")
 	}
 	return err
 }
@@ -172,7 +172,7 @@ func SetEnabled(on bool) {
 	mu.Lock()
 	enabled = on
 	mu.Unlock()
-	slog.Debug("crychic: sound enabled", "on", on)
+	slog.Debug("iotgo-mygo: sound enabled", "on", on)
 }
 
 // Enabled reports whether cues play.

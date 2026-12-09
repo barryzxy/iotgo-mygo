@@ -11,15 +11,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Activity is one event; Actor shows an avatar, else Icon.
+// Activity 是one event; Actor shows an avatar, else Icon。
 type Activity struct {
 	ID, Actor, Text, Time, Icon string
 }
 
-// ActivityFeedOptions word the card.
+// ActivityFeedOptions 文案化card。
 type ActivityFeedOptions struct{ Title, Empty string }
 
-// ActivityFeed lists recent events; new rows slide in.
+// ActivityFeed 列出recent events; new rows slide in。
 func ActivityFeed(events []Activity, o ActivityFeedOptions) ui.Element {
 	c := ui.Current()
 	ids := make([]string, len(events))

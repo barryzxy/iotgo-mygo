@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// exact is the largest count a float64 holds exactly.
+// exact 是the largest count a float64 holds exactly。
 const exact = 1 << 53
 
 // TokenCountOptions tune a TokenCount.
@@ -17,7 +17,7 @@ type TokenCountOptions struct {
 	Label, Left, Over string
 }
 
-// TokenCount shows tokens used of a limit; digits roll.
+// TokenCount 显示tokens used of a limit；digits roll.。
 func TokenCount(used func() int, limit int, o TokenCountOptions) ui.Element {
 	c := ui.Current()
 	u := used()

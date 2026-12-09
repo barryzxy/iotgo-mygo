@@ -13,10 +13,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SortBarOptions word the bar; Count takes the product count.
+// SortBarOptions 文案化bar；Count 取 the product count.。
 type SortBarOptions struct{ Count, Sort string }
 
-// SortBar shows the count and a sort menu; cue Select.
+// SortBar 显示the count and a sort menu；cue Select。
 func SortBar(count int, sort *string, choices []string, o SortBarOptions) ui.Element {
 	c := ui.Current()
 	if count < 0 || sort == nil || len(choices) == 0 {

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RippleBackdrop expands rings from the center behind content.
+// RippleBackdrop 从内容背后的中心向外扩展圆环。
 func RippleBackdrop(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

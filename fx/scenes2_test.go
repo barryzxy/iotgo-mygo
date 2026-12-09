@@ -48,7 +48,7 @@ func TestScenesMove2(t *testing.T) {
 	}
 }
 
-// still renders an empty scene 300 by 160 at rest.
+// 在静止状态下仍会渲染一个 300 x 160 的空场景。
 func still(view func(content func()) ui.Element) *ui.Tester {
 	fill := func() { ui.Box().Style(style.Width(style.Fill), style.MinHeight(style.Fill)).IgnoreInput(true) }
 	return ui.NewTester(func() {
@@ -58,7 +58,7 @@ func still(view func(content func()) ui.Element) *ui.Tester {
 	}, 300, 160)
 }
 
-// weight sums how far r's pixels sit from bg.
+// 权重表示 r 的像素距离 bg 的总距离。
 func weight(tt *ui.Tester, r ui.Rect, bg style.Color) int {
 	img, n := tt.Image(), 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
@@ -143,7 +143,7 @@ func TestShimmerSurfaceSheen(t *testing.T) {
 	t.Errorf("sheen never lifted the surface from %v", s)
 }
 
-// near reports whether p matches k within 2 per channel.
+// near 报告 p 是否在每个通道 2 的范围内与 k 匹配。
 func near(p interface{ RGBA() (r, g, b, a uint32) }, k style.Color) bool {
 	r, g, b, _ := p.RGBA()
 	return abs(int(r>>8)-int(k.R)) <= 2 && abs(int(g>>8)-int(k.G)) <= 2 && abs(int(b>>8)-int(k.B)) <= 2

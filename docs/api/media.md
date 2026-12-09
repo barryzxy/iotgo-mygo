@@ -4,187 +4,187 @@
 
 ## 组件
 
-### `AlbumCard(c *ui.Context, title string; artist string; art *ui.Bitmap; playing *bool; o AlbumCardOptions)`
+### `AlbumCard(title string; artist string; art *ui.Bitmap; playing *bool; o AlbumCardOptions) ui.Element`
 
 AlbumCard is a cover whose play button rises.
 
-### `AudioPlayer(c *ui.Context, label string; clip Clip; pos *time.Duration; playing *bool; o AudioPlayerOptions)`
+### `AudioPlayer(label string; clip Clip; pos *time.Duration; playing *bool; o AudioPlayerOptions) ui.Element`
 
 AudioPlayer plays a synthesized clip with play, seek and time.
 
-### `AvatarUpload(c *ui.Context, label string; image *ui.Bitmap; f *Framing; o AvatarUploadOptions)`
+### `AvatarUpload(label string; image *ui.Bitmap; f *Framing; o AvatarUploadOptions) ui.Element`
 
 AvatarUpload frames an image in a circle; save plays Success.
 
-### `Captions(c *ui.Context, label string; lines []Caption; pos time.Duration; o CaptionsOptions)`
+### `Captions(label string; lines []Caption; pos *time.Duration; o CaptionsOptions) ui.Element`
 
 Captions shows the caption at pos, fading between lines.
 
-### `Carousel(c *ui.Context, label string; n int; at *int; slide func(i int); o CarouselOptions)`
+### `Carousel(label string; n int; at *int; slide func(i int); o CarouselOptions) ui.Element`
 
 Carousel springs between slides; arrows, dots, keys, drags.
 
-### `Cassette(c *ui.Context, label string; title string; playing bool; o CassetteOptions)`
+### `Cassette(label string; title string; playing *bool; o CassetteOptions) ui.Element`
 
 Cassette turns its reels while playing.
 
-### `Chapters(c *ui.Context, label string; chapters []Chapter; pos *time.Duration; o ChaptersOptions)`
+### `Chapters(label string; chapters []Chapter; pos *time.Duration; o ChaptersOptions) ui.Element`
 
 Chapters lists chapters; picking one moves pos to its start.
 
-### `Collage(c *ui.Context, label string; images []*ui.Bitmap; o CollageOptions)`
+### `Collage(label string; images []*ui.Bitmap; o CollageOptions) ui.Element`
 
 Collage sets one large image beside the rest.
 
-### `Compare(c *ui.Context, label string; before *ui.Bitmap; after *ui.Bitmap; split *float64; o CompareOptions)`
+### `Compare(label string; before *ui.Bitmap; after *ui.Bitmap; split *float64; o CompareOptions) ui.Element`
 
 Compare splits before and after at a dragged divider.
 
-### `CoverFlow(c *ui.Context, label string; covers []*ui.Bitmap; at *int; o CoverFlowOptions)`
+### `CoverFlow(label string; covers []*ui.Bitmap; at *int; o CoverFlowOptions) ui.Element`
 
 CoverFlow turns covers in 3D around the chosen one.
 
-### `Cropper(c *ui.Context, label string; image *ui.Bitmap; crop *Crop; o CropperOptions)`
+### `Cropper(label string; image *ui.Bitmap; crop *Crop; o CropperOptions) ui.Element`
 
 Cropper drags and resizes a crop box over an image.
 
-### `DrumPad(c *ui.Context, label string; pads []sound.Piece; hit *int; o DrumPadOptions)`
+### `DrumPad(label string; pads []sound.Piece; hit *int; o DrumPadOptions) ui.Element`
 
 DrumPad pads play drums and flash; hit is the last.
 
-### `Equalizer(c *ui.Context, label string; bands []string; gains []float64; o EqualizerOptions)`
+### `Equalizer(label string; bands []string; gains []float64; o EqualizerOptions) ui.Element`
 
 Equalizer edits band gains; the curve follows.
 
-### `Filmstrip(c *ui.Context, label string; frames []*ui.Bitmap; pos time.Duration; total time.Duration; o FilmstripOptions)`
+### `Filmstrip(label string; frames []*ui.Bitmap; pos *time.Duration; total time.Duration; o FilmstripOptions) ui.Element`
 
 Filmstrip shows frames on film under a playhead at pos.
 
-### `Gallery(c *ui.Context, label string; images []*ui.Bitmap; open *int; o GalleryOptions)`
+### `Gallery(label string; images []*ui.Bitmap; open *int; o GalleryOptions) ui.Element`
 
 Gallery is an image grid; open shows one large.
 
-### `ImageFilters(c *ui.Context, label string; image *ui.Bitmap; filter *Filter; o ImageFiltersOptions)`
+### `ImageFilters(label string; image *ui.Bitmap; filter *Filter; o ImageFiltersOptions) ui.Element`
 
 ImageFilters previews filter presets on a thumbnail strip.
 
-### `ImageStack(c *ui.Context, label string; images []*ui.Bitmap; top *int; o ImageStackOptions)`
+### `ImageStack(label string; images []*ui.Bitmap; top *int; o ImageStackOptions) ui.Element`
 
 ImageStack fans images; a click brings the next forward.
 
-### `ImageView(c *ui.Context, label string; image *ui.Bitmap; o ImageViewOptions)`
+### `ImageView(label string; image *ui.Bitmap; o ImageViewOptions) ui.Element`
 
 ImageView fades an image in; nil shows a loading placeholder.
 
-### `Lyrics(c *ui.Context, label string; lines []Line; pos time.Duration; o LyricsOptions)`
+### `Lyrics(label string; lines []Line; pos *time.Duration; o LyricsOptions) ui.Element`
 
 Lyrics lights the line at pos and scrolls to it.
 
-### `MediaGrid(c *ui.Context, label string; items []MediaItem; picked *int; o MediaGridOptions)`
+### `MediaGrid(label string; items []MediaItem; picked *int; o MediaGridOptions) ui.Element`
 
 MediaGrid shows photos and clips with type badges.
 
-### `Metronome(c *ui.Context, label string; bpm *float64; playing *bool; o MetronomeOptions)`
+### `Metronome(label string; bpm *float64; playing *bool; o MetronomeOptions) ui.Element`
 
 Metronome swings an arm at bpm and ticks each beat.
 
-### `MiniBar(c *ui.Context, track Track; playing *bool; pos time.Duration; o MiniBarOptions)`
+### `MiniBar(track Track; playing *bool; pos *time.Duration; o MiniBarOptions) ui.Element`
 
 MiniBar is a compact player row with progress.
 
-### `NetImage(c *ui.Context, label string; url string; o NetImageOptions)`
+### `NetImage(label string; url string; o NetImageOptions) ui.Element`
 
 NetImage draws a remote image over a themed placeholder.
 
-### `NowPlaying(c *ui.Context, track Track; pos time.Duration; o NowPlayingOptions)`
+### `NowPlaying(track Track; pos *time.Duration; o NowPlayingOptions) ui.Element`
 
 NowPlaying shows a track's cover, title, artist and progress.
 
-### `PhotoGrid(c *ui.Context, label string; images []*ui.Bitmap; o PhotoGridOptions)`
+### `PhotoGrid(label string; images []*ui.Bitmap; o PhotoGridOptions) ui.Element`
 
 PhotoGrid lays out mixed sizes; tiles lift.
 
-### `Piano(c *ui.Context, label string; note *int; o PianoOptions)`
+### `Piano(label string; note *int; o PianoOptions) ui.Element`
 
 Piano keys play notes and press down.
 
-### `PlayerControls(c *ui.Context, label string; playing *bool; shuffle *bool; repeat *Repeat; o PlayerControlsOptions)`
+### `PlayerControls(label string; playing *bool; shuffle *bool; repeat *Repeat; o PlayerControlsOptions) ui.Element`
 
 PlayerControls has previous, play, next, shuffle and repeat.
 
-### `Playlist(c *ui.Context, label string; tracks []Track; playing *int; o PlaylistOptions)`
+### `Playlist(label string; tracks []Track; playing *int; o PlaylistOptions) ui.Element`
 
 Playlist lists tracks; the playing one shows moving bars.
 
-### `PodcastCard(c *ui.Context, episode Track; playing *bool; o PodcastCardOptions)`
+### `PodcastCard(episode Track; playing *bool; o PodcastCardOptions) ui.Element`
 
 PodcastCard shows an episode with its show, length and play.
 
-### `Polaroids(c *ui.Context, label string; images []*ui.Bitmap; captions []string; o PolaroidsOptions)`
+### `Polaroids(label string; images []*ui.Bitmap; captions []string; o PolaroidsOptions) ui.Element`
 
 Polaroids stacks tilted prints; the top one lifts on hover.
 
-### `QualityMenu(c *ui.Context, label string; names []string; at *int; open *bool; o QualityMenuOptions)`
+### `QualityMenu(label string; names []string; at *int; open *bool; o QualityMenuOptions) ui.Element`
 
 QualityMenu picks a quality; the chosen one is checked.
 
-### `Recorder(c *ui.Context, label string; state *Take; level float64; o RecorderOptions)`
+### `Recorder(label string; state *Take; level float64; o RecorderOptions) ui.Element`
 
 Recorder records, pauses and stops with level and time.
 
-### `Scrubber(c *ui.Context, label string; frames []*ui.Bitmap; pos *time.Duration; total time.Duration; o ScrubberOptions)`
+### `Scrubber(label string; frames []*ui.Bitmap; pos *time.Duration; total time.Duration; o ScrubberOptions) ui.Element`
 
 Scrubber scrubs pos; a preview frame rides over the track.
 
-### `SeekBar(c *ui.Context, label string; pos *time.Duration; buffered time.Duration; total time.Duration; o SeekBarOptions)`
+### `SeekBar(label string; pos *time.Duration; buffered time.Duration; total time.Duration; o SeekBarOptions) ui.Element`
 
 SeekBar seeks pos, showing buffered and played parts.
 
-### `Slideshow(c *ui.Context, label string; n int; at *int; slide func(i int); o SlideshowOptions)`
+### `Slideshow(label string; n int; at *int; slide func(i int); o SlideshowOptions) ui.Element`
 
 Slideshow advances slides on a timer under a progress bar.
 
-### `Spectrum(c *ui.Context, label string; playing bool; o SpectrumOptions)`
+### `Spectrum(label string; playing *bool; o SpectrumOptions) ui.Element`
 
 Spectrum moves its bars like a spectrum while playing.
 
-### `SpeedMenu(c *ui.Context, label string; speeds []float64; speed *float64; open *bool; o SpeedMenuOptions)`
+### `SpeedMenu(label string; speeds []float64; speed *float64; open *bool; o SpeedMenuOptions) ui.Element`
 
 SpeedMenu picks a playback speed from a list.
 
-### `Stories(c *ui.Context, label string; n int; at *int; slide func(i int); o StoriesOptions)`
+### `Stories(label string; n int; at *int; slide func(i int); o StoriesOptions) ui.Element`
 
 Stories advances slides under segment bars; a tap skips.
 
-### `ThumbStrip(c *ui.Context, label string; images []*ui.Bitmap; at *int; o ThumbStripOptions)`
+### `ThumbStrip(label string; images []*ui.Bitmap; at *int; o ThumbStripOptions) ui.Element`
 
 ThumbStrip shows the image at picked by its thumbnail.
 
-### `Tuner(c *ui.Context, label string; freq *float64; lo float64; hi float64; o TunerOptions)`
+### `Tuner(label string; freq *float64; lo float64; hi float64; o TunerOptions) ui.Element`
 
 Tuner is a dial over a sliding band.
 
-### `Turntable(c *ui.Context, label string; art *ui.Bitmap; playing bool; o TurntableOptions)`
+### `Turntable(label string; art *ui.Bitmap; playing *bool; o TurntableOptions) ui.Element`
 
 Turntable spins a record while playing; the arm swings on.
 
-### `VideoFrame(c *ui.Context, label string; poster *ui.Bitmap; pos *time.Duration; total time.Duration; playing *bool; o VideoFrameOptions)`
+### `VideoFrame(label string; poster *ui.Bitmap; pos *time.Duration; total time.Duration; playing *bool; o VideoFrameOptions) ui.Element`
 
 VideoFrame is a poster with play and controls.
 
-### `Visualizer(c *ui.Context, label string; art *ui.Bitmap; playing bool; o VisualizerOptions)`
+### `Visualizer(label string; art *ui.Bitmap; playing *bool; o VisualizerOptions) ui.Element`
 
 Visualizer rings moving bars around a cover while playing.
 
-### `Volume(c *ui.Context, label string; level *float64; o VolumeOptions)`
+### `Volume(label string; level *float64; o VolumeOptions) ui.Element`
 
 Volume is a mute speaker and a 0–100 slider.
 
-### `Waveform(c *ui.Context, label string; levels []float64; played float64; o WaveformOptions)`
+### `Waveform(label string; levels []float64; played func() float64; o WaveformOptions) ui.Element`
 
-Waveform draws a clip's levels; the played part is tinted.
+Waveform draws a clip's levels; the played part is tinted. played reads the
 
-### `ZoomImage(c *ui.Context, label string; image *ui.Bitmap; zoom *float64; o ZoomImageOptions)`
+### `ZoomImage(label string; image *ui.Bitmap; zoom *float64; o ZoomImageOptions) ui.Element`
 
 ZoomImage zooms in quarter steps; drags pan.
 
@@ -258,7 +258,7 @@ ZoomImage zooms in quarter steps; drags pan.
 
 ### `type PianoOptions { From int (From is the lowest white MIDI key; zero gives C4.); Keys int (Keys counts white keys; zero gives 14.); Height float32 (Height of the keys; zero gives the default.) }`
 
-### `type PlayerControlsOptions { Previous, Next, Shuffle, Repeat, Play string }`
+### `type PlayerControlsOptions { Previous, Next, Shuffle, Repeat, Play string; OnPrevious, OnNext func() (OnPrevious and OnNext run when the user skips; nil only plays the cue.) }`
 
 ### `type PlaylistOptions`
 

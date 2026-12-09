@@ -30,7 +30,7 @@ func CaptionRoom() float32 {
 	return max(8, bar.Peek().Right) + captionWidth(bodyTheme())
 }
 
-// captionButtons draws minimize, maximize and close over the header's end.
+// captionButtons 绘制 minimize, maximize and close over the header's end.。
 // Close, not Destroy, so the application still gets to cancel a quit.
 func (f *Frame) captionButtons(g chrome, height *ui.Memo[float32]) {
 	ui.Row().Key("caption").Style(

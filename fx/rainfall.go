@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Rainfall drops slanted streaks behind content.
+// 雨滴在内容后面留下倾斜的条纹。
 func Rainfall(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

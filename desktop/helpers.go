@@ -1,4 +1,4 @@
-// Package desktop holds desktop shell and window components.
+// Package desktop 放desktop shell and window components。
 package desktop
 
 import (
@@ -27,7 +27,7 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// glyph is a Lucide icon size DIP square.
+// 字形是一个 Lucide 图标大小的 DIP 正方形。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
@@ -42,20 +42,20 @@ func theme() *ui.Theme {
 	return ui.Untrack(c.Theme)
 }
 
-// card is the shared arriving card surface.
+// 卡片是共享的到达卡片界面。
 func card() ui.Element {
 	t := theme()
 	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(t.Border), style.Background(t.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: t.
 		Text.Alpha(0.06)})), style.Transform{Y: t.Space(2)}, 0)
 }
 
-// window is a floating window surface that settles in.
+// window 是a floating window surface that settles in。
 func window() ui.Element {
 	t := theme()
 	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Overflow(style.Clip), style.Radius(t.Radius*2), style.BorderWidth(1), style.BorderColor(t.Border), style.Background(t.Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})), style.Transform{Scale: 0.97}, 0)
 }
 
-// titleBar is a window bar: lights, title, tail.
+// titleBar 是a window bar: lights, title, tail。
 func titleBar(title string, active bool, tail func()) {
 	t := theme()
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(3)), style.Background(t.
@@ -88,14 +88,14 @@ func lights(active bool) {
 	})
 }
 
-// tile is a tinted icon square.
+// tile 是a tinted icon square。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	t := theme()
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// unique panics when items repeat or are blank.
+// 当项目重复或为空时，唯一性检查会报错。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
@@ -106,7 +106,7 @@ func unique(component string, items []string) {
 	}
 }
 
-// avatar is a photo or initials circle units wide.
+// avatar 是a photo or initials circle units wide。
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	t := theme()
 	return display.Avatar(name, photo).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
@@ -119,7 +119,7 @@ func share(component, label string, v float32) {
 	}
 }
 
-// clock is the time, set again at each whole minute.
+// clock 是the time, set again at each whole minute。
 //
 // 视图只装配一次，所以钟面不能读一次 now 就完事：文本绑到这个信号上，每到整分
 // 由 c.After 重设一次，屏幕上的时间才跟着走。卸载后回调不再写，免得写一个已经
@@ -148,7 +148,7 @@ func tick(at *ui.Signal[time.Time], layout string) func() string {
 	return func() string { return at.Get().Format(layout) }
 }
 
-// bind mirrors a value a control edits into the caller's field.
+// bind 镜像 a value a control edits into the caller's field.。
 func bind[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("desktop: nil state")
@@ -158,7 +158,7 @@ func bind[T comparable](p *T) *ui.Signal[T] {
 	return sig
 }
 
-// host mirrors a field either side writes: the widget's change lands in the
+// host 镜像 a field either side writes: the widget's change lands in the。
 // pointer, and a value the app set from the outside reaches the view a tick
 // later. A view is assembled once in 1.0, so nothing else would carry that
 // write across.

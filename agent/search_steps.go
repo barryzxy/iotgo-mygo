@@ -10,14 +10,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SearchStep is one phase of a SearchSteps list.
+// SearchStep 是one phase of a SearchSteps list。
 type SearchStep struct {
 	Label, Detail string
 	Count         int
 	State         StepState
 }
 
-// SearchSteps shows search phases; the running one spins.
+// SearchSteps 显示search phases；the running one spins.。
 func SearchSteps(label string, steps []SearchStep) ui.Element {
 	c := ui.Current()
 	if label == "" || len(steps) == 0 {
@@ -39,7 +39,7 @@ func SearchSteps(label string, steps []SearchStep) ui.Element {
 	})
 }
 
-// searchStep draws one phase pill, after a rule unless first.
+// searchStep 绘制 one phase pill, after a rule unless first.。
 func searchStep(i int, s SearchStep) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

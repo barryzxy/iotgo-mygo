@@ -6,7 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/theme"
 )
 
-// twoNodes returns a graph with two linked-capable boxes.
+// twoNodes 返回含两个可连线框的图。
 func twoNodes() *FlowGraph {
 	return &FlowGraph{Nodes: []FlowNode{
 		{ID: "a", X: 0, Y: 0, W: 100, H: 40, In: true, Out: true},
@@ -14,7 +14,7 @@ func twoNodes() *FlowGraph {
 	}}
 }
 
-// Undo restores a committed node move; Redo replays it.
+// TestFlowGraphUndoRedo 验 Undo 恢复已提交移动，Redo 重放。
 func TestFlowGraphUndoRedo(t *testing.T) {
 	g := twoNodes()
 	g.Reset(10)
@@ -28,8 +28,8 @@ func TestFlowGraphUndoRedo(t *testing.T) {
 	}
 }
 
-// A status change is a distinct snapshot, so undo restores the prior state.
-// This guards flowSnapshot.equal, which compares FlowNode values wholesale.
+// TestFlowGraphStatusUndoable 验状态变更记入快照且 Undo 可恢复；
+// 覆盖 flowSnapshot.equal 对 FlowNode 整值比较。
 func TestFlowGraphStatusUndoable(t *testing.T) {
 	g := twoNodes()
 	g.Reset(10)
@@ -42,7 +42,7 @@ func TestFlowGraphStatusUndoable(t *testing.T) {
 	}
 }
 
-// Commit skips a state identical to the last one.
+// TestFlowGraphCommitDedup 验与上次相同的状态 Commit 不入栈。
 func TestFlowGraphCommitDedup(t *testing.T) {
 	g := twoNodes()
 	g.Reset(10)
@@ -52,7 +52,7 @@ func TestFlowGraphCommitDedup(t *testing.T) {
 	}
 }
 
-// Link rejects loops, unknown ends and duplicates.
+// TestFlowGraphLink 验 Link 拒绝自环、未知端与重复边。
 func TestFlowGraphLink(t *testing.T) {
 	g := twoNodes()
 	if !g.Link("a", "b") {
@@ -66,7 +66,7 @@ func TestFlowGraphLink(t *testing.T) {
 	}
 }
 
-// LinkLabel stores a midpoint label and still dedups by endpoints.
+// TestFlowGraphLinkLabel 验 LinkLabel 存中点标签且仍按端点去重。
 func TestFlowGraphLinkLabel(t *testing.T) {
 	g := twoNodes()
 	if !g.LinkLabel("a", "b", "auth") {
@@ -80,7 +80,7 @@ func TestFlowGraphLinkLabel(t *testing.T) {
 	}
 }
 
-// hit finds a node only inside its box.
+// TestFlowGraphHit 验 hit 只在框内命中节点。
 func TestFlowGraphHit(t *testing.T) {
 	g := twoNodes()
 	if g.hit(Pt{X: 5, Y: 5}) != 0 || g.hit(Pt{X: 250, Y: 5}) != -1 {
@@ -88,7 +88,7 @@ func TestFlowGraphHit(t *testing.T) {
 	}
 }
 
-// hitPort reports an output port near its point.
+// TestFlowGraphHitPort 验 hitPort 在输出端口附近命中。
 func TestFlowGraphHitPort(t *testing.T) {
 	g := twoNodes()
 	i, port, out := g.hitPort(Pt{X: 102, Y: 20}, 12)
@@ -97,7 +97,7 @@ func TestFlowGraphHitPort(t *testing.T) {
 	}
 }
 
-// multiNode returns a graph whose nodes declare named sockets on several sides.
+// multiNode 返回节点带多侧命名 socket 的图。
 func multiNode() *FlowGraph {
 	return &FlowGraph{Nodes: []FlowNode{
 		{ID: "a", X: 0, Y: 0, W: 100, H: 40, Ports: []Socket{
@@ -111,7 +111,7 @@ func multiNode() *FlowGraph {
 	}}
 }
 
-// hitPort returns the socket index for a multi-port node's top output.
+// TestFlowGraphHitPortIndexed 验 hitPort 返回多端口节点顶侧输出索引。
 func TestFlowGraphHitPortIndexed(t *testing.T) {
 	g := multiNode()
 	i, port, out := g.hitPort(Pt{X: 50, Y: 0}, 12)
@@ -120,7 +120,7 @@ func TestFlowGraphHitPortIndexed(t *testing.T) {
 	}
 }
 
-// Connect dedups by ends and ports, so distinct sockets may both link.
+// TestFlowGraphConnectByPort 验 Connect 按端与端口去重，不同 socket 可各连一条。
 func TestFlowGraphConnectByPort(t *testing.T) {
 	g := multiNode()
 	if !g.LinkPorts("a", "outT", "b", "in") {
@@ -134,7 +134,7 @@ func TestFlowGraphConnectByPort(t *testing.T) {
 	}
 }
 
-// Editing a node's fields is undoable and must not alias the stored snapshot.
+// TestFlowGraphFieldsUndoable 验改 Fields 可撤销且不与快照别名共享。
 func TestFlowGraphFieldsUndoable(t *testing.T) {
 	g := twoNodes()
 	g.Reset(10)
@@ -147,7 +147,7 @@ func TestFlowGraphFieldsUndoable(t *testing.T) {
 	}
 }
 
-// Editing a node's ports is undoable and must not alias the stored snapshot.
+// TestFlowGraphPortsUndoable 验改 Ports 可撤销且不与快照别名共享。
 func TestFlowGraphPortsUndoable(t *testing.T) {
 	g := multiNode()
 	g.Reset(10)

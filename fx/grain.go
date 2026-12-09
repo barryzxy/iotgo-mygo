@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Grain flickers faint dither dots over content.
+// 颗粒效果会在内容上呈现出微弱的抖动点。
 func Grain(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

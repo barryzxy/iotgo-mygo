@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Waves moves layered sine lines behind content.
+// 波浪使分层的正弦曲线在内容后方移动。
 func Waves(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

@@ -4,163 +4,163 @@
 
 ## 组件
 
-### `Assignee(c *ui.Context, people []string; selected *int; o AssigneeOptions)`
+### `Assignee(people []string; selected *int; o AssigneeOptions) ui.Element`
 
 Assignee selects a person with avatars; cue Select.
 
-### `Backlog(c *ui.Context, issues *[]Issue; o BacklogOptions)`
+### `Backlog(issues *[]Issue; o BacklogOptions) ui.Element`
 
 Backlog orders issues by drag; cue Drop.
 
-### `Board(c *ui.Context, lanes *[]Lane; o BoardOptions)`
+### `Board(lanes *[]Lane; o BoardOptions) ui.Element`
 
 Board adds draggable Kanban cards; cue Drop.
 
-### `Burndown(c *ui.Context, points []BurndownPoint; o BurndownOptions)`
+### `Burndown(points []BurndownPoint; o BurndownOptions) ui.Element`
 
 Burndown shows remaining against the ideal line.
 
-### `Changes(c *ui.Context, entries []Change; o ChangesOptions)`
+### `Changes(entries []Change; o ChangesOptions) ui.Element`
 
 Changes shows a task changelog on a rail.
 
-### `Checklist(c *ui.Context, items *[]ChecklistItem; o ChecklistOptions)`
+### `Checklist(items *[]ChecklistItem; o ChecklistOptions) ui.Element`
 
 Checklist edits a checklist; cue Toggle, Pop.
 
-### `Comments(c *ui.Context, comments *[]Comment; draft *string; o CommentsOptions)`
+### `Comments(comments *[]Comment; draft *string; o CommentsOptions) ui.Element`
 
 Comments shows a thread with composer; cue Send.
 
-### `Dependencies(c *ui.Context, blockedBy []Link; blocks []Link; opened *string; o DependenciesOptions)`
+### `Dependencies(blockedBy []Link; blocks []Link; opened *string; o DependenciesOptions) ui.Element`
 
 Dependencies shows blocked-by and blocks links; cue Open.
 
-### `DocCard(c *ui.Context, title string; lastEdit string; o DocCardOptions)`
+### `DocCard(title string; lastEdit string; o DocCardOptions) ui.Element`
 
 DocCard shows a document with icon and last edit.
 
-### `Epic(c *ui.Context, title string; children []Task; o EpicOptions)`
+### `Epic(title string; children []Task; o EpicOptions) ui.Element`
 
 Epic shows an epic with child progress.
 
-### `Estimate(c *ui.Context, points *int; o EstimateOptions)`
+### `Estimate(points *int; o EstimateOptions) ui.Element`
 
 Estimate selects story point chips; cue Select.
 
-### `IssueCard(c *ui.Context, issue Issue; o IssueCardOptions)`
+### `IssueCard(issue Issue; o IssueCardOptions) ui.Element`
 
 IssueCard shows key, title, type icon, and priority.
 
-### `IssueHeader(c *ui.Context, issue Issue; status TaskStatus; action *IssueAction; o IssueHeaderOptions)`
+### `IssueHeader(issue Issue; status TaskStatus; action *IssueAction; o IssueHeaderOptions) ui.Element`
 
 IssueHeader shows key, title, status, and actions.
 
-### `Labels(c *ui.Context, labels []string; selected *[]bool)`
+### `Labels(labels []string; selected *[]bool) ui.Element`
 
 Labels toggles colored label picker; cue Toggle.
 
-### `Milestone(c *ui.Context, title string; date string; value float64; o MilestoneOptions)`
+### `Milestone(title string; date string; value float64; o MilestoneOptions) ui.Element`
 
 Milestone shows a diamond with date and progress.
 
-### `MindMap(c *ui.Context, center string; branches []string; added *int; o MindMapOptions)`
+### `MindMap(center string; branches []string; added *int; o MindMapOptions) ui.Element`
 
 MindMap shows nodes branching from a center; cue Pop.
 
-### `OKR(c *ui.Context, objective string; results []KeyResult; o OKROptions)`
+### `OKR(objective string; results []KeyResult; o OKROptions) ui.Element`
 
 OKR shows an objective with key result bars.
 
-### `Priority(c *ui.Context, level *PriorityLevel; o PriorityOptions)`
+### `Priority(level *PriorityLevel; o PriorityOptions) ui.Element`
 
 Priority selects urgent to low; cue Select.
 
-### `ProjectCard(c *ui.Context, name string; members []string; value float64; o ProjectCardOptions)`
+### `ProjectCard(name string; members []string; value float64; o ProjectCardOptions) ui.Element`
 
 ProjectCard shows name, members, and progress.
 
-### `ProjectHeader(c *ui.Context, name string; tab *string; tabs []string; o ProjectHeaderOptions)`
+### `ProjectHeader(name string; tab *string; tabs []string; o ProjectHeaderOptions) ui.Element`
 
 ProjectHeader shows icon, name, and tabs; cue Select.
 
-### `QuickAdd(c *ui.Context, title *string; due *time.Time; created *bool; o QuickAddOptions)`
+### `QuickAdd(title *string; due *time.Time; created *bool; o QuickAddOptions) ui.Element`
 
 QuickAdd enters a task with parsed due; cue Pop.
 
-### `Release(c *ui.Context, version string; items []ReleaseItem; shipped *bool; o ReleaseOptions)`
+### `Release(version string; items []ReleaseItem; shipped *bool; o ReleaseOptions) ui.Element`
 
 Release shows version notes and ship; cue Success.
 
-### `Retro(c *ui.Context, columns *[]RetroColumn; o RetroOptions)`
+### `Retro(columns *[]RetroColumn; o RetroOptions) ui.Element`
 
 Retro shows went-well, improve, and actions columns; cue Pop.
 
-### `Risks(c *ui.Context, risks []Risk; o RisksOptions)`
+### `Risks(risks []Risk; o RisksOptions) ui.Element`
 
 Risks shows a likelihood by impact grid.
 
-### `Roadmap(c *ui.Context, quarters []Quarter; o RoadmapOptions)`
+### `Roadmap(quarters []Quarter; o RoadmapOptions) ui.Element`
 
 Roadmap shows quarters with initiatives.
 
-### `SprintHeader(c *ui.Context, name string; start time.Time; end time.Time; o SprintHeaderOptions)`
+### `SprintHeader(name string; start time.Time; end time.Time; o SprintHeaderOptions) ui.Element`
 
 SprintHeader shows sprint name, dates, and days left.
 
-### `StandUp(c *ui.Context, people []StandUpPerson; o StandUpOptions)`
+### `StandUp(people []StandUpPerson; o StandUpOptions) ui.Element`
 
 StandUp shows yesterday, today, and blockers per person.
 
-### `Status(c *ui.Context, status *TaskStatus; o StatusOptions)`
+### `Status(status *TaskStatus; o StatusOptions) ui.Element`
 
 Status selects status with colored dots; cue Select.
 
-### `Subtasks(c *ui.Context, items *[]Subtask; o SubtasksOptions)`
+### `Subtasks(items *[]Subtask; o SubtasksOptions) ui.Element`
 
 Subtasks shows a checklist with done count bar; cue Toggle.
 
-### `TaskCard(c *ui.Context, task Task)`
+### `TaskCard(task Task) ui.Element`
 
 TaskCard shows title, labels, assignee, and due; it lifts.
 
-### `TaskRow(c *ui.Context, task Task; done *bool)`
+### `TaskRow(task Task; done *bool) ui.Element`
 
 TaskRow checks a task; the title strikes; cue Toggle.
 
-### `TeamLoad(c *ui.Context, weeks []TeamWeek; o TeamLoadOptions)`
+### `TeamLoad(weeks []TeamWeek; o TeamLoadOptions) ui.Element`
 
 TeamLoad shows weeks by person shaded.
 
-### `Templates(c *ui.Context, templates []Template; selected *int)`
+### `Templates(templates []Template; selected *int) ui.Element`
 
 Templates shows template cards; cue Select.
 
-### `TimeTracker(c *ui.Context, running *bool; total *time.Duration; o TimeTrackerOptions)`
+### `TimeTracker(running *bool; total *time.Duration; o TimeTrackerOptions) ui.Element`
 
 TimeTracker starts and stops with total; cue Toggle.
 
-### `Timeline(c *ui.Context, tasks *[]TimelineTask; o TimelineOptions)`
+### `Timeline(tasks *[]TimelineTask; o TimelineOptions) ui.Element`
 
 Timeline shows Gantt bars by task; drag resizes; cue Tick.
 
-### `Velocity(c *ui.Context, sprints []Sprint; o VelocityOptions)`
+### `Velocity(sprints []Sprint; o VelocityOptions) ui.Element`
 
 Velocity shows points per sprint bars against their average.
 
-### `Vote(c *ui.Context, cards []string; votes *[]int; o VoteOptions)`
+### `Vote(cards []string; votes *[]int; o VoteOptions) ui.Element`
 
 Vote adds dot votes on cards; cue Pop.
 
-### `Watchers(c *ui.Context, people []string; watching *bool; o WatchersOptions)`
+### `Watchers(people []string; watching *bool; o WatchersOptions) ui.Element`
 
 Watchers toggles watching and shows avatars; cue Toggle.
 
-### `Whiteboard(c *ui.Context, notes *[]StickyNote)`
+### `Whiteboard(notes *[]StickyNote) ui.Element`
 
 Whiteboard drags sticky notes on a canvas; cue Drop.
 
-### `Workload(c *ui.Context, people []WorkloadPerson; o WorkloadOptions)`
+### `Workload(people []WorkloadPerson; o WorkloadOptions) ui.Element`
 
 Workload shows people with load bars.
 

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AccentCard is a card with an accent border growing in.
+// AccentCard 是a card with an accent border growing in。
 func AccentCard(content func()) ui.Element {
 	grow := ui.Keyframes([]ui.Keyframe{
 		{Value: 0},

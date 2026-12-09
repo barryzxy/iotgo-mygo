@@ -4,163 +4,163 @@
 
 ## 组件
 
-### `APIKeys(c *ui.Context, keys *[]APIKey; o APIKeysOptions)`
+### `APIKeys(keys *[]APIKey; o APIKeysOptions) ui.Element`
 
 APIKeys copies and revokes masked keys; cue Pop, Delete.
 
-### `Accessibility(c *ui.Context, value *A11y; o AccessibilityOptions)`
+### `Accessibility(value *A11y; o AccessibilityOptions) ui.Element`
 
 Accessibility sets motion, contrast, and text size; cue Toggle.
 
-### `AccountMenu(c *ui.Context, name string; email string; items []MenuItem; chosen *string; o AccountMenuOptions)`
+### `AccountMenu(name string; email string; items []MenuItem; chosen *string; o AccountMenuOptions) ui.Element`
 
 AccountMenu is an avatar menu with sign out; cue Open.
 
-### `Appearance(c *ui.Context, mode *ThemeMode; density *Density; o AppearanceOptions)`
+### `Appearance(mode *ThemeMode; density *Density; o AppearanceOptions) ui.Element`
 
 Appearance picks theme and density; cue Select.
 
-### `AuditLog(c *ui.Context, events []AuditEvent; o AuditLogOptions)`
+### `AuditLog(events []AuditEvent; o AuditLogOptions) ui.Element`
 
 AuditLog lists account events on a timeline.
 
-### `AvatarEditor(c *ui.Context, image *ui.ImageSource; change *bool; o AvatarEditorOptions)`
+### `AvatarEditor(image *ui.ImageSource; change *bool; o AvatarEditorOptions) ui.Element`
 
 AvatarEditor changes or removes an avatar; cue Pop.
 
-### `BackupCodes(c *ui.Context, codes []string; copied *int; o BackupCodesOptions)`
+### `BackupCodes(codes []string; copied *int; o BackupCodesOptions) ui.Element`
 
 BackupCodes copies recovery codes; cue Pop.
 
-### `ChangeEmail(c *ui.Context, email *string; o ChangeEmailOptions)`
+### `ChangeEmail(email *string; o ChangeEmailOptions) ui.Element`
 
 ChangeEmail verifies a new email; cue Send.
 
-### `ChangePassword(c *ui.Context, value *PasswordChange; o ChangePasswordOptions)`
+### `ChangePassword(value *PasswordChange; o ChangePasswordOptions) ui.Element`
 
 ChangePassword changes the current password; cue Success.
 
-### `ConnectedApps(c *ui.Context, apps *[]App; o ConnectedAppsOptions)`
+### `ConnectedApps(apps *[]App; o ConnectedAppsOptions) ui.Element`
 
 ConnectedApps disconnects apps; cue Close.
 
-### `DangerZone(c *ui.Context, account string; action *string; o DangerZoneOptions)`
+### `DangerZone(account string; action *string; o DangerZoneOptions) ui.Element`
 
 DangerZone transfers or deletes an account; cue Warning, Delete.
 
-### `DataExport(c *ui.Context, status *ExportStatus; progress float64; o DataExportOptions)`
+### `DataExport(status *ui.Signal[ExportStatus]; progress float64; o DataExportOptions) ui.Element`
 
 DataExport requests an export with status; cue Success.
 
-### `DevicesList(c *ui.Context, devices *[]Device; o DevicesListOptions)`
+### `DevicesList(devices *[]Device; o DevicesListOptions) ui.Element`
 
 DevicesList removes devices; cue Delete.
 
-### `ForgotPassword(c *ui.Context, email *string; o ForgotPasswordOptions)`
+### `ForgotPassword(email *string; o ForgotPasswordOptions) ui.Element`
 
 ForgotPassword sends a recovery link; cue Send.
 
-### `InvoiceList(c *ui.Context, invoices []Invoice; downloaded *string; o InvoiceListOptions)`
+### `InvoiceList(invoices []Invoice; downloaded *string; o InvoiceListOptions) ui.Element`
 
 InvoiceList downloads invoices; cue Tap.
 
-### `LanguagePrefs(c *ui.Context, languages []string; lang *string; regions []string; region *string; o LanguagePrefsOptions)`
+### `LanguagePrefs(languages []string; lang *string; regions []string; region *string; o LanguagePrefsOptions) ui.Element`
 
 LanguagePrefs picks language and region; cue Open, Select.
 
-### `Lockout(c *ui.Context, from time.Time; until time.Time; o LockoutOptions)`
+### `Lockout(from time.Time; until time.Time; o LockoutOptions) ui.Element`
 
 Lockout counts down a sign-in lock from from to until.
 
-### `MagicLink(c *ui.Context, email string; resent *int; o MagicLinkOptions)`
+### `MagicLink(email string; resent *int; o MagicLinkOptions) ui.Element`
 
 MagicLink shows check-email state with resend; cue Send.
 
-### `NotifyPrefs(c *ui.Context, topics *[]Topic; o NotifyPrefsOptions)`
+### `NotifyPrefs(topics *[]Topic; o NotifyPrefsOptions) ui.Element`
 
 NotifyPrefs toggles email, push, and SMS by topic; cue Toggle.
 
-### `Onboarding(c *ui.Context, steps *[]Step; o OnboardingOptions)`
+### `Onboarding(steps *[]Step; o OnboardingOptions) ui.Element`
 
 Onboarding is a getting-started checklist; cue Toggle.
 
-### `OrgSwitcher(c *ui.Context, orgs []Org; current *string; o OrgSwitcherOptions)`
+### `OrgSwitcher(orgs []Org; current *string; o OrgSwitcherOptions) ui.Element`
 
 OrgSwitcher switches organizations; cue Open, Select.
 
-### `Passkey(c *ui.Context, added *bool; o PasskeyOptions)`
+### `Passkey(added *bool; o PasskeyOptions) ui.Element`
 
 Passkey adds a passkey; cue Success.
 
-### `PaymentMethods(c *ui.Context, cards []Card; chosen *string; o PaymentMethodsOptions)`
+### `PaymentMethods(cards []Card; chosen *string; o PaymentMethodsOptions) ui.Element`
 
 PaymentMethods picks the default card; cue Select.
 
-### `PendingInvites(c *ui.Context, invites *[]Invite; o PendingInvitesOptions)`
+### `PendingInvites(invites *[]Invite; o PendingInvitesOptions) ui.Element`
 
 PendingInvites resends and revokes invites; cue Send, Delete.
 
-### `PlanCard(c *ui.Context, plan Plan; current bool; change *bool; o PlanCardOptions)`
+### `PlanCard(plan Plan; current *ui.Signal[bool]; change *bool; o PlanCardOptions) ui.Element`
 
 PlanCard shows the current plan with change; cue Tap.
 
-### `Privacy(c *ui.Context, settings *[]Setting; o PrivacyOptions)`
+### `Privacy(settings *[]Setting; o PrivacyOptions) ui.Element`
 
 Privacy toggles privacy settings; cue Toggle.
 
-### `ProfileSettings(c *ui.Context, profile *Profile; o ProfileSettingsOptions)`
+### `ProfileSettings(profile *Profile; o ProfileSettingsOptions) ui.Element`
 
 ProfileSettings saves name, handle, and bio; cue Success.
 
-### `Providers(c *ui.Context, providers []string; chosen *string; o ProvidersOptions)`
+### `Providers(providers []string; chosen *string; o ProvidersOptions) ui.Element`
 
 Providers chooses a sign-in provider; cue Tap.
 
-### `ResetPassword(c *ui.Context, value *ResetValue; o ResetPasswordOptions)`
+### `ResetPassword(value *ResetValue; o ResetPasswordOptions) ui.Element`
 
 ResetPassword resets with strength and confirmation; cue Success.
 
-### `RoleSelect(c *ui.Context, label string; roles []Role; chosen *string)`
+### `RoleSelect(label string; roles []Role; chosen *string) ui.Element`
 
 RoleSelect picks a role with its description; cue Select.
 
-### `SecurityScore(c *ui.Context, score int; steps []SecurityStep; o SecurityScoreOptions)`
+### `SecurityScore(score int; steps []SecurityStep; o SecurityScoreOptions) ui.Element`
 
 SecurityScore shows a score ring with steps.
 
-### `Sessions(c *ui.Context, sessions *[]Session; o SessionsOptions)`
+### `Sessions(sessions *[]Session; o SessionsOptions) ui.Element`
 
 Sessions signs out other sessions; cue Close.
 
-### `SignIn(c *ui.Context, value *Credentials; providers []string; action *string; o SignInOptions)`
+### `SignIn(value *Credentials; providers []string; action *string; o SignInOptions) ui.Element`
 
 SignIn signs in with providers and forgot; cue Tap, Error.
 
-### `SignOut(c *ui.Context, name string; o SignOutOptions)`
+### `SignOut(name string; o SignOutOptions) ui.Element`
 
 SignOut shows the signed-out state with sign in; cue Tap.
 
-### `SignUp(c *ui.Context, value *SignUpValue; o SignUpOptions)`
+### `SignUp(value *SignUpValue; o SignUpOptions) ui.Element`
 
 SignUp registers with terms; cue Success.
 
-### `TeamMembers(c *ui.Context, members *[]Member; o TeamMembersOptions)`
+### `TeamMembers(members *[]Member; o TeamMembersOptions) ui.Element`
 
 TeamMembers lists members with roles and remove; cue Delete.
 
-### `TwoFactor(c *ui.Context, code *string; resent *int; verified *bool; o TwoFactorOptions)`
+### `TwoFactor(code *string; resent *int; verified *bool; o TwoFactorOptions) ui.Element`
 
 TwoFactor verifies six digits with resend; cue Success.
 
-### `Usage(c *ui.Context, resources []Resource; o UsageOptions)`
+### `Usage(resources []Resource; o UsageOptions) ui.Element`
 
 Usage shows usage meters by resource.
 
-### `VerifyBanner(c *ui.Context, email string; resent *int; o VerifyBannerOptions)`
+### `VerifyBanner(email string; resent *int; o VerifyBannerOptions) ui.Element`
 
 VerifyBanner asks to verify an email with resend; cue Send.
 
-### `Welcome(c *ui.Context, slides []Slide; page *int; o WelcomeOptions)`
+### `Welcome(slides []Slide; page *int; o WelcomeOptions) ui.Element`
 
 Welcome steps through slides, then shows done; cue Tap.
 
@@ -276,7 +276,7 @@ Welcome steps through slides, then shows done; cue Tap.
 
 ### `type Setting { ID, Title, Detail, Icon string; On bool }`
 
-### `type SignInOptions { Title, Subtitle, Email, Password, Forgot, Submit, Or, Continue string; Error string }`
+### `type SignInOptions { Title, Subtitle, Email, Password, Forgot, Submit, Or, Continue string; Error string; ErrorLive *string; ErrorSignal *ui.Signal[string] }`
 
 ### `type SignOutOptions { Title, Farewell, SignIn string }`
 

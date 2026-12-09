@@ -13,13 +13,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ThermostatOptions set the range; zero means default.
+// ThermostatOptions 设范围；0 表示默认。
 type ThermostatOptions struct {
 	Min, Max, Step                                    float64
 	Unit, Now, Heating, Cooling, Idle, Warmer, Cooler string
 }
 
-// Thermostat dials a target temperature; cue Tick.
+// Thermostat 拨目标温度；cue Tick。
 func Thermostat(name string, target *float64, current float64, o ThermostatOptions) ui.Element {
 	c := ui.Current()
 	if o.Min == 0 && o.Max == 0 {
@@ -45,7 +45,7 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 	t := ui.Untrack(c.Theme)
 	targetSig := ptr(target)
 	deg := func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) }
-	// The mode follows the target against the (static) current reading.
+	// mode 按目标相对（静态）当前读数决定。
 	modeOf := func() (label, mark string, ink s.Color) {
 		switch {
 		case targetSig.Get() > current+0.25:
@@ -59,7 +59,7 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			ui.Text(name).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-			// The chip re-makes itself whenever the mode changes, keeping its swap animation.
+			// mode 变时 chip 重建自身，保留 swap 动画。
 			ui.Dynamic(func() {
 				mode, mark, ink := modeOf()
 				chip := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.Background(ink.Alpha(0.12)), s.TextColor(ink))
@@ -102,7 +102,7 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 			})
 		})
 		ui.Row().Style(s.Gap(t.Space(6)), s.Align(s.Center)).Children(func() {
-			// nextStep walks the quantised ladder from the current target; the ends stay reachable.
+			// nextStep 沿量化阶梯从当前目标步进；端点仍可达。
 			nextStep := func(up bool) (float64, bool) {
 				k := (targetSig.Get() - o.Min) / o.Step
 				n := math.Ceil(k-1e-9) - 1

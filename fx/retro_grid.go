@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RetroGrid scrolls a perspective grid toward the viewer behind content.
+// RetroGrid 将透视网格滚动至内容后方的观看者方向。
 func RetroGrid(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

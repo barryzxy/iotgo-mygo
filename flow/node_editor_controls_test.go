@@ -9,8 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// editorWith builds a NodeEditor whose Controls layer carries the given
-// panels, so each test drives a real overlay inside a live editor.
+// editorWith 构建带 Controls 浮层的 NodeEditor，供测试驱动真实浮层。
 func editorWith(t *testing.T, g *FlowGraph, st **EditorState, controls func(*EditorState)) *ui.Tester {
 	t.Helper()
 	tt := ui.NewTester(func() {
@@ -77,7 +76,7 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	if !tt.HasText("a") {
 		t.Fatalf("palette listed %q", tt.Texts())
 	}
-	// Opening is chimed once, not on every frame the palette is rebuilt.
+	// 打开时响一次，重建面板不每帧再响。
 	cues(t, before, sound.Open)
 	st.Search.Set("no-such-node")
 	tt.Frame()
@@ -96,7 +95,7 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	if show.Peek() {
 		t.Error("picking a row did not close the palette")
 	}
-	// The pick sounds, and so does the palette folding back out of the way.
+	// 选中响一声，面板收起再响一声。
 	cues(t, before, sound.Select, sound.Close)
 	if st.Selected() != "b" {
 		t.Errorf("selection is %q, want b", st.Selected())
@@ -129,7 +128,7 @@ func TestZoomSelectPinsLevel(t *testing.T) {
 	if open.Peek() {
 		t.Error("popup stayed open after a pick")
 	}
-	// A pinned level is a choice, so it says so once.
+	// 固定缩放档位视为一次选择，响一声。
 	cues(t, before, sound.Select)
 	quiet(t, tt)
 }
@@ -147,7 +146,7 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 	if !tt.HasText("FLOW DEVTOOLS") || !tt.HasText("2 nodes  0 edges") {
 		t.Fatalf("panel text %q", tt.Texts())
 	}
-	// The inspector chimes once as it comes up, not on each rebuilt frame.
+	// 检查器展开响一次，重建不每帧再响。
 	cues(t, before, sound.Open)
 	pressXY(tt, 50, 20)
 	moveXY(tt, 70, 30)

@@ -9,20 +9,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Level is one level tile; Stars is 0 to 3.
+// Level 是one level tile; Stars is 0 to 3。
 type Level struct {
 	Name   string
 	Stars  int
 	Locked bool
 }
 
-// LevelPickOptions word the grid; Label and Locked take the name.
+// LevelPickOptions 文案化grid；Label and Locked 取 the name.。
 type LevelPickOptions struct {
 	Title, Label, Locked, Total string
 	Columns                     int
 }
 
-// LevelPick is a grid of starred levels; cue Select.
+// LevelPick 是a grid of starred levels; cue Select。
 func LevelPick(levels []Level, picked *int, o LevelPickOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Levels")

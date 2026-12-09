@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SelectAction is a bulk selection action.
+// SelectAction 是a bulk selection action。
 type SelectAction uint8
 
 // Bulk actions.
@@ -22,12 +22,12 @@ const (
 	SelectClear
 )
 
-// SelectBarOptions word the bar; Format takes the count.
+// SelectBarOptions 文案化bar；Format 取 the count.。
 type SelectBarOptions struct {
 	Format, Download, Delete, Clear string
 }
 
-// SelectBar is a selection count with actions; cue Tap.
+// SelectBar 是a selection count with actions; cue Tap。
 func SelectBar(count int, action *SelectAction, o SelectBarOptions) ui.Element {
 	c := ui.Current()
 	if count <= 0 || action == nil || *action > SelectClear {
@@ -75,7 +75,7 @@ func SelectBar(count int, action *SelectAction, o SelectBarOptions) ui.Element {
 	return root
 }
 
-// inverse is the dark bar palette, falling back per field.
+// inverse 是the dark bar palette, falling back per field。
 func inverse(t *ui.Theme) (bg, fg s.Color) {
 	bg, fg = t.Inverse, t.InverseText
 	if bg.A == 0 {

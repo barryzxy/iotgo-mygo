@@ -6,8 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// panel boxes a floating control with the shared card skin, so every
-// overlay reads as one family instead of four unrelated popups.
+// panel 用共享卡片皮肤包住浮动控件，使各浮层读起来同一族而非四个无关弹窗。
 func panel(w float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -16,9 +15,8 @@ func panel(w float32) ui.Element {
 		Border), s.Radius(t.Radius), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 18, Spread: 0, Color: s.RGB(0, 0, 0).Alpha(0.20)}))
 }
 
-// poke notifies the host of a control edit and builds the editor again. It
-// only closes over the shared state, never over a canvas element handle, which
-// is the difference between a safe overlay and the crash we already fixed.
+// poke 通知宿主控件已编辑并再次构建编辑器。只闭包共享状态，不闭包画布元素句柄，
+// 这是安全浮层与已修复崩溃的区别。
 func poke(st *editState, change func()) {
 	if change != nil {
 		change()
@@ -26,11 +24,8 @@ func poke(st *editState, change func()) {
 	st.changed()
 }
 
-// chime sounds a floating panel as it comes up and as it folds away, however
-// the host cleared the flag. The controls over a canvas are built again with
-// every edit, and a watcher made anew only ever compares against the value it
-// was made under, so the memory of the last state is handed in from outside:
-// for the editor's panels it lives in the state, which outlives any one panel.
+// chime 在浮层升起与收起时发声，不论宿主如何清空标志。画布上控件随每次编辑重建，
+// 新建的 watcher 只与创建时的值比较，故上一状态须由外传入：编辑器面板记在 state，比单块面板长寿。
 func chime(was *bool, show *ui.Signal[bool]) {
 	ui.Effect(func() {
 		up := show.Get()
@@ -46,9 +41,8 @@ func chime(was *bool, show *ui.Signal[bool]) {
 	})
 }
 
-// pressFace shrinks a control while it is held, the way kit.Press does.
-// flow sits in kit's own tier, so the layering check forbids the import;
-// the pose is copied here rather than the feedback left out.
+// pressFace 在按住时缩小控件，同 kit.Press。flow 与 kit 分层，导入被禁止；
+// 姿势在此复制而非省掉反馈。
 func pressFace(e ui.Element) ui.Element {
 	return e.Style(s.Pressed(s.Scale(0.97)), ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}))
 }

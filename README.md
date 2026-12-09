@@ -8,7 +8,7 @@
 
 - Go 1.27.3 及以上
 - 编译期依赖只有 `github.com/egoist/mygo`，另有两处按包隔离的例外（见下表与
-  `go.mod`）：`components/qrcode` 用 `rsc.io/qr`，`diagram` 用 `pele-go`
+  `go.mod`）：`appkit` 二维码用 `rsc.io/qr`，`diagram` 用 `pele-go`
 
 ## 本地接入
 
@@ -28,7 +28,7 @@ import (
     "github.com/barryzxy/iotgo-mygo/button"
     "github.com/barryzxy/iotgo-mygo/input"
     "github.com/barryzxy/iotgo-mygo/chart"
-    "github.com/barryzxy/iotgo-mygo/icons/lucide"
+    "github.com/barryzxy/iotgo-mygo/icon"
 )
 
 mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
@@ -44,14 +44,13 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | 包 | 说明 | 依赖 |
 | --- | --- | --- |
 | [theme](theme/) | 本库自研 token 层：`Apply`/`Base` 安装主题，`Palette`/`Style`/`Metrics`/`SeriesColor` 只读 | MyGo |
-| [icons/lucide](icons/lucide/) | 本库自研图标函数表：`func Xxx() *ui.SVG`，解析一次并缓存 | MyGo |
-| [icon](icon/) | 按 kebab 名取内嵌 SVG（`Must`/`Filled`/`Names`），供按钮、标签、导航使用 | MyGo |
+| [icon](icon/) | 唯一图标入口：按 kebab 名取内嵌 Lucide（`Must`/`Filled`/`Names`） | MyGo |
 | [layout](layout/) | 骨架与容器：`AppFrame`/`Bar`/`ScrollArea`/`PageHeader`/`Card`/`Section`/`Tiles`/`AutoGrid` | MyGo + theme |
 | [typography](typography/) | 文字族：`Display`/`Heading`/`Title`/`Subtitle`/`Caption` 及正文、代码、引用 | MyGo + theme |
 | [kit](kit/) | 跨包共用小件：`Muted`/`IndexFold`/`Marked`/`Log` 等 | MyGo + theme |
 | [shell](shell/) | 窗口壳：`NewSidebar`/`NewWindow` 起窗、`Header` 拖拽区与 brand 层、Windows 自绘 caption、侧栏拖拽、宿主 `feedback.Toaster` | MyGo + theme + 各叶子类目 |
 | button / input / choice / form / overlay / feedback / display / data / chart | 通用控件与展示族：按钮、字段、分段与开关、表单装配、浮层、反馈、徽标统计、表格列表、图表 | MyGo + theme |
-| [components](components/) | 本库独有件：`qrcode`、`hotkey`、`hotkey_input` | MyGo（qrcode 另用 rsc.io/qr） |
+| [appkit](appkit/) | 宿主聚合面：`qrcode`、`hotkey`、`Choose*`、`Tabs`、`Rail`、高危确认 | MyGo（qrcode 另用 rsc.io/qr） |
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
 | [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏、四套印刷/投影配色方案与线型双重编码 | MyGo |
 | 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
@@ -104,7 +103,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
   `AlignSelf(ui.Start)` 会让列内按钮被拉满宽度。做法是统一脸高，让 Start 与
   Center 结果相同。
 
-守卫：`components/faces_test.go` 的 `TestToolbarFacesShareOneHeight`（容差 1 DIP）。
+守卫：`appkit/faces_test.go` 的 `TestToolbarFacesShareOneHeight`（容差 1 DIP）。
 
 ### 外壳的 gutter
 
@@ -144,7 +143,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
   页面级留白走 `shell.Gutter()`/`ContentGutter`。
 
 守卫：`theme/inset_test.go`（档位递增、落在网格上、随 Spacing 缩放、越界钳到顶档）与
-`components/container_insets_test.go`（同角色容器量出的内衬落在同一档上，容差 1 DIP 边框）。
+`appkit/container_insets_test.go`（同角色容器量出的内衬落在同一档上，容差 1 DIP 边框）。
 
 ### 设置页的三项口径
 
@@ -247,6 +246,5 @@ go run ./examples/demo
 
 ## 第三方素材
 
-组件包源码按 CrychicUI（MIT）内置，图标有两份 Lucide 副本（`icons/lucide`
-1.70.0 自研函数表、`icon/svg` 1.58.0 原始 SVG）。归因与许可文本见
+图标是一份 Lucide（`icon/svg` 1.88.0）。归因与许可文本见
 [NOTICE.md](NOTICE.md)。

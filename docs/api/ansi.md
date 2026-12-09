@@ -14,9 +14,9 @@ Parse turns one stream of ANSI text into styled runs.
 
 ## 类型
 
-### `type Palette { [256]ui.Color }`
+### `type Palette { [256]style.Color }`
 
 ### `type Run { Text string; Style Style }`
 
-### `type Style { FG, BG ui.Color (Zero alpha in FG or BG means the terminal default.); Bold bool; Faint bool; Italic bool; Under bool; Reverse bool; Strike bool }`
+### `type Style { FG, BG style.Color (Zero alpha in FG or BG means the terminal default.); Bold bool; Faint bool; Italic bool; Under bool; Reverse bool; Strike bool }`
 

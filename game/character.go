@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Hero is a character card's data; MaxMP 0 hides mana.
+// Hero 是a character card's data; MaxMP 0 hides mana。
 type Hero struct {
 	Name, Class string
 	Level       int
@@ -18,10 +18,10 @@ type Hero struct {
 	Stats       []Stat
 }
 
-// CharacterOptions word the card; Points takes current and max.
+// CharacterOptions 文案化card；Points 取 current and max.。
 type CharacterOptions struct{ Level, HP, MP, Points string }
 
-// Character is a character card with level, points and stats.
+// Character 是a character card with level, points and stats。
 func Character(h Hero, o CharacterOptions) ui.Element {
 	c := ui.Current()
 	if h.Name == "" || h.Class == "" || h.Level < 1 || h.MaxMP < 0 || h.MP < 0 || h.MP > h.MaxMP {

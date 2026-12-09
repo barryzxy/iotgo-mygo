@@ -1,11 +1,10 @@
 # 图标系统
 
-图标分四个包，按"单色线件 vs 彩色素材"、"编译期即名 vs 按名取"两条轴划开，别混用。
+图标分三个包。单色线件只有 `icon`，按 kebab 名取；彩色素材另放 `brand` 与 `flag`。
 
 | 包 | 取法 | 内容 | 何时用 |
 | --- | --- | --- | --- |
-| `icons/lucide` | `lucide.Search()` 直接调 | 自研函数表，解析一次缓存 | 代码里写死、编译期可校验的图标 |
-| `icon` | `icon.Must("search")`、`icon.Filled("heart")`、`icon.Names()` | 2159 个 Lucide 原始 kebab SVG，单色可 `fill=currentColor` | 名字来自数据/配置的通用线件 |
+| `icon` | `icon.Must("search")`、`icon.Filled("heart")`、`icon.Names()` | Lucide 原始 kebab SVG，单色可 `fill=currentColor` | 名字来自代码或配置的通用线件 |
 | `brand` | `brand.Has/Get/Lookup/Names` | AI 服务商**彩色** logo，`svg/` 默认为空 | 模型选择、第三方登录品牌标识 |
 | `flag` | `flag.Get/Lookup/CodeByName/Countries` | 国旗 + `Country{Code,Name,Region}` 元数据，`svg/` 默认为空 | 语言/地区选择、地域标签 |
 
@@ -38,14 +37,16 @@
 3. 高危 / 破坏性动作不能只靠图标 + 颜色（颜色对色盲不友好），须保留文字或 tooltip。
 4. 图标不替代翻译量：label 一律走宿主 `T()`。
 
-## 语义 → lucide 基准映射
+## 语义 → icon 名
 
-- 动作：开始 `Play`｜停止 `CircleStop`｜录制停止 `Square`｜暂停 `Pause`｜保存 `Save`｜
-  删除已存条目 `Trash`(Danger)｜清空当前显示 `Eraser`(中性)｜新增 `Plus`｜重置 `RotateCcw`｜
-  导出 `Download`｜发布上传 `Upload`｜导入 `Import`｜搜索 `Search`｜折叠 `PanelLeftClose`/`PanelLeftOpen`。
-- 状态（badge 图标 + tone + 文字）：运行 `Activity`(Success)｜暂停 `Pause`(Warning)｜
-  错误/告警 `CircleAlert`(Danger/Warning)。
-- 输入前导：主机/IP `Globe`｜串口 `Usb`｜用户名 `User`｜密码 `Lock`｜设备 ID `IdCard`。
-- 导航 / 空态：连接空态 `Network`｜趋势 `TrendingUp`｜文件/模板 `FileText`。
+取图一律 `icon.Must("kebab")`：
+
+- 动作：开始 `play`｜停止 `circle-stop`｜录制停止 `square`｜暂停 `pause`｜保存 `save`｜
+  删除已存条目 `trash`（Danger）｜清空当前显示 `eraser`（中性）｜新增 `plus`｜重置 `rotate-ccw`｜
+  导出 `download`｜发布上传 `upload`｜导入 `import`｜搜索 `search`｜折叠 `panel-left-close` / `panel-left-open`。
+- 状态（badge 图标 + tone + 文字）：运行 `activity`（Success）｜暂停 `pause`（Warning）｜
+  错误/告警 `circle-alert`（Danger/Warning）。
+- 输入前导：主机/IP `globe`｜串口 `usb`｜用户名 `user`｜密码 `lock`｜设备 ID `id-card`。
+- 导航 / 空态：连接空态 `network`｜趋势 `trending-up`｜文件/模板 `file-text`。
 
 各宿主仓按域就近取用；新增图标按钮若引入新英文 key，由宿主仓同步其 `internal/i18n/zh_cn.go`。

@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FlashSaleOptions word the banner; Hours, Minutes, Seconds name the tiles.
+// FlashSaleOptions 文案化banner；Hours, Minutes, Seconds name the tiles.。
 type FlashSaleOptions struct {
 	Subtitle, Ended         string
 	Hours, Minutes, Seconds string
 }
 
-// FlashSale is a sale banner counting down in rolling tiles.
+// FlashSale 是a sale banner counting down in rolling tiles。
 func FlashSale(title string, ends time.Time, o FlashSaleOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || ends.IsZero() {

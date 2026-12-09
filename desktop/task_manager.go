@@ -12,17 +12,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Process is a running process; CPU is a percent.
+// Process 是a running process; CPU is a percent。
 type Process struct {
 	Name, Icon string
 	CPU        float64
 	Memory     int64
 }
 
-// TaskManagerOptions word the table; CPU formats a percent.
+// TaskManagerOptions 文案化table；CPU formats a percent.。
 type TaskManagerOptions struct{ Title, CPU string }
 
-// TaskManager lists processes busiest first, with CPU and memory.
+// TaskManager 列出processes busiest first, with CPU and memory。
 func TaskManager(procs []Process, o TaskManagerOptions) ui.Element {
 	def(&o.Title, "Processes")
 	def(&o.CPU, "%.1f%%")

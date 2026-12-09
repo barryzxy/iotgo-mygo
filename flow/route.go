@@ -6,16 +6,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// epsilon is how close two points of a route may be before the second is
-// taken for the first: a leg that short draws nothing but muddies the
-// corners either side of it.
+// epsilon 为路由两点可视为同点的距离：过短段不画却弄脏两侧拐角。
 const epsilon = 0.01
 
-// resolvePort is where a port is, and the
-// way a lead leaves it. A place on
-// the canvas has no way of its own, and
-// a node that is not on the screen
-// gives nothing at all.
+// resolvePort 给出端口位置及引线离开方式。画布点无方向；不在屏上的节点无答。
 func resolvePort(d *Doc, p Port) (Point, Side, bool) {
 	if p.At != nil {
 		return *p.At, SideCenter, true
@@ -27,10 +21,7 @@ func resolvePort(d *Doc, p Port) (Point, Side, bool) {
 	return anchorPoint(n.Box, p.Side), p.Side, true
 }
 
-// route is the polyline a link runs along, in the screen's units: the
-// places it is given, a run that leaves each port square to its side and
-// turns on the axes when the link asks for that route, and otherwise the
-// straight line between the two ports.
+// route 为连线折线（画面单位）：给定途经点、自端口垂直出再按路由拐轴，或两端口直线。
 func route(d *Doc, l Link, stub float32) []Point {
 	from, fromSide, ok := resolvePort(d, l.From)
 	if !ok {
@@ -52,31 +43,27 @@ func route(d *Doc, l Link, stub float32) []Point {
 	return clean(orthogonal(from, fromSide, to, toSide, stub))
 }
 
-// orthogonalAt reports whether two ports already line up on an axis, in
-// which case an orthogonal run is the straight one and gains nothing from
-// its stubs.
+// orthogonalAt 报告两端口是否已在轴上对齐，此时正交运行即直线，stub 无益。
 func orthogonalAt(from, to Point) bool {
 	return math.Abs(float64(from.X-to.X)) < epsilon || math.Abs(float64(from.Y-to.Y)) < epsilon
 }
 
-// orthogonal runs from a port to the other: out of each side, along the
-// axes between them, and back into the second. The two stubs it adds at
-// each end are what a pipe needs before it can turn.
+// orthogonal 自一端口至另一：各侧出、轴间走、再入第二端口。两端 stub 是拐弯前所需直行。
 func orthogonal(from Point, fromSide Side, to Point, toSide Side, stub float32) []Point {
 	a, fromH := depart(from, fromSide, to, stub)
 	b, toH := depart(to, toSide, from, stub)
 	pts := []Point{from, a, b, to}
 	switch {
 	case fromH && toH:
-		// Side to side: across the middle of the run.
+		// 侧对侧：经中段横坐标。
 		mid := (a.X + b.X) / 2
 		pts = []Point{from, a, {mid, a.Y}, {mid, b.Y}, b, to}
 	case !fromH && !toH:
-		// Top or bottom to top or bottom: across the middle height.
+		// 上下对上下：经中段高度。
 		mid := (a.Y + b.Y) / 2
 		pts = []Point{from, a, {a.X, mid}, {b.X, mid}, b, to}
 	case fromH:
-		// Out sideways, then up or down into the other's mouth.
+		// 先横出，再竖入对方口。
 		pts = []Point{from, a, {b.X, a.Y}, b, to}
 	default:
 		pts = []Point{from, a, {a.X, b.Y}, b, to}
@@ -84,10 +71,7 @@ func orthogonal(from Point, fromSide Side, to Point, toSide Side, stub float32) 
 	return pts
 }
 
-// depart is where a lead first goes from
-// a port and the axis it runs on:
-// square out of a side, and along the axis its other end is farther off
-// for a port with no side of its own.
+// depart 为引线自端口首段落点及所在轴：侧面垂直出；无侧面者沿与对方差更大的轴。
 func depart(p Point, side Side, other Point, stub float32) (Point, bool) {
 	if side == SideCenter {
 		d := lead(p, other, stub)
@@ -97,9 +81,7 @@ func depart(p Point, side Side, other Point, stub float32) (Point, bool) {
 	return Point{p.X + o.X*stub, p.Y + o.Y*stub}, o.X != 0
 }
 
-// lead is where a port with no side
-// of its own goes first: straight at the
-// other, along the axis they differ on most.
+// lead 为无侧面端口的首段：直指对方，沿相差更大的轴走 stub。
 func lead(from, to Point, stub float32) Point {
 	if math.Abs(float64(to.X-from.X)) >= math.Abs(float64(to.Y-from.Y)) {
 		return Point{from.X + float32(math.Copysign(float64(stub), float64(to.X-from.X))), from.Y}
@@ -111,9 +93,7 @@ func l1(a, b Point) float32 {
 	return float32(math.Abs(float64(a.X-b.X)) + math.Abs(float64(a.Y-b.Y)))
 }
 
-// clean drops the points that sit on their neighbour and the ones that lie
-// on the line between their neighbours, so a route whose ports line up
-// keeps four corners rather than six it never turns.
+// clean 去掉与邻点重合及夹在邻点连线上的点，使对齐端口保留四拐而非永不转的六拐。
 func clean(pts []Point) []Point {
 	out := make([]Point, 0, len(pts))
 	same := func(a, b Point) bool { return l1(a, b) < epsilon }
@@ -142,8 +122,7 @@ func clean(pts []Point) []Point {
 	return out
 }
 
-// straight reports whether b lies on the segment from a to c, within the
-// rounding a screen's author writes its ports with.
+// straight 报告 b 是否在 a 到 c 线段上（含作者落点舍入容差）。
 func straight(a, b, c Point) bool {
 	if a == c {
 		return true
@@ -153,9 +132,7 @@ func straight(a, b, c Point) bool {
 		b.Y >= min(a.Y, c.Y)-epsilon && b.Y <= max(a.Y, c.Y)+epsilon
 }
 
-// routePath traces a polyline into a path: its points in the screen's
-// units, mapped onto r at zoom, its corners rounded by radius, which
-// gives way to a leg too short to carry it.
+// routePath 将折线描成 path：画面单位点映射到 r×zoom，角由 radius 圆角，过短段放弃圆角。
 func routePath(pts []Point, r ui.Rect, zoom, radius float32) *ui.Path {
 	path := &ui.Path{}
 	if len(pts) == 0 {
@@ -200,9 +177,7 @@ func unit(p Point) Point {
 	return Point{p.X / d, p.Y / d}
 }
 
-// along is the point a given length down the route, measured over its legs
-// rather than in a straight line, so a place
-// on a bent pipe is on the pipe.
+// along 为沿路由给定长度处的点，按折线腿累加而非直线，弯管上的点留在管上。
 func along(pts []Point, at float32) Point {
 	if len(pts) == 0 {
 		return Point{}
@@ -225,12 +200,7 @@ func along(pts []Point, at float32) Point {
 	return pts[len(pts)-1]
 }
 
-// between is the piece of a route from
-// one length to the next, which is how
-// the tail of a flow is cut out of
-// the pipe it runs along. The turns it
-// holds between those lengths stay in it, so the piece bends where the pipe
-// bends.
+// between 为路由上一段长度区间的片段，用于从管上切出流动尾。两长度间的拐点保留，片段随管弯。
 func between(pts []Point, from, to float32) []Point {
 	if len(pts) < 2 || to <= from {
 		return nil
@@ -248,9 +218,7 @@ func between(pts []Point, from, to float32) []Point {
 	return clean(out)
 }
 
-// dir is the way the polyline runs into its last point, or out of its
-// first, as a unit vector: which way an arrowhead looks, and which way a
-// flow goes.
+// dir 为折线进入末点或离开首点的单位方向：箭头朝向与流动方向。
 func dir(pts []Point, atEnd bool) Point {
 	if len(pts) < 2 {
 		return Point{}
@@ -261,14 +229,8 @@ func dir(pts []Point, atEnd bool) Point {
 	return unit(sub(pts[1], pts[0]))
 }
 
-// linkHit is which pipe a place in the
-// screen's own units is drawn on, or -1
-// for none. What counts as close enough is the window's, about six DIPs,
-// however small the screen is drawn, so a
-// pipe is no harder to choose at a
-// fifth of its size than at full, and a
-// fat one is no easier to hit than a
-// thin one by more than its own stroke.
+// linkHit 为画面单位某点所绘管线索引，无则 -1。容差约六 DIP（窗口），与缩放无关，
+// 五分之一尺寸与满尺寸同样好点，粗线不比细线更易超过线宽本身。
 func linkHit(links []drawnLink, zoom, x, y float32) int {
 	if zoom <= 0 {
 		return -1
@@ -284,9 +246,7 @@ func linkHit(links []drawnLink, zoom, x, y float32) int {
 	return best
 }
 
-// gapTo is how far a point is from a polyline: the least of its legs,
-// each measured to the segment rather than to its line, so a pipe's end
-// does not reach past itself.
+// gapTo 为点到折线的最短距离：各段到线段而非无限直线，管端不延伸超出自身。
 func gapTo(pts []Point, at Point) float32 {
 	best := float32(math.MaxFloat32)
 	for i := 1; i < len(pts); i++ {
@@ -297,8 +257,7 @@ func gapTo(pts []Point, at Point) float32 {
 	return best
 }
 
-// gapToSeg is how far a point is from the segment from a to b: straight
-// to it when it lies beside the run, and to whichever end it lies past.
+// gapToSeg 为点到 a–b 线段的距离：旁侧垂距，越过端点则到较近端。
 func gapToSeg(a, b, at Point) float32 {
 	run := sub(b, a)
 	off := sub(at, a)

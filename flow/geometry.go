@@ -1,28 +1,28 @@
-// Package flow holds the math behind a node editor.
+// 节点编辑器背后的几何：点、相机、贝塞尔与命中。
 package flow
 
 import "math"
 
-// Pt is a point in world or screen space.
+// Pt 是世界或屏幕空间中的点。
 type Pt struct{ X, Y float64 }
 
-// Camera maps world space onto screen space.
+// Camera 将世界空间映射到屏幕空间。
 type Camera struct {
-	// Pan is the screen-space translation.
+	// Pan 是屏幕空间的平移。
 	Pan Pt
-	// Zoom is the scale factor; one is natural size.
+	// Zoom 是缩放因子；1 为自然尺寸。
 	Zoom float64
 }
 
-// Default returns a camera at natural scale.
+// Default 返回自然缩放的 Camera。
 func Default() Camera { return Camera{Zoom: 1} }
 
-// ToScreen turns a world point into a screen point.
+// ToScreen 将世界点转为屏幕点。
 func (c Camera) ToScreen(p Pt) Pt {
 	return Pt{X: p.X*c.Zoom + c.Pan.X, Y: p.Y*c.Zoom + c.Pan.Y}
 }
 
-// ToWorld turns a screen point into a world point.
+// ToWorld 将屏幕点转为世界点。
 func (c Camera) ToWorld(p Pt) Pt {
 	zoom := c.Zoom
 	if zoom == 0 {
@@ -31,14 +31,14 @@ func (c Camera) ToWorld(p Pt) Pt {
 	return Pt{X: (p.X - c.Pan.X) / zoom, Y: (p.Y - c.Pan.Y) / zoom}
 }
 
-// ZoomAt scales around a screen point, holding it fixed.
+// ZoomAt 绕屏幕点缩放，保持该点固定。
 func (c Camera) ZoomAt(factor float64, focus Pt) Camera {
 	zoom := c.Zoom * factor
 	pan := Pt{X: focus.X - (focus.X-c.Pan.X)*factor, Y: focus.Y - (focus.Y-c.Pan.Y)*factor}
 	return Camera{Pan: pan, Zoom: zoom}
 }
 
-// ZoomTo rescales so Zoom becomes want, keeping the viewport center still.
+// ZoomTo 重缩放使 Zoom 变为 want，视口中心不动。
 func (c Camera) ZoomTo(want float64, vw, vh float64) Camera {
 	if want <= 0 || c.Zoom <= 0 {
 		return c
@@ -46,8 +46,8 @@ func (c Camera) ZoomTo(want float64, vw, vh float64) Camera {
 	return c.ZoomAt(want/c.Zoom, Pt{X: vw / 2, Y: vh / 2})
 }
 
-// Fit pans and scales so the world box lo..hi sits inside a vw by vh
-// viewport with margin DIPs of slack on every side.
+// Fit 平移并缩放，使世界框 lo..hi
+// 落在 vw×vh 视口内，每边留 margin DIPs。
 func (c Camera) Fit(lo, hi Pt, vw, vh, margin float64) Camera {
 	ex, ey := max(hi.X-lo.X, 1e-6), max(hi.Y-lo.Y, 1e-6)
 	zoom := min((vw-2*margin)/ex, (vh-2*margin)/ey)
@@ -58,22 +58,22 @@ func (c Camera) Fit(lo, hi Pt, vw, vh, margin float64) Camera {
 	return Camera{Pan: Pt{X: vw/2 - mid.X*zoom, Y: vh/2 - mid.Y*zoom}, Zoom: zoom}
 }
 
-// CenterOn pans so the world point w lands at the viewport center.
+// CenterOn 平移使世界点 w 落在视口中心。
 func (c Camera) CenterOn(w Pt, vw, vh float64) Camera {
 	return Camera{Pan: Pt{X: vw/2 - w.X*c.Zoom, Y: vh/2 - w.Y*c.Zoom}, Zoom: c.Zoom}
 }
 
-// EdgeKind selects how an edge is routed between ports.
+// EdgeKind 选择端口间边的路由方式。
 type EdgeKind int
 
-// The routing kinds a flow edge may take.
+// 流程边可采用的路由种类。
 const (
 	EdgeStraight EdgeKind = iota
 	EdgeBezier
 	EdgeStep
 )
 
-// Bezier returns control points for a horizontal cubic edge.
+// Bezier 返回水平三次边的控制点。
 func Bezier(from, to Pt) (Pt, Pt) {
 	off := math.Abs(to.X-from.X) * 0.5
 	if off < 24 {
@@ -82,7 +82,7 @@ func Bezier(from, to Pt) (Pt, Pt) {
 	return Pt{X: from.X + off, Y: from.Y}, Pt{X: to.X - off, Y: to.Y}
 }
 
-// CubicAt evaluates a cubic curve at t within [0,1].
+// CubicAt 在 [0,1] 的 t 处求三次曲线值。
 func CubicAt(p0, c1, c2, p1 Pt, t float64) Pt {
 	u := 1 - t
 	a, b := u*u*u, 3*u*u*t
@@ -90,7 +90,7 @@ func CubicAt(p0, c1, c2, p1 Pt, t float64) Pt {
 	return Pt{X: a*p0.X + b*c1.X + cc*c2.X + d*p1.X, Y: a*p0.Y + b*c1.Y + cc*c2.Y + d*p1.Y}
 }
 
-// SampleCubic flattens a cubic curve into n plus one points.
+// SampleCubic 将三次曲线展平为 n+1 个点。
 func SampleCubic(p0, c1, c2, p1 Pt, n int) []Pt {
 	if n < 1 {
 		n = 1
@@ -102,7 +102,7 @@ func SampleCubic(p0, c1, c2, p1 Pt, n int) []Pt {
 	return out
 }
 
-// Route returns the polyline for one edge of a kind.
+// Route 返回某种 kind 的一条边的折线。
 func Route(kind EdgeKind, from, to Pt, steps int) []Pt {
 	switch kind {
 	case EdgeBezier:
@@ -116,7 +116,7 @@ func Route(kind EdgeKind, from, to Pt, steps int) []Pt {
 	}
 }
 
-// InRect reports whether p lies inside the box bounds.
+// InRect 报告 p 是否在 box bounds 内。
 func InRect(p, min, max Pt) bool {
 	return p.X >= min.X && p.X <= max.X && p.Y >= min.Y && p.Y <= max.Y
 }

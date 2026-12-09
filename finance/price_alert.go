@@ -20,7 +20,7 @@ const (
 	Below
 )
 
-// PriceAlertOptions word the alert; each takes a price.
+// PriceAlertOptions 文案化alert；each 取 a price.。
 type PriceAlertOptions struct{ Above, Below, Now, Triggered, Watching string }
 
 // PriceAlert rings its bell when a price crosses; cue Notify.

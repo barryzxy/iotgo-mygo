@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Award is who completed what, when, and who signs it.
+// Award 是who completed what, when, and who signs it。
 type Award struct {
 	Name, Course, Issuer, Signer, ID string
 	Date                             time.Time
 }
 
-// CertificateOptions word the certificate; Date is a time layout.
+// CertificateOptions 文案化certificate；Date is a time layout.。
 type CertificateOptions struct{ Title, Awarded, For, Date, Signed, Number string }
 
 // Certificate shows a completion certificate with a seal.

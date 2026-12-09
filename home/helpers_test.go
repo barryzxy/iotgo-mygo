@@ -29,7 +29,7 @@ func click(t *testing.T, tt *ui.Tester, name string) {
 	tt.Frame()
 }
 
-// baseline fills history with Delete, which home never plays.
+// baseline 用 Delete 填充 history，home 从不播放。
 func baseline() []sound.Cue {
 	for range 32 {
 		sound.Play(sound.Delete)
@@ -37,7 +37,7 @@ func baseline() []sound.Cue {
 	return sound.Recent()
 }
 
-// heard lists cues played since baseline.
+// heard 列出 baseline 以来播放过的 cue。
 func heard(before []sound.Cue) []sound.Cue {
 	after := sound.Recent()
 	if len(before) != 32 || slices.Equal(before, after) {
@@ -78,7 +78,7 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 	return r
 }
 
-// swapUnderPress presses name, reorders, then releases there.
+// swapUnderPress 按下 name、重排并在该处释放。
 func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 	t.Helper()
 	r := rectOf(t, tt, name)
@@ -99,7 +99,7 @@ func drag(tt *ui.Tester, from, to ui.Rect) {
 	tt.Frame()
 }
 
-// inside fails when r leaves left..right.
+// inside 在 r 离开 left..right 时失败。
 func inside(t *testing.T, name string, r ui.Rect, left, right float32) {
 	t.Helper()
 	if r.W <= 0 || r.X < left-0.5 || r.X+r.W > right+0.5 {

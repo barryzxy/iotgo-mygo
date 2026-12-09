@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HumidityOptions set the comfort band; zero means default.
+// HumidityOptions 设舒适区间；0 表示默认。
 type HumidityOptions struct {
 	Title, Room, Unit, Dry, Comfortable, Humid string
 	Low, High                                  float64
 }
 
-// Humidity gauges relative humidity against a comfort band.
+// Humidity 用舒适带衡量相对湿度。
 func Humidity(percent float64, o HumidityOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Humidity")
@@ -44,7 +44,7 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(3), t.Space(3), t.Space(4), t.Space(3))).Children(func() {
 			w, h := t.Space(48), t.Space(26)
 			gauge := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.NoShrink(true))
-			// grow sweeps the gauge in on mount; share settles at the reading.
+			// grow 挂载时扫入仪表；share 停在读数。
 			grow := ui.Keyframes([]ui.Keyframe{
 				{At: 0, Value: 0},
 				{At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut},

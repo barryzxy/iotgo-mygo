@@ -12,16 +12,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SceneItem is one scene button.
+// SceneItem 是一个场景按钮。
 type SceneItem struct{ Name, Icon string }
 
-// SceneOptions word the grid; Runs counts every press.
+// SceneOptions 文案化网格；Runs 统计每次按压。
 type SceneOptions struct {
 	Title string
 	Runs  *int
 }
 
-// Scene runs one of the home's scenes; cue Tap.
+// Scene 运行家居场景之一；cue Tap。
 func Scene(scenes []SceneItem, active *string, o SceneOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Scenes")

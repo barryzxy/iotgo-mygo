@@ -11,8 +11,8 @@ import (
 
 func TestEveryIconParses(t *testing.T) {
 	n := Names()
-	if len(n) != 2159 {
-		t.Fatalf("icons = %d, want 2159", len(n))
+	if len(n) != 2506 {
+		t.Fatalf("icons = %d, want 2506", len(n))
 	}
 	if !slices.IsSorted(n) {
 		t.Error("Names not sorted")

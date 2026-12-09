@@ -11,17 +11,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Receipt is one scanned receipt; Items counts its lines.
+// Receipt 是one scanned receipt; Items counts its lines。
 type Receipt struct {
 	Merchant, Date string
 	Items          int
 	Amount         float64
 }
 
-// ReceiptsOptions word the card; Item and Items take counts.
+// ReceiptsOptions 文案化card；Item and Items 取 counts.。
 type ReceiptsOptions struct{ Title, Total, Item, Items, Empty string }
 
-// Receipts lists scanned receipts and their total.
+// Receipts 列出scanned receipts and their total。
 func Receipts(receipts []Receipt, currency string, o ReceiptsOptions) ui.Element {
 	c := ui.Current()
 	if currency == "" {

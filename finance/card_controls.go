@@ -7,10 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CardControlsOptions word the card; notes sit under each switch.
+// CardControlsOptions 文案化card；notes sit under each switch.。
 type CardControlsOptions struct{ Title, Freeze, FreezeNote, Online, OnlineNote, Limit, Frozen string }
 
-// CardControls switches freeze and online, sets a limit; cue Toggle.
+// CardControls 切换freeze and online, sets a limit；cue Toggle。
 func CardControls(frozen, online *bool, limit *float64, currency string, o CardControlsOptions) ui.Element {
 	c := ui.Current()
 	if frozen == nil || online == nil || limit == nil || *limit < 0 || *limit > 10000 || !finite(*limit) || currency == "" {
@@ -78,7 +78,7 @@ func CardControls(frozen, online *bool, limit *float64, currency string, o CardC
 	return root
 }
 
-// toggle draws a switch track whose knob slides.
+// toggle 绘制 a switch track whose knob slides.。
 func toggle(on func() bool) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

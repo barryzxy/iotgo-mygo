@@ -1,13 +1,13 @@
 package flow
 
-// History holds undoable snapshots of a value.
+// History 保存某值的可撤销快照。
 type History[T any] struct {
 	past   []T
 	future []T
 	limit  int
 }
 
-// NewHistory returns a stack keeping at most limit states.
+// NewHistory 返回最多保留 limit 个状态的栈。
 func NewHistory[T any](limit int) *History[T] {
 	if limit < 1 {
 		limit = 1
@@ -15,7 +15,7 @@ func NewHistory[T any](limit int) *History[T] {
 	return &History[T]{limit: limit}
 }
 
-// Push records a new state and drops the redo branch.
+// Push 记录新状态并丢弃重做分支。
 func (h *History[T]) Push(v T) {
 	h.past = append(h.past, v)
 	if len(h.past) > h.limit {
@@ -24,7 +24,7 @@ func (h *History[T]) Push(v T) {
 	h.future = h.future[:0]
 }
 
-// Current returns the newest state, or the zero value.
+// Current 返回最新状态，或零值。
 func (h *History[T]) Current() T {
 	if len(h.past) == 0 {
 		var zero T
@@ -33,13 +33,13 @@ func (h *History[T]) Current() T {
 	return h.past[len(h.past)-1]
 }
 
-// CanUndo reports whether an older state exists.
+// CanUndo 报告是否存在更旧的状态。
 func (h *History[T]) CanUndo() bool { return len(h.past) > 1 }
 
-// CanRedo reports whether a rolled-back state exists.
+// CanRedo 报告是否存在已回滚的状态。
 func (h *History[T]) CanRedo() bool { return len(h.future) > 0 }
 
-// Undo steps back one state and returns it.
+// Undo 后退一步并返回该状态。
 func (h *History[T]) Undo() T {
 	if !h.CanUndo() {
 		return h.Current()
@@ -50,7 +50,7 @@ func (h *History[T]) Undo() T {
 	return h.Current()
 }
 
-// Redo steps forward one state and returns it.
+// Redo 前进一步并返回该状态。
 func (h *History[T]) Redo() T {
 	if !h.CanRedo() {
 		return h.Current()

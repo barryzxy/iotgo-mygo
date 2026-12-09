@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Starfield sends points outward from the center behind content.
+// 星空效果从内容背后的中心向外发射点。
 func Starfield(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

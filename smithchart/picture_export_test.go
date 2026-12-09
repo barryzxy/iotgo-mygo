@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-// Picture renders a frame without panicking when no picker is wired.
+// TestPictureRendersAFrame 未接 picker 时 Picture 渲染一帧不 panic。
 func TestPictureRendersAFrame(t *testing.T) {
 	img := Picture(240, 240, Props{
 		Points: []Point{{Z: Z{R: 2, X: 0.5}, VSWR: true}},

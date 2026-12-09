@@ -4,8 +4,8 @@
 //
 // 主题仍由宿主（窗口根视图 / shell）每帧安装，视图内部不调用 SetTheme：
 //
-//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
-//		theme.Apply(c, theme.Options{Accent: &accent})
+//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {  // 窗口示例
+//		theme.Apply(c, theme.Options{Accent: &accent})  // 每帧装主题
 //		// ... 绘制
 //	})})
 //

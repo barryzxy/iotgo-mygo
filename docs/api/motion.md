@@ -4,359 +4,357 @@
 
 ## 组件
 
-### `ArcCounter(c *ui.Context, label string; value float64; total float64; o ArcCounterOptions)`
+### `ArcCounter(label string; value float64; total float64; o ArcCounterOptions) ui.Element`
 
 ArcCounter draws an arc to value of total, counting inside.
 
-### `ArriveList(c *ui.Context, items []string)`
+### `ArriveList(read func() []string) ui.Element`
 
 ArriveList slides new items in; the rest make room.
 
-### `Beat(c *ui.Context, content func())`
+### `Beat(content func()) ui.Element`
 
 Beat scales content like a heartbeat in a loop.
 
-### `BlurIn(c *ui.Context, content func())`
+### `BlurIn(content func()) ui.Element`
 
 BlurIn sharpens content from a blur on first build.
 
-### `Bob(c *ui.Context, content func())`
+### `Bob(content func()) ui.Element`
 
 Bob floats content up and down in a loop.
 
-### `BorderTrail(c *ui.Context, o BorderTrailOptions; content func())`
+### `BorderTrail(o BorderTrailOptions; content func()) ui.Element`
 
 BorderTrail wraps content in a card with one luminous comet gliding
 
-### `Breathe(c *ui.Context, content func())`
+### `Breathe(content func()) ui.Element`
 
 Breathe pulses the opacity of content in a loop.
 
-### `CardStack(c *ui.Context, n int; top *int; card func(i int); o CardStackOptions)`
+### `CardStack(n int; top *ui.Signal[int]; card func(i int); o CardStackOptions) ui.Element`
 
 CardStack stacks cards; drag the top away for the next.
 
-### `CrossFade(c *ui.Context, showB bool; a func(); b func())`
+### `CrossFade(showB *ui.Signal[bool]; a func(); b func()) ui.Element`
 
 CrossFade shows a or b, fading one into the other.
 
-### `CursorFollower(c *ui.Context, stage func(); badge func(); o CursorFollowerOptions)`
+### `CursorFollower(stage func(); badge func(); o CursorFollowerOptions) ui.Element`
 
-CursorFollower paints caller stage content in a clipped panel and floats a
+CursorFollower floats a badge over the pointer while hovered.
 
-### `DrawCheck(c *ui.Context, label string; run uint64)`
+### `DrawCheck(label string; run *ui.Signal[uint64]) ui.Element`
 
 DrawCheck draws a check stroke each time run changes.
 
-### `Expand(c *ui.Context, content func())`
+### `Expand(content func()) ui.Element`
 
-Expand animates its height to fit content as content changes.
-
-### `FadeIn(c *ui.Context, run uint64; content func())`
+### `FadeIn(run *ui.Signal[uint64]; content func()) ui.Element`
 
 FadeIn fades content in when built and when run changes.
 
-### `FlipCard(c *ui.Context, label string; flipped *bool; front func(); back func())`
+### `FlipCard(label string; flipped *ui.Signal[bool]; front func(); back func()) ui.Element`
 
 FlipCard shows front or back; a click turns it over.
 
-### `FlipIn(c *ui.Context, content func())`
+### `FlipIn(content func()) ui.Element`
 
 FlipIn turns content in about its top edge.
 
-### `Follower(c *ui.Context, o FollowerOptions)`
+### `Follower(o FollowerOptions) ui.Element`
 
 Follower's dot trails the pointer on a spring.
 
-### `HoverZoom(c *ui.Context, content func())`
+### `HoverZoom(content func()) ui.Element`
 
 HoverZoom scales content inside a clip while hovered.
 
-### `IconSwap(c *ui.Context, name string)`
+### `IconSwap(name string) ui.Element`
 
 IconSwap shows the named Lucide icon, swapping in on change.
 
-### `Jump(c *ui.Context, run uint64; content func())`
+### `Jump(run *ui.Signal[uint64]; content func()) ui.Element`
 
 Jump bounces content once each time run changes.
 
-### `KeyPath(c *ui.Context, )`
+### `KeyPath() ui.Element`
 
 KeyPath loops a dot around a rectangle of keyframes.
 
-### `LetterPull(c *ui.Context, text string)`
+### `LetterPull(text string) ui.Element`
 
 LetterPull drops the letters of text in from above, staggered.
 
-### `Magnet(c *ui.Context, content func(); o MagnetOptions)`
+### `Magnet(content func(); o MagnetOptions) ui.Element`
 
-Magnet pulls content toward the pointer while it is near and springs it back
+// Magnet pulls content toward the pointer while it is near and springs it
 
-### `Magnify(c *ui.Context, items []MagnifyItem; picked *int; o MagnifyOptions)`
+### `Magnify(items []MagnifyItem; picked *int; o MagnifyOptions) ui.Element`
 
-Magnify scales icons by pointer distance; a click picks one. The swell follows
+Magnify scales icons by pointer distance; a click picks one.
 
-### `Marquee(c *ui.Context, o MarqueeOptions; content func())`
+### `Marquee(o MarqueeOptions; content func()) ui.Element`
 
 Marquee loops a row of content; hover pauses it.
 
-### `Morph(c *ui.Context, label string; open *bool; content func())`
+### `Morph(label string; open *bool; content func()) ui.Element`
 
 Morph springs between a dot and a card on click.
 
-### `MorphingDialog(c *ui.Context, open *bool; triggerCard func(); body func(); o MorphingDialogOptions)`
+### `MorphingDialog(open *bool; triggerCard func(); body func(); o MorphingDialogOptions) ui.Element`
 
-MorphingDialog is a clickable preview card that springs open into a centered
+MorphingDialog is a clickable preview card that springs open into a centered modal.
 
-### `MorphingPopover(c *ui.Context, open *bool; triggerLabel string; content func(); o MorphingPopoverOptions)`
+### `MorphingPopover(open *bool; triggerLabel string; content func(); o MorphingPopoverOptions) ui.Element`
 
-MorphingPopover is a compact trigger button that springs open into a
+MorphingPopover is a compact trigger that springs open into a floating panel.
 
-### `NumberFlip(c *ui.Context, o NumberFlipOptions)`
+### `NumberFlip(o NumberFlipOptions) ui.Element`
 
-NumberFlip rolls a value to a new one: differing characters slide, those
+NumberFlip rolls a value to a new one: differing characters slide.
 
-### `NumberTicker(c *ui.Context, value float64; o NumberTickerOptions)`
+### `NumberTicker(read func() float64; o NumberTickerOptions) ui.Element`
 
 NumberTicker counts to value with easing, from where it shows.
 
-### `Orbit(c *ui.Context, n int; item func(i int); o OrbitOptions)`
+### `Orbit(n int; item func(i int); o OrbitOptions) ui.Element`
 
 Orbit circles n items around a center.
 
-### `Parallax(c *ui.Context, depths []float32; layer func(i int); o ParallaxOptions)`
+### `Parallax(depths []float32; layer func(i int); o ParallaxOptions) ui.Element`
 
 Parallax moves each layer against the pointer by its depth.
 
-### `Presence(c *ui.Context, shown bool; content func())`
+### `Presence(shown *ui.Signal[bool]; content func()) ui.Element`
 
 Presence scales and fades content in and out.
 
-### `ProgressiveBlur(c *ui.Context, media func(); overlay func(); o ProgressiveBlurOptions)`
+### `ProgressiveBlur(media func(); overlay func(); o ProgressiveBlurOptions) ui.Element`
 
 ProgressiveBlur lays a stepped frosted scrim along one edge of a media box so
 
-### `PullRefresh(c *ui.Context, refreshing *bool; o PullRefreshOptions; content func())`
+### `PullRefresh(refreshing *bool; o PullRefreshOptions; content func()) ui.Element`
 
 PullRefresh sets refreshing when content is pulled past a threshold.
 
-### `Rings(c *ui.Context, o RingsOptions)`
+### `Rings(o RingsOptions) ui.Element`
 
 Rings sends fading rings out from a center.
 
-### `RollingDigits(c *ui.Context, value int64)`
+### `RollingDigits(read func() int64) ui.Element`
 
 RollingDigits shows value in large digits that roll on change.
 
-### `ScaleIn(c *ui.Context, content func())`
+### `ScaleIn(content func()) ui.Element`
 
 ScaleIn grows content in from 0.9 on first build.
 
-### `Scramble(c *ui.Context, text string; o ScrambleOptions)`
+### `Scramble(text string; o ScrambleOptions) ui.Element`
 
-Scramble decodes text left to right, cycling random glyphs under each letter
+Scramble decodes text left to right with random glyphs until settled.
 
-### `ScrollFade(c *ui.Context, state *ui.ScrollState; o ScrollFadeOptions; content func())`
+### `ScrollFade(state *ui.ScrollState; o ScrollFadeOptions; content func()) ui.Element`
 
 ScrollFade fades content as state scrolls past it.
 
-### `ScrollProgress(c *ui.Context, label string; state *ui.ScrollState; o ScrollProgressOptions)`
+### `ScrollProgress(label string; state *ui.ScrollState; o ScrollProgressOptions) ui.Element`
 
-ScrollProgress is a bar that fills as state scrolls down. It keeps a
+ScrollProgress is a bar that fills as state scrolls down.
 
-### `ScrollReveal(c *ui.Context, n int; row func(i int))`
+### `ScrollReveal(n int; row func(i int)) ui.Element`
 
 ScrollReveal raises each row in as it first shows.
 
-### `Sequence(c *ui.Context, run uint64; title string; body string; o SequenceOptions)`
+### `Sequence(run *ui.Signal[uint64]; title string; body string; o SequenceOptions) ui.Element`
 
 Sequence brings in title, body, action in turn; run replays.
 
-### `Shake(c *ui.Context, run uint64; content func())`
+### `Shake(run *ui.Signal[uint64]; content func()) ui.Element`
 
 Shake shakes content sideways each time run changes.
 
-### `SharedMove(c *ui.Context, items []string; open *int; detail func(i int); o SharedMoveOptions)`
+### `SharedMove(items []string; open *ui.Signal[int]; detail func(i int); o SharedMoveOptions) ui.Element`
 
 SharedMove flies a list item into its detail and back.
 
-### `Shuffle(c *ui.Context, items []string; o ShuffleOptions)`
+### `Shuffle(items []string; o ShuffleOptions) ui.Element`
 
 Shuffle slides items to a new order on its button.
 
-### `SlideIn(c *ui.Context, o SlideInOptions; content func())`
+### `SlideIn(o SlideInOptions; content func()) ui.Element`
 
 SlideIn slides content in from an edge on first build.
 
-### `Spinning(c *ui.Context, content func())`
+### `Spinning(content func()) ui.Element`
 
 Spinning turns content continuously.
 
-### `SpinningText(c *ui.Context, text string; o SpinningTextOptions)`
+### `SpinningText(text string; o SpinningTextOptions) ui.Element`
 
 SpinningText lays characters around a circle and rotates them together.
 
-### `Stagger(c *ui.Context, n int; item func(i int); o StaggerOptions)`
+### `Stagger(n int; item func(i int); o StaggerOptions) ui.Element`
 
 Stagger builds n items, each arriving a step later.
 
-### `Sweep(c *ui.Context, run uint64; text string)`
+### `Sweep(run *ui.Signal[uint64]; text string) ui.Element`
 
 Sweep marks text on first build and each run change.
 
-### `SwipeActions(c *ui.Context, actions []string; chosen *int; content func())`
+### `SwipeActions(actions []string; chosen *int; content func()) ui.Element`
 
 SwipeActions reveals actions when its row is dragged aside.
 
-### `TextMorph(c *ui.Context, text string; o TextMorphOptions)`
+### `TextMorph(read func() string; o TextMorphOptions) ui.Element`
 
-TextMorph slides shared characters to their new spots while removed
+TextMorph slides shared characters to new spots while others cross-fade.
 
-### `TextRoll(c *ui.Context, text string; o TextRollOptions)`
+### `TextRoll(text string; o TextRollOptions) ui.Element`
 
-TextRoll runs a dual-layer staggered vertical character wave on mount, on
+TextRoll runs a dual-layer staggered vertical character wave.
 
-### `TextShimmer(c *ui.Context, text string; o TextShimmerOptions)`
+### `TextShimmer(text string; o TextShimmerOptions) ui.Element`
 
-TextShimmer loops a bright band over muted text. A reduce-motion host sees
+TextShimmer loops a bright band over muted text.
 
-### `Throwable(c *ui.Context, label string; slot *int; o ThrowableOptions)`
+### `Throwable(label string; slot *ui.Signal[int]; o ThrowableOptions) ui.Element`
 
 Throwable is a tile thrown along slots, landing in one.
 
-### `TiltCard(c *ui.Context, content func(); o TiltCardOptions)`
+### `TiltCard(content func(); o TiltCardOptions) ui.Element`
 
-TiltCard tilts toward the pointer, then springs flat. A hover pop and the
+TiltCard tilts toward the pointer, then springs flat.
 
-### `ToolbarDynamic(c *ui.Context, query *string; o ToolbarDynamicOptions)`
+### `ToolbarDynamic(query *string; o ToolbarDynamicOptions) ui.Element`
 
-ToolbarDynamic is a compact pill that springs wider into a live search bar
+ToolbarDynamic is a compact pill that springs wider into a live search bar.
 
-### `ToolbarExpandable(c *ui.Context, items []ToolbarItem; activeIndex *int; o ToolbarExpandableOptions)`
+### `ToolbarExpandable(items []ToolbarItem; activeIndex *int; o ToolbarExpandableOptions) ui.Element`
 
-ToolbarExpandable draws a monochrome icon bar whose drawer panel expands
+ToolbarExpandable draws an icon bar with an expanding drawer panel.
 
-### `TransitionPanel(c *ui.Context, active int; panels []func(); o TransitionPanelOptions)`
+### `TransitionPanel(active *ui.Signal[int]; panels []func(); o TransitionPanelOptions) ui.Element`
 
-TransitionPanel shows panels[active] and crossfades plus slides whenever the
+TransitionPanel shows panels[active] and crossfades plus slides whenever the index changes.
 
-### `Typewriter(c *ui.Context, text string; o TypewriterOptions)`
+### `Typewriter(read func() string; o TypewriterOptions) ui.Element`
 
 Typewriter types text letter by letter, ticking per word.
 
-### `UnderlineGrow(c *ui.Context, text string)`
+### `UnderlineGrow(text string) ui.Element`
 
 UnderlineGrow grows an underline under text while hovered.
 
-### `VerticalMarquee(c *ui.Context, o VerticalMarqueeOptions; content func())`
+### `VerticalMarquee(o VerticalMarqueeOptions; content func()) ui.Element`
 
 VerticalMarquee loops a column of content; hover pauses it.
 
-### `WaveText(c *ui.Context, text string)`
+### `WaveText(text string) ui.Element`
 
 WaveText bobs the letters of text in a travelling wave.
 
-### `Wiggle(c *ui.Context, run uint64; content func())`
+### `Wiggle(run *ui.Signal[uint64]; content func()) ui.Element`
 
 Wiggle rocks content a few degrees each time run changes.
 
-### `Wipe(c *ui.Context, run uint64; text string)`
+### `Wipe(run *ui.Signal[uint64]; text string) ui.Element`
 
 Wipe reveals text by a moving clip; run replays it.
 
-### `WordFade(c *ui.Context, text string)`
+### `WordFade(text string) ui.Element`
 
 WordFade fades the words of text in one after another.
 
-### `WordRotate(c *ui.Context, words []string; o WordRotateOptions)`
+### `WordRotate(words []string; o WordRotateOptions) ui.Element`
 
 WordRotate cycles words, each sliding up; Changed marks rotations.
 
 ## 类型
 
-### `type ArcCounterOptions { Format string (Format writes the number; "%.0f" when empty.) }`
+### `type ArcCounterOptions { Format string }`
 
 ### `type BlurDirection { string }`
 
-### `type BorderTrailOptions { Duration time.Duration (Duration is one full loop of the comet around the border.); BorderWidth float32 (BorderWidth is the hairline thickness in DIPs.); Radius float32 (Radius is the card's corner radius; zero follows the theme.); Padding float32 (Padding is the inner gap between border and content.); TrailColor ui.Color (TrailColor is the comet body; zero takes the theme border.); PeakColor ui.Color (PeakColor is the comet head; zero takes the theme text ink.); Background ui.Color (Background is the card fill; zero takes the theme surface.); Reverse bool (Reverse sends the comet counter-clockwise.) }`
+### `type BorderTrailOptions { Duration time.Duration (Duration is one full loop of the comet around the border.); BorderWidth float32 (BorderWidth is the hairline thickness in DIPs.); Radius float32 (Radius is the card's corner radius; zero follows the theme.); Padding float32 (Padding is the inner gap between border and content.); TrailColor s.Color (TrailColor is the comet body; zero takes the theme border.); PeakColor s.Color (PeakColor is the comet head; zero takes the theme text ink.); Background s.Color (Background is the card fill; zero takes the theme surface.); Reverse bool (Reverse sends the comet counter-clockwise.) }`
 
 ### `type CardStackOptions { Empty string (Empty shows once every card is gone; "No more cards".) }`
 
-### `type CursorFollowerOptions { Height float32 (Height is the stage height; t.Space(48) when zero.); Radius float32 (Radius is the stage corner radius; t.Radius when zero.); OffsetX float32 (OffsetX and OffsetY push the badge clear of the pointer; 12 each when); OffsetY float32; Stiffness float64 (Stiffness, Damping, Mass tune the follow spring.); Damping float64; Mass float64 }`
+### `type CursorFollowerOptions { Height float32; Radius float32; OffsetX, OffsetY float32; Stiffness, Damping, Mass float64 }`
 
-### `type FollowerOptions { Height float32 (Height is the area's height; t.Space(40) when zero.) }`
+### `type FollowerOptions { Height float32 }`
 
-### `type MagnetOptions { Intensity float32 (Intensity scales the pull toward the pointer; zero uses 0.45.); Range float32 (Range is the attract radius in pixels; zero uses 90.); Stiffness float64 (Stiffness, Damping, Mass tune the return spring.); Damping float64; Mass float64 }`
+### `type MagnetOptions { Intensity float32; Range float32; Stiffness, Damping, Mass float64 }`
 
 ### `type MagnifyItem { Icon, Label string }`
 
-### `type MagnifyOptions { Peak float32 (Peak is the extra scale directly under the pointer; 0.6 when zero.); Window float32 (Window is how far from the pointer an icon still swells, in icon sizes;); Indicator bool (Indicator marks the picked icon with a small dot beneath it.) }`
+### `type MagnifyOptions { Peak float32; Window float32; Indicator bool }`
 
 ### `type MarqueeOptions { Speed float32 (Speed is DIPs per second; t.Space(10) when zero.) }`
 
-### `type MorphingDialogOptions { ModalWidth float32 (ModalWidth is the expanded dialog width; zero uses 440.); Radius float32 (Radius rounds the trigger card and the modal; zero uses 12.); Stiffness float64 (Stiffness, Damping, Mass tune the morph spring.); Damping float64; Mass float64 }`
+### `type MorphingDialogOptions { ModalWidth float32; Radius float32; Stiffness, Damping, Mass float64 }`
 
-### `type MorphingPopoverOptions { Width float32 (Width is the popover panel width; zero uses 280.); Radius float32 (Radius rounds both the trigger and the panel; zero uses 10.); Stiffness float64 (Stiffness, Damping, Mass tune the scale spring.); Damping float64; Mass float64 }`
+### `type MorphingPopoverOptions { Width float32; Radius float32; Stiffness, Damping, Mass float64 }`
 
-### `type NumberFlipOptions { Value string (Value is shown as given; the caller formats separators, sign, unit.); Role theme.Role (Role picks the type scale; the zero value is body text.); Color ui.Color (Color is the ink; alpha zero inherits the foreground.); Label string (Label is the accessible name; Value when empty.) }`
+### `type NumberFlipOptions { Value string; Role theme.Role; Color s.Color; Label string }`
 
-### `type NumberTickerOptions { From float64 (From is where the first count starts.); Format string (Format writes the number; "%.0f" when empty.); Group bool (Group inserts a comma every three integer digits, after Format.) }`
+### `type NumberTickerOptions { From float64; Format string; Group bool }`
 
-### `type OrbitOptions { Radius float32 (Radius is the path's radius; t.Space(12) when zero.) }`
+### `type OrbitOptions { Radius float32 }`
 
-### `type ParallaxOptions { Height float32 (Height is the scene's height; t.Space(40) when zero.) }`
+### `type ParallaxOptions { Height float32 }`
 
-### `type ProgressiveBlurOptions { Direction BlurDirection (Direction is the edge the blur runs along; bottom when empty.); Layers int (Layers is how many stacked blur steps; 6 when zero.); BlurIntensity float32 (BlurIntensity scales each layer's blur; 1.6 when zero.); Coverage float32 (Coverage is the fraction of the box the scrim spans; 0.52 when zero.); Tint ui.Color (Tint is the scrim colour; a near-opaque surface tone when zero.); Radius float32 (Radius rounds the stage; 12 when zero.) }`
+### `type ProgressiveBlurOptions { Direction BlurDirection (Direction is the edge the blur runs along; bottom when empty.); Layers int (Layers is how many stacked blur steps; 6 when zero.); BlurIntensity float32 (BlurIntensity scales each layer's blur; 1.6 when zero.); Coverage float32 (Coverage is the fraction of the box the scrim spans; 0.52 when zero.); Tint s.Color (Tint is the scrim colour; a near-opaque surface tone when zero.); Radius float32 (Radius rounds the stage; 12 when zero.) }`
 
-### `type PullRefreshOptions { Pull, Release, Busy string (Pull, Release and Busy name each stage; English when empty.) }`
+### `type PullRefreshOptions { Pull, Release, Busy string }`
 
-### `type RingsOptions { Count int (Count is how many rings travel at once; 3.) }`
+### `type RingsOptions { Count int }`
 
-### `type ScrambleOptions { Glyphs string (Glyphs are drawn while letters scramble; A–Z, a–z and 0–9 when empty.); Duration time.Duration (Duration is how long the whole decode runs; 600ms when zero.); Speed time.Duration (Speed is how often a scrambling letter swaps; 40ms when zero.); Trigger int (Trigger restarts the decode whenever its value changes.); Color ui.Color (Color is the settled text tone; the theme text token when zero.); ScrambleColor ui.Color (ScrambleColor is the noise-glyph tone; the theme muted token when zero.) }`
+### `type ScrambleOptions { Glyphs string; Duration time.Duration; Speed time.Duration; Trigger int; Color s.Color; ScrambleColor s.Color }`
 
 ### `type ScrollFadeOptions { Distance float32 (Distance is how far the scroll goes until gone; t.Space(20).) }`
 
-### `type ScrollProgressOptions { Height float32 (Height is the track thickness; zero uses one spacing unit.); Radius float32 (Radius rounds both the track and the fill; zero keeps them square.); Color ui.Color (Color is the fill tone; zero uses the accent token.); TrackColor ui.Color (TrackColor is the unfilled tone; zero uses the border token.); Stiffness float64 (Stiffness, Damping, Mass tune the smoothing spring.); Damping float64; Mass float64 }`
+### `type ScrollProgressOptions { Height, Radius float32; Color, TrackColor s.Color; Stiffness, Damping, Mass float64 }`
 
 ### `type SequenceOptions { Action string (Action labels the button; "Continue" when empty.) }`
 
-### `type SharedMoveOptions { Back string (Back labels the button closing the detail; "Back" when empty.) }`
+### `type SharedMoveOptions { Back string }`
 
-### `type ShuffleOptions { Label string (Label names the shuffle button; "Shuffle" when empty.) }`
+### `type ShuffleOptions { Label string }`
 
 ### `type Side { int }`
 
 ### `type SlideInOptions { From Side (From is the edge content comes from; Bottom when zero.) }`
 
-### `type SpinningTextOptions { Duration time.Duration (Duration is one full revolution of the ring.); Radius float32 (Radius is the circle the glyphs sit on, in DIPs.); FontSize float32 (FontSize is each glyph's size; zero uses twelve.); FontWeight int (FontWeight is each glyph's weight; zero uses five hundred.); Color ui.Color (Color is the glyph ink; zero takes the theme text.); Reverse bool (Reverse turns the ring counter-clockwise.) }`
+### `type SpinningTextOptions { Duration time.Duration (Duration is one full revolution of the ring.); Radius float32 (Radius is the circle the glyphs sit on, in DIPs.); FontSize float32 (FontSize is each glyph's size; zero uses twelve.); FontWeight int (FontWeight is each glyph's weight; zero uses five hundred.); Color s.Color (Color is the glyph ink; zero takes the theme text.); Reverse bool (Reverse turns the ring counter-clockwise.) }`
 
-### `type StaggerOptions { Step time.Duration (Step delays each item after the one before; 40 ms.) }`
+### `type StaggerOptions { Step time.Duration }`
 
-### `type TextMorphOptions { Duration time.Duration (Duration is how long one cross-morph takes; 280ms when zero.); FontSize float32 (FontSize is the glyph size; 15 when zero.); FontWeight int (FontWeight is the glyph weight; 500 when zero.); Color ui.Color (Color overrides the resting text colour.) }`
+### `type TextMorphOptions { Duration time.Duration; FontSize float32; FontWeight int; Color s.Color }`
 
-### `type TextRollOptions { Duration time.Duration (Duration is one character's roll.); Stagger time.Duration (Stagger is the delay between neighbouring characters.); Trigger int (Trigger restarts the roll whenever it changes.); FontSize float32 (FontSize is each glyph's size; zero uses twenty-four.); FontWeight int (FontWeight is each glyph's weight; zero uses six hundred.); Color ui.Color (Color is the glyph ink; zero takes the theme text.) }`
+### `type TextRollOptions { Duration time.Duration; Stagger time.Duration; Trigger int; FontSize float32; FontWeight int; Color s.Color }`
 
-### `type TextShimmerOptions { Duration time.Duration (Duration is one full sweep; zero uses 2s.); BaseColor ui.Color (BaseColor is the resting text tone; zero uses the muted token.); HighlightColor ui.Color (HighlightColor is the swept band or wave crest tone; zero uses text.); Variant TextShimmerVariant (Variant chooses band or wave; band when zero.) }`
+### `type TextShimmerOptions { Duration time.Duration; BaseColor s.Color; HighlightColor s.Color; Variant TextShimmerVariant }`
 
 ### `type TextShimmerVariant { uint8 }`
 
-### `type ThrowableOptions { Slots int (Slots is how many places the tile can land; 3.) }`
+### `type ThrowableOptions { Slots int }`
 
-### `type TiltCardOptions { RotationFactor float32 (RotationFactor is the peak tilt in degrees; zero uses 16.); Perspective float32 (Perspective is the camera depth; zero uses a theme-relative default.); HoverScale float32 (HoverScale is the pop applied while hovered; zero means no scaling.); IsReverse bool (IsReverse flips the tilt to lean away from the pointer.); Stiffness float64 (Stiffness, Damping, Mass tune the return spring.); Damping float64; Mass float64 }`
+### `type TiltCardOptions { RotationFactor float32; Perspective float32; HoverScale float32; IsReverse bool; Stiffness, Damping, Mass float64 }`
 
-### `type ToolbarDynamicOptions { Placeholder string (Placeholder is the search field hint text.); CompactWidth float32 (CompactWidth is the collapsed pill width; zero uses 94.); ExpandedWidth float32 (ExpandedWidth is the open search bar width; zero uses 272.); Open *bool (Open lets a host drive the expanded state; nil keeps it internal.); UserIcon *ui.SVG (UserIcon, SearchIcon, BackIcon override the fallback glyphs.); SearchIcon *ui.SVG; BackIcon *ui.SVG; Stiffness float64 (Stiffness, Damping, Mass tune the width spring.); Damping float64; Mass float64 }`
+### `type ToolbarDynamicOptions { Placeholder string; CompactWidth float32; ExpandedWidth float32; Open *bool; UserIcon *ui.SVG; SearchIcon *ui.SVG; BackIcon *ui.SVG; Stiffness float64; Damping float64; Mass float64 }`
 
-### `type ToolbarExpandableOptions { Width float32 (Width is the toolbar shell width in DIPs; zero uses 280.); PanelHeight float32 (PanelHeight is the drawer's open height; zero uses 112.); Stiffness float64 (Stiffness, Damping, Mass tune the drawer spring.); Damping float64; Mass float64 }`
+### `type ToolbarExpandableOptions { Width, PanelHeight float32; Stiffness, Damping, Mass float64 }`
 
-### `type ToolbarItem { ID string (ID names the item for hosts that track selection by key.); Label string (Label is the hover tooltip and accessible name.); Icon *ui.SVG (Icon is an optional glyph SVG; Glyph is used when it is nil.); Glyph string (Glyph is a single fallback character drawn when Icon is nil.); Content func() (Content fills the drawer panel while this item is active.) }`
+### `type ToolbarItem { ID, Label, Glyph string; Icon *ui.SVG; Content func() }`
 
-### `type TransitionPanelOptions { Duration time.Duration (Duration is how long a panel takes to swap in; 260ms when zero.); Slide float32 (Slide is how far the incoming panel rises into place; one space unit when zero.); Blur bool (Blur sharpens the incoming panel from blurred as it settles in.) }`
+### `type TransitionPanelOptions { Duration time.Duration; Slide float32; Blur bool }`
 
-### `type TypewriterOptions { Every time.Duration (Every is the time per letter; 50 ms.) }`
+### `type TypewriterOptions { Every time.Duration }`
 
 ### `type VerticalMarqueeOptions { Height float32 (Height is the window shown; t.Space(40) when zero.); Speed float32 (Speed is DIPs per second; t.Space(6) when zero.) }`
 
-### `type WordRotateOptions { Every time.Duration (Every is how long each word shows; 2 s.); FontSize float32 (FontSize is the word size; the theme root size when zero.); FontWeight int (FontWeight is the word weight; 500 when zero.); Color ui.Color (Color is the word tone; the theme text token when zero.) }`
+### `type WordRotateOptions { Every time.Duration; FontSize float32; FontWeight int; Color s.Color }`
 
 ## 常量
 
@@ -374,11 +372,7 @@ WordRotate cycles words, each sliding up; Changed marks rotations.
 
 ### `ShimmerBand TextShimmerVariant`
 
-ShimmerBand slides a bright clipped band left to right; the default.
-
 ### `ShimmerWave `
-
-ShimmerWave brightens, lifts and scales each glyph as a wave passes.
 
 ### `Start `
 

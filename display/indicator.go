@@ -3,7 +3,7 @@ package display
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Indicator is a colored dot animating to new states.
+	// Indicator 是a colored dot animating to new states。
 )
 
 func Indicator(color s.Color) ui.Element {

@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StatusItem is a fact; Tone: muted, good, warning, bad.
+// StatusItem 是a fact; Tone: muted, good, warning, bad。
 type StatusItem struct {
 	Icon, Text string
 	Tone       int
 }
 
-// StatusBar is a window's status bar, items left and right.
+// StatusBar 是a window's status bar, items left and right。
 func StatusBar(left, right []StatusItem) ui.Element {
 	for _, it := range append(append([]StatusItem{}, left...), right...) {
 		if strings.TrimSpace(it.Text) == "" || it.Tone < 0 || it.Tone > 3 {

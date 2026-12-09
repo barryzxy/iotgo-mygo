@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CodeSample is one language's code under a tab name.
+// CodeSample 是one language's code under a tab name。
 type CodeSample struct{ Name, Lang, Code string }
 
-// DocCodeTabsOptions word the copy button.
+// DocCodeTabsOptions 文案化copy button。
 type DocCodeTabsOptions struct{ Copy string }
 
-// DocCodeTabs shows code per language tab; cue Select.
+// DocCodeTabs 显示code per language tab；cue Select。
 func DocCodeTabs(samples []CodeSample, picked *int, o DocCodeTabsOptions) (root, copy ui.Element) {
 	c := ui.Current()
 	def(&o.Copy, "Copy code")

@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SwitchWindow is an open window: its app, title and icon.
+// SwitchWindow 是an open window: its app, title and icon。
 type SwitchWindow struct{ App, Title, Icon string }
 
-// WindowSwitcherOptions word the next button.
+// WindowSwitcherOptions 文案化next button。
 type WindowSwitcherOptions struct{ Next string }
 
-// WindowSwitcher is an alt-tab strip; next cycles; cue Tick.
+// WindowSwitcher 是an alt-tab strip; next cycles; cue Tick。
 func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOptions) (root, next ui.Element) {
 	def(&o.Next, "Next window")
 	titles := make([]string, len(windows))

@@ -13,17 +13,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Coin is one wallet asset; Name is optional.
+// Coin 是one wallet asset; Name is optional。
 type Coin struct {
 	Symbol, Name string
 	Amount       float64
 	Value        float64
 }
 
-// WalletOptions word the card; SendFor names each send button.
+// WalletOptions 文案化card；SendFor names each send button.。
 type WalletOptions struct{ Title, Send, SendFor, Sent string }
 
-// Wallet shows coin balances under their total; cue Send.
+// Wallet 显示coin balances under their total；cue Send。
 func Wallet(coins []Coin, currency string, sent *int, o WalletOptions) ui.Element {
 	c := ui.Current()
 	if len(coins) == 0 || currency == "" || sent == nil || *sent < -1 || *sent >= len(coins) {

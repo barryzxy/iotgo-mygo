@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ErrorRateOptions word the card; History holds recent rates, oldest first.
+// ErrorRateOptions 文案化card；History holds recent rates, oldest first.。
 type ErrorRateOptions struct {
 	Title, Rate, Limit, Over, Within string
 	History                          []float64

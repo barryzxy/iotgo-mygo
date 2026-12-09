@@ -1,4 +1,4 @@
-// Package icon embeds the Lucide icons, parsed on first use.
+// Package icon 是唯一的图标入口：内嵌 Lucide SVG，按 kebab 名在第一次使用时解析。
 package icon
 
 import (
@@ -33,7 +33,7 @@ func list() []string {
 	return out
 }
 
-// Must returns the icon named name; it panics when missing.
+// Must 按 name 返回图标；缺失时 panic。
 func Must(name string) *ui.SVG {
 	mu.Lock()
 	defer mu.Unlock()
@@ -52,7 +52,7 @@ func Must(name string) *ui.SVG {
 	return s
 }
 
-// Filled returns a filled Lucide icon by name.
+// Filled 按 name 返回填充版 Lucide 图标。
 func Filled(name string) *ui.SVG {
 	mu.Lock()
 	defer mu.Unlock()
@@ -72,7 +72,7 @@ func Filled(name string) *ui.SVG {
 	return s
 }
 
-// Names lists every icon name in order.
+// Names 按顺序列出全部图标名。
 func Names() []string {
 	return slices.Clone(names)
 }

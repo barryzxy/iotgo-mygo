@@ -32,6 +32,10 @@ PlayNote records a Note and plays hz when enabled.
 
 Recent returns the last cues played or muted, oldest first.
 
+### `ResetRecent() `
+
+ResetRecent clears the play history so tests can baseline from quiet.
+
 ### `SetEnabled(on bool) `
 
 SetEnabled turns every cue on or off.

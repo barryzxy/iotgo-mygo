@@ -1,4 +1,4 @@
-// Package form holds form layouts, fields and whole forms.
+// Package form 是表单布局、字段与整表组件。
 package form
 
 import (
@@ -17,7 +17,7 @@ import (
 
 var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 
-// primary is an accent button whose cue its form plays.
+// primary 是强调色按钮，其表单会播放提示音。
 func primary(label string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -25,8 +25,8 @@ func primary(label string) ui.Element {
 		Style(style.TextColor(style.Palette.AccentText))
 	bHot := kit.Hover(b)
 	pressed := kit.Pressed(b)
-	// The color reads the two signals, so hover and press recolour the face
-	// without the form building it again.
+	// 颜色读两个信号，悬停与按下可重绘按钮面，
+	// 无需表单再造这颗按钮。
 	bg := func() style.Color {
 		switch {
 		case pressed.Get():
@@ -39,7 +39,7 @@ func primary(label string) ui.Element {
 	return b.Style(style.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
-// plain is a quiet button; its form plays the cue.
+// plain 是次要按钮，其表单会播放提示音。
 func plain[V ui.StringValue](label V) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -54,7 +54,7 @@ func plain[V ui.StringValue](label V) ui.Element {
 	return b.Style(style.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
-// cross is a remove button; its form plays the cue.
+// cross 是移除按钮，其表单会播放提示音。
 func cross(label string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -71,17 +71,17 @@ func cross(label string) ui.Element {
 	})
 }
 
-// def sets an empty copy field to its English default.
+// def 把空字符串字段设成英文默认文案。
 func def(field *string, english string) {
 	if *field == "" {
 		*field = english
 	}
 }
 
-// blank reports whether s holds only spaces.
+// blank 报告 s 是否只含空白。
 func blank(s string) bool { return strings.TrimSpace(s) == "" }
 
-// when is msg if bad, else empty.
+// when 在 bad 时返回 msg，否则返回空串。
 func when(bad bool, msg string) string {
 	if bad {
 		return msg
@@ -89,9 +89,8 @@ func when(bad bool, msg string) string {
 	return ""
 }
 
-// ptrValue mirrors a caller's pointer as the signal a widget edits, both
-// ways: an edit lands in the pointer, and a write the app made from outside
-// reaches the view a moment later, as a view is made once in 1.0.
+// ptrValue 把调用方指针镜像成控件可写的信号：
+// 编辑落回指针，应用在外部的写入稍后也会进视图，因 1.0 视图只装配一次。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("form: nil " + what + " state")
@@ -100,8 +99,8 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	last, alive := *ptr, true
 	ui.OnCleanup(func() { alive = false })
 	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	// The poll is the way back: nothing else carries the app's own write into
-	// a view already made, and it stops when the form goes.
+	// 轮询是回写通道：已装配视图收不到应用自己的写入，
+	// 表单销毁时轮询停止。
 	kit.EveryTick(func() {
 		if !alive {
 			return
@@ -113,12 +112,11 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	return sig
 }
 
-// ptrString mirrors a caller's string, for text inputs and picks.
+// ptrString 镜像调用方字符串，供文本输入与选择器使用。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrList mirrors a caller's slice, which the widgets of a form rewrite in
-// place: each edit lands in the caller's slice, and a write the app made from
-// outside reaches the view a tick later.
+// ptrList 镜像调用方切片，表单控件原位改写切片：
+// 每次编辑落回调用方切片，外部写入下一帧进信号。
 func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
 	if ptr == nil {
 		panic("form: nil list state")
@@ -139,28 +137,28 @@ func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
 	return sig
 }
 
-// ptrInt mirrors a caller's int, for counts and chosen indices.
+// ptrInt 镜像调用方 int，供计数与所选下标使用。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// ptrBool mirrors a caller's bool, for switches and checks.
+// ptrBool 镜像调用方 bool，供开关与勾选使用。
 func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrFloat mirrors a caller's float64, which number inputs take as float64.
+// ptrFloat 镜像调用方 float64，数字输入用 float64。
 func ptrFloat(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
-// ptrTime mirrors a caller's moment, for date and time inputs.
+// ptrTime 镜像调用方时刻，供日期时间输入使用。
 func ptrTime(ptr *time.Time) *ui.Signal[time.Time] { return ptrValue(ptr, "time") }
 
-// mirror copies the caller's pointer back after a widget writes it, for the
-// widgets that keep their own signal on that pointer.
+// mirror 在控件写回指针后把指针抄进信号，
+// 供在指针上自持信号的控件使用。
 func mirror[T any](sig *ui.Signal[T], ptr *T) func() {
 	return func() { sig.Set(*ptr) }
 }
 
-// entry is a FieldGroup whose problem shows once focus leaves.
+// entry 是 FieldGroup，焦点离开后才显示校验问题。
 func entry(label string, problem func() string, build func() ui.Element) ui.Element {
-	// The view runs once, so the moment the reader leaves is a handler's
-	// knowledge: the signal carries it, and the message follows the signal.
+	// 视图只跑一次，离开时刻由处理程序记入信号，
+	// 错误文案跟着信号走。
 	left := ui.NewSignal(false)
 	f := ui.Field(label, func() {
 		in := build()
@@ -175,13 +173,13 @@ func entry(label string, problem func() string, build func() ui.Element) ui.Elem
 	return f.Element
 }
 
-// rows keeps a stable key per row while n changes.
+// rows 在 n 变化时为每行保留稳定 key。
 type rows struct {
 	ids  []int
 	next int
 }
 
-// keys returns n row keys, renumbering after outside changes.
+// keys 返回 n 个行 key，外部改动后重新编号。
 func (r *rows) keys(n int) []int {
 	if len(r.ids) != n {
 		r.ids = r.ids[:0]
@@ -193,16 +191,16 @@ func (r *rows) keys(n int) []int {
 	return r.ids
 }
 
-// add appends a key for a new last row.
+// add 为新增末行追加一个 key。
 func (r *rows) add() {
 	r.ids = append(r.ids, r.next)
 	r.next++
 }
 
-// reset forgets every key, so the next keys(n) makes every row anew.
+// reset 清空全部 key，下次 keys(n) 会为每行重新发号。
 func (r *rows) reset() { r.ids = r.ids[:0] }
 
-// at returns the index of key in the rows, or -1 once it went.
+// at 返回 key 在行中的下标，已删则 -1。
 func (r *rows) at(key int) int {
 	for i, id := range r.ids {
 		if id == key {
@@ -212,7 +210,7 @@ func (r *rows) at(key int) int {
 	return -1
 }
 
-// rowMotion slides a row in from above and collapses it out.
+// rowMotion 让行自上方滑入，移除时折叠滑出。
 func rowMotion() []style.Attr {
 	d := ui.Untrack(ui.Current().Theme).Space(2)
 	return []style.Attr{
@@ -222,22 +220,21 @@ func rowMotion() []style.Attr {
 	}
 }
 
-// bar is a bottom button row, slid out of the parent's clip while hidden.
+// bar 是底部按钮行，隐藏时滑出父级裁剪区外。
 func bar(shown func() bool, lead func(), back, ahead string) (backButton, aheadButton ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(theme.InsetCard.Pad()), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Disabled(func() bool { return !shown() })
-	// The bar slides up as the form turns dirty and down as it turns clean.
-	// It is posed from the flag on every build rather than made again for it:
-	// an enter state plays for a row a laid-out parent gains, so a bar the
-	// caller rebuilt comes in with its own parent and would appear instead.
+	// 表单变脏条上移，变净条下移。姿势每帧跟 shown 标志走，
+	// 不为标志重建整行：父级新得的行会播进入动画，
+	// 调用方若重建条会换父级从而误入场。
 	row.Style(style.Dynamic(func() style.Attr {
 		at := style.Of(ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Pose: true, Opacity: true}))
 		if !shown() {
-			// The parent clips, so pushing the bar down by its own height hides
-			// it without measuring the box, which is zero as the view is built.
+			// 父级裁剪，条下移一整条高度即可藏起，
+			// 装配时测不到盒高，盒高为零。
 			at = style.Of(at, style.TranslatePercent(0, 100), style.Opacity(0))
 		}
 		return at
@@ -250,7 +247,7 @@ func bar(shown func() bool, lead func(), back, ahead string) (backButton, aheadB
 	return backButton, aheadButton
 }
 
-// drop keeps the first dropped file and cues Drop.
+// drop 只保留拖入的第一个文件并播放 Drop 提示音。
 func drop(path *ui.Signal[string], files []string, name string) {
 	if len(files) == 0 {
 		return

@@ -5,19 +5,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NodeToolbarOptions anchors a host-built card over the selected node.
+// NodeToolbarOptions 将宿主构建的卡片锚在所选节点上方。
 type NodeToolbarOptions struct {
-	// Graph locates the node the editor currently selects.
+	// Graph 定位编辑器当前选中的节点。
 	Graph *FlowGraph
-	// Gap is the DIPs between node top and toolbar bottom edge.
+	// Gap 是节点顶与工具栏底边之间的 DIPs。
 	Gap float32
 }
 
-// NodeToolbar floats content above the selected node, like React Flow's
-// NodeToolbar, by insetting a pass-through layer to the node's screen box.
+// NodeToolbar 在选中节点上方浮动内容，类似 React Flow 的 NodeToolbar，
+// 将透传层内缩到节点的屏幕框。
 //
-// The toolbar rides the camera because every control edit invalidates and
-// the whole editor subtree rebuilds in that frame, recomputing the anchor.
+// 工具栏跟随相机，因为每次控件编辑都会失效并在该帧重建整棵编辑器子树，重算锚点。
 func NodeToolbar(st *EditorState, o NodeToolbarOptions, content func()) (root ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -31,14 +30,13 @@ func NodeToolbar(st *EditorState, o NodeToolbarOptions, content func()) (root ui
 		if !ok {
 			return
 		}
-		// Anchor at the node's top-left and lift by the gap; the card is
-		// host content, so its own height and look stay the host's call.
+		// 锚在节点左上角并上移 gap；卡片为宿主内容，高与样式仍由宿主决定。
 		ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(y)).Style(s.Translate(0, -gap)).Children(content)
 	})
 	return root
 }
 
-// toolbarAnchor maps the selected node's top-left into canvas coordinates.
+// toolbarAnchor 将所选节点左上角映射到画布坐标。
 func toolbarAnchor(st *editState, g *FlowGraph) (x, y, w float32, ok bool) {
 	if g == nil || st.sel == "" {
 		return 0, 0, 0, false

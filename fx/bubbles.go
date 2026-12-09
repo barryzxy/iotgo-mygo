@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Bubbles rises circles behind content, fading near the top.
+// 气泡在内容后方升起形成圆圈，并在接近顶部时淡出。
 func Bubbles(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FreeShippingOptions word the bar; Remaining takes the amount left.
+// FreeShippingOptions 文案化bar；Remaining 取 the amount left.。
 type FreeShippingOptions struct{ Remaining, Free string }
 
 // FreeShipping fills a bar toward free shipping, green when reached.

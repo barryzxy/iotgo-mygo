@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrbitRings turns dots on concentric rings behind content.
+// OrbitRings 会在内容后方的同心圆环上显示圆点。
 func OrbitRings(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Bytes is a human byte size with rolling digits.
+// Bytes 是a human byte size with rolling digits。
 //
 // 同 Number，但走 kit.CountValue：字节数是 int64，ui.FloatValue 的并集里没有它
 // （它的 ~int 只覆盖 int），换算也别绕道 float64 去丢精度。

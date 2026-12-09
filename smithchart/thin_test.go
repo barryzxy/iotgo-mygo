@@ -6,31 +6,23 @@ import (
 	"testing"
 )
 
-// The two ends of the axis are where a family of curves converges, and a dense
-// ladder is a wall of ink out there. Thinning gives up the rungs no hand can
-// point at, leaves the middle of the chart as it was tabled, and says nothing at
-// all on a disk with room for the whole ladder.
+// TestThinningCutsTheEndsAndKeepsTheMiddle 轴端曲线密集，稀化裁远端档、保中部；
+// 圆盘够大则不减。
 func TestThinningCutsTheEndsAndKeepsTheMiddle(t *testing.T) {
 	gap := figureGap(flatPalette())
-	const reach = 117.0 // the disk a 320 DIP box leaves once the rim has its room
+	const reach = 117.0 // 320 盒扣 rim 后圆盘径向 reach
 	cross := func(r float64) float64 { return (r - 1) / (r + 1) * reach }
 	full, kept := FineResistance(), thinResistance(FineResistance(), reach, gap)
 	if len(kept) >= len(full) {
 		t.Fatalf("thinning left all %d rungs standing, so it cut nothing", len(full))
 	}
-	// The middle is where a reading is taken, and its rungs are the ones a printed
-	// chart is meant to be read between: half a radius out from the matched point,
-	// no two of them are crowded, and thinning that reaches in this far is a shorter
-	// ladder rather than a chart thinned at its ends.
+	// 半径中段档须保留，否则等于缩短阶梯而非裁端。
 	for _, v := range full {
 		if math.Abs(cross(v)) < reach/2 && !has(kept, v) {
 			t.Errorf("thinning dropped the resistance %v, %v DIP from the centre", v, math.Abs(cross(v)))
 		}
 	}
-	// What stands past the zone clears the rung kept before it by the room the chart
-	// asks of the stage it has itself run out to - except where a stage begins, which
-	// is asked only for the room the chart wants of lines anywhere. Two rings nearer
-	// than that are one line, and one of them is ink for nothing.
+	// 尾段相邻保留档间距须满足 stage 要求。
 	for _, toward := range []float64{-1, 1} {
 		prev, stage := math.NaN(), 0
 		var before float64
@@ -52,8 +44,7 @@ func TestThinningCutsTheEndsAndKeepsTheMiddle(t *testing.T) {
 			prev, before = cross(v), v
 		}
 	}
-	// The matched ring every reading is squared against survives, and the order the
-	// ladder was listed in is kept, being the order it is drawn and numbered in.
+	// r=1 必留，顺序与绘制一致。
 	if !has(kept, 1) {
 		t.Error("thinning dropped the matched resistance")
 	}
@@ -62,22 +53,17 @@ func TestThinningCutsTheEndsAndKeepsTheMiddle(t *testing.T) {
 			t.Errorf("thinning left %v after %v, so the ladder is no longer in order", kept[i], kept[i-1])
 		}
 	}
-	// Twice is once: a chart is rebuilt for every frame, and one that thinned
-	// itself a rung further each time would end up with no net at all.
+	// 重复稀化应不变。
 	if again := thinResistance(kept, reach, gap); !sameLadder(again, kept) {
 		t.Errorf("thinning twice leaves %v, want what the first pass kept", again)
 	}
-	// And a disk with room for the ladder is left alone entirely, which is what
-	// makes the switch cost nothing on a chart drawn large.
+	// 大圆盘保留全阶梯。
 	if wide := thinResistance(full, 4000, gap); !sameLadder(wide, full) {
 		t.Errorf("on a disk of 4000 DIP the ladder thinned to %v, want every rung kept", wide)
 	}
 }
 
-// The arcs are thinned by the same rule, and their two halves each for
-// themselves: an inductance and the capacitance of the same size run out at one
-// and the same place on the axis, drawn on opposite sides of it, so neither is
-// ever given up for the other.
+// TestThinningArcsKeepsBothHalvesOfTheLadder 电抗稀化两侧独立，镜像成对保留。
 func TestThinningArcsKeepsBothHalvesOfTheLadder(t *testing.T) {
 	gap := figureGap(flatPalette())
 	const reach = 117.0
@@ -100,9 +86,7 @@ func TestThinningArcsKeepsBothHalvesOfTheLadder(t *testing.T) {
 			t.Errorf("thinning dropped the reactance %v, %v DIP from the centre", v, math.Abs(cross(v)))
 		}
 	}
-	// Each of the four crowds - the two ends of the axis on either side of it -
-	// keeps the room its own stage asks for, save where a stage begins, which is
-	// asked for the chart's one figure of room.
+	// 四个尾段 crowds 各自满足 stage 间距。
 	for _, half := range []float64{-1, 1} {
 		for _, toward := range []float64{-1, 1} {
 			prev, stage := math.NaN(), 0
@@ -129,12 +113,10 @@ func TestThinningArcsKeepsBothHalvesOfTheLadder(t *testing.T) {
 	}
 }
 
-// Thinning is asked for and never assumed: a chart that says nothing about it
-// draws the whole ladder it was given, and one that says so cuts it on both of
-// its nets, the second being the first held the other way.
+// TestThinningIsAskedForAndReachesBothNets 须显式 Thin，两网（含导纳）同裁。
 func TestThinningIsAskedForAndReachesBothNets(t *testing.T) {
 	pal := flatPalette()
-	d := disk{CX: 160, CY: 160, R: 40} // a disk too small for the ladder on it
+	d := disk{CX: 160, CY: 160, R: 40} // 小盘装不下全阶梯
 	plain := newChart(Props{Grid: Grid{Density: DensityFine}})
 	if got := plain.resistance(pal, d); !sameLadder(got, FineResistance()) {
 		t.Errorf("a chart that said nothing about thinning draws %d rungs, want the whole ladder", len(got))
@@ -155,27 +137,19 @@ func TestThinningIsAskedForAndReachesBothNets(t *testing.T) {
 	if got := thin.admittanceReactance(pal, d); len(got) >= len(FineReactance()) {
 		t.Errorf("the second net drew %d arcs on a chart asked to thin them", len(got))
 	}
-	// A ladder the caller named is thinned as readily as one the density picked,
-	// since the crowding is a property of the values either way.
+	// 自定义阶梯同样可稀化。
 	listed := newChart(Props{Grid: Grid{Resistance: FineResistance(), Thin: true}})
 	if got := listed.resistance(pal, d); len(got) >= len(FineResistance()) {
 		t.Errorf("a chart given its own ladder thinned none of it: %v", got)
 	}
 }
 
-// Thinning is a scale and not one cut: the room a rung must leave the rung kept
-// before it is doubled once for each stage of the tails it has run out to, so the
-// mesh coarsens by steps toward the two ends the way a printed one does. What says
-// so is the rung a single figure of room would have left standing and its own
-// stage gives up - without any of those the grading is only the one boundary it
-// replaced, drawn in more places.
+// TestThinningGradesTheRoomByStages 尾段 room 按 stage 倍增分级，非一刀切。
 func TestThinningGradesTheRoomByStages(t *testing.T) {
 	gap := figureGap(flatPalette())
 	const reach = 117.0
 	cross := func(r float64) float64 { return (r - 1) / (r + 1) * reach }
-	// The first band asks for the chart's own figure of room and the last for it
-	// doubled as many times as there are bands, the rung standing on the edge
-	// itself being in the last of them rather than past it.
+	// 首 band 为一字高，末 band 为 2^(levels-1) 倍。
 	if got := thinRoom(reach*thinEnds, reach, gap); got != float64(gap) {
 		t.Errorf("the first band asks for %v, want one figure of room", got)
 	}
@@ -189,8 +163,6 @@ func TestThinningGradesTheRoomByStages(t *testing.T) {
 		if has(kept, v) || a < reach*thinEnds {
 			continue
 		}
-		// The rung kept before it is the one the walk had reached on the same side
-		// of the centre, the curve and its mirror being asked for each for itself.
 		near := cross(v) < 0
 		prev := math.Inf(-1)
 		for _, k := range kept {
@@ -210,12 +182,7 @@ func TestThinningGradesTheRoomByStages(t *testing.T) {
 	}
 }
 
-// Grading is a scale and not a wall: each stage of the tails begins afresh, at the
-// first rung that reaches it, needing only the room the chart asks of lines
-// anywhere. Asked to clear the doubled room of the stage it opens, that rung would
-// stand a stage's room past the boundary and leave a gap wider than the cells the
-// stage is made of - two meshes that never meet rather than one coarsening into
-// the other.
+// TestThinningRestartsEachStage 每 stage 首档仅需一字间距，非整段加倍 room。
 func TestThinningRestartsEachStage(t *testing.T) {
 	gap := figureGap(flatPalette())
 	const reach = 117.0
@@ -226,7 +193,6 @@ func TestThinningRestartsEachStage(t *testing.T) {
 		standing[v] = true
 	}
 	for _, toward := range []float64{-1, 1} {
-		// The whole ladder walked outwards from the zone, one end of the axis at a time.
 		tail := []float64{}
 		for _, v := range full {
 			if math.Signbit(toward) == math.Signbit(cross(v)) && math.Abs(cross(v)) >= reach*thinEnds {
@@ -247,9 +213,6 @@ func TestThinningRestartsEachStage(t *testing.T) {
 				prev, stage = a, level
 				continue
 			}
-			// A rung given up as a stage opens was given up because there was no room at
-			// the place the stage opens at, never because the stage asks more room of
-			// itself than the chart asks anywhere.
 			if level > stage && a-prev >= float64(gap) {
 				t.Errorf("the ladder gives up %v, which opens stage %d %.2f DIP past the rung kept before it: the stage should begin where it is, not a stage's room on",
 					v, level, a-prev)

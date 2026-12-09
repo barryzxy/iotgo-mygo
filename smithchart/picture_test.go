@@ -11,8 +11,7 @@ import (
 	s "github.com/egoist/mygo/style"
 )
 
-// painted counts the pixels of one color in a box of the picture, which is
-// how a line drawn in the wrong place is caught without a person looking.
+// painted 统计框内某色像素数，无需人工看图即可发现画错位置。
 func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 	n := 0
 	for py := y; py < y+h; py++ {
@@ -25,15 +24,13 @@ func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 	return n
 }
 
-// isColor says whether a painted pixel is that color at all of it.
+// isColor 判断像素是否全为该色。
 func isColor(p color.RGBA, c s.Color) bool {
 	return p.A == 255 && p.R == c.R && p.G == c.G && p.B == c.B
 }
 
-// paintedBlend counts the pixels that are the color partway over what it
-// crossed, which is how a turned figure is found at all: laid along the tangent
-// rather than on the pixel grid, its glyphs are anti-aliased into blends of
-// their color with the face behind them, and hardly one pixel of them is pure.
+// paintedBlend 统计与底色半混合的该色像素；
+// 沿切线旋转的数字经抗锯齿，几乎无纯色像素。
 func paintedBlend(img *image.RGBA, x, y, w, h int, c, over s.Color) int {
 	n := 0
 	for py := y; py < y+h; py++ {

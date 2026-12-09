@@ -11,17 +11,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Network is a Wi-Fi network; Bars is 0 to 3.
+// Network 是a Wi-Fi network; Bars is 0 to 3。
 type Network struct {
 	Name   string
 	Bars   int
 	Secure bool
 }
 
-// WifiItemOptions word the item, its menu and the empty state.
+// WifiItemOptions 文案化item, its menu and the empty state。
 type WifiItemOptions struct{ Label, Title, Empty string }
 
-// WifiItem is a Wi-Fi menu; opening reports; cue Select.
+// WifiItem 是a Wi-Fi menu; opening reports; cue Select。
 func WifiItem(networks []Network, current *string, o WifiItemOptions) ui.Element {
 	def(&o.Label, "Wi-Fi")
 	def(&o.Title, "Networks")

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Version is a version pill cross-fading on change.
+// Version 是a version pill cross-fading on change。
 func Version(version func() string) ui.Element {
 	return ui.Text(func() string {
 		v := version()

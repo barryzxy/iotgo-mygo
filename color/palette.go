@@ -14,7 +14,7 @@ type PaletteOptions struct {
 	Steps int
 }
 
-// Palette shows shades of base's hue; the series grows in as it appears.
+// Palette 显示shades of base's hue；the series grows in as it appears.。
 func Palette(base s.Color, o PaletteOptions) ui.Element {
 	c := ui.Current()
 	if o.Steps == 0 {

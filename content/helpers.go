@@ -1,4 +1,4 @@
-// Package content holds documentation and reading components.
+// Package content 放documentation and reading components。
 package content
 
 import (
@@ -50,7 +50,7 @@ func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) 
 	})
 }
 
-// ptrValue mirrors host *T in a signal, writing back as the signal moves: the
+// ptrValue 镜像 host *T in a signal, writing back as the signal moves: the。
 // component owns the click, the host owns the field. What the app writes
 // itself lands through watchBack, before the first frame settles.
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
@@ -63,31 +63,31 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	return sig
 }
 
-// ptrString mirrors host *string in a signal for text inputs and picks.
+// ptrString 镜像 host *string in a signal for text inputs and picks.。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrInt mirrors host *int in a signal for indices.
+// ptrInt 镜像 host *int in a signal for indices.。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// glyph is a Lucide icon size DIP square.
+// 字形是一个 Lucide 图标大小的 DIP 正方形。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// card is the shared arriving card surface.
+// 卡片是共享的到达卡片界面。
 func card() ui.Element {
 	c := ui.Current()
 	return kit.Arrive(surface(), style.Transform{Y: ui.Untrack(c.Theme).Space(2)}, 0)
 }
 
-// surface is a card that leaves arrival to its caller.
+// surface 是a card that leaves arrival to its caller。
 func surface() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.Text.Alpha(0.06)}))
 }
 
-// tile is a tinted icon square.
+// tile 是a tinted icon square。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -95,7 +95,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// head is a card title row with an icon tile.
+// head 是a card title row with an icon tile。
 func head(mark, title string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -105,7 +105,7 @@ func head(mark, title string) {
 	})
 }
 
-// unique panics when items repeat or are blank.
+// 当项目重复或为空时，唯一性检查会报错。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
@@ -116,7 +116,7 @@ func unique(component string, items []string) {
 	}
 }
 
-// avatar is a photo or initials circle units wide.
+// avatar 是a photo or initials circle units wide。
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -197,7 +197,7 @@ func (h *highlighter) line(state uint64, line string) ([]ui.Span, uint64) {
 
 func untab(s string) string { return strings.ReplaceAll(s, "\t", "    ") }
 
-// arc runs clockwise from a0 to a1 degrees.
+// 圆弧按顺时针方向从 a0 度到 a1 度。
 func arc(cx, cy, r, a0, a1 float32) *ui.Path {
 	var p ui.Path
 	n := max(2, int(math.Abs(float64(a1-a0))/4))
@@ -213,7 +213,7 @@ func arc(cx, cy, r, a0, a1 float32) *ui.Path {
 	return &p
 }
 
-// ring is a circle path starting at the top, clockwise.
+// ring 是a circle path starting at the top, clockwise。
 func ring(cx, cy, r float32) *ui.Path {
 	return arc(cx, cy, r, 0, 360).Close()
 }

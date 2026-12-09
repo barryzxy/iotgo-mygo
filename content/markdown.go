@@ -26,7 +26,7 @@ type MarkdownOptions struct {
 	OnLink func(url string)
 	// LinkMenu builds the context menu of a link to url.
 	LinkMenu func(m *ui.Menu, url string)
-	// LinkIcon draws an object at the start of a link's text.
+	// LinkIcon 绘制 an object at the start of a link's text.。
 	LinkIcon func(dest string, size float32) (markdown.InlineObject, bool)
 	// LinkColor colors a link to dest in place of the theme's link color.
 	LinkColor func(dest string) (markdown.Color, bool)
@@ -50,7 +50,7 @@ type MarkdownOptions struct {
 	Reveal *markdown.Reveal
 }
 
-// Markdown is a styled view of Markdown text.
+// Markdown 是a styled view of Markdown text。
 func Markdown(src string, o MarkdownOptions) ui.Element {
 	return markdownCard(src, o, false)
 }

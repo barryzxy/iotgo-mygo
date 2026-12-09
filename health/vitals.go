@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Range is where a vital reading sits.
+// Range 是where a vital reading sits。
 type Range int
 
 const (
@@ -18,13 +18,13 @@ const (
 	Low
 )
 
-// Vital is one reading; Value is shown as given.
+// Vital 是one reading; Value is shown as given。
 type Vital struct {
 	Name, Value, Unit, Icon string
 	Range                   Range
 }
 
-// VitalsOptions word the grid; Ranges are normal, high and low.
+// VitalsOptions 文案化grid；Ranges are normal, high and low.。
 type VitalsOptions struct {
 	Title  string
 	Ranges [3]string

@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StoragePart is one type's storage use.
+// StoragePart 是one type's storage use。
 type StoragePart struct {
 	Name  string
 	Bytes int64
 }
 
-// StorageOptions word the totals and the free part.
+// StorageOptions 文案化totals and the free part。
 type StorageOptions struct {
 	Of, Free string
 }

@@ -4,173 +4,173 @@
 
 ## 组件
 
-### `Annotated(c *ui.Context, lang string; code string; notes []Note)`
+### `Annotated(lang string; code string; notes []Note) ui.Element`
 
 Annotated shows code with numbered notes beside its lines.
 
-### `AnsiText(c *ui.Context, label string; text string; o AnsiTextOptions)`
+### `AnsiText(label string; text string; o AnsiTextOptions) ui.Element`
 
 AnsiText draws captured ANSI text with its colors.
 
-### `Base64Tool(c *ui.Context, label string; text *string; encode *bool; o Base64ToolOptions)`
+### `Base64Tool(label string; text *string; encode *bool; o Base64ToolOptions) ui.Element`
 
 Base64Tool encodes or decodes between two panes; cue Tick.
 
-### `Blame(c *ui.Context, label string; lines []BlameLine; o BlameOptions)`
+### `Blame(label string; lines []BlameLine; o BlameOptions) ui.Element`
 
 Blame shows code beside who changed each line and when.
 
-### `BranchPicker(c *ui.Context, label string; branches []Branch; current *int; query *string; o BranchPickerOptions)`
+### `BranchPicker(label string; branches []Branch; current *int; query *string; o BranchPickerOptions) ui.Element`
 
 BranchPicker lists branches to search and pick; cue Select.
 
-### `Breadcrumb(c *ui.Context, label string; parts []string; at *int)`
+### `Breadcrumb(label string; parts []string; at *int) ui.Element`
 
 Breadcrumb is a folder, file and symbol path; cue Tap.
 
-### `CallStack(c *ui.Context, label string; list []StackFrame; current *int)`
+### `CallStack(label string; list []StackFrame; current *int) ui.Element`
 
 CallStack shows frames with the current one marked.
 
-### `Checks(c *ui.Context, label string; checks []Check; o ChecksOptions)`
+### `Checks(label string; checks []Check; o ChecksOptions) ui.Element`
 
 Checks lists CI checks with spinners, results and run times.
 
-### `CodeBlock(c *ui.Context, lang string; code string; o CodeBlockOptions)`
+### `CodeBlock(lang string; code string; o CodeBlockOptions) ui.Element`
 
 CodeBlock is numbered, highlighted code with a language and copy.
 
-### `CodeEditor(c *ui.Context, st *editor.State; o CodeEditorOptions)`
+### `CodeEditor(st *editor.State; o CodeEditorOptions) ui.Element`
 
 CodeEditor is MyGo's code editor between file and status bars.
 
-### `CodeTabs(c *ui.Context, files []CodeFile; current *int)`
+### `CodeTabs(files []CodeFile; current *int) ui.Element`
 
 CodeTabs shows files as tabs over numbered code.
 
-### `CommandLine(c *ui.Context, label string; history []Command; draft *string; onRun func(cmd string); o CommandLineOptions)`
+### `CommandLine(label string; history []Command; draft *string; onRun func(cmd string); o CommandLineOptions) ui.Element`
 
 CommandLine is a prompt input with history and output rows.
 
-### `Commit(c *ui.Context, hash string; message string; author string; at time.Time; o CommitOptions)`
+### `Commit(hash string; message string; author string; at time.Time; o CommitOptions) ui.Element`
 
 Commit is an author, message, age and hash; cue Pop.
 
-### `CommitGraph(c *ui.Context, label string; commits []GraphCommit)`
+### `CommitGraph(label string; commits []GraphCommit) ui.Element`
 
 CommitGraph draws lanes, merges and dots beside commits.
 
-### `Console(c *ui.Context, label string; entries []LogEntry; filter *int; o ConsoleOptions)`
+### `Console(label string; entries []LogEntry; filter *int; o ConsoleOptions) ui.Element`
 
 Console shows log rows filtered by level; cue Toggle.
 
-### `DebugBar(c *ui.Context, running bool; o DebugBarOptions)`
+### `DebugBar(running bool; o DebugBarOptions) ui.Element`
 
 DebugBar has a status pill and five debugger actions.
 
-### `DiffView(c *ui.Context, st *editor.DiffState; split *bool; o DiffViewOptions)`
+### `DiffView(st *editor.DiffState; split *bool; o DiffViewOptions) ui.Element`
 
 DiffView is MyGo's diff viewer under a file bar.
 
-### `Env(c *ui.Context, label string; vars []EnvVar; shown *bool; o EnvOptions)`
+### `Env(label string; vars []EnvVar; shown *bool; o EnvOptions) ui.Element`
 
 Env shows KEY=value rows, values masked until shown; cue Toggle.
 
-### `ErrorOverlay(c *ui.Context, title string; detail string; open *bool; o ErrorOverlayOptions; content func())`
+### `ErrorOverlay(title string; detail string; open *bool; o ErrorOverlayOptions; content func()) ui.Element`
 
 ErrorOverlay slides a compile error panel down over dimmed content.
 
-### `FileHeader(c *ui.Context, filePath string; lang string; o FileHeaderOptions)`
+### `FileHeader(filePath string; lang string; o FileHeaderOptions) ui.Element`
 
 FileHeader is a path, language and actions bar.
 
-### `Gutter(c *ui.Context, lang string; code string; breakpoints *[]int; o GutterOptions)`
+### `Gutter(lang string; code string; breakpoints *[]int; o GutterOptions) ui.Element`
 
 Gutter shows code whose line numbers toggle breakpoints.
 
-### `HashTool(c *ui.Context, label string; text *string; o HashToolOptions)`
+### `HashTool(label string; text *string; o HashToolOptions) ui.Element`
 
 HashTool shows the SHA-256 of text in blocks; digests cross-fade.
 
-### `JSONFormat(c *ui.Context, label string; text *string; o JSONFormatOptions)`
+### `JSONFormat(label string; text *string; o JSONFormatOptions) ui.Element`
 
 JSONFormat formats or minifies JSON; cue Success, Error.
 
-### `KeyTable(c *ui.Context, label string; groups []KeyGroup)`
+### `KeyTable(label string; groups []KeyGroup) ui.Element`
 
 KeyTable lists keyboard shortcuts as key caps by group.
 
-### `Language(c *ui.Context, label string; shares []LangShare)`
+### `Language(label string; shares []LangShare) ui.Element`
 
 Language is a bar of language shares whose segments grow.
 
-### `LineHighlight(c *ui.Context, lang string; code string; marked []int)`
+### `LineHighlight(lang string; code string; marked []int) ui.Element`
 
 LineHighlight shows numbered code with marked lines that pulse once.
 
-### `Minimap(c *ui.Context, label string; lang string; code string; visible int; at *int; o MinimapOptions)`
+### `Minimap(label string; lang string; code string; visible int; at *int; o MinimapOptions) ui.Element`
 
 Minimap draws a file's tokens small under a viewport box.
 
-### `Outline(c *ui.Context, label string; symbols []Symbol; selected *int; o OutlineOptions)`
+### `Outline(label string; symbols []Symbol; selected *int; o OutlineOptions) ui.Element`
 
 Outline lists a file's symbols in sections by kind.
 
-### `PackageCard(c *ui.Context, p Package; o PackageCardOptions)`
+### `PackageCard(p Package; o PackageCardOptions) ui.Element`
 
 PackageCard shows a package, stats and install copy; cue Pop.
 
-### `Playground(c *ui.Context, label string; st *editor.State; output *string; onRun func(code string); o PlaygroundOptions)`
+### `Playground(label string; st *editor.State; output *string; onRun func(code string); o PlaygroundOptions) ui.Element`
 
 Playground is an editor, Run and output; cue Tap.
 
-### `Problems(c *ui.Context, label string; problems []Problem; selected *int; o ProblemsOptions)`
+### `Problems(label string; problems []Problem; selected *int; o ProblemsOptions) ui.Element`
 
 Problems lists errors and warnings by file under their tallies.
 
-### `PullRequest(c *ui.Context, pr PR; o PullRequestOptions)`
+### `PullRequest(pr PR; o PullRequestOptions) ui.Element`
 
 PullRequest is a title, status, branches, checks and reviewers card.
 
-### `REPL(c *ui.Context, label string; history *[]REPLLine; draft *string; o REPLOptions)`
+### `REPL(label string; history *[]REPLLine; draft *string; o REPLOptions) ui.Element`
 
 REPL evaluates arithmetic in a terminal with history; cue Send.
 
-### `RegexTester(c *ui.Context, label string; pattern *string; text *string; o RegexTesterOptions)`
+### `RegexTester(label string; pattern *string; text *string; o RegexTesterOptions) ui.Element`
 
 RegexTester marks and lists a pattern's matches in a text.
 
-### `Snippet(c *ui.Context, title string; lang string; code string; o SnippetOptions)`
+### `Snippet(title string; lang string; code string; o SnippetOptions) ui.Element`
 
 Snippet is short code with a title and copy.
 
-### `StackTrace(c *ui.Context, message string; list []StackFrame; open *bool; o StackTraceOptions)`
+### `StackTrace(message string; list []StackFrame; open *bool; o StackTraceOptions) ui.Element`
 
 StackTrace shows an error over frames; open shows library frames.
 
-### `SymbolSearch(c *ui.Context, label string; symbols []Symbol; query *string; chosen *int; o SymbolSearchOptions)`
+### `SymbolSearch(label string; symbols []Symbol; query *string; chosen *int; o SymbolSearchOptions) ui.Element`
 
 SymbolSearch filters symbols as typed, marking the match; cue Select.
 
-### `Terminal(c *ui.Context, label string; lines []string; o TerminalOptions)`
+### `Terminal(label string; lines []string; o TerminalOptions) ui.Element`
 
 Terminal shows output under a title bar and blinking prompt.
 
-### `UnixTime(c *ui.Context, label string; epoch *int64; o UnixTimeOptions)`
+### `UnixTime(label string; epoch *int64; o UnixTimeOptions) ui.Element`
 
 UnixTime converts between an epoch and a date; cue Tick.
 
-### `Variables(c *ui.Context, label string; vars []Variable)`
+### `Variables(label string; vars []Variable) ui.Element`
 
 Variables is a titled tree of names, values and types.
 
-### `Watches(c *ui.Context, label string; watches *[]Watch; o WatchesOptions)`
+### `Watches(label string; watches *[]Watch; o WatchesOptions) ui.Element`
 
 Watches shows expressions and values; add and remove.
 
 ## 类型
 
-### `type AnsiTextOptions { Height float32 (Height caps the view; zero shows all lines.); Font string (Font family; monospace by default.); Size float32 (Size is the line font size.); Palette *ansi.Palette (Palette recolors the 256 indexes.); Background, Foreground ui.Color (Background and Foreground are the canvas and ink.) }`
+### `type AnsiTextOptions { Height float32 (Height caps the view; zero shows all lines.); Font string (Font family; monospace by default.); Size float32 (Size is the line font size.); Palette *ansi.Palette (Palette recolors the 256 indexes.); Background, Foreground style.Color (Background and Foreground are the canvas and ink.) }`
 
 ### `type Base64ToolOptions { Encode, Decode, Invalid string; YourText, Base64, Copy string (YourText and Base64 name the two panes.) }`
 

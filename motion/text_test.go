@@ -104,9 +104,9 @@ func TestWordFade(t *testing.T) {
 
 func TestLetterPull(t *testing.T) {
 	tt := ui.NewTester(func() {
-		ui.Column().Style(style.Padding(30)).Children(func() { LetterPull("Crychic") })
+		ui.Column().Style(style.Padding(30)).Children(func() { LetterPull("iotgo-mygo") })
 	}, 300, 120)
-	r := find(t, tt, "Crychic")
+	r := find(t, tt, "iotgo-mygo")
 	if n := inked(tt, r); n != 0 {
 		t.Errorf("starts with %d pixels inked", n)
 	}

@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NetPoint is one net-worth point in time.
+// NetPoint 是one net-worth point in time。
 type NetPoint struct {
 	Label         string
 	Assets, Debts float64
 }
 
-// NetWorthOptions word the card.
+// NetWorthOptions 文案化card。
 type NetWorthOptions struct{ Value, Assets, Debts string }
 
 // NetWorth charts assets minus debts over time.

@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InfoCard is a card with title, body and footer slots.
+// InfoCard 是a card with title, body and footer slots。
 func InfoCard(title, body string, footer func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

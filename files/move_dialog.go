@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MoveDialogOptions word the dialog.
+// MoveDialogOptions 文案化dialog。
 type MoveDialogOptions struct {
 	Title, Move string
 	// To words the chosen target, "%s" taking its path.

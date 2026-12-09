@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// corners blends four corner colors across the box.
+// “角落”将方框的四个角落颜色混合在一起。
 var corners = shader.MustCompile(`package main
 
 var TL vec4
@@ -25,7 +25,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 }
 `)
 
-// Mesh shifts a four-corner color mesh behind content.
+// 网格将四角彩色网格移至内容后面。
 func Mesh(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

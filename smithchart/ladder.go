@@ -1,16 +1,14 @@
 package smithchart
 
-// The four ladders the chart draws: each family asks the caller's list first and
-// its own density second, so a family can be drawn, thinned or left out without
-// touching how the others are picked. Painting, numbering and snapping all read
-// these four, which is what keeps a curve, its figure and the pull onto its
-// crossing from ever disagreeing about which rungs exist.
+// 图表绘制的四架阶梯：各族先看调用方列表、再看自身密度，
+// 从而单独绘制、抽稀或省略一族而不影响其余族的选取。
+// 绘制、标号与吸附都读这四架，保证曲线、其数字与交叉吸附
+// 始终同意哪些梯级存在。
 
-// resistance and reactance are the rings the grid is drawn for: what the caller
-// listed when it listed any, and what its density asks for otherwise, cut back at
-// the two ends of the axis when the chart is asked to thin them. The room a rung
-// has to stand in is measured on the disk it is drawn on, so a chart zoomed past
-// its own edge or shrunk into a corner thins itself for the size it is shown at.
+// resistance 与 reactance 是网格所绘电阻环：调用方列出则用其值，
+// 否则用 Density 给出的环；Thin 时在轴两端裁短。
+// 梯级间距按所绘 disk 上的半径量，缩放越界或缩小时
+// 图表会按当前显示尺寸自行抽稀。
 func (ch *chart) resistance(pal Palette, d disk) []float64 {
 	vals := ch.props.Grid.Resistance
 	if vals == nil {
@@ -33,12 +31,10 @@ func (ch *chart) reactance(pal Palette, d disk) []float64 {
 	return vals
 }
 
-// admittanceResistance and admittanceReactance are the same two families of
-// the second net, which is the first turned over: a conductance ring is a
-// resistance ring held the other way, so the values it is drawn for are read
-// off the same ladders - the caller's list when it listed any, its density's
-// ladder otherwise. The second net is thinned by the same rule, the crowding
-// being a property of the curves rather than of which way round they are held.
+// admittanceResistance 与 admittanceReactance 是第二网络的同一两族，
+// 即第一族翻转：电导环即反向持有的电阻环，故取值仍来自
+// 同一阶梯——调用方列出则用其值，否则用 AdmittanceDensity。
+// 第二网络用相同 Thin 规则，拥挤来自曲线本身而非朝向。
 func (ch *chart) admittanceResistance(pal Palette, d disk) []float64 {
 	vals := ch.props.Grid.Conductance
 	if vals == nil {

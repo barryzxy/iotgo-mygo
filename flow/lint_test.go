@@ -4,10 +4,7 @@ import (
 	"testing"
 )
 
-// A row of stages that should stand on one
-// line is drawn with one of them a
-// few units off, and the pipe between them comes out a slow slope nobody
-// designed. Nothing about the picture says so, so the check is here.
+// TestLintCatchesASlippedStage 验本应齐平的舞台错位时检出斜连。
 func TestLintCatchesASlippedStage(t *testing.T) {
 	stage := func(y float32) *Doc {
 		return New("Test", 400, 200).
@@ -26,17 +23,15 @@ func TestLintCatchesASlippedStage(t *testing.T) {
 	if len(got[0].Nodes) != 2 || got[0].Nodes[0] != "a" || got[0].Nodes[1] != "b" {
 		t.Errorf("the finding points at %v, not at the two stages it joins", got[0].Nodes)
 	}
-	// On the line, nothing is worth saying.
+	// 对齐则无事可报。
 	if out := stage(10).Lint(); len(out) != 0 {
 		t.Errorf("stages on one line said %v", out)
 	}
-	// A slope of ninety units was drawn that way on purpose; only the
-	// near-miss of a hand is worth a look.
+	// 故意的大坡度不告警，只盯近水平的手误。
 	if out := stage(100).Lint(); len(out) != 0 {
 		t.Errorf("a slope someone meant to draw said %v", out)
 	}
-	// A pipe that turns on the axes is drawn in steps, so where its ports
-	// are is not the slope's business.
+	// 正交布线按轴拐弯，端口位置不算斜率问题。
 	steps := New("Test", 400, 200).
 		Node("a", ShapeRect).At(10, 10, 100, 100).
 		Node("b", ShapeRect).At(200, 15, 100, 100).
@@ -45,9 +40,7 @@ func TestLintCatchesASlippedStage(t *testing.T) {
 	if out := steps.Lint(); len(out) != 0 {
 		t.Errorf("a pipe that routes itself said %v", out)
 	}
-	// Nor is a lead that ends at a
-	// place on the canvas rather than at a
-	// stage's side.
+	// 画在画布某点上的引线也不参与斜率检查。
 	lead := New("Test", 400, 200).
 		Node("a", ShapeRect).At(10, 10, 100, 100).
 		Lead(Port{Node: "a", Side: SideRight}, PointAt(300, 15)).
@@ -57,8 +50,7 @@ func TestLintCatchesASlippedStage(t *testing.T) {
 	}
 }
 
-// The same slip up or down a column: a check's lead is meant to fall
-// straight onto the frame under it and lands a few units to the side.
+// TestLintCatchesALeadMissingItsFrame 验竖向引线应落在正下方框却偏了几单位。
 func TestLintCatchesALeadMissingItsFrame(t *testing.T) {
 	drop := func(x float32) *Doc {
 		return New("Test", 400, 300).
@@ -76,9 +68,7 @@ func TestLintCatchesALeadMissingItsFrame(t *testing.T) {
 	}
 }
 
-// Two boxes drawn on top of each other is a screen whose author put one
-// down beside the other and missed. A frame holding its parts, and boxes
-// that only touch along an edge, are neither of them a problem.
+// TestLintCatchesBoxesDrawnOnEachOther 验两框叠放报重叠；框内与贴边不算。
 func TestLintCatchesBoxesDrawnOnEachOther(t *testing.T) {
 	pair := func(x float32, shape ShapeKind) *Doc {
 		return New("Test", 400, 200).
@@ -93,18 +83,18 @@ func TestLintCatchesBoxesDrawnOnEachOther(t *testing.T) {
 	if got[0].Delta < 0.45 || got[0].Delta > 0.55 {
 		t.Errorf("the overlap is reported as %.2f, wanting half", got[0].Delta)
 	}
-	// Side by side, and touching along one edge, are both fine.
+	// 并排或仅贴边均通过。
 	if out := pair(110, ShapeRect).Lint(); len(out) != 0 {
 		t.Errorf("boxes that do not cover each other said %v", out)
 	}
 	if out := pair(110, ShapeGroup).Lint(); len(out) != 0 {
 		t.Errorf("a frame's edge touching a stage said %v", out)
 	}
-	// A frame is drawn around what it holds, so covering it is its job.
+	// ShapeGroup 框住子件，覆盖不算重叠。
 	if out := pair(60, ShapeGroup).Lint(); len(out) != 0 {
 		t.Errorf("a frame over its part said %v", out)
 	}
-	// A node left off the screen is nobody's overlap.
+	// 隐藏节点不参与重叠判定。
 	hidden := New("Test", 400, 200).
 		Node("a", ShapeRect).At(10, 10, 100, 100).
 		Node("b", ShapeRect).At(60, 10, 100, 100).Hidden(true).

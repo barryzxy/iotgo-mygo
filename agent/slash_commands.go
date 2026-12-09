@@ -14,17 +14,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Command is one entry of SlashCommands.
+// Command 是one entry of SlashCommands。
 type Command struct {
 	Name, Description, Icon string
 }
 
-// SlashCommandsOptions word the empty list.
+// SlashCommandsOptions 文案化empty list。
 type SlashCommandsOptions struct {
 	Empty string
 }
 
-// SlashCommands lists the commands matching a "/" prompt.
+// SlashCommands 列出the commands matching a "/" prompt。
 func SlashCommands(label string, commands []Command, query *string, chosen *string, o SlashCommandsOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(commands) == 0 || query == nil || chosen == nil {

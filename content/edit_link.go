@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EditLinkOptions word the link; Date is a layout.
+// EditLinkOptions 文案化link；Date is a layout.。
 type EditLinkOptions struct{ Label, Updated, Date string }
 
 // EditLink opens the page source; cue Tap.

@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Service is one service and status; Detail is a reading.
+// Service 是one service and status; Detail is a reading。
 type Service struct {
 	Name, Detail string
 	Status       Status
 }
 
-// StatusGridOptions word the card; States name each status.
+// StatusGridOptions 文案化card；States name each status.。
 type StatusGridOptions struct {
 	Title, AllUp, Issue, Issues string
 	States                      [3]string

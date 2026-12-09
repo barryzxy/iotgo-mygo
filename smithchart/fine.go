@@ -6,23 +6,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The dense net is what a printed chart is busy with: between the rings it
-// names it carries the ones a measurement is read from, thickening the
-// graduation as the curves crowd the edge of the disk. vue tabulates them,
-// group by group, each group cut back to the disk by a mask standing on one
-// ring of the other family. Those masks cannot be reproduced as a rule, and
-// they do not need to be: what the tabling says is a ladder of values, which
-// is what is kept here.
+// 密网是印刷版图在命名环之间所绘者：曲线靠向圆盘边缘时刻度变密，
+// 供测量读数。vue 按组制表，每组用另一族的一环作 mask 裁至圆盘内。
+// 那些 mask 无法归纳为通用规则，也不必如此：制表给出的是数值阶梯，此处保留的即是。
 
-// band is one rung of a dense ladder: the values from, up to and including to,
-// every step.
+// band 是密阶梯上的一段：从 from 起按 step 递增至 to（含）。
 type band struct {
 	from, to, step float64
 }
 
-// rungs are the values a set of rungs tables, in order and without the
-// rounding a repeated addition of a binary fraction leaves behind. Where two
-// rungs meet, one value is kept.
+// rungs 将多段 band 展开为有序数值列，并去掉二进制步长反复相加的舍入痕迹。
+// 两档相接处只保留一个值。
 func rungs(bands []band) []float64 {
 	var out []float64
 	for _, b := range bands {
@@ -40,11 +34,9 @@ func rungs(bands []band) []float64 {
 	return out
 }
 
-// FineResistance is the resistance ladder the dense net is drawn for: hundredths
-// of a resistance where the rings crowd the short circuit, twentieths between
-// there and the matched point, and coarser still the further out they run,
-// which is how far apart they are then. It is vue-smith-chart's thin layer
-// gathered to one step per band, and it carries every value that page tables.
+// FineResistance 是密网绘制用的电阻阶梯：靠短路处百分之一欧一档，
+// 至匹配点前二十分之一，再往外更疏，与彼处环间距一致。
+// 对应 vue-smith-chart 细层每带合并为一步，含该页表列全部数值。
 func FineResistance() []float64 {
 	return rungs([]band{
 		{0.01, 0.05, 0.01},
@@ -57,10 +49,8 @@ func FineResistance() []float64 {
 	})
 }
 
-// FineReactance is the same ladder for the arcs, one for each side of the axis.
-// It stops where the arcs are close enough to the axis to be mistaken for it:
-// a reactance of fifty is drawn as the edge of the chart and the open circuit,
-// and no measurement is read off it.
+// FineReactance 是电抗弧的同类阶梯，轴两侧各一套。
+// 在弧近实轴易被误认为实轴处截止：电抗 50 绘成图缘与开路，不再读数。
 func FineReactance() []float64 {
 	pos := rungs([]band{
 		{0.05, 1, 0.05},
@@ -76,23 +66,15 @@ func FineReactance() []float64 {
 	return append(out, pos...)
 }
 
-// paintFine strokes the dense net under the grid the chart is named for, in a
-// paler line, so that the rings a caller reads values off are the ones left
-// standing out.
+// paintFine 以较淡线宽在命名网格下绘制密网，使调用方读数的环仍突出。
 //
-// The whole face is the only clip it asks for. A band between two resistance
-// circles would be the obvious thing to cut each rung to, and it is wrong:
-// those circles are not nested by how far they reflect. Every one of them
-// reaches the open circuit at the disk's right edge, and the ones below the
-// matched point hold the centre inside them, so a ring cut between two of the
-// named ones would be erased rather than trimmed. vue gets away with it
-// because its masks are hand-picked per group, which is the part of its thin
-// layer that does not carry over.
+// 裁剪仅使用整圆盘面。两电阻圆之间的带状裁剪虽直觉合理却不对：
+// 那些圆并非按反射远近嵌套，每条均到右缘开路，匹配点以下者还把中心包在内，
+// 按两命名环之间裁剪会把环擦掉而非修齐。vue 能成立是因各组手选 mask，
+// 细层中该部分无法沿用。
 //
-// A chart asked to thin its ladders is the rule that carries over instead, and
-// is applied here rather than by picking groups by hand: the dense net is where
-// the crowding at the two ends of the axis is worst, being tabled in hundredths
-// toward them.
+// 图表要求疏化阶梯时沿用该规则：在此应用而非按组手选；
+// 密网在轴两端最挤处向彼处表到百分之一。
 func (ch *chart) paintFine(p *ui.Painter, pal Palette, d disk) {
 	if !ch.props.Labels.FineGrid {
 		return

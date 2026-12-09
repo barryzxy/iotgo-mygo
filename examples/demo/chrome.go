@@ -25,7 +25,7 @@ var pkgIcons = map[string]string{
 	"account": "circle-user", "agent": "bot", "ansi": "square-terminal",
 	"brand": "badge-check", "button": "mouse-pointer-click",
 	"chart": "chart-line", "chat": "message-circle", "choice": "list-checks",
-	"code": "code", "color": "palette", "components": "qr-code", "content": "file-text",
+	"code": "code", "color": "palette", "appkit": "qr-code", "content": "file-text",
 	"dashboard": "layout-dashboard", "data": "table", "datetime": "calendar",
 	"desktop": "monitor", "devtools": "terminal", "diagram": "network",
 	"display": "layout-grid", "feedback": "alert-circle", "files": "folder",
@@ -139,7 +139,7 @@ func (a *App) lastNote() string {
 	}
 	var out []string
 	for i := len(a.notes) - 1; i >= 0 && len(out) < 3; i-- {
-		out = append(out, strings.TrimPrefix(a.notes[i], "crychic: "))
+		out = append(out, strings.TrimPrefix(a.notes[i], "iotgo-mygo: "))
 	}
 	return strings.Join(out, " · ")
 }

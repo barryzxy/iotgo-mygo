@@ -7,33 +7,23 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// screen is a Diagram for one build: what to draw, how large, and what the
-// app asked to be told back. It holds nothing that outlives the build; the
-// Doc, the View and the app's own state do.
+// screen 是一次 Diagram 构建：画什么、多大、应用要听什么。不持有比构建更长命的东西；Doc、View 与应用状态才持久。
 type screen struct {
 	props DiagramProps
 	doc   *Doc
 	view  *View
-	// kept says whether the View is the app's, and so remembers the size
-	// that fits. One made for a build remembers nothing, and a screen that
-	// forgot its fit would keep asking for frames to find it again.
+	// kept 表示 View 是否属应用从而记住适配倍率。为单次构建则无记忆；忘适配的屏会一直要帧重找。
 	kept   bool
 	zoom   float32
 	bg     style.Color
 	labels Labels
 	links  []drawnLink
-	// opts, pal, room and shown are what the screen's parts read as they are
-	// drawn: what the app asked to be shown, the colors fallen back on, the
-	// box the canvas was given, and the nodes standing this build. A 1.0
-	// screen is made once and its parts then follow these by themselves.
+	// opts、pal、room、shown 为各部分绘制时读取：应用所求显示、回退色、画布所得框、本构建节点。1.0 屏建一次后各部自行跟随。
 	opts  ViewOptions
 	pal   Palette
 	room  ui.Reader[ui.Size]
 	shown map[string]ui.Element
-	// zoomed and clock are what the parts of the screen follow: the factor
-	// drawn and the moment it was drawn at, settled once a frame by settle.
-	// zoom and now are the same answers for the pointer, whose handlers run
-	// outside a binding and cannot ask.
+	// zoomed、clock 为屏各部跟随的绘制倍率与时刻，由 settle 每帧定。zoom、now 为指针同款答案，其处理在绑定外无法查询。
 	zoomed *ui.Signal[float32]
 	clock  *ui.Signal[time.Time]
 	now    time.Time
@@ -49,14 +39,13 @@ func newScreen(props DiagramProps) *screen {
 	if s.view == nil {
 		s.view = &View{}
 	}
-	// What the parts of the screen follow, made before any of them is built.
+	// 屏各部跟随的信号，先于任一子部件构建。
 	s.zoomed = ui.NewSignal[float32](1)
 	s.clock = ui.NewSignal[time.Time](time.Time{})
 	return s
 }
 
-// palette is the screen's colors: the caller's when it brought them, the
-// theme's otherwise.
+// palette 为画面色：调用方传入则用其，否则 theme。
 func (s *screen) palette() Palette {
 	c := ui.Current()
 	if s.props.Palette != nil {
@@ -65,9 +54,7 @@ func (s *screen) palette() Palette {
 	return DefaultPalette(ui.Untrack(c.Theme))
 }
 
-// build lays the screen out: a canvas that scrolls, the pipes in one paint
-// over it, the nodes as elements on top, and the buttons an operator may
-// need beside them.
+// build 布局画面：可滚动画布、单次绘制的管线、其上节点元素、旁侧操作员所需按钮。
 func (s *screen) build() ui.Element {
 	o := s.props.Options
 	s.opts = o
@@ -78,14 +65,11 @@ func (s *screen) build() ui.Element {
 	root := ui.Box().Key("diagram").Style(style.Width(style.Fill), style.Height(style.Fill), style.Overflow(style.Clip))
 	root.Ref(&s.view.keys)
 	s.bindKeys(o)
-	// The frames a zoom easing needs are asked for once, as the screen is
-	// made, and not by the parts below, which follow the camera as it moves.
+	// 缩放缓动所需帧在屏创建时索要一次，非下部跟相机的部件。
 	s.view.chase()
-	// An operator asked to see a part of the plant: it is brought into view
-	// where it stands, rather than by the screen being made again.
+	// 操作员要看设备某部：在其原位滚入视口，而非重建整屏。
 	ui.Watch(func() revealMark {
-		// The count is what is followed: an ask is a field of a struct the
-		// app holds, which moves nothing on its own.
+		// 跟随的是计数：请求是应用持有结构体的字段，自身不驱动 UI。
 		s.view.tick().Get()
 		return revealMark{s.view.reveal, s.view.reveals}
 	}, func(at, was revealMark) {
@@ -96,37 +80,28 @@ func (s *screen) build() ui.Element {
 			el.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Center})
 		}
 	})
-	// The canvas and its box are made with the screen: the box is what its
-	// parts follow, and one made among them would ask its size of itself,
-	// each asking bringing an element whose size only arrives a frame later.
+	// 画布与尺寸信号随屏创建：框供各部跟随；若在子部件内自建会自问尺寸且晚一帧才有。
 	root.Children(func() {
 		canvas := s.canvas(o)
 		s.room = canvas.Size()
-		// The frame is worked out here, once, and everything below follows
-		// what it writes: a binding is run without the window's context and
-		// can neither ask the clock nor measure the box.
+		// 在此一次算好帧，下方皆跟随所写：绑定无窗口上下文，不能问时钟也不能量框。
 		s.settle()
 		canvas.Children(func() { s.buildCanvas() })
-		// The buttons and the overview float over the canvas, and are placed
-		// by the box the canvas was given.
+		// 按钮与总览浮于画布上，由画布所得框定位。
 		ui.Dynamic(func() { s.buildFloats() })
 	})
 	return root
 }
 
-// revealMark is an ask to bring a node into view, with the count of
-// the asks made, so the same node asked twice is heard twice.
+// revealMark 为将节点滚入视口的请求及计数，同一节点问两次听两次。
 type revealMark struct {
 	id  string
 	ask int
 }
 
-// canvas is the scrolling board the screen draws on, made once with it, and
-// given the pointer that pans it, zooms it and chooses a pipe.
+// canvas 为屏绘制的滚动板，与屏同建，承接平移、缩放与选管指针。
 func (s *screen) canvas(o ViewOptions) ui.Element {
-	// ScrollBoth rather than Clip: a scroll container that clips its content
-	// at both edges has nothing to scroll, and the state it tracks would
-	// never move.
+	// 用 ScrollBoth 而非 Clip：双边裁剪的容器无可滚内容，其跟踪状态永不动。
 	canvas := ui.ScrollView().Style(style.Overflow(style.ScrollBoth), style.Width(style.Fill), style.Height(style.Fill), style.Background(s.bg)).Key("diagram-canvas").
 		TrackScroll(s.view.scroll())
 	if o.EnableZoom || o.EnablePan || s.props.OnLinkClick != nil {
@@ -135,23 +110,16 @@ func (s *screen) canvas(o ViewOptions) ui.Element {
 	return canvas
 }
 
-// zoomNow is the factor the screen draws at, for the styles,
-// the paints and the runs that follow it. A watch settles it once
-// a frame, because a binding runs without the window's context and
-// can neither ask the clock nor measure the box.
+// zoomNow 为屏绘制倍率，供跟随的样式、绘制与动画使用。watch 每帧定一次，因绑定无窗口上下文。
 func (s *screen) zoomNow() float32 { return s.zoomed.Get() }
 
-// frameMark is what a run of the screen is drawn from: the box
-// the canvas was given and the count the View keeps.
+// frameMark 为屏一次运行绘制依据：画布框与 View 计数。
 type frameMark struct {
 	w, h float32
 	tick int
 }
 
-// settle is the watch that works the frame out once for the whole screen: the
-// factor to draw at, from the box and the camera, and the clock the
-// values are measured against. What it writes is what the parts below
-// follow.
+// settle 为整屏每帧算一次的 watch：由框与相机得绘制倍率，及度量值的时钟。下部跟随其写入。
 func (s *screen) settle() {
 	ui.Watch(func() frameMark {
 		size := s.room.Get()
@@ -160,9 +128,7 @@ func (s *screen) settle() {
 		s.now = ui.Current().Now()
 		s.zoom = s.view.setZoom(s.doc, ui.Rect{W: at.w, H: at.h}, s.opts, s.now)
 		if s.view.easing() {
-			// The factor comes from the clock, so the frames that show it
-			// moving are asked for by the loop the screen made rather than by
-			// writing the next one here.
+			// 倍率来自时钟，展示移动的帧由屏所建循环索要，非在此写下一段。
 			s.view.chase()
 		}
 		s.zoomed.Set(s.zoom)
@@ -170,15 +136,12 @@ func (s *screen) settle() {
 	})
 }
 
-// valuesNow is what the tags answer as the screen is drawn. An app that
-// pushed new values says so through View.Refresh, which moves the count
-// every part of the screen follows.
+// valuesNow 为绘制时 tag 的答复。推送新值的应用经 View.Refresh 声明，从而推进屏各部跟随的计数。
 func (s *screen) valuesNow() *values {
 	return newData(s.props.Resolver, s.props.Values, s.opts.StaleAfter, s.clock.Get())
 }
 
-// buildFloats is the toolbar and the overview over the canvas, for a screen
-// whose operator has neither a keyboard nor a wide window.
+// buildFloats 为画布上工具栏与总览，供无键盘或窄窗的操作员。
 func (s *screen) buildFloats() {
 	o := s.opts
 	size := s.room.Get()
@@ -191,9 +154,7 @@ func (s *screen) buildFloats() {
 	}
 }
 
-// buildCanvas is what the canvas scrolls: a surface the size of the screen
-// drawn at this zoom, the pipes under everything on it, and the nodes over
-// them, in the order the screen wrote them.
+// buildCanvas 为画布滚动内容：按 zoom 大小的画面、其下管线、其上按写入顺序的节点。
 func (s *screen) buildCanvas() {
 	surface := ui.Box().Key("diagram-surface").
 		Style(style.Width(func() float32 { return s.doc.Width * s.zoomNow() }), style.Height(func() float32 { return s.doc.Height * s.zoomNow() })).
@@ -207,17 +168,12 @@ func (s *screen) buildCanvas() {
 			}
 		})
 		if s.props.OnLinkClick != nil {
-			// The pointer says what it is over by turning into a hand only
-			// where a pipe is stroked and no part of the plant covers it.
+			// 指针仅在描边管线且无设备部件遮挡处变手形，表示可点管。
 			pipes = pipes.Style(style.Cursor(style.CursorPointer)).HitTest(func(x, y float32, r ui.Rect) bool {
 				return s.pipeAt(Point{(x - r.X) / s.zoom, (y - r.Y) / s.zoom}) != nil
 			})
 		}
-		// The nodes are kept under their own ids, so a camera that moved, a
-		// value that changed or a part of the plant chosen restyles and
-		// repaints what stands rather than makes it again: that is what keeps
-		// an operator's place in the Tab order, and keeps the pointer's hover
-		// from being said twice.
+		// 节点按 id 保留，相机动、值变或选中时只重样式重绘而不重建：保住 Tab 顺序且 hover 不重复上报。
 		ui.For(func() []Node {
 			s.view.tick().Get()
 			return s.doc.VisibleNodes()
@@ -225,10 +181,7 @@ func (s *screen) buildCanvas() {
 	})
 }
 
-// enterNode is the pointer coming onto a part of the plant or leaving it: the
-// app hears of it once, as it changes, rather than every frame the pointer
-// rests there. What comes in is told before what it left goes out, so leaving
-// only says anything while this node is still the one held.
+// enterNode 为指针进入或离开设备部件：变化时应用听一次而非每帧。进入前先报离开者；离开仅当本节点仍被持有时有意义。
 func (s *screen) enterNode(n Node, in bool) {
 	if in == (s.view.Hovered == n.ID) {
 		return
@@ -243,9 +196,7 @@ func (s *screen) enterNode(n Node, in bool) {
 	if fn == nil {
 		return
 	}
-	// Coming onto a node says both sides once: what the pointer left goes out
-	// first, and this one comes in. Leaving one says only it, which is the
-	// node the view was holding.
+	// 进入时两侧各报一次：先离后入。离开只报自身，即 view 所持有者。
 	if in {
 		if prev := s.doc.NodeByID(before); prev != nil {
 			fn(nodeRefOf(*prev), false)
@@ -256,19 +207,14 @@ func (s *screen) enterNode(n Node, in bool) {
 	}
 }
 
-// paintGrid tiles the canvas behind its parts, for a screen whose author
-// asks for the look of a control room's board. It is a few strokes rather
-// than a cached bitmap: the pattern is lines,
-// and it runs at all only when a
-// palette gives the shading a color.
+// paintGrid 在部件下铺画布格，营造控制室板观感。几笔描线而非位图缓存；仅 palette 给 Grid 上色时才绘制。
 func paintGrid(p *ui.Painter, r ui.Rect, pal Palette, zoom float32) {
 	if pal.Grid.A == 0 || pal.GridStep <= 0 || zoom <= 0 {
 		return
 	}
 	step := pal.GridStep * zoom
 	if step < 2 {
-		// Lines closer than two DIPs would read as a wash rather than as
-		// a grid, and would cost a stroke apiece to say it.
+		// 间距不足两 DIP 的线会像一片污而非格，且每笔一格代价过高。
 		return
 	}
 	path := &ui.Path{}
@@ -281,16 +227,9 @@ func paintGrid(p *ui.Painter, r ui.Rect, pal Palette, zoom float32) {
 	p.StrokePath(path.Cap(ui.ButtCap), max(1, pal.GridLine*zoom), pal.Grid)
 }
 
-// follow is the canvas's own take on the wheel, the pinch and the drag:
-// what it zooms or pans is its business, and everything else is left to the
-// scroll container, which knows how to scroll itself.
+// follow 为画布自管滚轮、捏合与拖：缩放平移归它，其余交滚动容器。
 //
-// A press that holds the canvas rather than a part of the plant is taken,
-// which is what brings the moves and the
-// release back to it: that is how a
-// pipe is known to have been let go
-// of rather than dragged past, and how a
-// pan knows it is over.
+// 抓住画布而非部件的按下才接管移动与释放：据此区分松管与滑过，以及平移结束。
 func (s *screen) follow(canvas ui.Element, o ViewOptions) ui.Element {
 	fn := s.props.OnLinkClick
 	if o.EnableZoom {
@@ -311,9 +250,7 @@ func (s *screen) follow(canvas ui.Element, o ViewOptions) ui.Element {
 		switch ev.Kind {
 		case ui.PointerPress:
 			if ev.Button != 0 || (!o.EnablePan && fn == nil) || s.nodeAt(s.docAt(ev.X, ev.Y)) {
-				// There is nothing for the canvas to hold here, or the part
-				// under the pointer is what the operator aimed at and answers
-				// for its own click.
+				// 此处无画布可抓，或指针下部件自答点击。
 				return
 			}
 			here := Point{ev.X, ev.Y}
@@ -328,8 +265,7 @@ func (s *screen) follow(canvas ui.Element, o ViewOptions) ui.Element {
 		case ui.PointerRelease:
 			press := s.view.press
 			s.view.press, s.view.pan = nil, nil
-			// A release that strayed is the end of a drag rather than an
-			// operator saying which line they meant.
+			// 滑移释放是拖动画布结束，而非选中管线。
 			if fn == nil || press == nil ||
 				pointDist(*press, Point{ev.X, ev.Y}) > clickSlop {
 				return
@@ -349,24 +285,16 @@ func (s *screen) follow(canvas ui.Element, o ViewOptions) ui.Element {
 	})
 }
 
-// clickSlop is how far the pointer may stray while it holds a pipe and still
-// be said to have let go of that pipe
-// rather than of the screen as a whole.
+// clickSlop 为握管时指针可滑移仍算松管而非松屏的距离。
 const clickSlop = 4
 
-// docAt is the place in the screen's own units where the canvas's pointer
-// is: its content is drawn shifted by however far the canvas was scrolled
-// and sized by however far it was zoomed.
+// docAt 为画布指针在画面单位中的位置：内容按滚动偏移、按 zoom 缩放绘制。
 func (s *screen) docAt(x, y float32) Point {
 	sc := s.view.scroll()
 	return Point{(x + sc.X()) / s.zoom, (y + sc.Y()) / s.zoom}
 }
 
-// pipeAt is the pipe drawn at a place
-// in the screen's own units, or nil for
-// none. A part of the plant painted over
-// a pipe is what an operator aims at,
-// so the pipe under it says nothing.
+// pipeAt 为画面单位某处的管线，无则 nil。部件画在管上时算点部件，底下管不应答。
 func (s *screen) pipeAt(at Point) *drawnLink {
 	i := linkHit(s.links, s.zoom, at.X, at.Y)
 	if i < 0 || s.nodeAt(at) {
@@ -375,10 +303,7 @@ func (s *screen) pipeAt(at Point) *drawnLink {
 	return &s.links[i]
 }
 
-// nodeAt says whether a place in the screen's own units lies within a part
-// the screen shows. Its box is what counts, as a symbol's box is what an
-// operator aims at; the corner a triangle leaves empty belongs to what is
-// drawn there rather than to the triangle.
+// nodeAt 报告画面单位某点是否在可见部件内。按框计，符号亦按框瞄准；三角形空角属底下绘制物而非三角。
 func (s *screen) nodeAt(at Point) bool {
 	for _, n := range s.doc.VisibleNodes() {
 		if at.X >= n.Box.X && at.X <= n.Box.Right() && at.Y >= n.Box.Y && at.Y <= n.Box.Bottom() {
@@ -388,17 +313,10 @@ func (s *screen) nodeAt(at Point) bool {
 	return false
 }
 
-// bindKeys is the keyboard's share of what the toolbar's buttons do, for an
-// operator with a hand on the keys: plus and minus make the screen larger
-// or smaller, nought brings the whole of it back, and control-Z steps one
-// state back with control-shift-Z, or control-Y, putting it again. Tab and
-// Enter are bound by no one: the nodes take the focus one after another and
-// answer Enter as they answer a press, and the arrows go to the scroll
-// container the screen sits in, which pans it as it does for a wheel.
+// bindKeys 为工具栏按钮的键盘等价，供键盘操作员：加减缩放、0 适配、Cmd-Z 撤销、Cmd-Shift-Z/Cmd-Y 重做。
+// Tab/Enter 不绑定：节点轮流聚焦，Enter 同按。方向键归外层滚动容器。
 //
-// They are bound under the screen's own handle rather than the window's, so
-// a key typed into a field elsewhere stays in that field and the screen is
-// only moved while the focus sits inside it.
+// 绑定在屏自身句柄下而非窗口，故他处输入不进屏快捷键，仅焦点在内时生效。
 func (s *screen) bindKeys(o ViewOptions) {
 	zoom := func(dir float32) {
 		if o.EnableZoom {
@@ -416,9 +334,7 @@ func (s *screen) bindKeys(o ViewOptions) {
 	}
 }
 
-// roll steps the screen one state back or forward and tells the app it did.
-// A screen with nothing to roll says so by not moving: the key is taken
-// either way, which is what a person pressing it came to check.
+// roll 将画面状态后退或前进一步并通知应用。无可退则不动但键仍被吃掉，正是按键者要确认的。
 func (s *screen) roll(back bool) {
 	moved := s.doc.Undo()
 	if !back {
@@ -429,10 +345,7 @@ func (s *screen) roll(back bool) {
 	}
 }
 
-// buildToolbar floats the ways to make the screen larger or smaller, and the
-// two that step through what was changed on it, over the canvas for an
-// operator with no keyboard to hand. It draws its own squares rather than
-// borrow a button: the screen sits below the widget layer.
+// buildToolbar 在画布上浮动缩放与历史步进按钮，供无键盘操作员。自绘方钮而非借 widget：屏在组件层下。
 func (s *screen) buildToolbar(pal Palette, o ViewOptions) {
 	ui.Row().Key("diagram-toolbar").Style(style.Position(style.Absolute), style.Right(10), style.Bottom(10), style.Gap(4), style.Align(style.Center)).Children(func() {
 		if o.EnableZoom {

@@ -7,10 +7,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// shownPalette is the chart's default at the theme a window is drawn with.
-// DefaultPalette(nil) would do for the measures and nothing else: with no theme
-// every colour in it is the zero one, and a test that fills a partial palette
-// from it could not tell a kept colour from none at all.
+// shownPalette 取当前窗口主题下的默认 Chart 配色。
+// DefaultPalette(nil) 各色为零，部分填充测试无法区分保留色与无。
 func shownPalette(t *testing.T) Palette {
 	t.Helper()
 	var pal Palette
@@ -24,10 +22,8 @@ func shownPalette(t *testing.T) Palette {
 	return pal
 }
 
-// A caller who wants one thing recoloured asks for that one thing. Until the
-// colours are filled the way the measures are, handing a chart a palette that
-// names its two nets leaves the face, the rim, the figures and the trace at no
-// colour at all - a chart with a coloured grid on an invisible disk.
+// TestAPartialPaletteIsFilledFromTheDefault 只改一项色就只变该项；
+// 未填字段应用默认，否则有色网格却无形盘面。
 func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 	d := shownPalette(t)
 	got := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}.filled(d)
@@ -57,31 +53,25 @@ func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 			t.Errorf("a palette that said nothing about %v paints it %v instead of %v", w.what, w.got, w.want)
 		}
 	}
-	// A line style left at none is the role's own rather than a whole line, since the
-	// standing-wave ring has always been drawn broken and a palette that named a colour
-	// is not a palette that asked for a solid one.
+	// 线型为零则用角色默认；VSWR 环本就一直虚线。
 	if got.VSWRStyle != d.VSWRStyle || got.AdmittanceStyle != d.AdmittanceStyle ||
 		got.QualityStyle != d.QualityStyle {
 		t.Errorf("a palette that said no style strokes them %v, %v and %v, want the defaults %v, %v and %v",
 			got.VSWRStyle, got.AdmittanceStyle, got.QualityStyle, d.VSWRStyle, d.AdmittanceStyle, d.QualityStyle)
 	}
-	// A whole line is a style that was said, and saying it has to survive the filling
-	// the same way a faint colour does.
+	// 显式线型须在 filled 后仍保留。
 	solid := Palette{VSWRStyle: StyleSolid, QualityStyle: StyleDotted}.filled(d)
 	if solid.VSWRStyle != StyleSolid || solid.QualityStyle != StyleDotted {
 		t.Errorf("the styles that were said came back as %v and %v", solid.VSWRStyle, solid.QualityStyle)
 	}
-	// A faint line is a thing a caller asks for, so an alpha short of full is a
-	// colour that was said and must be kept.
+	// 非满 alpha 为显式指定，须原样保留。
 	faint := Palette{Fine: d.Fine.Alpha(0.3)}.filled(d)
 	if faint.Fine != d.Fine.Alpha(0.3) {
 		t.Errorf("a dense net laid at 30 percent came back as %v", faint.Fine)
 	}
 }
 
-// The filling has to reach the pixels, not only the struct: a chart drawn from a
-// palette that named its nets still shows the face it is drawn onto and the
-// figures that name it.
+// TestAPartialPaletteStillDrawsAWholeChart filled 须落到像素：面与未改数字仍要画出。
 func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	var theme Palette
 	given := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}
@@ -107,11 +97,7 @@ func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	if n := painted(img, 0, 0, 320, 320, given.Admittance); n == 0 {
 		t.Error("the admittance net was not drawn in the colour it was given")
 	}
-	// The theme's own grid colour is gone from where the net is drawn, which is
-	// what a caller recolouring the chart expects: a net left partly in the
-	// theme's ink would read as a third family of curves. Counted well inside the
-	// edge because the soft pixels of that stroke are a blend of the rim's gray
-	// over the face, and a blend of two grays is another of the chart's grays.
+	// 网区不应残留主题网格色，似第三条曲线族。
 	if n := painted(img, 90, 90, 140, 140, theme.Ring); n != 0 {
 		t.Errorf("%d pixels of the theme's grid outlived the colour that replaced it", n)
 	}
@@ -122,14 +108,10 @@ func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 
 }
 
-// Both nets take RingWidth until a second stroke is asked for, which is what the two
-// colours are offered on: a chart that named a colour and came out thinner as well
-// would be a chart whose second stroke no caller chose. Saying AdmittanceWidth is how
-// a printed chart lays the net it holds as the other reading - finer, so the sweep and
-// the net it was measured on stay the lines a person reads.
+// TestTheSecondNetKeepsTheStrokeItWasGiven 未设 AdmittanceWidth 时两网同用 RingWidth；
+// 设了则第二网按印刷图习惯更细。
 func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
-	// The two nets are counted on two charts rather than off one picture, since
-	// where they cross each other is one colour's pixels and not two.
+	// 两网分两张图计数，交叉处同色像素不叠加。
 	counts := func(width float32) (ring, adm int) {
 		pal := flatPalette()
 		pal.RingWidth = 1
@@ -146,8 +128,7 @@ func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 		adm = painted(two.Image(), 0, 0, 320, 320, pal.Admittance)
 		return ring, adm
 	}
-	// Nothing said, and RingWidth strokes both nets alike - the look every chart drawn
-	// before AdmittanceWidth existed is kept on.
+	// 未声明第二线宽时两网像素量应相近。
 	sameRing, sameAdm := counts(0)
 	if sameAdm*95/100 > sameRing || sameAdm*105/100 < sameRing {
 		t.Errorf("with no second stroke said the nets painted %d and %d pixels, want one stroke for both",
@@ -161,8 +142,7 @@ func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 		t.Errorf("a second net asked for 4 DIP painted %d pixels against %d at one, so the width went unread",
 			fatAdm, sameAdm)
 	}
-	// And half a DIP of its own is the second net's own: fewer of the same pixels,
-	// while the impedance net stays exactly as wide as it was drawn without it.
+	// 半 DIP 专属于第二网，第一网宽度不变。
 	fineRing, fineAdm := counts(0.5)
 	if fineRing*95/100 > sameRing || fineRing*105/100 < sameRing {
 		t.Errorf("a second net given its own width moved the first's pixels to %d from %d", fineRing, sameRing)
@@ -173,11 +153,8 @@ func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 	}
 }
 
-// A host that shows the chart's colours beside the chart holds only the partial
-// palette it handed over, and has to show what the chart made of it. Drawn is that
-// fill from the outside: nothing said is the theme's whole look, and what was said is
-// kept - a line style included, since a legend that drew the standing-wave ring whole
-// is a legend standing beside a chart it is not.
+// TestADrawnPaletteIsTheOneTheChartPaints 图例须展示 Chart 实绘 Palette；
+// Drawn 用主题填满，含线型，避免与画面不一致。
 func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 	var th *ui.Theme
 	var d Palette

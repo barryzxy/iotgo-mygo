@@ -9,20 +9,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Item is one inventory item; blank Name means empty.
+// Item 是one inventory item; blank Name means empty。
 type Item struct {
 	Name, Icon string
 	Count      int
 	Rarity     Rarity
 }
 
-// InventoryOptions word the grid; Slot takes name and count.
+// InventoryOptions 文案化grid；Slot 取 name and count.。
 type InventoryOptions struct {
 	Title, Empty, Slot, Used string
 	Columns                  int
 }
 
-// Inventory is a slot grid; dragging swaps slots; cue Drop.
+// Inventory 是a slot grid; dragging swaps slots; cue Drop。
 func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Inventory")

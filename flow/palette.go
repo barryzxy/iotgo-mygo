@@ -5,32 +5,31 @@ import (
 	s "github.com/egoist/mygo/style"
 )
 
-// NodeTemplate is a palette entry: one click spawns a node shaped like it.
-// Kind prefixes the generated ID; empty Kind means the template is unusable.
+// NodeTemplate 是面板项：点一下生成同形节点。Kind 作为生成 ID 前缀；空 Kind 不可用。
 type NodeTemplate struct {
-	// Kind is the stable id behind the spawned node's prefix.
+	// Kind 是生成节点 ID 前缀背后的稳定 id。
 	Kind string
-	// Title is the box label and palette row text.
+	// Title 是框标签与面板行文本。
 	Title string
-	// Subtitle is the dimmer second line.
+	// Subtitle 是较暗的第二行。
 	Subtitle string
-	// Badge is a short tag drawn at the row's right edge.
+	// Badge 是行右缘短标签。
 	Badge string
-	// Accent tints both the palette bar and the node fill.
+	// Accent 同时为面板条与节点填充上色。
 	Accent s.Color
-	// Status seeds the node's live indicator.
+	// Status 为节点实时指示器设初值。
 	Status theme.Status
-	// Variant sets the node's visual role.
+	// Variant 设置节点的视觉角色。
 	Variant NodeVariant
-	// In and Out give the spawned node legacy handles when Ports is empty.
+	// In、Out 在 Ports 为空时为生成节点提供旧式把手。
 	In, Out bool
-	// Ports, when set, replaces the handles with named sockets.
+	// Ports 若设置，则以命名 socket 取代把手。
 	Ports []Socket
-	// Fields are starter label/value rows packed under the label.
+	// Fields 是标签下打包的起始标签/值行。
 	Fields []NodeField
 }
 
-// NodeTemplates returns the ready-made templates a node editor can offer.
+// NodeTemplates 返回节点编辑器可提供的现成模板。
 func NodeTemplates() []NodeTemplate {
 	return []NodeTemplate{
 		{Kind: "source", Title: "Data Source", Subtitle: "where rows come from", Badge: "io",
@@ -48,9 +47,8 @@ func NodeTemplates() []NodeTemplate {
 	}
 }
 
-// SpawnFromTemplate adds a node shaped like t, cascading its position off
-// the node count. It records one edit and returns the new node's ID, or
-// an empty string when t carries no Kind.
+// SpawnFromTemplate 按模板 t 添加节点，位置随节点数级联偏移。记录一次编辑并返回新 ID；
+// t 无 Kind 时返回空串。
 func (g *FlowGraph) SpawnFromTemplate(t NodeTemplate) string {
 	if t.Kind == "" {
 		return ""
@@ -71,7 +69,7 @@ func (g *FlowGraph) SpawnFromTemplate(t NodeTemplate) string {
 	return n.ID
 }
 
-// box is a schema-style node: fixed size so AutoLayout can rank it.
+// box 是 schema 式节点：固定尺寸供 AutoLayout 定秩。
 func box(id, label, subtitle string, accent s.Color, st theme.Status, cols ...string) FlowNode {
 	n := FlowNode{
 		ID: id, Label: label, Subtitle: subtitle,
@@ -83,8 +81,7 @@ func box(id, label, subtitle string, accent s.Color, st theme.Status, cols ...st
 	return n
 }
 
-// PresetDatabaseSchema returns a foreign-key graph: two fact tables and the
-// dimension tables they point at, laid out left to right.
+// PresetDatabaseSchema 返回外键图：两张事实表及其指向的维表，自左向右布局。
 func PresetDatabaseSchema() *FlowGraph {
 	g := &FlowGraph{}
 	g.AddNode(box("users", "users", "dimension", s.RGB(13, 148, 136), theme.StatusNeutral, "id", "name", "email"))
@@ -99,8 +96,7 @@ func PresetDatabaseSchema() *FlowGraph {
 	return g
 }
 
-// PresetDataPipeline returns an extract-transform-load line whose edges carry
-// an animated packet, ready for a run simulation.
+// PresetDataPipeline 返回带动画数据包的 ETL 线，可直接用于运行模拟。
 func PresetDataPipeline() *FlowGraph {
 	g := &FlowGraph{}
 	g.AddNode(box("extract", "Extract", "pull rows", s.RGB(13, 148, 136), theme.StatusSuccess))

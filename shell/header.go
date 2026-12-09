@@ -126,7 +126,7 @@ func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
 	}
 }
 
-// plainHead is a plain window's header: its own leading, or the window title.
+// plainHead 是a plain window's header: its own leading, or the window title。
 func (f *Frame) plainHead() {
 	// leading/actions 是构造时定下的字段，不是信号，这里的 if 只跑一轮也没关系。
 	if f.leading != nil {

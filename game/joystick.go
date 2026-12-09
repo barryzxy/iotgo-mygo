@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// JoystickOptions word the stick.
+// JoystickOptions 文案化stick。
 type JoystickOptions struct{ Label string }
 
 // Joystick drags a thumb in a circle; release springs home.

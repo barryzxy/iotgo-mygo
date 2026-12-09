@@ -4,143 +4,143 @@
 
 ## 组件
 
-### `Bookmark(c *ui.Context, saved *bool; o BookmarkOptions)`
+### `Bookmark(saved *bool; o BookmarkOptions) ui.Element`
 
 Bookmark toggles saved state; cue Toggle.
 
-### `CommentThread(c *ui.Context, comments []Comment; draft *string; o CommentThreadOptions)`
+### `CommentThread(comments []Comment; draft *string; o CommentThreadOptions) ui.Element`
 
 CommentThread shows nested comments and sends replies; cue Send.
 
-### `Community(c *ui.Context, community CommunityData; joined *bool; o CommunityOptions)`
+### `Community(community CommunityData; joined *bool; o CommunityOptions) ui.Element`
 
 Community joins a community card; cue Toggle.
 
-### `Feed(c *ui.Context, posts []PostData; fresh *bool; o FeedOptions)`
+### `Feed(posts []PostData; fresh *bool; o FeedOptions) ui.Element`
 
 Feed lists posts and reveals new posts; cue Notify.
 
-### `Followers(c *ui.Context, users []User; following *map[string]bool; o FollowersOptions)`
+### `Followers(users []User; following *map[string]bool; o FollowersOptions) ui.Element`
 
 Followers follows back people in a list; cue Toggle.
 
-### `Gift(c *ui.Context, gifts *[]GiftData; selected *int; o GiftOptions)`
+### `Gift(gifts *[]GiftData; selected *int; o GiftOptions) ui.Element`
 
 Gift sends gifts with counts; cue Pop.
 
-### `GroupCard(c *ui.Context, group GroupData; o GroupCardOptions)`
+### `GroupCard(group GroupData; o GroupCardOptions) ui.Element`
 
 GroupCard shows group members and privacy.
 
-### `Hashtag(c *ui.Context, tag string; count int; opened *bool; o HashtagOptions)`
+### `Hashtag(tag string; count int; opened *bool; o HashtagOptions) ui.Element`
 
 Hashtag opens a tag chip with count; cue Tap.
 
-### `Invite(c *ui.Context, link string; contacts []User; invited *map[string]bool; o InviteOptions)`
+### `Invite(link string; contacts []User; invited *map[string]bool; o InviteOptions) ui.Element`
 
 Invite copies a link and invites contacts; cue Pop.
 
-### `Live(c *ui.Context, live LiveData; o LiveOptions)`
+### `Live(live LiveData; o LiveOptions) ui.Element`
 
 Live shows a live stream card with viewers.
 
-### `MediaPost(c *ui.Context, images []ui.ImageSource)`
+### `MediaPost(images []ui.ImageSource) ui.Element`
 
 MediaPost shows an image grid of up to four.
 
-### `Mentions(c *ui.Context, text *string; users []User; selected *string; o MentionsOptions)`
+### `Mentions(text *string; users []User; selected *string; o MentionsOptions) ui.Element`
 
 Mentions suggests people after @ while typing; cue Select.
 
-### `NotificationsFeed(c *ui.Context, notifications []SocialNotification; o NotificationsFeedOptions)`
+### `NotificationsFeed(notifications []SocialNotification; o NotificationsFeedOptions) ui.Element`
 
 NotificationsFeed groups likes and follows.
 
-### `PollPost(c *ui.Context, question string; choices *[]PollChoice; ends time.Time; voted *int; o PollPostOptions)`
+### `PollPost(question string; choices *[]PollChoice; ends time.Time; voted *int; o PollPostOptions) ui.Element`
 
 PollPost collects votes with time left; cue Select.
 
-### `Post(c *ui.Context, post PostData; state *PostState; o PostOptions)`
+### `Post(post PostData; state *PostState; o PostOptions) ui.Element`
 
 Post shows author, text, media, and actions.
 
-### `PostActions(c *ui.Context, state *PostState; o PostActionsOptions)`
+### `PostActions(state *PostState; o PostActionsOptions) ui.Element`
 
 PostActions toggles like and save, comment and share; cue Pop.
 
-### `PostComposer(c *ui.Context, draft *string; media ui.ImageSource; mediaAdded *bool; o PostComposerOptions)`
+### `PostComposer(draft *string; media ui.ImageSource; mediaAdded *bool; o PostComposerOptions) ui.Element`
 
 PostComposer edits text with count and media; cue Send.
 
-### `ProfileBadges(c *ui.Context, badges []Badge)`
+### `ProfileBadges(badges []Badge) ui.Element`
 
 ProfileBadges shows badges earned by a profile.
 
-### `ProfileComplete(c *ui.Context, steps []ProfileStep; o ProfileCompleteOptions)`
+### `ProfileComplete(steps []ProfileStep; o ProfileCompleteOptions) ui.Element`
 
 ProfileComplete shows steps needed to finish a profile.
 
-### `ProfileHeader(c *ui.Context, user User; following *bool; o ProfileHeaderOptions)`
+### `ProfileHeader(user User; following *bool; o ProfileHeaderOptions) ui.Element`
 
 ProfileHeader shows a profile and follows; cue Toggle.
 
-### `ProfileStats(c *ui.Context, posts int; followers int; following int; o ProfileStatsOptions)`
+### `ProfileStats(posts int; followers int; following int; o ProfileStatsOptions) ui.Element`
 
 ProfileStats rolls post, follower, and following counts.
 
-### `Question(c *ui.Context, question *QuestionData; vote *int; o QuestionOptions)`
+### `Question(question *QuestionData; vote *int; o QuestionOptions) ui.Element`
 
 Question shows a question with votes and answers; cue Tick.
 
-### `Ranking(c *ui.Context, users []RankedUser; o RankingOptions)`
+### `Ranking(users []RankedUser; o RankingOptions) ui.Element`
 
 Ranking shows a weekly leaderboard.
 
-### `ReactionBar(c *ui.Context, reactions *[]Reaction)`
+### `ReactionBar(reactions *[]Reaction) ui.Element`
 
 ReactionBar toggles reactions and counts; cue Pop.
 
-### `Repost(c *ui.Context, action *string; o RepostOptions)`
+### `Repost(action *string; o RepostOptions) ui.Element`
 
 Repost chooses repost or quote from a menu; cue Pop.
 
-### `Review(c *ui.Context, review ReviewData)`
+### `Review(review ReviewData) ui.Element`
 
 Review shows a star review with photos.
 
-### `ShareCount(c *ui.Context, count int; o ShareCountOptions)`
+### `ShareCount(count int; o ShareCountOptions) ui.Element`
 
 ShareCount rolls a share count.
 
-### `SocialLinks(c *ui.Context, links []SocialLink; opened *string)`
+### `SocialLinks(links []SocialLink; opened *string) ui.Element`
 
 SocialLinks opens icon links; cue Tap.
 
-### `StoryRing(c *ui.Context, stories []Story; opened *string)`
+### `StoryRing(stories []Story; opened *string) ui.Element`
 
 StoryRing opens unseen story avatars; cue Open.
 
-### `Testimonial(c *ui.Context, quote string; name string; role string)`
+### `Testimonial(quote string; name string; role string) ui.Element`
 
 Testimonial shows a quote, name, and role.
 
-### `Trending(c *ui.Context, topics []Topic; o TrendingOptions)`
+### `Trending(topics []Topic; o TrendingOptions) ui.Element`
 
 Trending ranks trending topics.
 
-### `UserCard(c *ui.Context, user User; open *bool)`
+### `UserCard(user User; open *bool) ui.Element`
 
 UserCard reveals a user hover card; cue Toggle.
 
-### `Verified(c *ui.Context, label string; o VerifiedOptions)`
+### `Verified(label string; o VerifiedOptions) ui.Element`
 
 Verified shows a check badge with tooltip.
 
-### `VoteArrows(c *ui.Context, score *int; vote *int; o VoteArrowsOptions)`
+### `VoteArrows(score *int; vote *int; o VoteArrowsOptions) ui.Element`
 
 VoteArrows changes scores; cue Tick.
 
-### `WhoToFollow(c *ui.Context, users []User; following *map[string]bool; o WhoToFollowOptions)`
+### `WhoToFollow(users []User; following *map[string]bool; o WhoToFollowOptions) ui.Element`
 
 WhoToFollow follows suggested people; cue Toggle.
 

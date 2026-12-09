@@ -39,10 +39,9 @@ import (
 // module 是本仓模块路径，生成注册表时用来拼 import。
 const module = "github.com/barryzxy/iotgo-mygo"
 
-// skip 是不进目录的顶层目录：校验器、示例自身、生成器与被排除的图标函数表。
-// icons 单独排除，因为 icons/lucide 一个包两千多个函数会把索引淹掉。
+// skip 是不进目录的顶层目录：校验器、示例自身与生成器。
 var skip = map[string]bool{
-	"internal": true, "examples": true, "tools": true, "icons": true,
+	"internal": true, "examples": true, "tools": true,
 	"node_modules": true, "dist": true, "build": true, "tmp": true,
 }
 

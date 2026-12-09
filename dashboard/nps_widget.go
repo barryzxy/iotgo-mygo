@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NPSWidgetOptions word the card; Score takes the NPS.
+// NPSWidgetOptions 文案化card；Score 取 the NPS.。
 type NPSWidgetOptions struct{ Title, Score, Promoters, Passives, Detractors string }
 
 // NPSWidget shows the score on a scale over three groups.

@@ -10,7 +10,7 @@ import (
 
 const glyphs = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-// MatrixRain drops columns of changing glyphs behind content.
+// MatrixRain 在内容后面显示一列列不断变化的符号。
 func MatrixRain(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

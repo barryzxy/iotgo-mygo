@@ -13,8 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The pointer reaches a node only where its outline is painted, so a
-// triangle's empty corner is the canvas's rather than the triangle's.
+// TestDiagramHitsOnlyTheShape 验点击只命中轮廓内，三角空角归画布。
 func TestDiagramHitsOnlyTheShape(t *testing.T) {
 	doc := New("Test", 400, 200).
 		Node("buf", ShapeTriangle).At(10, 10, 180, 180).Title("Buffer").
@@ -31,11 +30,11 @@ func TestDiagramHitsOnlyTheShape(t *testing.T) {
 	}, 400, 200)
 	tt.Frame()
 
-	clickXY(tt, 100, 100) // the triangle's middle
+	clickXY(tt, 100, 100) // 三角中部
 	tt.Frame()
-	clickXY(tt, 185, 15) // its box's corner, which it does not paint
+	clickXY(tt, 185, 15) // 外包框角，未绘制
 	tt.Frame()
-	clickXY(tt, 300, 100) // the rectangle
+	clickXY(tt, 300, 100) // 矩形内
 	tt.Frame()
 	if len(clicked) != 2 || clicked[0] != "buf" || clicked[1] != "adc" {
 		t.Errorf("the clicks went to %v", clicked)
@@ -46,8 +45,7 @@ func TestDiagramHitsOnlyTheShape(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A node's state reaches what assistive technology reads of it, so an alarm
-// is not only a color an operator has to notice.
+// TestDiagramStateReachesTheNode 验节点无障碍描述随状态变，不仅靠颜色。
 func TestDiagramStateReachesTheNode(t *testing.T) {
 	doc := New("Test", 200, 100).
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").Status("amp.state").
@@ -64,8 +62,7 @@ func TestDiagramStateReachesTheNode(t *testing.T) {
 	if !ok || running.Description == "" {
 		t.Fatalf("the node says nothing about itself: %+v %v", running, ok)
 	}
-	// A value the app holds rather than a signal it was given reaches the
-	// screen when the app says it moved, as 1.0 builds a view once.
+	// 应用持有并 Refresh 的值应进 1.0 重建后的描述。
 	state = StateAlarm
 	view.Refresh()
 	tt.Frame()
@@ -76,8 +73,7 @@ func TestDiagramStateReachesTheNode(t *testing.T) {
 	quiet(t, tt)
 }
 
-// The buttons an operator is given really change the zoom, from a screen
-// that was fitted to the window rather than one it was written at.
+// TestDiagramZoomButtons 验缩放与 Fit 按钮改变 zoom（相对自适应初值）。
 func TestDiagramZoomButtons(t *testing.T) {
 	doc := New("Test", 800, 400).
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
@@ -94,7 +90,7 @@ func TestDiagramZoomButtons(t *testing.T) {
 	if got := view.Zoom; got != 0 {
 		t.Fatalf("a screen the operator has not touched is zoomed to %v", got)
 	}
-	fit := view.at // the whole screen, drawn as large as the window holds
+	fit := view.at // 整屏按窗口适配的缩放系数
 	if err := tt.Click("Zoom in"); err != nil {
 		t.Fatal(err)
 	}
@@ -112,8 +108,7 @@ func TestDiagramZoomButtons(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A size the operator asks for is come to rather than jumped to, so the
-// screen does not lose what they were looking at in a single frame.
+// TestDiagramZoomEases 验缩放渐变而非一帧跳变。
 func TestDiagramZoomEases(t *testing.T) {
 	doc := New("Test", 800, 400).
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
@@ -143,10 +138,7 @@ func TestDiagramZoomEases(t *testing.T) {
 	quiet(t, tt)
 }
 
-// The lamp on the screen is the color
-// of what the tag reports, so an alarm
-// is something an operator sees rather than only something a screen reader
-// is told.
+// TestDiagramLampShowsTheState 验状态灯像素色随 tag 状态变化。
 func TestDiagramLampShowsTheState(t *testing.T) {
 	doc := New("Test", 200, 100).
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").Status("amp.state").
@@ -165,9 +157,7 @@ func TestDiagramLampShowsTheState(t *testing.T) {
 	tt.Advance(time.Second)
 	tt.Frame()
 	on, alarm := pal.StateColor(StateOn), pal.StateColor(StateAlarm)
-	// The middle of the lamp a rect keeps at its top right corner. Which
-	// of the two colors it is nearer is asked rather than which it is, so
-	// the breathing of an alarm and the edge of a lamp do not decide it.
+	// 矩形灯心在右上；用两色距离比，避免呼吸动画边界误判。
 	if !looksLike(tt.Image(), 96, 24, on, alarm) {
 		t.Error("the lamp is not the color of the state the tag reports")
 	}
@@ -182,9 +172,7 @@ func TestDiagramLampShowsTheState(t *testing.T) {
 	quiet(t, tt)
 }
 
-// looksLike says whether a pixel is nearer one color than another, in the
-// plain distance between their channels: enough to tell a green lamp from a
-// red one while it is half faded for a pulse.
+// looksLike 判断像素在通道距离上更接近哪种颜色（区分绿/红与半透脉冲）。
 func looksLike(img *image.RGBA, x, y int, a, b s.Color) bool {
 	p := img.RGBAAt(x, y)
 	d := func(c s.Color) int {
@@ -194,8 +182,7 @@ func looksLike(img *image.RGBA, x, y int, a, b s.Color) bool {
 	return d(a) < d(b)
 }
 
-// A node the pointer comes onto, and leaves, is told to the app once each,
-// rather than every frame it rests there.
+// TestDiagramHoverIsToldOnce 验悬停进入/离开各回调一次。
 func TestDiagramHoverIsToldOnce(t *testing.T) {
 	doc := New("Test", 400, 200).
 		Node("buf", ShapeRect).At(10, 10, 180, 180).Title("Buffer").
@@ -232,9 +219,7 @@ func yes(on bool) string {
 	return "false"
 }
 
-// A value an operator forced is said out loud rather than only drawn with a
-// hatch, so what assistive technology reads of a node changes with its
-// quality and not only with its state.
+// TestDiagramQualityReachesTheNode 验 Quality 改变无障碍描述，不仅斜线填充。
 func TestDiagramQualityReachesTheNode(t *testing.T) {
 	doc := New("Test", 200, 100).
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").Status("amp.state").
@@ -261,8 +246,7 @@ func TestDiagramQualityReachesTheNode(t *testing.T) {
 	quiet(t, tt)
 }
 
-// Dragging an empty part of the canvas moves the screen: what the operator
-// pans to is what the scroll container is left showing.
+// TestDiagramDragPansTheCanvas 验拖空白处平移画布滚动。
 func TestDiagramDragPansTheCanvas(t *testing.T) {
 	doc := New("Test", 800, 400).
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
@@ -272,8 +256,7 @@ func TestDiagramDragPansTheCanvas(t *testing.T) {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
-	// Zoomed in so there is somewhere to pan to: a fitted screen has no
-	// part of itself off the window.
+	// 先放大才有可平移区域；适配满屏时无路可滚。
 	view.SetZoom(2)
 	tt.Frame()
 
@@ -288,8 +271,7 @@ func TestDiagramDragPansTheCanvas(t *testing.T) {
 	quiet(t, tt)
 }
 
-// painted counts the pixels of one color in a box of the picture, which is
-// how a line drawn in the wrong place is caught without a person looking.
+// painted 统计矩形区内某色的不透明像素数，用于自动查错位绘制。
 func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 	n := 0
 	for py := y; py < y+h; py++ {
@@ -302,10 +284,7 @@ func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 	return n
 }
 
-// Every state has a color of its own and
-// a screen says its own canvas, so a
-// lamp really can be read as the state it is and a control room's blue
-// board as that blue.
+// TestPaletteSaysItsStatesAndItsBoard 验各 State 色互不重复且背景取自 Doc。
 func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 	var pal Palette
 	tt := ui.NewTester(func() { c := ui.Current(); pal = DefaultPalette(ui.Untrack(c.Theme)) }, 200, 100)
@@ -330,8 +309,7 @@ func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A picture of a whole screen, for a person to look at: MM_FRAMES names
-// the directory to write it into, and nothing of the pixels is asserted.
+// TestDiagramPicture 在设 MM_FRAMES 时写出整屏示意 PNG，不断言像素。
 func TestDiagramPicture(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {

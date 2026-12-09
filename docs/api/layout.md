@@ -4,163 +4,151 @@
 
 ## 组件
 
-### `Accordion(c *ui.Context, fn func())`
+### `Accordion(fn func()) ui.Element`
 
 Accordion stacks AccordionItems inside one bordered shell.
 
-### `AccordionItem(c *ui.Context, title string; open *bool; fn func())`
+### `AccordionItem(title string; open *bool; fn func()) ui.Element`
 
 AccordionItem is a section of an Accordion: a header that folds
 
-### `AppFrame(c *ui.Context, top func(); content func(); status func())`
+### `AppFrame(top func(); content func(); status func()) ui.Element`
 
 AppFrame stacks top bar, content, status bar; bars slide.
 
-### `AspectBox(c *ui.Context, ratio float32; content func())`
+### `AspectBox(ratio float32; content func()) ui.Element`
 
-AspectBox holds width over height at ratio; it resizes smoothly.
-
-### `AutoGrid(c *ui.Context, minWidth float32; items []func())`
+### `AutoGrid(minWidth float32; items []func()) ui.Element`
 
 AutoGrid fits as many columns as minWidth allows.
 
-### `Bar(c *ui.Context, start func(); center func(); end func())`
+### `Bar(start func(); center func(); end func()) ui.Element`
 
 Bar rows start, center and end slots; nil stays empty.
 
-### `Bento(c *ui.Context, columns int; tiles []BentoTile)`
+### `Bento(columns int; tiles []BentoTile) ui.Element`
 
 Bento is a grid of spanning tiles; tiles lift.
 
-### `BlockStack(c *ui.Context, content func())`
+### `BlockStack(content func()) ui.Element`
 
 BlockStack 竖排一组页面块（标题、页签条、工具条、表格），块与块的缝取
 
-### `Board(c *ui.Context, columns []func())`
+### `Board(columns []func()) ui.Element`
 
 Board scrolls fixed-width columns sideways; columns slide in.
 
-### `Breakpoint(c *ui.Context, compact func(); regular func(); wide func())`
+### `Breakpoint(compact func(); regular func(); wide func()) ui.Element`
 
 Breakpoint shows compact under 40 rem, regular under 64.
 
-### `Card(c *ui.Context, content func())`
+### `Card(content func()) ui.Element`
 
 Card is the shared card surface; it lifts on hover.
 
-### `Centered(c *ui.Context, content func())`
+### `Centered(content func()) ui.Element`
 
 Centered centers content in its room; the content scales in.
 
-### `Cluster(c *ui.Context, align ui.Align; items []func())`
+### `Cluster(align s.Alignment; items []func()) ui.Element`
 
-Cluster wraps items aligned Start, Center or End; items glide.
-
-### `Collapse(c *ui.Context, open bool; content func())`
+### `Collapse(open func() bool; content func()) ui.Element`
 
 Collapse shows content while open; its height springs.
 
-### `Collapsible(c *ui.Context, title string; open *bool; content func())`
+### `Collapsible(title string; open *bool; content func()) ui.Element`
 
 Collapsible folds content under a title; chevron turns.
 
-### `Columns(c *ui.Context, items []func())`
+### `Columns(items []func()) ui.Element`
 
-Columns gives each item an equal column; widths animate.
-
-### `Container(c *ui.Context, o ContainerOptions; content func())`
+### `Container(o ContainerOptions; content func()) ui.Element`
 
 Container is a centered, padded page column; its width animates.
 
-### `ControlStack(c *ui.Context, content func())`
+### `ControlStack(content func()) ui.Element`
 
 ControlStack 竖排一组控件，间距取 theme 的统一控件档（ControlGap）——两个
 
-### `Corner(c *ui.Context, spot CornerSpot; content func())`
+### `Corner(spot CornerSpot; content func()) ui.Element`
 
 Corner places content at a parent's corner; content pops in.
 
-### `Divider(c *ui.Context, o DividerOptions)`
+### `Divider(o DividerOptions) ui.Element`
 
-Divider is a hairline, labeled or not, growing from center.
+Divider is a hairline, labeled or not. Like Section's rule it does not grow
 
-### `Dock(c *ui.Context, side DockSide; open bool; content func())`
+### `Dock(side DockSide; open func() bool; content func()) ui.Element`
 
 Dock slides an open panel from its parent's side.
 
-### `Float(c *ui.Context, x float32; y float32; content func())`
+### `Float(x func() float32; y func() float32; content func()) ui.Element`
 
-Float offsets content over its parent; offset springs.
-
-### `Frame(c *ui.Context, content func())`
+### `Frame(content func()) ui.Element`
 
 Frame clips content to the theme radius; content fades in.
 
-### `Grouped(c *ui.Context, rows []func())`
+### `Grouped(rows []func()) ui.Element`
 
 Grouped joins rows with separators; row changes spring.
 
-### `Gutter(c *ui.Context, n float32)`
+### `Gutter(n float32) ui.Element`
 
-Gutter reserves n theme units; size changes transition.
-
-### `HolyGrail(c *ui.Context, s HolyGrailSlots)`
+### `HolyGrail(slots HolyGrailSlots) ui.Element`
 
 HolyGrail lays out header, nav, main, aside and footer.
 
-### `Inline(c *ui.Context, gap float32; content func())`
+### `Inline(gap float32; content func()) ui.Element`
 
 Inline is a wrapping row in theme gaps; size animates.
 
-### `Inset(c *ui.Context, content func())`
+### `Inset(content func()) ui.Element`
 
 Inset is a recessed surface whose color follows the theme.
 
-### `Island(c *ui.Context, content func())`
+### `Island(content func()) ui.Element`
 
 Island is an inverted pill; its size springs.
 
-### `Ladder(c *ui.Context, rows []func())`
+### `Ladder(rows []func()) ui.Element`
 
 Ladder alternates rows around a center line; rows rise.
 
-### `Layers(c *ui.Context, layers []func())`
+### `Layers(layers []func()) ui.Element`
 
 Layers stacks layers on one box; each fades in turn.
 
-### `Masonry(c *ui.Context, columns int; items []func())`
+### `Masonry(columns int; items []func()) ui.Element`
 
 Masonry puts each item in the shortest of n columns.
 
-### `PageFooter(c *ui.Context, content func())`
+### `PageFooter(content func()) ui.Element`
 
 PageFooter is a muted footer row; it fades in.
 
-### `PageHeader(c *ui.Context, title string; o PageHeaderOptions)`
+### `PageHeader(title string; o PageHeaderOptions) ui.Element`
 
 PageHeader shows a title, subtitle and actions; title slides in.
 
-### `Panel(c *ui.Context, content func())`
+### `Panel(content func()) ui.Element`
 
 Panel is a bordered surface box; its size animates.
 
-### `Rail(c *ui.Context, items []RailItem; active *int)`
+### `Rail(items []RailItem; active *int) ui.Element`
 
 Rail is an icon column; the indicator slides.
 
-### `Ratio(c *ui.Context, weights []float32; items []func())`
+### `Ratio(weights []float32; items []func()) ui.Element`
 
-Ratio splits a row's width by weights; weights spring.
-
-### `Responsive(c *ui.Context, minWidth float32; items []func())`
+### `Responsive(minWidth float32; items []func()) ui.Element`
 
 Responsive rows items at minWidth or wider, else stacks them.
 
-### `Reveal(c *ui.Context, content func())`
+### `Reveal(content func()) ui.Element`
 
 Reveal rises and fades content in once it shows.
 
-### `ScrollArea(c *ui.Context, o ScrollAreaOptions; content func())`
+### `ScrollArea(o ScrollAreaOptions; content func()) ui.Element`
 
 ScrollArea scrolls content; edge shadows fade with the offset.
 
@@ -173,7 +161,7 @@ layout.ScrollArea(c, layout.ScrollAreaOptions{State: &st}, func() {
 }).FillWidth().Grow(1).MinHeight(0)
 ```
 
-### `ScrollBoth(c *ui.Context, o ScrollBothOptions; content func())`
+### `ScrollBoth(o ScrollBothOptions; content func()) ui.Element`
 
 ScrollBoth scrolls content sideways and down, as a canvas or a wide table does.
 
@@ -184,83 +172,83 @@ layout.ScrollBoth(c, layout.ScrollBothOptions{State: &st}, func() {
 }).FillWidth().Grow(1).MinHeight(0)
 ```
 
-### `ScrollEdge(c *ui.Context, o ScrollEdgeOptions)`
+### `ScrollEdge(o ScrollEdgeOptions) ui.Element`
 
 ScrollEdge draws a bar's edge effect alone, for custom controls.
 
-### `ScrollEdgeBar(c *ui.Context, o ScrollEdgeBarOptions; content func())`
+### `ScrollEdgeBar(o ScrollEdgeBarOptions; content func()) ui.Element`
 
 ScrollEdgeBar floats a bar of controls over scrolling content's edge.
 
-### `Scroller(c *ui.Context, content func())`
+### `Scroller(content func()) ui.Element`
 
 Scroller scrolls sideways; arrows move it a page.
 
-### `Section(c *ui.Context, title string; content func())`
+### `Section(title string; content func()) ui.Element`
 
-Section is a muted heading, growing divider and body.
+Section is a muted heading, a hairline and body.
 
-### `Sheet(c *ui.Context, content func())`
+### `Sheet(content func()) ui.Element`
 
 Sheet is a centered paper page; it rises in.
 
-### `Shelf(c *ui.Context, title string; o ShelfOptions; content func())`
+### `Shelf(title string; o ShelfOptions; content func()) ui.Element`
 
 Shelf is a titled sideways row with a see-all link.
 
-### `Showcase(c *ui.Context, content func())`
+### `Showcase(content func()) ui.Element`
 
 Showcase centers content on a surface stage; content scales in.
 
-### `SidebarLayout(c *ui.Context, open *bool; side func(); main func())`
+### `SidebarLayout(open *bool; side func(); main func()) ui.Element`
 
 SidebarLayout puts a side column by main; side springs open.
 
-### `SplitPane(c *ui.Context, size *float32; first func(); second func())`
+### `SplitPane(size *float32; first func(); second func()) *ui.SplitElement`
 
 SplitPane sets two panes side by side; *size is the first's width in DIPs.
 
-### `SplitPanePercent(c *ui.Context, share *float32; first func(); second func())`
+### `SplitPanePercent(share *float32; first func(); second func()) *ui.SplitElement`
 
 SplitPanePercent is SplitPane with *share the first pane's share of the
 
-### `SplitStack(c *ui.Context, size *float32; first func(); second func())`
+### `SplitStack(size *float32; first func(); second func()) *ui.SplitElement`
 
 SplitStack holds two panes stacked; *size is the first's height in DIPs.
 
-### `SplitStackPercent(c *ui.Context, share *float32; first func(); second func())`
+### `SplitStackPercent(share *float32; first func(); second func()) *ui.SplitElement`
 
 SplitStackPercent is SplitStack with *share the first pane's share of the
 
-### `Spoiler(c *ui.Context, o SpoilerOptions; body func())`
+### `Spoiler(o SpoilerOptions; body func()) ui.Element`
 
-Spoiler cuts body at MaxHeight, fading its last lines out, and adds a
+Spoiler cuts body at MaxHeight with a show-more control when content overflows.
 
-### `Stack(c *ui.Context, gap float32; content func())`
+### `Stack(gap float32; content func()) ui.Element`
 
 Stack is a column gapped in theme units; size animates.
 
-### `Stage(c *ui.Context, w float32; h float32; content func())`
+### `Stage(w float32; h float32; content func()) ui.Element`
 
 Stage scales fixed-size content to fit, letterboxed; scale springs.
 
-### `StickyHeader(c *ui.Context, header func(); content func())`
+### `StickyHeader(header func(); content func()) ui.Element`
 
 StickyHeader tops a scroll; its shadow fades in once scrolled.
 
-### `Tiles(c *ui.Context, size float32; items []func())`
+### `Tiles(size float32; items []func()) ui.Element`
 
 Tiles lays square tiles in a wrapping grid; tiles lift.
 
-### `Toolbar(c *ui.Context, fn func())`
+### `Toolbar(fn func()) ui.Element`
 
 Toolbar is the design system's action row for the controls fn builds, the styled
 
-### `VDivider(c *ui.Context, )`
+### `VDivider() ui.Element`
 
-VDivider is a vertical hairline growing from center.
+VDivider is a vertical hairline. Like Divider it does not grow in;
 
-### `Well(c *ui.Context, content func())`
+### `Well(content func()) ui.Element`
 
 Well is a sunken box; its content fades in.
 
@@ -268,7 +256,7 @@ Well is a sunken box; its content fades in.
 
 ### `type BentoTile { Cols, Rows int; Content func() }`
 
-### `type ContainerOptions { MaxWidth float32 (MaxWidth is 64 rem when zero.) }`
+### `type ContainerOptions { MaxWidth float32 (MaxWidth is 64 rem when zero.); MaxWidthFrom func() float32 (MaxWidthFrom overrides MaxWidth when set.) }`
 
 ### `type CornerSpot { int }`
 
@@ -286,15 +274,15 @@ Well is a sunken box; its content fades in.
 
 ### `type ScrollBothOptions { Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes.) }`
 
-### `type ScrollEdgeBarOptions { Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.) }`
+### `type ScrollEdgeBarOptions { Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color s.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background s.Color (Background is what content scrolls over; unset, the theme's.) }`
 
-### `type ScrollEdgeOptions { Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background ui.Color (Background is what content scrolls over; unset, the theme's.); Color ui.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.) }`
+### `type ScrollEdgeOptions { Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background s.Color (Background is what content scrolls over; unset, the theme's.); Color s.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.) }`
 
 ### `type ScrollEdgeStyle { int }`
 
 ### `type ShelfOptions { Action string (Action labels the link; "See all" when empty.) }`
 
-### `type SpoilerOptions { Expanded *bool (Expanded is the caller-owned flag; nil keeps it with the element.); MaxHeight float32 (MaxHeight is the collapsed cut, 96 scaled DIPs when zero.); ShowLabel, HideLabel string (ShowLabel and HideLabel replace the toggle's words.) }`
+### `type SpoilerOptions { Expanded *bool; MaxHeight float32; ShowLabel, HideLabel string }`
 
 ## 常量
 

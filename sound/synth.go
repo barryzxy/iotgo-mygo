@@ -12,7 +12,7 @@ const (
 	noise
 )
 
-// note is one tone sweeping from f0 to f1 Hz.
+// note 是one tone sweeping from f0 to f1 Hz。
 type note struct {
 	at, dur float64
 	f0, f1  float64
@@ -48,7 +48,7 @@ var drumScores = [pieceCount][]note{
 	Tom:   {{0, 0.25, 200, 110, 0.7, sine}},
 }
 
-// tone is a struck note with a soft overtone.
+// tone 是a struck note with a soft overtone。
 func tone(hz float64) []note {
 	out := []note{{0, 0.45, hz, hz, 0.3, sine}}
 	if 2*hz < rate/4 {

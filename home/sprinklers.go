@@ -13,16 +13,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Zone is one sprinkler zone and its run length.
+// Zone 是一个喷灌区及运行时长。
 type Zone struct {
 	Name    string
 	Minutes int
 }
 
-// SprinklersOptions word the zones; Run and Stop take the name.
+// SprinklersOptions 文案化分区；Run 与 Stop 取名称。
 type SprinklersOptions struct{ Title, Run, Stop, Length, Left string }
 
-// Sprinklers runs one zone with a countdown; cue Toggle.
+// Sprinklers 带倒计时运行一区；cue Toggle。
 func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Sprinklers")
@@ -43,9 +43,9 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 	unique("Sprinklers", names)
 	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleList)
-	// runningSig mirrors *running; endSig is when the running zone stops.
-	// One poll tick keeps both in step with the host and retires a finished run,
-	// so an outside write to *running shows up within a frame without ui.Watch lag.
+	// runningSig 镜像 *running；endSig 为运行区停止时刻。
+	// 一次轮询 tick 与宿主同步并结束已完成的运行，
+	// 外部写 *running 一帧内可见，无 ui.Watch 延迟。
 	runningSig := ui.NewSignal(*running)
 	now := c.Now()
 	end := time.Time{}
@@ -53,9 +53,9 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 		end = now.Add(time.Duration(zones[slices.Index(names, *running)].Minutes) * time.Minute)
 	}
 	endSig := ui.NewSignal(end)
-	// writes from the component still land back on the host pointer
+	// 组件写入仍会回写到宿主指针
 	ui.Watch(runningSig.Get, func(v, _ string) { *running = v })
-	// left is the running zone's remaining whole seconds, refreshed by the poll.
+	// left 为运行区剩余整秒，由轮询刷新。
 	left := ui.NewSignal(int64(0))
 	kit.EveryTick(func() {
 		if v := *running; v != runningSig.Peek() {
@@ -67,10 +67,10 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 			}
 		}
 		if e := endSig.Peek(); !e.IsZero() {
-			// left is the run's remaining whole seconds; the poll wakes the
-			// readouts exactly when a second drops, so a mount or a test never
-			// sees a stale countdown because a free-running tick missed the
-			// boundary. The text still reads c.Now() itself for the instant value.
+			// left 为运行剩余整秒；轮询在
+			// 每秒落下时唤醒读数，挂载或测试不会
+			// 因自由 tick 错过边界而看到过期倒计时。
+			// 文本仍自行读 c.Now() 取瞬时值。
 			l := remaining(e, c.Now())
 			if l != left.Peek() {
 				left.Set(l)
@@ -98,7 +98,7 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 							ui.Text(z.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							kit.Numeric(func() string {
 								if on() {
-									// left wakes this binding each whole second the run loses
+									// left 在运行每少一整秒时唤醒此 binding
 									_ = left.Get()
 									l := remaining(endSig.Get(), c.Now())
 									return fmt.Sprintf(o.Left, fmt.Sprintf("%d:%02d", l/60, l%60))
@@ -143,7 +143,7 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 							kit.Log("Sprinklers", "run", "zone", i, "on", runningSig.Peek() == z.Name)
 						})
 					})
-					// the progress meter only rides along with the running zone
+					// 进度条仅随运行区联动
 					ui.Dynamic(func() {
 						if runningSig.Get() != z.Name {
 							return

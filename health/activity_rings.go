@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Ring is one activity goal; past Goal it laps.
+// Ring 是one activity goal; past Goal it laps。
 type Ring struct {
 	Label, Unit string
 	Value, Goal int
 }
 
-// ActivityRingsOptions word the legend; Of takes value, goal and unit.
+// ActivityRingsOptions 文案化legend；Of 取 value, goal and unit.。
 type ActivityRingsOptions struct{ Of string }
 
 // ActivityRings closes three nested rings toward their goals.

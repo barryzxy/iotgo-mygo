@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// flash is how long a rename glows.
+// flash 是how long a rename glows。
 const flash = 900 * time.Millisecond
 
 // RenameRow edits a name in place and glows; cue Success.

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IndexFold finds q in s ignoring case, as byte bounds.
+// IndexFold 在 s 中忽略大小写找 q，返回字节界。
 func IndexFold(s, q string) (int, int) {
 	n := utf8.RuneCountInString(q)
 	for i := range s {
@@ -24,7 +24,7 @@ func IndexFold(s, q string) (int, int) {
 	return -1, -1
 }
 
-// Marked spans s with lo..hi bold in the accent.
+// Marked 用 accent 把 s 的 lo..hi 加粗。
 func Marked(t *ui.Theme, s string, lo, hi int) []ui.Span {
 	if lo < 0 || lo == hi {
 		return []ui.Span{{Text: s}}

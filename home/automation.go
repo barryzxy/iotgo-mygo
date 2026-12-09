@@ -10,15 +10,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Rule is a when-then automation; Last is shown as given.
+// 规则是一种“如果……那么……”的自动化；“最后”显示为已知条件。
 type Rule struct {
 	Name, When, Then, WhenIcon, ThenIcon, Last string
 }
 
-// AutomationOptions word the rule; Switch takes the name.
+// AutomationOptions 描述规则；Switch 采用名称。
 type AutomationOptions struct{ When, Then, Switch string }
 
-// Automation shows a when-then rule with a switch; cue Toggle.
+// 自动化显示了一个带有开关的“当……则……”规则；提示“切换”。
 func Automation(r Rule, on *bool, o AutomationOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(r.Name) == "" || r.When == "" || r.Then == "" || r.WhenIcon == "" || r.ThenIcon == "" || on == nil {

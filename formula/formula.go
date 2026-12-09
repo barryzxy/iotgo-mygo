@@ -238,7 +238,7 @@ func (p *parser) args() ([]node, error) {
 	}
 }
 
-// node is a parsed fragment yielding values.
+// node 是a parsed fragment yielding values。
 type node interface {
 	value(s Sheet) ([]float64, error)
 }

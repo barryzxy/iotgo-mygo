@@ -8,23 +8,22 @@
 // 它们仅作设计与 API 参考。
 //
 // 只有两处例外，且都被关在单个包里：diagram 用 pele-go（Mermaid 的 Go 移植）绘制，
-// components 的 qrcode 用 rsc.io/qr。不导入这两个包的程序不会链接它们。
+// appkit 的 qrcode 用 rsc.io/qr。不导入这两个包的程序不会链接它们。
 //
 // # 包边界
 //
 // theme         token 层，本库自研：颜色每帧从 c.Theme() 派生，度量、字阶、动效、
 // 效果与投影作为「设计语言」在启动时用 Use 发布一次，组件只读不写。
-// icons/lucide  本库自研的图标函数表，每个返回 *ui.SVG，同名解析一次并缓存。
-// components    本库独有件：qrcode、hotkey、hotkey_input。
-// icon          按 kebab 名字取内嵌 SVG（icon.Must/Filled/Names），随组件包内置。
+// icon          唯一的图标入口：按 kebab 名取内嵌 Lucide（Must/Filled/Names）。
+// appkit        宿主聚合面：qrcode、hotkey、Choose*、Tabs、Rail、高危确认等。
 // kit           跨包共用的小件（Muted、IndexFold、Marked、Log 等）。
 // layout        骨架与容器：AppFrame/Bar/ScrollArea/PageHeader/Card/Section/Collapsible/
-// Tiles/AutoGrid。
+// Tiles/AutoGrid 等布局容器。
 // typography    文字族：Display/Heading/Title/Subtitle/Caption 及正文、代码、引用。
 // button input choice form overlay feedback display data chart 等功能族各自成包，
-// 其余按领域分：account agent chat code color content dashboard datetime desktop
-// devtools diagram files finance fx game geo health home learn mail marketing
-// media motion navigation project schedule shop social sound。
+// flow 是可视流程图（tier 4）；其余按领域分：account agent chat code color content
+// 以及 dashboard datetime desktop devtools diagram files finance fx game geo health home
+// learn mail marketing media motion navigation project schedule shop social sound 等。
 //
 // 不包含协议、账户、数据库、全局语言状态或应用生命周期管理。
 //
@@ -32,13 +31,13 @@
 //
 // 模块路径为 github.com/barryzxy/iotgo-mygo。宿主 go.mod 可添加：
 //
-//	require github.com/barryzxy/iotgo-mygo v0.0.0
-//	replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo
+//	require github.com/barryzxy/iotgo-mygo v0.0.0  // 版本占位
+//	replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo  // 本地路径
 //
 // 按上面的包名导入所需即可，主题由宿主每帧安装：
 //
-//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
-//		theme.Apply(c, theme.Options{Accent: &accent})
+//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {  // 窗口示例
+//		theme.Apply(c, theme.Options{Accent: &accent})  // 每帧装主题
 //		// ... 绘制
 //	})})
 //
@@ -58,9 +57,7 @@
 //
 // # 来源与许可
 //
-// 除 theme、components、icons 三处自研外，组件包源码按 CrychicUI（MIT）内置，
-// 随附的 icon/svg 是 Lucide 1.58.0（ISC，部分派生自 Feather，MIT）；自研的
-// icons/lucide 是 Lucide 1.70.0 的另一份副本。本仓库当前未附带许可证文件，
-// 但上述第三方素材的 MIT/ISC 文本要求随副本保留署名；完整归因与许可文本见
-// NOTICE.md。
+// 随附的 icon/svg 是 Lucide 1.88.0（ISC，部分派生自 Feather，MIT）。
+// 本仓库当前未附带许可证文件，但上述第三方素材的 MIT/ISC 文本要求随副本保留署名；
+// 完整归因与许可文本见 NOTICE.md。
 package iotgomygo

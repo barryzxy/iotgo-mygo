@@ -14,7 +14,7 @@ var dests = []NavItem{{"Inbox", "inbox"}, {"Drafts", "file-text"}, {"Sent", "sen
 func TestNavbar(t *testing.T) {
 	active := 0
 	tt := ui.NewTester(func() {
-		Navbar("Crychic", []string{"Home", "Docs", "Blog"}, &active, func() { button.Ghost("Sign in") })
+		Navbar("iotgo-mygo", []string{"Home", "Docs", "Blog"}, &active, func() { button.Ghost("Sign in") })
 	}, 700, 120)
 	find(t, tt, "Sign in")
 	before := baseline()

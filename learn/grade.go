@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GradeOptions word the badge; Letters run A to F.
+// GradeOptions 文案化badge；Letters run A to F.。
 type GradeOptions struct {
 	Label, Score string
 	Letters      [5]string

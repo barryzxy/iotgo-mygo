@@ -5,135 +5,104 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Palette is the chart's set of semantic colors and measures. Its defaults
-// follow the window's theme, so a chart reads in either appearance; a caller
-// that wants the look of a printed chart, or of an instrument's screen, passes
-// its own.
+// Palette 是图表的语义颜色与度量集合。默认随窗口 theme，
+// 因此在任一外观下图表都易读；需要印刷图或仪器屏外观时由调用方传入自定义值。
 //
-// A palette may name as little as one thing. A colour left at none - which is
-// how a zero ui.Color reads, its alpha being zero - is said as the theme's, so
-// that handing a chart {Ring: red} colours its grid rather than blanking the
-// face it is drawn on.
+// Palette 可只指定一项。未设颜色（ui.Color 零值即 alpha 为 0）视为沿用 theme，
+// 故传入 {Ring: red} 会着色网格，而不会把绘制面清空。
 type Palette struct {
-	// Disk is the face of the chart and Edge the rim it stops at.
+	// Disk 是图盘面，Edge 是盘面止于的轮圈。
 	Disk s.Color
 	Edge s.Color
-	// Ring is the grid's own line and Axis the real axis drawn over it,
-	// where every resistance ring meets and no reactance is.
+	// Ring 是网格线，Axis 是叠在其上的实轴（各电阻圆相交、电抗为零处）。
 	Ring s.Color
 	Axis s.Color
-	// Fine is the dense net drawn under the named grid, paler than it so
-	// that a measurement laid over either is still the stronger line.
+	// Fine 是命名网格下方的细密网，比网格更淡，
+	// 以便叠在其上的测量线仍更醒目。
 	Fine s.Color
-	// Tick is the rim's scale and Text the figures that name the rings.
+	// Tick 是轮圈刻度，Text 是标出各圆环的数值；Small 用于更密的轮圈刻度。
 	Tick  s.Color
 	Text  s.Color
 	Small s.Color
-	// Trace is a measurement's line and Mark the point on it. Readout is
-	// what the pointer is asking for and VSWR the ring drawn through it.
+	// Trace 是测量线，Mark 是其上的点。Readout 是指针所求读数，
+	// VSWR 是穿过该点的圆环。
 	Trace   s.Color
 	Mark    s.Color
 	Readout s.Color
 	VSWR    s.Color
-	// Match is the path from a pinned load to the centre along a match network,
-	// drawn over the grid so an operator can follow the constant-r and constant-g legs.
+	// Match 是从钉住的负载沿匹配网络到圆心的路径，
+	// 叠在网格上以便沿等 r、等 g 段跟随。
 	Match s.Color
-	// Admittance is the second net's line: the conductance and susceptance
-	// rings drawn over the impedance ones, which a printed chart carries in
-	// a colour of its own so the two can be told where they cross. It comes
-	// with a width and a line style of its own for one reason: a chart that
-	// lays two nets on one disk has to say which of them the reading was taken
-	// on, and a printed chart says it by letting the other one recede - a finer
-	// stroke, or a broken one, or both. Nothing stops it going the other way and
-	// coming out bolder, which is a caller drawing a second chart rather than the
-	// same one held the other way about.
+	// Admittance 是第二层网络的线：导纳与电纳圆叠在阻抗圆上；
+	// 印刷图常用独立颜色以便交叉处区分。另有独立线宽与 Style，
+	// 因为双网同盘需表明读数取自哪一层；印刷图让另一层退后（更细、虚线或二者）。
+	// 也可更粗，那是调用方画第二张图而非同一图翻转。
 	Admittance s.Color
-	// Quality is the arcs of equal Q, and Wave the standing wave laid along
-	// the axis. Both are read against the grid rather than for its sake, so
-	// neither is as strong as the line a measurement is drawn with.
+	// Quality 是等 Q 弧，Wave 是沿轴绘制的驻波。二者供对照网格而非衬托网格，
+	// 故均弱于测量线。
 	Quality s.Color
 	Wave    s.Color
-	// The three styles are how a chart tells its reference curves apart where a
-	// caller wants them told apart by line rather than by ink: the standing-wave
-	// ring broken, the equal-Q arcs dash-and-dot, the second net broken and fine.
-	// See Style.
+	// 三种 Style 在调用方需用线型而非墨色区分参考曲线时区分驻波环、等 Q 弧与第二层网：
+	// 驻波环虚线、等 Q 弧点划线、第二层网细虚线。见 Style。
 	AdmittanceStyle Style
 	VSWRStyle       Style
 	QualityStyle    Style
 	MatchStyle      Style
 
-	// Measures, in DIPs.
+	// 度量单位为 DIP。
 	RingWidth  float32
 	EdgeWidth  float32
 	TraceWidth float32
 	MarkWidth  float32
 	TickWidth  float32
 	FineWidth  float32
-	// AdmittanceWidth is the second net's stroke. Left unsaid it is the impedance
-	// net's own, which is what a chart whose caller named only a colour still is:
-	// two nets one weight, told apart by ink alone.
+	// AdmittanceWidth 是第二层网的线宽。未指定时与阻抗网相同；
+	// 仅指定颜色时仍是双网同线宽、靠墨色区分。
 	AdmittanceWidth float32
-	// TextSize numbers the rings and Small the rim's scale, whose figures
-	// are the more crowded of the two.
+	// TextSize 标圆环数字，SmallSize 标轮圈刻度（更密）。
 	TextSize  float32
 	SmallSize float32
-	// Dot is how large a point's mark is across.
+	// Dot 是点标记的横向尺寸。
 	Dot float32
-	// RimTick and RimTickMajor are how far the rim's marks reach past the
-	// edge, the numbered ones further than the ones between.
+	// RimTick、RimTickMajor 是轮圈刻度超出盘边的长度，带数字者更长。
 	RimTick      float32
 	RimTickMajor float32
-	// RimReach is how far the first column of the rim's numbers is written
-	// past the edge, in the size those numbers are written at, and RimGap the
-	// least room left between one column and the next. The three columns are
-	// the wavelengths toward the generator, those toward the load, and the
-	// angle of the reflection coefficient, stacked that way as a printed chart
-	// stacks them; wider than the gap they are given, a column's own figures
-	// are what pushes the next one out, since these numbers are written
-	// upright and pass the short circuit all along one line.
+	// RimReach 是轮圈数字第一列写出盘边的距离（以该字号计），
+	// RimGap 是相邻列最小间距。三列为朝向发生器波长、朝向负载波长、
+	// 反射系数角，顺序同印刷图；列宽超过 RimGap 时由本列数字把下一列外推，
+	// 因数字直立书写且沿短路边共线。
 	RimReach float32
 	RimGap   float32
-	// WaveReach is how far the standing wave reaches off the axis, as a share
-	// of the disk's radius, at its tallest crest. The envelope is the whole
-	// of a line's voltage between its node and its antinode, so this is the
-	// room it is given rather than a size it has to fit.
+	// WaveReach 是驻波相对盘半径、在最高波峰处离轴的距离比例。
+	// 包络是整条线波节到波腹间的电压，故是预留空间而非必须贴合的尺寸。
 	WaveReach float32
 }
 
-// Style is how one of the chart's lines is stroked: whole, or broken along
-// itself. The zero value says nothing rather than solid, which is how a palette
-// keeps its bargain about naming as little as one thing - a chart whose caller
-// said nothing about line styles is drawn with the ones it has always had, the
-// grid whole and the standing-wave ring broken.
+// Style 描述图表线条如何描边：整线或自身断续。零值表示未指定而非实线，
+// 以便 Palette 可只填一项；调用方未指定线型时仍用既有默认（网格实线、驻波环虚线）。
 //
-// The broken styles are measured from the line's own width rather than in DIPs.
-// That is what lets a chart shrunk to a corner of a window still show a broken
-// line: a pattern fixed in DIPs is one a forty-DIP disk covers in three dashes,
-// which reads as the solid line it was meant not to be.
+// 虚线样式按线宽而非 DIP 计量，缩小到窗口一角时断续仍可读；
+// 固定 DIP 的图案在小盘上会变成近似实线。
 type Style uint8
 
 const (
-	// StyleUnset is a line nobody styled, told as the role's own default.
+	// StyleUnset 表示未指定线型，采用该角色的默认 Style。
 	StyleUnset Style = iota
-	// StyleSolid is the whole line: the grid, and the sweep laid over it.
+	// StyleSolid 为整线：网格及叠在其上的扫描线。
 	StyleSolid
-	// StyleDashed is the reference line's style, a dash and a gap of one length
-	// each - what the chart has always broken its standing-wave ring at.
+	// StyleDashed 为参考线样式，一段实线一段空白各一单位长度，
+	// 即图表历来用于驻波环的断续。
 	StyleDashed
-	// StyleLongDash is the same broken line with the dash stretched, which is how
-	// a printed chart lays a curve it wants read last rather than first.
+	// StyleLongDash 为加长实线段的断续，印刷图用于希望后读的曲线。
 	StyleLongDash
-	// StyleDashDot is the alternate curve's own: a dash, a gap, a dot, a gap.
+	// StyleDashDot 为点划线：实线、空白、点、空白。
 	StyleDashDot
-	// StyleDotted is nothing but dots, the faintest line a chart can ask a stroke
-	// to be, since a quarter of it is ink and the rest is the face showing through.
+	// StyleDotted 为仅由点构成的最淡线型，约四分之一为墨、其余透出盘面。
 	StyleDotted
 )
 
-// apply gives the path this style's line. A whole line is left exactly as the
-// caller drew it, caps included, so that styling nothing changes no pixel of a
-// chart. The dotted pair are stroked with round caps because a dot is a dash of
-// no length, which is only painted at all by a cap that is round.
+// apply 将本 Style 应用到 path。实线保持调用方路径与线帽不变，
+// 以免「未设样式」改动任何像素。点线类用 RoundCap，因零长度 dash 仅靠圆帽可见。
 func (s Style) apply(path *ui.Path, w float32) {
 	switch s {
 	case StyleDashed:
@@ -147,8 +116,7 @@ func (s Style) apply(path *ui.Path, w float32) {
 	}
 }
 
-// DefaultPalette takes the theme's colors and adds what a theme has no word
-// for: the grid, the rim's scale, the ring drawn through a reading.
+// DefaultPalette 取 theme 颜色并补上 theme 无对应项的：网格、轮圈刻度、穿过读数的圆环。
 func DefaultPalette(t *ui.Theme) Palette {
 	if t == nil {
 		t = &ui.Theme{}
@@ -156,33 +124,24 @@ func DefaultPalette(t *ui.Theme) Palette {
 	return Palette{
 		Disk: t.Surface,
 		Edge: t.Border,
-		// A grid drawn as strongly as an outline would fight the line that
-		// is the measurement, so the rings are let back into the face they
-		// sit on.
+		// 网格若与轮廓同样醒目会与测量线争抢，故圆环混入盘面色退后。
 		Ring: t.Border.Mix(t.Surface, 0.45),
 		Axis: t.Border.Mix(t.Text, 0.35),
-		// The dense net is let further back into the face than the grid drawn
-		// over it, which is what keeps a hundred lines from reading as one
-		// shading.
+		// 细密网比上层网格更退入盘面，避免百条线读成一片灰。
 		Fine: t.Border.Mix(t.Surface, 0.72),
 		Tick: t.TextMuted,
 		Text: t.TextMuted,
-		// The rim's figures are the more crowded of the two sets of numbers,
-		// and give way to the ones that name the grid.
+		// 轮圈数字更密，让给标网格的 Text。
 		Small:   t.TextMuted.Alpha(0.75),
 		Trace:   t.Accent,
 		Mark:    t.Accent,
 		Readout: t.Text,
 		VSWR:    t.Accent.Mix(t.Warning, 0.45),
-		// The second net is kept off the accent so a chart that shows both
-		// has two colours to tell apart rather than one in two strengths.
+		// 第二层网避开 accent，双网显示时用两色而非一色两强度区分。
 		Admittance: t.Success.Mix(t.Surface, 0.35),
 		Quality:    t.Warning.Mix(t.Border, 0.4),
-		// The standing wave is the reflection's own doing rather than the grid's,
-		// so it is kept off the amber of the Q arcs and off the accent a sweep is
-		// drawn with: the danger colour turned a little toward the accent is the
-		// rose a printed chart's voltage shading is read as, and it stays a rose
-		// in either appearance instead of going gray under the dark face.
+		// 驻波来自反射而非网格，故避开 Q 弧琥珀色与扫描 accent；
+		// danger 略混 accent 得印刷图电压阴影的玫瑰色，亮暗主题下仍可读。
 		Wave:  t.Danger.Mix(t.Accent, 0.22),
 		Match: t.Accent.Mix(t.Danger, 0.35),
 
@@ -192,9 +151,7 @@ func DefaultPalette(t *ui.Theme) Palette {
 		MarkWidth:  1.5,
 		TickWidth:  1,
 		FineWidth:  0.75,
-		// The second net keeps the impedance net's stroke until a caller asks for a
-		// finer one, and the standing wave's ring keeps the broken line it has always
-		// been drawn with.
+		// 第二层网保持阻抗网线宽直至调用方要求更细；驻波环保持历来使用的虚线。
 		AdmittanceStyle: StyleSolid,
 		VSWRStyle:       StyleDashed,
 		QualityStyle:    StyleSolid,
@@ -211,13 +168,9 @@ func DefaultPalette(t *ui.Theme) Palette {
 	}
 }
 
-// filled is this palette with what it says nothing about taken from d: the
-// measures at zero, and the colours with no alpha in them. A caller that
-// brought a look of its own still expects the rim to be graduated and the
-// dense net to be drawn, and a chart drawn onto an invisible face is a chart
-// nobody can read - which is why an unset measure or colour is said as the
-// default's. A colour painted on purpose is never at zero alpha, so a caller
-// that wants a faint line keeps the one it asked for.
+// filled 用 d 补全本 Palette 未指定的项：度量为零者与 alpha 为零的颜色。
+// 自带外观的调用方仍期望有轮圈刻度与细密网；画在透明盘上不可读，
+// 故未设度量或颜色视同默认。刻意设色的 alpha 不会为零，要淡线则保留调用方所设。
 func (p Palette) filled(d Palette) Palette {
 	p.RingWidth = orDefault(p.RingWidth, d.RingWidth)
 	p.EdgeWidth = orDefault(p.EdgeWidth, d.EdgeWidth)
@@ -257,14 +210,11 @@ func (p Palette) filled(d Palette) Palette {
 	return p
 }
 
-// Drawn is this palette as a chart is actually stroked with it: everything it says
-// nothing about taken from the theme's own look, which is the fill Chart does before
-// it paints a single line.
+// Drawn 返回图表实际描边所用的 Palette：未指定项取自 theme 默认外观，
+// 即 Chart 画第一根线前的填充结果。
 //
-// It is public for the host that shows the chart's inks beside the chart - a legend,
-// or a colour row offering to hand a colour back. Such a host has a partial palette
-// of its own and no way to know what the chart made of it, and a legend painted from
-// anything other than the palette the disk wears is a legend that can lie.
+// 导出供在图旁展示墨色（图例或色条回传颜色）的主机使用；局部 Palette 无法知图表如何补全，
+// 图例若不用盘面实际 Palette 会误导。
 func (p Palette) Drawn(t *ui.Theme) Palette { return p.filled(DefaultPalette(t)) }
 
 func orDefault(v, d float32) float32 {
@@ -274,9 +224,8 @@ func orDefault(v, d float32) float32 {
 	return v
 }
 
-// orStyle is a line style nobody said, told as the default's. Zero is how a Style
-// reads before anyone writes it, and no style a chart is asked to draw is zero,
-// which is what makes the two tellable apart.
+// orStyle 在未指定线型时返回默认 Style。零值为未写入的 Style，
+// 图表所画线型非零，故二者可区分。
 func orStyle(v, d Style) Style {
 	if v == StyleUnset {
 		return d
@@ -284,9 +233,8 @@ func orStyle(v, d Style) Style {
 	return v
 }
 
-// orColor is a colour nobody said, told as the default's. Having no alpha at all
-// is how a ui.Color reads before anyone writes it, and the only ink a chart is
-// ever asked to lay has some, so the two are not confused.
+// orColor 在未指定颜色时返回默认色。ui.Color 零 alpha 表示未写入，
+// 图表所用墨必有 alpha，故不与故意设为透明的颜色混淆。
 func orColor(v, d s.Color) s.Color {
 	if v.A == 0 {
 		return d
@@ -294,9 +242,8 @@ func orColor(v, d s.Color) s.Color {
 	return v
 }
 
-// TraceColor is the color a trace without one of its own is drawn in. The
-// chart asks for no set of series colors of its own: the theme's accents,
-// mixed, are what a second and third line can be told apart by.
+// TraceColor 返回无自有颜色的 trace 所用颜色。图表不自带系列色表；
+// 第二条、第三条线可用 theme accent 混色区分。
 func (p Palette) TraceColor(i int) s.Color {
 	set := []s.Color{p.Trace, p.VSWR, p.Mark.Mix(p.VSWR, 0.5), p.Readout}
 	return set[i%len(set)]

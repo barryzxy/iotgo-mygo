@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// // mark is where the pointer was, and when. It is a tap under
-// // another name — the trail keeps the same shape the click effects do
-// // — so it is an alias, and fading can trim either list.
+// // 标记是光标所在的位置和时间。这是在……下的一次点击
+// // 另一个名称 — 轨迹与点击效果的形状保持一致
+// // — 因此它是一个别名，并且淡出可以修剪任一列表。
 type mark = tap
 
-// Trail leaves dots fading behind the pointer over content.
+// 当指针在内容上移动时，轨迹会留下逐渐消失的点。
 func Trail(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

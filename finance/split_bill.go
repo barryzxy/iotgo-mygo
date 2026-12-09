@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SplitBillOptions word the card.
+// SplitBillOptions 文案化card。
 type SplitBillOptions struct{ Title, People, Each, Decrease, Increase string }
 
 // SplitBill splits a total among people; cue Tick.

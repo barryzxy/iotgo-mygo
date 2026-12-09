@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LootOptions word the chest; Count takes an item count.
+// LootOptions 文案化chest；Count 取 an item count.。
 type LootOptions struct{ Open, Count string }
 
-// Loot is a chest that opens to items; cue Pop.
+// Loot 是a chest that opens to items; cue Pop。
 func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Open, "Open chest")

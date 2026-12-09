@@ -16,7 +16,7 @@ import (
 // ThumbsOptions name the zoom slider.
 type ThumbsOptions struct{ Zoom string }
 
-// Thumbs shows tiles sized by a zoom slider; cue Tick.
+// Thumbs 显示tiles sized by a zoom slider；cue Tick。
 func Thumbs(label string, list []FileItem, zoom *float64, selected *int, o ThumbsOptions) ui.Element {
 	c := ui.Current()
 	validFiles("Thumbs", label, list)

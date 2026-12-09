@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Bill is one due bill; Icon is a Lucide name.
+// Bill 是one due bill; Icon is a Lucide name。
 type Bill struct {
 	Name, Due string
 	Amount    float64
@@ -20,10 +20,10 @@ type Bill struct {
 	Overdue   bool
 }
 
-// BillsOptions word the card; PayFor names each pay button.
+// BillsOptions 文案化card；PayFor names each pay button.。
 type BillsOptions struct{ Title, Pay, PayFor, Paid, AllPaid string }
 
-// Bills lists due bills under their unpaid total; cue Success.
+// Bills 列出due bills under their unpaid total; cue Success。
 func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Element {
 	c := ui.Current()
 	if len(bills) == 0 || paid == nil || len(*paid) != len(bills) || currency == "" {

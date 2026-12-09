@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DeliveryOption is one delivery speed; a zero Price reads Free.
+// DeliveryOption 是one delivery speed; a zero Price reads Free。
 type DeliveryOption struct {
 	Name, Date string
 	Price      float64
@@ -20,7 +20,7 @@ type DeliveryOption struct {
 // DeliveryOptions word free delivery.
 type DeliveryOptions struct{ Free string }
 
-// Delivery picks a speed from priced radio cards; cue Select.
+// Delivery 选择a speed from priced radio cards；cue Select。
 func Delivery(label string, choices []DeliveryOption, currency string, selected *int, o DeliveryOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(choices) == 0 || currency == "" || selected == nil || *selected < 0 || *selected >= len(choices) {

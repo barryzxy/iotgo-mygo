@@ -4,151 +4,151 @@
 
 ## 组件
 
-### `ActionBar(c *ui.Context, dirty bool; o ActionBarOptions; content func())`
+### `ActionBar(dirty func() bool; o ActionBarOptions; content func()) ui.Element`
 
-ActionBar scrolls content above a Save bar shown when dirty.
+ActionBar scrolls content above a Save bar shown when dirty. The flag is read
 
-### `AddressForm(c *ui.Context, value *input.Address; country *string; countries []string; o AddressFormOptions)`
+### `AddressForm(value *input.Address; country *string; countries []string; o AddressFormOptions) ui.Element`
 
 AddressForm edits a country and a street address.
 
-### `AdvancedSearch(c *ui.Context, fields []string; rules *[]Rule; o AdvancedSearchOptions)`
+### `AdvancedSearch(fields []string; rules *[]Rule; o AdvancedSearchOptions) ui.Element`
 
 AdvancedSearch edits field, operator and value rules.
 
-### `AutosaveForm(c *ui.Context, edits *uint64; o AutosaveFormOptions; content func())`
+### `AutosaveForm(edits *uint64; o AutosaveFormOptions; content func()) ui.Element`
 
-AutosaveForm reports Changed a pause after content bumps *edits.
+AutosaveForm saves a pause after content bumps *edits.
 
-### `BugReport(c *ui.Context, value *Bug; severities []string; o BugReportOptions)`
+### `BugReport(value *Bug; severities []string; o BugReportOptions) ui.Element`
 
 BugReport takes title, steps, severity and an attached file.
 
-### `ConditionalField(c *ui.Context, label string; on *bool; content func())`
+### `ConditionalField(label string; on *bool; content func()) ui.Element`
 
 ConditionalField shows content under a switch; its height springs.
 
-### `Consent(c *ui.Context, terms string; agreed *bool; o ConsentOptions)`
+### `Consent(terms string; agreed *bool; o ConsentOptions) ui.Element`
 
 Consent is a terms check that enables its submit button.
 
-### `ContactForm(c *ui.Context, value *Contact; o ContactFormOptions)`
+### `ContactForm(value *Contact; o ContactFormOptions) ui.Element`
 
 ContactForm takes name, email and message; Send enables when valid.
 
-### `DirtyBar(c *ui.Context, dirty bool; o DirtyBarOptions)`
+### `DirtyBar(dirty func() bool; o DirtyBarOptions) ui.Element`
 
-DirtyBar slides up with Discard and Save while dirty.
+DirtyBar slides up with Discard and Save while dirty. The flag is read every
 
-### `DynamicFields(c *ui.Context, fields *[]DynamicField; kinds []string; o DynamicFieldsOptions)`
+### `DynamicFields(fields *[]DynamicField; kinds []string; o DynamicFieldsOptions) ui.Element`
 
 DynamicFields adds and removes fields of chosen kinds.
 
-### `ErrorSummary(c *ui.Context, errors []feedback.FormError; o ErrorSummaryOptions)`
+### `ErrorSummary(errors []feedback.FormError; o ErrorSummaryOptions) ui.Element`
 
 ErrorSummary counts the form's errors; each focuses its field.
 
-### `FeedbackForm(c *ui.Context, value *Feedback; o FeedbackFormOptions)`
+### `FeedbackForm(value *Feedback; o FeedbackFormOptions) ui.Element`
 
 FeedbackForm takes stars and a comment; Send enables once rated.
 
-### `Field(c *ui.Context, label string; content func())`
+### `Field(label string; content func()) *ui.FieldElement`
 
 Field labels the control content builds; clicking the label focuses or toggles
 
-### `FieldGroup(c *ui.Context, label string; o FieldGroupOptions; control func())`
+### `FieldGroup(label string; o FieldGroupOptions; control func()) ui.Element`
 
 FieldGroup labels a control; its error shakes in.
 
-### `Fieldset(c *ui.Context, legend string; o FieldsetOptions; content func())`
+### `Fieldset(legend string; o FieldsetOptions; content func()) ui.Element`
 
 Fieldset frames fields under a legend; it fades in.
 
-### `FileField(c *ui.Context, label string; path *string; o FileFieldOptions)`
+### `FileField(label string; path *string; o FileFieldOptions) ui.Element`
 
 FileField takes a dropped file; browse opens the caller's picker.
 
-### `FilterPanel(c *ui.Context, facets []Facet; selected *[]Filter; o FilterPanelOptions)`
+### `FilterPanel(facets []Facet; selected *[]Filter; o FilterPanelOptions) ui.Element`
 
 FilterPanel checks facet options with counts and clears them.
 
-### `Form(c *ui.Context, content func())`
+### `Form(content func()) ui.Element`
 
 Form lays its Fields macOS-style: labels in one right-aligned column beside
 
-### `FormCard(c *ui.Context, title string; o FormCardOptions; content func())`
+### `FormCard(title string; o FormCardOptions; content func()) ui.Element`
 
 FormCard holds titled fields on a card; it rises in.
 
-### `FormResult(c *ui.Context, outcome Outcome; o FormResultOptions; content func())`
+### `FormResult(outcome Outcome; o FormResultOptions; content func()) ui.Element`
 
 FormResult swaps the form for a success or error panel.
 
-### `FormRow(c *ui.Context, fields []func())`
+### `FormRow(fields []func()) ui.Element`
 
 FormRow sets fields side by side, stacking them when narrow.
 
-### `FormSection(c *ui.Context, title string; o FormSectionOptions; content func())`
+### `FormSection(title string; o FormSectionOptions; content func()) ui.Element`
 
 FormSection groups fields under a title; it fades in.
 
-### `HelpPopover(c *ui.Context, label string; help string)`
+### `HelpPopover(label string; help string) ui.Element`
 
 HelpPopover is a "?" button opening help in a popover.
 
-### `ImageField(c *ui.Context, label string; path *string; preview *ui.Bitmap; o ImageFieldOptions)`
+### `ImageField(label string; path *string; preview *ui.Bitmap; o ImageFieldOptions) ui.Element`
 
 ImageField previews the caller's decoded image; pick opens its picker.
 
-### `InlineForm(c *ui.Context, label string; value *string; o InlineFormOptions)`
+### `InlineForm(label string; value *string; o InlineFormOptions) ui.Element`
 
 InlineForm is an input and a submit for non-blank text.
 
-### `InviteForm(c *ui.Context, emails *[]string; role *string; roles []string; o InviteFormOptions)`
+### `InviteForm(emails *[]string; role *string; roles []string; o InviteFormOptions) ui.Element`
 
 InviteForm collects emails as chips and a role to invite.
 
-### `LoginBox(c *ui.Context, value *Login; o LoginBoxOptions)`
+### `LoginBox(value *Login; o LoginBoxOptions) ui.Element`
 
 LoginBox takes email, password and remember on a card.
 
-### `NewsletterForm(c *ui.Context, email *string; o NewsletterFormOptions)`
+### `NewsletterForm(email *string; o NewsletterFormOptions) ui.Element`
 
 NewsletterForm takes an email; on subscribe a thank-you swaps in.
 
-### `NumberRange(c *ui.Context, label string; low *float64; high *float64; lo float64; hi float64; step float64; o NumberRangeOptions)`
+### `NumberRange(label string; low *float64; high *float64; lo float64; hi float64; step float64; o NumberRangeOptions) ui.Element`
 
 NumberRange edits low and high, pushing one to keep order.
 
-### `PaymentForm(c *ui.Context, value *Payment; o PaymentFormOptions)`
+### `PaymentForm(value *Payment; o PaymentFormOptions) ui.Element`
 
 PaymentForm takes card, expiry, CVC and name, then pays.
 
-### `ProfileForm(c *ui.Context, value *Profile; o ProfileFormOptions)`
+### `ProfileForm(value *Profile; o ProfileFormOptions) ui.Element`
 
 ProfileForm edits name, bio and links beside an avatar.
 
-### `QuestionBlock(c *ui.Context, prompt string; answer *string; o QuestionBlockOptions)`
+### `QuestionBlock(prompt string; answer *string; o QuestionBlockOptions) ui.Element`
 
 QuestionBlock asks a prompt with a hint and counted answer.
 
-### `RequiredLegend(c *ui.Context, o RequiredLegendOptions)`
+### `RequiredLegend(o RequiredLegendOptions) ui.Element`
 
 RequiredLegend explains the required mark; it fades in.
 
-### `ReviewStep(c *ui.Context, sections []ReviewSection; edit *int; o ReviewStepOptions)`
+### `ReviewStep(sections []ReviewSection; edit *int; o ReviewStepOptions) ui.Element`
 
 ReviewStep summarizes sections; Edit sets *edit to that section.
 
-### `ScheduleField(c *ui.Context, label string; at *time.Time; o ScheduleFieldOptions)`
+### `ScheduleField(label string; at *time.Time; o ScheduleFieldOptions) ui.Element`
 
 ScheduleField edits the date and the time of one moment.
 
-### `SettingsForm(c *ui.Context, groups []SettingGroup)`
+### `SettingsForm(groups []SettingGroup) ui.Element`
 
 SettingsForm lays out grouped switch and select rows.
 
-### `SettingsPage(c *ui.Context, category *string; cats []SettingsCategory; o SettingsPageOptions)`
+### `SettingsPage(category *string; cats []SettingsCategory; o SettingsPageOptions) ui.Element`
 
 SettingsPage is a category rail over searchable rows.
 
@@ -158,23 +158,23 @@ root, panel := form.SettingsPage(c, &a.category, a.categories, form.SettingsPage
 // A wide control sets Stacked so it drops under the title across the row.
 ```
 
-### `ShippingForm(c *ui.Context, value *Shipping; speeds []Speed; o ShippingFormOptions)`
+### `ShippingForm(value *Shipping; speeds []Speed; o ShippingFormOptions) ui.Element`
 
 ShippingForm edits an address and picks a delivery speed card.
 
-### `StepHeader(c *ui.Context, steps []string; current int)`
+### `StepHeader(steps []string; current int) ui.Element`
 
 StepHeader numbers steps; connectors fill and the current step pops.
 
-### `Survey(c *ui.Context, questions []Question; answers *[]int; o SurveyOptions)`
+### `Survey(questions []Question; answers *[]int; o SurveyOptions) ui.Element`
 
 Survey asks one question at a time; -1 means unanswered.
 
-### `TypeToConfirm(c *ui.Context, name string; typed *string; o TypeToConfirmOptions)`
+### `TypeToConfirm(name string; typed *string; o TypeToConfirmOptions) ui.Element`
 
 TypeToConfirm enables a destructive action once name is typed exactly.
 
-### `Wizard(c *ui.Context, steps []string; current *int; page func(i int); o WizardOptions)`
+### `Wizard(steps []string; current *int; page func(i int); o WizardOptions) ui.Element`
 
 Wizard pages through steps with Back and Next; pages slide.
 
@@ -186,7 +186,7 @@ Wizard pages through steps with Back and Next; pages slide.
 
 ### `type AdvancedSearchOptions { Operators []string (Operators default to contains, is, is not and starts with.); FieldLabel, OpLabel, ValueLabel, Remove, Add, Search string (The rest are labels and button copy.) }`
 
-### `type AutosaveFormOptions { Delay time.Duration (Delay is the pause before saving; one second when zero.); Saving, Saved string (Saving and Saved are status copy.) }`
+### `type AutosaveFormOptions { Delay time.Duration (Delay is the pause before saving; one second when zero.); Saving, Saved string (Saving and Saved are status copy.); OnSave func() (OnSave runs when the pause ends and the form saves.) }`
 
 ### `type Bug { Title, Steps, Severity, Attachment string }`
 
@@ -268,13 +268,13 @@ Wizard pages through steps with Back and Next; pages slide.
 
 ### `type ScheduleFieldOptions { Date, Time string (Date and Time name the two inputs.) }`
 
-### `type Setting { Title, Description string; On *bool; Choice *string; Choices []string; Control func(c *ui.Context) ui.Element (Control draws its own widget, ahead of On or Choice.); Stacked bool (Stacked puts Control under the text across the row's width, for a control) }`
+### `type Setting { Title, Description string; On *bool; Choice *string; Choices []string; Control func() ui.Element (Control draws its own widget, ahead of On or Choice.); Stacked bool (Stacked puts Control under the text across the row's width, for a control) }`
 
 ### `type SettingGroup { Title string; Settings []Setting }`
 
 ### `type SettingsCategory { ID, Title, Icon string; Sections []SettingsSection }`
 
-### `type SettingsItem { ID, Title, Description string; Build func(c *ui.Context); Toggle *bool (Toggle 绑一个布尔字段，非 nil 时 SettingsPage 自动画裸开关（choice.SwitchOnly），); Stacked bool (Stacked puts the control under the text across the row's width. A wide) }`
+### `type SettingsItem { ID, Title, Description string; Build func(); Toggle *bool (Toggle 绑一个布尔字段，非 nil 时 SettingsPage 自动画裸开关（choice.SwitchOnly），); Stacked bool (Stacked puts the control under the text across the row's width. A wide) }`
 
 ### `type SettingsPageOptions { Title string (Title heads the whole page.); SearchLabel string (SearchLabel names the field for readers.); SearchPlaceholder string (SearchPlaceholder is the field's own copy.); ResultsTitle string (ResultsTitle heads matches from every category.); EmptyText string (EmptyText shows when nothing matches.) }`
 

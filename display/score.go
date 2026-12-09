@@ -8,11 +8,11 @@ import (
 
 // ScoreOptions tune a Score.
 type ScoreOptions struct {
-	// Max is the full ring; zero is 100.
+	// Max 是the full ring; zero is 100。
 	Max float64
 }
 
-// Score draws a number ring to its value.
+// Score 绘制 a number ring to its value.。
 func Score(value func() float64, o ScoreOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {

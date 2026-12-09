@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// shine lifts Base to Glint in a band at At.
+// shine 将发根提亮至 Glint，在 At 处形成一条色带。
 var shine = shader.MustCompile(`package main
 
 var Base vec4
@@ -22,7 +22,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 }
 `)
 
-// ShinyText passes a sheen over muted text in a loop.
+// ShinyText 会以循环方式在柔和的文本上添加光泽。
 func ShinyText(text string) ui.Element {
 	s := headline(text)
 

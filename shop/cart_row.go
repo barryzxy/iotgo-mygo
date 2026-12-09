@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CartRowOptions word the row's controls; Each takes the unit price.
+// CartRowOptions 文案化row's controls；Each 取 the unit price.。
 type CartRowOptions struct{ Decrease, Increase, Remove, Each string }
 
 // CartRow edits a line's quantity or collapses out; cue Delete.

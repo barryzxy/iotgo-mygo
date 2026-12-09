@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HandOptions word the cards; Label takes rank and suit.
+// HandOptions 文案化cards；Label 取 rank and suit.。
 type HandOptions struct {
 	Label string
 	Suits [4]string
 }
 
-// Hand fans cards; hover lifts; clicks pick one; cue Swipe.
+// Hand 扇形展开cards; hover lifts; clicks pick one；cue Swipe。
 func Hand(cards []Card, picked *int, o HandOptions) ui.Element {
 	c := ui.Current()
 	if picked == nil || len(cards) == 0 || len(cards) > 13 || *picked < -1 || *picked >= len(cards) {

@@ -20,7 +20,7 @@ type Country struct {
 	Code, Name, Region string
 }
 
-// Countries lists flags hosts may drop SVGs for.
+// Countries 列出flags hosts may drop SVGs for。
 var Countries = []Country{
 	{"CN", "China", "Asia"},
 	{"US", "United States", "Americas"},
@@ -59,7 +59,7 @@ func list() []string {
 	return out
 }
 
-// Names lists every bundled country code.
+// Names 列出every bundled country code。
 func Names() []string {
 	return slices.Clone(names)
 }

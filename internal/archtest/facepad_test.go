@@ -41,7 +41,7 @@ func TestFaceConsumersUseControlPadToken(t *testing.T) {
 // choice 包不在此列（实测有 12 处 .Padding(t.Space(1.5),…)）：它们是下拉里的
 // option 行，1.5 是列表行密度而非脸高，tie 到 ControlPadY 是错误耦合；choice 的
 // 触发脸改由上面的正向按文件守卫 + faces_test 跨密度等高兜住。
-var faceOnlyPkgs = map[string]bool{"button": true, "input": true, "components": true}
+var faceOnlyPkgs = map[string]bool{"button": true, "input": true, "appkit": true}
 
 // TestFacePackagesNoRetypedPadYStep 负向守卫：纯控件包里不得把纵向内衬手抄成
 // theme.ControlPadY 的档值 t.Space(1.5)，须直接调用 theme.ControlPadY(c)。

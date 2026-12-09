@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LiveClock is the current time with seconds ticking.
+// LiveClock 是the current time with seconds ticking。
 func LiveClock() ui.Element {
 	c := ui.Current()
 	locale := formatLocale()

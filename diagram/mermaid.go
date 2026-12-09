@@ -27,14 +27,14 @@ type inputs struct {
 	size         float32
 }
 
-// drawn is a scene, or its error, and their inputs.
+// drawn 是a scene, or its error, and their inputs。
 type drawn struct {
 	in  inputs
 	sc  *scene
 	err error
 }
 
-// Mermaid draws Mermaid source in theme colors, shrunk to fit.
+// Mermaid 绘制 Mermaid source in theme colors, shrunk to fit.。
 func Mermaid(source string, o MermaidOptions) ui.Element {
 	c := ui.Current()
 	root := ui.Column().Style(s.Width(s.Fill))
@@ -95,7 +95,7 @@ func report(d *drawn, bytes int) {
 	}
 }
 
-// failed shows the error; Pele's gets its line and column.
+// failed 显示the error；Pele's gets its line and column.。
 func failed(err error, title string) {
 	if title == "" {
 		title = "Diagram failed"
@@ -108,10 +108,10 @@ func failed(err error, title string) {
 	feedback.Alert(feedback.ToneDanger, title, body)
 }
 
-// halo is where an outlined text's stroke is stamped.
+// halo 是where an outlined text's stroke is stamped。
 var halo = [8][2]float32{{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-0.7, -0.7}, {0.7, -0.7}, {-0.7, 0.7}, {0.7, 0.7}}
 
-// paint draws the scene scaled to r's width.
+// paint 绘制 the scene scaled to r's width.。
 func (sc *scene) paint(p *ui.Painter, r ui.Rect) {
 	k := r.W / sc.w
 	view := ui.Scaling(k, k).Then(ui.Translation(r.X, r.Y))

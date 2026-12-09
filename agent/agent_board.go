@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BoardAgent is one card of an AgentBoard.
+// BoardAgent 是one card of an AgentBoard。
 type BoardAgent struct {
 	Name, Task string
 	Status     RunState
@@ -31,7 +31,7 @@ func boardAgentsKey(agents []BoardAgent) string {
 	return b.String()
 }
 
-// AgentBoard shows agents as cards in status columns; cards move.
+// AgentBoard 显示agents as cards in status columns；cards move.。
 func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(agents) == 0 {

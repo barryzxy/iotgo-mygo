@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Normalize and denormalize round-trip physical impedance.
+// TestNormalizeZRoundTripsOhms 归一化与反归一化往返物理阻抗。
 func TestNormalizeZRoundTripsOhms(t *testing.T) {
 	z, ok := NormalizeZ(75, -12.5, 50)
 	if !ok {
@@ -20,7 +20,7 @@ func TestNormalizeZRoundTripsOhms(t *testing.T) {
 	}
 }
 
-// VSWR three at zero phase is a pure resistance on the real axis.
+// TestZFromVSWRPhaseMatchesKnownResistance VSWR 3、零相位为实轴纯阻。
 func TestZFromVSWRPhaseMatchesKnownResistance(t *testing.T) {
 	z, ok := ZFromVSWRPhase(3, 0)
 	if !ok {
@@ -35,7 +35,7 @@ func TestZFromVSWRPhaseMatchesKnownResistance(t *testing.T) {
 	}
 }
 
-// An open circuit has |Γ| = 1 and infinite VSWR.
+// TestGammaMagFromVSWRAtOpen 开路 |Γ|=1，VSWR 无穷。
 func TestGammaMagFromVSWRAtOpen(t *testing.T) {
 	mag, ok := GammaMagFromVSWR(math.Inf(1))
 	if !ok || mag != 1 {
@@ -43,10 +43,10 @@ func TestGammaMagFromVSWRAtOpen(t *testing.T) {
 	}
 }
 
-// Forward and reflected power with phase land on the real axis at VSWR 3.
+// TestZFromForwardReflectWatts 正反向功率与相位落在 VSWR 3 实轴。
 func TestZFromForwardReflectWatts(t *testing.T) {
 	pFwd := 100.0
-	pRef := pFwd / 4 // |Γ| = 1/2 → VSWR 3 on the real axis
+	pRef := pFwd / 4 // |Γ|=1/2 → 实轴 VSWR 3
 	z, ok := ZFromForwardReflectWatts(pFwd, pRef, 0, 50)
 	if !ok {
 		t.Fatal("expected z")

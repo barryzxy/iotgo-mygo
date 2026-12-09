@@ -6,10 +6,10 @@ import (
 	"github.com/barryzxy/iotgo-mygo/theme"
 )
 
-// TopologicalOrder lists node IDs so every edge points forward. It runs Kahn's
-// algorithm from the zero-indegree nodes in declaration order for a stable
-// result. Nodes stranded in a cycle never drain, so they are appended last in
-// sorted order; the answer always holds each node exactly once.
+// TopologicalOrder 按拓扑顺序列出节点 ID，使每条边朝前。
+// 从入度为零的节点按声明顺序运行 Kahn 算法，结果稳定。
+// 困在环中的节点永不排空，最后按排序追加；
+// 答案中每个节点恰好出现一次。
 func (g *FlowGraph) TopologicalOrder() []string {
 	pos := make(map[string]int, len(g.Nodes))
 	for i, n := range g.Nodes {
@@ -66,10 +66,10 @@ func (g *FlowGraph) TopologicalOrder() []string {
 	return order
 }
 
-// SimulateRun paints one frame of a workflow run over the topological order.
-// Nodes ranked before step turn success, the one at step runs (info plus Busy
-// so its dot rings), later or unranked ones wait neutral. Edges touching the
-// running node animate. It edits presentation only, never the undo stack.
+// SimulateRun 按拓扑顺序绘制工作流运行的一帧。
+// step 之前的节点为 success，处于 step 的在运行（info 且 Busy，圆点环动），
+// 更晚或未入序的等待 neutral。触及运行节点的边做动画。
+// 仅改呈现，不碰撤销栈。
 func (g *FlowGraph) SimulateRun(order []string, step int) {
 	rank := make(map[string]int, len(order))
 	for i, id := range order {

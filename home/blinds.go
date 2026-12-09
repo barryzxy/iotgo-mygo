@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BlindsOptions word the blinds; Level takes the percent open.
+// 百叶窗选项表示百叶窗；“水平”表示打开的百分比。
 type BlindsOptions struct{ Room, Open, Closed, Level, Position string }
 
-// Blinds slides blinds open and shut; cue Tick.
+// 百叶窗滑开和滑上；提示音“滴”。
 func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || open == nil || !(*open >= 0 && *open <= 1) {
@@ -30,7 +30,7 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3.5)), s.Align(s.Center)).Children(func() {
 			win := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(22))).Style(s.NoShrink(true), s.Radius(t.Radius), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.Border))
-			// One animated value per mount; the slider and host-side writes both move it.
+			// 每个挂载一个动画值；滑块和主机端写入都会移动它。
 			k := ui.AnimateTo(func() float32 { return float32(openSig.Get()) }, ui.Smooth)
 			win.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 				p.Fill(r, s.Palette.Accent.Alpha(0.12), t.Radius)
@@ -50,7 +50,7 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 				if o.Room != "" {
 					kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
-				// The readout follows the same signal, so dragging the slider updates it live.
+				// 读数遵循相同的信号，因此拖动滑块会实时更新读数。
 				kit.Numeric(func() string {
 					pct := int(math.Round(openSig.Get() * 100))
 					switch pct {

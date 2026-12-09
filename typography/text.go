@@ -33,7 +33,7 @@ type TextOptions struct {
 	Transition bool
 }
 
-// Text draws text in a type role, scaled by the theme.
+// Text 绘制 text in a type role, scaled by the theme.。
 func Text(text string, o TextOptions) ui.Element {
 	st := theme.Style(o.Role)
 	st.Size = cmp.Or(o.Size, st.Size)

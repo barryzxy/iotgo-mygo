@@ -32,7 +32,7 @@ func formatNumber(value float64) string {
 	return formatNumberLocale(formatLocale(), value)
 }
 
-// formatNumberLocale formats a value with a locale captured during render.
+// formatNumberLocale 将 a value with a locale captured during render. 格式化。
 func formatNumberLocale(locale string, value float64) string {
 	if !finite(value) {
 		panic("display: number must be finite")
@@ -45,7 +45,7 @@ func formatMoney(value float64) string {
 	return formatMoneyLocale(formatLocale(), value)
 }
 
-// formatMoneyLocale formats money with a locale captured during render.
+// formatMoneyLocale 将 money with a locale captured during render. 格式化。
 func formatMoneyLocale(locale string, value float64) string {
 	if !finite(value) {
 		panic("display: money must be finite")
@@ -83,7 +83,7 @@ func nameColor(name string) s.Color {
 	return palette[hash%uint32(len(palette))]
 }
 
-// avatarCircle draws an image or initials in a circle.
+// avatarCircle 绘制 an image or initials in a circle.。
 func avatarCircle(name string, image *ui.Bitmap, size float32) ui.Element {
 	if !finite(float64(size)) || size <= 0 {
 		panic("display: avatar size must be finite and positive")

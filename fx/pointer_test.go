@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// lit reports whether the pixel is off the background.
+// lit 报告像素是否在背景之外。
 func lit(tt *ui.Tester, x, y int, bg s.Color) bool {
 	p := tt.Image().RGBAAt(x, y)
 	return p.R != bg.R || p.G != bg.G || p.B != bg.B
@@ -116,7 +116,7 @@ func TestGradientText(t *testing.T) {
 	}
 }
 
-// tone is the mean color of r's dark pixels.
+// 色调是 r 的深色像素的平均颜色。
 func tone(tt *ui.Tester, r ui.Rect) [3]float32 {
 	img := tt.Image()
 	var sum [3]float32

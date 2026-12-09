@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CameraOptions word the tile; Format lays out the frame time.
+// CameraOptions 撰写图块；Format 排列帧时间。
 type CameraOptions struct{ Room, Live, Offline, Format string }
 
-// Camera shows a live frame; nil frame is offline.
+// 摄像头显示实时画面；无画面表示离线。
 func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || frame != nil && at.IsZero() {
@@ -27,8 +27,8 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 	root.Children(func() {
 		view := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Overflow(s.Clip), s.Background(t.Text.Mix(t.Background, 0.15)))
 		view.Children(func() {
-			// The frame arrives by value, so live/offline is decided once at build;
-			// a caller that streams flips it re-mounts the camera (see ui.Dynamic).
+			// 框架按值传递，因此在线/离线状态在构建时确定一次；
+			// 调用方在流式传输时会翻转它，然后重新挂载摄像头（请参阅ui.Dynamic）。
 			if frame == nil {
 				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1.5)), s.TextColor(s.Palette.Background.Alpha(0.7))).Children(func() {
 					glyph("video-off", 24)
@@ -38,12 +38,12 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 			}
 			kit.Arrive(ui.Image(frame).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)), s.Transform{Scale: 1.04}, 0)
 			ui.Row().Style(s.Position(s.Absolute), s.Left(t.Space(2.5)), s.Top(t.Space(2.5)), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Danger), s.TextColor(s.Palette.AccentText)).Children(func() {
-				// The badge dot fades on a made-once loop; the loop stops with the
-				// component, and only a live camera makes one, so offline stays frame-quiet.
+				// 徽章圆点在单次循环中淡出；循环在
+				// 组件，只有实时摄像头才会生成该组件，因此离线时画面保持静止。
 				pulse := ui.Loop(1200*time.Millisecond, ui.EaseInOut)
 				dot := ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5)), s.NoShrink(true), s.Radius(999))
 				dot.Draw(func(p *ui.Painter, r ui.Rect) {
-					// Paint follows no signal; the loop asks the frames it needs.
+					// 绘制不遵循任何信号；循环会请求其所需的帧。
 					p.Fill(r, s.Palette.AccentText.Alpha(0.35+0.65*(1-pulse.Peek())), 999)
 				})
 				ui.Text(o.Live).Style(s.FontSize(t.Rem(0.68)), s.FontWeight(s.Bold), s.NoShrink(true))

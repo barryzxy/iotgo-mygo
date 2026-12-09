@@ -12,7 +12,7 @@ type LabelOptions struct {
 	Required bool
 }
 
-// Label is medium text with an optional required mark.
+// Label 是medium text with an optional required mark。
 //
 // 同 Title：收 ui.StringValue，文案才跟得上信号。必填星号仍按值判断，
 // 它跟的是选项而不是内容，不需要绑定。

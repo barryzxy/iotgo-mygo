@@ -2,7 +2,7 @@ package flow
 
 import "testing"
 
-// TestAutoLayoutRanksTopologically checks a chain spreads along the axis.
+// TestAutoLayoutRanksTopologically 验链沿轴向展开。
 func TestAutoLayoutRanksTopologically(t *testing.T) {
 	boxes := []LayoutBox{{ID: "a", W: 100, H: 40}, {ID: "b", W: 100, H: 40}, {ID: "c", W: 100, H: 40}}
 	edges := [][2]string{{"a", "b"}, {"b", "c"}}
@@ -15,7 +15,7 @@ func TestAutoLayoutRanksTopologically(t *testing.T) {
 	}
 }
 
-// TestAutoLayoutPlacesFanoutVertically checks siblings split on the cross axis.
+// TestAutoLayoutPlacesFanoutVertically 验兄弟节点在横轴分开。
 func TestAutoLayoutPlacesFanoutVertically(t *testing.T) {
 	boxes := []LayoutBox{{ID: "r", W: 80, H: 40}, {ID: "x", W: 80, H: 40}, {ID: "y", W: 80, H: 40}}
 	edges := [][2]string{{"r", "x"}, {"r", "y"}}
@@ -28,7 +28,7 @@ func TestAutoLayoutPlacesFanoutVertically(t *testing.T) {
 	}
 }
 
-// TestAutoLayoutSurvivesCycle checks a loop still places every node.
+// TestAutoLayoutSurvivesCycle 验成环时仍放置每个节点。
 func TestAutoLayoutSurvivesCycle(t *testing.T) {
 	boxes := []LayoutBox{{ID: "a", W: 60, H: 30}, {ID: "b", W: 60, H: 30}}
 	edges := [][2]string{{"a", "b"}, {"b", "a"}}
@@ -38,7 +38,7 @@ func TestAutoLayoutSurvivesCycle(t *testing.T) {
 	}
 }
 
-// TestAutoLayoutEmpty checks no boxes yields no positions, not a panic.
+// TestAutoLayoutEmpty 验无框时无位置且不 panic。
 func TestAutoLayoutEmpty(t *testing.T) {
 	if len(AutoLayout(LayoutLR, nil, nil, 96, 42)) != 0 {
 		t.Error("empty graph returned positions")

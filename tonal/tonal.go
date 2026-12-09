@@ -7,7 +7,7 @@ import (
 	s "github.com/egoist/mygo/style"
 )
 
-// Tones is how many steps a ramp carries.
+// Tones 是how many steps a ramp carries。
 const Tones = 13
 
 // toneSteps are the lightness targets a ramp hits.

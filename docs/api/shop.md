@@ -4,163 +4,163 @@
 
 ## 组件
 
-### `AddToCart(c *ui.Context, label string; added *bool; o AddToCartOptions)`
+### `AddToCart(label string; added *bool; o AddToCartOptions) ui.Element`
 
 AddToCart adds with a flying dot and check; cue Pop.
 
-### `Bundle(c *ui.Context, items []Product; selected *[]bool; currency string; o BundleOptions)`
+### `Bundle(items []Product; selected *[]bool; currency string; o BundleOptions) ui.Element`
 
 Bundle picks items for a bundle price; cue Toggle.
 
-### `CartDrawer(c *ui.Context, items []CartItem; currency string; checkout *bool; o CartDrawerOptions)`
+### `CartDrawer(items []CartItem; currency string; checkout *bool; o CartDrawerOptions) ui.Element`
 
 CartDrawer shows cart items, the subtotal and checkout; cue Open.
 
-### `CartIcon(c *ui.Context, count int; o CartIconOptions)`
+### `CartIcon(count *int; o CartIconOptions) ui.Element`
 
-CartIcon is a bag whose count badge rolls and bumps.
+CartIcon is a bag whose count badge rolls and bumps. count is the host's int,
 
-### `CartRow(c *ui.Context, item *CartItem; currency string; removed *bool; o CartRowOptions)`
+### `CartRow(item *CartItem; currency string; removed *bool; o CartRowOptions) ui.Element`
 
 CartRow edits a line's quantity or collapses out; cue Delete.
 
-### `Categories(c *ui.Context, categories []Category; selected *int; o CategoriesOptions)`
+### `Categories(categories []Category; selected *int; o CategoriesOptions) ui.Element`
 
 Categories shows image tiles that zoom on hover; cue Tap.
 
-### `CheckoutSteps(c *ui.Context, current *CheckoutStep; o CheckoutStepsOptions)`
+### `CheckoutSteps(current *CheckoutStep; o CheckoutStepsOptions) ui.Element`
 
 CheckoutSteps steps through checkout, done stages checked; cue Tick.
 
-### `Compare(c *ui.Context, products []Product; specs []CompareSpec; currency string)`
+### `Compare(products []Product; specs []CompareSpec; currency string) ui.Element`
 
 Compare shows products side by side; differing specs are bold.
 
-### `Coupon(c *ui.Context, code *string; codes []string; applied *string; o CouponOptions)`
+### `Coupon(code *string; codes []string; applied *string; o CouponOptions) ui.Element`
 
 Coupon applies a valid code or shakes; cue Success, Error.
 
-### `Delivery(c *ui.Context, label string; choices []DeliveryOption; currency string; selected *int; o DeliveryOptions)`
+### `Delivery(label string; choices []DeliveryOption; currency string; selected *int; o DeliveryOptions) ui.Element`
 
 Delivery picks a speed from priced radio cards; cue Select.
 
-### `FlashSale(c *ui.Context, title string; ends time.Time; o FlashSaleOptions)`
+### `FlashSale(title string; ends time.Time; o FlashSaleOptions) ui.Element`
 
 FlashSale is a sale banner counting down in rolling tiles.
 
-### `FreeShipping(c *ui.Context, amount float64; threshold float64; currency string; o FreeShippingOptions)`
+### `FreeShipping(amount float64; threshold float64; currency string; o FreeShippingOptions) ui.Element`
 
 FreeShipping fills a bar toward free shipping, green when reached.
 
-### `GiftCard(c *ui.Context, amount float64; currency string; message string; o GiftCardOptions)`
+### `GiftCard(amount float64; currency string; message string; o GiftCardOptions) ui.Element`
 
 GiftCard is a card face: amount, message, sender, code.
 
-### `Loyalty(c *ui.Context, points int; tier string; next int; o LoyaltyOptions)`
+### `Loyalty(points int; tier string; next int; o LoyaltyOptions) ui.Element`
 
 Loyalty shows points, the tier and progress to the next.
 
-### `MiniCart(c *ui.Context, items []CartItem; currency string; open *bool; o MiniCartOptions)`
+### `MiniCart(items []CartItem; currency string; open *bool; o MiniCartOptions) ui.Element`
 
 MiniCart is a counted bag opening the cart; cue Open.
 
-### `OrderCard(c *ui.Context, number string; when time.Time; total float64; currency string; status OrderStage; opened *bool; o OrderCardOptions)`
+### `OrderCard(number string; when time.Time; total float64; currency string; status OrderStage; opened *bool; o OrderCardOptions) ui.Element`
 
 OrderCard shows number, date, total and status; cue Tap.
 
-### `OrderStatus(c *ui.Context, current OrderStage; o OrderStatusOptions)`
+### `OrderStatus(current OrderStage; o OrderStatusOptions) ui.Element`
 
 OrderStatus tracks an order through icon steps and filling lines.
 
-### `OrderSummary(c *ui.Context, lines []SummaryLine; currency string; o OrderSummaryOptions)`
+### `OrderSummary(lines []SummaryLine; currency string; o OrderSummaryOptions) ui.Element`
 
 OrderSummary shows lines, green discounts and a rolling total.
 
-### `ProductCard(c *ui.Context, p Product; currency string; added *bool; o ProductCardOptions)`
+### `ProductCard(p Product; currency string; added *bool; o ProductCardOptions) ui.Element`
 
 ProductCard shows image, price, rating and add; cue Pop.
 
-### `ProductGallery(c *ui.Context, images []*ui.Bitmap; selected *int; o ProductGalleryOptions)`
+### `ProductGallery(images []*ui.Bitmap; selected *int; o ProductGalleryOptions) ui.Element`
 
 ProductGallery shows a main image over thumbnails; cue Select.
 
-### `ProductPrice(c *ui.Context, current float64; old float64; currency string; o ProductPriceOptions)`
+### `ProductPrice(current float64; old float64; currency string; o ProductPriceOptions) ui.Element`
 
 ProductPrice shows a price, the struck old price, the saving.
 
-### `QandA(c *ui.Context, questions *[]Question; draft *string; o QandAOptions)`
+### `QandA(questions *[]Question; draft *string; o QandAOptions) ui.Element`
 
 QandA lists answered questions and asks new ones; cue Send.
 
-### `Receipt(c *ui.Context, number string; items []CartItem; currency string; o ReceiptOptions)`
+### `Receipt(number string; items []CartItem; currency string; o ReceiptOptions) ui.Element`
 
 Receipt is an itemized slip with dashed rules and total.
 
-### `Recently(c *ui.Context, label string; products []Product; currency string)`
+### `Recently(label string; products []Product; currency string) ui.Element`
 
 Recently is a scrolling strip of recently viewed products.
 
-### `Returns(c *ui.Context, items []Product; currency string; reasons []string; selected *int; reason *string; o ReturnsOptions)`
+### `Returns(items []Product; currency string; reasons []string; selected *int; reason *string; o ReturnsOptions) ui.Element`
 
 Returns picks an item and a reason chip; cue Select.
 
-### `ReviewCard(c *ui.Context, review Review; helpful *bool; o ReviewCardOptions)`
+### `ReviewCard(review Review; helpful *bool; o ReviewCardOptions) ui.Element`
 
 ReviewCard shows a review and a helpful vote; cue Pop.
 
-### `Reviews(c *ui.Context, reviews []Review; o ReviewsOptions)`
+### `Reviews(reviews []Review; o ReviewsOptions) ui.Element`
 
 Reviews shows the average, bars per star and the reviews.
 
-### `SaleBadge(c *ui.Context, percent int; o SaleBadgeOptions)`
+### `SaleBadge(percent int; o SaleBadgeOptions) ui.Element`
 
 SaleBadge is a tagged discount badge that wobbles in.
 
-### `Seller(c *ui.Context, name string; rating float64; followed *bool; o SellerOptions)`
+### `Seller(name string; rating float64; followed *bool; o SellerOptions) ui.Element`
 
 Seller shows avatar, rating and a follow pill; cue Toggle.
 
-### `ShopFilters(c *ui.Context, low *float64; high *float64; brands []string; chosen *[]bool; rating *int; o ShopFiltersOptions)`
+### `ShopFilters(low *float64; high *float64; brands []string; chosen *[]bool; rating *int; o ShopFiltersOptions) ui.Element`
 
 ShopFilters edits price, brands and a minimum rating; cue Toggle.
 
-### `SizeGuide(c *ui.Context, rows []SizeRow; open *bool; o SizeGuideOptions)`
+### `SizeGuide(rows []SizeRow; open *bool; o SizeGuideOptions) ui.Element`
 
 SizeGuide opens a striped size table popover; cue Open.
 
-### `SortBar(c *ui.Context, count int; sort *string; choices []string; o SortBarOptions)`
+### `SortBar(count int; sort *string; choices []string; o SortBarOptions) ui.Element`
 
 SortBar shows the count and a sort menu; cue Select.
 
-### `Specs(c *ui.Context, groups []SpecGroup)`
+### `Specs(groups []SpecGroup) ui.Element`
 
 Specs shows specification rows under group headings.
 
-### `Stock(c *ui.Context, count int; o StockOptions)`
+### `Stock(count int; o StockOptions) ui.Element`
 
 Stock is a colored pill: in stock, low or out.
 
-### `StoreHours(c *ui.Context, now time.Time; hours []DayHours; o StoreHoursOptions)`
+### `StoreHours(now time.Time; hours []DayHours; o StoreHoursOptions) ui.Element`
 
 StoreHours shows open now, the next change and the week.
 
-### `ThankYou(c *ui.Context, number string; o ThankYouOptions)`
+### `ThankYou(number string; o ThankYouOptions) ui.Element`
 
 ThankYou confirms an order with check and confetti; cue Success.
 
-### `Tracking(c *ui.Context, events []TrackEvent; o TrackingOptions)`
+### `Tracking(events []TrackEvent; o TrackingOptions) ui.Element`
 
 Tracking shows carrier events on a rail, latest done ringed.
 
-### `Upsell(c *ui.Context, label string; products []Product; currency string; added *[]bool; o UpsellOptions)`
+### `Upsell(label string; products []Product; currency string; added *[]bool; o UpsellOptions) ui.Element`
 
 Upsell is a row of related products; cue Pop.
 
-### `Variants(c *ui.Context, colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions)`
+### `Variants(colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions) ui.Element`
 
 Variants picks a swatch and size, sold-out struck; cue Select.
 
-### `Wishlist(c *ui.Context, p Product; currency string; saved *bool; o WishlistOptions)`
+### `Wishlist(p Product; currency string; saved *bool; o WishlistOptions) ui.Element`
 
 Wishlist is a product row with a heart; cue Toggle.
 
@@ -266,7 +266,7 @@ Wishlist is a product row with a heart; cue Toggle.
 
 ### `type UpsellOptions { Add, Added string }`
 
-### `type VariantStock { Name string; Stock int; Swatch ui.Color }`
+### `type VariantStock { Name string; Stock int; Swatch style.Color }`
 
 ### `type VariantsOptions { Color, Size, Stock string }`
 

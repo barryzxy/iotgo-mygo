@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EpicOptions word the epic; Key is an optional issue key.
+// EpicOptions 文案化epic；Key is an optional issue key.。
 type EpicOptions struct{ Done, Key string }
 
 // Epic shows an epic with child progress.

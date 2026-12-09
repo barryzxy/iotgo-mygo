@@ -14,7 +14,7 @@ type BatteryItemOptions struct {
 	Percent  string
 }
 
-// BatteryItem is a menu bar battery with its charge.
+// BatteryItem 是a menu bar battery with its charge。
 func BatteryItem(level float32, o BatteryItemOptions) ui.Element {
 	def(&o.Percent, "%d%%")
 	share("BatteryItem", o.Percent, level)

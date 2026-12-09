@@ -58,7 +58,7 @@ func valid(i, period int) bool {
 	return i >= period-1
 }
 
-// window is the mean of the trailing period points.
+// window 是the mean of the trailing period points。
 func window(vs []float64, i, period int) float64 {
 	if !valid(i, period) {
 		return math.NaN()

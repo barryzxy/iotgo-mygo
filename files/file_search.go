@@ -14,7 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FileSearchOptions word the search.
+// FileSearchOptions 文案化search。
 type FileSearchOptions struct {
 	Placeholder, Empty, All string
 }

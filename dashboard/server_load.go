@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ServerLoadOptions word the card; Host names the machine.
+// ServerLoadOptions 文案化card；Host names the machine.。
 type ServerLoadOptions struct{ Title, CPU, Memory, Host string }
 
 // ServerLoad shows CPU and memory bars that warm with load.

@@ -4,123 +4,123 @@
 
 ## 组件
 
-### `Achievements(c *ui.Context, list []Achievement; o AchievementsOptions)`
+### `Achievements(list []Achievement; o AchievementsOptions) ui.Element`
 
 Achievements lists locked and unlocked achievements.
 
-### `Character(c *ui.Context, h Hero; o CharacterOptions)`
+### `Character(h Hero; o CharacterOptions) ui.Element`
 
 Character is a character card with level, points and stats.
 
-### `ChessClock(c *ui.Context, left *[2]time.Duration; turn *int; o ChessClockOptions)`
+### `ChessClock(left *[2]time.Duration; turn *int; o ChessClockOptions) ui.Element`
 
 ChessClock runs one side's clock; turn -1 pauses; cue Tick.
 
-### `Coin(c *ui.Context, heads *bool; o CoinOptions)`
+### `Coin(heads *bool; o CoinOptions) ui.Element`
 
 Coin flips a coin edge over edge; cue Pop.
 
-### `Combo(c *ui.Context, count int; o ComboOptions)`
+### `Combo(count *int; o ComboOptions) ui.Element`
 
 Combo shows a bouncing count; losing it shows a note.
 
-### `DailyReward(c *ui.Context, rewards []Reward; claimed *int; o DailyRewardOptions)`
+### `DailyReward(rewards []Reward; claimed *int; o DailyRewardOptions) ui.Element`
 
 DailyReward shows days of rewards; claiming today's plays Success.
 
-### `Dice(c *ui.Context, faces *[]int; o DiceOptions)`
+### `Dice(faces *[]int; o DiceOptions) ui.Element`
 
 Dice rolls one to six dice that tumble; cue Drop.
 
-### `Hand(c *ui.Context, cards []Card; picked *int; o HandOptions)`
+### `Hand(cards []Card; picked *int; o HandOptions) ui.Element`
 
 Hand fans cards; hover lifts; clicks pick one; cue Swipe.
 
-### `HealthBar(c *ui.Context, hp int; most int; o HealthBarOptions)`
+### `HealthBar(hp *int; most int; o HealthBarOptions) ui.Element`
 
 HealthBar shows hit points; damage leaves a trail that drains.
 
-### `Hearts(c *ui.Context, lives int; most int; o HeartsOptions)`
+### `Hearts(lives int; most int; o HeartsOptions) ui.Element`
 
 Hearts shows lives; a lost heart breaks apart.
 
-### `Inventory(c *ui.Context, slots *[]Item; o InventoryOptions)`
+### `Inventory(slots *[]Item; o InventoryOptions) ui.Element`
 
 Inventory is a slot grid; dragging swaps slots; cue Drop.
 
-### `ItemTip(c *ui.Context, it ItemDetail; o ItemTipOptions)`
+### `ItemTip(it ItemDetail; o ItemTipOptions) ui.Element`
 
 ItemTip is an item card with its stats.
 
-### `Joystick(c *ui.Context, x *float32; y *float32; o JoystickOptions)`
+### `Joystick(x *float32; y *float32; o JoystickOptions) ui.Element`
 
 Joystick drags a thumb in a circle; release springs home.
 
-### `Leaderboard(c *ui.Context, players []Player; o LeaderboardOptions)`
+### `Leaderboard(players []Player; o LeaderboardOptions) ui.Element`
 
 Leaderboard ranks players by score with movement arrows.
 
-### `LevelPick(c *ui.Context, levels []Level; picked *int; o LevelPickOptions)`
+### `LevelPick(levels []Level; picked *int; o LevelPickOptions) ui.Element`
 
 LevelPick is a grid of starred levels; cue Select.
 
-### `Lobby(c *ui.Context, players []Seat; seats int; o LobbyOptions)`
+### `Lobby(players []Seat; seats int; o LobbyOptions) ui.Element`
 
 Lobby lists players with ready marks and empty seats.
 
-### `Loot(c *ui.Context, items []Item; opened *bool; o LootOptions)`
+### `Loot(items []Item; opened *bool; o LootOptions) ui.Element`
 
 Loot is a chest that opens to items; cue Pop.
 
-### `Memory(c *ui.Context, faces []string; matched *[]bool; o MemoryOptions)`
+### `Memory(faces []string; matched *[]bool; o MemoryOptions) ui.Element`
 
 Memory turns cards to find pairs; cues Swipe, Success.
 
-### `PlayingCard(c *ui.Context, k Card; up *bool; o PlayingCardOptions)`
+### `PlayingCard(k Card; up *bool; o PlayingCardOptions) ui.Element`
 
 PlayingCard flips over on a click; cue Swipe.
 
-### `Quests(c *ui.Context, quests []Quest; tracked *string; o QuestsOptions)`
+### `Quests(quests []Quest; tracked *string; o QuestsOptions) ui.Element`
 
 Quests is a quest log; tracking plays Select.
 
-### `ReadyCheck(c *ui.Context, others []Seat; ready *bool; o ReadyCheckOptions)`
+### `ReadyCheck(others []Seat; ready *bool; o ReadyCheckOptions) ui.Element`
 
 ReadyCheck toggles your ready mark beside the others'; cue Select.
 
-### `Scoreboard(c *ui.Context, teams *[2]Team; o ScoreboardOptions)`
+### `Scoreboard(teams *[2]Team; o ScoreboardOptions) ui.Element`
 
 Scoreboard shows two scores that roll and bump; cue Pop.
 
-### `SkillTree(c *ui.Context, skills []Skill; learned *[]string; points *int; o SkillTreeOptions)`
+### `SkillTree(skills []Skill; learned *[]string; points *int; o SkillTreeOptions) ui.Element`
 
 SkillTree unlocks skills along their links; cue Success.
 
-### `SlidePuzzle(c *ui.Context, tiles *[]int; o SlidePuzzleOptions)`
+### `SlidePuzzle(tiles *[]int; o SlidePuzzleOptions) ui.Element`
 
 SlidePuzzle slides tiles into the 0 gap; cues Tick, Success.
 
-### `SlotMachine(c *ui.Context, symbols []string; reels *[3]int; o SlotMachineOptions)`
+### `SlotMachine(symbols []string; reels *[3]int; o SlotMachineOptions) ui.Element`
 
 SlotMachine spins three reels; each stop plays Tick.
 
-### `SpinWheel(c *ui.Context, slices []string; picked *int; o SpinWheelOptions)`
+### `SpinWheel(slices []string; picked *int; o SpinWheelOptions) ui.Element`
 
 SpinWheel spins to a random slice; cue Tick per slice.
 
-### `StatPoints(c *ui.Context, stats *[]Stat; points *int; o StatPointsOptions)`
+### `StatPoints(stats *[]Stat; points *int; o StatPointsOptions) ui.Element`
 
 StatPoints spends points, never below start values; cue Tick.
 
-### `TicTacToe(c *ui.Context, board *[9]Mark; o TicTacToeOptions)`
+### `TicTacToe(board *[9]Mark; o TicTacToeOptions) ui.Element`
 
 TicTacToe draws its win line; cues Pop, Success.
 
-### `TurnTimer(c *ui.Context, player string; deadline time.Time; total time.Duration; o TurnTimerOptions)`
+### `TurnTimer(player string; deadline time.Time; total time.Duration; o TurnTimerOptions) ui.Element`
 
 TurnTimer drains a ring; nearing deadline plays Warning once.
 
-### `XPBar(c *ui.Context, level int; xp int64; need int64; o XPBarOptions)`
+### `XPBar(level *int; xp *int64; need int64; o XPBarOptions) ui.Element`
 
 XPBar shows level progress; a new level plays Success.
 

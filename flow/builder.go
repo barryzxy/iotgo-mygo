@@ -2,15 +2,11 @@ package flow
 
 import "fmt"
 
-// Builder writes a screen out of property calls, each node or link after
-// the next. It returns the same builder from every method, so a screen
-// reads as one sentence; what a method does is what it names, and what it
-// leaves out keeps the palette's or the model's default.
+// Builder 用属性调用写出画面，节点与连线逐个追加。每法返回同一 builder，
+// 画面读成一句；方法所做即其名，省略处保留 palette 或 model 默认。
 //
-// The methods that set a node's own look work on the node last opened,
-// those for a pipe on the link last opened,
-// so a screen can go back to a
-// node after a link without naming it again.
+// 设节点外观的法作用于最近打开的节点，管线的法作用于最近打开的连线，
+// 故连线之后可回到节点而无需再点名。
 type Builder struct {
 	doc   *Doc
 	nIdx  int
@@ -18,31 +14,26 @@ type Builder struct {
 	first error
 }
 
-// New starts a screen of the given size in the screen's own units. The size
-// is the author's to give: 1920x800 is the board these screens come in, but
-// a screen that says nothing about its size is refused by Doc rather than
-// drawn on one it never chose.
+// New 以画面单位启动给定尺寸的画面。尺寸由作者给定：1920×800 是常见板幅，
+// 未声明尺寸的画面由 Doc 拒绝而非画在从未选择的板上。
 func New(name string, width, height float32) *Builder {
 	return &Builder{doc: &Doc{Name: name, Width: width, Height: height}, nIdx: -1, lIdx: -1}
 }
 
-// Background sets the canvas color, as a hex string; left alone, the
-// palette's shows.
+// Background 设画布色（十六进制串）；省略则用 palette 的。
 func (b *Builder) Background(color string) *Builder {
 	b.doc.Background = color
 	return b
 }
 
-// Node opens a node of that shape and makes it the one the next calls
-// write to.
+// Node 打开该形状的节点并使后续调用写入其上。
 func (b *Builder) Node(id string, shape ShapeKind) *Builder {
 	b.doc.Nodes = append(b.doc.Nodes, Node{ID: id, Shape: shape})
 	b.nIdx, b.lIdx = len(b.doc.Nodes)-1, -1
 	return b
 }
 
-// node is the node the calls write to, or nil with the error saying none
-// was opened.
+// node 是待写入的节点，或未打开时 nil 并记错。
 func (b *Builder) node(what string) *Node {
 	if b.nIdx < 0 {
 		b.setErr(fmt.Errorf("flow: %s before a node is opened", what))
@@ -51,7 +42,7 @@ func (b *Builder) node(what string) *Node {
 	return &b.doc.Nodes[b.nIdx]
 }
 
-// link is the link the calls write to.
+// link 是待写入的连线。
 func (b *Builder) link(what string) *Link {
 	if b.lIdx < 0 {
 		b.setErr(fmt.Errorf("flow: %s before a link is opened", what))
@@ -66,7 +57,7 @@ func (b *Builder) setErr(err error) {
 	}
 }
 
-// At places the node, in the screen's units.
+// At 以画面单位放置节点。
 func (b *Builder) At(x, y, w, h float32) *Builder {
 	if n := b.node("At"); n != nil {
 		n.Box = Box{X: x, Y: y, W: w, H: h}
@@ -74,7 +65,7 @@ func (b *Builder) At(x, y, w, h float32) *Builder {
 	return b
 }
 
-// Title is the component's name, which may hold newlines to wrap by hand.
+// Title 为组件名，可含换行以手动折行。
 func (b *Builder) Title(text string) *Builder {
 	if n := b.node("Title"); n != nil {
 		n.Title = text
@@ -82,7 +73,7 @@ func (b *Builder) Title(text string) *Builder {
 	return b
 }
 
-// TitleSize sets its size in the screen's units.
+// TitleSize 以画面单位设标题字号。
 func (b *Builder) TitleSize(size float32) *Builder {
 	if n := b.node("TitleSize"); n != nil {
 		n.TitleSize = size
@@ -90,8 +81,7 @@ func (b *Builder) TitleSize(size float32) *Builder {
 	return b
 }
 
-// Symbol draws the node as SVG path data given in its own units, for a
-// shape no primitive covers: an antenna, a transformer.
+// Symbol 以自有单位 SVG 路径绘制节点，用于基元未覆盖的形状：天线、变压器等。
 func (b *Builder) Symbol(data string, src Box) *Builder {
 	n := b.node("Symbol")
 	if n == nil {
@@ -101,13 +91,12 @@ func (b *Builder) Symbol(data string, src Box) *Builder {
 	return b
 }
 
-// Dot adds a row showing a label and the state its tag reports.
+// Dot 添加一行，显示标签及其 tag 所报状态。
 func (b *Builder) Dot(label, tag string) *Builder {
 	return b.row(Row{Label: label, Tag: tag, Kind: RowIndicator})
 }
 
-// Value adds a row showing a label and the number its tag reports, printed
-// by format, which defaults to one decimal, and followed by its unit.
+// Value 添加一行，显示标签及 tag 数值，按 format 打印（默认一位小数）并跟 unit。
 func (b *Builder) Value(label, tag, format, unit string) *Builder {
 	if format == "" {
 		format = "%.1f"
@@ -115,14 +104,13 @@ func (b *Builder) Value(label, tag, format, unit string) *Builder {
 	return b.row(Row{Label: label, Tag: tag, Kind: RowValue, Format: format, Unit: unit})
 }
 
-// Text adds a row showing what its tag says in words.
+// Text 添加一行，显示 tag 的文字表述。
 func (b *Builder) Text(label, tag string) *Builder {
 	return b.row(Row{Label: label, Tag: tag, Kind: RowText})
 }
 
-// Trend adds a row like Value, with the shape its number has been making drawn
-// between the two. The app that keeps the history fills Row.Trend in; a row
-// with nothing in it yet draws a flat line rather than nothing.
+// Trend 类似 Value，行间绘制数值走势。保有历史的应用填充 Row.Trend；
+// 尚无数据时画平线而非空白。
 func (b *Builder) Trend(label, tag, format, unit string) *Builder {
 	if format == "" {
 		format = "%.1f"
@@ -130,9 +118,7 @@ func (b *Builder) Trend(label, tag, format, unit string) *Builder {
 	return b.row(Row{Label: label, Tag: tag, Kind: RowTrend, Format: format, Unit: unit})
 }
 
-// Row adds a row given whole, for a
-// screen whose lines come out of data the
-// app already has rather than out of the three shapes the calls above write.
+// Row 添加完整行，用于行来自应用已有数据而非上面三种便捷形状的画面。
 func (b *Builder) Row(r Row) *Builder { return b.row(r) }
 
 func (b *Builder) row(r Row) *Builder {
@@ -144,7 +130,7 @@ func (b *Builder) row(r Row) *Builder {
 	return b
 }
 
-// Rows sets how the node's rows sit inside it.
+// Rows 设节点内行的布局。
 func (b *Builder) Rows(layout RowLayout) *Builder {
 	if n := b.node("Rows"); n != nil {
 		n.RowLayout = layout
@@ -152,8 +138,7 @@ func (b *Builder) Rows(layout RowLayout) *Builder {
 	return b
 }
 
-// Status sets the tag the node's own state comes from, which a row with no
-// tag of its own shows.
+// Status 设节点自身状态所来自的 tag；无自有 tag 的行显示它。
 func (b *Builder) Status(tag string) *Builder {
 	if n := b.node("Status"); n != nil {
 		n.Tag = tag
@@ -161,7 +146,7 @@ func (b *Builder) Status(tag string) *Builder {
 	return b
 }
 
-// Style overrides how the node shows.
+// Style 覆盖节点显示方式。
 func (b *Builder) Style(s Style) *Builder {
 	if n := b.node("Style"); n != nil {
 		n.Style = s
@@ -169,7 +154,7 @@ func (b *Builder) Style(s Style) *Builder {
 	return b
 }
 
-// RowStyle overrides how the row last added shows.
+// RowStyle 覆盖最近添加行的显示。
 func (b *Builder) RowStyle(s Style) *Builder {
 	n := b.node("RowStyle")
 	if n == nil || len(n.Rows) == 0 {
@@ -179,7 +164,7 @@ func (b *Builder) RowStyle(s Style) *Builder {
 	return b
 }
 
-// Hidden leaves the node, its rows and every pipe at it off the screen.
+// Hidden 使节点、其行及相连管线不显示。
 func (b *Builder) Hidden(hidden bool) *Builder {
 	if n := b.node("Hidden"); n != nil {
 		n.Hidden = hidden
@@ -187,22 +172,19 @@ func (b *Builder) Hidden(hidden bool) *Builder {
 	return b
 }
 
-// Link opens a pipe between two of the screen's ports and makes it the one
-// the next calls write to. It is the common case of Lead.
+// Link 在两端端口间打开管线并使后续调用写入其上。Lead 的常见情形。
 func (b *Builder) Link(fromNode string, fromSide Side, toNode string, toSide Side) *Builder {
 	return b.Lead(Port{Node: fromNode, Side: fromSide}, Port{Node: toNode, Side: toSide})
 }
 
-// Lead opens a pipe between ports given outright, so a branch line drawn
-// inside a frame or an antenna's feed can start at a place on the canvas.
+// Lead 在明确给定的端口间打开管线，支路或天线馈线可从画布上的点起笔。
 func (b *Builder) Lead(from, to Port) *Builder {
 	b.doc.Links = append(b.doc.Links, Link{From: from, To: to})
 	b.lIdx = len(b.doc.Links) - 1
 	return b
 }
 
-// Via makes the pipe turn at these places, in the screen's units, and stop
-// routing itself.
+// Via 使管线在画面单位的这些点转弯并停止自行路由。
 func (b *Builder) Via(pts ...Point) *Builder {
 	if l := b.link("Via"); l != nil {
 		l.Via = append([]Point{}, pts...)
@@ -210,7 +192,7 @@ func (b *Builder) Via(pts ...Point) *Builder {
 	return b
 }
 
-// Route sets how the pipe finds its way between its ports.
+// Route 设管线在端口间的寻路方式。
 func (b *Builder) Route(kind RouteKind) *Builder {
 	if l := b.link("Route"); l != nil {
 		l.Route = kind
@@ -218,7 +200,7 @@ func (b *Builder) Route(kind RouteKind) *Builder {
 	return b
 }
 
-// Flow sets what moves along the pipe.
+// Flow 设沿管线移动的内容种类。
 func (b *Builder) Flow(kind FlowKind) *Builder {
 	if l := b.link("Flow"); l != nil {
 		l.Flow = kind
@@ -226,7 +208,7 @@ func (b *Builder) Flow(kind FlowKind) *Builder {
 	return b
 }
 
-// Tag sets the tag saying whether the pipe is live.
+// Tag 设声明管线是否载流的 tag。
 func (b *Builder) Tag(tag string) *Builder {
 	if l := b.link("Tag"); l != nil {
 		l.Tag = tag
@@ -234,7 +216,7 @@ func (b *Builder) Tag(tag string) *Builder {
 	return b
 }
 
-// Paint overrides how the pipe shows.
+// Paint 覆盖管线显示。
 func (b *Builder) Paint(s LinkStyle) *Builder {
 	if l := b.link("Paint"); l != nil {
 		l.Style = s
@@ -242,8 +224,7 @@ func (b *Builder) Paint(s LinkStyle) *Builder {
 	return b
 }
 
-// Doc finishes the screen and checks what it says: an ID used twice, a
-// pipe ending nowhere, a number printed with no room for it.
+// Doc 完成画面并检查：重复 ID、悬空管线、数字无打印余地等。
 func (b *Builder) Doc() (*Doc, error) {
 	if b.first != nil {
 		return nil, b.first
@@ -254,8 +235,7 @@ func (b *Builder) Doc() (*Doc, error) {
 	return b.doc, nil
 }
 
-// MustDoc is Doc for a screen written into the program, where a wrong one
-// is a bug the author is still looking at.
+// MustDoc 用于写入程序的可靠画面，错误即作者仍可见的 bug。
 func (b *Builder) MustDoc() *Doc {
 	doc, err := b.Doc()
 	if err != nil {
@@ -264,5 +244,5 @@ func (b *Builder) MustDoc() *Doc {
 	return doc
 }
 
-// PointAt is a port at a place on the canvas rather than on a node.
+// PointAt 是画布上的点而非节点上的端口。
 func PointAt(x, y float32) Port { return Port{At: &Point{X: x, Y: y}} }

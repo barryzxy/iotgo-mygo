@@ -12,7 +12,7 @@ import (
 // bold weighs Pele's bold, heading and title text.
 const bold = 700
 
-// style is what an element inherits, as SVG does.
+// style 是what an element inherits, as SVG does。
 type style struct {
 	fill, stroke              mygostyle.Color
 	fillA, strokeA, alpha     float32

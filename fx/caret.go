@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Caret is a blinking text caret one line tall.
+// 插入符号是一个闪烁的文本插入符号，高一行。
 func Caret() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

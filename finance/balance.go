@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BalanceOptions word the card; Change sits under the amount.
+// BalanceOptions 文案化card；Change sits under the amount.。
 type BalanceOptions struct{ Label, Show, Hide, Mask, Change string }
 
-// Balance shows rolling digits with a hide toggle; cue Toggle.
+// Balance 显示rolling digits with a hide toggle；cue Toggle。
 func Balance(amount float64, currency string, hidden *bool, o BalanceOptions) ui.Element {
 	c := ui.Current()
 	if hidden == nil || !finite(amount) || currency == "" {

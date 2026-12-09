@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PrevNextOptions word the two links.
+// PrevNextOptions 文案化two links。
 type PrevNextOptions struct{ Prev, Next string }
 
 // PrevNext steps to a neighboring page; cue Tap.

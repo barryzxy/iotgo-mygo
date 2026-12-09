@@ -13,12 +13,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SharePerson is one person, their email and access role.
+// SharePerson 是one person, their email and access role。
 type SharePerson struct {
 	Name, Email, Role string
 }
 
-// ShareDialogOptions word the dialog.
+// ShareDialogOptions 文案化dialog。
 type ShareDialogOptions struct {
 	Title, Copy, Anyone string
 }

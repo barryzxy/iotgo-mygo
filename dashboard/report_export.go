@@ -13,10 +13,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ReportExportOptions word the card; Done takes the format.
+// ReportExportOptions 文案化card；Done 取 the format.。
 type ReportExportOptions struct{ Title, Export, Done string }
 
-// ReportExport picks a format and exports; cue Success.
+// ReportExport 选择a format and exports；cue Success。
 func ReportExport(format *string, formats []string, exported *bool, o ReportExportOptions) (root, export ui.Element) {
 	c := ui.Current()
 	if format == nil || len(formats) == 0 || exported == nil {
@@ -96,7 +96,7 @@ func ReportExport(format *string, formats []string, exported *bool, o ReportExpo
 	return root, export
 }
 
-// formatGlyph is a file icon for a format name.
+// formatGlyph 是a file icon for a format name。
 func formatGlyph(format string) string {
 	switch strings.ToLower(format) {
 	case "csv", "xlsx", "xls":

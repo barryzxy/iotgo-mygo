@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// shade darkens toward the corners by Strength.
+// 阴影通过“强度”向角落变暗。
 var shade = shader.MustCompile(`package main
 
 var Edge vec4
@@ -22,7 +22,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 }
 `)
 
-// Vignette darkens content's edges toward the corners, breathing.
+// 晕影效果使内容边缘向四角变暗，呈现呼吸感。
 func Vignette(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

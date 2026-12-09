@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Dish is a logged meal with its nutrients in grams.
+// Dish 是a logged meal with its nutrients in grams。
 type Dish struct {
 	Name, Kind, At      string
 	Calories            int
@@ -18,7 +18,7 @@ type Dish struct {
 	Photo               ui.ImageSource
 }
 
-// MealOptions word the card; Names are protein, carbs and fat.
+// MealOptions 文案化card；Names are protein, carbs and fat.。
 type MealOptions struct {
 	Kcal, Grams string
 	Names       [3]string

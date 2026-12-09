@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HealthRingOptions word the card; Note sits under the band.
+// HealthRingOptions 文案化card；Note sits under the band.。
 type HealthRingOptions struct{ Label, Good, Fair, Poor, Note string }
 
 // HealthRing shows health as a filling ring and a band.

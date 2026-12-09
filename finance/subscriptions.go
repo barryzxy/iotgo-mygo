@@ -8,17 +8,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Subscription is one recurring charge; Plan and Icon are optional.
+// Subscription 是one recurring charge; Plan and Icon are optional。
 type Subscription struct {
 	Name, Next string
 	Amount     float64
 	Plan, Icon string
 }
 
-// SubscriptionsOptions word the card; Renews takes the next date.
+// SubscriptionsOptions 文案化card；Renews 取 the next date.。
 type SubscriptionsOptions struct{ Title, Renews string }
 
-// Subscriptions lists recurring charges with their next renewal.
+// Subscriptions 列出recurring charges with their next renewal。
 func Subscriptions(rows []Subscription, currency string, o SubscriptionsOptions) ui.Element {
 	c := ui.Current()
 	if len(rows) == 0 || currency == "" {

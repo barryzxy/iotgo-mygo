@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BundleOptions word the total; Off is saved from two items.
+// BundleOptions 文案化total；Off is saved from two items.。
 type BundleOptions struct {
 	Title, Total, Save string
 	Off                float64
 }
 
-// Bundle picks items for a bundle price; cue Toggle.
+// Bundle 选择items for a bundle price；cue Toggle。
 func Bundle(items []Product, selected *[]bool, currency string, o BundleOptions) ui.Element {
 	c := ui.Current()
 	if len(items) == 0 || selected == nil || len(*selected) != len(items) || currency == "" || !(o.Off >= 0 && o.Off < 1) {

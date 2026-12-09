@@ -4,247 +4,247 @@
 
 ## 组件
 
-### `Annotated(c *ui.Context, label string; labels []string; series []Series; notes []Note; at *int; o AnnotatedOptions)`
+### `Annotated(label string; labels []string; series []Series; notes []Note; at *int; o AnnotatedOptions) ui.Element`
 
 Annotated draws lines with labeled notes on points.
 
-### `Area(c *ui.Context, label string; labels []string; series []Series; at *int; o AreaOptions)`
+### `Area(label string; labels []string; series []Series; at *int; o AreaOptions) ui.Element`
 
 Area fills under each line series.
 
-### `Bars(c *ui.Context, label string; labels []string; vs []float64; at *int; o BarsOptions)`
+### `Bars(label string; labels []string; vs []float64; at *int; o BarsOptions) ui.Element`
 
 Bars draws a vertical bar per label.
 
-### `BoxPlot(c *ui.Context, label string; groups []Group; at *int; o BoxPlotOptions)`
+### `BoxPlot(label string; groups []Group; at *int; o BoxPlotOptions) ui.Element`
 
 BoxPlot draws quartile boxes and whiskers per group.
 
-### `Bubble(c *ui.Context, label string; points []Point; at *int; o BubbleOptions)`
+### `Bubble(label string; points []Point; at *int; o BubbleOptions) ui.Element`
 
 Bubble places points sized by Size.
 
-### `Bullet(c *ui.Context, label string; value float64; target float64; o BulletOptions)`
+### `Bullet(label string; value float64; target float64; o BulletOptions) ui.Element`
 
 Bullet sets a bar against a target and ranges.
 
-### `Bump(c *ui.Context, label string; labels []string; series []Series; at *int; o BumpOptions)`
+### `Bump(label string; labels []string; series []Series; at *int; o BumpOptions) ui.Element`
 
 Bump draws ranks over labels; at picks series.
 
-### `Candles(c *ui.Context, label string; candles []Candle; at *int; o CandlesOptions)`
+### `Candles(label string; candles []Candle; at *int; o CandlesOptions) ui.Element`
 
 Candles draws bodies from open to close on wicks.
 
-### `ChartCard(c *ui.Context, title string; value string; delta float64; o ChartCardOptions; content func())`
+### `ChartCard(title string; value string; delta float64; o ChartCardOptions; content func()) ui.Element`
 
 ChartCard frames a chart under a title, value and change.
 
-### `Choropleth(c *ui.Context, label string; regions []GeoRegion; at *int; o ChoroplethOptions)`
+### `Choropleth(label string; regions []GeoRegion; at *int; o ChoroplethOptions) ui.Element`
 
 Choropleth fills map regions by value, low to high, on a Web Mercator
 
-### `Combo(c *ui.Context, label string; labels []string; bars Series; line Series; at *int; o ComboOptions)`
+### `Combo(label string; labels []string; bars Series; line Series; at *int; o ComboOptions) ui.Element`
 
 Combo draws bars left, a line right.
 
-### `Crosshair(c *ui.Context, label string; labels []string; series []Series; at *int; o CrosshairOptions)`
+### `Crosshair(label string; labels []string; series []Series; at *int; o CrosshairOptions) ui.Element`
 
 Crosshair crosses the hovered point, reading values.
 
-### `Dendrogram(c *ui.Context, label string; leaves []string; joins []Join; at *int; o DendrogramOptions)`
+### `Dendrogram(label string; leaves []string; joins []Join; at *int; o DendrogramOptions) ui.Element`
 
 Dendrogram draws cluster joins; at picks a leaf.
 
-### `Donut(c *ui.Context, label string; names []string; vs []float64; at *int; o DonutOptions)`
+### `Donut(label string; names []string; vs []float64; at *int; o DonutOptions) ui.Element`
 
 Donut is a ring with the total in its center.
 
-### `DotPlot(c *ui.Context, label string; labels []string; vs []float64; at *int; o DotPlotOptions)`
+### `DotPlot(label string; labels []string; vs []float64; at *int; o DotPlotOptions) ui.Element`
 
 DotPlot sets a dot per category, first on top.
 
-### `Dumbbell(c *ui.Context, label string; labels []string; from Series; to Series; at *int; o DumbbellOptions)`
+### `Dumbbell(label string; labels []string; from Series; to Series; at *int; o DumbbellOptions) ui.Element`
 
 Dumbbell joins two dots per category, the first on top.
 
-### `ErrorBars(c *ui.Context, label string; labels []string; vs []float64; errs []float64; at *int; o ErrorBarsOptions)`
+### `ErrorBars(label string; labels []string; vs []float64; errs []float64; at *int; o ErrorBarsOptions) ui.Element`
 
 ErrorBars draws points with whiskers of plus or minus errs.
 
-### `Funnel(c *ui.Context, label string; names []string; vs []float64; at *int; o FunnelOptions)`
+### `Funnel(label string; names []string; vs []float64; at *int; o FunnelOptions) ui.Element`
 
 Funnel narrows stages by value, each with its rate kept.
 
-### `Gantt(c *ui.Context, label string; tasks []Task; at *int; o GanttOptions)`
+### `Gantt(label string; tasks []Task; at *int; o GanttOptions) ui.Element`
 
 Gantt draws task bars over time, first on top.
 
-### `GaugeChart(c *ui.Context, label string; value float64; lo float64; hi float64; o GaugeChartOptions)`
+### `GaugeChart(label string; value float64; lo float64; hi float64; o GaugeChartOptions) ui.Element`
 
 GaugeChart is a half arc with bands and a needle.
 
-### `GroupedBars(c *ui.Context, label string; labels []string; series []Series; at *int; o GroupedBarsOptions)`
+### `GroupedBars(label string; labels []string; series []Series; at *int; o GroupedBarsOptions) ui.Element`
 
 GroupedBars sets each series' bars side by side per label.
 
-### `HBars(c *ui.Context, label string; labels []string; vs []float64; at *int; o HBarsOptions)`
+### `HBars(label string; labels []string; vs []float64; at *int; o HBarsOptions) ui.Element`
 
 HBars draws horizontal bars, the first on top.
 
-### `Heatmap(c *ui.Context, label string; rows []string; cols []string; vs [][]float64; at *int; o HeatmapOptions)`
+### `Heatmap(label string; rows []string; cols []string; vs [][]float64; at *int; o HeatmapOptions) ui.Element`
 
 Heatmap shades cells by value; at counts row-major.
 
-### `Histogram(c *ui.Context, label string; vs []float64; at *int; o HistogramOptions)`
+### `Histogram(label string; vs []float64; at *int; o HistogramOptions) ui.Element`
 
 Histogram counts values into even bins.
 
-### `Line(c *ui.Context, label string; labels []string; series []Series; at *int; o LineOptions)`
+### `Line(label string; labels []string; series []Series; at *int; o LineOptions) ui.Element`
 
 Line draws series as lines over axes.
 
-### `Lollipop(c *ui.Context, label string; labels []string; vs []float64; at *int; o LollipopOptions)`
+### `Lollipop(label string; labels []string; vs []float64; at *int; o LollipopOptions) ui.Element`
 
 Lollipop draws a stem up to a dot per label.
 
-### `Marimekko(c *ui.Context, label string; cols []string; series []Series; at *int; o MarimekkoOptions)`
+### `Marimekko(label string; cols []string; series []Series; at *int; o MarimekkoOptions) ui.Element`
 
 Marimekko stacks shares in columns as wide as their totals.
 
-### `NetworkGraph(c *ui.Context, label string; nodes []string; edges []Edge; at *int; o NetworkGraphOptions)`
+### `NetworkGraph(label string; nodes []string; edges []Edge; at *int; o NetworkGraphOptions) ui.Element`
 
 NetworkGraph rings nodes joined by edges; nodes drag.
 
-### `OHLC(c *ui.Context, label string; candles []Candle; at *int; o OHLCOptions)`
+### `OHLC(label string; candles []Candle; at *int; o OHLCOptions) ui.Element`
 
 OHLC ticks open and close on range lines.
 
-### `Parallel(c *ui.Context, label string; axes []string; rows []Series; at *int; o ParallelOptions)`
+### `Parallel(label string; axes []string; rows []Series; at *int; o ParallelOptions) ui.Element`
 
 Parallel draws rows across their own scaled axes.
 
-### `Pictogram(c *ui.Context, label string; names []string; vs []float64; glyph string; at *int; o PictogramOptions)`
+### `Pictogram(label string; names []string; vs []float64; glyph string; at *int; o PictogramOptions) ui.Element`
 
 Pictogram fills a row of icons per name.
 
-### `Pie(c *ui.Context, label string; names []string; vs []float64; at *int; o PieOptions)`
+### `Pie(label string; names []string; vs []float64; at *int; o PieOptions) ui.Element`
 
 Pie slices a circle; the chosen slice lifts.
 
-### `PolarArea(c *ui.Context, label string; names []string; vs []float64; at *int; o PolarAreaOptions)`
+### `PolarArea(label string; names []string; vs []float64; at *int; o PolarAreaOptions) ui.Element`
 
 PolarArea sizes equal wedges by value.
 
-### `Population(c *ui.Context, label string; groups []string; left Series; right Series; at *int; o PopulationOptions)`
+### `Population(label string; groups []string; left Series; right Series; at *int; o PopulationOptions) ui.Element`
 
 Population sets two bars back to back per group.
 
-### `Radar(c *ui.Context, label string; spokes []string; series []Series; at *int; o RadarOptions)`
+### `Radar(label string; spokes []string; series []Series; at *int; o RadarOptions) ui.Element`
 
 Radar plots series on spokes; at picks a spoke.
 
-### `RadialBars(c *ui.Context, label string; names []string; vs []float64; at *int; o RadialBarsOptions)`
+### `RadialBars(label string; names []string; vs []float64; at *int; o RadialBarsOptions) ui.Element`
 
 RadialBars draws concentric arcs, the first outermost.
 
-### `RangeBand(c *ui.Context, label string; labels []string; mid []float64; lo []float64; hi []float64; at *int; o RangeBandOptions)`
+### `RangeBand(label string; labels []string; mid []float64; lo []float64; hi []float64; at *int; o RangeBandOptions) ui.Element`
 
 RangeBand draws a line inside a lo–hi band.
 
-### `Rings(c *ui.Context, label string; names []string; vs []float64; at *int; o RingsOptions)`
+### `Rings(label string; names []string; vs []float64; at *int; o RingsOptions) ui.Element`
 
 Rings draws progress rings; vs run 0 to 1.
 
-### `Sankey(c *ui.Context, label string; nodes []string; flows []Flow; at *int; o SankeyOptions)`
+### `Sankey(label string; nodes []string; flows []Flow; at *int; o SankeyOptions) ui.Element`
 
 Sankey links nodes by flows as wide as their value.
 
-### `Scatter(c *ui.Context, label string; points []Point; at *int; o ScatterOptions)`
+### `Scatter(label string; points []Point; at *int; o ScatterOptions) ui.Element`
 
 Scatter places points on two axes.
 
-### `Slope(c *ui.Context, label string; names []string; from Series; to Series; at *int; o SlopeOptions)`
+### `Slope(label string; names []string; from Series; to Series; at *int; o SlopeOptions) ui.Element`
 
 Slope joins each name's values across two columns.
 
-### `SparkBars(c *ui.Context, label string; vs []float64; o SparkBarsOptions)`
+### `SparkBars(label string; vs []float64; o SparkBarsOptions) ui.Element`
 
 SparkBars are tiny bars without axes.
 
-### `Sparkline(c *ui.Context, label string; vs []float64; o SparklineOptions)`
+### `Sparkline(label string; vs []float64; o SparklineOptions) ui.Element`
 
 Sparkline is a tiny line without axes.
 
-### `Spline(c *ui.Context, label string; labels []string; series []Series; at *int; o SplineOptions)`
+### `Spline(label string; labels []string; series []Series; at *int; o SplineOptions) ui.Element`
 
 Spline draws series as smooth curves through their points.
 
-### `StackedArea(c *ui.Context, label string; labels []string; series []Series; at *int; o StackedAreaOptions)`
+### `StackedArea(label string; labels []string; series []Series; at *int; o StackedAreaOptions) ui.Element`
 
 StackedArea piles filled series on each other.
 
-### `StackedBars(c *ui.Context, label string; labels []string; series []Series; at *int; o StackedBarsOptions)`
+### `StackedBars(label string; labels []string; series []Series; at *int; o StackedBarsOptions) ui.Element`
 
 StackedBars piles each series' bar per label.
 
-### `StepLine(c *ui.Context, label string; labels []string; series []Series; at *int; o StepLineOptions)`
+### `StepLine(label string; labels []string; series []Series; at *int; o StepLineOptions) ui.Element`
 
 StepLine draws series in steps.
 
-### `Stream(c *ui.Context, label string; labels []string; series []Series; at *int; o StreamOptions)`
+### `Stream(label string; labels []string; series []Series; at *int; o StreamOptions) ui.Element`
 
 Stream stacks areas around a center line.
 
-### `Streaming(c *ui.Context, label string; vs []float64; o StreamingOptions)`
+### `Streaming(label string; vs []float64; o StreamingOptions) ui.Element`
 
-Streaming scrolls its line left as values arrive.
+Streaming scrolls its line left as values arrive. vs is taken as a
 
-### `Sunburst(c *ui.Context, label string; roots []Node; at *int; o SunburstOptions)`
+### `Sunburst(label string; roots []Node; at *int; o SunburstOptions) ui.Element`
 
 Sunburst rings nested shares; at indexes nodes in order.
 
-### `Threshold(c *ui.Context, label string; labels []string; vs []float64; limit float64; at *int; o ThresholdOptions)`
+### `Threshold(label string; labels []string; vs []float64; limit float64; at *int; o ThresholdOptions) ui.Element`
 
 Threshold draws a line; points past limit turn danger.
 
-### `ToggleLegend(c *ui.Context, label string; labels []string; series []Series; hidden *[]bool; at *int; o ToggleLegendOptions)`
+### `ToggleLegend(label string; labels []string; series []Series; hidden *[]bool; at *int; o ToggleLegendOptions) ui.Element`
 
 ToggleLegend draws lines whose legend hides series by hidden.
 
-### `TreeDiagram(c *ui.Context, label string; roots []Node; at *int; o TreeDiagramOptions)`
+### `TreeDiagram(label string; roots []Node; at *int; o TreeDiagramOptions) ui.Element`
 
 TreeDiagram links nodes as boxes; at indexes nodes.
 
-### `Treemap(c *ui.Context, label string; roots []Node; at *int; o TreemapOptions)`
+### `Treemap(label string; roots []Node; at *int; o TreemapOptions) ui.Element`
 
 Treemap nests rectangles by value; at indexes nodes.
 
-### `Venn(c *ui.Context, label string; sets []string; counts []float64; at *int; o VennOptions)`
+### `Venn(label string; sets []string; counts []float64; at *int; o VennOptions) ui.Element`
 
 Venn overlaps 2 or 3 sets with region counts.
 
-### `Violin(c *ui.Context, label string; groups []Group; at *int; o ViolinOptions)`
+### `Violin(label string; groups []Group; at *int; o ViolinOptions) ui.Element`
 
 Violin mirrors each group's density.
 
-### `Waffle(c *ui.Context, label string; names []string; vs []float64; at *int; o WaffleOptions)`
+### `Waffle(label string; names []string; vs []float64; at *int; o WaffleOptions) ui.Element`
 
 Waffle fills a 10 by 10 grid by share.
 
-### `Waterfall(c *ui.Context, label string; labels []string; deltas []float64; at *int; o WaterfallOptions)`
+### `Waterfall(label string; labels []string; deltas []float64; at *int; o WaterfallOptions) ui.Element`
 
 Waterfall steps up and down to a total.
 
-### `WeekdayBars(c *ui.Context, label string; weeks []Series; at *int; o WeekdayBarsOptions)`
+### `WeekdayBars(label string; weeks []Series; at *int; o WeekdayBarsOptions) ui.Element`
 
 WeekdayBars sets each week's bar side by side per weekday.
 
-### `YearHeat(c *ui.Context, label string; start time.Time; counts []float64; at *int; o YearHeatOptions)`
+### `YearHeat(label string; start time.Time; counts []float64; at *int; o YearHeatOptions) ui.Element`
 
 YearHeat shades a cell per day from start.
 
-### `ZoomChart(c *ui.Context, label string; labels []string; series []Series; from *int; to *int; o ZoomChartOptions)`
+### `ZoomChart(label string; labels []string; series []Series; from *int; to *int; o ZoomChartOptions) ui.Element`
 
 ZoomChart shows from to to; a brush picks them.
 

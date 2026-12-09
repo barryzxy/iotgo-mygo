@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AllocationPart is one asset class share.
+// AllocationPart 是one asset class share。
 type AllocationPart struct {
 	Name  string
 	Share float64
 }
 
-// Allocation shows shares as a donut; hover lifts a class.
+// Allocation 显示shares as a donut；hover lifts a class.。
 func Allocation(label string, parts []AllocationPart) ui.Element {
 	c := ui.Current()
 	if label == "" || len(parts) == 0 {

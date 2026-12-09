@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VacuumState is where a robot vacuum is in its run.
+// VacuumState 表示扫地机运行阶段。
 type VacuumState int
 
 const (
@@ -21,13 +21,13 @@ const (
 	Returning
 )
 
-// VacuumOptions word the vacuum; States run docked to returning.
+// VacuumOptions 文案化扫地机；States 从 docked 到 returning。
 type VacuumOptions struct {
 	Room, Start, Dock, Battery string
 	States                     [3]string
 }
 
-// Vacuum starts and docks a robot vacuum; cue Tap.
+// Vacuum 启动并回充扫地机；cue Tap。
 func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || state == nil || *state < Docked || *state > Returning || !(battery >= 0 && battery <= 1) {
@@ -52,15 +52,15 @@ func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) u
 	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
-			// The tile takes its tint and lit state as bindings, so a state
-			// change tints it in place.
+			// tile 以 binding 取 tint 与 lit，状态
+			// 变化时原位变色。
 			tile("bot", func() style.Color { return inks[stateSig.Get()] }, t.Space(10),
 				func() bool { return stateSig.Get() != Docked })
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.25))).Children(func() {
 				ui.Text(name).Style(style.FontSize(t.Rem(0.9)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
-					// The word re-arrives on every state change: Dynamic re-runs the subtree
-					// when the signal it reads fires, replaying the entrance animation.
+					// 状态变时文字再入场：Dynamic 重跑子树，
+					// 所读 signal 触发时重放入场动画。
 					ui.Dynamic(func() {
 						st := stateSig.Get()
 						kit.Arrive(ui.Text(o.States[st]).Style(style.FontSize(t.Rem(0.74)), style.FontWeight(style.Bold), style.TextColor(inks[st]), style.NoShrink(true)), style.Transform{Y: t.Space(1)}, 0).Key(st)
@@ -76,8 +76,8 @@ func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) u
 			})
 		})
 		floor := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(24)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.6)))
-		// The sweep loop only runs while cleaning; a stopped loop asks for no frames,
-		// so an idle vacuum doesn't keep the window redrawing.
+		// 清扫环仅在清扫时运行；停止则不索要帧，
+		// 空闲扫地机不会持续重绘窗口。
 		sweep := ui.Loop(9*time.Second, ui.Linear)
 		orbit := func(st VacuumState) {
 			if st == Cleaning {
@@ -90,13 +90,13 @@ func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) u
 		orbit(*state)
 		ui.Watch(stateSig.Get, func(v, _ VacuumState) { orbit(v) })
 		home := ui.AnimateTo(func() float32 { return unit(stateSig.Get() != Cleaning) }, ui.Animation{Duration: 1200 * time.Millisecond, Ease: ui.EaseInOut})
-		// The body ink follows the state with a colour tween instead of a rebuild.
+		// 正文墨色用颜色补间跟状态，而非重建。
 		ink := ui.AnimateColorTo(func() style.Color { return inks[stateSig.Get()] }, ui.Snappy)
 		floor.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			pad, rr := t.Space(3), t.Space(2.5)
 			dock := ui.Rect{X: r.X + pad, Y: r.Y + r.H - pad - rr, W: rr * 2, H: rr}
 			p.Fill(dock, style.Palette.Border, t.Space(0.5))
-			// A lawnmower path: four passes across and back.
+			// 割草机路径：来回四趟。
 			lane := float64(sweep.Get()) * 4
 			pass := math.Floor(lane)
 			f := float32(lane - pass)
@@ -114,9 +114,9 @@ func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) u
 			p.FillPath(ring(x, yy-rr*0.45, rr*0.22), ink.Get())
 		}))
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
-			// ok is a binding so the button greys out the moment the run
-			// state moves on. Disabled reads its value inverted - the
-			// button is off while ok is false - hence the negation here.
+			// ok 为 binding，运行
+			// 状态一变按钮即灰。Disabled 读反值——
+			// ok 为 false 时按钮关闭，故此处取反。
 			act := func(label, mark string, ok func() bool, next VacuumState) {
 				b := kit.Press(ui.ButtonBase().Label(label).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(t.Space(2), t.Space(3)), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Disabled(func() bool { return !ok() })).Key(label)
 				hover := wireHover(b)

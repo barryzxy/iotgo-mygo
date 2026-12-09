@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UsersOptions word the card.
+// UsersOptions 文案化card。
 type UsersOptions struct{ Title string }
 
 // Users charts active users as bars; hover shows a day.

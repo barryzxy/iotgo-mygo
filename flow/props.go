@@ -6,8 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NodeRef is a node as the app's callbacks see it: what it is, and where
-// it sits in the screen's own units.
+// NodeRef 是应用回调所见的节点：是什么，在画面单位中何处。
 type NodeRef struct {
 	ID    string
 	Title string
@@ -20,47 +19,33 @@ func nodeRefOf(n Node) NodeRef {
 	return NodeRef{ID: n.ID, Title: n.Title, Shape: n.Shape, Box: n.Box, Tag: n.Tag}
 }
 
-// LinkRef is a pipe as the app's callbacks see it: the link itself, and
-// where on it the operator pointed, in the screen's own units. A branch
-// that runs through the same place twice is told apart by that place.
+// LinkRef 是应用回调所见的管线：连线本身及操作员所指的画面单位位置。
+// 同处经过两次的支路按该位置区分。
 type LinkRef struct {
 	Link Link
 	At   Point
 }
 
-// ViewOptions is what an operator may do to the screen, and how far. Its
-// zero value lets nothing: a screen shown read-only in a fixed frame asks
-// for none of it.
+// ViewOptions 是操作员可对画面做的及限度。零值禁止一切：固定框只读显示不需任何项。
 type ViewOptions struct {
-	// EnableZoom adds the buttons that make the screen larger or smaller.
+	// EnableZoom 添加放大缩小按钮。
 	EnableZoom bool
-	// EnablePan lets the pointer drag the screen around, and leaves the
-	// canvas free to scroll by wheel and trackpad.
+	// EnablePan 允许指针拖拽画面，画布可用滚轮与触控板滚动。
 	EnablePan bool
-	// ShowFitButton adds the button that draws the whole screen at once.
+	// ShowFitButton 添加一次显示整屏的按钮。
 	ShowFitButton bool
-	// EnableHistory adds the two ways to roll the screen back and forth, the
-	// buttons and the keys. It promises nothing on its own: only a screen
-	// that has been through ResetHistory, or committed a change, has a state
-	// to roll to. A wall screen is not being laid out, and an operator has
-	// nothing there to undo.
+	// EnableHistory 添加前进后退（按钮与键）。本身不承诺：仅经 ResetHistory 或 Commit 的画面有可退状态。
+	// 墙面画面未在编排，操作员无物可撤销。
 	EnableHistory bool
-	// EnableMinimap floats the whole screen at the canvas's far corner from
-	// its toolbar, and a press on it moves the canvas there. A screen read
-	// off a wall shows the whole of itself already, so it wants none.
+	// EnableMinimap 在画布远离工具栏的角浮动整屏缩略图，点击可跳转。墙面已显全屏，不需此项。
 	EnableMinimap bool
-	// ShowPorts squares the two ends of every pipe, so a screen being laid
-	// out shows where its leads plug in. A wall screen leaves them off: an
-	// operator reads the plant, not how it is wired.
+	// ShowPorts 为每条管线两端画方口，编排时显示引线插位。墙面隐藏：操作员读设备而非接线。
 	ShowPorts bool
-	// MinZoom and MaxZoom bound the zoom, and ZoomStep is how much a press
-	// of a button takes, as a factor of what it is. Left alone they are
-	// 0.2, 4 and 1.4.
+	// MinZoom、MaxZoom 限制缩放；ZoomStep 为按钮每按一次的倍率因子。默认 0.2、4、1.4。
 	MinZoom  float32
 	MaxZoom  float32
 	ZoomStep float32
-	// StaleAfter is how old a value may be before the screen shows it as
-	// nothing rather than as what it was.
+	// StaleAfter 为值可陈旧多久，超则显示为无而非旧值。
 	StaleAfter time.Duration
 }
 
@@ -85,65 +70,42 @@ func (o ViewOptions) step() float32 {
 	return 1.4
 }
 
-// DiagramProps is everything a screen shows with: what to draw, where its
-// values come from, what the operator may do to it, and what the app wants
-// to hear back.
+// DiagramProps 是显示画面所需的全部：画什么、值从何来、操作员能做什么、应用要听什么。
 type DiagramProps struct {
-	// Doc is the screen. A nil one shows an empty canvas rather than
-	// panic, so a view built before the screen has loaded has something to
-	// be.
+	// Doc 为画面。nil 显示空画布不 panic，加载前也有可构建视图。
 	Doc *Doc
-	// Palette is the screen's colors and measures; nil takes the theme's.
+	// Palette 为颜色与度量；nil 用 theme。
 	Palette *Palette
-	// Resolver answers for a tag as the screen builds. Values is what the
-	// app pushed and reads ahead of it; neither is what the screen draws
-	// inside a paint.
+	// Resolver 在构建时为 tag 作答。Values 为应用推送并先于读取的快照；二者皆非 paint 内绘制。
 	Resolver Resolver
 	Values   Snapshot
-	// View is where the zoom, the pan and the choice live. The app keeps
-	// it, and a nil one gives a screen that remembers nothing between
-	// builds.
+	// View 保存 zoom、pan 与选择。应用持有；nil 则构建间无记忆。
 	View *View
-	// Options is what the operator may do to the screen.
+	// Options 为操作员可对画面做的。
 	Options ViewOptions
-	// OnNodeClick takes the node the pointer chose, and OnNodeHover the
-	// one it came onto or left, over telling which. A node chosen with the
-	// keyboard is the same call: the nodes take the focus in turn and
-	// answer Enter as they answer a press.
+	// OnNodeClick 为指针所选节点；OnNodeHover 为进入或离开者，经 over 区分。
+	// 键盘选中节点同一调用：节点轮流聚焦，Enter 同按。
 	OnNodeClick func(NodeRef)
 	OnNodeHover func(NodeRef, bool)
-	// OnLinkClick takes the pipe the pointer chose, where the pipes are
-	// stroked rather than stood on, so an app can open the thing a line
-	// runs between. A part of the plant painted there is what the operator
-	// aimed at and keeps its own click, and a release that strayed is the
-	// end of a pan rather than a choice.
-	// Without it a pipe is only ever a
-	// picture.
+	// OnLinkClick 为指针所选管线，管线是描边非站立，应用可打开线间对象。
+	// 该处绘制的设备部件有自己点击；滑移释放是平移结束而非选择。无此项管线仅是图。
 	OnLinkClick func(LinkRef)
-	// Tooltip is what a node says about itself when the pointer waits on
-	// it; nil says nothing. Its text is the app's to translate.
+	// Tooltip 为指针悬停时节点自述；nil 无提示。文案由应用翻译。
 	Tooltip func(Node) string
-	// Labels are the words the screen itself reads out: the states, the
-	// marks and the toolbar. Its zero value speaks English, so an app that
-	// translates everything else may leave this out entirely.
+	// Labels 为画面自读的词：状态、标记、工具栏。零值英文，全译应用可省略。
 	Labels Labels
-	// Change runs after the screen moved of its own accord, which today
-	// means an undo or a redo: the document belongs to the app, so the app
-	// refreshes what it shows beside the canvas. Without it the screen still
-	// redraws, and only a panel is left out of date.
+	// Change 在画面自行移动后运行，今指 undo/redo：文档属应用，故刷新画布旁面板。无此项仍重绘，仅旁面板可能过期。
 	Change func()
 }
 
-// Diagram shows a screen as a native component: one call in the app's own
-// view, filling what the layout gives it.
+// Diagram 以原生组件显示画面：应用视图中一次调用，填满布局所给空间。
 //
-//	flow.Diagram(c, flow.DiagramProps{
-//		Doc: a.transmitter, Resolver: a.tags.Value, View: &a.diagramView,
-//		Options: flow.ViewOptions{EnableZoom: true, EnablePan: true},
+//	flow.Diagram(c, flow.DiagramProps{ // 调用示例
+//		Doc: a.transmitter, Resolver: a.tags.Value, View: &a.diagramView, // 数据与视图
+//		Options: flow.ViewOptions{EnableZoom: true, EnablePan: true}, // 允许缩放平移
 //	})
 //
-// It returns an element, which the app must not keep: only its Doc, its
-// View and its handles outlive the build.
+// 返回元素，应用不得持有：仅 Doc、View 与句柄存活于构建之后。
 func Diagram(props DiagramProps) ui.Element {
 	return newScreen(props).build()
 }

@@ -10,8 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// symbol is a screen's symbol read from its path data: the commands it is
-// written with, in the data's own units.
+// symbol 是从路径数据读出的画面符号：命令序列，单位与数据一致。
 type symbol struct {
 	cmds []symCmd
 	box  Box
@@ -27,19 +26,16 @@ const (
 	symClose
 )
 
-// symCmd is one command and the one to three points it names.
+// symCmd 是一条命令及其一至三个点。
 type symCmd struct {
 	op  symOp
 	pts [3]Point
 }
 
-// Box is the range the data covers, which a screen that names no SVGBox for
-// its symbol is drawn in.
+// Box 返回数据覆盖范围；未指定 SVGBox 的符号按此绘制。
 func (s *symbol) Box() Box { return s.box }
 
-// into writes the symbol into dst, mapped into the rect it is drawn in. A
-// Draw runs again for every frame, and this is a handful of calls; the data
-// itself is read once, in symbolPath.
+// into 将符号写入 dst 并映射进绘制矩形。Draw 每帧重跑但仅少量调用；数据在 symbolPath 只读一次。
 func (s *symbol) into(dst *ui.Path, f fit) *ui.Path {
 	for _, c := range s.cmds {
 		switch c.op {
@@ -65,12 +61,7 @@ func (s *symbol) into(dst *ui.Path, f fit) *ui.Path {
 	return dst
 }
 
-// near is where the drawn art comes closest to x,y once the symbol is mapped
-// into the rect it is drawn in, so a
-// lamp can be set on the line art rather
-// than in the empty corner its bounding box leaves. A straight run answers
-// by projection; a bend is walked over a dozen short runs, which is near
-// enough to say where its ink is.
+// near 返回符号映射进矩形后墨迹最靠近 (x,y) 的点，使灯落在线稿上而非外框空角。直线用投影，曲线分十二小段逼近。
 func (s *symbol) near(f fit, x, y float32) (float32, float32) {
 	const steps = 12
 	outX, outY, best := x, y, float32(math.MaxFloat32)
@@ -141,13 +132,10 @@ func (s *symbol) near(f fit, x, y float32) (float32, float32) {
 	return outX, outY
 }
 
-// symbols caches the path data a screen's symbols are written in, read
-// once: a Draw runs again for every frame, and a screen may show dozens of
-// the same antenna.
+// symbols 缓存符号路径数据，只解析一次：Draw 每帧重跑，同屏可绘大量相同天线。
 var symbols sync.Map // string -> *symbol
 
-// symbolPath reads path data the first time a screen asks for it and
-// returns nil for data that will not parse.
+// symbolPath 首次请求时读路径数据，无法解析则返回 nil。
 func symbolPath(d string) *symbol {
 	if d == "" {
 		return nil
@@ -164,18 +152,13 @@ func symbolPath(d string) *symbol {
 	return sym
 }
 
-// symbolOK reports whether path data can be drawn, for a screen's
-// validation.
+// symbolOK 报告路径数据是否可绘制，供画面 Validate。
 func symbolOK(d string) bool { return d != "" && symbolPath(d) != nil }
 
-// symCommands are the letters path data is made of. Arcs are among them only
-// so they can be turned down: a ui.Path
-// has no arc, and half an antenna is
-// worse than none.
+// symCommands 为路径数据所含字母。含弧只为能拒绝：ui.Path 无弧，半根天线不如没有。
 const symCommands = "MmLlHhVvCcSsQqTtZzAa"
 
-// parseSymbol reads path data as an SVG's d attribute writes it, absolute
-// or relative, with the letters a repeated set of parameters leaves out.
+// parseSymbol 按 SVG d 属性规则读路径，支持绝对/相对及省略重复命令字母。
 func parseSymbol(d string) (*symbol, error) {
 	r := &symReader{s: d}
 	out := &symbol{}
@@ -190,7 +173,7 @@ func parseSymbol(d string) (*symbol, error) {
 			return nil, fmt.Errorf("flow: symbol path data holds an arc, which a path cannot draw")
 		}
 		rel := c >= 'a'
-		up := c &^ 0x20 // the letter's case is all that says relative
+		up := c &^ 0x20 // 大小写区分相对命令
 		last = c
 		if up == 'Z' {
 			out.cmds = append(out.cmds, symCmd{op: symClose})
@@ -203,8 +186,7 @@ func parseSymbol(d string) (*symbol, error) {
 				return nil, err
 			}
 			if done {
-				// A command with nothing after it is a screen that was
-				// cut off, not a symbol: say so rather than draw half.
+				// 命令后无数表示数据被截断，应报错而非画半幅。
 				if sets == 0 {
 					return nil, fmt.Errorf("flow: symbol path data has a %c with no numbers after it", c)
 				}
@@ -215,7 +197,7 @@ func parseSymbol(d string) (*symbol, error) {
 			pen, ctrl = next, bend
 			if sub == 'M' {
 				start = pen
-				sub = 'L' // the sets an M needs no letter for are lines
+				sub = 'L' // M 之后省略的重复命令视为 L
 			}
 		}
 	}
@@ -229,7 +211,7 @@ func parseSymbol(d string) (*symbol, error) {
 	return out, nil
 }
 
-// symbolBox is the range a symbol's points cover.
+// symbolBox 为符号点覆盖的范围。
 func symbolBox(cmds []symCmd) Box {
 	var x0, y0, x1, y1 float32 = math.MaxFloat32, math.MaxFloat32, -math.MaxFloat32, -math.MaxFloat32
 	for _, c := range cmds {
@@ -241,8 +223,7 @@ func symbolBox(cmds []symCmd) Box {
 	return Box{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
 }
 
-// symPoints is how many of a command's points mean something: the rest of
-// its array is left over from the command before.
+// symPoints 为命令有效点数，数组余量来自上一命令。
 func symPoints(op symOp) int {
 	switch op {
 	case symCube:
@@ -253,17 +234,16 @@ func symPoints(op symOp) int {
 	return 1
 }
 
-// mirror is the control point a smooth curve (S, T) starts from: the one the
-// command before ended with, turned around the pen.
+// mirror 为平滑曲线 S/T 的起控点：上一命令末控点关于笔点镜像。
 func mirror(ctrl, pen Point) Point { return Point{2*pen.X - ctrl.X, 2*pen.Y - ctrl.Y} }
 
-// symReader walks path data one command and one number at a time.
+// symReader 逐命令、逐数字遍历路径数据。
 type symReader struct {
 	s string
 	i int
 }
 
-// space steps over the separators path data allows between its numbers.
+// space 跳过路径数据允许的数字间分隔符。
 func (r *symReader) space() {
 	for r.i < len(r.s) {
 		switch r.s[r.i] {
@@ -275,9 +255,7 @@ func (r *symReader) space() {
 	}
 }
 
-// command returns the letter of the next command. ok says there is one to
-// read; a number where a command should be repeats the last letter, which
-// the sets after the first leave out.
+// command 返回下一命令字母。ok 表示可读；该有字母却是数字则重复上一字母（省略写法）。
 func (r *symReader) command(last byte) (byte, bool) {
 	r.space()
 	if r.i >= len(r.s) {
@@ -290,8 +268,7 @@ func (r *symReader) command(last byte) (byte, bool) {
 	return last, last != 0
 }
 
-// hasNumber says whether a number starts here, which is how a command knows
-// its parameters have run out.
+// hasNumber 报告此处是否开始数字，供命令判断参数是否读完。
 func (r *symReader) hasNumber() bool {
 	if r.i >= len(r.s) {
 		return false
@@ -300,8 +277,7 @@ func (r *symReader) hasNumber() bool {
 	return c >= '0' && c <= '9' || c == '.' || c == '+' || c == '-'
 }
 
-// number reads one SVG number, which may follow the one before it with no
-// more than a sign or a point between them: "1.5-2" is two.
+// number 读一个 SVG 数字；可与前一数仅隔符号或小数点相连，如 "1.5-2" 为两个数。
 func (r *symReader) number() (float32, bool) {
 	r.space()
 	start := r.i
@@ -343,7 +319,7 @@ func (r *symReader) number() (float32, bool) {
 	return float32(v), true
 }
 
-// need reads a number a command cannot go on without.
+// need 读取命令不可或缺的数字。
 func (r *symReader) need(up byte) (float32, error) {
 	v, ok := r.number()
 	if !ok {
@@ -352,16 +328,13 @@ func (r *symReader) need(up byte) (float32, error) {
 	return v, nil
 }
 
-// set reads one set of a command's parameters and returns the command it
-// makes, where its pen ends and the control point a smooth curve after it
-// mirrors. done says the numbers for the command ran out.
+// set 读命令的一组参数，返回命令、笔终点及后续平滑曲线镜像用控点。done 表示该命令数字已尽。
 func (r *symReader) set(up byte, pen, ctrl Point, rel bool) (cmd symCmd, next, bend Point, done bool, err error) {
 	r.space()
 	if !r.hasNumber() {
 		return cmd, next, bend, true, nil
 	}
-	// at puts one number where it belongs: moved by the pen for a relative
-	// command, in place otherwise.
+	// at 将数值放到正确坐标：相对命令加笔点，绝对命令直接用。
 	at := func(v, base float32) float32 {
 		if rel {
 			return base + v
@@ -452,8 +425,7 @@ func (r *symReader) set(up byte, pen, ctrl Point, rel bool) (cmd symCmd, next, b
 	return cmd, next, bend, false, nil
 }
 
-// pathLen is the length of a polyline in the screen's units, which says how
-// far a flow has to run and how long its dashes are.
+// pathLen 为折线在画面单位中的长度，决定流动距离与虚线尺度。
 func pathLen(pts []Point) float32 {
 	var total float32
 	for i := 1; i < len(pts); i++ {

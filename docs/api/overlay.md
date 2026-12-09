@@ -4,201 +4,195 @@
 
 ## 组件
 
-### `ActionSheet(c *ui.Context, title string; actions []MenuItem; chosen *int; open *bool; o ActionSheetOptions)`
+### `ActionSheet(title string; actions []MenuItem; chosen *int; open *bool; o ActionSheetOptions) ui.Element`
 
 ActionSheet is a bottom list of actions with Cancel.
 
-### `AlertDialog(c *ui.Context, title string; message string; open *bool; o AlertDialogOptions)`
+### `AlertDialog(title string; message string; open *bool; o AlertDialogOptions) ui.Element`
 
 AlertDialog shows a title and message over action buttons, like
 
-### `AnchorMenu(c *ui.Context, trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool)`
+### `AnchorMenu(trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool) ui.Element`
 
 AnchorMenu opens a menu list under a trigger the caller built.
 
-```go
-trigger := button.Button(c, "Device", button.ButtonOptions{Variant: button.ButtonQuiet})
-menu := []overlay.MenuItem{{Label: "Export", Icon: "download"}, {Label: "Wipe", Icon: "trash", Disabled: true}}
-overlay.AnchorMenu(c, trigger, "Device", menu, &a.picked, &a.open)
-```
+### `BottomSheet(title string; open *bool; snap *int; o BottomSheetOptions; content func()) ui.Element`
 
-### `BottomSheet(c *ui.Context, title string; open *bool; snap *int; o BottomSheetOptions; content func())`
+BottomSheet is an in-window panel dragged between snap heights, or down to
 
-BottomSheet is dragged between snap heights, or down to close.
-
-### `BusyVeil(c *ui.Context, busy bool; message string; content func())`
+### `BusyVeil(busy *ui.Signal[bool]; message string; content func()) ui.Element`
 
 BusyVeil covers content with a spinner and message while busy.
 
-### `CalloutPopover(c *ui.Context, anchor ui.Element; open *bool; tone feedback.Tone; title string; text string)`
+### `CalloutPopover(anchor ui.Element; open *bool; tone feedback.Tone; title string; text string) ui.Element`
 
 CalloutPopover is a popover edged in a tone.
 
-### `Coachmark(c *ui.Context, anchor ui.Element; title string; text string; open *bool; o CoachmarkOptions)`
+### `Coachmark(anchor ui.Element; title string; text string; open *bool; o CoachmarkOptions) ui.Element`
 
 Coachmark is one tip at a pulsing anchor.
 
-### `CommandPalette(c *ui.Context, label string; commands []MenuItem; chosen *int; open *bool; o CommandPaletteOptions)`
+### `CommandPalette(label string; commands []MenuItem; chosen *int; open *bool; o CommandPaletteOptions) ui.Element`
 
 CommandPalette opens on Cmd+K and filters commands as typed.
 
-### `ConfirmDialog(c *ui.Context, title string; text string; open *bool; o ConfirmDialogOptions)`
+### `ConfirmDialog(title string; text string; open *bool; o ConfirmDialogOptions) ui.Element`
 
 ConfirmDialog asks with a title, text, Cancel and Confirm.
 
-### `ConfirmPopover(c *ui.Context, anchor ui.Element; open *bool; o ConfirmPopoverOptions)`
+### `ConfirmPopover(anchor ui.Element; open *bool; o ConfirmPopoverOptions) ui.Element`
 
 ConfirmPopover asks to confirm; yes reports Yes.
 
-### `ContextMenu(c *ui.Context, label string; target ui.Element; list []MenuItem; chosen *int; open *bool)`
+### `ContextMenu(label string; target ui.Element; list []MenuItem; chosen *int; open *bool) ui.Element`
 
 ContextMenu opens a styled menu where target is right-clicked.
 
-### `DangerDialog(c *ui.Context, title string; text string; open *bool; o DangerDialogOptions)`
+### `DangerDialog(title string; text string; open *bool; o DangerDialogOptions) ui.Element`
 
 DangerDialog confirms a destructive action in the danger color.
 
-### `Drawer(c *ui.Context, title string; open *bool; o DrawerOptions; content func())`
+### `Drawer(title string; open *bool; o DrawerOptions; content func()) ui.Element`
 
 Drawer is a side panel sliding in from the end.
 
-### `DropOverlay(c *ui.Context, files *[]string; o DropOverlayOptions; content func())`
+### `DropOverlay(files *[]string; o DropOverlayOptions; content func()) ui.Element`
 
 DropOverlay veils content while files drag over it.
 
-### `EmojiPicker(c *ui.Context, label string; groups []EmojiGroup; chosen *string; o EmojiPickerOptions)`
+### `EmojiPicker(label string; groups []EmojiGroup; chosen *string; o EmojiPickerOptions) ui.Element`
 
 EmojiPicker is a searchable grid of emoji by group.
 
-### `FeedbackWidget(c *ui.Context, text *string; open *bool; o FeedbackWidgetOptions)`
+### `FeedbackWidget(text *string; open *bool; o FeedbackWidgetOptions) ui.Element`
 
 FeedbackWidget is a round button opening a form.
 
-### `FloatingDialog(c *ui.Context, title string; open *bool; at *ui.Point; o FloatingDialogOptions; content func())`
+### `FloatingDialog(title string; open *bool; at *ui.Point; o FloatingDialogOptions; content func()) ui.Element`
 
 FloatingDialog is a titled card the pointer can drag anywhere over the page.
 
-### `FloatingPanel(c *ui.Context, title string; at *ui.Point; o FloatingPanelOptions; content func())`
+### `FloatingPanel(title string; at *ui.Point; o FloatingPanelOptions; content func()) ui.Element`
 
 FloatingPanel drags anywhere and springs back inside.
 
-### `FullscreenModal(c *ui.Context, title string; open *bool; o FullscreenModalOptions; content func())`
+### `FullscreenModal(title string; open *bool; o FullscreenModalOptions; content func()) ui.Element`
 
 FullscreenModal fills the window and slides up.
 
-### `HoverCard(c *ui.Context, label string; anchor ui.Element; content func())`
+### `HoverCard(label string; anchor ui.Element; content func()) ui.Element`
 
 HoverCard shows a card while anchor or card is hovered.
 
-### `InfoPopover(c *ui.Context, label string; text string; open *bool)`
+### `InfoPopover(label string; text string; open *bool) ui.Element`
 
 InfoPopover is an "i" button opening a short text.
 
-### `Inspector(c *ui.Context, title string; props []Prop; open *bool; o InspectorOptions)`
+### `Inspector(title string; props []Prop; open *bool; o InspectorOptions) ui.Element`
 
 Inspector is a right panel of properties; it slides in.
 
-### `Lightbox(c *ui.Context, label string; images []*ui.Bitmap; captions []string; at *int; open *bool; o LightboxOptions)`
+### `Lightbox(label string; images []*ui.Bitmap; captions []string; at *int; open *bool; o LightboxOptions) ui.Element`
 
 Lightbox shows images over a dark backdrop with arrows.
 
-### `LockOverlay(c *ui.Context, title string; locked *bool; o LockOverlayOptions; content func())`
+### `LockOverlay(title string; locked *bool; o LockOverlayOptions; content func()) ui.Element`
 
 LockOverlay blurs content under a locked panel until unlocked.
 
-### `MentionMenu(c *ui.Context, label string; field ui.Element; query string; people []string; chosen *int; open *bool; o MentionMenuOptions)`
+### `MentionMenu(label string; field ui.Element; query func() string; people []string; chosen *int; open *bool; o MentionMenuOptions) ui.Element`
 
-MentionMenu pops people matching query under the caller's field.
+MentionMenu pops people matching the query binding under the caller's field.
 
-### `Menu(c *ui.Context, label string; list []MenuItem; chosen *int; open *bool)`
+### `Menu(label string; list []MenuItem; chosen *int; open *bool) ui.Element`
 
 Menu is a button opening a styled list of items.
 
-### `MiniPlayer(c *ui.Context, title string; artist string; playing *bool; progress float32; o MiniPlayerOptions)`
+### `MiniPlayer(title string; artist string; playing *bool; progress float32; o MiniPlayerOptions) ui.Element`
 
 MiniPlayer is a floating play bar with progress.
 
-### `Modal(c *ui.Context, title string; open *bool; o ModalOptions; content func())`
+### `Modal(title string; open *bool; o ModalOptions; content func()) ui.Element`
 
 Modal is a titled dialog scaling in over a dim.
 
-### `NotificationPanel(c *ui.Context, label string; groups []NoticeGroup; open *bool; o NotificationPanelOptions)`
+### `NotificationPanel(label string; groups []NoticeGroup; open *bool; o NotificationPanelOptions) ui.Element`
 
 NotificationPanel is a bell opening grouped notices.
 
-### `Paywall(c *ui.Context, title string; text string; o PaywallOptions; content func())`
+### `Paywall(title string; text string; o PaywallOptions; content func()) ui.Element`
 
 Paywall blurs content under an upgrade card.
 
-### `PiPBox(c *ui.Context, label string; corner *int; o PiPBoxOptions; content func())`
+### `PiPBox(label string; corner *int; o PiPBoxOptions; content func()) ui.Element`
 
 PiPBox is thrown to a corner, 0 to 3.
 
-### `PopoverCard(c *ui.Context, anchor ui.Element; open *bool; content func())`
+### `PopoverCard(anchor ui.Element; open *bool; content func()) ui.Element`
 
 PopoverCard is an arrowed card scaling from its anchor.
 
-### `PreviewPane(c *ui.Context, label string; key int; o PreviewPaneOptions; content func())`
+### `PreviewPane(label string; key *int; o PreviewPaneOptions; content func()) ui.Element`
 
 PreviewPane shows the selected item; content cross-fades by key.
 
-### `PromptDialog(c *ui.Context, title string; value *string; open *bool; o PromptDialogOptions)`
+### `PromptDialog(title string; value *string; open *bool; o PromptDialogOptions) ui.Element`
 
 PromptDialog asks for one line; value changes only on submit.
 
-### `QuickView(c *ui.Context, anchor ui.Element; title string; open *bool; o QuickViewOptions; content func())`
+### `QuickView(anchor ui.Element; title string; open *bool; o QuickViewOptions; content func()) ui.Element`
 
 QuickView is a preview card scaling up over its anchor.
 
-### `RenameDialog(c *ui.Context, title string; name *string; open *bool; o RenameDialogOptions)`
+### `RenameDialog(title string; name *string; open *bool; o RenameDialogOptions) ui.Element`
 
 RenameDialog edits a name, its stem selected.
 
-### `RichTooltip(c *ui.Context, anchor ui.Element; title string; text string)`
+### `RichTooltip(anchor ui.Element; title string; text string) ui.Element`
 
 RichTooltip is a fading tooltip with title and text.
 
-### `SelectMenu(c *ui.Context, label string; options []string; chosen *int; open *bool; o SelectMenuOptions)`
+### `SelectMenu(label string; options []string; chosen *int; open *bool; o SelectMenuOptions) ui.Element`
 
 SelectMenu is a button opening a searchable list of choices.
 
-### `SessionTimeout(c *ui.Context, deadline time.Time; open *bool; o SessionTimeoutOptions)`
+### `SessionTimeout(deadline *time.Time; open *bool; o SessionTimeoutOptions) ui.Element`
 
-SessionTimeout counts down to deadline; it closes itself at zero.
+SessionTimeout counts down to deadline; it closes itself at zero. The host
 
-### `ShareSheet(c *ui.Context, title string; link string; targets []ShareTarget; chosen *int; open *bool; o ShareSheetOptions)`
+### `ShareSheet(title string; link string; targets []ShareTarget; chosen *int; open *bool; o ShareSheetOptions) ui.Element`
 
 ShareSheet offers targets and a link to copy.
 
-### `SheetStack(c *ui.Context, titles []string; depth *int; page func(i int); o SheetStackOptions)`
+### `SheetStack(titles []string; depth *int; page func(i int); o SheetStackOptions) ui.Element`
 
 SheetStack stacks depth sheets, lower ones scaled back.
 
-### `ShortcutSheet(c *ui.Context, title string; groups []ShortcutGroup; open *bool; o ShortcutSheetOptions)`
+### `ShortcutSheet(title string; groups []ShortcutGroup; open *bool; o ShortcutSheetOptions) ui.Element`
 
 ShortcutSheet lists shortcuts by group in a dialog.
 
-### `SlashMenu(c *ui.Context, label string; field ui.Element; query string; commands []MenuItem; chosen *int; open *bool; o SlashMenuOptions)`
+### `SlashMenu(label string; field ui.Element; query func() string; commands []MenuItem; chosen *int; open *bool; o SlashMenuOptions) ui.Element`
 
 SlashMenu pops icon commands under the caller's field.
 
-### `SpotlightSearch(c *ui.Context, label string; groups []ResultGroup; chosen *[2]int; open *bool; o SpotlightSearchOptions)`
+### `SpotlightSearch(label string; groups []ResultGroup; chosen *[2]int; open *bool; o SpotlightSearchOptions) ui.Element`
 
 SpotlightSearch is a large centered search with grouped results.
 
-### `StepDialog(c *ui.Context, title string; steps []string; step *int; open *bool; page func(i int); o StepDialogOptions)`
+### `StepDialog(title string; steps []string; step *int; open *bool; page func(i int); o StepDialogOptions) ui.Element`
 
 StepDialog pages through steps; page builds step i.
 
-### `TopSheet(c *ui.Context, title string; open *bool; o TopSheetOptions; content func())`
+### `TopSheet(title string; open *bool; o TopSheetOptions; content func()) ui.Element`
 
 TopSheet is a panel dropping from the top.
 
-### `Tour(c *ui.Context, label string; anchors []ui.Element; steps []TourStep; step *int; open *bool; o TourOptions)`
+### `Tour(label string; anchors []ui.Element; steps []TourStep; step *int; open *bool; o TourOptions) ui.Element`
 
 Tour spotlights anchors in turn, a card under each.
 
-### `WhatsNew(c *ui.Context, title string; features []Feature; page *int; open *bool; o WhatsNewOptions)`
+### `WhatsNew(title string; features []Feature; page *int; open *bool; o WhatsNewOptions) ui.Element`
 
 WhatsNew pages through new features in a modal.
 
@@ -208,35 +202,35 @@ WhatsNew pages through new features in a modal.
 
 ### `type AlertDialogOptions { Buttons []string (Buttons lists the actions, left to right; "OK" when empty.); Destructive bool (Destructive marks the last button in the danger color.); OnChosen func(index int) (OnChosen receives the index tapped, 0-based.) }`
 
-### `type BottomSheetOptions { Heights []float32 (Heights are snap heights, rising; nil gives two.) }`
+### `type BottomSheetOptions { Heights []float32 }`
 
-### `type CoachmarkOptions { GotIt string (GotIt names the dismiss button.) }`
+### `type CoachmarkOptions { GotIt string }`
 
-### `type CommandPaletteOptions { Empty string (Empty shows when no command matches.) }`
+### `type CommandPaletteOptions { Empty string }`
 
-### `type ConfirmDialogOptions { Cancel, Confirm string }`
+### `type ConfirmDialogOptions { Cancel, Confirm string; Confirmed func() (Confirmed runs as the confirm button is clicked, before the dialog) }`
 
-### `type ConfirmPopoverOptions { Question, Yes, No string }`
+### `type ConfirmPopoverOptions { Question, Yes, No string; OnYes func() (OnYes runs as the user confirms, before the panel closes. 1.0 的 OnClick) }`
 
-### `type DangerDialogOptions { Cancel, Confirm string }`
+### `type DangerDialogOptions { Cancel, Confirm string; Confirmed func() (Confirmed runs as the confirm button is clicked, before the dialog); Closed func() (Closed runs when the panel came down, confirmed or not — the cleanup) }`
 
 ### `type DrawerOptions { Close string (Close names the close button.) }`
 
-### `type DropOverlayOptions { Text string (Text shows on the veil.) }`
+### `type DropOverlayOptions { Text string }`
 
 ### `type Emoji { Char, Name string }`
 
 ### `type EmojiGroup { Title string; Emoji []Emoji }`
 
-### `type EmojiPickerOptions { Empty string (Empty shows when search finds nothing.) }`
+### `type EmojiPickerOptions { Empty string }`
 
 ### `type Feature { Icon, Title, Text string }`
 
-### `type FeedbackWidgetOptions { Label, Title, Placeholder, Send string }`
+### `type FeedbackWidgetOptions { Label, Title, Placeholder, Send string; OnSend func(text string) (OnSend runs as the user sends, with what the field holds, before the) }`
 
-### `type FloatingDialogOptions { Close string (Close names the close button.); Width float32 (Width is the panel width; the theme's cap when zero.); MaxHeight float32 (MaxHeight caps the body; the theme's when zero.) }`
+### `type FloatingDialogOptions { Close string; Width float32; MaxHeight float32 }`
 
-### `type FloatingPanelOptions { Height float32 (Height is the area's height; zero gives the default.) }`
+### `type FloatingPanelOptions { Height float32 }`
 
 ### `type FullscreenModalOptions { Close string (Close names the close button.) }`
 
@@ -250,9 +244,11 @@ WhatsNew pages through new features in a modal.
 
 ### `type MenuItem { Label, Icon, Keys, Group string; Disabled bool }`
 
+### `type MenuState { open bool }`
+
 ### `type MiniPlayerOptions { Play, Pause string }`
 
-### `type ModalOptions { Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.); KeepOpen bool (KeepOpen holds the dialog up when a click on the dim would put it) }`
+### `type ModalOptions { Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.); KeepOpen bool (KeepOpen holds the dialog up when a click on the dim would put it); Closed func() (Closed runs when the panel came down, by any of the ways down. A) }`
 
 ### `type Notice { Title, Text string; Unread bool }`
 
@@ -260,31 +256,31 @@ WhatsNew pages through new features in a modal.
 
 ### `type NotificationPanelOptions { Empty string (Empty shows when there are no notices.) }`
 
-### `type PaywallOptions { Upgrade string }`
+### `type PaywallOptions { Upgrade string; OnUpgrade func() (OnUpgrade runs as the user takes the upgrade. 1.0 的 OnClick 是一个槽位，) }`
 
-### `type PiPBoxOptions { Height float32 (Height is the area's height; zero gives the default.) }`
+### `type PiPBoxOptions { Height float32 }`
 
-### `type PreviewPaneOptions { Empty string (Empty shows while nothing is selected.) }`
+### `type PreviewPaneOptions { Empty string }`
 
-### `type PromptDialogOptions { Label, Cancel, Submit string }`
+### `type PromptDialogOptions { Label, Cancel, Submit string; Submitted func() (Submitted runs when the value landed in the host's pointer, on the); Closed func() (Closed runs when the panel came down, submitted or not — the same) }`
 
 ### `type Prop { Name, Value string }`
 
 ### `type QuickViewOptions { Close string (Close names the close button.) }`
 
-### `type RenameDialogOptions { Label, Cancel, Save string }`
+### `type RenameDialogOptions { Label, Cancel, Save string; Submitted func() (Submitted runs when the draft landed in the host's name, on the); Closed func() (Closed runs when the panel came down, submitted or not: a host that) }`
 
 ### `type ResultGroup { Title string; Results []string }`
 
-### `type SelectMenuOptions { Placeholder, Search, Empty string (Placeholder shows while nothing is chosen; Empty when nothing matches.) }`
+### `type SelectMenuOptions { Placeholder, Search, Empty string }`
 
-### `type SessionTimeoutOptions { Title, Stay, Leave string; Text string (Text takes the seconds left.) }`
+### `type SessionTimeoutOptions { Title, Stay, Leave string; Text string (Text takes the seconds left.); OnStay, OnLeave func() (OnStay runs as the user stays, OnLeave as they sign out, before the panel) }`
 
 ### `type ShareSheetOptions { Copy, Copied string }`
 
 ### `type ShareTarget { Label, Icon string }`
 
-### `type SheetStackOptions { Close string (Close names each sheet's close button.) }`
+### `type SheetStackOptions { Close string }`
 
 ### `type Shortcut { Label string; Keys []string }`
 
@@ -294,7 +290,7 @@ WhatsNew pages through new features in a modal.
 
 ### `type SlashMenuOptions { Empty string (Empty shows when no command matches.) }`
 
-### `type SpotlightSearchOptions { Empty string (Empty shows when nothing matches.) }`
+### `type SpotlightSearchOptions { Empty string }`
 
 ### `type StepDialogOptions { Back, Next, Done string; Count string (Count formats the step and total.) }`
 

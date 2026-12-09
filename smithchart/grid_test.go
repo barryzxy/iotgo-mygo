@@ -7,16 +7,14 @@ import (
 	"testing"
 )
 
-// A ring is drawn so that a measurement can be read off it, which is only
-// true if every place on it reads back the value it is drawn for.
+// TestRingsReadBackWhatTheyAreNamed 环上任意点读回应与其标称阻/抗值一致。
 func TestRingsReadBackWhatTheyAreNamed(t *testing.T) {
 	for _, r := range DefaultResistance() {
 		c, ok := ResistanceRing(r)
 		if !ok {
 			t.Fatalf("no ring for a resistance of %v", r)
 		}
-		// Away from the point the circle touches the edge, where the open
-		// circuit is and no resistance at all is measured.
+		// 避开端点接沿处（开路点无量阻）。
 		for _, at := range []float64{math.Pi / 4, math.Pi / 2, math.Pi, 3 * math.Pi / 2, 7 * math.Pi / 4} {
 			g := c.At(at)
 			if !g.Inside() {
@@ -43,8 +41,7 @@ func TestRingsReadBackWhatTheyAreNamed(t *testing.T) {
 				t.Errorf("reactance %v's arc reads %v at %v", x, z.X, g)
 			}
 		}
-		// Its ends are where the disk keeps it: at the open circuit the arc
-		// starts, and at the edge it is numbered.
+		// 弧端起於开路、止于圆边内侧。
 		if start := a.At(0); !nearly(start.Re, 1) || !nearly(start.Im, 0) {
 			t.Errorf("reactance %v's arc begins at %v, not the open circuit", x, start)
 		}
@@ -54,11 +51,7 @@ func TestRingsReadBackWhatTheyAreNamed(t *testing.T) {
 	}
 }
 
-// A reactance circle's centre is always off the disk, so the piece of it the
-// chart keeps is the shorter of the two arcs between its crossings. Run the
-// other way about, the arc drawn is the one outside the chart - and the same
-// curve, the same ends and the same values read back from it, since a whole
-// circle is the locus of that reactance. Only the picture is wrong.
+// TestReactanceArcTakesTheShorterWayRound 电抗圆心在盘外，只绘盘内较短弧段。
 func TestReactanceArcTakesTheShorterWayRound(t *testing.T) {
 	for _, x := range DefaultReactance() {
 		a, _ := ReactanceRing(x)
@@ -66,8 +59,7 @@ func TestReactanceArcTakesTheShorterWayRound(t *testing.T) {
 		if math.Abs(sweep) >= math.Pi {
 			t.Errorf("reactance %v sweeps %v, which is no arc on the disk", x, sweep)
 		}
-		// An inductance is above the axis and a capacitance below it, which
-		// is the one thing a mirrored arc cannot be argued into.
+		// 感抗在轴上、容抗在轴下，不可镜像辩解。
 		for i := range 9 {
 			g := a.At(float64(i+1) / 10)
 			if g.Im*x <= 0 {
@@ -75,8 +67,7 @@ func TestReactanceArcTakesTheShorterWayRound(t *testing.T) {
 				break
 			}
 		}
-		// The middle of the arc is the furthest it reaches into the chart,
-		// and must be well inside rather than on the way round the back.
+		// 弧中点须深入盘内，非贴边绕背。
 		mid := a.At(0.5)
 		if m := mid.Magnitude(); m > 0.99 {
 			t.Errorf("reactance %v's arc turns through %v, off the edge of the disk", x, mid)
@@ -84,10 +75,7 @@ func TestReactanceArcTakesTheShorterWayRound(t *testing.T) {
 	}
 }
 
-// A path holds no arc command, so an arc is cut into up to four cubic
-// curves. The middle of each is where the circle it stands for says it
-// should be: a control point pushed the wrong way along the tangent bulges
-// the curve, and every ring in the grid would show it.
+// TestArcCurvesKeepToTheCircleTheyStandFor 弧切成至多四段三次贝塞尔，中点须贴圆。
 func TestArcCurvesKeepToTheCircleTheyStandFor(t *testing.T) {
 	check := func(cx, cy, r, from, sweep float64, name string) {
 		want := int(math.Ceil(math.Abs(sweep) / (math.Pi / 2)))
@@ -115,9 +103,7 @@ func TestArcCurvesKeepToTheCircleTheyStandFor(t *testing.T) {
 		c, _ := ResistanceRing(r)
 		check(c.CX, c.CY, c.R, 0, 2*math.Pi, formatValue(r))
 	}
-	// The disk's own edge is four curves apiece, which is as close as a path
-	// gets to a circle: it has to reach the radius it is stroked at, or every
-	// point read off the chart is a little way in from where it is painted.
+	// 圆边也分四段，描边半径须准确否则读点内缩。
 	var worst float64
 	forSeg(0, 0, 1, 0, 2*math.Pi, func(p0, c1, c2, p3 Gamma) {
 		for _, f := range []float64{0.2, 0.5, 0.8} {
@@ -129,22 +115,20 @@ func TestArcCurvesKeepToTheCircleTheyStandFor(t *testing.T) {
 	if worst > 1e-3 {
 		t.Errorf("the disk's edge runs %v of its radius off the circle", worst)
 	}
-	// And a whole ring is cut into four, no more.
+	// 整环恰为四段。
 	if n := curveCount(0, 0, 1, 0, 2*math.Pi); n != 4 {
 		t.Errorf("a ring is cut into %d curves, want four", n)
 	}
 }
 
-// curveCount is how many cubic curves an arc is cut into.
+// curveCount 返回弧被切成的三次曲线段数。
 func curveCount(cx, cy, r, from, sweep float64) int {
 	n := 0
 	forSeg(cx, cy, r, from, sweep, func(Gamma, Gamma, Gamma, Gamma) { n++ })
 	return n
 }
 
-// No ring is drawn for a value that has no ring: what would come out of the
-// mapping as nothing, or as an endless curve, is said instead as none at all,
-// which is what keeps a NaN off the path.
+// TestNoRingForAValueThatIsNone 无环映射值返回 none，避免 NaN 进路径。
 func TestNoRingForAValueThatIsNone(t *testing.T) {
 	if _, ok := ResistanceRing(-1); ok {
 		t.Error("a negative resistance rings the chart")
@@ -167,8 +151,7 @@ func TestNoRingForAValueThatIsNone(t *testing.T) {
 	if _, ok := VSWRCircle(0.4); ok {
 		t.Error("a ratio below one rings the chart")
 	}
-	// A resistance of none at all is the edge itself, which is drawn, and
-	// its number is the short circuit.
+	// R=0 即圆边本身，标为短路。
 	c, ok := ResistanceRing(0)
 	if !ok || c.R != 1 || c.CX != 0 {
 		t.Errorf("a dead short rings %v, want the disk's own edge", c)
@@ -178,15 +161,13 @@ func TestNoRingForAValueThatIsNone(t *testing.T) {
 	}
 }
 
-// The rim's scale is the same mapping as the readings: a mark numbered at
-// one place has to be read back from that place. Its graduation is the one a
-// printed chart carries, so the counts are the printed chart's too.
+// TestRimScaleMarksAndNumbers rim 波长刻度与读数同映射，刻度数同印刷图。
 func TestRimScaleMarksAndNumbers(t *testing.T) {
 	marks := RimTicks(rimStep, rimLabel)
 	if len(marks) != 250 {
 		t.Fatalf("the scale carries %d marks, want one every 0.002 of a half wavelength", len(marks))
 	}
-	// It begins at the short circuit, at the left-hand edge.
+	// 起於左缘短路处。
 	if marks[0].Label != "0.00" {
 		t.Errorf("the scale begins at %q", marks[0].Label)
 	}
@@ -210,8 +191,7 @@ func TestRimScaleMarksAndNumbers(t *testing.T) {
 	if numbered != 50 {
 		t.Errorf("the scale numbers %d of its marks, want one every 0.01", numbered)
 	}
-	// A scale with no room between its marks, or with the numbers further
-	// apart than the marks, says nothing at all.
+	// 无步长或标数密于刻度的参数应得空刻度。
 	if len(RimTicks(0, 0.1)) != 0 {
 		t.Error("a scale of no step marks the rim")
 	}
@@ -220,9 +200,7 @@ func TestRimScaleMarksAndNumbers(t *testing.T) {
 	}
 }
 
-// A ring is numbered where it is read: a resistance where its own curve
-// crosses the axis on the way out to the short circuit, and a reactance at
-// the end away from the open circuit, on the arc rather than off the chart.
+// TestRingsAreNumberedWhereTheyAreRead 数字标在可读位置：阻环过轴处，抗弧离开路端。
 func TestRingsAreNumberedWhereTheyAreRead(t *testing.T) {
 	for _, r := range DefaultResistance() {
 		got, want := ResistanceLabel(r), FromZ(Z{R: r})
@@ -236,7 +214,7 @@ func TestRingsAreNumberedWhereTheyAreRead(t *testing.T) {
 		if m := g.Magnitude(); m >= 1 || m < 0.8 {
 			t.Errorf("reactance %v is numbered %v out, off the arc it names", x, m)
 		}
-		// On the line from the centre out through the arc's far end.
+		// 须落在圆心至弧远端射线上。
 		end := a.At(1)
 		if d := end.Re*g.Im - end.Im*g.Re; math.Abs(d) > 1e-12 {
 			t.Errorf("reactance %v is numbered aside from its own arc", x)
@@ -244,10 +222,7 @@ func TestRingsAreNumberedWhereTheyAreRead(t *testing.T) {
 	}
 }
 
-// A density is a ladder rather than a list, which is what lets a caller plain
-// or busy a chart with one choice. The zero value says nothing rather than
-// fewest, so a chart drawn by an app that never thought about it keeps the
-// rings it has always kept.
+// TestDensityLaddersGetPlainerAndBusier Density 为阶梯预设；零值为默认非最疏。
 func TestDensityLaddersGetPlainerAndBusier(t *testing.T) {
 	if got := DensityStandard.Resistance(); !sameLadder(got, DefaultResistance()) {
 		t.Errorf("the standard resistance ladder is %v, want what a chart has always carried", got)
@@ -255,25 +230,21 @@ func TestDensityLaddersGetPlainerAndBusier(t *testing.T) {
 	if got := DensityStandard.Reactance(); !sameLadder(got, DefaultReactance()) {
 		t.Errorf("the standard reactance ladder is %v, want what a chart has always carried", got)
 	}
-	// The coarse chart keeps what a hand can point at: the matched load and a
-	// couple of rings and arcs either side of it.
+	// coarse 仅保留匹配点附近少数环弧。
 	if got := DensityCoarse.Resistance(); !sameLadder(got, []float64{0.5, 1, 2}) {
 		t.Errorf("a coarse chart draws %v of its resistance rings", got)
 	}
 	if got := DensityCoarse.Reactance(); !sameLadder(got, []float64{-2, -1, 1, 2}) {
 		t.Errorf("a coarse chart draws %v of its reactance arcs", got)
 	}
-	// The fine one is the ladder the dense net under the grid is drawn with,
-	// so that a chart can be asked to write out its own finest lines.
+	// fine 同密网阶梯。
 	if got := DensityFine.Resistance(); !sameLadder(got, FineResistance()) {
 		t.Errorf("a fine chart draws %v, want the ladder its dense net carries", got)
 	}
 	if got := DensityFine.Reactance(); !sameLadder(got, FineReactance()) {
 		t.Errorf("a fine chart draws %v of its arcs, want the ladder its dense net carries", got)
 	}
-	// Off draws none of the family, and says so with an empty ladder rather
-	// than a missing one: a nil here would be read as "the caller named none"
-	// and fall back to the standard rings.
+	// Off 返回空切片非 nil，避免误回落默认环。
 	if got := DensityOff.Resistance(); got == nil || len(got) != 0 {
 		t.Errorf("a grid switched off returns %v, want a list that is empty rather than none", got)
 	}
@@ -294,8 +265,7 @@ func TestDensityLaddersGetPlainerAndBusier(t *testing.T) {
 	}
 }
 
-// sameLadder says two ladders name the same values in the same order, which is
-// what a chart drawn from either looks like.
+// sameLadder 判断两阶梯值与顺序是否相同。
 func sameLadder(a, b []float64) bool {
 	if len(a) != len(b) {
 		return false
@@ -308,10 +278,7 @@ func sameLadder(a, b []float64) bool {
 	return true
 }
 
-// A quality is the reactance read against the resistance that comes with it,
-// so its arc is only worth drawing if every place on it gives that ratio back
-// - and it ends at the short circuit and the open one, which are the two
-// places a line is known to be nothing but reactance or nothing but loss.
+// TestQArcsReadBackTheirQuality Q 弧上 |X|/R 恒定，两端为短路/开路。
 func TestQArcsReadBackTheirQuality(t *testing.T) {
 	for _, q := range DefaultQ() {
 		a, ok := QCircle(q)
@@ -328,9 +295,7 @@ func TestQArcsReadBackTheirQuality(t *testing.T) {
 				t.Errorf("quality %v's arc reads %v of a quality at %v", q, math.Abs(z.X)/z.R, g)
 			}
 		}
-		// Its ends stand on the axis, one at each edge of the disk, and the
-		// arc is the shorter way about between them - over the top, where the
-		// reactance is inductive.
+		// 两端在轴上磁盘两侧，经上弧（感性）连接。
 		if end := a.At(0); !nearly(end.Re, -1) || !nearly(end.Im, 0) {
 			t.Errorf("quality %v's arc begins at %v, not the short circuit", q, end)
 		}
@@ -340,8 +305,7 @@ func TestQArcsReadBackTheirQuality(t *testing.T) {
 		if top := a.At(0.5); top.Im <= 0 {
 			t.Errorf("quality %v's arc runs under the axis it is drawn above", q)
 		}
-		// The capacitance of the same quality is the arc's own mirror, so the
-		// chart needs no second family of curves for it.
+		// 同 Q 容性为其镜象，无需第二族曲线。
 		if z := a.At(0.5).Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q || z.X < 0 {
 			t.Errorf("quality %v's arc runs the wrong way about its axis", q)
 		}
@@ -349,8 +313,7 @@ func TestQArcsReadBackTheirQuality(t *testing.T) {
 		if z := mirror.At(0.5).Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q || z.X > 0 {
 			t.Errorf("quality %v's mirrored arc reads %v of a capacitive quality", q, z)
 		}
-		// It is numbered at the arc's own top, which is where it crosses the
-		// imaginary axis and nowhere near another arc of the family.
+		// 数字标于弧顶过虚轴处。
 		label := QLabel(q)
 		if !nearly(label.Re, 0) || label.Im <= 0 || !label.Inside() {
 			t.Errorf("quality %v is numbered at %v, off the top of its own arc", q, label)
@@ -358,14 +321,12 @@ func TestQArcsReadBackTheirQuality(t *testing.T) {
 		if z := label.Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q {
 			t.Errorf("quality %v is numbered %v away from its own reading", q, math.Abs(z.X)/z.R)
 		}
-		// A thicker arc sits closer to the edge, so the family cannot overlap
-		// the numbers it is written beside.
+		// 较大 Q 弧更靠外，避免数字重叠。
 		if q != DefaultQ()[0] && QLabel(q).Im <= QLabel(prevQ(q)).Im {
 			t.Errorf("quality %v is numbered no further out than the one below it", q)
 		}
 	}
-	// A quality of none at all is the axis rather than an arc, and one beyond
-	// number is nothing the chart can hold.
+	// Q=0 为轴非弧；无穷 Q 无弧无标。
 	if _, ok := QCircle(0); ok {
 		t.Error("no quality is an arc rather than the axis")
 	}
@@ -377,8 +338,7 @@ func TestQArcsReadBackTheirQuality(t *testing.T) {
 	}
 }
 
-// prevQ is the quality a printed chart lays just inside the one asked for,
-// which is the order DefaultQ names its ladder in.
+// prevQ 返回 DefaultQ 阶梯中紧邻内侧的 Q 值。
 func prevQ(q float64) float64 {
 	set := DefaultQ()
 	for i, v := range set {
@@ -389,7 +349,7 @@ func prevQ(q float64) float64 {
 	return q
 }
 
-// cubicAt is the curve a, b, c, d comes to at that share of its own run.
+// cubicAt 求三次贝塞尔在参数 t 处的点。
 func cubicAt(p0, c1, c2, p3 Gamma, t float64) Gamma {
 	u := 1 - t
 	a := u * u * u
@@ -402,9 +362,7 @@ func cubicAt(p0, c1, c2, p3 Gamma, t float64) Gamma {
 	}
 }
 
-// bisect is the point on a circle halfway between two others of it, told
-// without the angles they stand at - which is the same thing as the middle
-// of the short way between them, brought back out to the radius.
+// bisect 求圆上两点间短弧中点（回到半径上）。
 func bisect(cx, cy, r float64, a, b Gamma) Gamma {
 	mx := (a.Re - cx + b.Re - cx) / 2
 	my := (a.Im - cy + b.Im - cy) / 2

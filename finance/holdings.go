@@ -9,17 +9,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Holding is one market position; Name is optional.
+// Holding 是one market position; Name is optional。
 type Holding struct {
 	Symbol, Name  string
 	Shares, Price float64
 	Change        float64
 }
 
-// HoldingsOptions word the card; Shares takes the share count.
+// HoldingsOptions 文案化card；Shares 取 the share count.。
 type HoldingsOptions struct{ Title, Shares string }
 
-// Holdings lists positions with value and change under a total.
+// Holdings 列出positions with value and change under a total。
 func Holdings(positions []Holding, currency string, o HoldingsOptions) ui.Element {
 	c := ui.Current()
 	if len(positions) == 0 || currency == "" {

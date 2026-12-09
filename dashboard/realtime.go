@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RealtimeOptions word the card; History holds recent counts, oldest first.
+// RealtimeOptions 文案化card；History holds recent counts, oldest first.。
 type RealtimeOptions struct {
 	Label, Note string
 	History     []int
 }
 
-// Realtime shows a live count; digits tick, the dot pulses.
+// Realtime 显示a live count；digits tick, the dot pulses.。
 func Realtime(count int, o RealtimeOptions) ui.Element {
 	c := ui.Current()
 	if count < 0 || len(o.History) > 60 {

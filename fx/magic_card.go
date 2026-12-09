@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MagicCard is a card whose glow follows the pointer.
+// MagicCard 是一张会随着指针移动而发光的卡片。
 func MagicCard(content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {

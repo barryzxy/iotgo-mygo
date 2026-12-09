@@ -25,7 +25,7 @@ func JSONField(value *string, o JSONFieldOptions) ui.Element {
 		o.Label = "JSON"
 	}
 	if o.Placeholder == "" {
-		o.Placeholder = `{"name":"Crychic"}`
+		o.Placeholder = `{"name":"iotgo-mygo"}`
 	}
 	if o.Error == "" {
 		o.Error = "Enter valid JSON."

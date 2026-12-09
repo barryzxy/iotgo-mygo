@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ComboOptions word the counter; Times takes the count.
+// ComboOptions 文案化counter；Times 取 the count.。
 type ComboOptions struct{ Label, Times, Best, Lost string }
 
-// Combo shows a bouncing count; losing it shows a note.
+// Combo 显示a bouncing count；losing it shows a note.。
 func Combo(count *int, o ComboOptions) ui.Element {
 	c := ui.Current()
 	if count == nil {

@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RangeBarOptions word the bar; Day and Days take the length.
+// RangeBarOptions 文案化bar；Day and Days 取 the length.。
 type RangeBarOptions struct{ Compare, Previous, Next, Format, Day, Days string }
 
 // RangeBar steps a range by its length; cue Select.

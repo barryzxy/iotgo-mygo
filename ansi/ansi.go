@@ -3,7 +3,7 @@ package ansi
 
 import "github.com/egoist/mygo/style"
 
-// Style is the drawing style carried by one Run.
+// Style 是the drawing style carried by one Run。
 type Style struct {
 	// Zero alpha in FG or BG means the terminal default.
 	FG, BG  style.Color
@@ -15,7 +15,7 @@ type Style struct {
 	Strike  bool
 }
 
-// Run is a stretch of text sharing one Style.
+// Run 是a stretch of text sharing one Style。
 type Run struct {
 	Text  string
 	Style Style
@@ -34,9 +34,7 @@ func Default() Palette {
 		style.RGB(92, 92, 255), style.RGB(255, 0, 255), style.RGB(0, 255, 255), style.RGB(255, 255, 255),
 	}
 	cube := [6]uint8{0, 95, 135, 175, 215, 255}
-	for i := range base {
-		p[i] = base[i]
-	}
+	copy(p[:], base[:])
 	for i := range 216 {
 		p[16+i] = style.RGB(cube[i/36], cube[(i/6)%6], cube[i%6])
 	}

@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Caption is small muted text with cross-fading changes.
+// Caption 是small muted text with cross-fading changes。
 //
 // 同 Title：收 ui.StringValue，文案才跟得上信号。
 func Caption[V ui.StringValue](text V) ui.Element {

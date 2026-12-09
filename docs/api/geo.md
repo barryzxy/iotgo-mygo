@@ -4,69 +4,61 @@
 
 ## 组件
 
-### `AddressLookup(c *ui.Context, query *string; addresses []Address; chosen *string; o AddressLookupOptions)`
+### `AddressLookup(query *ui.Signal[string]; addresses []Address; chosen *ui.Signal[string]; o AddressLookupOptions) ui.Element`
 
-AddressLookup suggests addresses as you type; picking cues Select.
+AddressLookup suggests addresses as you type; picking cues Select. query and
 
-### `Cluster(c *ui.Context, count int; o ClusterOptions)`
+### `Cluster(count int; o ClusterOptions) ui.Element`
 
 Cluster is grouped pins with their count.
 
-### `Compass(c *ui.Context, heading float64; o CompassOptions)`
+### `Coordinates(at *ui.Signal[Point]; o CoordinatesOptions) ui.Element`
 
-Compass is a dial; its needle turns the short way.
+Coordinates edits a point as numbers; Copy cues Pop. at is a signal, since both
 
-### `Coordinates(c *ui.Context, at *Point; o CoordinatesOptions)`
-
-Coordinates edits a point as numbers; Copy cues Pop.
-
-### `DeliveryTracker(c *ui.Context, route []Point; progress float64; o DeliveryTrackerOptions)`
-
-DeliveryTracker moves a courier along a route by progress.
-
-### `Directions(c *ui.Context, steps []Step; o DirectionsOptions)`
+### `Directions(steps []Step; o DirectionsOptions) ui.Element`
 
 Directions lists a route's steps on a rail, with totals.
 
-### `Distance(c *ui.Context, m float64; o DistanceOptions)`
+### `Distance(m float64; o DistanceOptions) ui.Element`
 
 Distance is a pill with distance and optional time.
 
-### `Elevation(c *ui.Context, samples []float64; length float64; o ElevationOptions)`
+### `Elevation(samples []float64; length float64; o ElevationOptions) ui.Element`
 
 Elevation is a route's height profile; hover reads a point.
 
-### `Geofence(c *ui.Context, center Point; radius *float64; o GeofenceOptions)`
+### `Geofence(center Point; radius *ui.Signal[float64]; o GeofenceOptions) ui.Element`
 
-Geofence sizes a radius with a slider; cue Tick.
+Geofence sizes a radius with a slider; cue Tick. radius is a signal because the
 
-### `LocationSearch(c *ui.Context, query *string; places []Place; picked *string; o LocationSearchOptions)`
+### `LocationSearch(query *ui.Signal[string]; places []Place; picked *ui.Signal[string]; o LocationSearchOptions) ui.Element`
 
-LocationSearch filters places by name or address; cue Select.
+LocationSearch filters places by name or address; cue Select. query and picked
 
-### `MapCanvas(c *ui.Context, view *View; pins []MapPin; o MapCanvasOptions)`
+### `MapCanvas(view *ui.Signal[View]; pins []MapPin; o MapCanvasOptions) ui.Element`
 
-MapCanvas is a drawn map; drag pans; cue Tick.
+// MapCanvas is a drawn map; drag pans; cue Tick. view is a signal
 
-### `Pin(c *ui.Context, label string; o PinOptions)`
+### `Pin(label string; o PinOptions) ui.Element`
 
 Pin is a map pin that drops again; cue Drop.
 
-### `PlaceCard(c *ui.Context, p Place; o PlaceCardOptions)`
+### `PlaceCard(p *ui.Signal[Place]; o PlaceCardOptions) ui.Element`
 
-PlaceCard shows a place with its photo, rating and hours.
+PlaceCard shows a place with its photo, rating and hours. p is a signal: the
 
-### `RegionSelect(c *ui.Context, countries []Country; country *string; region *string; o RegionSelectOptions)`
+### `RegionSelect(countries []Country; country *ui.Signal[string]; region *ui.Signal[string]; o RegionSelectOptions) ui.Element`
 
-RegionSelect picks a country, then a region; cue Select.
+RegionSelect picks a country, then a region; cue Select. Both picks are signals
 
-### `StoreLocator(c *ui.Context, stores []Store; picked *string; o StoreLocatorOptions)`
+### `StoreLocator(stores []Store; picked *ui.Signal[string]; o StoreLocatorOptions) ui.Element`
 
-StoreLocator lists stores over a centering map; cue Select.
+StoreLocator lists stores over a centering map; cue Select. picked is a signal,
 
-### `TileMap(c *ui.Context, view *View; pins []MapPin; o TileMapOptions)`
+### `TileMap(view *ui.Signal[View]; pins []MapPin; o TileMapOptions) ui.Element`
 
-TileMap draws live map tiles with pins over them.
+// TileMap draws live map tiles with pins over them. view is a signal
 
 ## 类型
 

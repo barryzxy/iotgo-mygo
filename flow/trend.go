@@ -7,26 +7,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// trendSize is the room a row's mini trend
-// takes: about as wide as four of the
-// row's words and no taller than one, which keeps it a shape to glance at
-// rather than a chart to read.
+// trendSize 是行内迷你趋势占用的空间：宽约四个行文字、高不超过一行，
+// 保持可扫一眼的形状而非细读图表。
 func trendSize(size float32) (w, h float32) {
 	return max(16, round(size*4)), max(6, round(size*1.3))
 }
 
-// trendLine is how thick a mini trend is
-// drawn: thick enough to see on a dim
-// screen, thin enough that its own height is not what the shape reads as.
+// trendLine 是迷你趋势的线宽：暗屏上能见，又细到高度不由线宽主导观感。
 func trendLine(h float32) float32 {
 	return max(1, round(h/6))
 }
 
-// trendPoints is a mini trend inside the box it is drawn in: the readings set
-// out over the width and squeezed between its edges by their own spread, so a
-// number that never moved lies flat through the middle and one that doubled
-// fills it. More readings than there are pixels are thinned out, keeping the
-// newest of them, since segments narrower than the line are only noise.
+// trendPoints 在绘制框内生成迷你趋势：读数沿宽铺开，按自身跨度夹在上下沿之间，
+// 不变则平穿中部，翻倍则撑满。点多于像素则抽稀并保留最新，比线窄的段只是噪声。
 func trendPoints(vals []float64, w, h float32) []Point {
 	if len(vals) == 0 {
 		return nil
@@ -70,11 +63,8 @@ func trendPoints(vals []float64, w, h float32) []Point {
 	return out
 }
 
-// trendMark is a row's mini trend: its readings joined by one stroke of the
-// row's own color. It asks for nothing and follows nothing, since the numbers
-// it is drawn from were worked out before
-// the frame, and a shape this small is
-// not worth a pointer of its own.
+// trendMark 是行的迷你趋势：读数以行色一笔连成。不索要也不跟随事件，
+// 因其数字在帧前已算好，且小到不值得独占指针。
 func trendMark(vals []float64, size float32, color s.Color) ui.Element {
 	w, h := trendSize(size)
 	line := trendLine(h)
@@ -86,10 +76,8 @@ func trendMark(vals []float64, size float32, color s.Color) ui.Element {
 	})
 }
 
-// round32 is a coordinate brought to the whole pixel the screen draws on, so a
-// trend that says the same number twice does
-// not shift by a third of a line
-// between one frame and the next.
+// round32 将坐标对齐到屏幕绘制的整像素，
+// 使两次相同读数的趋势不会在帧间挪三分之一线。
 func round32(v float64) float32 {
 	return float32(math.Round(v))
 }

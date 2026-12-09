@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Citation is a numbered chip opening a source.
+// Citation 是a numbered chip opening a source。
 func Citation(n int, src Source) ui.Element {
 	c := ui.Current()
 	if n < 1 {

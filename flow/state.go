@@ -6,10 +6,8 @@ import (
 	"time"
 )
 
-// Quality is how much of a value is worth believing, said as a number: the
-// library knows nothing of point tables and never asks why an app marks a
-// reading the way it does. The numbers are the ones the app's point package
-// writes, in the same order, so an adapter only copies one field across.
+// Quality 表示值可信程度，以数字表述：库不知点表，也不问应用为何如此标记。
+// 数值与应用 point 包写入顺序一致，适配器只复制一字段即可。
 const (
 	QualityGood uint8 = iota
 	QualityUncertain
@@ -18,8 +16,7 @@ const (
 	QualityMasked
 )
 
-// marks reports whether a quality is worth a badge on the screen: good
-// needs none, and an uncertain one says itself by being see-through.
+// marks 报告品质是否值得屏上徽章：良好无需，不确定以半透明自述。
 func marks(q uint8) bool {
 	switch q {
 	case QualityBad, QualityForced, QualityMasked:
@@ -28,9 +25,7 @@ func marks(q uint8) bool {
 	return false
 }
 
-// qualityWord is what a marked quality says about itself, for a node's
-// accessible description. The words are the app's, fallen back on the
-// library's own English by withDefaults.
+// qualityWord 为带标记品质的自述文案，供节点可访问描述。措辞来自应用，经 withDefaults 回退库内英文。
 func qualityWord(q uint8, l Labels) string {
 	switch q {
 	case QualityForced:
@@ -43,35 +38,25 @@ func qualityWord(q uint8, l Labels) string {
 	return ""
 }
 
-// Value is what a tag says at one moment:
-// a state to paint, a number and a
-// word to show, and whether any of it is worth showing.
+// Value 是某时刻 tag 的答复：待绘制状态、待显数字与文字、以及是否值得显示。
 type Value struct {
 	State  State
 	Number float64
 	Text   string
 	Valid  bool
-	// Quality is how much of this value to believe, of the numbers above.
-	// A screen marks the ones that need marking rather than hiding them.
+	// Quality 表示该值可信多少，取上列常数。画面标记需标者而非隐藏。
 	Quality uint8
-	// Updated is when the source last said this; a value older than the
-	// view's stale time reads as no value at all.
+	// Updated 为源上次更新时刻；早于视图 stale 时间的值视为无值。
 	Updated time.Time
 }
 
-// Resolver answers for one tag. A screen knows no protocol: the app that
-// polls its devices, or takes pushes from a platform, is what registers
-// tags here.
+// Resolver 回答单个 tag。画面不知协议：轮询设备或接平台推送的应用在此注册 tag。
 type Resolver func(tag string) (Value, bool)
 
-// Snapshot is what a source of its own pushes instead of being asked: the
-// app writes the new values, wakes its window, and the screen reads them as
-// it builds. Tags it does not mention fall back to the resolver.
+// Snapshot 为自推送数据源所用：应用写入新值、唤醒窗口，画面构建时读取。未列 tag 退回 Resolver。
 type Snapshot map[string]Value
 
-// values asks a screen's data source for its tags, once a build: a draw
-// callback runs more than once a frame and must not call out to the app,
-// and the same tag behind two rows is asked once.
+// values 在每次构建时为画面数据源查 tag：draw 回调一帧可多次且不得回调应用，同一 tag 两行只问一次。
 type values struct {
 	resolver Resolver
 	snapshot Snapshot
@@ -84,11 +69,7 @@ func newData(r Resolver, s Snapshot, stale time.Duration, now time.Time) *values
 	return &values{resolver: r, snapshot: s, stale: stale, now: now, cache: map[string]Value{}}
 }
 
-// value is what a tag says, or none of
-// it when the tag is empty, no source
-// answers it, it says itself invalid, or it has gone stale. All of those
-// come back unknown and grey, which is not the same as a thing measured to
-// be off.
+// value 为 tag 所答，或空 tag、无源、自报无效、已陈旧时皆无答。皆回 unknown 灰，不同于测得关闭。
 func (v *values) value(tag string) Value {
 	if tag == "" {
 		return Value{}
@@ -105,17 +86,14 @@ func (v *values) value(tag string) Value {
 		}
 	}
 	if !got.Valid || (v.stale > 0 && !got.Updated.IsZero() && v.now.Sub(got.Updated) > v.stale) {
-		// Nothing to show, and the reason is written down as a quality: a
-		// value that went stale on the way is marked the same way one the
-		// source said nothing about is.
+		// 无可显内容，原因记入 quality：途中变陈旧与源未答同等标记。
 		got = Value{State: StateUnknown, Quality: QualityBad}
 	}
 	v.cache[tag] = got
 	return got
 }
 
-// live reports whether a pipe runs: with no tag of its own, its flow is
-// its answer; with one, the tag says.
+// live 报告管是否运行：无自有 tag 则以 Flow 作答；有则由 tag 决定。
 func (v *values) live(l Link) bool {
 	if l.Tag == "" {
 		return l.Flow != FlowNone
@@ -127,9 +105,7 @@ func (v *values) live(l Link) bool {
 	return true
 }
 
-// linkState is the condition a pipe reports, which colors it: its tag's,
-// or running with no tag of its own, which says nothing is wrong rather
-// than that something is.
+// linkState 为管线报告的条件并着色：其 tag，或无 tag 而在运行（表示无故障而非有故障）。
 func (v *values) linkState(l Link) State {
 	if l.Tag == "" {
 		return StateUnknown
@@ -137,9 +113,7 @@ func (v *values) linkState(l Link) State {
 	return stateOf(v.value(l.Tag))
 }
 
-// stateOf is the state a value shows in:
-// a value with no state of its own
-// still says whether it is there, and its number or word decides.
+// stateOf 为值所显示的状态：无自有 state 仍可说在否，由数字或文字决定。
 func stateOf(val Value) State {
 	if val.State != StateUnknown {
 		return val.State
@@ -150,10 +124,7 @@ func stateOf(val Value) State {
 	return StateOn
 }
 
-// number prints a value by a row's format and unit. A screen built with
-// the builder has its format checked already; one filled in by hand may
-// still ask for a verb a number cannot answer, and that shows as a dash
-// rather than the formatter's complaint in the middle of the screen.
+// number 按行 format 与 unit 打印值。builder 建屏已检 format；手写屏若用数字无法满足的动词则显示破折号而非屏中格式化错误。
 func number(val Value, format, unit string) string {
 	if !val.Valid {
 		return "--"
@@ -171,12 +142,10 @@ func number(val Value, format, unit string) string {
 	return out
 }
 
-// summary is what a node's accessibility description says about its state,
-// from the states its own tag and its rows report.
+// summary 为节点可访问描述中的状态摘要，来自节点 tag 与各行的状态。
 func summary(own State, rows []State) string { return worstState(own, rows).String() }
 
-// worstState is the state a node shows in: an alarm or a fault anywhere in
-// it comes first, then its own state, then the first of its rows'.
+// worstState 为节点显示的状态：任一报警或故障优先，其次自有状态，再取首行非 unknown。
 func worstState(own State, rows []State) State {
 	if own == StateAlarm || own == StateFault {
 		return own

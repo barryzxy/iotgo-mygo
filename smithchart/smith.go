@@ -2,33 +2,28 @@ package smithchart
 
 import "math"
 
-// Z is an impedance as the chart holds it, in the system's own units: R is
-// its resistance and X its reactance, both already divided by the reference
-// impedance (50 ohm at most feeds). What that reference was is the caller's
-// business rather than the chart's, so the dividing is the caller's too.
+// Z 是图表所存的阻抗，单位与系统一致：R 为电阻、X 为电抗，
+// 均已除以参考阻抗（多数馈线为 50 Ω）。参考值由调用方决定，归一化亦由调用方完成。
 type Z struct {
 	R, X float64
 }
 
-// Gamma is a place on the chart's own plane: the reflection coefficient's
-// real and imaginary parts, on the disk of radius one whose centre is a
-// matched load. Its axes point right and up, as a printed chart's do; a
-// window's y grows downward, and the view is what turns that over.
+// Gamma 是图表平面上的点：反射系数的实部与虚部，位于半径为一、
+// 圆心为匹配负载的圆盘内。坐标轴向右、向上，与纸质图一致；
+// 窗口 y 向下增长，由视图翻转。
 type Gamma struct {
 	Re, Im float64
 }
 
-// FromZ is the reflection coefficient of an impedance: (z − 1) / (z + 1).
+// FromZ 由阻抗求反射系数：(z − 1) / (z + 1)。
 //
-// A resistance below zero lands outside the disk, where nothing passive is,
-// and is left there: a reading the caller should look at is not a place on
-// the chart to draw, and the view leaves such a point out rather than
-// sliding it to the edge and calling it measured.
+// 电阻为负则落在圆盘外，无被动器件对应，保持原样：
+// 调用方应审视的读数不是可绘制的位置，视图会略去该点，
+// 而非将其推到边缘并当作已测得。
 func FromZ(z Z) Gamma {
 	d := (z.R+1)*(z.R+1) + z.X*z.X
 	if d == 0 {
-		// z of −1 is where the mapping runs out of room: everything comes
-		// back, and which way it comes back is not said.
+		// z 为 −1 时映射无余地：波全部返回，方向未定义。
 		return Gamma{Re: -1}
 	}
 	return Gamma{
@@ -37,10 +32,8 @@ func FromZ(z Z) Gamma {
 	}
 }
 
-// Z is the impedance at a place on the chart: (1 + Γ) / (1 − Γ). The right
-// hand edge of the disk is an open circuit, where both parts of the answer
-// are beyond number, so they come back as infinities rather than as figures
-// that would be read as measurements.
+// Z 由图表上的点求阻抗：(1 + Γ) / (1 − Γ)。圆盘右缘为开路，
+// 答案两部分皆超出数值范围，故返回无穷大而非可读作测量的数字。
 func (g Gamma) Z() Z {
 	d := (1-g.Re)*(1-g.Re) + g.Im*g.Im
 	if d == 0 {
@@ -52,23 +45,19 @@ func (g Gamma) Z() Z {
 	}
 }
 
-// Magnitude is |Γ|, the share of the wave that comes back.
+// Magnitude 为 |Γ|，即回波所占比例。
 func (g Gamma) Magnitude() float64 { return math.Hypot(g.Re, g.Im) }
 
-// Angle is the reflection coefficient's phase in radians, from -pi to pi,
-// read the way a chart's outer scale is: from the right-hand edge, turning
-// anticlockwise toward the top. The centre has no phase of its own, and says
-// so as zero.
+// Angle 为反射系数相位（弧度），范围 −π 到 π，
+// 读法与圆边外刻度一致：自右缘起逆时针朝顶。
+// 圆心无相位，返回零。
 func (g Gamma) Angle() float64 { return math.Atan2(g.Im, g.Re) }
 
-// Inside says whether the place is on the chart's disk, where every passive
-// impedance is. A point off it came from a negative resistance, and there is
-// nothing to draw there.
+// Inside 判断该点是否在图表圆盘内，即一切被动阻抗所在处。
+// 盘外点来自负电阻，无可绘制内容。
 func (g Gamma) Inside() bool { return g.Magnitude() <= 1 }
 
-// At is the place on the chart a reflection coefficient of that size at that
-// angle is, with the angle in radians and turning anticlockwise from the
-// right-hand edge, as Angle reads it.
+// At 由该幅度、该相位（弧度，自右缘逆时针，同 Angle）得到圆盘上的点。
 func At(angle, magnitude float64) Gamma {
 	return Gamma{
 		Re: magnitude * math.Cos(angle),
@@ -76,8 +65,7 @@ func At(angle, magnitude float64) Gamma {
 	}
 }
 
-// VSWR is the standing-wave ratio the point implies: one at a matched load,
-// and beyond number at the edge of the chart, where everything comes back.
+// VSWR 为该点对应的驻波比：匹配时为 1，圆盘边缘为无穷大（全反射）。
 func (g Gamma) VSWR() float64 {
 	m := g.Magnitude()
 	if m >= 1 {
@@ -86,9 +74,8 @@ func (g Gamma) VSWR() float64 {
 	return (1 + m) / (1 - m)
 }
 
-// ReturnLossDB is how much of the wave comes back, in decibels, said the way
-// an instrument says it: as a positive number that grows as less comes back,
-// so a matched load is beyond measure and a short is nothing at all.
+// ReturnLossDB 以 dB 表示回波大小，读法同仪器：数值越大回波越小，
+// 匹配时趋无穷，短路时为零。
 func (g Gamma) ReturnLossDB() float64 {
 	m := g.Magnitude()
 	if m <= 0 {
@@ -97,27 +84,21 @@ func (g Gamma) ReturnLossDB() float64 {
 	return -20 * math.Log10(m)
 }
 
-// WavelengthsToGenerator is what the chart's outer scale reads at that place:
-// how far back along the line, in wavelengths, one must go for a reflection
-// of that phase. A half wavelength turns the plane once about, so the scale
-// runs from 0 to 0.5 and begins again; it grows clockwise, since walking
-// toward the generator turns the coefficient the other way, and it starts at
-// the short circuit at the left-hand edge, where a stub of no length at all
-// is measured.
+// WavelengthsToGenerator 为圆边外刻度在该点的读数：
+// 沿传输线向发生器方向回溯多少波长，才得到该相位的反射。
+// 半波长使平面转一圈，刻度 0 到 0.5 后重复；顺时针增大，
+// 因向发生器行走使系数反向转；自左缘短路端起计，零长度支节为零。
 func WavelengthsToGenerator(g Gamma) float64 {
 	return wrapHalf(0.25 - g.Angle()/(4*math.Pi))
 }
 
-// WavelengthsToLoad is the same ring of numbers read the other way about,
-// which is the second column a printed chart carries beside it: the other
-// scale starts at the same place and runs the other way, so the two add up to
-// a half wavelength wherever the point stands.
+// WavelengthsToLoad 为同一圈数字反向阅读的读数，
+// 即纸质图第二列：同一起点、反向累加，两点之和恒为半波长。
 func WavelengthsToLoad(g Gamma) float64 {
 	return wrapHalf(0.5 - WavelengthsToGenerator(g))
 }
 
-// wrapHalf brings a share of a wavelength into the scale's own 0 to 0.5,
-// the distance in which the chart has said everything it has to say.
+// wrapHalf 将波长份额折入刻度自身的 0 到 0.5，即图表所能表达的全程。
 func wrapHalf(v float64) float64 {
 	const half = 0.5
 	return math.Mod(math.Mod(v, half)+half, half)

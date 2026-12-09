@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SaleBadgeOptions word the badge, "%d" taking the percent.
+// SaleBadgeOptions 文案化badge, "%d" taking the percent。
 type SaleBadgeOptions struct{ Format string }
 
-// SaleBadge is a tagged discount badge that wobbles in.
+// SaleBadge 是a tagged discount badge that wobbles in。
 func SaleBadge(percent int, o SaleBadgeOptions) ui.Element {
 	c := ui.Current()
 	if percent <= 0 || percent > 100 {

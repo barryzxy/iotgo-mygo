@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SlotMachineOptions word the machine; Rand returns 0 to n-1.
+// SlotMachineOptions 文案化machine；Rand returns 0 to n-1.。
 type SlotMachineOptions struct {
 	Spin, Win string
 	Rand      func(n int) int

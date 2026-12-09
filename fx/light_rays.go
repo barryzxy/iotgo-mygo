@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LightRays fans swaying rays from the top left behind content.
+// 光线：从左上方照射的光线在内容后方摇曳。
 func LightRays(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

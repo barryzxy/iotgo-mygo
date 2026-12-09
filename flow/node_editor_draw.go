@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// view projects world space onto a drawing rect.
+// view 将世界空间投影到绘制矩形。
 type view struct {
 	cam  Camera
 	r    ui.Rect
@@ -16,23 +16,21 @@ type view struct {
 	grid GridKind
 }
 
-// screen maps a world point to drawing coordinates.
+// screen 将世界点映射为绘制坐标。
 func (v view) screen(p Pt) (float32, float32) {
 	s := v.cam.ToScreen(p)
 	return float32(float64(v.r.X) + s.X), float32(float64(v.r.Y) + s.Y)
 }
 
-// size scales a world length to drawing units.
+// size 将世界长度缩放到绘制单位。
 func (v view) size(x float64) float32 { return float32(x * v.cam.Zoom) }
 
-// putText paints one line whose top-left is at (x, y), set at size: 1.0 lays
-// text out before it is painted, and the editor's drawing has no width to
-// wrap at.
+// putText 在 (x,y) 为左上角绘制一行文字。1.0 先排版再绘制，编辑器绘制无换行宽度。
 func putText(p *ui.Painter, x, y float32, s string, size float32, c style.Color) {
 	p.Text(p.ShapeText(s, style.Of(style.FontSize(size)), 0), x, y, c)
 }
 
-// paint draws the backdrop, edges, then nodes, then the minimap overlay.
+// paint 绘制背景、边、节点，再绘小地图叠层。
 func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 	v.paintGrid(p)
 	now := p.Now()
@@ -71,8 +69,7 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 	v.minimap(p, g, st)
 }
 
-// edgeInk picks an edge's stroke: its own color wins, else the selection
-// accent, else the neutral border. The zero color means "inherit".
+// edgeInk 选边描边色：自有 Color 优先，否则选中用 accent，否则中性边色。零色表示继承。
 func (v view) edgeInk(e FlowEdge, selected bool) style.Color {
 	if e.Color.A != 0 {
 		return e.Color
@@ -83,16 +80,13 @@ func (v view) edgeInk(e FlowEdge, selected bool) style.Color {
 	return v.t.Border
 }
 
-// edge strokes the routed polyline between two nodes.
+// edge 在两节点间描路由折线。
 func (v view) edge(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink style.Color, w float32) {
 	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
 	p.StrokePolyline(v.path(from, to), w, ink)
 }
 
-// edgeLabel draws a pill of text at the polyline midpoint, like a DataEdge.
-//
-// It anchors on the routed path so the pill tracks bends rather than floating
-// off a curved edge; the caller skips it once zoom is too small to read.
+// edgeLabel 在折线中点画文字药丸，同 DataEdge。锚在路径上随弯走；缩放过小则由调用方跳过。
 func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink style.Color) {
 	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
 	pts := v.path(from, to)
@@ -109,7 +103,7 @@ func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink s
 	putText(p, m[0], m[1]+fs/2, e.Label, fs, ink)
 }
 
-// temp draws the link from port to pointer.
+// temp 从端口画到指针的临时连线。
 func (v view) temp(p *ui.Painter, g *FlowGraph, st *editState) {
 	from, ok := g.findPort(st.link, g.portID(st.link, st.linkPort), PortOutput)
 	if !ok {
@@ -118,7 +112,7 @@ func (v view) temp(p *ui.Painter, g *FlowGraph, st *editState) {
 	p.StrokePolyline(v.path(from, st.last), 1.5, v.t.Accent)
 }
 
-// path routes a world polyline into drawing coordinates.
+// path 将世界折线路由为绘制坐标。
 func (v view) path(from, to Pt) [][2]float32 {
 	poly := Route(v.kind, from, to, edEdgeStep)
 	pts := make([][2]float32, len(poly))
@@ -128,7 +122,7 @@ func (v view) path(from, to Pt) [][2]float32 {
 	return pts
 }
 
-// node draws one box, its text, and its ports, branching on the variant.
+// node 绘制一箱及其文字与端口，按 variant 分支。
 func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	if n.W == 0 {
 		n.W = edNodeW
@@ -181,8 +175,7 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	}
 }
 
-// nodeText draws the label, an optional subtitle, and any field rows. A bare
-// node keeps the label centred; a dense one stacks lines from the top.
+// nodeText 绘制标签、可选副标题与字段行。稀疏节点标签居中；密集自顶堆叠。
 func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text style.Color) {
 	fs := v.size(13)
 	if fs < 6 {
@@ -219,7 +212,7 @@ func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text style.Color)
 	}
 }
 
-// group draws a translucent backdrop that sits behind the base nodes.
+// group 绘制衬在基础节点后的半透明底。
 func (v view) group(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 	fill := v.t.Surface.Alpha(0.4)
 	if n.Accent.A != 0 {
@@ -243,7 +236,7 @@ func (v view) group(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 	}
 }
 
-// annotation draws a borderless note with no sockets.
+// annotation 绘制无边框、无 socket 的注记。
 func (v view) annotation(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 	ink := v.t.TextMuted
 	if sel {
@@ -258,14 +251,14 @@ func (v view) annotation(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 	}
 }
 
-// port draws a small connection dot at a world point.
+// port 在世界点绘连接圆点。
 func (v view) port(p *ui.Painter, w Pt, ink style.Color) {
 	x, y := v.screen(w)
 	r := v.size(edPortR)
 	p.Fill(ui.Rect{X: x - r, Y: y - r, W: 2 * r, H: 2 * r}, ink, r)
 }
 
-// status paints a corner dot in the node's state color; Busy rings it.
+// status 在角上绘状态色圆点；Busy 时加环。
 func (v view) status(p *ui.Painter, n FlowNode, box ui.Rect) {
 	bg, _ := v.col.Solid(n.Status)
 	r := v.size(edPortR)
@@ -277,7 +270,7 @@ func (v view) status(p *ui.Painter, n FlowNode, box ui.Rect) {
 	p.Fill(ui.Rect{X: cx - r, Y: cy - r, W: 2 * r, H: 2 * r}, bg, r)
 }
 
-// minimap draws a corner overview and the viewport box.
+// minimap 绘角落总览与视口框。
 func (v view) minimap(p *ui.Painter, g *FlowGraph, st *editState) {
 	if len(g.Nodes) == 0 {
 		return
@@ -299,7 +292,7 @@ func (v view) minimap(p *ui.Painter, g *FlowGraph, st *editState) {
 	p.Border(ui.Rect{X: vx, Y: vy, W: float32((b.X - a.X) * s), H: float32((b.Y - a.Y) * s)}, v.t.Accent, 1, 2)
 }
 
-// bbox returns the world bounds around every node box.
+// bbox 返回所有节点框的世界边界。
 func bbox(g *FlowGraph) (lo, hi Pt) {
 	lo = Pt{X: g.Nodes[0].X, Y: g.Nodes[0].Y}
 	hi = Pt{X: g.Nodes[0].X + g.Nodes[0].W, Y: g.Nodes[0].Y + g.Nodes[0].H}
@@ -312,7 +305,7 @@ func bbox(g *FlowGraph) (lo, hi Pt) {
 	return lo, hi
 }
 
-// scale fits the graph bounds into the minimap.
+// scale 将图边界缩进小地图。
 func scale(lo, hi Pt) float64 {
 	ex, ey := max(hi.X-lo.X, 1), max(hi.Y-lo.Y, 1)
 	return min(float64(edMapW-8)/ex, float64(edMapH-8)/ey)

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Beam runs light between two box-fraction anchors behind content.
+// 光束在内容后方的两个方框式锚点之间穿行。
 func Beam(from, to ui.Point, content func()) ui.Element {
 	c := ui.Current()
 	for _, a := range []ui.Point{from, to} {

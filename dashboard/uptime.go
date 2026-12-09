@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Status is a service health state.
+// Status 是a service health state。
 type Status uint8
 
 const (
@@ -19,19 +19,19 @@ const (
 	Down
 )
 
-// UptimeDay is one day's service status.
+// UptimeDay 是one day's service status。
 type UptimeDay struct {
 	Label  string
 	Status Status
 }
 
-// UptimeOptions word the card; States name each status.
+// UptimeOptions 文案化card；States name each status.。
 type UptimeOptions struct {
 	Title, Uptime string
 	States        [3]string
 }
 
-// Uptime shows day bars by status; hover names a day.
+// Uptime 显示day bars by status；hover names a day.。
 func Uptime(days []UptimeDay, o UptimeOptions) ui.Element {
 	c := ui.Current()
 	if len(days) == 0 || len(days) > 90 {

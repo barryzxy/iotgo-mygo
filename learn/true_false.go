@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Said is a true-or-false answer.
+// Said 是a true-or-false answer。
 type Said int
 
 const (
@@ -19,7 +19,7 @@ const (
 	SaidFalse
 )
 
-// TrueFalseOptions word the two buttons, verdicts and why.
+// TrueFalseOptions 文案化two buttons, verdicts and why。
 type TrueFalseOptions struct{ True, False, Right, Wrong, Explain string }
 
 // TrueFalse answers a statement once; cues Success, Error.

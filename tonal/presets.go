@@ -4,7 +4,7 @@ package tonal
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Preset is a named seed.
+	// Preset 是a named seed。
 )
 
 type Preset struct {

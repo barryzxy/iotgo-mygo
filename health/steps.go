@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StepsOptions word the card; Week and Days add bars.
+// StepsOptions 文案化card；Week and Days add bars.。
 type StepsOptions struct {
 	Title, Of, Left, Done string
 	Week                  []int

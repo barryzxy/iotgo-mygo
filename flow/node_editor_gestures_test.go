@@ -70,7 +70,7 @@ func TestCanvasLinkSounds(t *testing.T) {
 	}, 400, 300)
 	tt.Frame()
 	before := baseline()
-	// a's output socket sits at its right edge, b's input at the left one.
+	// a 的输出在右缘，b 的输入在左缘。
 	pressXY(tt, 100, 20)
 	tt.Frame()
 	moveXY(tt, 300, 20)

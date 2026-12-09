@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MenuItem is a command with an optional shortcut.
+// MenuItem 是a command with an optional shortcut。
 type MenuItem struct{ Label, Shortcut string }
 
-// Menu is a titled list of commands.
+// Menu 是a titled list of commands。
 type Menu struct {
 	Title string
 	Items []MenuItem
 }
 
-// MenuBar is an app menu bar; opening reports; cue Open.
+// MenuBar 是an app menu bar; opening reports; cue Open。
 func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 	titles, labels := make([]string, len(menus)), []string{}
 	for i, m := range menus {

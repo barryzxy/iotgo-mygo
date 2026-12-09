@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuotaWarningOptions word the banner.
+// QuotaWarningOptions 文案化banner。
 type QuotaWarningOptions struct {
 	// Format words fullness, "%.0f" taking the percent.
 	Format, Title, Of, Upgrade, Upgraded string
 }
 
-// QuotaWarning is a near-full storage banner with Upgrade; cue Warning.
+// QuotaWarning 是a near-full storage banner with Upgrade; cue Warning。
 func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (root, upgrade ui.Element) {
 	c := ui.Current()
 	if used < 0 || total <= 0 || used > total || upgraded == nil {

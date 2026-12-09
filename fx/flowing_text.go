@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// FlowingText fills text with gradient stops that keep moving.
+// FlowingText 用不断移动的渐变色填充文本。
 func FlowingText(text string) ui.Element {
 	s := headline(text)
 

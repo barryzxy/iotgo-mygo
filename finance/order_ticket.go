@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrderTicketOptions word the ticket.
+// OrderTicketOptions 文案化ticket。
 type OrderTicketOptions struct{ Title, Quantity, Decrease, Increase, Buy, Sell, Price, Total string }
 
 // OrderTicket sets a quantity, then buys or sells; cue Success.

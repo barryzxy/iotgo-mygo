@@ -18,7 +18,7 @@ type RecentFilesOptions struct {
 	FormatDate func(t time.Time) string
 }
 
-// RecentFiles lists files by when they were opened; cue Tap.
+// RecentFiles 列出files by when they were opened; cue Tap。
 func RecentFiles(label string, list []FileItem, opened *int, o RecentFilesOptions) ui.Element {
 	c := ui.Current()
 	validFiles("RecentFiles", label, list)

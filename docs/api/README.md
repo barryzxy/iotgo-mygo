@@ -1,19 +1,19 @@
 # API 文档
 
-> 共 4071 个导出件，按包分文件。生成命令见各页顶部。
+> 共 4058 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
 - [ansi](ansi.md) · 5 个导出件
+- [appkit](appkit.md) · 34 个导出件
 - [brand](brand.md) · 5 个导出件
-- [button](button.md) · 87 个导出件
+- [button](button.md) · 86 个导出件
 - [chart](chart.md) · 135 个导出件
 - [chat](chat.md) · 92 个导出件
 - [choice](choice.md) · 88 个导出件
 - [code](code.md) · 113 个导出件
 - [color](color.md) · 33 个导出件
-- [components](components.md) · 33 个导出件
-- [content](content.md) · 67 个导出件
+- [content](content.md) · 66 个导出件
 - [dashboard](dashboard.md) · 91 个导出件
 - [data](data.md) · 142 个导出件
 - [datetime](datetime.md) · 98 个导出件
@@ -31,22 +31,22 @@
 - [fuzzy](fuzzy.md) · 6 个导出件
 - [fx](fx.md) · 58 个导出件
 - [game](game.md) · 89 个导出件
-- [geo](geo.md) · 41 个导出件
-- [health](health.md) · 58 个导出件
+- [geo](geo.md) · 39 个导出件
+- [health](health.md) · 54 个导出件
 - [home](home.md) · 55 个导出件
 - [hotkey](hotkey.md) · 29 个导出件
 - [icon](icon.md) · 5 个导出件
 - [input](input.md) · 111 个导出件
-- [kit](kit.md) · 19 个导出件
+- [kit](kit.md) · 25 个导出件
 - [layout](layout.md) · 88 个导出件
 - [learn](learn.md) · 55 个导出件
 - [mail](mail.md) · 68 个导出件
-- [marketing](marketing.md) · 122 个导出件
+- [marketing](marketing.md) · 123 个导出件
 - [mdstream](mdstream.md) · 11 个导出件
 - [media](media.md) · 115 个导出件
 - [motion](motion.md) · 119 个导出件
 - [navigation](navigation.md) · 120 个导出件
-- [overlay](overlay.md) · 99 个导出件
+- [overlay](overlay.md) · 100 个导出件
 - [packager](packager.md) · 4 个导出件
 - [project](project.md) · 113 个导出件
 - [schedule](schedule.md) · 78 个导出件
@@ -55,8 +55,8 @@
 - [shop](shop.md) · 101 个导出件
 - [smithchart](smithchart.md) · 102 个导出件
 - [social](social.md) · 81 个导出件
-- [sound](sound.md) · 34 个导出件
+- [sound](sound.md) · 35 个导出件
 - [theme](theme.md) · 148 个导出件
 - [tileproj](tileproj.md) · 6 个导出件
 - [tonal](tonal.md) · 11 个导出件
-- [typography](typography.md) · 47 个导出件
+- [typography](typography.md) · 32 个导出件

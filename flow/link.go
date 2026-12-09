@@ -7,42 +7,33 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The flow's dash and how fast it runs, in the screen's units: a segment as
-// long as ten units with eight between them,
-// at two and a half of them a
-// second, which is what a pipe looks like while it carries.
+// 流动的虚线样式与速度（画面单位）：长十单位、间隔八，
+// 每秒二又二分之一格，即载流管道的观感。
 const (
 	flowOn    = 10
 	flowOff   = 8
 	flowSpeed = 24
-	// pulseTime is how long a check takes out to the far port and back.
+	// pulseTime 为一次校验往返远端端口的时间。
 	pulseTime = 2
 )
 
-// The comet that runs along a glowing pipe: a tail of this many of the
-// screen's units, cut into this many strokes that fade and thin toward its
-// back, at its own pace rather than the
-// dash's, and a bead of a head in
-// front of them.
+// 沿发光管运行的彗星：尾长此 many 画面单位，分成若干渐淡渐细的笔画，自有速度而非跟虚线；
+// 前方为头部珠。
 const (
 	glowTail  = 90
 	glowSegs  = 6
 	glowSpeed = 120
 )
 
-// portMarks is the ask to square a pipe's ends: off for a screen read off
-// a wall, on for one being laid out, where a port is what the pointer
-// aims at. bg is the canvas behind the pipe, which edges a socket off
-// the face it sits on.
+// portMarks 为是否在管端画方口：墙面只读屏关闭，编排屏开启，端口即指针目标。
+// bg 为管后画布，用于把 socket 与所在面勾开。
 type portMarks struct {
 	on bool
 	bg style.Color
 }
 
-// drawnLink is a pipe as the painter needs it: its route in the screen's
-// units, its look, and whether it carries. The route and the liveness come
-// out as the screen builds, because a paint runs more than once a frame and
-// must call no one.
+// drawnLink 是绘制所需的管线：画面单位路由、外观、是否载流。路由与活性在构建时算出，
+// 因 paint 一帧可多次且不得回调。
 type drawnLink struct {
 	link  Link
 	pts   []Point
@@ -53,8 +44,7 @@ type drawnLink struct {
 	len   float32
 }
 
-// planLinks routes every link with both ends on the screen. One whose ports
-// land on the same place routes to nothing and is left out.
+// planLinks 为两端均在屏上的连线路由。端口落同处者路由为空且省略。
 func planLinks(d *Doc, pal Palette, v *values) []drawnLink {
 	links := d.VisibleLinks()
 	out := make([]drawnLink, 0, len(links))
@@ -76,10 +66,8 @@ func planLinks(d *Doc, pal Palette, v *values) []drawnLink {
 	return out
 }
 
-// paintLinks strokes every pipe in one pass, then what runs along the live
-// ones, the heads saying which way they go, and the sockets at their ends
-// when the screen shows them. It says whether any of it moves, which is how
-// a still screen comes to ask for no frames.
+// paintLinks 一次描边所有管，再画载流上的流动、方向箭头，以及显示端口时的管端方口。
+// 返回是否有运动，静止屏据此不需帧。
 func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []drawnLink, marks portMarks) bool {
 	moving := false
 	now := float64(p.Now().UnixMicro()) / 1e6
@@ -88,9 +76,7 @@ func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []dra
 		col := l.paint.Dead
 		switch {
 		case l.state == StateAlarm || l.state == StateFault:
-			// A pipe carrying a condition the operator must act on is
-			// coloured with the condition, so a line can show trouble it
-			// still runs along.
+			// 须操作员处置的状态着色管线，线仍可流动却显故障。
 			col = l.paint.Alarm
 		case l.live:
 			col = l.paint.Live
@@ -119,21 +105,17 @@ func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []dra
 				p.StrokePath(path.Dash(offset, on, off), width, pal.Flow)
 			}
 		}
-		// Drawn after the dash that runs over the whole route, so a socket
-		// keeps its square instead of showing whatever dash landed on it.
+		// 在覆盖全路的虚线之后绘制，socket 保持方口而非显示落在上面的虚线段。
 		ports(p, r, zoom, pal, l, col, marks)
 	}
 	return moving
 }
 
-// ports squares both ends of one pipe. Half of each lies under the node's
-// own face, which is what makes it read as a socket rather than as the
-// last pixel of a line.
+// ports 为一条管两端画方口。各有一半在节点面下，读作插口而非线的末像素。
 func ports(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, col style.Color, marks portMarks) {
 	size := pal.PortSize * zoom
 	if !marks.on || size < 2 {
-		// A socket under two DIPs is a smudge: the same cut paintGrid makes of
-		// its lines closer than two of them.
+		// 不足两 DIP 的 socket 是污斑：同 paintGrid 对密线的裁切。
 		return
 	}
 	for atEnd := range 2 {
@@ -144,19 +126,14 @@ func ports(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, col
 	}
 }
 
-// glow runs the comet along a pipe: how
-// far the clock says its head has got
-// to, and the tail behind it in strokes that fade toward the back. Those
-// places are lengths measured along the route rather than across the window,
-// so the tail bends where the pipe bends and keeps its pace at any zoom.
+// glow 沿管运行彗星：按时钟得头部位置，尾后渐淡笔画。长度为沿路度量而非横穿窗口，
+// 故尾随弯管且任意 zoom 速度一致。
 func glow(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, now float64) {
 	if l.len <= glowTail/glowSegs {
-		// A pipe no longer than one stroke of the tail has nowhere for a
-		// comet to run, and would show nothing but a dot at either end.
+		// 短于尾一段的管无处跑彗星，两端只会是点。
 		return
 	}
-	// The head runs the pipe and then a stretch of nothing, so a comet is
-	// not seen coming out of the far port whole.
+	// 头跑完管再经一段空白，彗星不会整颗从远端冒出来。
 	head := float32(math.Mod(now*glowSpeed, float64(l.len+glowTail)))
 	step := glowTail / float32(glowSegs)
 	width := max(1, l.paint.Width*zoom)
@@ -172,7 +149,7 @@ func glow(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, now 
 	if head > l.len {
 		return
 	}
-	// The head is the brightest thing on the pipe, and sits on the pipe.
+	// 头是管上最亮处，且贴在管上。
 	at := along(l.pts, head)
 	s := max(1.5, width*0.9)
 	path := &ui.Path{}
@@ -180,12 +157,8 @@ func glow(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, now 
 	p.FillPath(path, pal.Flow)
 }
 
-// flowDash is the dash of a running pipe: its length and gap in the window's
-// DIPs, and how far along it the pattern is now, which is where the time
-// says it should be. A pulse is the one
-// dash that runs out and back, so its
-// gap is all the rest of the pipe
-// and its offset goes as a triangle does.
+// flowDash 为运行管的虚线：窗口 DIP 中的段长与间隔，及当前图案偏移。Pulse 为单程往返的一格，
+// 间隙为管余长，偏移按三角波走。
 func flowDash(l drawnLink, now float64, zoom float32) (on, off, offset float32) {
 	on, off = flowOn*zoom, flowOff*zoom
 	if l.flow != FlowPulse {
@@ -198,7 +171,7 @@ func flowDash(l drawnLink, now float64, zoom float32) (on, off, offset float32) 
 	}
 	total := float64(l.len * zoom)
 	if total <= float64(on) {
-		// A pipe shorter than the dash is all dash: nothing to run.
+		// 短于一段虚线的管全是虚线：无从奔跑。
 		return 0, 0, 0
 	}
 	travel := total - float64(on)
@@ -208,9 +181,7 @@ func flowDash(l drawnLink, now float64, zoom float32) (on, off, offset float32) 
 	return on, float32(total - float64(on)), -float32(tri * travel)
 }
 
-// head paints an arrowhead s long at a port: its point on the port, its
-// base back along the pipe. A direction of nothing gets no head, so a link
-// whose last leg has no length does not show a dot at its end.
+// head 在端口画长 s 的箭头：尖端在端口，底沿管后退。零方向不画头，末段无长度则不画端点。
 func head(p *ui.Painter, at, d Point, s float32, c style.Color) {
 	if s <= 0 || (d.X == 0 && d.Y == 0) {
 		return
@@ -224,7 +195,7 @@ func head(p *ui.Painter, at, d Point, s float32, c style.Color) {
 	p.FillPath(path, c)
 }
 
-// endAt is one end of a route, in the window's DIPs.
+// endAt 为路由一端在窗口 DIP 中的坐标。
 func endAt(r ui.Rect, route []Point, zoom float32, atEnd bool) Point {
 	p := route[0]
 	if atEnd {
@@ -233,7 +204,7 @@ func endAt(r ui.Rect, route []Point, zoom float32, atEnd bool) Point {
 	return Point{r.X + p.X*zoom, r.Y + p.Y*zoom}
 }
 
-// scaleAll puts a dash pattern into the window's DIPs.
+// scaleAll 将虚线图案缩放到窗口 DIP。
 func scaleAll(lens []float32, zoom float32) []float32 {
 	if len(lens) == 0 {
 		return nil

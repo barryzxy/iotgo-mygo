@@ -35,10 +35,10 @@ type SidebarOptions struct {
 	// ContentGutter is the left inset the pages pad their content by. The header
 	// lines its title up with it. Zero uses Gutter.
 	ContentGutter int
-	// SideWidth is the opened width; SideMinWidth and SideMaxWidth bound drags.
+	// SideWidth 是the opened width; SideMinWidth and SideMaxWidth bound drags。
 	// Zero uses 232 and 160, and no maximum.
 	SideWidth, SideMinWidth, SideMaxWidth int
-	// SideRailWidth is the width a folded sidebar keeps; zero hides it whole.
+	// SideRailWidth 是the width a folded sidebar keeps; zero hides it whole。
 	SideRailWidth int
 	// ShowToggle adds the shell's own fold button at the header's start.
 	ShowToggle bool
@@ -79,7 +79,7 @@ type Frame struct {
 	toastGen  *ui.Signal[int]
 }
 
-// host is the part of a MyGo window a Frame drives; tests supply a fake.
+// host 是the part of a MyGo window a Frame drives; tests supply a fake。
 // 没有 Title()：窗口不广播标题的改动，改名只能走 Frame.SetTitle，
 // 由 Frame 自己记住并同步头部那颗文本。
 type host interface {
@@ -294,14 +294,14 @@ func (f *Frame) build(g chrome) {
 	})
 }
 
-// pageBody draws a page that replaced the shell whole, opaque so the desktop
+// pageBody 绘制 a page that replaced the shell whole, opaque so the desktop。
 // stays behind it.
 func (f *Frame) pageBody() {
 	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background.Alpha(1))).
 		Children(func() { f.pageFn() })
 }
 
-// panesBody draws the sidebar next to the content, with the divider riding on
+// panesBody 绘制 the sidebar next to the content, with the divider riding on。
 // their meeting point.
 func (f *Frame) panesBody(g chrome, shown *ui.Memo[float32]) {
 	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
@@ -344,7 +344,7 @@ func (f *Frame) sideWidth(width, progress float32) float32 {
 	return rail + (full-rail)*progress
 }
 
-// side draws the sidebar column clipped to its shown width. It is gone from the
+// side 绘制 the sidebar column clipped to its shown width. It is gone from the。
 // accessibility tree once nothing of it shows, so a folded sidebar with no rail
 // stops announcing its items.
 func (f *Frame) side(g chrome, shown *ui.Memo[float32]) {

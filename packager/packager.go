@@ -16,7 +16,7 @@ import (
 	"strings"
 )
 
-// Target is one OS/arch combination to build for.
+// Target 是one OS/arch combination to build for。
 type Target struct{ OS, Arch string }
 
 // DefaultTargets are the desktop platforms hosts usually ship.
@@ -31,9 +31,9 @@ func DefaultTargets() []Target {
 
 // Config describes one cross-platform build.
 type Config struct {
-	// Pkg is the package to build, e.g. "./cmd/app".
+	// Pkg 是the package to build, e.g. "./cmd/app"。
 	Pkg string
-	// Bin is the output base name, e.g. "iotgo-serial".
+	// Bin 是the output base name, e.g. "iotgo-serial"。
 	Bin string
 	// OutDir holds artifacts; "build" when empty.
 	OutDir string
@@ -41,7 +41,7 @@ type Config struct {
 	Version, Commit, Date string
 	// Targets empty means DefaultTargets.
 	Targets []Target
-	// Var is the ldflags symbol for Version; "main.Version" when empty.
+	// Var 是the ldflags symbol for Version; "main.Version" when empty。
 	// Commit and Date reuse its package prefix.
 	Var string
 	// Tags are build tags, Extra adds raw -ldflags entries.
@@ -62,7 +62,7 @@ func (c Config) Name(t Target) string {
 	return name
 }
 
-// pkgPrefix is the package part of Var, for the Commit and Date symbols.
+// pkgPrefix 是the package part of Var, for the Commit and Date symbols。
 func (c Config) pkgPrefix() string {
 	v := c.Var
 	if v == "" {
@@ -97,7 +97,7 @@ func (c Config) varOr(field string) string {
 	return "main." + field
 }
 
-// Job is one go build command and its environment.
+// Job 是one go build command and its environment。
 type Job struct {
 	Target Target
 	Path   string
@@ -105,7 +105,7 @@ type Job struct {
 	Env    []string
 }
 
-// Plan lists the builds without running them.
+// Plan 列出the builds without running them。
 func (c Config) Plan() []Job {
 	targets := c.Targets
 	if len(targets) == 0 {

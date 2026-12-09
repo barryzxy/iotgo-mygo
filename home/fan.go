@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FanOptions word the fan; Speeds run from off to high.
+// 风扇选项字样“风扇”；速度从“关”到“高”。
 type FanOptions struct {
 	Room   string
 	Speeds [4]string
 }
 
-// Fan sets speed; its blades spin to match; cue Tick.
+// 风扇设定速度；扇叶随之旋转；提示音“滴”。
 func Fan(name string, speed *int, o FanOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || speed == nil || *speed < 0 || *speed > 3 {
@@ -29,7 +29,7 @@ func Fan(name string, speed *int, o FanOptions) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	speedSig := ptr(speed)
-	// The blades loop while a speed is set; faster speeds turn in less time.
+	// 当设定速度时，刀片会循环转动；速度越快，转动时间越短。
 	turn := ui.NewAnimated(0, ui.Animation{})
 	spin := func(sp int) {
 		if sp > 0 {

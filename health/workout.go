@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Session is one workout; zero Kilometers or HeartRate hide them.
+// Session 是one workout; zero Kilometers or HeartRate hide them。
 type Session struct {
 	Kind, Icon        string
 	When              time.Time
@@ -20,7 +20,7 @@ type Session struct {
 	HeartRate         int
 }
 
-// WorkoutOptions word the stats; Units are min to bpm.
+// WorkoutOptions 文案化stats；Units are min to bpm.。
 type WorkoutOptions struct {
 	Date, Time, Distance, Energy, Heart, Pace string
 	Units                                     [6]string

@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Seat is one player in a lobby or ready check.
+// Seat 是one player in a lobby or ready check。
 type Seat struct {
 	Name        string
 	Ready, Host bool
 }
 
-// LobbyOptions word the lobby; Count takes ready and seats.
+// LobbyOptions 文案化lobby；Count 取 ready and seats.。
 type LobbyOptions struct{ Title, Count, Waiting, Host, Ready, NotReady string }
 
-// Lobby lists players with ready marks and empty seats.
+// Lobby 列出players with ready marks and empty seats。
 func Lobby(players []Seat, seats int, o LobbyOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Lobby")
@@ -102,7 +102,7 @@ func Lobby(players []Seat, seats int, o LobbyOptions) ui.Element {
 	return root
 }
 
-// readyMark is a ready or waiting pill that swaps in.
+// readyMark 是a ready or waiting pill that swaps in。
 func readyMark(ready bool, yes, no string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

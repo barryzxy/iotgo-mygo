@@ -10,17 +10,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VariantStock is one variant, its stock and optional swatch.
+// VariantStock 是one variant, its stock and optional swatch。
 type VariantStock struct {
 	Name   string
 	Stock  int
 	Swatch style.Color
 }
 
-// VariantsOptions word the groups; Stock takes the count left.
+// VariantsOptions 文案化groups；Stock 取 the 统计 left.。
 type VariantsOptions struct{ Color, Size, Stock string }
 
-// Variants picks a swatch and size, sold-out struck; cue Select.
+// Variants 选择a swatch and size, sold-out struck；cue Select。
 func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions) ui.Element {
 	c := ui.Current()
 	if len(colors) == 0 || len(sizes) == 0 || color == nil || size == nil ||

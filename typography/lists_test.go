@@ -24,11 +24,11 @@ func TestLists(t *testing.T) {
 	})
 	t.Run("DefinitionList", func(t *testing.T) {
 		tt := ui.NewTester(func() {
-			DefinitionList([]Definition{{Term: "Name", Description: "Crychic"}})
+			DefinitionList([]Definition{{Term: "Name", Description: "iotgo-mygo"}})
 		}, 400, 200)
 		rests(t, tt, "DefinitionList")
 		find(t, tt, "Name")
-		find(t, tt, "Crychic")
+		find(t, tt, "iotgo-mygo")
 	})
 	t.Run("Prose", func(t *testing.T) {
 		tt := appears(func() { Prose([]string{"One paragraph", "Two paragraphs"}) }, 300, 200)

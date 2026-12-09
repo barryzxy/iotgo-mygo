@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MemoryOptions word the game; Turns, if set, counts cards turned.
+// MemoryOptions 文案化game；Turns, if set, 统计 cards turned.。
 type MemoryOptions struct {
 	Moves, Done, Hidden string
 	Columns             int
@@ -152,7 +152,7 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 	return root
 }
 
-// pair is the other card showing face i.
+// pair 是the other card showing face i。
 func pair(faces []string, i int) int {
 	for j, f := range faces {
 		if j != i && f == faces[i] {

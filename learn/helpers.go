@@ -1,4 +1,4 @@
-// Package learn holds learning and study components.
+// Package learn 放learning and study components。
 package learn
 
 import (
@@ -27,12 +27,12 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// glyph is a Lucide icon size DIP square.
+// 字形是一个 Lucide 图标大小的 DIP 正方形。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// card is the shared arriving card surface.
+// 卡片是共享的到达卡片界面。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -41,7 +41,7 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile is a tinted icon square.
+// tile 是a tinted icon square。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -49,7 +49,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// meter is a bar filled to share in ink.
+// meter 是a bar filled to share in ink。
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -63,14 +63,14 @@ func meter(share float32, ink style.Color) ui.Element {
 	}))
 }
 
-// dot is a small drawn separator between meta texts.
+// dot 是a small drawn separator between meta texts。
 func dot() {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted))
 }
 
-// unique panics when items repeat or are blank.
+// 当项目重复或为空时，唯一性检查会报错。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
@@ -81,7 +81,7 @@ func unique(component string, items []string) {
 	}
 }
 
-// number groups an integer for the current locale.
+// number 按当前区域设置分组 an integer for the current locale.。
 func number(n any) string {
 	c := ui.Current()
 	// Region 在 1.0 是 Reader：装配时 Peek 一次取值，再问它格式化用的 locale。
@@ -100,7 +100,7 @@ func percent(done, total int) int {
 	return p
 }
 
-// ring is a circle path starting at the top, clockwise.
+// ring 是a circle path starting at the top, clockwise。
 func ring(cx, cy, r float32) *ui.Path {
 	const k = 0.5522847498
 	var p ui.Path
@@ -131,7 +131,7 @@ func dial(size float32, share func() float32, ink func() style.Color, inside fun
 	return d.Children(inside)
 }
 
-// star is a filled five-point star inside r.
+// star 是a filled five-point star inside r。
 func star(r ui.Rect) *ui.Path {
 	var p ui.Path
 	cx, cy := r.X+r.W/2, r.Y+r.H*0.54
@@ -152,7 +152,7 @@ func star(r ui.Rect) *ui.Path {
 	return p.Close()
 }
 
-// rating draws five stars filled to score of 5.
+// rating 绘制 five stars filled to score of 5.。
 func rating(score float64, size float32) {
 	ui.Row().Style(style.Gap(size*0.15), style.NoShrink(true)).Children(func() {
 		for i := range 5 {
@@ -167,7 +167,7 @@ func rating(score float64, size float32) {
 	})
 }
 
-// ptrState mirrors a host pointer into a signal: the view is made once, so a
+// ptrState 镜像 a host pointer into a signal: the view is made once, so a。
 // value the host keeps and this component changes has to live somewhere the
 // bindings can read, and the host still owns the answer.
 func ptrState[T comparable](ptr *T) *ui.Signal[T] {
@@ -179,17 +179,17 @@ func ptrState[T comparable](ptr *T) *ui.Signal[T] {
 	return sig
 }
 
-// ptrBool mirrors a host *bool, as ptrState does.
+// ptrBool 镜像 a host *bool, as ptrState does.。
 func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrState(ptr) }
 
-// ptrInt mirrors a host *int, as ptrState does.
+// ptrInt 镜像 a host *int, as ptrState does.。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrState(ptr) }
 
-// ptrString mirrors a host *string, as ptrState does. A text field takes this
+// ptrString 镜像 a host *string, as ptrState does. A text field takes this。
 // one directly, which is why it reads the host before anything else does.
 func ptrString(ptr *string) *ui.Signal[string] { return ptrState(ptr) }
 
-// clock formats seconds as m:ss, or h:mm:ss past an hour.
+// clock 将 seconds as m:ss, or h:mm:ss past an hour. 格式化。
 func clock(secs int64) string {
 	if secs >= 3600 {
 		return fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)

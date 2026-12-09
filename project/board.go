@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Lane is one Kanban column.
+// Lane 是one Kanban column。
 type Lane struct {
 	Title string
 	Cards []Task

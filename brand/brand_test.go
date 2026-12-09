@@ -2,7 +2,7 @@ package brand
 
 import "testing"
 
-// Get is nil for a provider with no bundled logo.
+// Get 是nil for a provider with no bundled logo。
 func TestGetMissing(t *testing.T) {
 	if Get("nope") != nil {
 		t.Error("Get found a logo for an unknown id")
@@ -21,7 +21,7 @@ func TestEveryLogoParses(t *testing.T) {
 	}
 }
 
-// Lookup is case-insensitive for bundled ids.
+// Lookup 是case-insensitive for bundled ids。
 func TestLookupCaseFold(t *testing.T) {
 	if !Has("OpenAI") || Get("OpenAI") == nil {
 		t.Error("lookup failed for mixed-case openai")

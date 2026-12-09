@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ConflictChoice is a conflict resolution.
+// ConflictChoice 是a conflict resolution。
 type ConflictChoice uint8
 
 // Conflict resolutions.
@@ -23,7 +23,7 @@ const (
 	KeepBoth
 )
 
-// ConflictOptions word the two copies and the choices.
+// ConflictOptions 文案化two copies and the choices。
 type ConflictOptions struct {
 	Yours, Theirs, Mine, KeepTheirs, Both string
 	FormatDate                            func(t time.Time) string

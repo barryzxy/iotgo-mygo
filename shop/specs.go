@@ -11,12 +11,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SpecRow is one specification name and value.
+// SpecRow 是one specification name and value。
 type SpecRow struct {
 	Name, Value string
 }
 
-// SpecGroup is one specification group; Icon is a Lucide name.
+// SpecGroup 是one specification group; Icon is a Lucide name。
 type SpecGroup struct {
 	Name, Icon string
 	Rows       []SpecRow

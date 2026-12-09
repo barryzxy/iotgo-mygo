@@ -5,22 +5,20 @@ import (
 	"sort"
 )
 
-// Circle is one of the grid's whole rings, on the chart's own plane: its
-// centre and its radius in units of the disk's radius, with the axes
-// pointing right and up. A view is what turns it over into a window's y.
+// Circle 是网格中的一整条圆环，位于图表自身平面上：圆心及半径以圆盘半径为单位，
+// 坐标轴向右、向上；视图再将其翻转到窗口的 y 方向。
 type Circle struct {
 	CX, CY, R float64
 }
 
-// Arc is the part of a circle that lies on the disk, told as the circle it
-// belongs to and the two angles its ends stand at, in radians round its own
-// centre, anticlockwise from the right.
+// Arc 是圆盘上圆的一段：所属圆及其两端所在角度，以圆心为原点、
+// 自右侧起逆时针的弧度。
 type Arc struct {
 	CX, CY, R float64
 	From, To  float64
 }
 
-// At is the point on a ring at that angle.
+// At 返回圆环上该角度处的点。
 func (c Circle) At(angle float64) Gamma {
 	return Gamma{
 		Re: c.CX + c.R*math.Cos(angle),
@@ -28,11 +26,9 @@ func (c Circle) At(angle float64) Gamma {
 	}
 }
 
-// Sweep is how far the arc turns from its first end to its second, said as
-// the shorter way about. A reactance arc is always the shorter piece of its
-// circle, since the circle it lies on has its centre off the disk; taking
-// the long way would paint the arc that is outside the chart, where nothing
-// passive is measured at all.
+// Sweep 从第一端到第二端沿较短路径扫过的弧度。
+// 电抗弧始终是所在圆上的较短一段，因其圆心不在圆盘内；
+// 若走长弧会画出图外那段弧，被动器件在那里本无测量意义。
 func (a Arc) Sweep() float64 {
 	d := a.To - a.From
 	for d > math.Pi {
@@ -44,17 +40,14 @@ func (a Arc) Sweep() float64 {
 	return d
 }
 
-// At is the point a fraction of the way along the arc, from its first end at
-// zero to its second at one.
+// At 返回弧上从首端（0）到末端（1）之间该分数处的点。
 func (a Arc) At(f float64) Gamma {
 	return Circle{CX: a.CX, CY: a.CY, R: a.R}.At(a.From + a.Sweep()*f)
 }
 
-// ResistanceRing is the circle of points whose impedance has that real part:
-// centred at (r/(1+r), 0), reaching from the open circuit at the disk's
-// right edge in to the point r names. Zero resistance is the disk's own edge,
-// and a negative or endless one is no circle at all, which is what the second
-// answer says.
+// ResistanceRing 是阻抗实部为 r 的点构成的圆：圆心 (r/(1+r), 0)，
+// 从圆盘右缘开路点向内延伸至 r 所标位置。
+// 零电阻为圆盘本身边缘，负值或无穷则不是圆，由第二个返回值说明。
 func ResistanceRing(r float64) (Circle, bool) {
 	if !(r >= 0) || math.IsInf(r, 1) {
 		return Circle{}, false
@@ -62,17 +55,15 @@ func ResistanceRing(r float64) (Circle, bool) {
 	return Circle{CX: r / (1 + r), R: 1 / (1 + r)}, true
 }
 
-// ReactanceRing is the arc of points whose impedance has that imaginary
-// part: of the circle centred at (1, 1/x) with radius 1/|x|, the piece the
-// disk keeps. All of them run through the open circuit at the right edge,
-// which is why no reactance is named there, and a reactance of none at all is
-// the real axis rather than an arc.
+// ReactanceRing 是阻抗虚部为 x 的点构成的弧：圆心 (1, 1/x)、半径 1/|x| 的圆上
+// 圆盘保留的那段。它们均过右缘开路点，故开路处不标电抗；
+// 虚部为零则是实轴而非弧。
 func ReactanceRing(x float64) (Arc, bool) {
 	if x == 0 || math.IsNaN(x) || math.IsInf(x, 0) {
 		return Arc{}, false
 	}
 	cy := 1 / x
-	// Where the circle meets the disk's edge again, the far end of the arc.
+	// 圆再次与圆盘边缘相交处，即弧的远端。
 	end := Gamma{Re: (x*x - 1) / (x*x + 1), Im: 2 * x / (x*x + 1)}
 	return Arc{
 		CX:   1,
@@ -83,22 +74,17 @@ func ReactanceRing(x float64) (Arc, bool) {
 	}, true
 }
 
-// QCircle is the arc of places whose quality factor is q - the reactance
-// measured against the resistance it comes with, |X| / R. Solving that for
-// the chart's own plane puts every one of them on a circle centred off the
-// axis above or below the matched centre, and reaching just far enough to run
-// through the short circuit and the open one, which is where a reactance of
-// that size is either nothing or everything. The arc handed back is the half
-// above the axis, where the reactance is inductive; the capacitance of the
-// same quality is its mirror. A quality of nothing at all is the axis itself,
-// and of more than the chart can hold it is no arc either.
+// QCircle 是品质因数为 q 的点构成的弧——按随附电阻量的电抗 |X|/R 定义。
+// 在图表平面上解出后，它们落在轴上或下、偏离匹配中心的圆上，
+// 范围恰经过短路与开路，即该电抗量化为零或无穷之处。
+// 返回的弧为轴上半部（感性）；同品质的电容为其镜像。
+// 品质为零则是轴本身，过大则图中亦无对应弧。
 func QCircle(q float64) (Arc, bool) {
 	if !(q > 0) || math.IsInf(q, 1) {
 		return Arc{}, false
 	}
 	cy := -1 / q
-	// Both ends are on the axis, one at each edge of the disk, so the arc
-	// between them is the shorter way about and runs over the top.
+	// 两端均在实轴上、分别位于圆盘两缘，故其间弧取较短路径经顶部。
 	return Arc{
 		CX:   0,
 		CY:   cy,
@@ -108,9 +94,8 @@ func QCircle(q float64) (Arc, bool) {
 	}, true
 }
 
-// QLabel is where a quality's arc is numbered: its own top, where the arc
-// crosses the imaginary axis, which is the one place it is nowhere near
-// another arc of the same family.
+// QLabel 是品质弧标数位置：弧顶与虚轴交处，
+// 同族其它弧在此处最不易彼此靠近。
 func QLabel(q float64) Gamma {
 	if !(q > 0) || math.IsInf(q, 1) {
 		return Gamma{}
@@ -119,14 +104,12 @@ func QLabel(q float64) Gamma {
 	return Gamma{Im: cy + math.Hypot(1, cy)}
 }
 
-// DefaultQ is the set of qualities a chart asked for none draws: the ones a
-// printed chart carries its Q scale with, from a circuit barely reactive to
-// one that is nearly all reactance and nothing else.
+// DefaultQ 是未指定品质时图表绘制的默认集合：与印刷版图 Q 刻度一致，
+// 从略呈感性到几乎全是电抗。
 func DefaultQ() []float64 { return []float64{0.5, 1, 2, 3, 5, 10} }
 
-// VSWRCircle is the ring of points standing that much of a reflection off the
-// matched centre: |Γ| = (v − 1) / (v + 1). A ratio of one is the centre
-// itself and asks for no ring, and below one there is nothing to ring.
+// VSWRCircle 是相对匹配中心反射幅度为给定驻波比 v 的圆环：|Γ| = (v − 1)/(v + 1)。
+// 比值为 1 即中心自身、无需圆环；小于 1 则无可绘圆环。
 func VSWRCircle(v float64) (Circle, bool) {
 	if !(v > 1) || math.IsInf(v, 1) {
 		return Circle{}, false
@@ -134,16 +117,14 @@ func VSWRCircle(v float64) (Circle, bool) {
 	return Circle{R: (v - 1) / (v + 1)}, true
 }
 
-// ResistanceLabel is where a resistance ring is numbered: where it crosses
-// the real axis on its way out to the short circuit. The other crossing, at
-// the right edge, is where every ring passes and nothing is read there.
+// ResistanceLabel 是电阻环标数位置：朝向短路方向与实轴的交点。
+// 右缘处各环均过、不作读数。
 func ResistanceLabel(r float64) Gamma {
 	return Gamma{Re: (r - 1) / (r + 1)}
 }
 
-// ReactanceLabel is where a reactance arc is numbered: at the end of it away
-// from the open circuit, on the arc rather than off the chart, since every
-// one of them has to be numbered where its own curve runs out.
+// ReactanceLabel 是电抗弧标数位置：远离开路的一端、落在弧上而非图外，
+// 因每条弧须在曲线尽头标数。
 func ReactanceLabel(x float64) Gamma {
 	a, ok := ReactanceRing(x)
 	if !ok {
@@ -157,17 +138,15 @@ func ReactanceLabel(x float64) Gamma {
 	return Gamma{Re: g.Re / m * arcLabel, Im: g.Im / m * arcLabel}
 }
 
-// RimMark is one mark of the scale round the chart's edge: the angle it
-// stands at, anticlockwise from the right-hand edge as Angle reads it, and
-// what it is numbered where the scale is numbered at all.
+// RimMark 是图缘刻度上的一处标记：Angle 所读角度、自右缘逆时针；
+// Label 为需标数时的文字。
 type RimMark struct {
 	Angle float64
 	Label string
 }
 
-// The rim's own graduation, as a printed chart carries it: a mark every two
-// thousandths of a wavelength, numbered every hundredth, and the angle of the
-// reflection coefficient marked every two degrees, numbered every tenth.
+// 图缘自有刻度，与印刷版图一致：每 0.002 波长一刻度、每 0.01 标数；
+// 反射系数角度每 2° 一刻度、每 10° 标数。
 const (
 	rimStep         = 0.002
 	rimLabel        = 0.01
@@ -175,26 +154,22 @@ const (
 	rimDegreesLabel = 10
 )
 
-// RimTicks are the marks of the wavelengths-toward-generator scale: a half
-// wavelength round the disk, a mark every step and a number every label. The
-// scale begins at the short circuit on the left and grows clockwise, which is
-// why the angle is π with the distance taken off four times.
+// RimTicks 是朝向发生器的波长刻度：半波长绕圆盘一圈，
+// 每 step 一刻度、每 label 一数。刻度自左侧短路起顺时针递增，
+// 故角度为 π 减去四倍距离对应的弧度。
 func RimTicks(step, label float64) []RimMark {
 	return rimMarks(step, label, false)
 }
 
-// RimTicksLoad is the same scale read the other way about, toward the load:
-// the very same places, numbered a half wavelength off. A printed chart, and
-// vue-smith-chart, carry the two columns one inside the other at each place,
-// since they are one reading said twice - 0.00 toward the generator is 0.50
-// toward the load, the short circuit standing for both.
+// RimTicksLoad 是同一刻度朝向负载的读法：位置相同、数值相差半波长。
+// 印刷版图与 vue-smith-chart 在每一处内外两列并读，
+// 因同一位置两种说法——朝向发生器 0.00 即朝向负载 0.50，短路两侧等价。
 func RimTicksLoad(step, label float64) []RimMark {
 	return rimMarks(step, label, true)
 }
 
-// rimMarks is the wavelengths' scale, told by which of its two readings of a
-// place is written. A step with no room in it, or a scale numbered oftener
-// than it is marked, is no scale at all.
+// rimMarks 构建波长刻度，由 toLoad 决定写哪一种读数。
+// step 无有效间隔，或标数密于刻度，则返回 nil。
 func rimMarks(step, label float64, toLoad bool) []RimMark {
 	if !(step > 0) || label < step {
 		return nil
@@ -218,12 +193,9 @@ func rimMarks(step, label float64, toLoad bool) []RimMark {
 	return out
 }
 
-// RimDegrees is the angle of the reflection coefficient, round the edge: a
-// mark every step degrees and a number every label of them, from 180 at the
-// short circuit round by 90 at the top to 0 at the open circuit. It is the
-// same turning as the wavelengths' scale, read in the degrees a printed chart
-// prints there, and it runs the same way: the angle is what RimMark says it
-// is, anticlockwise from the right-hand edge.
+// RimDegrees 是反射系数角度沿图缘的刻度：每 step 度一刻度、每 label 度一数，
+// 自短路处 180° 经顶部 90° 至开路 0°。与波长刻度同向，
+// 以印刷版图打印的度数表示；角度含义同 RimMark，自右缘逆时针。
 func RimDegrees(step, label float64) []RimMark {
 	if !(step > 0) || label < step {
 		return nil
@@ -239,32 +211,26 @@ func RimDegrees(step, label float64) []RimMark {
 	return out
 }
 
-// Density is how thickly a family of rings is laid out, for a caller that
-// wants the ladder a chart is drawn with rather than a list of its own. The
-// zero value is the one a chart has always carried, so a Density left alone
-// says nothing about the rings it is asked for.
+// Density 表示一族圆环的疏密，供调用方取图表绘制用的阶梯而非自列数值。
+// 零值为历来默认；未赋值的 Density 不附带环列含义。
 type Density int
 
 const (
-	// DensityStandard is what a printed chart names: the rings a reading is
-	// worked between, and few enough to number.
+	// DensityStandard 与印刷版图同名：读数所依的主环，且可标数。
 	DensityStandard Density = iota
-	// DensityCoarse keeps only the rings a hand can point at - the matched
-	// load and a couple either side of it - for a chart drawn small, or one
-	// with a sweep over it that the grid would otherwise fight.
+	// DensityCoarse 仅保留手容易指的环——匹配负载及近旁两三档——
+	// 用于小图或需在其上叠曲线、以免网格过密。
 	DensityCoarse
-	// DensityFine is the ladder a measurement is read off, named as well as
-	// drawn: the same values the dense net under the grid carries, so that a
-	// chart can be asked to write them out instead of leaving them plain.
+	// DensityFine 是测量读数用的密阶梯，可标可画：
+	// 与网格下密网相同数值，图表可要求写出而非仅作细线。
 	DensityFine
-	// DensityOff draws none of the family at all. It is a ladder rather than
-	// an empty list so that switching a chart's grid off is one choice and
-	// not a slice the caller has to keep apart from a missing one.
+	// DensityOff 完全不绘该族。作为阶梯选项而非空切片，
+	// 关闭网格只需一种选择，调用方不必区分 nil 与空列。
 	DensityOff
 )
 
-// Resistance is the ladder of resistances a density names: the standard
-// rings, the three a coarse chart keeps, the whole printed ladder, or none.
+// Resistance 返回该 Density 对应的电阻阶梯：标准环、粗图三档、
+// 完整印刷阶梯，或无。
 func (d Density) Resistance() []float64 {
 	switch d {
 	case DensityCoarse:
@@ -277,10 +243,8 @@ func (d Density) Resistance() []float64 {
 	return DefaultResistance()
 }
 
-// Reactance is the ladder of reactances a density names. The coarse chart
-// keeps the arcs either side of the matched load, which are the two it can
-// point at, and the fine one runs out where an arc would be mistaken for the
-// edge of the disk.
+// Reactance 返回该 Density 对应的电抗阶梯。粗图保留匹配负载两侧的弧；
+// 密阶梯在弧易与圆盘边缘混淆处截止。
 func (d Density) Reactance() []float64 {
 	switch d {
 	case DensityCoarse:
@@ -293,35 +257,27 @@ func (d Density) Reactance() []float64 {
 	return DefaultReactance()
 }
 
-// DefaultResistance and DefaultReactance are the rings a chart whose caller
-// named none draws, as a printed chart carries them. Returning a slice each
-// time keeps them from being written through.
+// DefaultResistance 与 DefaultReactance 是调用方未指定时图表绘制的默认环列，
+// 与印刷版图一致。每次返回新切片以免被改写。
 func DefaultResistance() []float64 { return []float64{0.2, 0.5, 1, 2, 5} }
 
 func DefaultReactance() []float64 {
 	return []float64{-5, -2, -1, -0.5, -0.2, 0.2, 0.5, 1, 2, 5}
 }
 
-// thinEnds is the share of each half of the axis within which a ladder is kept
-// whole, measured from the matched centre outwards. Inside it the rings of a
-// printed chart are as far apart as they ever are, and a reading is taken off
-// them by eye; the crowding the switch is for is the tails, where every curve of
-// a family is converging on one of the two ends.
+// thinEnds 是各半轴自匹配中心向外、完整保留阶梯的比例。
+// 该范围内印刷版图环间距最大、适于目测读数；
+// 切换疏密主要针对尾部，各族曲线向两端收敛之处。
 const thinEnds = 0.7
 
-// thinLevels is how many bands the tails are cut into, and so how many times the
-// room a rung must leave the rung kept before it is doubled between the middle of
-// the chart and its edge. One room asked of every rung would be one cut, and a
-// printed chart's mesh does not stop at one line: it coarsens by stages as it is
-// run out, the cells doubling and doubling again until the last of them is the
-// width of a figure. The bands are counted across what thinEnds leaves, so the
-// crowded tails are given up a step at a time rather than all together.
+// thinLevels 将尾部划分为几带，从而决定自图中部至边缘
+// 相邻梯级间距须放大多少倍才被保留。若每级只留一格间距即一道裁剪，
+// 印刷 mesh 并非一道而止：分阶段变疏，格宽逐级翻倍直至与数字同宽。
+// 带数按 thinEnds 所留区间计，尾部逐步放弃而非一次裁尽。
 const thinLevels = 3
 
-// thinLevel is the stage of the tails a rung standing a DIP from the centre has
-// run out to: nothing while it is inside the middle the chart keeps whole, one
-// for the first band past it, and one more for each band after that. A rung
-// standing on the edge itself is in the last of the stages rather than past it.
+// thinLevel 是梯级距中心 DIP 所在尾部阶段：中部完整区内为 0，
+// 越界后每多一带加 1。贴在边缘的梯级属最后一带而非越界。
 func thinLevel(a, reach float64) int {
 	zone := reach * thinEnds
 	band := reach - zone
@@ -335,37 +291,25 @@ func thinLevel(a, reach float64) int {
 	return level
 }
 
-// thinRoom is how far a rung standing a DIP from the centre must clear the rung
-// kept before it: the chart's own figure of room, doubled once for each stage of
-// the tails it has run out to.
+// thinRoom 是距中心 DIP 的梯级须比前一档多留的间距：
+// 图表基准间距，按所在尾部阶段每阶段翻倍。
 func thinRoom(a, reach float64, gap float32) float64 {
 	return float64(gap) * float64(int(1)<<thinLevel(a, reach))
 }
 
-// thinLadder cuts a family's crowded ends out of its ladder. Every ring of a
-// family runs through the open circuit, and the ones beyond the matched point
-// close back on the short circuit, so a ladder denser than the handful a printed
-// chart names is a wall of ink at the two ends of the axis: rungs whose widest
-// separation is less than the room the chart asks of the stage they have run out
-// to can be neither pointed at nor read. (cross) is where a rung meets the real
-// axis, as a signed share of the disk's radius - the widest it ever stands from
-// the rung beside it, and the place it is numbered - and (group) is which crowd
-// it belongs to, which is the end of the axis it runs out at and, for the arcs,
-// which side of the axis it is drawn on: a curve and its mirror meet the axis at
-// the very same place without lying on one another. The ladder is walked outwards
-// from the matched centre, so the further rung of a crowded pair is the one given
-// up, and the room it is asked for is its own.
+// thinLadder 从阶梯中裁掉两端过密部分。各族圆环均过开路，
+// 匹配点之外又向短路收拢，故密于印刷版图名示的少数环时
+// 轴两端会叠成墨墙：宽距小于该阶段要求间距的梯级既难指也难读。
+// cross 给出梯级与实轴交点，为圆盘半径的有符号比例——与同邻环最大横向距、
+// 亦是标数处；group 为其所属 crowd（收敛向哪一端，
+// 对弧还含绘于轴哪一侧）：曲线与其镜像同交实轴却互不重合。
+// 自匹配中心向外走，过密一对中舍弃较远者，间距要求以该档自身为准。
 //
-// Each stage of the tails then begins again where the crowding reached it, the way
-// a printed mesh does: the first rung to stand in a new stage is drawn at that
-// stage's boundary rather than a stage's room past it, needing only the room the
-// chart asks of lines anywhere. Were it asked for the doubled room of its own
-// stage, the stage would open with a gap wider than the cells it is made of and
-// the coarsening would read as two meshes that never meet. Within a stage the rule
-// stays the greedy one - every rung after its first must clear the stage's own
-// room, which is what makes the density fall by stages rather than stop at one
-// boundary. What is kept stays in the order it was listed, being the order the
-// curves are drawn and numbered in.
+// 尾部各阶段在过密延伸到处重新起算，同印刷 mesh：
+// 进入新阶段的首档画在该阶段边界，仅需全局线距而非本阶段加倍间距。
+// 若要求其本阶段加倍间距，阶段开口会宽于格宽，疏化像两段未衔接的网。
+// 阶段内仍为贪心：首档之后每档须满足本阶段间距，疏化才分阶段而非单界即止。
+// 保留顺序与原列表相同，即绘制与标数顺序。
 func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64, group func(float64) int) []float64 {
 	at := make([]float64, len(vals))
 	order := make([]int, len(vals))
@@ -407,8 +351,7 @@ func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64,
 	return out
 }
 
-// thinResistance is the ladder cut back at both ends, measured where a ring of r
-// crosses the axis at (r−1)/(r+1).
+// thinResistance 在两端裁剪电阻阶梯，以 r 的环与实轴交点 (r−1)/(r+1) 度量。
 func thinResistance(vals []float64, reach, gap float32) []float64 {
 	return thinLadder(vals, reach, gap, func(r float64) float64 {
 		return (r - 1) / (r + 1)
@@ -420,10 +363,8 @@ func thinResistance(vals []float64, reach, gap float32) []float64 {
 	})
 }
 
-// thinReactance is the same for the arcs, whose circle meets the axis away from
-// the open circuit at (x²−1)/(x²+1), which is again where the arc runs out and
-// where it is numbered. An inductance and the capacitance of the same size are
-// thinned each for itself, being drawn on opposite sides of the axis.
+// thinReactance 对电抗弧同样处理：圆在远离开路处与实轴交于 (x²−1)/(x²+1)，
+// 亦是弧终点与标数处。感性与同量电容分侧绘制，各自疏化。
 func thinReactance(vals []float64, reach, gap float32) []float64 {
 	return thinLadder(vals, reach, gap, func(x float64) float64 {
 		return (x*x - 1) / (x*x + 1)

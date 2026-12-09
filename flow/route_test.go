@@ -15,6 +15,7 @@ var (
 	rightNode = Node{ID: "b", Box: Box{X: 400, Y: 300, W: 60, H: 40}}
 )
 
+// TestOrthogonalRunTurnsOnTheAxes 验正交路由只沿轴拐弯且桩线并入腿。
 func TestOrthogonalRunTurnsOnTheAxes(t *testing.T) {
 	d := routeDoc(leftNode, rightNode)
 	pts := route(d, Link{
@@ -22,8 +23,7 @@ func TestOrthogonalRunTurnsOnTheAxes(t *testing.T) {
 		To:    Port{Node: "b", Side: SideLeft},
 		Route: RouteOrthogonal,
 	}, 16)
-	// The stubs fold into the legs they run along, so what is left is the
-	// port, one turn out of it, one turn into the other, the other port.
+	// 桩折进所在腿，剩端口、出弯、入弯、对端端口四点序列。
 	if want := []Point{{160, 120}, {280, 120}, {280, 320}, {400, 320}}; !sameRoute(pts, want) {
 		t.Fatalf("route = %v, want %v", pts, want)
 	}
@@ -34,11 +34,7 @@ func TestOrthogonalRunTurnsOnTheAxes(t *testing.T) {
 	}
 }
 
-// Two ports that neither line up nor are given places to turn at are joined
-// by the straight line between them: the route a screen gets by asking for
-// none, because a pipe that only goes where
-// its two ends are is the one an
-// operator can follow with the eye.
+// TestDefaultRunJoinsThePortsDirectly 验默认路由在端口间走直线。
 func TestDefaultRunJoinsThePortsDirectly(t *testing.T) {
 	d := routeDoc(leftNode, rightNode)
 	pts := route(d, Link{From: Port{Node: "a", Side: SideRight}, To: Port{Node: "b", Side: SideLeft}}, 16)
@@ -47,9 +43,9 @@ func TestDefaultRunJoinsThePortsDirectly(t *testing.T) {
 	}
 }
 
+// TestOrthogonalRunTurnsAtAPortHeight 验侧出顶入时在对方端口高度转弯。
 func TestOrthogonalRunTurnsAtAPortHeight(t *testing.T) {
-	// A lead out of a's side into b's top goes across and down, and turns
-	// at b's height rather than at the stub outside its port.
+	// 自 a 侧出至 b 顶：横再竖，弯在 b 高度而非桩外。
 	d := routeDoc(leftNode, rightNode)
 	pts := route(d, Link{
 		From:  Port{Node: "a", Side: SideRight},
@@ -66,10 +62,9 @@ func TestOrthogonalRunTurnsAtAPortHeight(t *testing.T) {
 	}
 }
 
+// TestAlignedPortsDropTheirStubs 验齐高端口直连，去掉多余桩与中间腿。
 func TestAlignedPortsDropTheirStubs(t *testing.T) {
-	// Two ports at one height need no turn: the stubs and the middle leg
-	// between them are all straight, and a route that kept them would
-	// round corners that never bend.
+	// 同高不需弯：桩与中段合一，避免圆角伪弯。
 	d := routeDoc(leftNode, Node{ID: "b", Box: Box{X: 400, Y: 100, W: 60, H: 40}})
 	pts := route(d, Link{From: Port{Node: "a", Side: SideRight}, To: Port{Node: "b", Side: SideLeft}}, 16)
 	if want := []Point{{160, 120}, {400, 120}}; !sameRoute(pts, want) {
@@ -77,6 +72,7 @@ func TestAlignedPortsDropTheirStubs(t *testing.T) {
 	}
 }
 
+// TestViaAndStraightRoutes 验 Via 必经点与 RouteStraight 直飞。
 func TestViaAndStraightRoutes(t *testing.T) {
 	d := routeDoc(leftNode, rightNode)
 	via := route(d, Link{
@@ -98,10 +94,7 @@ func TestViaAndStraightRoutes(t *testing.T) {
 	}
 }
 
-// A flow's tail is a piece of the
-// pipe it runs along, cut by length rather
-// than by point, so it bends where the
-// pipe bends and its head is on it.
+// TestFlowTailIsCutFromItsPipe 验流动尾段按弧长截取并随管弯曲。
 func TestFlowTailIsCutFromItsPipe(t *testing.T) {
 	pts := []Point{{X: 0, Y: 0}, {X: 100, Y: 0}, {X: 100, Y: 50}}
 	if got := pathLen(pts); got != 150 {
@@ -110,16 +103,13 @@ func TestFlowTailIsCutFromItsPipe(t *testing.T) {
 	if head := along(pts, 120); !samePoint(head, Point{X: 100, Y: 20}) {
 		t.Errorf("120 along the route is at %v, wanting the second leg", head)
 	}
-	// Neither end of the piece is one of the route's own points, and the
-	// turn the piece passes over is kept inside it.
+	// 片段端点不必是路由顶点，经过的弯保留在段内。
 	tail := between(pts, 20, 120)
 	want := []Point{{X: 20, Y: 0}, {X: 100, Y: 0}, {X: 100, Y: 20}}
 	if !sameRoute(tail, want) {
 		t.Errorf("the piece is %v, wanting %v", tail, want)
 	}
-	// A piece of no length, or one past
-	// the end of the pipe, is nothing to
-	// paint rather than a line back to the start.
+	// 零长或超末尾的段不画，而非折回起点。
 	if got := between(pts, 60, 60); got != nil {
 		t.Errorf("a piece of no length is %v, wanting none", got)
 	}
@@ -128,8 +118,9 @@ func TestFlowTailIsCutFromItsPipe(t *testing.T) {
 	}
 }
 
+// TestCanvasPointPortAndDanglingEnd 验画布点起止与缺失节点不画线。
 func TestCanvasPointPortAndDanglingEnd(t *testing.T) {
-	// A branch line inside a frame starts at a place, not at a node.
+	// 框内分支从给定坐标起，而非节点侧。
 	d := routeDoc(leftNode)
 	at := &Point{X: 50, Y: 60}
 	pts := route(d, Link{From: Port{At: at}, To: Port{Node: "a", Side: SideLeft}}, 16)
@@ -140,16 +131,17 @@ func TestCanvasPointPortAndDanglingEnd(t *testing.T) {
 		t.Errorf("route ends at %v, want a's left port", pts[len(pts)-1])
 	}
 
-	// An end at no node of this screen draws nothing rather than guess.
+	// 对屏上不存在节点的端不猜路线。
 	if got := route(d, Link{From: Port{Node: "a", Side: SideRight}, To: Port{Node: "gone", Side: SideLeft}}, 16); got != nil {
 		t.Errorf("route to a missing node = %v, want none", got)
 	}
-	// Nor does a link whose two ends are the same place.
+	// 两端同一点也不画。
 	if got := route(d, Link{From: Port{At: at}, To: Port{At: at}}, 16); got != nil {
 		t.Errorf("route to the same place = %v, want none", got)
 	}
 }
 
+// TestRoutePathMapsScreenUnitsOntoTheRect 验 routePath 映射 DIP 与圆角不越界。
 func TestRoutePathMapsScreenUnitsOntoTheRect(t *testing.T) {
 	pts := []Point{{X: 0, Y: 0}, {X: 100, Y: 0}, {X: 100, Y: 50}}
 	r := ui.Rect{X: 10, Y: 10}
@@ -157,7 +149,7 @@ func TestRoutePathMapsScreenUnitsOntoTheRect(t *testing.T) {
 	if got, want := path.Bounds(), (ui.Rect{X: 10, Y: 10, W: 200, H: 100}); got != want {
 		t.Errorf("bounds = %v, want %v: the points at twice their units", got, want)
 	}
-	// A corner rounding never reaches past the bend it turns.
+	// 圆角半径不超过所圆整的弯。
 	if got := routePath(pts, r, 2, 40).Bounds(); got.W > 200 || got.H > 100 {
 		t.Errorf("rounded bounds = %v, want it inside the run's own box", got)
 	}

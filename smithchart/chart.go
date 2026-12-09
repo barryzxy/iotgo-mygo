@@ -8,109 +8,76 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// keyStep is how far an arrow moves the reading, as a share of the disk's
-// radius: far enough that a walk to a point of interest ends, short enough
-// that it can be stopped where it should be.
+// keyStep 为方向键一次移动的步长，占圆盘半径的比例：足以走到兴趣点，
+// 又能在该停处停下。
 const keyStep = 0.02
 
-// Grid is which rings the chart's net is made of.
+// Grid 指定图表网格由哪些环族构成。
 type Grid struct {
-	// Density picks the ladder each family is drawn with, for a caller that
-	// wants a chart busier or plainer rather than a list of rings. An
-	// explicit Resistance or Reactance below wins over it, and a Density left
-	// at zero says nothing either way.
+	// Density 为各族选取绘制用的阶梯，供调用方要更密或更疏的图、
+	// 而非自列环值。下方显式 Resistance/Reactance 优先；
+	// Density 为零表示不表态。
 	Density Density
-	// Resistance and Reactance are the values each family is drawn for, in
-	// the system's own units. Left out, they are the rings a printed chart
-	// carries; an empty slice asks for none of that family at all.
+	// Resistance 与 Reactance 为各族绘制的数值，单位与系统一致。
+	// 省略则用纸质图默认环；空切片表示该族不绘制。
 	Resistance []float64
 	Reactance  []float64
-	// Admittance draws the conductance and susceptance net over the
-	// impedance one, half a turn round the same disk: the same chart read the
-	// other way, which is what a parallel equivalent is. Its own Density picks
-	// how thickly it is laid, since two nets at their fullest would be one
-	// shading, and the pair below picks which of its two families that is at
-	// all. The rings it draws are the impedance ones turned over, so a
-	// chart that says its readings as conductance turns the whole disk as
-	// well - see Props.Rotate.
+	// Admittance 在同一圆盘上叠绘电导/电纳网，相对阻抗网转半圈：
+	// 同一图反向阅读，即并联等效。自有 Density 控制疏密，
+	// 两网皆满会糊成一片；下方一对切片可选只绘其中一族。
+	// 所绘环即阻抗环翻转，故以电导读数时整盘亦需旋转，见 Props.Rotate。
 	Admittance        bool
 	AdmittanceDensity Density
-	// Conductance and Susceptance are the values the second net's two families are
-	// drawn for, said the same way as the impedance pair above: left out, the net
-	// keeps the whole ladder its density asks for, and an empty slice asks for none
-	// of that family. A net is therefore drawable one family at a time, which is
-	// what lets a chart show the conductance rings without the susceptance arcs
-	// rather than the pair or nothing. Both emptied leaves the net asked for and
-	// drawn as none of it - the switch is the caller's, and a chart that invented a
-	// curve to satisfy it would be drawing what it was told not to.
+	// Conductance 与 Susceptance 为第二网两族的取值，规则同阻抗对：
+	// 省略则密度给出整架阶梯，空切片则该族不绘。
+	// 因而可一族一族开关，例如只绘电导环不要电纳弧。
+	// 两族皆空则仍请求导纳网但不绘任何曲线——开关在调用方，
+	// 图表不应捏造未要求的曲线。
 	Conductance []float64
 	Susceptance []float64
-	// Thin cuts the crowded ends out of every ladder the chart draws, the named
-	// one and the dense net under it. Each family of curves converges on the open
-	// circuit and, past the matched point, back on the short one, so a long ladder
-	// is a wall of ink at the two ends of the axis where no line can be pointed
-	// at. With this said, a rung is drawn only where it stands the room the chart
-	// asks of it from the rung kept before it, measured out from the matched centre,
-	// and that room is doubled once for each stage of the tails: the middle keeps
-	// its whole ladder, the mesh past it coarsens by steps rather than stopping at
-	// one line, and the figures go with the curves they name.
+	// Thin 裁去所绘各阶梯（含命名网格与底下稠密网）在轴两端过密处。
+	// 各族曲线汇聚于开路，匹配点之后又汇向短路，长阶梯在轴两端成墨墙。
+	// 启用后仅当某梯级距前一保留梯级、自匹配中心量起有足够间距才绘制；
+	// 尾段每深入一阶间距加倍：中段保留全阶梯，外侧逐步变疏而非一刀切，
+	// 数字随所标曲线。
 	Thin bool
 }
 
-// Labels says which of the chart's own markings are drawn. What they say is
-// never a word: the rings are named by figures, and the rim by a share of a
-// wavelength or a degree, so nothing here has to be translated to be read.
+// Labels 指定绘制哪些图表自有标记。标记内容从不用词：
+// 环用数字、圆边用波长份或角度，故此处无需本地化即可阅读。
 type Labels struct {
-	// Rings writes the wavelengths toward the generator round the edge, and
-	// marks where the next one of them begins.
+	// Rings 在圆边写向发生器方向的波长，并标下一格的起点。
 	Rings bool
-	// RimLoad adds the second column of the same scale, the wavelengths
-	// toward the load, just outside the generator's own. RimDegrees adds the
-	// angle of the reflection coefficient, in degrees, outside both.
+	// RimLoad 在发生器列外再加同刻度第二列（向负载方向读数）。
+	// RimDegrees 再外写反射系数角度（度）。
 	RimLoad    bool
 	RimDegrees bool
-	// Resistance numbers each ring where it crosses the axis, and
-	// Reactance each arc where its own curve runs out to the edge.
+	// Resistance 在环与轴交点处标电阻；Reactance 在弧伸出盘缘处标电抗。
 	Resistance bool
 	Reactance  bool
-	// Conductance and Susceptance number the second net's rings and arcs, in
-	// its own colour. They say nothing at all while Grid.Admittance is not
-	// drawn, nor while the family they name was emptied out of it, since a
-	// figure naming a curve that is not there is worse than no figure. Neither
-	// one draws anything: the curves are the grid's to draw.
+	// Conductance 与 Susceptance 用第二网色标其环与弧。
+	// Grid.Admittance 未绘或该族被清空时不写，免得标注不存在的曲线。
+	// 二者不画曲线，曲线仍由 Grid 绘制。
 	Conductance bool
 	Susceptance bool
-	// FineGrid is the one thing in here that writes no figure: the dense net
-	// of rings a printed chart lays under the ones it names, for reading a
-	// measurement between two of them.
+	// FineGrid 此处唯一不写数字的选项：纸质图在命名环下铺的稠密网，便于插读。
 	FineGrid bool
-	// Axis is the line of no reactance, drawn from the short circuit to the
-	// open one. A chart's grid crosses it and is numbered along it, so a chart
-	// without it is a chart whose figures float; it is said here rather than
-	// left to the grid because a caller that wants only its sweep on the disk
-	// wants no lines at all.
+	// Axis 为零电抗线，自短路画至开路；网格横穿并沿其编号，缺之则数字悬空。
+	// 单独列出，以便只要扫掠、不要任何坐标线。
 	Axis bool
-	// Coordinates squares the disk with the other coordinate line: the places
-	// whose reflection coefficient is purely imaginary, at right angles to the
-	// axis through the matched centre. A printed chart carries it so a reading
-	// can be squared against the axis it is off.
+	// Coordinates 画与轴正交的另一坐标线：反射系数纯虚的点，
+	// 供与轴的偏移对照，纸质图亦有。
 	Coordinates bool
-	// Quality rings the disk with the arcs of equal Q, each through the short
-	// circuit and the open one, numbered at its own top. They are the chart's
-	// way of saying how reactive a circuit is for the resistance it brings
-	// with it, which neither family of rings says on its own.
+	// Quality 用等 Q 弧绕盘，每条过短路、开路，在弧顶标 Q；
+	// 表示电路相对其电阻的反应性，单族环无法单独说明。
 	Quality bool
-	// StandingWave lays the voltage of the standing wave along the axis, the
-	// measurement the chart is holding said as a line rather than as a point.
-	// It needs a reading to be said at all: see its own comment in standing.go.
+	// StandingWave 沿轴绘制驻波电压，把所持读数说成线而非点。
+	// 须有读数才绘制，见 standing.go。
 	StandingWave bool
 }
 
-// AllLabels is the chart with everything it can write written, which is what
-// a picture of a chart for a document, or a hand-drawn example, wants. The
-// axis is of them because every chart has always had it; the coordinate line,
-// the Q arcs and the standing wave are not, because they are readings worked
-// out on the disk rather than figures the disk itself carries.
+// AllLabels 打开图表所能写出的全部标记，供文档插图或手绘示例。
+// 轴始终包含；坐标线、Q 弧与驻波不含，因属盘上推算而非盘自带刻度。
 func AllLabels() Labels {
 	return Labels{
 		Rings:      true,
@@ -123,105 +90,82 @@ func AllLabels() Labels {
 	}
 }
 
-// anyRim says whether a column of figures is written outside the disk's edge
-// at all, which is what the room the chart asks its box for is kept for.
+// anyRim 表示是否在盘缘外写任一列数字，即图表向布局预留圆边空间。
 func (l Labels) anyRim() bool { return l.Rings || l.RimLoad || l.RimDegrees }
 
-// Point is one impedance held up on the chart.
+// Point 表示图表上标出的一个阻抗点。
 type Point struct {
 	Z Z
-	// Name is what the caller calls it, written beside it: the chart knows
-	// no words of its own, so an unnamed point is a dot and nothing more.
+	// Name 为调用方名称，写在点旁；图表无自有文案，无名则仅圆点。
 	Name string
-	// Color is the dot's own, where the caller has one to keep; left out,
-	// it is the palette's.
+	// Color 为点色；调用方有指定则用，否则用 palette。
 	Color s.Color
-	// VSWR rings the chart through the point, which is what makes a standing
-	// wave ratio something an eye can follow round the chart.
+	// VSWR 经该点画驻波比圆，使比值可沿图目视追踪。
 	VSWR bool
 }
 
-// Trace is a sweep: impedances measured one after another, joined by a line.
+// Trace 为扫掠：相继测得的阻抗用线连接。
 type Trace struct {
 	Name   string
 	Points []Z
 	Color  s.Color
 	Style  Style
-	// FreqHz gives each point's frequency (Hz). When FreqGradient is set and
-	// len(FreqHz) equals len(Points), the stroke is tinted from low to high.
+	// FreqHz 为各点频率（Hz）。FreqGradient 且 len(FreqHz)==len(Points) 时，
+	// 笔划由低频向高频着色。
 	FreqHz []float64
-	// FreqGradient tints the sweep along FreqHz.
+	// FreqGradient 沿 FreqHz 为扫掠着色。
 	FreqGradient bool
-	// Arrows draws direction chevrons along the sweep.
+	// Arrows 在扫掠上画方向 chevron。
 	Arrows bool
-	// ArrowEvery is how many segments between arrows; zero means about eight per sweep.
+	// ArrowEvery 为相邻箭头间隔的段数；零则大约每条扫掠八个。
 	ArrowEvery int
 }
 
-// Props is what a chart is shown with.
+// Props 为展示图表所需的全部属性。
 type Props struct {
 	Grid   Grid
 	Labels Labels
 	Points []Point
 	Traces []Trace
-	// View is the app's own memory of the chart: the reading the pointer is
-	// asking for, and the size it was read at. Left out, the chart shows the
-	// grid and the points but holds no reading of its own.
+	// View 为应用对图表的状态：指针所求读数及读取时尺寸。
+	// 省略则只显示网格与点，图表自身不记读数。
 	View *View
-	// Palette is the chart's look; left out, it follows the window's theme.
+	// Palette 为图表外观；省略则跟随窗口主题。
 	Palette *Palette
-	// Label names the chart to assistive technology, in the app's language,
-	// and is the only string a chart asks its caller for.
+	// Label 供辅助技术命名图表，用应用语言，是图表向调用方索要的唯一字符串。
 	Label string
-	// Rotate turns the whole chart about its centre, in degrees, clockwise as
-	// it is looked at. Half a turn is the admittance chart, where the short
-	// circuit reads as an open one and the chart is worked backwards: it is
-	// the same disk and the same numbers, since nothing about a measurement
-	// changes but the way it is held. A quarter turn hangs a chart that is
-	// read from the top off the wall.
+	// Rotate 绕中心顺时针旋转整图（度）。半圈为导纳图：
+	// 短路读作开路、阅读方向相反，圆盘与数字不变，仅持握方式变。
+	// 四分之一圈相当于挂在墙上从顶部阅读。
 	Rotate float64
-	// Scale is how much of the box the disk is given: one, or nothing said,
-	// is the largest chart the box holds with room for its figures. Past it
-	// the chart is zoomed in and its edge runs off what the box shows, which
-	// is what a measurement crowded near one part of the disk asks for; below
-	// it the whole chart shrinks, which is what a figure too small to read
-	// asks for. The pointer, the keys and the rim all follow the disk it is
-	// said to, so a reading taken on a zoomed chart is the same reading.
+	// Scale 为圆盘占布局盒的比例：1 或未说则为留刻度后最大圆盘；
+	// 更大则放大且边缘可超出可视区，适合读数挤在局部；
+	// 更小则整图缩小。指针、按键与圆边刻度均随该圆盘，故缩放不改变读数含义。
 	Scale float64
-	// Snap says what the pointer is pulled onto: the sweep it is passing over,
-	// or the crossing of the net it is pointing at. Left at none, the reading is
-	// the plain place the cursor stands, as it has always been. Only the pointer
-	// is pulled - the arrows still walk the plane rung by rung, because a key
-	// that snapped to the nearest crossing could never be used to step past it.
+	// Snap 指定指针吸附到何处：所经扫掠或所指网格交叉。
+	// 未启用则为光标下的 plain 位置。仅指针吸附，方向键仍逐步走格，
+	// 否则吸附交叉后无法用键越过交叉。
 	Snap Snap
-	// OnPick is called with the impedance the pointer let go of, or the one
-	// an arrow key settled on. With none, the chart takes no pointer and no
-	// keys at all: it is then a picture of a measurement, and a fine one.
+	// OnPick 在指针松开或 Enter 确认时以阻抗回调。
+	// 为 nil 则不接指针与按键，图仅供观看。
 	OnPick func(Z)
-	// ReferenceZ0 is the system impedance in ohms. When positive it is written
-	// beside the pointer readout and in the accessibility description.
+	// ReferenceZ0 为系统阻抗（欧姆）。为正时写在指针读数旁及无障碍描述中。
 	ReferenceZ0 float64
 }
 
-// View is what a chart remembers between builds. Its own fields are what it
-// shows; the rest is how it comes back from a frame to the next.
+// View 保存图表在两次 build 间的状态；自有字段为显示内容，其余为帧间衔接。
 type View struct {
-	// Picked is where the pointer or the keys last put the reading, and
-	// Shown says there is a reading to show at all. The chart writes both.
-	// An app that wants a reading of its own on the chart says so with Show:
-	// what is drawn is kept as a place on the plane rather than as the
-	// impedance it stands for, because the disk's right edge is an open
-	// circuit and its figures are beyond number going and coming, so
-	// reading them back would lose the place altogether.
+	// Picked 为指针或按键最后置放的读数，Shown 表示是否显示读数；由图表写入。
+	// 应用若要用 Show 自定读数，则存平面位置而非阻抗：
+	// 盘右为开路，阻抗往返会失位置。
 	Picked Z
 	Shown  bool
 
 	gamma Gamma
 	held  bool
 	disk  disk
-	// pal is the look the last frame was painted with, kept beside the disk it
-	// went with: the pointer has no theme to ask, and what it pulls to has to be
-	// the net that was drawn rather than the ladder before it was thinned.
+	// pal 为上一帧绘制所用外观，与 disk 成对保存：指针无主题可问，
+	// 吸附须对准已绘网格而非抽稀前的阶梯。
 	pal Palette
 	// keys 是这棵树自己的根元素：1.0 里 Element 不再一帧就过期，握住它就能在事件里
 	// 调 Focus、也能像现在这样给它挂快捷键，所以旧的 ui.Handle 消失了。
@@ -230,10 +174,8 @@ type View struct {
 	desc *ui.Signal[string]
 }
 
-// Show puts the chart's reading at an impedance, as though the pointer had
-// let go of it there. A place off the disk is no place on the chart, and
-// takes the reading away rather than sliding it to the edge and calling it
-// measured.
+// Show 将读数置于给定阻抗，等同指针在该处松手。
+// 盘外位置无效，会清除读数而非推到边缘冒充已测。
 func (v *View) Show(z Z) {
 	g := FromZ(z)
 	if !g.Inside() {
@@ -244,14 +186,12 @@ func (v *View) Show(z Z) {
 	v.set(g)
 }
 
-// Place is where the chart's reading stands, which is not the same thing as
-// what impedance it is read as: at the disk's edge there is no impedance to
-// round-trip back from, so an app that works a standing-wave ratio out of a
-// reading has to work it out of the place. With no reading at all the centre
-// is said, and Shown says that too.
+// Place 返回读数的平面位置，与读作何阻抗不同：
+// 盘缘无法往返成阻抗，求 VSWR 等须从位置算。
+// 无读数时返回圆心，Shown 亦为假。
 func (v *View) Place() Gamma { return v.gamma }
 
-// set is what the chart does with a place it has decided to read.
+// set 在确定读取某位置后更新内部状态。
 func (v *View) set(g Gamma) {
 	v.gamma, v.Picked, v.Shown = g, g.Z(), true
 }
@@ -269,8 +209,7 @@ func (v *View) syncDesc(readout func() string) {
 	v.desc.Set(readout())
 }
 
-// chart is a Chart for one build. It holds nothing that outlives the build;
-// the props, the view and the app's own state do.
+// chart 是一次 build 的 Chart 实现；不跨 build 持有状态，props/view/应用状态才持久。
 type chart struct {
 	props Props
 	view  *View
@@ -284,23 +223,20 @@ func newChart(props Props) *chart {
 	return ch
 }
 
-// Chart shows a Smith chart as a native component: one call in the app's own
-// view, filling what the layout gives it.
+// Chart 以原生组件展示 Smith 图：在应用视图中调用一次，填满布局所给区域。
 //
 //	smithchart.Chart(c, smithchart.Props{
 //		Points: []smithchart.Point{{Z: a.feeder, VSWR: true}},
 //		Labels: smithchart.Labels{Rings: true, Resistance: true, Reactance: true},
-//		View:   &a.smithView, Label: "Smith Chart", OnPick: a.noteSmith,
+//	示例：	View:   &a.smithView, Label: "Smith Chart", OnPick: a.noteSmith,
 //	})
 //
-// It returns an element, which the app must not keep: only its props, its
-// view and its handles outlive the build.
+// 返回 Element，应用不可长期持有：仅 props、view 与句柄可跨 build。
 func Chart(props Props) ui.Element {
 	return newChart(props).build()
 }
 
-// palette is the chart's colors: the caller's when it brought them, with the
-// measures it left out filled in from the theme's.
+// palette 为图表配色：调用方提供则用其值，未填项从主题补齐。
 func (ch *chart) palette() Palette {
 	c := ui.Current()
 	pal := DefaultPalette(ui.Untrack(c.Theme))
@@ -315,20 +251,14 @@ func (ch *chart) build() ui.Element {
 	root := ui.Box().Key("smithchart").Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
 	root.Ref(&ch.view.keys)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
-		// The pointer's coordinates are the element's own, so the disk is
-		// kept as the box measured it and only moved back for the painting:
-		// this is the frame the next event has to be read against.
-		// Turning it is said to the same disk the pointer is read from, so a
-		// turned chart picks up the place it paints rather than the one a
-		// straight chart would have put there.
+		// 指针坐标属元素自身，disk 按盒测量，绘制时再平移：
+		// 下一帧事件须对照此 disk。
+		// 旋转作用于指针所读的同一 disk，翻转图拾取所绘位置而非直图位置。
 		ch.view.disk = diskFor(ui.Rect{W: r.W, H: r.H}, ch.margin(pal)).
 			turned(ch.props.Rotate * math.Pi / 180).zoomed(ch.zoom())
 		ch.view.pal = pal
-		// The box is what the chart promised the app around it, and a zoom past
-		// one's own edge keeps the middle of the disk rather than the rim: what
-		// no longer fits is cut here, because the box's Clip says nothing about
-		// what a Draw callback paints and an uncut rim figure lands on a
-		// neighbour's title.
+		// 盒是图表对应用的承诺；放大越界时保留盘心而非圆边：
+		// 此处裁剪，因盒 Clip 不约束 Draw，未裁的圆边数字会压到邻项标题。
 		p.Clip(r, 0, func() {
 			ch.paint(p, pal, ch.view.disk.offset(r.X, r.Y), r)
 		})
@@ -346,10 +276,8 @@ func (ch *chart) build() ui.Element {
 	return root
 }
 
-// zoom is the share of the box the disk is given. Nothing said is all of it,
-// which is the chart a caller gets for asking nothing; anything else is
-// worked out of the box it stands in, so a chart asked to fill twice the room
-// it has is drawn twice as large rather than clipped to the same radius.
+// zoom 返回圆盘占盒比例。未指定则为 1，即默认全占；
+// 其他值相对当前盒计算，请求两倍空间则半径加倍而非夹到同半径。
 func (ch *chart) zoom() float32 {
 	if ch.props.Scale <= 0 {
 		return 1
@@ -357,10 +285,8 @@ func (ch *chart) zoom() float32 {
 	return float32(ch.props.Scale)
 }
 
-// margin is how much each side of the box gives up to the figures written
-// outside the disk's edge. A box too narrow for them still gets the largest
-// disk it holds; the figures then run past it rather than shrink the chart
-// they name.
+// margin 为盘缘外数字各占去每边的宽度。
+// 盒太窄仍取最大内接圆；数字可溢出而不缩小所标网格。
 func (ch *chart) margin(pal Palette) float32 {
 	if ch.props.Labels.anyRim() {
 		return rimRoom(pal, ch.props.Labels)
@@ -371,13 +297,9 @@ func (ch *chart) margin(pal Palette) float32 {
 	return 0
 }
 
-// rimRoom is how far the rim's graduation reaches outside the disk's edge. The
-// figures are turned with the rim, so what lies out along the radius is their
-// height rather than their width, and the outermost thing written is the circle
-// that closes the band: the room is measured from it, plus half its own stroke,
-// so that the box is never told to hold a line cut in two. Of the columns the
-// caller asked for, it is measured from the furthest out, and that column's
-// numbers are the ones measured.
+// rimRoom 为圆边刻度带伸出盘缘的距离。数字随圆边旋转，
+// 沿半径占高而非宽；最外为收口圆，量至该圆再加半线宽，
+// 避免布局裁切线。在请求列中取最外列及其数字度量。
 func rimRoom(pal Palette, l Labels) float32 {
 	columns := rimColumns(l, pal)
 	if len(columns) == 0 {
@@ -386,9 +308,8 @@ func rimRoom(pal Palette, l Labels) float32 {
 	return rimBezel(columns, pal) + 2
 }
 
-// pointer is the chart's own take on the mouse and the finger: the place it
-// is over is an impedance, read out of the same mapping the grid was drawn
-// with. What is let go of is what the app is told.
+// pointer 处理鼠标与触摸：所指位置按绘制网格的同一映射读成阻抗，
+// 松手时把阻抗交给应用。
 //
 // 1.0 把「这一帧有没有事件」换成了回调，所以旧的 `func(ui.InputEvent) bool`（返回值
 // 说这个事件被吃掉了吗）落成 `func(ui.PointerEvent)`：OnPointer 只会把指针真正落在
@@ -425,13 +346,9 @@ func (ch *chart) pointer() func(ui.PointerEvent) {
 	}
 }
 
-// look is what the pointer is reading: the impedance under it, where the
-// pointer is on the disk, and nothing where it has gone off into the margin
-// the figures live in or past the edge of the chart altogether - a reading
-// that stuck to the edge would be a measurement that was never made. Where the
-// chart was asked to snap, the place is pulled onto the sweep or the crossing
-// it stands nearest before it is read, so what is painted, what is read out and
-// what the app is told are all the one pulled place.
+// look 读指针下阻抗：在盘内则更新，在刻度带或盘外则无读数，
+// 贴边不等于测量。启用 Snap 时先吸附最近扫掠或交叉再读，
+// 使绘制、读数与 OnPick 一致。
 func (ch *chart) look(x, y float32) {
 	g := ch.view.disk.gammaAt(x, y)
 	if !g.Inside() {
@@ -443,26 +360,21 @@ func (ch *chart) look(x, y float32) {
 	ch.view.syncDesc(ch.readout)
 }
 
-// bindKeys moves a reading about the chart without a pointer, which is what
-// makes it a control rather than a picture: the arrows step over the plane
-// and Enter says what was walked to, as letting go of the pointer does.
+// bindKeys 无指针时移动读数，使图表成为控件：方向键步走平面，Enter 同松手确认。
 func (ch *chart) bindKeys() {
 	step := func(dx, dy float64) func() {
 		return func() {
 			v := ch.view
 			g := v.gamma
 			if !v.Shown {
-				// With no reading yet, the arrows begin at the matched
-				// centre rather than at the edge of the chart.
+				// 尚无读数时从匹配中心起步，而非盘缘。
 				g = Gamma{}
 			}
 			g.Re += dx * keyStep
 			g.Im += dy * keyStep
 			if g.Magnitude() > 1 {
-				// Running off the chart stops on its edge, and exactly on
-				// it: a reading left a hair inside would walk out the open
-				// circuit as a resistance of a thousand trillion, said as a
-				// measurement rather than as an open.
+				// 走出圆盘则止于边缘上，恰好在圆周：
+				// 略内缩会继续走向开路并读出荒谬电阻。
 				g = At(g.Angle(), 1)
 			}
 			v.set(g)
@@ -482,9 +394,7 @@ func (ch *chart) bindKeys() {
 	})
 }
 
-// readout is what the chart says about itself to assistive technology: the
-// reading the pointer is asking for, or the points it holds. Figures need no
-// translation, which is why the chart can say them itself.
+// readout 为无障碍自述：指针读数或所列点。数字无需翻译，故由图表自报。
 func (ch *chart) readout() string {
 	ref := ""
 	if ch.props.ReferenceZ0 > 0 {

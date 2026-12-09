@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Editor sizes, in DIPs, kept from drifting into the options.
+// 编辑器尺寸（DIPs），避免漂入 options。
 const (
 	edNodeW    = 140.0
 	edNodeH    = 48.0
@@ -19,28 +19,26 @@ const (
 	edEdgeStep = 16
 )
 
-// NodeEditorOptions tune a NodeEditor.
+// NodeEditorOptions 调节 NodeEditor。
 type NodeEditorOptions struct {
-	// Height caps the view; zero lets it fill the parent.
+	// Height 限制视图高度；0 则填满父级。
 	Height float32
-	// EdgeKind routes the links; straight by default.
+	// EdgeKind 为连线路由；默认直线。
 	EdgeKind EdgeKind
-	// Background is the canvas color; zero uses the surface.
+	// Background 为画布色；零用 surface。
 	Background s.Color
-	// Grid paints a lattice under the nodes; GridNone leaves it plain.
+	// Grid 在节点下绘制格子；GridNone 保持素面。
 	Grid GridKind
-	// Change runs on the UI thread after an edit lands.
+	// Change 在编辑落地后于 UI 线程运行。
 	Change func()
-	// Controls builds floating panels over the canvas, as React Flow's
-	// Panel does; they share the editor state through st.
+	// Controls 在画布上构建浮动面板，同 React Flow Panel；经 st 共享编辑器状态。
 	Controls func(st *EditorState)
 }
 
-// editState keeps camera and gesture between frames; EditorState is the
-// handle the floating controls share with the canvas.
+// editState 在帧间保存相机与手势；EditorState 为浮动控件与画布共享的句柄。
 type EditorState = editState
 
-// NodeEditor draws g on a pan-zoom canvas you can edit.
+// NodeEditor 在可平移缩放的画布上绘制可编辑的 g。
 func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 	c := ui.Current()
 	if label == "" {
@@ -62,17 +60,12 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 	} else {
 		root.Style(s.Width(s.Fill), s.Height(s.Fill))
 	}
-	// The state is the editor's own, made once as the editor is: what the
-	// gestures and the panels write is followed through st.edits.
+	// 状态属编辑器自身，创建一次：手势与面板所写经 st.edits 跟随。
 	st := newEditState()
 	root.Children(func() {
-		// The canvas stands for as long as the editor does, and is painted
-		// again as it moves: an element made anew on every edit loses the
-		// pointer's hold, so a node slips out from under the drag and a
-		// link is never drawn to its end.
+		// 画布与编辑器同寿，移动时重绘：每次编辑新建元素会丢指针握持，节点滑出拖拽、连线画不到终点。
 		canvas := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip), s.Background(o.Background), s.Cursor(func() s.CursorShape { return cursorOf(st) })).Role(ui.RoleImage).Label(label).Focusable()
-		// The canvas answers for its own gestures: what a press took hold of
-		// decides whether the moves pan the board or drag a node.
+		// 画布应答自身手势：按下抓住什么决定移动是平移板还是拖节点。
 		canvas = canvas.
 			OnPointer(func(ev ui.PointerEvent) { drag(st, g, o, ev) }).
 			OnScroll(func(ev ui.ScrollEvent) bool { return wheel(st, ev) }).
@@ -82,16 +75,14 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 			st.vw, st.vh = float64(r.W), float64(r.H)
 			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(), kind: o.EdgeKind, grid: o.Grid}, g, st)
 		})
-		// An edit is followed by asking the canvas to paint again, which is
-		// what shows the camera, the selection and the graph as they are.
+		// 编辑后跟随时请求画布再绘，显示当前相机、选择与图。
 		ui.Effect(func() {
 			st.edits.Get()
 			canvas.Repaint()
 		})
 		if o.Controls != nil {
 			ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Right(0), s.Bottom(0), s.Left(0), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true).Children(func() {
-				// The panels are made again edit for edit: none of them
-				// holds the pointer across a gesture.
+				// 面板逐次编辑重建：无一能在手势间握住指针。
 				ui.Dynamic(func() {
 					st.following()
 					o.Controls(st)
@@ -102,8 +93,7 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 	return root
 }
 
-// drag is the canvas holding the pointer: where a press took hold decides
-// whether the moves pan the board or drag a node, and what a release means.
+// drag 为画布握指针：按下处决定移动平移或拖节点，释放含义随之。
 func drag(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.PointerEvent) {
 	world := st.cam.ToWorld(Pt{X: float64(ev.X), Y: float64(ev.Y)})
 	at := Pt{X: float64(ev.X), Y: float64(ev.Y)}
@@ -120,8 +110,7 @@ func drag(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.PointerEvent) 
 	st.changed()
 }
 
-// wheel pans the board by however far the wheel or the trackpad went, which
-// is the canvas's own business rather than a scroll container's.
+// wheel 按滚轮或触控板位移平移板，属画布自身而非滚动容器。
 func wheel(st *editState, ev ui.ScrollEvent) bool {
 	st.cam.Pan.X -= float64(ev.DX)
 	st.cam.Pan.Y -= float64(ev.DY)
@@ -129,19 +118,18 @@ func wheel(st *editState, ev ui.ScrollEvent) bool {
 	return true
 }
 
-// pinch scales the board about where the fingers are.
+// pinch 以双指位置为枢轴缩放板。
 func pinch(st *editState, p ui.Pinch) {
 	st.cam = clampZoom(st.cam.ZoomAt(float64(p.Scale), Pt{X: float64(p.X), Y: float64(p.Y)}))
 	st.changed()
 }
 
-// navigateKeys edits the graph from a key: what the canvas cannot own a
-// button for, the way the Inspector can.
+// navigateKeys 用键编辑图：画布无法用按钮做的事，同 Inspector。
 func navigateKeys(st *editState, g *FlowGraph, o NodeEditorOptions, k ui.KeyEvent) bool {
 	return undoRedo(st, g, o, k) || editKeys(st, g, o, k)
 }
 
-// editKeys deletes or duplicates the whole selection from a plain key.
+// editKeys 用普通键删除或复制整组选中。
 func editKeys(st *editState, g *FlowGraph, o NodeEditorOptions, k ui.KeyEvent) bool {
 	sel := st.SelectedNodes()
 	switch k.Key {
@@ -166,8 +154,7 @@ func editKeys(st *editState, g *FlowGraph, o NodeEditorOptions, k ui.KeyEvent) b
 	return false
 }
 
-// undoRedo rolls the graph on a control-Z or control-shift-Z read straight
-// off the key event, since the handler can't touch the canvas handle.
+// undoRedo 在键事件上直接读 control-Z / control-shift-Z 滚动图，处理器不能碰画布句柄。
 func undoRedo(st *editState, g *FlowGraph, o NodeEditorOptions, k ui.KeyEvent) bool {
 	if k.Mods&ui.Cmd == 0 {
 		return false
@@ -200,14 +187,14 @@ func undoRedo(st *editState, g *FlowGraph, o NodeEditorOptions, k ui.KeyEvent) b
 	return false
 }
 
-// changed tells the host an edit landed; the returned true repaints the canvas.
+// changed 通知宿主编辑已落地；返回 true 会重绘画布。
 func changed(o NodeEditorOptions) {
 	if o.Change != nil {
 		o.Change()
 	}
 }
 
-// clampZoom keeps the camera inside its scale band.
+// clampZoom 将相机缩限制在带内。
 func clampZoom(c Camera) Camera {
 	if c.Zoom < edMinZoom {
 		c.Zoom = edMinZoom
@@ -218,7 +205,7 @@ func clampZoom(c Camera) Camera {
 	return c
 }
 
-// cursorOf picks a pointer shape for the current gesture.
+// cursorOf 为当前手势选指针形状。
 func cursorOf(st *editState) s.CursorShape {
 	switch {
 	case st.panning || st.drag >= 0:

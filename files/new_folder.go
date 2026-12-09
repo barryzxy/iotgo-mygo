@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NewFolderOptions word the new folder row.
+// NewFolderOptions 文案化new folder row。
 type NewFolderOptions struct {
 	Label, Placeholder, Create, Invalid string
 }

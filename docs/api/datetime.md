@@ -4,187 +4,187 @@
 
 ## 组件
 
-### `Age(c *ui.Context, birth time.Time; o AgeOptions)`
+### `Age(birth time.Time; o AgeOptions) ui.Element`
 
 Age counts whole years since birth; digits roll.
 
-### `Agenda(c *ui.Context, label string; events []Event; picked *int; o AgendaOptions)`
+### `Agenda(label string; events []Event; picked *int; o AgendaOptions) ui.Element`
 
 Agenda lists events under their days; a click picks one.
 
-### `AlarmRow(c *ui.Context, label string; at time.Time; days *[7]bool; on *bool; o AlarmRowOptions)`
+### `AlarmRow(label string; at time.Time; days *[7]bool; on *bool; o AlarmRowOptions) ui.Element`
 
 AlarmRow shows time, days and a switch; off dims it.
 
-### `AnalogClock(c *ui.Context, o AnalogClockOptions)`
+### `AnalogClock(o AnalogClockOptions) ui.Element`
 
 AnalogClock shows the time with sweeping hands.
 
-### `BirthdayPicker(c *ui.Context, label string; date *time.Time; o BirthdayPickerOptions)`
+### `BirthdayPicker(label string; date *time.Time; o BirthdayPickerOptions) ui.Element`
 
 BirthdayPicker is day, month and year selects.
 
-### `BusinessHours(c *ui.Context, label string; week *[7]Hours; o BusinessHoursOptions)`
+### `BusinessHours(label string; week *[7]Hours; o BusinessHoursOptions) ui.Element`
 
 BusinessHours sets open and close times for each weekday.
 
-### `Calendar(c *ui.Context, date *time.Time; o CalendarOptions)`
+### `Calendar(date *time.Time; o CalendarOptions) ui.Element`
 
 Calendar picks a day; months slide as they change.
 
-### `CalendarHeat(c *ui.Context, label string; from time.Time; counts []int; o CalendarHeatOptions)`
+### `CalendarHeat(label string; from time.Time; counts []int; o CalendarHeatOptions) ui.Element`
 
 CalendarHeat shades day cells by count, one column per week.
 
-### `Countdown(c *ui.Context, total time.Duration; o CountdownOptions)`
+### `Countdown(total time.Duration; o CountdownOptions) ui.Element`
 
 Countdown runs a ring down to zero, then cues Warning.
 
-### `CronField(c *ui.Context, label string; fields *[5]string; o CronFieldOptions)`
+### `CronField(label string; fields *[5]string; o CronFieldOptions) ui.Element`
 
 CronField edits five cron fields and summarizes them.
 
-### `DateBadge(c *ui.Context, day time.Time)`
+### `DateBadge(day time.Time) ui.Element`
 
 DateBadge shows month over day on a leaf that flips.
 
-### `DateInput(c *ui.Context, label string; date *time.Time)`
+### `DateInput(label string; date *time.Time) ui.Element`
 
 DateInput is a field opening MyGo's calendar; it rises in.
 
-### `DateNav(c *ui.Context, day *time.Time; o DateNavOptions)`
+### `DateNav(day *time.Time; o DateNavOptions) ui.Element`
 
 DateNav steps a date back, to today, or forward.
 
-### `DatePill(c *ui.Context, day time.Time)`
+### `DatePill(day time.Time) ui.Element`
 
 DatePill shows a weekday and day; changes cross-fade.
 
-### `DateRangePicker(c *ui.Context, label string; start *time.Time; end *time.Time; o DateRangePickerOptions)`
+### `DateRangePicker(label string; start *time.Time; end *time.Time; o DateRangePickerOptions) ui.Element`
 
 DateRangePicker is a field opening a range calendar popover.
 
-### `DateTimePicker(c *ui.Context, label string; at *time.Time; o DateTimePickerOptions)`
+### `DateTimePicker(label string; at *time.Time; o DateTimePickerOptions) ui.Element`
 
 DateTimePicker edits one moment's date and time; it rises in.
 
-### `DateWheel(c *ui.Context, label string; date *time.Time; o DateWheelOptions)`
+### `DateWheel(label string; date *time.Time; o DateWheelOptions) ui.Element`
 
 DateWheel is day, month and year wheels that snap.
 
-### `DayProgress(c *ui.Context, label string; o DayProgressOptions)`
+### `DayProgress(label string; o DayProgressOptions) ui.Element`
 
 DayProgress fills a bar with the day elapsed.
 
-### `DeadlineBadge(c *ui.Context, due time.Time; o DeadlineBadgeOptions)`
+### `DeadlineBadge(due time.Time; o DeadlineBadgeOptions) ui.Element`
 
 DeadlineBadge says how far off due is; overdue pulses.
 
-### `DigitalClock(c *ui.Context, o DigitalClockOptions)`
+### `DigitalClock(o DigitalClockOptions) ui.Element`
 
 DigitalClock rolls its digits; the colon blinks each second.
 
-### `DueChip(c *ui.Context, due time.Time; o DueChipOptions)`
+### `DueChip(due time.Time; o DueChipOptions) ui.Element`
 
 DueChip shows a due date tinted by its nearness.
 
-### `DurationPicker(c *ui.Context, label string; d *time.Duration; o DurationPickerOptions)`
+### `DurationPicker(label string; d *time.Duration; o DurationPickerOptions) ui.Element`
 
 DurationPicker sets hours and minutes with two steppers.
 
-### `FiscalYear(c *ui.Context, label string; start time.Time; o FiscalYearOptions)`
+### `FiscalYear(label string; start time.Time; o FiscalYearOptions) ui.Element`
 
 FiscalYear fills four quarter bars by the time elapsed.
 
-### `HolidayList(c *ui.Context, label string; holidays []Holiday; o HolidayListOptions)`
+### `HolidayList(label string; holidays []Holiday; o HolidayListOptions) ui.Element`
 
 HolidayList lists dated rows; today's row is marked.
 
-### `MiniCalendar(c *ui.Context, date *time.Time; marks []time.Time; o MiniCalendarOptions)`
+### `MiniCalendar(date *time.Time; marks []time.Time; o MiniCalendarOptions) ui.Element`
 
 MiniCalendar is a compact month; marked days carry a dot.
 
-### `MonthPicker(c *ui.Context, date *time.Time; o MonthPickerOptions)`
+### `MonthPicker(date *time.Time; o MonthPickerOptions) ui.Element`
 
 MonthPicker picks a month from a year's twelve.
 
-### `MoonPhase(c *ui.Context, day time.Time; o MoonPhaseOptions)`
+### `MoonPhase(day time.Time; o MoonPhaseOptions) ui.Element`
 
 MoonPhase draws the moon as lit on day.
 
-### `MultiMonth(c *ui.Context, date *time.Time; o MultiMonthOptions)`
+### `MultiMonth(date *time.Time; o MultiMonthOptions) ui.Element`
 
 MultiMonth picks a day from two months side by side.
 
-### `Pomodoro(c *ui.Context, o PomodoroOptions)`
+### `Pomodoro(o PomodoroOptions) ui.Element`
 
 Pomodoro alternates work and break; each switch cues Notify.
 
-### `PresetRange(c *ui.Context, label string; start *time.Time; end *time.Time; o PresetRangeOptions)`
+### `PresetRange(label string; start *time.Time; end *time.Time; o PresetRangeOptions) ui.Element`
 
 PresetRange picks a preset range, or custom dates.
 
-### `QuarterPicker(c *ui.Context, date *time.Time; o QuarterPickerOptions)`
+### `QuarterPicker(date *time.Time; o QuarterPickerOptions) ui.Element`
 
 QuarterPicker picks a quarter; *date becomes its first day.
 
-### `RangeCalendar(c *ui.Context, start *time.Time; end *time.Time; o RangeCalendarOptions)`
+### `RangeCalendar(start *time.Time; end *time.Time; o RangeCalendarOptions) ui.Element`
 
 RangeCalendar picks start then end, previewing the range.
 
-### `Recurrence(c *ui.Context, label string; rule *Rule; o RecurrenceOptions)`
+### `Recurrence(label string; rule *Rule; o RecurrenceOptions) ui.Element`
 
 Recurrence edits a repeat rule and summarizes it.
 
-### `RelativeDate(c *ui.Context, label string; date *time.Time; o RelativeDateOptions)`
+### `RelativeDate(label string; date *time.Time; o RelativeDateOptions) ui.Element`
 
 RelativeDate picks "in N days" chips and shows the date.
 
-### `Stopwatch(c *ui.Context, o StopwatchOptions)`
+### `Stopwatch(o StopwatchOptions) ui.Element`
 
 Stopwatch counts up with start, lap and reset.
 
-### `SunArc(c *ui.Context, sunrise time.Time; sunset time.Time)`
+### `SunArc(sunrise time.Time; sunset time.Time) ui.Element`
 
 SunArc moves the sun along an arc, sunrise to sunset.
 
-### `TimeAgo(c *ui.Context, at time.Time; o TimeAgoOptions)`
+### `TimeAgo(at time.Time; o TimeAgoOptions) ui.Element`
 
 TimeAgo says how long ago at was, updating on time.
 
-### `TimeInput(c *ui.Context, label string; at *time.Time; o TimeInputOptions)`
+### `TimeInput(label string; at *time.Time; o TimeInputOptions) ui.Element`
 
 TimeInput is TimePicker under MyGo's native name; both stay in sync.
 
-### `TimePicker(c *ui.Context, label string; at *time.Time; o TimePickerOptions)`
+### `TimePicker(label string; at *time.Time; o TimePickerOptions) ui.Element`
 
 TimePicker turns hour and minute wheels in the region's cycle.
 
-### `TimeRangeSlider(c *ui.Context, label string; from *time.Duration; to *time.Duration; o TimeRangeSliderOptions)`
+### `TimeRangeSlider(label string; from *time.Duration; to *time.Duration; o TimeRangeSliderOptions) ui.Element`
 
 TimeRangeSlider is two thumbs over one day.
 
-### `TimeSlots(c *ui.Context, label string; slots []time.Time; taken []time.Time; selected *time.Time)`
+### `TimeSlots(label string; slots []time.Time; taken []time.Time; selected *time.Time) ui.Element`
 
 TimeSlots picks one of a day's slots; taken ones dim.
 
-### `WeekPicker(c *ui.Context, week *time.Time; o WeekPickerOptions)`
+### `WeekPicker(week *time.Time; o WeekPickerOptions) ui.Element`
 
 WeekPicker picks a whole week; *week becomes its first day.
 
-### `WeekStrip(c *ui.Context, label string; day *time.Time)`
+### `WeekStrip(label string; day *time.Time) ui.Element`
 
 WeekStrip picks a day in its week; the mark slides.
 
-### `WorldClock(c *ui.Context, zones []Zone; o WorldClockOptions)`
+### `WorldClock(zones []Zone; o WorldClockOptions) ui.Element`
 
 WorldClock lists zones with their local times and offsets.
 
-### `YearPicker(c *ui.Context, date *time.Time; o YearPickerOptions)`
+### `YearPicker(date *time.Time; o YearPickerOptions) ui.Element`
 
 YearPicker picks a year from a decade; decades slide.
 
-### `ZoneSelect(c *ui.Context, label string; zone *string; o ZoneSelectOptions)`
+### `ZoneSelect(label string; zone *string; o ZoneSelectOptions) ui.Element`
 
 ZoneSelect picks a time zone from a filtered list.
 

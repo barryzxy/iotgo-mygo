@@ -8,62 +8,56 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Palette is a screen's set of semantic colors and measures. Its defaults
-// follow the window's theme, so a screen reads in either appearance; a
-// caller that wants the look of a control room passes its own.
+// Palette 是画面的语义色与度量集。默认跟随窗口 theme，
+// 任意外观下可读；要控制室外观的调用方传入自有 Palette。
 type Palette struct {
-	// Canvas is behind the whole screen, NodeFill the face of a node and
-	// NodeBorder its outline.
+	// Canvas 衬整屏，NodeFill 为节点面，NodeBorder 为轮廓。
 	Canvas     style.Color
 	NodeFill   style.Color
 	NodeBorder style.Color
-	// Pipe is a dead line, PipeLive one that carries, PipeAlarm one whose
-	// tag says the operator must act, and Flow the dash that runs along it.
+	// Pipe 为静止线，PipeLive 为载流线，PipeAlarm 为须操作的 tag 线，Flow 为沿线流动的虚线。
 	Pipe      style.Color
 	PipeLive  style.Color
 	PipeAlarm style.Color
 	Flow      style.Color
-	// Grid tiles the canvas when it is not transparent.
+	// Grid 在画布非透明时铺格。
 	Grid style.Color
 
 	Text      style.Color
 	TextMuted style.Color
 	Accent    style.Color
 
-	// The state colors, for dots and for a node whose tag says that much.
+	// 状态色，用于圆点及 tag 报此状态的节点。
 	StateOn      style.Color
 	StateOff     style.Color
 	StateWarn    style.Color
 	StateAlarm   style.Color
 	StateFault   style.Color
 	StateUnknown style.Color
-	// DotBorder outlines a state dot, so a dark dot shows on a dark face.
+	// DotBorder 勾状态圆点轮廓，使暗点于暗面上可见。
 	DotBorder style.Color
 
-	// Measures, in the screen's units.
+	// 度量，单位为画面单位。
 	NodeRadius  float32
 	BorderWidth float32
 	PipeWidth   float32
 	TitleSize   float32
 	RowSize     float32
 	DotSize     float32
-	// Stub is how far a pipe leaves its port before it turns.
+	// Stub 为管道离端口后直行距离再拐弯。
 	Stub float32
-	// Corner is the largest radius a pipe's bend takes.
+	// Corner 为管道弯折最大半径。
 	Corner float32
-	// Arrow is the length of an arrowhead.
+	// Arrow 为箭头长度。
 	Arrow float32
-	// PortSize is the side of the square drawn over a pipe's end when the
-	// screen shows where its leads plug in, in the screen's units.
+	// PortSize 为画面显示引线插口时在管端所画正方形的边长（画面单位）。
 	PortSize float32
-	// GridStep and GridLine are the spacing and the weight of a canvas's
-	// shading, in the screen's units.
+	// GridStep、GridLine 为画布底纹间距与线宽（画面单位）。
 	GridStep float32
 	GridLine float32
 }
 
-// DefaultPalette takes the theme's colors and adds what a theme has no word
-// for: the live line, the flow, the states.
+// DefaultPalette 取 theme 色并补上 theme 无名的：活线、流动、状态。
 func DefaultPalette(t *ui.Theme) Palette {
 	if t == nil {
 		t = &ui.Theme{}
@@ -103,17 +97,15 @@ func DefaultPalette(t *ui.Theme) Palette {
 	p.StateOff = t.TextMuted.Alpha(0.45)
 	p.StateFault = t.Danger.Mix(t.Warning, 0.5)
 	p.Grid = style.Transparent
-	// A lamp sitting on a face as light as the reference screens' is edged
-	// dark, which is what makes a red heart read as a heart rather than as
-	// a smudge. On a face as dark as the canvas the canvas's own color
-	// separates it, since a black edge there would be the face again.
+	// 灯坐在与参考屏一样亮的面上时勾暗边，红心才读作心而非污斑。
+	// 面暗如画布时用画布色分隔，黑边会与面合一。
 	if luminance(t.Surface) >= 0.5 {
 		p.DotBorder = t.Border.Mix(t.Text, 0.7)
 	}
 	return p
 }
 
-// StateColor is the color a state shows in.
+// StateColor 是状态显示用的颜色。
 func (p Palette) StateColor(s State) style.Color {
 	switch s {
 	case StateOff:
@@ -130,8 +122,7 @@ func (p Palette) StateColor(s State) style.Color {
 	return p.StateUnknown
 }
 
-// Background is the canvas color, with the screen's own override if it has
-// one.
+// Background 为画布色，画面自有覆盖时优先用之。
 func (p Palette) Background(d *Doc) style.Color {
 	if d != nil && d.Background != "" {
 		if c, ok := parseColor(d.Background); ok {
@@ -141,17 +132,14 @@ func (p Palette) Background(d *Doc) style.Color {
 	return p.Canvas
 }
 
-// nodePaint is a node's look once the palette and its own style are added
-// up.
+// nodePaint 是 palette 与节点样式合并后的节点外观。
 type nodePaint struct {
 	Fill, Border, Text  style.Color
 	Radius, BorderWidth float32
 }
 
-// Node resolves a node's style over the palette, bg being the canvas the
-// screen sits on. A group's face stays transparent, so its frame reads as a
-// frame rather than a box to click, and a symbol stays line art, so its
-// strokes are what show rather than a filled blob of its own outline.
+// Node 在 palette 上解析节点样式，bg 为画面所依托布。组面保持透明，框读作框而非可点盒；
+// 符号保持线稿，显示笔触而非自家轮廓的实心块。
 func (p Palette) Node(s Style, shape ShapeKind, bg style.Color) nodePaint {
 	n := nodePaint{
 		Fill:        p.NodeFill,
@@ -179,23 +167,20 @@ func (p Palette) Node(s Style, shape ShapeKind, bg style.Color) nodePaint {
 	if s.BorderWidth > 0 {
 		n.BorderWidth = s.BorderWidth
 	}
-	// Text the screen did not name is written on whatever is under it: a
-	// node's own face when it has one, the canvas when it has none. The
-	// theme's text is meant for the theme's surfaces, and a control room's
-	// canvas may be the opposite of them.
+	// 画面未命名的文字写在底下：有面用节点面，无面用画布。theme 文字为 theme 面设计，
+	// 控制室画布可能与面相反。
 	if n.Fill.A == 0 && s.Text == "" && luminance(bg) < 0.5 {
 		n.Text = n.Text.Mix(style.Hex("#f8fafc"), 0.9)
 	}
 	return n
 }
 
-// luminance is how bright a color reads, 0 for black and 1 for white: enough
-// to tell a canvas an operator can read light text on from one they cannot.
+// luminance 是颜色主观亮度，0 黑 1 白：足以分辨可读浅字与不可读的画布。
 func luminance(c style.Color) float32 {
 	return (0.2126*float32(c.R) + 0.7152*float32(c.G) + 0.0722*float32(c.B)) / 255
 }
 
-// Row resolves a row's style over the palette and its node's look.
+// Row 在 palette 与节点外观上解析行样式。
 func (p Palette) Row(s Style, node nodePaint) style.Color {
 	if c, ok := parseColor(s.Text); ok && s.Text != "" {
 		return c
@@ -206,8 +191,7 @@ func (p Palette) Row(s Style, node nodePaint) style.Color {
 	return node.Text
 }
 
-// linkPaint is a link's look once resolved, with both its colors so the
-// painter can mix them by whether the line is live.
+// linkPaint 是解析后的连线外观，含死活色供绘制按是否载流混合。
 type linkPaint struct {
 	Dead, Live, Alarm style.Color
 	Width             float32
@@ -215,7 +199,7 @@ type linkPaint struct {
 	Arrows            ArrowMode
 }
 
-// Link resolves a link's style over the palette.
+// Link 在 palette 上解析连线样式。
 func (p Palette) Link(s LinkStyle) linkPaint {
 	l := linkPaint{
 		Dead:   p.Pipe,
@@ -237,9 +221,8 @@ func (p Palette) Link(s LinkStyle) linkPaint {
 	return l
 }
 
-// parseColor reads "#rgb", "#rgba", "#rrggbb" and "#rrggbbaa", as a
-// screen's style fields write them. Unlike ui.Hex it does not panic,
-// because the string may come from a config file the app edited.
+// parseColor 读取 style 字段所写的 "#rgb"、"#rgba"、"#rrggbb"、"#rrggbbaa"。
+// 不像 ui.Hex 不 panic，字符串可能来自应用编辑的配置文件。
 func parseColor(s string) (out style.Color, ok bool) {
 	h := strings.TrimPrefix(strings.TrimSpace(s), "#")
 	if h == "" || len(h)%4 != 0 && len(h) != 3 && len(h) != 6 {

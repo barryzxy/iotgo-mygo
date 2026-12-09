@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// pointAt puts a packet at the ends and middle of a straight path.
+// TestPointAtOnSegment 验 pointAt 在直线端点与中点位置正确。
 func TestPointAtOnSegment(t *testing.T) {
 	pts := [][2]float32{{0, 0}, {100, 0}}
 	if x, _ := pointAt(pts, 0); x != 0 {
@@ -20,7 +20,7 @@ func TestPointAtOnSegment(t *testing.T) {
 	}
 }
 
-// pointAt walks a bend by length, so the far L leg is not skipped.
+// TestPointAtAcrossBend 验 pointAt 按长度走折线，不跳过远侧竖腿。
 func TestPointAtAcrossBend(t *testing.T) {
 	pts := [][2]float32{{0, 0}, {10, 0}, {10, 10}}
 	x, y := pointAt(pts, 0.75)
@@ -29,7 +29,7 @@ func TestPointAtAcrossBend(t *testing.T) {
 	}
 }
 
-// packetPhase stays in [0,1) and separates edges by seed so they do not sync.
+// TestPacketPhaseRangeAndSeed 验 packetPhase 在 [0,1) 且种子不同步。
 func TestPacketPhaseRangeAndSeed(t *testing.T) {
 	now := time.Unix(0, 1_500_000_000)
 	for seed := 0; seed < 5; seed++ {
@@ -43,7 +43,7 @@ func TestPacketPhaseRangeAndSeed(t *testing.T) {
 	}
 }
 
-// wrapPhase folds the negative tail offset back into [0,1).
+// TestWrapPhaseFolds 验 wrapPhase 将负尾偏移折回 [0,1)。
 func TestWrapPhaseFolds(t *testing.T) {
 	if got := wrapPhase(-0.1); got < 0.89 || got > 0.91 {
 		t.Errorf("wrapPhase(-0.1) = %v, want ~0.9", got)

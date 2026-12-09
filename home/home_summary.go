@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HomeStatus is the home at a glance.
+// HomeStatus 是一眼可见的家居状态。
 type HomeStatus struct {
 	Name           string
 	Inside, Energy float64
@@ -20,13 +20,13 @@ type HomeStatus struct {
 	Alerts         int
 }
 
-// HomeSummaryOptions word the overview.
+// HomeSummaryOptions 文案化总览。
 type HomeSummaryOptions struct {
 	Inside, Lights, Devices, Energy, Degrees, Usage, Locked, Unlocked, Alerts string
 }
 
-// HomeSummary is an overview of the home's state. The status arrives by value, so
-// the card is made once: a caller whose numbers move rebuilds it inside a ui.Dynamic.
+// HomeSummary 总览家居状态。status 按值传入，故
+// 卡片只建一次：数字会变时由调用方在 ui.Dynamic 内重建。
 func HomeSummary(s HomeStatus, o HomeSummaryOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(s.Name) == "" || !(s.Inside >= -60 && s.Inside <= 60) || !(s.Energy >= 0 && s.Energy <= 1e6) ||

@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LightOptions word the light; Tones are warm, daylight and cool.
+// LightOptions 文案化灯具；Tones 为暖光、日光、冷光。
 type LightOptions struct {
 	Room, Off, Level, Brightness, Switch string
 	Tones                                [3]string
 }
 
-// Light switches a lamp, dims and tints it; cue Toggle.
+// Light 开关灯、调光调色；cue Toggle。
 func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || on == nil || level == nil || tone == nil {

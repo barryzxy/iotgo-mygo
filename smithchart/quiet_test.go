@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// quiet checks that the frames left no read, effect or write out of bounds.
+// quiet 检查帧结束时没有越界读、未结束 effect 或非自有写。
 func quiet(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	if got := tt.Untracked(); len(got) != 0 {

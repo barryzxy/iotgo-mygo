@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Particles drifts dots behind content, wrapping at the edges.
+// 粒子漂移的点状效果出现在内容后面，并在边缘处环绕。
 func Particles(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
@@ -26,7 +26,7 @@ func Particles(content func()) ui.Element {
 	})).Children(content)
 }
 
-// laps is whole crossings per loop: ±1 or ±2.
+// 圈数是每个环路的完整穿越次数：±1 或 ±2。
 func laps(i int, salt uint32) float32 {
 	v := float32(1 + int(rnd(i, salt)*2))
 	if rnd(i, salt+10) < 0.5 {

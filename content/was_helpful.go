@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Helpful is a page vote.
+// Helpful 是a page vote。
 type Helpful int
 
 // Votes.
@@ -20,7 +20,7 @@ const (
 	NotHelped
 )
 
-// WasHelpfulOptions word the question and answers.
+// WasHelpfulOptions 文案化question and answers。
 type WasHelpfulOptions struct{ Question, Yes, No, Thanks string }
 
 // WasHelpful asks yes or no about a page; cue Pop.

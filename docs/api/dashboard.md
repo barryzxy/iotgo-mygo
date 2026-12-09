@@ -4,143 +4,143 @@
 
 ## 组件
 
-### `ActivityFeed(c *ui.Context, events []Activity; o ActivityFeedOptions)`
+### `ActivityFeed(events []Activity; o ActivityFeedOptions) ui.Element`
 
 ActivityFeed lists recent events; new rows slide in.
 
-### `Anomaly(c *ui.Context, points []Point; flags []int; o AnomalyOptions)`
+### `Anomaly(points []Point; flags []int; o AnomalyOptions) ui.Element`
 
 Anomaly charts a series with flagged points pulsing and listed.
 
-### `Churn(c *ui.Context, rate float64; points []Point; o ChurnOptions)`
+### `Churn(rate float64; points []Point; o ChurnOptions) ui.Element`
 
 Churn shows the rate and trend; a rise reads red.
 
-### `Cohort(c *ui.Context, rows []CohortRow; o CohortOptions)`
+### `Cohort(rows []CohortRow; o CohortOptions) ui.Element`
 
 Cohort shades a retention grid; hover reads a cell.
 
-### `Conversion(c *ui.Context, stages []FunnelStage; o ConversionOptions)`
+### `Conversion(stages []FunnelStage; o ConversionOptions) ui.Element`
 
 Conversion shows a funnel with each step's rate.
 
-### `Devices(c *ui.Context, shares []DeviceShare; o DevicesOptions)`
+### `Devices(shares []DeviceShare; o DevicesOptions) ui.Element`
 
 Devices shows device shares as tiles over one split bar.
 
-### `ErrorRate(c *ui.Context, rate float64; limit float64; o ErrorRateOptions)`
+### `ErrorRate(rate float64; limit float64; o ErrorRateOptions) ui.Element`
 
 ErrorRate shows errors per minute against a limit line.
 
-### `GoalProgress(c *ui.Context, goals []Goal; o GoalProgressOptions)`
+### `GoalProgress(goals []Goal; o GoalProgressOptions) ui.Element`
 
 GoalProgress shows goal bars by quarter; met goals turn green.
 
-### `HealthRing(c *ui.Context, score int; o HealthRingOptions)`
+### `HealthRing(score int; o HealthRingOptions) ui.Element`
 
 HealthRing shows health as a filling ring and a band.
 
-### `Incident(c *ui.Context, title string; events []IncidentEvent; o IncidentOptions)`
+### `Incident(title string; events []IncidentEvent; o IncidentOptions) ui.Element`
 
 Incident shows an incident, its status and timeline.
 
-### `Insights(c *ui.Context, cards []Insight; o InsightsOptions)`
+### `Insights(cards []Insight; o InsightsOptions) ui.Element`
 
 Insights lists generated insight cards, staggered in.
 
-### `KPIGrid(c *ui.Context, tiles []KPI)`
+### `KPIGrid(tiles []KPI) ui.Element`
 
 KPIGrid shows KPI tiles in two columns; values roll.
 
-### `Latency(c *ui.Context, p50 float64; p95 float64; p99 float64; o LatencyOptions)`
+### `Latency(p50 float64; p95 float64; p99 float64; o LatencyOptions) ui.Element`
 
 Latency shows three percentiles on tiles and a scale.
 
-### `Leaders(c *ui.Context, people []Leader; o LeadersOptions)`
+### `Leaders(people []Leader; o LeadersOptions) ui.Element`
 
 Leaders ranks performers by score; the top three wear medals.
 
-### `MRR(c *ui.Context, current float64; new float64; expansion float64; churn float64; currency string; o MRROptions)`
+### `MRR(current float64; new float64; expansion float64; churn float64; currency string; o MRROptions) ui.Element`
 
 MRR shows recurring revenue split into new, expansion and churn.
 
-### `MetricTile(c *ui.Context, label string; value string; delta string; points []float64; o MetricTileOptions)`
+### `MetricTile(label string; value string; delta string; points []float64; o MetricTileOptions) ui.Element`
 
 MetricTile shows a value, its delta and a sparkline.
 
-### `NPSWidget(c *ui.Context, promoters int; passives int; detractors int; o NPSWidgetOptions)`
+### `NPSWidget(promoters int; passives int; detractors int; o NPSWidgetOptions) ui.Element`
 
 NPSWidget shows the score on a scale over three groups.
 
-### `Queue(c *ui.Context, waiting int; running int; o QueueOptions)`
+### `Queue(waiting int; running int; o QueueOptions) ui.Element`
 
 Queue shows jobs waiting and running over one split bar.
 
-### `RangeBar(c *ui.Context, start *time.Time; end *time.Time; compare *bool; o RangeBarOptions)`
+### `RangeBar(start *time.Time; end *time.Time; compare *bool; o RangeBarOptions) ui.Element`
 
 RangeBar steps a range by its length; cue Select.
 
-### `Realtime(c *ui.Context, count int; o RealtimeOptions)`
+### `Realtime(count int; o RealtimeOptions) ui.Element`
 
 Realtime shows a live count; digits tick, the dot pulses.
 
-### `Regions(c *ui.Context, regions []RegionValue; o RegionsOptions)`
+### `Regions(regions []RegionValue; o RegionsOptions) ui.Element`
 
 Regions ranks regions with value bars and shares.
 
-### `ReportExport(c *ui.Context, format *string; formats []string; exported *bool; o ReportExportOptions)`
+### `ReportExport(format *string; formats []string; exported *bool; o ReportExportOptions) ui.Element`
 
 ReportExport picks a format and exports; cue Success.
 
-### `Revenue(c *ui.Context, points []Point; currency string; period *string; periods []string; o RevenueOptions)`
+### `Revenue(points []Point; currency string; period *string; periods []string; o RevenueOptions) ui.Element`
 
 Revenue charts a period with its total; cue Select.
 
-### `SLA(c *ui.Context, actual float64; target float64; o SLAOptions)`
+### `SLA(actual float64; target float64; o SLAOptions) ui.Element`
 
 SLA shows met percent against target and error budget.
 
-### `Scorecard(c *ui.Context, goals []ScoreGoal; o ScorecardOptions)`
+### `Scorecard(goals []ScoreGoal; o ScorecardOptions) ui.Element`
 
 Scorecard lists goals with progress and a status per row.
 
-### `ServerLoad(c *ui.Context, cpu float64; memory float64; o ServerLoadOptions)`
+### `ServerLoad(cpu float64; memory float64; o ServerLoadOptions) ui.Element`
 
 ServerLoad shows CPU and memory bars that warm with load.
 
-### `Signups(c *ui.Context, days []SignupDay; o SignupsOptions)`
+### `Signups(days []SignupDay; o SignupsOptions) ui.Element`
 
 Signups charts signups by day; hover shows a count.
 
-### `StatusGrid(c *ui.Context, services []Service; o StatusGridOptions)`
+### `StatusGrid(services []Service; o StatusGridOptions) ui.Element`
 
 StatusGrid shows services as colored cells under an overall state.
 
-### `TopPages(c *ui.Context, pages []PageView; o TopPagesOptions)`
+### `TopPages(pages []PageView; o TopPagesOptions) ui.Element`
 
 TopPages ranks pages with a views bar behind each row.
 
-### `Traffic(c *ui.Context, sources []Share; o TrafficOptions)`
+### `Traffic(sources []Share; o TrafficOptions) ui.Element`
 
 Traffic shows sources as one split bar and ranked rows.
 
-### `Uptime(c *ui.Context, days []UptimeDay; o UptimeOptions)`
+### `Uptime(days []UptimeDay; o UptimeOptions) ui.Element`
 
 Uptime shows day bars by status; hover names a day.
 
-### `Users(c *ui.Context, points []Point; o UsersOptions)`
+### `Users(points []Point; o UsersOptions) ui.Element`
 
 Users charts active users as bars; hover shows a day.
 
-### `WelcomeBanner(c *ui.Context, greeting string; summary string; o WelcomeBannerOptions)`
+### `WelcomeBanner(greeting string; summary string; o WelcomeBannerOptions) ui.Element`
 
 WelcomeBanner shows a greeting with the day's summary and stats.
 
-### `WidgetFrame(c *ui.Context, title string; o WidgetFrameOptions; content func())`
+### `WidgetFrame(title string; o WidgetFrameOptions; content func()) ui.Element`
 
 WidgetFrame frames a widget; menu refresh reloads it; cue Tap.
 
-### `WidgetGrid(c *ui.Context, titles *[]string; o WidgetGridOptions)`
+### `WidgetGrid(titles *[]string; o WidgetGridOptions) ui.Element`
 
 WidgetGrid lays widgets in two columns, dragged; cue Drop.
 

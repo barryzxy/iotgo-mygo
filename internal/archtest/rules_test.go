@@ -13,30 +13,32 @@ import (
 
 const module = "github.com/barryzxy/iotgo-mygo"
 
-var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "hotkey": 1, "packager": 1, "gallery": 6, "cmd/gallery": 7}
+var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "hotkey": 1, "packager": 1}
 
-// ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
-// icons/lucide 是内置图标数据，examples 是 demo 宿主，tools/demogen 是给它生成
-// 数据的工具，internal/archtest 是校验器自身。components 收留上游没有对应物的
+// ours 是本仓自研目录：theme 是强调色引擎。
+// 图标只留 icon，函数表那一份已撤。examples 是 demo 宿主，tools/demogen 是给它生成
+// 数据的工具，internal/archtest 是校验器自身。appkit 收留上游没有对应物的
 // 二维码与快捷键件，也承载宿主聚合件（下拉的宽度档、两次点击的高危确认），
 // 所以它在 tiers 里是第 5 层而不是第 2 层——需要向下 import 各叶子类目。
 // 这些目录沿用本仓的注释与文件组织习惯，不受它的注释与签名规则
 // 约束，仍然要满足分层要求。
-// smithchart 同例：它是本仓自研的仪表件，CrychicUI 没有对应物，公开面是阻抗
+// smithchart 同例：它是本仓自研的仪表件，公开面是阻抗
 // 几何而非组件——FromZ、RimTicks、FormatZ 这些顶层函数返回的是 Gamma、[]RimMark
 // 和字符串，按签名规则必判红；圈层数学按 grid.go、rim.go 这样一族一文件组织，
 // 也不是一文件一导出件。
-var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
-	"internal": true, "internal/archtest": true, "components": true, "examples": true,
+// flow 同理：可视流程图/组态 DSL（Doc、Builder、几何），公开面不全是 ui.Element，
+// 分层上属 structure（tier 4），但签名与一文件一导出件规矩不适用。
+var ours = map[string]bool{".": true, "theme": true,
+	"internal": true, "internal/archtest": true, "appkit": true, "examples": true,
 	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true,
-	"shell": true, "smithchart": true}
+	"shell": true, "smithchart": true, "flow": true}
 
 func init() {
-	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0,
-		// components 是宿主聚合层：它要把 choice.Select、navigation.TabBar、
+	for p, t := range map[string]int{".": 0, "theme": 0,
+		// appkit 是宿主聚合层：它要把 choice.Select、navigation.TabBar、
 		// overlay.Modal 这些类目件组合成应用顺手的样子，所以必须在它们之下。
 		// examples 是演示宿主：它要能调库内任何一层（包括 shell），所以站在 7。
-		"components": 5, "examples": 7, "examples/demo": 7, "tools": 6, "tools/demogen": 6, "tools/genshots": 6,
+		"appkit": 5, "examples": 7, "examples/demo": 7, "tools": 6, "tools/demogen": 6, "tools/genshots": 6,
 		// shell 是一扇窗口的壳：它要装主题、摆 header、画窗口按钮、放 toast，
 		// 所以站在类目包之上，向下 import 任何类目包；examples 宿主在它之上。
 		"shell": 6} {
@@ -45,7 +47,7 @@ func init() {
 	for t, pkgs := range map[int]string{
 		2: "layout typography button display",
 		3: "input choice feedback motion fx",
-		4: "form datetime color navigation overlay data chart media diagram smithchart",
+		4: "form datetime color navigation overlay data chart media diagram smithchart flow",
 		5: "chat agent code files shop finance dashboard schedule project mail social account devtools game " +
 			"learn health home marketing content desktop geo",
 	} {
@@ -143,7 +145,7 @@ var migrated1_0 = map[string]bool{
 	// 进度条按定值画，折叠转角绑信号本身。
 	"desktop": true,
 	// 复合件：装配期读一次主题，交互态走信号，mygo vet 与三条守卫零命中。
-	"components": true,
+	"appkit": true,
 	// 日期件：主题与区域经 Untrack/Peek 读一次，宿主时刻经信号镜像；轮子只在
 	// 外部换档时重排（焦点留得住），绘制里的针与环只 Peek、由 Effect 补帧。
 	"datetime": true,

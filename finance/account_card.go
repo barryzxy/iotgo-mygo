@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AccountCardOptions word the face; Mask takes the last four digits.
+// AccountCardOptions 文案化face；Mask 取 the last four digits.。
 type AccountCardOptions struct{ Mask, Holder, Expires, Network string }
 
-// AccountCard is a bank card face with a masked number.
+// AccountCard 是a bank card face with a masked number。
 func AccountCard(bank, last4 string, o AccountCardOptions) ui.Element {
 	c := ui.Current()
 	if bank == "" || len(last4) != 4 {

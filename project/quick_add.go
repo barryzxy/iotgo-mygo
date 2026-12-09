@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuickAddOptions word the field, due chip and note.
+// QuickAddOptions 文案化field, due chip and note。
 type QuickAddOptions struct{ Placeholder, Add, Due, Added, NoDue, DateFormat string }
 
 // QuickAdd enters a task with parsed due; cue Pop.

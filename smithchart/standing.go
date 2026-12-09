@@ -6,59 +6,37 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// A standing wave is the same measurement the chart is holding, said along the
-// line instead of on the disk: the wave that comes back meets the one that was
-// sent, and where their phases agree the voltage stands high and where they
-// disagree it stands low. The places it does either are a half wavelength
-// apart, which is the distance the chart's own rim is graduated with, so the
-// line is laid along the disk's diameter - the load at the short circuit end,
-// half a wavelength at the other - and its height is the voltage standing
-// there. A matched line is the flat band that comes out of that, which is what
-// a matched line is: the same voltage everywhere.
+// 驻波把盘上同一测量沿传输线展开：反射与入射相干，相长处电压高、相消处低。
+// 波峰波谷相距半波长，与盘缘刻度一致；线沿直径布置，负载在短路端，
+// 半波长在对端，高度表该处电压。匹配线为平坦包络，即处处同压。
 
-// waveSamples is how many places along the line the envelope is read at. It is
-// odd so the middle of the line is one of them, and enough that a wave with
-// four or five crests across the disk is drawn as the curve it is rather than
-// as the corners of it.
+// waveSamples 为沿线采样点数；取奇使中点落在正中，足够密以画出四五个波峰的形态。
 const waveSamples = 121
 
-// crest is the envelope read at one place along the line: where it stands in
-// the chart's own units, from minus one at the load to one half a wavelength
-// away, and how far it reaches off the axis in those same units - a share of
-// the disk's radius, which is what a disk turns into DIPs.
+// crest 为线上一点包络：at 为图表单位位置（负载 -1 至半波长 +1），
+// tall 为离轴高度，占半径比例，经 disk 变为 DIP。
 type crest struct {
 	at   float32
 	tall float32
 }
 
-// StandingWaveAt is how large the voltage stands so many wavelengths from the
-// load, on a line whose reflection coefficient at the load is g. The incident
-// wave is one, so a matched line reads one everywhere and a line that returns
-// everything reads nothing at its nodes. The phase turns twice as fast as the
-// distance, since the wave has to run out and come back to meet itself, which
-// is why half a wavelength is the whole of the story.
+// StandingWaveAt 给定负载反射系数 g，距负载 wavelengths 处电压驻波幅度。
+// 入射归一为 1；匹配处处为 1，全反射节点为零。相位随距离倍频，故半波长即全周期。
 func StandingWaveAt(g Gamma, wavelengths float64) float64 {
 	m := math.Min(g.Magnitude(), 1)
-	// A reading at the centre returns nothing at all, and its phase is said to
-	// be zero rather than left undefined: the answer does not depend on it.
+	// 圆心读数恒为零；相位定为 0 而非未定义，因结果与之无关。
 	phase := g.Angle() - 4*math.Pi*wavelengths
 	return math.Sqrt(1 + m*m + 2*m*math.Cos(phase))
 }
 
-// waveTall is that as a share of the tallest the same line ever stands, so
-// that one is an antinode and the smallest a node - the ratio a standing-wave
-// meter is read with, upside down.
+// waveTall 为相对该线最大驻波之比，波腹为 1、波节最小，对应驻波表读数（上下颠倒）。
 func waveTall(g Gamma, wavelengths float64) float64 {
 	m := math.Min(g.Magnitude(), 1)
 	return StandingWaveAt(g, wavelengths) / (1 + m)
 }
 
-// waveCrests is the envelope sampled along the diameter, the tallest of them
-// reaching that share of the radius off the axis. It is worked out in the
-// chart's own plane so that a turned chart lays its line along its own diameter
-// and a disk drawn small keeps the shape a disk drawn large shows, and painted
-// from the samples rather than from a formula, which is what keeps the curve,
-// the shading and the ticks telling one story.
+// waveCrests 沿直径采样包络，波腹高达 reach 倍半径。在图表平面计算，
+// 旋转盘则线随直径，小盘与大盘同形；由采样绘制，使曲线、填充与刻度一致。
 func waveCrests(g Gamma, reach float32) []crest {
 	out := make([]crest, waveSamples)
 	for i := range out {
@@ -71,11 +49,8 @@ func waveCrests(g Gamma, reach float32) []crest {
 	return out
 }
 
-// wave is the reading the standing wave is said from: what the pointer or the
-// keys last settled on, and failing that the first place the chart holds up
-// that is on the disk at all. With neither there is no measurement to lay along
-// the line, and a wave said of nothing would be a band across the chart rather
-// than an answer.
+// wave 取绘制驻波所用的 Gamma：优先指针/键盘读数，否则盘上首个测量点。
+// 皆无则无法沿线作答，画空带无意义。
 func (ch *chart) wave() (Gamma, bool) {
 	if v := ch.view; v.Shown {
 		return v.gamma, true
@@ -88,10 +63,7 @@ func (ch *chart) wave() (Gamma, bool) {
 	return Gamma{}, false
 }
 
-// paintWave lays the envelope along the disk's diameter: a pale band for the
-// wave's reach, a stronger line for its crest, and a tick where it falls and
-// where it stands. The whole of it is kept inside the disk, since the line it
-// stands for runs on past both ends of the chart.
+// paintWave 沿直径绘包络：淡带表幅度、实线表峰、波节波腹加刻度；全部裁在盘内。
 func (ch *chart) paintWave(p *ui.Painter, pal Palette, d disk) {
 	g, ok := ch.wave()
 	if !ok || d.R <= 0 {
@@ -101,8 +73,7 @@ func (ch *chart) paintWave(p *ui.Painter, pal Palette, d disk) {
 	face := &ui.Path{}
 	circle(face, d, Circle{R: 1})
 	p.ClipPath(face, func() {
-		// The glow first and widest, so the crests read as the top of a thing
-		// rather than as a curve laid on a grid.
+		// 先画最宽光晕，使峰脊像实体而非贴在网格上的线。
 		p.FillPath(waveRibbon(d, crests, 1.6), pal.Wave.Alpha(0.12))
 		ribbon := waveRibbon(d, crests, 1)
 		p.FillPath(ribbon, pal.Wave.Alpha(0.3))
@@ -111,9 +82,7 @@ func (ch *chart) paintWave(p *ui.Painter, pal Palette, d disk) {
 	})
 }
 
-// waveRibbon is the closed band between the envelope and its mirror, reached
-// over that much further than it stands: one path for the shading and the line
-// drawn around it, so the two cannot get out of step with each other.
+// waveRibbon 为包络与其镜像之间的闭合带，外扩系数 k；填充与描边共用一路径以免错位。
 func waveRibbon(d disk, crests []crest, k float32) *ui.Path {
 	path := &ui.Path{}
 	for i, c := range crests {
@@ -132,10 +101,7 @@ func waveRibbon(d disk, crests []crest, k float32) *ui.Path {
 	return path.Close()
 }
 
-// paintWaveNodes ticks where the wave falls to its node and where it stands at
-// its antinode, which are the two places a line is measured at and the reason
-// the envelope is worth drawing rather than the ratio alone. A matched line has
-// neither, and is left without ticks rather than with one at every sample.
+// paintWaveNodes 在波节与波腹画刻度，对应线长测量两点；匹配线无起伏故不画刻度。
 func paintWaveNodes(p *ui.Painter, pal Palette, d disk, g Gamma, crests []crest) {
 	if g.Magnitude() <= 0 {
 		return
@@ -147,9 +113,7 @@ func paintWaveNodes(p *ui.Painter, pal Palette, d disk, g Gamma, crests []crest)
 		if !falls && !stands {
 			continue
 		}
-		// A crest is ticked beyond the envelope it belongs to and a node
-		// across the axis, which is the way a printed chart marks the two: one
-		// says how high, the other says where the line is short.
+		// 波腹刻度画在包络外，波节横跨轴线，与印刷史密斯图习惯一致。
 		lo, hi := float64(at), float64(at)+tick
 		if falls {
 			lo, hi = -tick, tick

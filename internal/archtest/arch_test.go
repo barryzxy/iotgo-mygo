@@ -21,10 +21,9 @@ var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true,
 	"brand/svg": true, "flag/svg": true, "tmp": true}
 
 // exempt 是行数规则白名单：许可证文件装的是法律全文，六百多行是正常形态（本仓
-// 当前没带 LICENSE，但补回来时不该被这条规则拦住）；icons_gen.go 由脚本
-// 从 Lucide SVG 表生成，展开后必然超长（生成的锁文件同理）；demo 的两份数据同样是
+// 当前没带 LICENSE，但补回来时不该被这条规则拦住）；demo 的两份数据同样是
 // 生成物——一个符号一行，四十四包的导出件摊开就是几千行。
-var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE": true, "icons_gen.go": true,
+var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE": true,
 	"registry_gen.go": true, "catalog.txt": true,
 	// cn_names.go 同属 demo 的数据表：一个导出件一行，摊开就是上千行。
 	"cn_names.go": true,
@@ -81,9 +80,7 @@ func isSource(rel string) bool {
 // 欠的每一笔都要能被 grep 到、还完就能删一行。
 var lengthDebt = map[string]bool{"smithchart/chart.go": true, "smithchart/draw.go": true,
 	"smithchart/match.go": true, "examples/demo/seedtext.go": true,
-	// data/helpers.go 在迁移之前就 533 行，但它所在的 data 包此刻还编不过，
-	// 拆分要等包能编译时验证——Phase 4 收尾 data 时按导出件家族拆掉并从这张表删行。
-	"data/helpers.go": true}
+}
 
 func TestFileLength(t *testing.T) {
 	walk(t, func(rel string, src []byte) {
@@ -114,8 +111,8 @@ func TestGoRules(t *testing.T) {
 		}
 		dir := filepath.ToSlash(filepath.Dir(rel))
 		var bad []string
-		// 注释风格与「一文件一组件」签名是 CrychicUI 自己的房内规矩，只约束搬来的
-		// 包；本仓自研的 theme、icons、components 与 examples 见 archtest.ours。
+		// 注释风格与「一文件一组件」签名约束类目包；
+		// 本仓自研的 theme、appkit 与 examples 见 ours。
 		if !ours[dir] {
 			bad = append(bad, checkComments(fset, f)...)
 		}
@@ -125,8 +122,8 @@ func TestGoRules(t *testing.T) {
 			bad = append(bad, checkKeying(fset, f)...)
 			if isCategory(dir) && !ours[dir] && !strings.HasSuffix(rel, "_test.go") {
 				bad = append(bad, checkComponents(rel, f)...)
-				// 外观轴与「视图不装主题」跟 keying 一样是库的立场，不是 Crychic 的房内
-				// 规矩；它们同样只管类目包——theme 与 shell 本来就是装主题的地方，
+				// 外观轴与「视图不装主题」跟 keying 一样是库的立场，
+				// 它们同样只管类目包——theme 与 shell 本来就是装主题的地方，
 				// 而 tier 1 之下没有外观件可管。
 				bad = append(bad, checkAxes(fset, f)...)
 				bad = append(bad, checkThemeInstall(fset, f)...)
@@ -209,9 +206,9 @@ func TestRulesCatch(t *testing.T) {
 		{"grouped options", "button/a.go", head + "func A(x, y AOptions) ui.Element\n",
 			components, 1},
 		// 宿主聚合层在第 5 层：它能组合类目件，但不能与领域件平级互引。
-		{"host downward", "", "package components\nimport _ \"" + module + "/form\"\n", imports("components"), 0},
-		{"host same tier", "", "package components\nimport _ \"" + module + "/chat\"\n", imports("components"), 1},
-		{"host upward", "", "package components\nimport _ \"" + module + "/desktop\"\n", imports("components"), 1},
+		{"host downward", "", "package appkit\nimport _ \"" + module + "/form\"\n", imports("appkit"), 0},
+		{"host same tier", "", "package appkit\nimport _ \"" + module + "/chat\"\n", imports("appkit"), 1},
+		{"host upward", "", "package appkit\nimport _ \"" + module + "/desktop\"\n", imports("appkit"), 1},
 		// smithchart 在 ours 里只免签名与注释规矩，分层照样要守：它是第 4 层的
 		// 一个类目包，与 chart 平级、在领域件之下。
 		{"smithchart downward", "", "package smithchart\nimport _ \"" + module + "/kit\"\n", imports("smithchart"), 0},

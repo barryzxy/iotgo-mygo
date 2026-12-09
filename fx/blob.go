@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Blob morphs a soft shape behind content.
+// Blob 在内容后面变形为柔和的形状。
 func Blob(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

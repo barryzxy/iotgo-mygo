@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TrayItem is a tray command.
+// TrayItem 是a tray command。
 type TrayItem struct{ Label, Icon, Shortcut string }
 
 // TrayMenuOptions name the tray icon.
 type TrayMenuOptions struct{ Label, Icon string }
 
-// TrayMenu is a tray command menu; opening reports; cue Open.
+// TrayMenu 是a tray command menu; opening reports; cue Open。
 func TrayMenu(items []TrayItem, chosen *string, o TrayMenuOptions) ui.Element {
 	def(&o.Label, "Tray")
 	def(&o.Icon, "app-window")

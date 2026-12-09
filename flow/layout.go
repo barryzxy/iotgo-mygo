@@ -2,31 +2,30 @@ package flow
 
 import "sort"
 
-// LayoutDir picks the axis that graph ranks advance along.
+// LayoutDir 选择图秩沿哪根轴推进。
 type LayoutDir int
 
-// The two directions AutoLayout can grow a graph.
+// AutoLayout 可沿两个方向展开图。
 const (
-	// LayoutLR advances ranks left to right; the default.
+	// LayoutLR 秩自左向右推进；默认。
 	LayoutLR LayoutDir = iota
-	// LayoutTB advances ranks top to bottom.
+	// LayoutTB 秩自上向下推进。
 	LayoutTB
 )
 
-// LayoutBox is the minimal geometry AutoLayout needs to place one node.
+// LayoutBox 是 AutoLayout 放置单个节点所需的最小几何。
 type LayoutBox struct {
-	// ID keys the node so edges can reference it and callers map back.
+	// ID 标识节点，供边引用且调用方映射回去。
 	ID string
-	// W, H are the box size, used to stack ranks without overlap.
+	// W、H 为框尺寸，用于堆叠秩且互不重叠。
 	W, H float64
 }
 
-// AutoLayout ranks boxes topologically, then orders each rank by barycenter
-// to cut edge crossings, and returns every node's world top-left. Callers
-// pass the between-rank and within-rank gaps in world units.
+// AutoLayout 按拓扑给框定秩，再按重心排序各秩以减少边交叉，
+// 并返回每个节点的世界左上角。调用方传入秩间与秩内间距（世界单位）。
 //
-// The sweep is Kahn longest-path; nodes caught in a cycle are appended after
-// their visited parents so no box is dropped when the graph is not a DAG.
+// 扫描为 Kahn 最长路径；困在环中的节点接在其已访问父节点之后，
+// 图非 DAG 时也不丢框。
 func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, nodeGap float64) map[string]Pt {
 	pos := make(map[string]Pt, len(boxes))
 	if len(boxes) == 0 {
@@ -52,7 +51,7 @@ func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, no
 		inDeg[e[1]]++
 	}
 
-	// Longest-path rank by Kahn sweep; queue seeds on zero in-degree.
+	// Kahn 扫描的最长路径秩；队列入度为零的种子。
 	rank := make(map[string]int, len(boxes))
 	queue := make([]string, 0, len(boxes))
 	for _, b := range boxes {
@@ -75,7 +74,7 @@ func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, no
 			}
 		}
 	}
-	// Rank leftover cycle members just past their visited parents.
+	// 环上剩余成员排在已访问父节点之后。
 	for _, b := range boxes {
 		if visited[b.ID] {
 			continue
@@ -98,7 +97,7 @@ func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, no
 		layers[rank[b.ID]] = append(layers[rank[b.ID]], b)
 	}
 
-	// Barycenter pass orders each rank by the mean slot of its parents.
+	// 重心遍按父节点平均槽位排序各秩。
 	slot := make(map[string]float64, len(boxes))
 	for r := 0; r <= maxRank; r++ {
 		layer := layers[r]
@@ -116,7 +115,7 @@ func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, no
 		layers[r] = layer
 	}
 
-	// Place ranks along the chosen axis, centering each rank crosswise.
+	// 沿所选轴放置秩，横向居中各秩。
 	along := 60.0
 	for r := 0; r <= maxRank; r++ {
 		layer := layers[r]
@@ -155,7 +154,7 @@ func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, no
 	return pos
 }
 
-// barycenter averages parent slots, falling back to insertion order.
+// barycenter 平均父节点槽位，否则退回插入顺序。
 func barycenter(par []string, slot map[string]float64, fallback float64) float64 {
 	var sum float64
 	count := 0

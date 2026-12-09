@@ -4,7 +4,7 @@ package hotkey
 // 界面上的键帽、设置页的录制行、按键时的派发，都从同一条记录取，
 // 于是用户改键之后不会有哪一处还留着旧键。
 //
-// Label 与 Hint 由宿主翻译好再传进来；本包不带翻译目录，与 components
+// Label 与 Hint 由宿主翻译好再传进来；本包不带翻译目录，与 appkit
 // 的 HotkeyInputWords 同一个口径。
 type Action struct {
 	// ID 是稳定标识（"save"、"comm"），键位覆盖表以它为键，勿用文案当键。

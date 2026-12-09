@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MortgageOptions word the card; Year takes the year number.
+// MortgageOptions 文案化card；Year 取 the year number.。
 type MortgageOptions struct{ Title, Payment, Year, Principal, Interest string }
 
 // Mortgage charts principal against interest each year.

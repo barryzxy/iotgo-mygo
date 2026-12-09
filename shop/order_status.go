@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrderStage is one order tracking stage.
+// OrderStage 是one order tracking stage。
 type OrderStage uint8
 
 // Order stages.

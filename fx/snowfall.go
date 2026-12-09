@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Snowfall drops swaying flakes behind content.
+// 雪花飘落，雪片在内容后面摇曳。
 func Snowfall(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

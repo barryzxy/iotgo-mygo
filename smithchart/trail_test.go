@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// A trail ignores samples that sit on top of the last one too soon.
+// TestTrailDedupesNearbySamples 过近且过快的重复采样应被忽略。
 func TestTrailDedupesNearbySamples(t *testing.T) {
 	var tr Trail
 	now := time.Now()
@@ -28,7 +28,7 @@ func TestTrailDedupesNearbySamples(t *testing.T) {
 	}
 }
 
-// Invalid loads never enter the trail.
+// TestTrailSkipsInvalidLoads 无效负载不得进入 trail。
 func TestTrailSkipsInvalidLoads(t *testing.T) {
 	var tr Trail
 	if tr.Append(Z{R: -0.2, X: 0.1}, time.Now()) {

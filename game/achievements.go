@@ -8,17 +8,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Achievement is one goal; Goal 0 means no progress bar.
+// Achievement 是one goal; Goal 0 means no progress bar。
 type Achievement struct {
 	Name, Text, Icon, When string
 	Goal, Progress         int
 	Unlocked               bool
 }
 
-// AchievementsOptions word the list; Count takes unlocked and total.
+// AchievementsOptions 文案化list；Count 取 unlocked and total.。
 type AchievementsOptions struct{ Title, Count, Progress string }
 
-// Achievements lists locked and unlocked achievements.
+// Achievements 列出locked and unlocked achievements。
 func Achievements(list []Achievement, o AchievementsOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Achievements")

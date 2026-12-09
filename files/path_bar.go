@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PathBar shows the folders of a path; cue Tap.
+// PathBar 显示the folders of a path；cue Tap。
 func PathBar(label string, parts []string, at *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(parts) == 0 || at == nil || *at < 0 || *at >= len(parts) {

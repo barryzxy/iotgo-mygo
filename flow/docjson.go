@@ -5,23 +5,18 @@ import (
 	"fmt"
 )
 
-// DocSchemaVersion is the shape of a screen file this package reads and
-// writes. It is written in the envelope rather than on the Doc itself: a
-// screen built in code says nothing about which file it would go into, and
-// a Doc that came back from a file
-// has to compare equal to the one that
-// went in.
+// DocSchemaVersion 是本包读写画面文件时的形状版本。写在信封而非 Doc 上：
+// 代码构建的画面不声明会进哪个文件；从文件回来的 Doc 须与写入时相等。
 const DocSchemaVersion = 1
 
-// docFile is a screen as it sits in a file.
+// docFile 是文件中存放的画面。
 type docFile struct {
 	SchemaVersion int  `json:"schemaVersion"`
 	Doc           *Doc `json:"doc"`
 }
 
-// LoadDoc reads a screen out of the JSON its file holds. What it returns has
-// been through Validate: a screen whose link ends at a node that is not
-// there is worth refusing at the door rather than drawing half of it.
+// LoadDoc 从 JSON 读出画面。结果经 Validate：连线指向不存在节点时，
+// 宜在入口拒绝而非画半幅。
 func LoadDoc(data []byte) (*Doc, error) {
 	var f docFile
 	if err := json.Unmarshal(data, &f); err != nil {
@@ -39,9 +34,7 @@ func LoadDoc(data []byte) (*Doc, error) {
 	return f.Doc, nil
 }
 
-// JSON is the screen as its file would hold it. Writing one out and reading
-// it back gives the same screen, including the pointer a lead's place on the
-// canvas is and the path data a symbol is drawn from.
+// JSON 返回画面在文件中的形态。写出再读回得到同一画面，含引线在画布上的位置与符号路径数据。
 func (d *Doc) JSON() ([]byte, error) {
 	if d == nil {
 		return nil, fmt.Errorf("flow: no screen to write")

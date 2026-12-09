@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DotBackdrop draws a dot grid drifting behind content.
+// DotBackdrop 绘制一个漂浮在内容后面的点阵。
 func DotBackdrop(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

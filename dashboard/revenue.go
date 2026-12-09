@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RevenueOptions word the card.
+// RevenueOptions 文案化card。
 type RevenueOptions struct{ Title string }
 
 // Revenue charts a period with its total; cue Select.

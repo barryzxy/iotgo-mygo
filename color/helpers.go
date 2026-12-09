@@ -1,4 +1,4 @@
-// Package color holds components that choose and inspect colors.
+// Package color 放components that choose and inspect colors。
 package color
 
 import (
@@ -41,7 +41,7 @@ func hsv(c style.Color) (h, s, v float64) {
 	return hue(r, g, b, hi, lo), s, hi
 }
 
-// hue is the hue of r, g, b in degrees.
+// hue 是the hue of r, g, b in degrees。
 func hue(r, g, b, hi, lo float64) float64 {
 	d := hi - lo
 	switch {
@@ -121,10 +121,10 @@ func inSRGB(l, ch, h float64) bool {
 	return true
 }
 
-// luminance is c's WCAG relative luminance.
+// luminance 是c's WCAG relative luminance。
 func luminance(c style.Color) float64 { return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B) }
 
-// ratio is the WCAG contrast ratio of a and b.
+// ratio 是the WCAG contrast ratio of a and b。
 func ratio(a, b style.Color) float64 {
 	x, y := luminance(a), luminance(b)
 	return (max(x, y) + 0.05) / (min(x, y) + 0.05)
@@ -154,7 +154,7 @@ var sim = [3][9]float64{
 	{1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900},
 }
 
-// seen is c as eyes of kind k see it.
+// seen 是c as eyes of kind k see it。
 func seen(c style.Color, k int) style.Color {
 	m := sim[k]
 	r, g, b := lin(c.R), lin(c.G), lin(c.B)
@@ -175,12 +175,12 @@ func checker(p *ui.Painter, r ui.Rect, t *ui.Theme) {
 	}
 }
 
-// swatch is a chip of col over a check, for a color that stays put.
+// swatch 是a chip of col over a check, for a color that stays put。
 func swatch(col style.Color, w, h float32) ui.Element {
 	return swatchOf(func() style.Color { return col }, hexOf(col), w, h)
 }
 
-// swatchOf is a chip whose fill follows get.
+// swatchOf 是a chip whose fill follows get。
 //
 // 1.0 的 Draw 不订阅绑定，「颜色变了就重画」得另走一条通道：Effect 里读 get，
 // 读到变化就 Repaint，绘制只吃这份缓存下来的值，不在 Draw 里读信号。

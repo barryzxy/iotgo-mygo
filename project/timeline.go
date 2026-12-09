@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TimelineTask is one Gantt interval as span fractions.
+// TimelineTask 是one Gantt interval as span fractions。
 type TimelineTask struct {
 	Title      string
 	Start, End float64
@@ -19,7 +19,7 @@ type TimelineTask struct {
 // TimelineOptions head the span with evenly spaced Ticks.
 type TimelineOptions struct{ Ticks []string }
 
-// Timeline shows Gantt bars by task; drag resizes; cue Tick.
+// Timeline 显示Gantt bars by task; drag resizes；cue Tick。
 func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 	c := ui.Current()
 	if tasks == nil || len(*tasks) == 0 {

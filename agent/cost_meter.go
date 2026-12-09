@@ -10,12 +10,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CostMeterOptions word the label, budget and share.
+// CostMeterOptions 文案化label, budget and share。
 type CostMeterOptions struct {
 	Label, Budget, Used string
 }
 
-// CostMeter shows spend against a budget; digits roll.
+// CostMeter 显示spend against a budget；digits roll.。
 func CostMeter(amount, budget float64, currency string, o CostMeterOptions) ui.Element {
 	c := ui.Current()
 	if math.IsNaN(amount) || math.IsInf(amount, 0) || amount < 0 || math.IsNaN(budget) || math.IsInf(budget, 0) ||

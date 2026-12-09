@@ -8,7 +8,7 @@ import (
 
 // DotBadgeOptions tune a DotBadge.
 type DotBadgeOptions struct {
-	// Color is the dot color; zero is Accent.
+	// Color 是the dot color; zero is Accent。
 	Color s.Color
 }
 

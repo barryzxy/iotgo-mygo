@@ -12,7 +12,7 @@ import (
 // SnapLayoutsOptions word areas: layout, then area number.
 type Snap struct{ Layout, Zone int }
 
-// SnapLayoutsOptions word the areas; Zone formats layout and area.
+// SnapLayoutsOptions 文案化areas；Zone formats layout and area.。
 type SnapLayoutsOptions struct{ Zone string }
 
 // snapZones are areas as fractions: x, y, w, h.
@@ -23,7 +23,7 @@ var snapZones = [][][4]float32{
 	{{0, 0, 0.5, 0.5}, {0.5, 0, 0.5, 0.5}, {0, 0.5, 0.5, 0.5}, {0.5, 0.5, 0.5, 0.5}},
 }
 
-// SnapLayouts picks an area of a window layout; cue Select.
+// SnapLayouts 选择an area of a window layout；cue Select。
 func SnapLayouts(picked *Snap, o SnapLayoutsOptions) ui.Element {
 	def(&o.Zone, "Layout %d, area %d")
 	if picked == nil || picked.Layout < -1 || picked.Layout >= len(snapZones) ||

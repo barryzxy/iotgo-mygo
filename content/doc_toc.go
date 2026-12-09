@@ -10,16 +10,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Heading is an outline entry; Depth is 0 to 2.
+// Heading 是an outline entry; Depth is 0 to 2。
 type Heading struct {
 	Title string
 	Depth int
 }
 
-// DocTOCOptions word the outline.
+// DocTOCOptions 文案化outline。
 type DocTOCOptions struct{ Title string }
 
-// DocTOC is a page outline; cue Select.
+// DocTOC 是a page outline; cue Select。
 func DocTOC(items []Heading, active *int, o DocTOCOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "On this page")

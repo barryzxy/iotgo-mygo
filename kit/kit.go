@@ -1,4 +1,4 @@
-// Package kit holds helpers three or more components share.
+// Package kit 放三个及以上组件共用的小件。
 package kit
 
 import (
@@ -16,7 +16,7 @@ import (
 // 属性（颜色、圆角、阴影、姿态）都动，所以只写 Animation 就够按下缩放、悬停浮起用。
 var poseAnim = &ui.Transition{Animation: ui.Snappy, Pose: true}
 
-// Press shrinks e while it is pressed.
+// Press 在按下时缩小 e。
 //
 // 1.0 里悬停与按下是属性的状态而不是每帧的询问：s.Pressed 里的属性只在元素被按住时
 // 生效，界面自己更新，不再需要装配一轮去读 e.Pressed()。
@@ -24,13 +24,13 @@ func Press(e ui.Element) ui.Element {
 	return e.Style(style.Pressed(style.Scale(0.97)), ui.Animate(poseAnim))
 }
 
-// Lift raises e 2 DIP while it is hovered.
+// Lift 在悬停时把 e 抬高 2 DIP。
 func Lift(e ui.Element) ui.Element {
 	return e.Style(style.Hover(style.Y(-2)), ui.Animate(poseAnim))
 }
 
-// // Arrive eases from a pose to rest as the element appears, fading in
-// // on the way.
+// // Arrive 在元素出现时从姿态缓动到静止，并淡入
+// // 途中。
 //
 // 旧实现每帧读一条关键帧动画的当前值再算位移与透明度；1.0 的 s.Enter 就是「它从
 // 哪儿来」，由 ui.Animate 补间到元素本来的样子，所以一段关键帧被一个 Enter 属性替掉。
@@ -45,7 +45,7 @@ func Arrive(e ui.Element, from style.Transform, delay time.Duration) ui.Element 
 	return ArriveFade(e, from, 1, delay)
 }
 
-// ArriveFade is Arrive with a partial fade: the element starts at 1-fade opaque.
+// ArriveFade 是 Arrive 的局部淡入：元素从 1-fade 不透明起步。
 //
 // 只有两处旧代码传的不是满淡入（宝箱 0.3、社交动作 0.5），留这个口子给它们，免得为了
 // 两个调用点把 Arrive 的首发透明度做成人人要填的参数。
@@ -70,7 +70,7 @@ var popSpring = ui.Bouncy
 // 而是三个属性叠出来的——s.Enter 说它从哪儿来，s.Exit 说它往哪儿去，ui.Animate 说这段
 // 路怎么走。合成一个 style.Of 打包给调用方，用法仍是 el.Style(kit.Enter)。
 var (
-	// Enter fades an element in from 4 DIP below.
+	// Enter 让元素从下方 4 DIP 淡入。
 	Enter = style.Of(
 		style.Enter(style.Translate(0, 4), style.Opacity(0)),
 		style.Exit(style.Translate(0, 4), style.Opacity(0)),
@@ -80,7 +80,7 @@ var (
 			Pose:      true,
 		}),
 	)
-	// Pop scales an element in and out with a bounce.
+	// Pop 让元素带弹跳地缩放入场与退场。
 	Pop = style.Of(
 		style.Enter(style.Scale(0.9)),
 		style.Exit(style.Scale(0.9)),
@@ -88,7 +88,7 @@ var (
 	)
 )
 
-// Click plays cue and runs fn when e is clicked.
+// Click 在 e 被点击时播放 cue 并执行 fn。
 //
 // 1.0 不再每帧问「它被点过吗」：视图只装配一次，点击只能以回调交付，所以旧的
 // `if kit.Clicked(b, cue) {…}` 一律改成 `kit.Click(b, cue, func(){…})`。
@@ -101,7 +101,7 @@ func Click(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 	})
 }
 
-// Change plays cue and runs fn when e's value changed.
+// Change 在 e 的值变化时播放 cue 并执行 fn。
 func Change(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 	return e.OnChange(func() {
 		sound.Play(cue)
@@ -111,9 +111,9 @@ func Change(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 	})
 }
 
-// WhenMoved runs fn when get's value really moved, and stays silent on the pass
-// that assembled the component. was is the value the last pass read, not the
-// zero value.
+// WhenMoved 在 get 的值真变时运行 fn，组装轮次
+// 保持静默。was 是上轮读到的值，不是
+// 零值。
 //
 // ui.Watch 自己不能替这里做判断：文档写明「The first apply's prev is the zero
 // value」，它既在装配那一趟就跑一次，又把起始值当成「从空处变来」。视图只装配一轮
@@ -134,7 +134,7 @@ func WhenMoved[V comparable](get func() V, fn func(v, was V)) {
 	})
 }
 
-// EveryTick runs fn now and about every 16 ms until the component unmounts.
+// EveryTick 立即并以约 16 ms 间隔运行 fn，直到组件卸载。
 //
 // 给「宿主写了 *T 却不通知」的兼容桥用：视图只装配一轮，外写指针要有人定期 Peek。
 // 新代码应优先信号；必须轮询时走这里，并 OnCleanup 停掉，避免每装一次就多一条链。
@@ -154,7 +154,7 @@ func EveryTick(fn func()) {
 	})
 }
 
-// Card returns the shared card surface.
+// Card 返回共用卡片面。
 //
 // 只给表面，不给内衬：满幅内容的卡（代码块、文件卡、商品卡）故意贴着边框排布，
 // 在这里装默认 Padding 会把它们撑开。要留白由调用方取档位
@@ -167,7 +167,7 @@ func Card() ui.Element {
 	return ui.Column().Style(style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: Shade(0.06)}))
 }
 
-// Settle asks for another paint when e's laid-out read differs from used.
+// Settle 在 e 的布局读数与所用值不同时再要一帧。
 //
 // 1.0 没有 c.Invalidate：视图不重跑，能要的只是「再画一帧」。这里改成绘制时比对、
 // 不同就 RepaintNext，与旧写法一样是补偿装配那一轮量不到最终盒子的缺口。
@@ -188,7 +188,7 @@ func Settle(e ui.Element, used []float32, read func() []float32) {
 	})
 }
 
-// Resting reports e still and no longer moving.
+// Resting 报告 e 已静止不再运动。
 //
 // 旧实现还会问「正被拖着吗」；1.0 里拖拽不是过渡，元素自己只答得出「还在补间吗」。
 // 要连手上那段一起判掉，调用点自己拿 DraggableOptions.Dragging 那条信号（OnDragging
@@ -197,7 +197,7 @@ func Resting(e ui.Element) bool {
 	return !e.Transitioning().Peek()
 }
 
-// Slide keys content, sliding in toward the side moved to.
+// Slide 为 content 设 key，向移入侧滑入。
 //
 // 1.0 的视图只装配一轮，「换页」只能由反应式的 key 触发，所以 key 收 IntValue：
 // 传 int 与旧写法一样（这一页就此定死，要翻页得自己换信号进来），传
@@ -233,13 +233,13 @@ func Slide[V IntValue](key V, content func()) {
 	})
 }
 
-// Inside clips fn to its box rounded by radius.
+// Inside 按 radius 圆角裁剪 fn 到其盒子。
 func Inside(radius float32, fn func(p *ui.Painter, r ui.Rect)) func(p *ui.Painter, r ui.Rect) {
 	return func(p *ui.Painter, r ui.Rect) { p.Clip(r, min(radius, r.W/2, r.H/2), func() { fn(p, r) }) }
 }
 
-// Ramp returns a one-shot entrance progress for a Draw callback: 0 at build, 1
-// once d has elapsed, eased by ease along the way.
+// Ramp 给 Draw 回调一次性入场进度：构建时 0，
+// d 过后到 1，沿途按 ease 缓动。
 //
 // 0.11 是即时模式，视图每帧重跑，元素上的 root.Keyframes 能在绘制回调里直接读到当前值；
 // 1.0 的组件体只跑一次，动画值要么绑到属性上（s.Opacity、s.ScaleY 都收 func() float32），
@@ -263,8 +263,8 @@ func Ramp(d time.Duration, ease ui.Easing) func(p *ui.Painter) float32 {
 	}
 }
 
-// // Cycle returns a looping phase for a Draw callback: 0 to 1 every
-// // period, 0 under reduced motion.
+// // Cycle 给 Draw 回调循环相位：每
+// // period 从 0 到 1，减弱动效时为 0。
 //
 // 与 Ramp 同一个理由，只是不停。减少动效时停在 0 而不是当前相位，画面就此静止；调用方
 // 若要「停在某个好看的位置」，自己拿 0 去算即可。
@@ -279,11 +279,11 @@ func Cycle(period time.Duration) func(p *ui.Painter) float32 {
 	}
 }
 
-// Shade is black at alpha a, for shadows.
+// Shade 为 alpha a 的黑色，用于阴影。
 func Shade(a float32) style.Color { return style.RGBA(0, 0, 0, a) }
 
-// Read collapses any ui.StringValue into a getter, for the cases where the text
-// has to be transformed before it is drawn.
+// Read 把任意 ui.StringValue 收成 getter，供绘制前
+// 需先变换文字的场景。
 //
 // 1.0 的文本属性收 ui.StringValue，但那是个纯并集约束：它不能当参数类型，也不能在
 // 函数里对参数做类型断言，所以「大写化的标签」「格式化后的数字」这类要先转一道的手
@@ -311,7 +311,7 @@ func Read[V ui.StringValue](v V) func() string {
 	return func() string { return "" }
 }
 
-// ReadNum collapses any ui.FloatValue into a getter, as Read does for strings.
+// ReadNum 把 ui.FloatValue 收成 getter，同 Read 处理字符串。
 //
 // 数值件（Number、Percent、Bytes 这些）要先格式化再交给 ui.Text，所以和 Read 一样得
 // 把来源收成取值函数。ui 自己也有 bindFloat，但它把值直接喂给属性 setter，读不到
@@ -356,7 +356,7 @@ type CountValue interface {
 	~int64 | func() int64 | *ui.Signal[int64] | *ui.Memo[int64]
 }
 
-// ReadCount collapses a CountValue into a getter, as Read does for strings.
+// ReadCount 把 CountValue 收成 getter，同 Read。
 func ReadCount[V CountValue](v V) func() int64 {
 	switch x := any(v).(type) {
 	case int64:
@@ -385,7 +385,7 @@ type IntValue interface {
 	~int | func() int | *ui.Signal[int] | *ui.Memo[int]
 }
 
-// ReadInt collapses an IntValue into a getter, as Read does for strings.
+// ReadInt 把 IntValue 收成 getter，同 Read。
 func ReadInt[V IntValue](v V) func() int {
 	switch x := any(v).(type) {
 	case int:
@@ -405,7 +405,7 @@ type SpanValue interface {
 	time.Duration | func() time.Duration | *ui.Signal[time.Duration] | *ui.Memo[time.Duration]
 }
 
-// ReadSpan collapses a SpanValue into a getter, as Read does for strings.
+// ReadSpan 把 SpanValue 收成 getter，同 Read。
 func ReadSpan[V SpanValue](v V) func() time.Duration {
 	switch x := any(v).(type) {
 	case time.Duration:
@@ -430,7 +430,7 @@ type TimeValue interface {
 	time.Time | func() time.Time | *ui.Signal[time.Time] | *ui.Memo[time.Time]
 }
 
-// ReadTime collapses a TimeValue into a getter, as Read does for strings.
+// ReadTime 把 TimeValue 收成 getter，同 Read。
 func ReadTime[V TimeValue](v V) func() time.Time {
 	switch x := any(v).(type) {
 	case time.Time:
@@ -445,17 +445,17 @@ func ReadTime[V TimeValue](v V) func() time.Time {
 	return func() time.Time { return time.Time{} }
 }
 
-// Muted returns secondary text.
+// Muted 返回次要文字。
 func Muted[V ui.StringValue](s V) ui.Element {
 	return ui.Text(s).Style(style.TextColor(style.Palette.TextMuted))
 }
 
-// Numeric returns text whose digits roll on change.
+// Numeric 返回数字随变化滚动的文字。
 func Numeric[V ui.StringValue](s V) ui.Element {
 	return ui.Text(s).ContentTransition(ui.ContentTransition{Numeric: true})
 }
 
-// Log records a component state change at debug level.
+// Log 在 debug 级别记录组件状态变化。
 func Log(component, event string, args ...any) {
-	slog.Debug("crychic: "+component+" "+event, args...)
+	slog.Debug("iotgo-mygo: "+component+" "+event, args...)
 }

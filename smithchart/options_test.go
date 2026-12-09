@@ -9,11 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The admittance net is the impedance one held the other way about - the same
-// disk half a turn round, in a colour of its own - because a parallel
-// equivalent is a series one read from the short circuit end. Painted in the
-// grid's own colour it would be read as one net that makes no sense, and
-// painted without being asked for it would be a shading nobody chose.
+// TestAdmittanceNetIsTheImpedanceOneTurnedOver 导纳网为阻抗网半转，专用色区分并联读法。
 func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 	off, pal, _ := chartTester(320, 320, Props{
 		Grid: Grid{Density: DensityCoarse},
@@ -21,10 +17,7 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 	if n := painted(off.Image(), 0, 0, 320, 320, pal.Admittance); n != 0 {
 		t.Errorf("%d pixels of the second net were painted while it was off", n)
 	}
-	// The two ladders are counted on two charts rather than off one picture: a
-	// chart draws its second net over the first, so where the two cross the
-	// pixel is the second one's color, and the first would come out short by
-	// exactly the places they have in common - which is most of them.
+	// 两阶梯分两张图计数，避免交叉处像素只属第二网。
 	series, pal, _ := chartTester(320, 320, Props{Grid: Grid{Density: DensityCoarse}})
 	rings := painted(series.Image(), 0, 0, 320, 320, pal.Ring)
 	only, pal, _ := chartTester(320, 320, Props{
@@ -37,10 +30,7 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 	if n := painted(img, 0, 0, 320, 320, pal.Admittance); n < rings*95/100 || n > rings*105/100 {
 		t.Errorf("the second net painted %d pixels against the first's %d, at the same ladder", n, rings)
 	}
-	// Both together, then, each keeping its own half of the disk: the ring of a
-	// unit resistance crosses the axis halfway out to the open circuit, and the
-	// conductance of the same value is that curve about the centre, halfway out
-	// to the short one.
+	// 同开时各网占半盘：r=1 环与 g=1 曲线相对中心对称。
 	both, pal, _ := chartTester(320, 320, Props{
 		Grid: Grid{Resistance: []float64{1}, Reactance: []float64{},
 			Admittance: true, AdmittanceDensity: DensityCoarse},
@@ -52,9 +42,7 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 	if n := painted(img, 60, 60, 40, 40, pal.Admittance); n == 0 {
 		t.Error("the conductance net is not the impedance one a half turn round")
 	}
-	// Its figures are painted in its own colour too, and only while the net
-	// they name is drawn: a number beside a curve that is not there is a wrong
-	// number said confidently.
+	// 第二网数字用专色且仅在有网时绘制。
 	net, pal, _ := chartTester(320, 320, Props{
 		Grid:   Grid{Density: DensityCoarse, Admittance: true, AdmittanceDensity: DensityCoarse},
 		Labels: Labels{Conductance: true, Susceptance: true},
@@ -71,11 +59,7 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 	}
 }
 
-// The second net is drawable one family at a time, the way the impedance one
-// already is, because a panel that offers rings and arcs separately has to be
-// able to ask for one of them. The three are counted on three charts: the two
-// families cross, and where they do the pixel is the colour of whichever was
-// stroked last, so a single picture cannot tell them apart.
+// TestAdmittanceFamiliesAreDrawnOneAtATime 导纳环/弧可分绘，须分图计数像素。
 func TestAdmittanceFamiliesAreDrawnOneAtATime(t *testing.T) {
 	asked := func(empty string) int {
 		g := Grid{Density: DensityOff, Admittance: true, AdmittanceDensity: DensityCoarse}
@@ -95,19 +79,13 @@ func TestAdmittanceFamiliesAreDrawnOneAtATime(t *testing.T) {
 	if arcs >= whole {
 		t.Errorf("emptying the rings left the net whole: %d of %d pixels", arcs, whole)
 	}
-	// Each half still has to be a family rather than a stray: a list that was
-	// mistaken for "no ladder at all" would leave a bare disk and pass the two
-	// checks above.
+	// 每半仍须成族，空列表不能误判为关网仍过检。
 	if rings < whole/5 || arcs < whole/5 {
 		t.Errorf("one family is a sliver of the net: rings %d, arcs %d, whole %d", rings, arcs, whole)
 	}
 }
 
-// The Q arcs are a family of their own: each is the places whose reactance is
-// that many times the resistance it comes with, so every one of them runs
-// through both the short circuit and the open one, and the family stands on
-// both sides of the axis - the inductive above, the capacitive below, which is
-// one quality said twice.
+// TestQualityArcsStandOnBothSidesOfTheAxis Q 弧族：|X|/R 恒定，过短路开路，轴上下对称。
 func TestQualityArcsStandOnBothSidesOfTheAxis(t *testing.T) {
 	bare := Grid{Resistance: []float64{}, Reactance: []float64{}}
 	plain, pal, _ := chartTester(320, 320, Props{Grid: bare})
@@ -119,17 +97,14 @@ func TestQualityArcsStandOnBothSidesOfTheAxis(t *testing.T) {
 	if n := painted(img, 0, 0, 320, 320, pal.Quality); n < 500 {
 		t.Errorf("the Q arcs gave %d pixels, want a family of them across the disk", n)
 	}
-	// Both ends of the axis are on every arc, which is where a reactance of
-	// that multiple is either nothing at all or the whole of it.
+	// 每条 Q 弧必触轴两端（短路/开路）。
 	if n := painted(img, 2, 140, 20, 40, pal.Quality); n == 0 {
 		t.Error("no Q arc reached the short circuit")
 	}
 	if n := painted(img, 300, 140, 20, 40, pal.Quality); n == 0 {
 		t.Error("no Q arc reached the open circuit")
 	}
-	// And the lower half is the upper one mirrored in the axis. It is not
-	// asked for to the pixel: an arc is numbered at its own top, above the
-	// axis, so the figures are counted on one side only.
+	// 下半为上半轴对称；数字只标弧顶，故只数上半像素。
 	up := painted(img, 40, 40, 240, 115, pal.Quality)
 	down := painted(img, 40, 165, 240, 115, pal.Quality)
 	if down < up*90/100 || down > up*110/100 {
@@ -137,17 +112,12 @@ func TestQualityArcsStandOnBothSidesOfTheAxis(t *testing.T) {
 	}
 }
 
-// The two coordinate lines are one line across the disk each, and each asked
-// for on its own: the axis is the one every ring is numbered along, the other
-// one squares a reading against it. Neither comes for the other, or a chart
-// asked for one line would be given two.
+// TestCoordinateLinesAreDrawnEachOnItsOwn 轴线与正交线各按需单独绘制。
 func TestCoordinateLinesAreDrawnEachOnItsOwn(t *testing.T) {
 	bare := Grid{Resistance: []float64{}, Reactance: []float64{}}
 	axis, pal, _ := chartTester(320, 320, Props{Grid: bare, Labels: Labels{Axis: true}})
 	img := axis.Image()
-	// The box leaves a disk of a hundred and sixty of radius centred in it, so
-	// the axis runs across the middle of the box and nothing else is drawn in
-	// its colour.
+	// 320 盒内 r=160 圆，轴横贯中部且仅轴色。
 	if n := painted(img, 40, 157, 240, 6, pal.Axis); n < 200 {
 		t.Errorf("the axis gave %d pixels across the disk, want the line the grid is read against", n)
 	}
@@ -162,36 +132,26 @@ func TestCoordinateLinesAreDrawnEachOnItsOwn(t *testing.T) {
 	if n := painted(img, 20, 157, 120, 6, pal.Axis); n != 0 {
 		t.Errorf("%d pixels of the axis were painted for the coordinate line alone", n)
 	}
-	// A chart that asks for neither keeps its grid and loses both lines, which
-	// is what a caller wanting only a sweep on the disk wants.
+	// 都不要则保留网格、不画辅助线。
 	plain, pal, _ := chartTester(320, 320, Props{Grid: bare})
 	if n := painted(plain.Image(), 0, 0, 320, 320, pal.Axis); n != 0 {
 		t.Errorf("%d pixels of coordinate lines were painted on a chart that asked for none", n)
 	}
 }
 
-// A chart asked for less of its box is the same chart drawn smaller, and read
-// the same way: the edge comes in, the pointer finds the impedance painted
-// under it, and a measurement taken on a shrunk chart is the measurement that
-// was made rather than the pixel it was made at.
+// TestScaleShrinksTheDiskAndNotTheReading Scale 缩小绘制，读数仍按物理阻抗。
 func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	var view View
 	tt, pal, got := chartTester(320, 320, Props{View: &view, Scale: 0.5, Label: "Feeder"})
 	img := tt.Image()
-	// Half the box's room is a disk of eighty, so its face stops about where a
-	// full-size chart's own r = 5 ring would stand and never reaches the box's
-	// far side. The face's own color is what says so: a Tester leaves what
-	// nothing painted white, which is the color an edge is often given, so
-	// counting the edge there would only be counting the empty box.
+	// 半尺寸盘面止于全尺寸 r=5 附近，远处应为未画面非缘色。
 	if n := painted(img, 200, 156, 40, 8, pal.Disk); n == 0 {
 		t.Error("a chart asked for half its box left its own disk unpainted")
 	}
 	if n := painted(img, 250, 156, 40, 8, pal.Disk); n != 0 {
 		t.Errorf("%d pixels of the disk's face reached where a full-size disk is", n)
 	}
-	// A quarter of the way from the centre out to the edge the chart was shrunk
-	// to is a reflection of a half, which is a resistance of three - and letting
-	// go there tells the app the same thing.
+	// 缩盘后径向 1/4 处读 R≈3，点击应一致。
 	tt.MoveTo(ui.Point{X: 200, Y: 160})
 	tt.Frame()
 	if !view.Shown || math.Abs(view.Picked.R-3) > 0.05 {
@@ -202,14 +162,11 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	if p := got(); len(p) != 1 || math.Abs(p[0].R-3) > 0.05 {
 		t.Errorf("letting go on a shrunk chart told the app %v", got())
 	}
-	// The very same pixel on a chart left at its own size is a different
-	// measurement, which is the one thing a zoom that only shrank the painting
-	// and not the reading would get wrong.
+	// 同像素全尺寸图读数不同，证明非仅缩像素。
 	var full View
 	tt, pal, _ = chartTester(320, 320, Props{View: &full, Label: "Feeder"})
 	img = tt.Image()
-	// The strip the shrunk chart gave up is face on a chart left at its own
-	// size, which is what keeps the assertion above from being about nothing.
+	// 全尺寸盘应覆盖缩盘放弃的外带。
 	if n := painted(img, 250, 156, 40, 8, pal.Disk); n == 0 {
 		t.Error("a full-size chart's disk does not reach where its own face is")
 	}
@@ -220,17 +177,10 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	}
 }
 
-// A chart zoomed past the room it was given is cut to that room. The box is
-// the promise the chart makes the app it stands in - what runs off the edge is
-// the middle of the disk drawn larger, not the rim's figures landing on a
-// neighbour's title - and the box's own Clip says nothing about what a Draw
-// callback paints, so the chart has to say it itself.
+// TestZoomedChartKeepsItsPaintInsideItsBox 放大绘制须自裁到盒内，不越界污染邻件。
 func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 	pal := flatPalette()
-	// No rim is asked for so that the margin stays small and the face is the
-	// chart's own colour for most of the box: what is looked for below is a
-	// colour, and an edge is the white a Tester leaves un-painted, which every
-	// empty band would answer with.
+	// 不设 rim 留小边，靠面色检外溢而非白边。
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Padding(50)).Children(func() {
 			ui.Box().Style(s.Width(200), s.Height(200)).Children(func() {
@@ -274,10 +224,7 @@ func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 
 }
 
-// A picture of the whole shelf of options, for a person to look at: the second
-// net under a colour of its own, the Q arcs, the two coordinate lines, the
-// standing wave laid along the axis and the chart zoomed past the edge of its
-// box. MM_FRAMES names the directory, and none of the pixels are asserted.
+// TestChartPictureOfEveryOption 全套选项目检图；MM_FRAMES 为目录，不断言像素。
 func TestChartPictureOfEveryOption(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {
@@ -324,9 +271,7 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 		tt.Frame()
 		saveShot(t, dir, whole.name, tt.Image())
 	}
-	// And the plainest chart the options can leave: no net at all, the sweep
-	// only, so a person can see that switching a grid off is not switching the
-	// chart off.
+	// 最简图仅 sweep，证关网格非关整块 Chart。
 	var pal Palette
 	tt := ui.NewTester(func() {
 		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))

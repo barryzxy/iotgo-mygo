@@ -10,12 +10,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Template is one project template; Icon is optional.
+// Template 是one project template; Icon is optional。
 type Template struct {
 	Title, Description, Icon string
 }
 
-// Templates shows template cards; cue Select.
+// Templates 显示template cards；cue Select。
 func Templates(templates []Template, selected *int) ui.Element {
 	c := ui.Current()
 	if len(templates) == 0 || selected == nil || *selected < -1 || *selected >= len(templates) {

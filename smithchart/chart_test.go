@@ -10,12 +10,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// flatPalette is a chart's look made of colors that mean nothing but
-// themselves, so that a test can tell where a thing was painted from the
-// color it was painted with. The lines are as wide as they are so that a
-// pixel of one is that line's own color rather than the blend its rounding
-// leaves behind, and the figures are as large as an app would draw them, so
-// that a test can tell one glyph from nothing at all.
+// flatPalette 为测试用纯色 Palette，按颜色判绘制来源。
+// 线足够粗使单像素为纯色；字号与应用一致便于辨字。
 func flatPalette() Palette {
 	return Palette{
 		Disk:    s.Hex("#002000"),
@@ -30,11 +26,8 @@ func flatPalette() Palette {
 		Mark:    s.Hex("#ff8000"),
 		Readout: s.Hex("#00ff80"),
 		VSWR:    s.Hex("#0000ff"),
-		// The second net, the Q arcs and the standing wave are each a color of
-		// their own so a test can tell which of them painted a pixel. They are
-		// colors no partial coverage of the ones above can come to, since a line
-		// drawn half over paints a third of its own shade, and a test that read
-		// that as the third feature would pass while nothing drew it.
+		// 第二网、Q 弧、驻波各一色，便于判像素归属。
+		// 色不与上层半透明混合，避免误判第三要素。
 		Admittance: s.Hex("#0080ff"),
 		Quality:    s.Hex("#ff0080"),
 		Wave:       s.Hex("#ff60a0"),
@@ -51,9 +44,7 @@ func flatPalette() Palette {
 	}
 }
 
-// chartTester shows a chart filling a box, with the palette a test can pick
-// colors out of unless it brought one of its own, and hands back what the app
-// was told to have been picked.
+// chartTester 在盒内展示 Chart，默认可从 palette 取色，并返回 OnPick 结果。
 func chartTester(w, h int, props Props) (*ui.Tester, Palette, func() []Z) {
 	pal := flatPalette()
 	if props.Palette != nil {
@@ -68,27 +59,22 @@ func chartTester(w, h int, props Props) (*ui.Tester, Palette, func() []Z) {
 	return tt, pal, func() []Z { return got }
 }
 
-// The chart paints where its own mapping says a measurement is: the box is
-// given up to a disk and not filled with a square of one, and a point stands
-// at the reflection it carries rather than at the mirror of it.
+// TestChartPaintsWhereItsMappingPutsIt 按映射落笔；盒内为圆非方；点在反射系数处非镜面对称误位。
 func TestChartPaintsWhereItsMappingPutsIt(t *testing.T) {
 	tt, pal, _ := chartTester(320, 320, Props{
 		Points: []Point{{Z: Z{R: 2, X: 1}}},
 	})
 	img := tt.Image()
 
-	// An impedance of 2 + j1 reflects 0.4 + j0.2, which a disk of radius
-	// 160 centred in the box puts 224 across and 128 down: the chart's y
-	// grows upward, as a printed chart's does, and a window's does not.
+	// 2+j1 对应 Γ=0.4+j0.2，r=160 圆心在盒中即 224,128；y 轴向上如同印刷图。
 	if p := img.RGBAAt(224, 128); !isColor(p, pal.Mark) {
 		t.Errorf("nothing of the point was painted at 224,128, only %v", p)
 	}
-	// And the inductance is above the axis, not below it.
+	// 感抗应在轴上方而非下方。
 	if p := img.RGBAAt(224, 192); isColor(p, pal.Mark) {
 		t.Error("the point was mirrored under the axis it is above")
 	}
-	// The face is a disk: no more of the box than a circle of it holds, and
-	// the corners are given up.
+	// 盘面为圆，角区不填面色。
 	if n := painted(img, 0, 0, 320, 320, pal.Disk); n < 60000 || n > 81000 {
 		t.Errorf("the disk's face covers %d of the box's 102400 pixels", n)
 	}
@@ -97,25 +83,18 @@ func TestChartPaintsWhereItsMappingPutsIt(t *testing.T) {
 			t.Errorf("the box's corner at %v is the disk's own face", c)
 		}
 	}
-	// The rim it stops at is drawn, or a measurement read at the edge has
-	// nothing to be read against.
+	// 缘圈须绘出，否则缘上无量可读。
 	if n := painted(img, 0, 0, 320, 320, pal.Edge); n < 500 {
 		t.Errorf("the disk's edge gave %d pixels, want its own stroke", n)
 	}
 }
 
-// The rim's scale is painted in the room the margin gives up, outside the
-// edge it is numbered from: a mark on the chart's own face would be read as
-// one of the grid's rings.
+// TestRimScaleIsPaintedOutsideTheEdge rim 刻度在边外空白，不可画在网面上当环。
 func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	tt, pal, _ := chartTester(320, 320, Props{Labels: Labels{Rings: true}})
 	img := tt.Image()
-	// The disk a box this size leaves gives up each side enough room for the
-	// scale's marks and their numbers, and the mark at the short circuit -
-	// the left-hand edge of the chart, where the scale begins - is drawn out
-	// from there with its number at the end of it. The strip looked at is the
-	// box's own quarter: the band of marks and the column of numbers both fall
-	// within it, and neither of them anywhere near the middle of the chart.
+	// 盒留边空放下刻度与数字；短路刻度自左缘外伸。
+	// 抽检盒左上象限，刻度与数字皆在边区非盘面中部。
 	if n := painted(img, 0, 140, 80, 40, pal.Tick); n == 0 {
 		t.Error("the rim's scale left no mark outside the disk's edge")
 	}
@@ -130,22 +109,17 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	}
 }
 
-// Every column the rim can carry is written, and the room the chart asks its
-// box for holds all three of them: a figure cut off at the edge of the box is
-// one nobody can read, though it is still told, and one painted over the disk
-// is read as part of the grid.
+// TestEveryRimColumnIsWritten 三列 rim 数字须全写且盒够宽；不可裁切或盖住网面。
 func TestEveryRimColumnIsWritten(t *testing.T) {
 	one, pal, _ := chartTester(640, 640, Props{Labels: Labels{Rings: true}})
 	plain := painted(one.Image(), 0, 0, 640, 640, pal.Small)
 	tt, _, _ := chartTester(640, 640, Props{Labels: AllLabels()})
 	img := tt.Image()
-	// The two wavelength columns are numbered at fifty places apiece and the
-	// degrees at thirty-six, so a whole graduated rim is written of far more
-	// than the one column's worth of figures.
+	// 两列波长各五十处标数、角度三十六处，全 rim 远超单列字数。
 	if n := painted(img, 0, 0, 640, 640, pal.Small); n <= plain+plain/2 {
 		t.Errorf("the graduated rim painted %d pixels of figures, one column painted %d", n, plain)
 	}
-	// None of them on the chart's own face, which is where the grid is read.
+	// 数字不得落在读网格的盘面上。
 	if n := painted(img, 300, 300, 100, 40, pal.Small); n > 0 {
 		t.Errorf("%d pixels of the rim's numbers were painted over the disk", n)
 	}
@@ -156,11 +130,7 @@ func TestEveryRimColumnIsWritten(t *testing.T) {
 	}
 }
 
-// Half a turn is the admittance chart: the same disk, the same figures and the
-// same readings, held the other way about. A point read at one place is
-// painted through the centre from where a straight chart puts it, and the
-// pointer finds it there - which is what a chart that turned its painting but
-// not its reading would get wrong.
+// TestATurnedChartPaintsItsReadingsThroughTheCentre 半转为导纳图：点经中心对称绘制与读回。
 func TestATurnedChartPaintsItsReadingsThroughTheCentre(t *testing.T) {
 	up := diskFor(ui.Rect{W: 400, H: 400}, 0)
 	down := up.turned(math.Pi)
@@ -177,8 +147,7 @@ func TestATurnedChartPaintsItsReadingsThroughTheCentre(t *testing.T) {
 			t.Errorf("half a turn reads %+v back from its own painting as %+v", g, back)
 		}
 	}
-	// The rim is graduated round the turn too, since it is read off the chart
-	// rather than off the window it is painted in.
+	// rim 刻度随盘旋转，读盘而非读窗坐标。
 	for _, angle := range []float64{0, math.Pi / 3, math.Pi, -math.Pi / 2} {
 		x0, y0 := down.out(angle, down.R)
 		x1, y1 := down.at(Gamma{Re: math.Cos(angle), Im: math.Sin(angle)})
@@ -188,17 +157,12 @@ func TestATurnedChartPaintsItsReadingsThroughTheCentre(t *testing.T) {
 	}
 }
 
-// A quarter turn is the same mapping and not its mirror: it puts a place where
-// turning the chart's plane by that angle does, and the pointer is read from
-// the very same disk, so a measurement picked up on a turned chart is the one
-// that was painted.
+// TestPointerPicksThePlaceATurnedChartPaints 四分之一转为同映射旋转，指针仍读原盘测量。
 func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
 	up := diskFor(ui.Rect{W: 400, H: 400}, 0)
 	right := up.turned(math.Pi / 2)
 	for _, g := range []Gamma{{Re: 1}, {Im: 1}, {Re: 0.4, Im: 0.2}} {
-		// Turning the picture a quarter clockwise is the same picture as the
-		// place itself turned a quarter the other way, which is the one way to
-		// say it that catches a turn applied to only one half of the mapping.
+		// 图顺时针转四分之一等价于点逆时针转四分之一，覆盖只旋一半的映射。
 		x0, y0 := up.at(Gamma{Re: g.Im, Im: -g.Re})
 		x1, y1 := right.at(g)
 		if !nearly(float64(x0), float64(x1)) || !nearly(float64(y0), float64(y1)) {
@@ -208,8 +172,7 @@ func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
 
 	var view View
 	tt, _, got := chartTester(320, 320, Props{View: &view, Rotate: 90, Label: "Feeder"})
-	// The 2 + j1 a straight chart paints at 224,128 a quarter turn moves to
-	// 192,224: it comes down from the top and in from the right.
+	// 直图 2+j1 在 224,128，转 90° 后到 192,224。
 	view.Show(Z{R: 2, X: 1})
 	tt.Frame()
 	tt.MoveTo(ui.Point{X: 192, Y: 224})
@@ -224,8 +187,7 @@ func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
 	}
 }
 
-// The pointer's place is an impedance read out of the same mapping the grid
-// was drawn with, and only what is let go of is told to the app.
+// TestPointerPicksTheImpedanceItIsOver 指针处阻抗与网格同映射；仅点击上报 app。
 func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
 	var view View
 	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
@@ -249,10 +211,7 @@ func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
 	}
 }
 
-// Off the disk there is no passive impedance to read, so the pointer there
-// reads nothing and lets go of nothing - even after it had a reading to
-// carry, which is what a drag that strayed past the edge must not hand over
-// as a measurement.
+// TestPointerOffTheDiskReadsNothing 盘外无源阻抗可读，移出应清空且不点击上报。
 func TestPointerOffTheDiskReadsNothing(t *testing.T) {
 	var view View
 	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
@@ -262,8 +221,7 @@ func TestPointerOffTheDiskReadsNothing(t *testing.T) {
 	if !view.Shown {
 		t.Fatal("a place on the chart's face reads nothing")
 	}
-	// The box's corner is 1.37 of the radius out, where more than the whole
-	// of the wave would have to come back.
+	// 盒角距中心约 1.37 倍半径，已在盘外。
 	tt.MoveTo(ui.Point{X: 5, Y: 5})
 	tt.Frame()
 	if view.Shown {
@@ -276,10 +234,7 @@ func TestPointerOffTheDiskReadsNothing(t *testing.T) {
 	}
 }
 
-// The arrows walk a reading about the chart and Enter gives it, which is what
-// makes the chart a control rather than a picture. Walking out to the open
-// circuit used to lose the reading altogether: the place was kept only as an
-// impedance, and an open circuit's figures round-trip to nothing at all.
+// TestArrowsWalkTheReadingAroundTheChart 方向键移动读数、Enter 确认；开路须保留 Place。
 func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	var view View
 	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
@@ -291,8 +246,7 @@ func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyRight)
 	tt.Frame()
-	// A step of the radius out from the matched centre reflects 0.02 of the
-	// wave, which reads back as a resistance of 1.04 and no reactance.
+	// 自匹配中心右移一步 |Γ|≈0.02，约 R=1.04、X=0。
 	if math.Abs(view.Picked.R-1.0408163265306123) > 1e-9 || math.Abs(view.Picked.X) > 1e-9 {
 		t.Errorf("one step right reads %v", view.Picked)
 	}
@@ -313,9 +267,7 @@ func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	if s := FormatZ(view.Picked); s != infinity {
 		t.Errorf("the open circuit reads %q, want it said as an open", s)
 	}
-	// An app works its own numbers out of the place rather than out of the
-	// impedance it is read as, since an open circuit's figures do not map
-	// back onto the chart at all.
+	// 开路应用 Place 而非 Z 往返，因开路 Z 无法映回图上。
 	if g := view.Place(); g != (Gamma{Re: 1}) {
 		t.Errorf("Place reads %+v at the open circuit, want the edge it stands on", g)
 	}
@@ -325,8 +277,7 @@ func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	if p := got(); len(p) != 1 || !math.IsInf(p[0].R, 1) {
 		t.Errorf("Enter told the app %v", got())
 	}
-	// The reading is painted, not text, so a screen reader only hears it
-	// from what the chart says about itself.
+	// 读数为绘制非文本，读屏仅听 Chart 无障碍描述。
 	tt.UseScreenReader()
 	tt.Frame()
 	info, ok := tt.AccessNamed("Feeder")
@@ -338,8 +289,7 @@ func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	}
 }
 
-// A chart with nothing moving in it asks for no frames: it is painted once,
-// and the window is left alone until the data or the pointer says something.
+// TestStillChartAsksNoFrames 静态 Chart 不请求后续帧。
 func TestStillChartAsksNoFrames(t *testing.T) {
 	tt, _, _ := chartTester(320, 320, Props{
 		Points: []Point{{Z: Z{R: 1.92, X: -0.34}, Name: "Input", VSWR: true}},
@@ -350,8 +300,7 @@ func TestStillChartAsksNoFrames(t *testing.T) {
 	}
 }
 
-// framesAt counts the frames a view asks for over a second of still input,
-// after it has been shown and left to settle its own size.
+// framesAt 统计静帧一秒内请求的 Frame 次数。
 func framesAt(tt *ui.Tester) int {
 	tt.Frame()
 	tt.Advance(time.Second)
@@ -367,17 +316,13 @@ func framesAt(tt *ui.Tester) int {
 	return asked
 }
 
-// A picture of a whole chart, for a person to look at: MM_FRAMES names the
-// directory to write it into, and nothing of the pixels is asserted. Both
-// appearances are written, since the chart's grid and its figures are colors
-// of the theme's and are read against either.
+// TestChartPicture 整图人工目检；MM_FRAMES 为输出目录，不断言像素；深浅主题各存一张。
 func TestChartPicture(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {
 		t.Skip("set MM_FRAMES to write a smithchart picture")
 	}
-	// A feeder's sweep through a band, running out toward the edge of the
-	// chart, and the two measurements it is between.
+	// 馈线 sweep 带与两侧测量点。
 	var sweep []Z
 	for i := range 41 {
 		m := 0.3 + float64(i)*0.012
@@ -407,17 +352,12 @@ func TestChartPicture(t *testing.T) {
 		}, 560, 480)
 		tt.SetDark(dark)
 		tt.Frame()
-		// The disk a box of these sizes leaves is 220 of a radius, so this is
-		// a reflection of 0.5 + j0.4: a reading under the pointer, and the
-		// figures written with it.
+		// 此盒圆半径 220，指针处约 0.5+j0.4 及伴随读数。
 		tt.MoveTo(ui.Point{X: 390, Y: 152})
 		tt.Frame()
 		saveShot(t, dir, name, tt.Image())
 	}
-	// And the whole graduated chart beside them, for a person to compare
-	// against the printed one: the three columns of the rim, the dense net
-	// under the grid, and the chart held upside down as an admittance one is
-	// read. None of the pixels are asserted.
+	// 另存全标注导纳向图供对照印刷图；不断言像素。
 	var pal Palette
 	tt := ui.NewTester(func() {
 		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))

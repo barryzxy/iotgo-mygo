@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ProgressWindowOptions word the window; Count formats done of total.
+// ProgressWindowOptions 文案化window；Count formats done of total.。
 type ProgressWindowOptions struct{ Detail, Count, Cancel, Done, Icon string }
 
-// ProgressWindow shows a task's progress with a cancel; cue Tap.
+// ProgressWindow 显示a task's progress with a cancel；cue Tap。
 func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (root, cancel ui.Element) {
 	def(&o.Count, "%d of %d items")
 	def(&o.Cancel, "Cancel")

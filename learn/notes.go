@@ -9,16 +9,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Highlight is a quoted passage and note; Tint is 0–3.
+// Highlight 是a quoted passage and note; Tint is 0–3。
 type Highlight struct {
 	Quote, Note, Where string
 	Tint               int
 }
 
-// NotesOptions word the list; Count takes a number.
+// NotesOptions 文案化list；Count 取 a number.。
 type NotesOptions struct{ Title, Count, One, Empty string }
 
-// Notes lists highlights, each with its note.
+// Notes 列出highlights, each with its note。
 func Notes(items []Highlight, o NotesOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Highlights")

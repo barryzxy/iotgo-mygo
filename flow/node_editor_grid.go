@@ -7,11 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GridKind chooses the backdrop pattern drawn under the nodes.
+// GridKind 选择节点下方绘制的背景图案。
 type GridKind int
 
-// The canvas backdrop patterns; GridNone is the zero value, so an editor
-// that says nothing keeps the plain background it always had.
+// 画布背景图案；GridNone 为零值，编辑器未指定时保留原有素背景。
 const (
 	GridNone GridKind = iota
 	GridDots
@@ -19,13 +18,11 @@ const (
 	GridCross
 )
 
-// gridStep is the world-space distance between lattice lines, so the pattern
-// pans and zooms with the camera instead of sticking to the screen.
+// gridStep 是格子线之间的世界空间间距，图案随相机平移缩放而非粘屏幕。
 const gridStep = 40.0
 
-// paintGrid fills the visible region with the chosen lattice. It bails once a
-// cell would pack closer than a few device pixels, so zooming far out fades
-// the pattern out on its own rather than smearing into solid ink.
+// paintGrid 用所选格子填充可见区域。单元格短于约几个设备像素时退出，
+// 以便缩得很远时图案自行淡出而非糊成一片。
 func (v view) paintGrid(p *ui.Painter) {
 	if v.grid == GridNone || v.size(gridStep) < 7 {
 		return
@@ -46,7 +43,7 @@ func (v view) paintGrid(p *ui.Painter) {
 	}
 }
 
-// gridLines strokes one line along every visible row and column.
+// gridLines 沿每条可见行列画一根线。
 func (v view) gridLines(p *ui.Painter, x0, y0 float64, br Pt, ink s.Color) {
 	for x := x0; x <= br.X; x += gridStep {
 		sx, _ := v.screen(Pt{X: x, Y: 0})
@@ -58,7 +55,7 @@ func (v view) gridLines(p *ui.Painter, x0, y0 float64, br Pt, ink s.Color) {
 	}
 }
 
-// gridMark draws the dots or cross tick that sits on one lattice crossing.
+// gridMark 在一个格点交叉处画圆点或十字刻度。
 func (v view) gridMark(p *ui.Painter, w Pt, ink s.Color) {
 	sx, sy := v.screen(w)
 	switch v.grid {

@@ -1,4 +1,3 @@
-// Package motion holds entrances, text effects, loops and pointer motion.
 package motion
 
 import (

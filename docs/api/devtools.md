@@ -4,143 +4,143 @@
 
 ## 组件
 
-### `BuildLog(c *ui.Context, steps []BuildStep; o BuildLogOptions)`
+### `BuildLog(steps []BuildStep; o BuildLogOptions) ui.Element`
 
 BuildLog shows timed build steps; folds report changes; cue Toggle.
 
-### `CPU(c *ui.Context, cores []float64; o CPUOptions)`
+### `CPU(cores []float64; o CPUOptions) ui.Element`
 
 CPU shows each core's load as a bar.
 
-### `Cache(c *ui.Context, s CacheStats; o CacheOptions)`
+### `Cache(s CacheStats; o CacheOptions) ui.Element`
 
 Cache shows a cache's hit rate and size.
 
-### `Cron(c *ui.Context, jobs []CronJob; o CronOptions)`
+### `Cron(jobs []CronJob; o CronOptions) ui.Element`
 
 Cron lists scheduled jobs counting down to their next run.
 
-### `Deploy(c *ui.Context, d DeployInfo; o DeployOptions)`
+### `Deploy(d DeployInfo; o DeployOptions) ui.Element`
 
 Deploy is a deploy card with its steps.
 
-### `Deploys(c *ui.Context, deploys []DeployRecord; rollback *string; o DeploysOptions)`
+### `Deploys(deploys []DeployRecord; rollback *string; o DeploysOptions) ui.Element`
 
 Deploys lists deploy history with rollback; cue Warning.
 
-### `EnvBadge(c *ui.Context, stage Stage; o EnvBadgeOptions)`
+### `EnvBadge(stage Stage; o EnvBadgeOptions) ui.Element`
 
 EnvBadge is an environment pill colored by stage.
 
-### `Errors(c *ui.Context, groups []ErrorGroup; selected *string; o ErrorsOptions)`
+### `Errors(groups []ErrorGroup; selected *string; o ErrorsOptions) ui.Element`
 
 Errors lists grouped errors with counts; cue Select.
 
-### `Events(c *ui.Context, events []Event; filter *string; o EventsOptions)`
+### `Events(events []Event; filter *string; o EventsOptions) ui.Element`
 
 Events is an event stream with a filter; cue Tick.
 
-### `FPS(c *ui.Context, history []float64; o FPSOptions)`
+### `FPS(history []float64; o FPSOptions) ui.Element`
 
 FPS shows the frame rate with its recent history.
 
-### `Flags(c *ui.Context, flags *[]Flag; o FlagsOptions)`
+### `Flags(flags *[]Flag; o FlagsOptions) ui.Element`
 
 Flags toggles feature flags; cue Toggle.
 
-### `FlameGraph(c *ui.Context, root Frame; selected *string; o FlameGraphOptions)`
+### `FlameGraph(root Frame; selected *string; o FlameGraphOptions) ui.Element`
 
 FlameGraph stacks frames by width; picks a name; cue Select.
 
-### `Health(c *ui.Context, checks []Check; o HealthOptions)`
+### `Health(checks []Check; o HealthOptions) ui.Element`
 
 Health lists endpoints with their recent checks.
 
-### `Inspector(c *ui.Context, root Node; selected *string; o InspectorOptions)`
+### `Inspector(root Node; selected *string; o InspectorOptions) ui.Element`
 
 Inspector shows an element tree and props; cue Select.
 
-### `LevelFilter(c *ui.Context, on *[4]bool; counts [4]int; o LevelFilterOptions)`
+### `LevelFilter(on *[4]bool; counts [4]int; o LevelFilterOptions) ui.Element`
 
 LevelFilter toggles Debug to Error chips with counts; cue Toggle.
 
-### `LogView(c *ui.Context, lines []LogLine; query *string; follow *bool; o LogViewOptions)`
+### `LogView(lines []LogLine; query *string; follow *bool; o LogViewOptions) ui.Element`
 
 LogView shows leveled logs with search and follow; cue Toggle.
 
-### `Memory(c *ui.Context, samples []float64; limit float64; o MemoryOptions)`
+### `Memory(samples []float64; limit float64; o MemoryOptions) ui.Element`
 
 Memory charts heap use over time against a limit.
 
-### `Metrics(c *ui.Context, metrics []Metric; o MetricsOptions)`
+### `Metrics(metrics []Metric; o MetricsOptions) ui.Element`
 
 Metrics shows metric charts in a grid.
 
-### `Migrations(c *ui.Context, migrations []Migration; o MigrationsOptions)`
+### `Migrations(migrations []Migration; o MigrationsOptions) ui.Element`
 
 Migrations shows applied and pending schema changes.
 
-### `Ping(c *ui.Context, hosts []PingHost; o PingOptions)`
+### `Ping(hosts []PingHost; o PingOptions) ui.Element`
 
 Ping shows recent latency as dots; new samples pop in.
 
-### `Pods(c *ui.Context, pods []Pod; o PodsOptions)`
+### `Pods(pods []Pod; o PodsOptions) ui.Element`
 
 Pods lists containers with status and load.
 
-### `Query(c *ui.Context, sql *string; o QueryOptions)`
+### `Query(sql *string; o QueryOptions) ui.Element`
 
 Query edits SQL; blank SQL never runs; cue Tap.
 
-### `QueryResult(c *ui.Context, columns []string; rows [][]string; elapsed time.Duration; o QueryResultOptions)`
+### `QueryResult(columns []string; rows [][]string; elapsed time.Duration; o QueryResultOptions) ui.Element`
 
 QueryResult is a result grid with count and time.
 
-### `Queues(c *ui.Context, queues []Queue; o QueuesOptions)`
+### `Queues(queues []Queue; o QueuesOptions) ui.Element`
 
 Queues lists job queues with their depth.
 
-### `RateLimit(c *ui.Context, used int64; limit int64; reset time.Time; o RateLimitOptions)`
+### `RateLimit(used int64; limit int64; reset time.Time; o RateLimitOptions) ui.Element`
 
 RateLimit shows requests against a limit; zero reset hides it.
 
-### `RequestDetail(c *ui.Context, req RequestInfo; tab *int; o RequestDetailOptions)`
+### `RequestDetail(req RequestInfo; tab *int; o RequestDetailOptions) ui.Element`
 
 RequestDetail shows headers and body tabs; cue Select.
 
-### `Requests(c *ui.Context, requests []Request; selected *string; o RequestsOptions)`
+### `Requests(requests []Request; selected *string; o RequestsOptions) ui.Element`
 
 Requests lists requests with method, status and time; cue Select.
 
-### `Schema(c *ui.Context, table string; columns []Column; o SchemaOptions)`
+### `Schema(table string; columns []Column; o SchemaOptions) ui.Element`
 
 Schema shows a table's columns and types.
 
-### `Secrets(c *ui.Context, secrets []Secret; o SecretsOptions)`
+### `Secrets(secrets []Secret; o SecretsOptions) ui.Element`
 
 Secrets lists masked secrets; reveal reports a change; cue Toggle.
 
-### `ServiceMap(c *ui.Context, services []Service; calls []Call; selected *string; o ServiceMapOptions)`
+### `ServiceMap(services []Service; calls []Call; selected *string; o ServiceMapOptions) ui.Element`
 
 ServiceMap draws services by call depth; picks one; cue Select.
 
-### `SpanDetail(c *ui.Context, span Span; attrs []Attr; o SpanDetailOptions)`
+### `SpanDetail(span Span; attrs []Attr; o SpanDetailOptions) ui.Element`
 
 SpanDetail shows a span's timing and attributes.
 
-### `StateTree(c *ui.Context, root StateNode; o StateTreeOptions)`
+### `StateTree(root StateNode; o StateTreeOptions) ui.Element`
 
-StateTree shows app state; changed values flash; cue Toggle.
+StateTree shows app state as a tree of folding keys; cue Toggle.
 
-### `Tables(c *ui.Context, tables []Table; selected *string; o TablesOptions)`
+### `Tables(tables []Table; selected *string; o TablesOptions) ui.Element`
 
 Tables lists database tables with rows and size; cue Select.
 
-### `Traces(c *ui.Context, spans []Span; selected *string; o TracesOptions)`
+### `Traces(spans []Span; selected *string; o TracesOptions) ui.Element`
 
 Traces is a span waterfall that picks spans; cue Select.
 
-### `Webhooks(c *ui.Context, deliveries []Delivery; retry *string; o WebhooksOptions)`
+### `Webhooks(deliveries []Delivery; retry *string; o WebhooksOptions) ui.Element`
 
 Webhooks lists deliveries; Retry sets retry; cue Send.
 

@@ -16,7 +16,7 @@ type CaptionedImageOptions struct {
 	Ratio  float32
 }
 
-// CaptionedImage is an image with a caption below.
+// CaptionedImage 是an image with a caption below。
 func CaptionedImage(img *ui.Bitmap, caption string, o CaptionedImageOptions) ui.Element {
 	c := ui.Current()
 	if o.Ratio == 0 {

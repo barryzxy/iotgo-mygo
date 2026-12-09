@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AddToCartOptions word the button and its brief confirmation.
+// AddToCartOptions 文案化button and its brief confirmation。
 type AddToCartOptions struct{ Label, Added string }
 
-// flightTime is how long the dot and check last.
+// flightTime 是how long the dot and check last。
 const flightTime = 900 * time.Millisecond
 
 // AddToCart adds with a flying dot and check; cue Pop.

@@ -5,14 +5,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// trapezoidInset is how much a trapezoid's right side is pulled in, as a
-// share of its height at each end.
+// trapezoidInset 为梯形右侧内收量，按各端高度比例计。
 const trapezoidInset = 0.18
 
-// pathFor returns a shape's outline inside r, in the coordinates a Draw
-// callback paints in. An element asks the very path it painted whether a
-// pointer is in it, so a triangle answers only where it paints and never
-// for the box drawn around it.
+// pathFor 在 r 内返回形状轮廓，坐标系同 Draw 回调。元素用所绘路径答指针命中，
+// 故三角形只在绘制处响应，不为外框应答。
 func pathFor(kind ShapeKind, r ui.Rect, radius float32) *ui.Path {
 	path := &ui.Path{}
 	switch kind {
@@ -39,8 +36,7 @@ func rect(path *ui.Path, r ui.Rect) {
 	path.MoveTo(r.X, r.Y).LineTo(r.X+r.W, r.Y).LineTo(r.X+r.W, r.Y+r.H).LineTo(r.X, r.Y+r.H).Close()
 }
 
-// rrect traces a rectangle with corners of radius rad, which may not pass
-// half its shorter side.
+// rrect 描圆角矩形，半径 rad 不得超过较短边的一半。
 func rrect(path *ui.Path, r ui.Rect, radius float32) {
 	rad := min(max(radius, 0), min(r.W, r.H)/2)
 	if rad <= 0 {
@@ -56,7 +52,7 @@ func rrect(path *ui.Path, r ui.Rect, radius float32) {
 	path.Close()
 }
 
-// ellipse traces the curve filling r's box, as Circle does a square one.
+// ellipse 描填充 r 外接框的曲线，同 Circle 对方框所做。
 func ellipse(path *ui.Path, cx, cy, rx, ry float32) {
 	const k = 0.5522847498
 	path.MoveTo(cx+rx, cy)
@@ -67,8 +63,7 @@ func ellipse(path *ui.Path, cx, cy, rx, ry float32) {
 	path.Close()
 }
 
-// anchorPoint is where a node's side meets its box, and its center is the
-// middle of the box.
+// anchorPoint 为节点侧面与框的交点；中心为框中点。
 func anchorPoint(b Box, side Side) Point {
 	switch side {
 	case SideRight:
@@ -83,9 +78,7 @@ func anchorPoint(b Box, side Side) Point {
 	return Point{b.X, b.Y + b.H/2}
 }
 
-// outward is the way a lead leaves that
-// side, and a center has no way of
-// its own.
+// outward 为引线离开该侧的方向；中心无方向。
 func outward(side Side) Point {
 	switch side {
 	case SideLeft:
@@ -100,22 +93,15 @@ func outward(side Side) Point {
 	return Point{1, 0}
 }
 
-// shape is one node's outline for one rect: what a painter fills and
-// strokes, and what says whether a pointer is in it. A symbol's own units
-// are mapped into the rect before it is drawn rather than through a
-// painter's transform, which scales the stroke along a path with the path:
-// an antenna drawn at four times its units would otherwise be four times as
-// thick as the pipes it joins.
+// shape 是单节点单 rect 的轮廓：绘制填充描边与指针命中。符号自有单位在绘制前映射进 rect，
+// 而非 painter 变换——否则路径随变换缩线宽，四倍单位的会比所连管粗四倍。
 type shape struct {
 	path *ui.Path
-	// cap ends a primitive's corners square, so a triangle keeps its
-	// point, and a symbol's lines round, as line art is drawn.
+	// cap 令基元角方（三角形保尖）、符号线圆（线稿惯例）。
 	cap ui.LineCap
 }
 
-// shapeFor makes a node's outline for r, radius being the palette's corner
-// for a rounded shape. Path data that will not parse falls back to a
-// rectangle rather than take the screen down with it.
+// shapeFor 为 r 生成节点轮廓，radius 为圆角形的 palette 角半径。无法解析的路径数据退回矩形，以免拖垮整屏。
 func shapeFor(n *Node, r ui.Rect, radius float32) shape {
 	if n.Shape == ShapePath {
 		if sym := symbolPath(n.SVG); sym != nil {
@@ -126,16 +112,13 @@ func shapeFor(n *Node, r ui.Rect, radius float32) shape {
 	return shape{path: pathFor(n.Shape, r, radius), cap: ui.ButtCap}
 }
 
-// fit is the map that puts a symbol's
-// units into the rect it is drawn in:
-// one scale, centered in the space left over.
+// fit 将符号单位映射进绘制 rect：统一缩放，居中于余量。
 type fit struct {
 	k, dx, dy float32
 	src       Point
 }
 
-// fitSymbol works the map out for a symbol of src, whose size falls back to
-// the range its own data covers.
+// fitSymbol 为 src 符号计算映射；尺寸缺省用路径数据范围。
 func fitSymbol(src, data Box, r ui.Rect) fit {
 	if src.W <= 0 {
 		src.X, src.W = data.X, data.W
@@ -155,18 +138,15 @@ func fitSymbol(src, data Box, r ui.Rect) fit {
 	}
 }
 
-// at is where one of the symbol's points lands in the rect.
+// at 为符号某点在 rect 中的落点。
 func (f fit) at(p Point) (float32, float32) {
 	return f.dx + (p.X-f.src.X)*f.k, f.dy + (p.Y-f.src.Y)*f.k
 }
 
-// contains reports whether the point, in the rect's units, is inside the
-// outline, as it is painted.
+// contains 报告 rect 单位中的点是否在所绘轮廓内。
 func (s shape) contains(x, y float32) bool { return s.path != nil && s.path.Contains(x, y) }
 
-// paint fills the outline and strokes it, leaving either out when it is
-// given no color to show in: a group's
-// frame has no face, a symbol no fill.
+// paint 填充并描边轮廓；无色则跳过：组框无面，符号不填充。
 func (s shape) paint(p *ui.Painter, fill, border style.Color, width float32) {
 	if s.path == nil {
 		return

@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Recently is a scrolling strip of recently viewed products.
+// Recently 是a scrolling strip of recently viewed products。
 func Recently(label string, products []Product, currency string) ui.Element {
 	c := ui.Current()
 	if label == "" || len(products) == 0 || currency == "" {

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ProjectCardOptions word the card; Description and Due are optional.
+// ProjectCardOptions 文案化card；Description and Due are optional.。
 type ProjectCardOptions struct{ Members, One, Icon, Description, Due string }
 
 // ProjectCard shows name, members, and progress.

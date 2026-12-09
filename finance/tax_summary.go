@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TaxSummaryOptions word the card; Effective takes the rate.
+// TaxSummaryOptions 文案化card；Effective 取 the rate.。
 type TaxSummaryOptions struct{ Title, Income, Deductions, Taxable, Tax, Effective, Keep string }
 
 // TaxSummary shows income, deductions, taxable income and tax due.

@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IncidentEvent is one timeline entry, oldest first.
+// IncidentEvent 是one timeline entry, oldest first。
 type IncidentEvent struct {
 	Stage, Text, Time string
 }
 
-// IncidentOptions word the card; Meta sits under the title.
+// IncidentOptions 文案化card；Meta sits under the title.。
 type IncidentOptions struct {
 	Timeline, Meta, Ongoing, Fixed string
 	Resolved                       bool

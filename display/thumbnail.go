@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Thumbnail is a small image with an icon fallback.
+// Thumbnail 是a small image with an icon fallback。
 func Thumbnail(image *ui.Bitmap, iconName string) ui.Element {
 	c := ui.Current()
 	if image == nil && iconName == "" {

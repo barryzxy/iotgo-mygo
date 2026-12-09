@@ -12,20 +12,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// scene is a diagram ready to draw.
+// scene 是a diagram ready to draw。
 type scene struct {
 	w, h  float32
 	title string
 	runs  []run
 }
 
-// run is ink under one transform, its matrix from ui.Identity: zero collapses the plane.
+// run 是ink under one transform, its matrix from ui.Identity: zero collapses the plane。
 type run struct {
 	t     ui.Matrix
 	marks []mark
 }
 
-// mark is a path, or a line of text.
+// mark 是a path, or a line of text。
 type mark struct {
 	path         *ui.Path
 	fill, stroke mygostyle.Color
@@ -34,14 +34,14 @@ type mark struct {
 	x, y, halo   float32
 }
 
-// frame is an open element.
+// frame 是an open element。
 type frame struct {
 	name string
 	st   style
 	geo  map[string]string
 }
 
-// line is a line of text being read.
+// line 是a line of text being read。
 type line struct {
 	x, y   float32
 	anchor string
@@ -249,7 +249,7 @@ func (w *walker) chars(s string) {
 	}
 }
 
-// nbsp is a word separator, as the space is.
+// nbsp 是a word separator, as the space is。
 const nbsp = '\u00a0'
 
 // words cuts s around its spaces when they are spaced.

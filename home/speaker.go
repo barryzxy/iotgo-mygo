@@ -13,16 +13,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Track is what plays; nil Art shows a note.
+// Track 为正在播放；nil Art 显示音符。
 type Track struct {
 	Title, Artist string
 	Art           *ui.Bitmap
 }
 
-// SpeakerOptions word the speaker controls.
+// SpeakerOptions 文案化扬声器控制。
 type SpeakerOptions struct{ Room, Play, Pause, Volume string }
 
-// Speaker plays a track and sets volume; cue Tick.
+// Speaker 播放曲目并调音量；cue Tick。
 func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || strings.TrimSpace(tr.Title) == "" || playing == nil || volume == nil || !(*volume >= 0 && *volume <= 1) {
@@ -34,7 +34,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 	t := ui.Untrack(c.Theme)
 	playingSig := ptr(playing)
 	volumeSig := ptr(volume)
-	// The equalizer's beat loops only while playing, so a paused speaker asks for no frames.
+	// 均衡器节拍仅在播放时循环，暂停则不索要帧。
 	beat := ui.Loop(900*time.Millisecond, ui.Linear)
 	ui.Watch(playingSig.Get, func(on, _ bool) {
 		if on {
@@ -56,7 +56,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 			art := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.
 				Accent))
 			art.Children(func() {
-				// The cover is host data; nil falls back to the note glyph.
+				// cover 为宿主数据；nil 退回音符 glyph。
 				if tr.Art != nil {
 					ui.Image(tr.Art).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 				} else {
@@ -72,7 +72,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 			eq := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true))
 			on := ui.AnimateTo(func() float32 { return unit(playingSig.Get()) }, ui.Smooth)
 			eq.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-				// Still when paused: the height binds to on, and the beat only runs while playing.
+				// 暂停时静止：高度绑 on，节拍仅播放时运行。
 				ov := on.Get()
 				bv := beat.Get()
 				w := r.W / 5

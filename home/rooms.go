@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Room is one tab; On counts devices switched on.
+// Room 是一个标签；On 统计已开设备。
 type Room struct {
 	Name, Icon string
 	On         int
 }
 
-// RoomsOptions word the tabs; On takes the count.
+// RoomsOptions 文案化标签；On 取数量。
 type RoomsOptions struct{ Label, On string }
 
-// Rooms picks a room from a tab strip; cue Select.
+// Rooms 从标签条选房间；cue Select。
 func Rooms(rooms []Room, picked *string, o RoomsOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Rooms")

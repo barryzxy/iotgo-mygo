@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ThankYouOptions word the card; Order takes the number.
+// ThankYouOptions 文案化card；Order 取 the number.。
 type ThankYouOptions struct{ Title, Order, Note string }
 
 // ThankYou confirms an order with check and confetti; cue Success.

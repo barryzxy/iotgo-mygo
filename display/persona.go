@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Persona is an avatar, name and role fading in.
+// Persona 是an avatar, name and role fading in。
 func Persona(name, role string, image *ui.Bitmap) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

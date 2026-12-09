@@ -10,19 +10,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WeightPoint is a labelled weigh-in.
+// WeightPoint 是a labelled weigh-in。
 type WeightPoint struct {
 	Label string
 	Value float64
 }
 
-// WeightOptions word the card; Goal 0 draws no goal line.
+// WeightOptions 文案化card；Goal 0 draws no goal line.。
 type WeightOptions struct {
 	Title, Unit, Change, Target string
 	Goal                        float64
 }
 
-// Weight draws a weight trend with its change and goal.
+// Weight 绘制 a weight trend with its change and goal.。
 func Weight(points []WeightPoint, o WeightOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Weight")

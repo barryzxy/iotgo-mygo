@@ -90,9 +90,9 @@ func TestChip(t *testing.T) {
 }
 
 func TestAvatar(t *testing.T) {
-	tt := ui.NewTester(func() { Avatar("Crychic UI", nil) }, 300, 200)
+	tt := ui.NewTester(func() { Avatar("iotgo-mygo", nil) }, 300, 200)
 	settles(t, tt, "Avatar initials")
-	find(t, tt, "CU")
+	find(t, tt, "I")
 	panics(t, "Avatar name", func() { ui.Render(func() { Avatar(" ", nil) }, 10, 10, 1) })
 }
 

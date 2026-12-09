@@ -8,29 +8,28 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NodeSearchOptions tunes the search palette.
+// NodeSearchOptions 调节搜索面板。
 type NodeSearchOptions struct {
-	// Graph supplies the nodes the query filters.
+	// Graph 提供查询所筛选的节点。
 	Graph *FlowGraph
-	// Show gates the palette; the × button and a pick clear it.
+	// Show 控制面板；× 按钮与选中项会清空。
 	Show *ui.Signal[bool]
-	// Limit caps the result rows; zero means eight.
+	// Limit 限制结果行数；0 表示八行。
 	Limit int
-	// Change runs after a node is picked.
+	// Change 在选中节点后运行。
 	Change func()
 }
 
-// NodeSearch is the Ctrl+K palette that finds a node and centers it.
+// NodeSearch 是 Ctrl+K 面板，查找节点并居中。
 //
-// The host owns the shortcut: it flips Show from its own key handling,
-// because an overlay here must not register shortcuts during a pass.
+// 宿主拥有快捷键：自行按键处理中切换 Show，
+// 因此处的浮层不得在 pass 中注册快捷键。
 func NodeSearch(st *EditorState, o NodeSearchOptions) (root ui.Element) {
 	if o.Show == nil || o.Graph == nil {
 		panic("diagram: NodeSearch needs Show and Graph")
 	}
-	// Chime once for each opening and each folding away, however the host
-	// cleared the flag. The palette is rebuilt with every edit, so what it
-	// was doing last is remembered in the state and not here.
+	// 每次打开与收起各响一次，不论宿主如何清空标志。面板随每次编辑重建，
+	// 上一状态记在 state 而非此处。
 	chime(&st.searchUp, o.Show)
 	root = panel(296).Style(s.Overflow(s.Clip))
 	ui.Show(o.Show, func() {
@@ -42,7 +41,7 @@ func NodeSearch(st *EditorState, o NodeSearchOptions) (root ui.Element) {
 	return root
 }
 
-// searchHead draws the query field row with its close button.
+// searchHead 绘制查询字段行及其关闭按钮。
 func searchHead(st *EditorState, o NodeSearchOptions) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -63,7 +62,7 @@ func searchHead(st *EditorState, o NodeSearchOptions) {
 		})
 }
 
-// searchRows lists up to Limit nodes whose label, id, or position match.
+// searchRows 列出最多 Limit 个标签、id 或位置匹配的节点。
 func searchRows(st *EditorState, o NodeSearchOptions) {
 	t := ui.Untrack(ui.Current().Theme)
 	limit := o.Limit
@@ -72,10 +71,8 @@ func searchRows(st *EditorState, o NodeSearchOptions) {
 	}
 	ui.ScrollView().Style(s.Width(s.Percent(100)), s.MaxHeight(200)).Children(func() {
 		ui.Column().Style(s.Width(s.Percent(100)), s.Padding(t.Space(1.5)), s.Gap(t.Space(0.5))).Children(func() {
-			// The list is what the query in the field left: the field is
-			// above and outlives this, so typing does not rebuild it. Only
-			// the rows are made again, inside a Dynamic, which is what runs
-			// anew as the query the field writes moves.
+			// 列表由字段中的查询决定：字段在上方且比本块长寿，故输入不会重建整块。
+			// 仅行在 Dynamic 内重做，随字段写入的查询变化而更新。
 			ui.Dynamic(func() {
 				q := strings.ToLower(strings.TrimSpace(st.Search.Get()))
 				shown := 0
@@ -85,9 +82,7 @@ func searchRows(st *EditorState, o NodeSearchOptions) {
 					}
 					shown++
 					id := n.ID
-					// The id chip doubles as the row's unique accessible name,
-					// so hosts and tests can Find it without colliding with the
-					// node labels the canvas painter draws.
+					// id 芯片兼作行唯一可访问名称，宿主与测试可 Find 而不与画布所绘标签冲突。
 					row := pressFace(ui.ButtonBase().Style(s.Width(s.Percent(100)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.SpaceBetween), s.FontSize(12), s.TextColor(s.Palette.
 						Text), s.Cursor(s.CursorPointer), s.Hover(s.Background(s.Palette.SurfaceHover))).Label(nodeTitle(n)))
 					row.Children(func() {
@@ -108,7 +103,7 @@ func searchRows(st *EditorState, o NodeSearchOptions) {
 	})
 }
 
-// nodeMatches filters by label or id, case-insensitive, empty matches all.
+// nodeMatches 按标签或 id 过滤，忽略大小写，空串匹配全部。
 func nodeMatches(q string, n FlowNode) bool {
 	if q == "" {
 		return true
@@ -117,7 +112,7 @@ func nodeMatches(q string, n FlowNode) bool {
 		strings.Contains(strings.ToLower(n.ID), q)
 }
 
-// nodeTitle falls back to the id so anonymous nodes stay findable.
+// nodeTitle 无标签时退回 id，使匿名节点仍可搜索。
 func nodeTitle(n FlowNode) string {
 	if n.Label != "" {
 		return n.Label

@@ -7,83 +7,75 @@ import (
 	"github.com/egoist/mygo/style"
 )
 
-// FlowNode is one box placed in world space.
+// FlowNode 是世界空间中的一个框。
 type FlowNode struct {
-	// ID is stable and unique; ports link by it.
+	// ID 稳定且唯一；端口按它连线。
 	ID string
-	// Label is the text drawn in the box.
+	// Label 为框内绘制文字。
 	Label string
-	// X, Y are the world top-left; W, H the size.
+	// X、Y 为世界左上角；W、H 为尺寸。
 	X, Y, W, H float64
-	// In and Out give the node an input, output port.
+	// In、Out 为节点提供入、出端口。
 	In, Out bool
-	// Status is the node's live state; Neutral draws no indicator.
+	// Status 为节点实时状态；Neutral 不画指示器。
 	Status theme.Status
-	// Busy marks Status as still running, so its dot gets a ring.
+	// Busy 标记 Status 仍在运行，圆点加环。
 	Busy bool
-	// Ports, when set, replaces the In/Out handles with named sockets on
-	// chosen sides; empty keeps the legacy left-in, right-out behaviour.
+	// Ports 若设置则以选定侧面的命名 socket 取代 In/Out；空则保留左进右出。
 	Ports []Socket
-	// Variant sets the node's visual role; Base is the ordinary box.
+	// Variant 设节点视觉角色；Base 为普通框。
 	Variant NodeVariant
-	// Subtitle is a dimmer second line drawn under the label.
+	// Subtitle 为标签下较暗第二行。
 	Subtitle string
-	// Accent tints the node's fill; its zero value inherits the surface.
+	// Accent 给节点面上色；零值继承 surface。
 	Accent style.Color
-	// Fields are optional label/value rows packed under the label.
+	// Fields 为标签下可选的标签/值行。
 	Fields []NodeField
 }
 
-// PortSide names the node edge a socket sits on. It is the screen's Side:
-// a socket and a link's end attach to
-// an edge the same way, and both enums
-// were written in the same order, so one name serves the pair. The screen
-// adds SideCenter, which a socket never uses.
+// PortSide 命名 socket 所在节点边。即画面的 Side：socket 与连线端以同法接边，
+// 两枚举同序，一名两用。画面另有 SideCenter，socket 不用。
 type PortSide = Side
 
-// PortKind is a socket's direction.
+// PortKind 为 socket 方向。
 type PortKind int
 
-// The two socket directions.
+// 两种 socket 方向。
 const (
 	PortInput PortKind = iota
 	PortOutput
 )
 
-// Port is one connection socket on a node edge; edges name it by ID.
+// Port 是节点边上的一种连接 socket；边以 ID 引用它。
 type Socket struct {
-	// ID is unique within the node and referenced by FlowEdge ends.
+	// ID 在节点内唯一，由 FlowEdge 端引用。
 	ID string
-	// Kind marks the socket as an input or an output.
+	// Kind 标输入或输出 socket。
 	Kind PortKind
-	// Side is the node edge the socket sits on.
+	// Side 为 socket 所在节点边。
 	Side PortSide
 }
 
-// NodeVariant picks a node's visual role.
+// NodeVariant 选择节点视觉角色。
 type NodeVariant int
 
-// The node roles the editor draws. NodeGroup is a translucent backdrop meant
-// to sit behind other nodes; NodeAnnotation is a borderless note with no
-// sockets; both skip the ordinary box chrome.
+// 编辑器绘制的节点角色。NodeGroup 为半透明底，衬在其他节点后；
+// NodeAnnotation 为无边注记无 socket；二者跳过普通框 chrome。
 const (
 	NodeBase NodeVariant = iota
 	NodeGroup
 	NodeAnnotation
 )
 
-// NodeField is one label/value row drawn inside a node body.
+// NodeField 是节点体内一行标签/值。
 type NodeField struct {
 	Label string
 	Value string
 }
 
-// FlowEdge links one node's output to another's input.
-// Label is optional text drawn as a pill at the edge midpoint (DataEdge).
-// Color tints the stroke; its zero value inherits the editor's edge ink.
-// SourcePort, TargetPort name the sockets linked; empty uses the node's
-// default output, input and, for legacy nodes, the In/Out handle.
-// Animated sends a travelling packet along the edge, like React Flow.
+// FlowEdge 将一节点输出连到另一输入。Label 为边中点可选药丸文字（DataEdge）。
+// Color 给描边上色；零值继承编辑器边色。SourcePort、TargetPort 命名所连 socket；
+// 空则用节点默认出/入及旧式 In/Out。Animated 沿边发送运动数据包，同 React Flow。
 type FlowEdge struct {
 	From, To   string
 	Label      string
@@ -93,21 +85,20 @@ type FlowEdge struct {
 	Animated   bool
 }
 
-// flowSnapshot is one undoable copy of the graph.
+// flowSnapshot 是图的一次可撤销副本。
 type flowSnapshot struct {
 	nodes []FlowNode
 	edges []FlowEdge
 }
 
-// FlowGraph is an editable node graph; keep one per editor.
+// FlowGraph 是可编辑节点图；每编辑器持有一份。
 type FlowGraph struct {
 	Nodes []FlowNode
 	Edges []FlowEdge
 	hist  *History[flowSnapshot]
 }
 
-// clone copies the graph into an undo snapshot, deep-copying each node's
-// ports so later edits cannot alias a stored state.
+// clone 将图拷入撤销快照，深拷贝各节点 Ports，以免后续编辑别名化已存状态。
 func (g *FlowGraph) clone() flowSnapshot {
 	return flowSnapshot{
 		nodes: copyNodes(g.Nodes),
@@ -115,13 +106,13 @@ func (g *FlowGraph) clone() flowSnapshot {
 	}
 }
 
-// apply restores a snapshot into the live slices, again deep-copying ports.
+// apply 将快照恢复到活动切片，再次深拷贝 Ports。
 func (g *FlowGraph) apply(s flowSnapshot) {
 	g.Nodes = copyNodes(s.nodes)
 	g.Edges = append([]FlowEdge(nil), s.edges...)
 }
 
-// copyNodes clones a node slice without sharing the port or field arrays.
+// copyNodes 克隆节点切片而不共享 port 或 field 数组。
 func copyNodes(src []FlowNode) []FlowNode {
 	out := make([]FlowNode, len(src))
 	for i, n := range src {
@@ -132,13 +123,13 @@ func copyNodes(src []FlowNode) []FlowNode {
 	return out
 }
 
-// Reset starts a fresh undo stack seeded with the graph.
+// Reset 以当前图为种子启动新撤销栈。
 func (g *FlowGraph) Reset(limit int) {
 	g.hist = NewHistory[flowSnapshot](limit)
 	g.hist.Push(g.clone())
 }
 
-// Commit records the current graph as an undoable state.
+// Commit 将当前图记录为可撤销状态。
 func (g *FlowGraph) Commit() {
 	if g.hist == nil {
 		g.Reset(DefaultHistory)
@@ -150,8 +141,7 @@ func (g *FlowGraph) Commit() {
 	g.hist.Push(g.clone())
 }
 
-// equal reports whether two snapshots hold the same graph. FlowNode now
-// carries a Ports slice, so == is unavailable and the fields are compared.
+// equal 报告两快照是否持同一图。FlowNode 现含 Ports 切片，不可用 ==，改逐字段比。
 func (s flowSnapshot) equal(o flowSnapshot) bool {
 	if len(s.nodes) != len(o.nodes) || len(s.edges) != len(o.edges) {
 		return false
@@ -169,7 +159,7 @@ func (s flowSnapshot) equal(o flowSnapshot) bool {
 	return true
 }
 
-// equal compares two nodes field by field, then their sockets and rows.
+// equal 逐字段比较两节点及其 socket 与行。
 func (a FlowNode) equal(b FlowNode) bool {
 	if a.ID != b.ID || a.Label != b.Label || a.X != b.X || a.Y != b.Y ||
 		a.W != b.W || a.H != b.H || a.In != b.In || a.Out != b.Out ||
@@ -191,7 +181,7 @@ func (a FlowNode) equal(b FlowNode) bool {
 	return true
 }
 
-// Undo rolls the graph back one edit and reports success.
+// Undo 将图回退一步编辑并报告是否成功。
 func (g *FlowGraph) Undo() bool {
 	if g.hist == nil || !g.hist.CanUndo() {
 		return false
@@ -200,7 +190,7 @@ func (g *FlowGraph) Undo() bool {
 	return true
 }
 
-// Redo reapplies one rolled-back edit and reports success.
+// Redo 重新应用一步回滚编辑并报告是否成功。
 func (g *FlowGraph) Redo() bool {
 	if g.hist == nil || !g.hist.CanRedo() {
 		return false
@@ -209,10 +199,9 @@ func (g *FlowGraph) Redo() bool {
 	return true
 }
 
-// AutoLayout repositions nodes into topological ranks and records the edit.
+// AutoLayout 将节点重排到拓扑秩并记录编辑。
 //
-// It borrows the tier-1 flow ranker so the geometry stays testable without a
-// live editor; default sizes stand in for nodes the host never measured.
+// 借用 tier-1 flow 定秩器，使几何在无 live 编辑器时可测；默认尺寸代替宿主未量的节点。
 func (g *FlowGraph) AutoLayout(dir LayoutDir) {
 	if len(g.Nodes) == 0 {
 		return
@@ -241,7 +230,7 @@ func (g *FlowGraph) AutoLayout(dir LayoutDir) {
 	g.Commit()
 }
 
-// nodeIndex returns the position of id, or -1.
+// nodeIndex 返回 id 的位置，或 -1。
 func (g *FlowGraph) nodeIndex(id string) int {
 	for i := range g.Nodes {
 		if g.Nodes[i].ID == id {
@@ -251,7 +240,7 @@ func (g *FlowGraph) nodeIndex(id string) int {
 	return -1
 }
 
-// AddNode appends a box and returns whether it was new.
+// AddNode 追加框并返回是否为新节点。
 func (g *FlowGraph) AddNode(n FlowNode) bool {
 	if n.ID == "" || g.nodeIndex(n.ID) >= 0 {
 		return false
@@ -260,23 +249,22 @@ func (g *FlowGraph) AddNode(n FlowNode) bool {
 	return true
 }
 
-// Link adds an unlabelled edge unless it loops or duplicates.
+// Link 添加无标签边，除非自环或重复。
 func (g *FlowGraph) Link(from, to string) bool {
 	return g.Connect(FlowEdge{From: from, To: to})
 }
 
-// LinkLabel adds an edge carrying a midpoint label, same dedup rules as Link.
+// LinkLabel 添加带中点标签的边，去重规则同 Link。
 func (g *FlowGraph) LinkLabel(from, to, label string) bool {
 	return g.Connect(FlowEdge{From: from, To: to, Label: label})
 }
 
-// LinkPorts adds an edge between two named sockets of the end nodes.
+// LinkPorts 在两端节点的命名 socket 间添加边。
 func (g *FlowGraph) LinkPorts(from, fromPort, to, toPort string) bool {
 	return g.Connect(FlowEdge{From: from, SourcePort: fromPort, To: to, TargetPort: toPort})
 }
 
-// Connect appends an edge unless it loops, dangles, or repeats one with the
-// same ends and ports. It is the single authority the other link helpers use.
+// Connect 追加边，除非自环、悬空或重复同端同口。其他 link 辅助均以此为准。
 func (g *FlowGraph) Connect(e FlowEdge) bool {
 	if e.From == e.To || g.nodeIndex(e.From) < 0 || g.nodeIndex(e.To) < 0 {
 		return false
@@ -291,19 +279,19 @@ func (g *FlowGraph) Connect(e FlowEdge) bool {
 	return true
 }
 
-// portOut returns a node's output port in world space.
+// portOut 返回节点输出端口的世界坐标。
 func (g *FlowGraph) portOut(i int) Pt {
 	n := g.Nodes[i]
 	return Pt{X: n.X + n.W, Y: n.Y + n.H/2}
 }
 
-// portIn returns a node's input port in world space.
+// portIn 返回节点输入端口的世界坐标。
 func (g *FlowGraph) portIn(i int) Pt {
 	n := g.Nodes[i]
 	return Pt{X: n.X, Y: n.Y + n.H/2}
 }
 
-// sidePoint returns a node's world point on the given socket side.
+// sidePoint 返回节点在给定 socket 侧面的世界点。
 func sidePoint(n FlowNode, side PortSide) Pt {
 	switch side {
 	case SideTop:
@@ -317,13 +305,12 @@ func sidePoint(n FlowNode, side PortSide) Pt {
 	}
 }
 
-// portAt returns a node's socket point on its side in world space.
+// portAt 返回节点该侧面 socket 点的世界坐标。
 func (g *FlowGraph) portAt(i int, side PortSide) Pt {
 	return sidePoint(g.Nodes[i], side)
 }
 
-// findPort locates a socket by ID, else the first of the wanted kind; ok is
-// false when the node declares no ports, so callers fall back to In/Out.
+// findPort 按 ID 找 socket，否则该 kind 的第一个；节点无 Ports 时 ok 为 false，调用方退回 In/Out。
 func (g *FlowGraph) findPort(i int, id string, kind PortKind) (Pt, bool) {
 	if i < 0 || i >= len(g.Nodes) {
 		return Pt{}, false
@@ -340,7 +327,7 @@ func (g *FlowGraph) findPort(i int, id string, kind PortKind) (Pt, bool) {
 	return Pt{}, false
 }
 
-// edgePorts resolves an edge's two ends, legacy In/Out when a port misses.
+// edgePorts 解析边的两端；缺 port 时用旧式 In/Out。
 func (g *FlowGraph) edgePorts(a, b int, src, dst string) (Pt, Pt) {
 	from, ok := g.findPort(a, src, PortOutput)
 	if !ok {
@@ -353,8 +340,7 @@ func (g *FlowGraph) edgePorts(a, b int, src, dst string) (Pt, Pt) {
 	return from, to
 }
 
-// hasInput reports whether a node can receive a link: legacy In or any input
-// socket.
+// hasInput 报告节点能否接收连线：旧式 In 或任一输入 socket。
 func (g *FlowGraph) hasInput(i int) bool {
 	if i < 0 || i >= len(g.Nodes) {
 		return false
@@ -371,7 +357,7 @@ func (g *FlowGraph) hasInput(i int) bool {
 	return false
 }
 
-// portID names a grabbed socket, empty for a legacy handle.
+// portID 命名抓取的 socket，旧式把手为空串。
 func (g *FlowGraph) portID(node, port int) string {
 	if node < 0 || node >= len(g.Nodes) ||
 		port < 0 || port >= len(g.Nodes[node].Ports) {
@@ -380,7 +366,7 @@ func (g *FlowGraph) portID(node, port int) string {
 	return g.Nodes[node].Ports[port].ID
 }
 
-// hit returns the node whose box holds p, or -1.
+// hit 返回框含 p 的节点索引，或 -1。
 func (g *FlowGraph) hit(p Pt) int {
 	for i, n := range g.Nodes {
 		lo := Pt{X: n.X, Y: n.Y}
@@ -392,8 +378,7 @@ func (g *FlowGraph) hit(p Pt) int {
 	return -1
 }
 
-// hitPort finds a socket near p, giving its node, the socket index (-1 for a
-// legacy In/Out handle), and whether it is an output.
+// hitPort 找 p 附近的 socket，返回节点、socket 索引（旧式 In/Out 为 -1）及是否输出。
 func (g *FlowGraph) hitPort(p Pt, r float64) (node, port int, out bool) {
 	for i, n := range g.Nodes {
 		if len(n.Ports) == 0 {
@@ -414,7 +399,7 @@ func (g *FlowGraph) hitPort(p Pt, r float64) (node, port int, out bool) {
 	return -1, -1, false
 }
 
-// dist is the distance between two world points.
+// dist 为两世界点之间的距离。
 func dist(a, b Pt) float64 {
 	return math.Hypot(a.X-b.X, a.Y-b.Y)
 }

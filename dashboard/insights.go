@@ -11,15 +11,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Insight is one generated insight; Metric is a signed figure.
+// Insight 是one generated insight; Metric is a signed figure。
 type Insight struct {
 	Title, Body, Icon, Metric string
 }
 
-// InsightsOptions word the card.
+// InsightsOptions 文案化card。
 type InsightsOptions struct{ Title, Empty string }
 
-// Insights lists generated insight cards, staggered in.
+// Insights 列出generated insight cards, staggered in。
 func Insights(cards []Insight, o InsightsOptions) ui.Element {
 	c := ui.Current()
 	names := make([]string, len(cards))

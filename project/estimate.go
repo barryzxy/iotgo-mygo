@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EstimateOptions word the picker; Unit takes the points.
+// EstimateOptions 文案化picker；Unit 取 the points.。
 type EstimateOptions struct {
 	Points      []int
 	Label, Unit string

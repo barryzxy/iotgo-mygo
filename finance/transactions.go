@@ -10,17 +10,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Transaction is one merchant transaction; When and Icon are optional.
+// Transaction 是one merchant transaction; When and Icon are optional。
 type Transaction struct {
 	Merchant, Category string
 	Amount             float64
 	When, Icon         string
 }
 
-// TransactionsOptions word the card and its empty state.
+// TransactionsOptions 文案化card and its empty state。
 type TransactionsOptions struct{ Title, Empty string }
 
-// Transactions lists rows under day headings, income in green.
+// Transactions 列出rows under day headings, income in green。
 func Transactions(rows []Transaction, currency string, o TransactionsOptions) ui.Element {
 	c := ui.Current()
 	if currency == "" {

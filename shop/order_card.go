@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrderCardOptions word the card; Images show up to four items.
+// OrderCardOptions 文案化card；Images show up to four items.。
 type OrderCardOptions struct {
 	Open                               string
 	Placed, Packed, Shipped, Delivered string
@@ -22,7 +22,7 @@ type OrderCardOptions struct {
 	Images     []*ui.Bitmap
 }
 
-// OrderCard shows number, date, total and status; cue Tap.
+// OrderCard 显示number, date, total and status；cue Tap。
 func OrderCard(number string, when time.Time, total float64, currency string, status OrderStage, opened *bool, o OrderCardOptions) ui.Element {
 	c := ui.Current()
 	if number == "" || total < 0 || !finite(total) || currency == "" || status > Delivered || opened == nil {
@@ -90,7 +90,7 @@ func OrderCard(number string, when time.Time, total float64, currency string, st
 	return root
 }
 
-// track is four segments, filled through the order's stage.
+// track 是four segments, filled through the order's stage。
 func track(status OrderStage) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -17,7 +17,7 @@ type StickyNoteOptions struct {
 	Tilt   float32
 }
 
-// StickyNote is a tinted paper note set at a tilt.
+// StickyNote 是a tinted paper note set at a tilt。
 func StickyNote(text string, o StickyNoteOptions) ui.Element {
 	c := ui.Current()
 	if o.Tilt == 0 {

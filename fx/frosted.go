@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// frost tints the blurred backdrop by Tint.
+// 霜雪为朦胧的背景染上色彩，来自Tint。
 var frost = shader.MustCompile(`package main
 
 var Tint vec4
@@ -18,7 +18,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 }
 `)
 
-// Frosted is a panel that blurs what lies behind it.
+// 磨砂是一种使位于其后的内容模糊的面板。
 func Frosted(content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {

@@ -6,11 +6,10 @@ import (
 	"strconv"
 )
 
-// MatchZ0 is the normalized impedance a passive match network aims for: the
-// centre of the chart, where the load is the reference impedance itself.
+// MatchZ0 是无源匹配网络的目标归一化阻抗：图表圆心，负载等于参考阻抗。
 var MatchZ0 = Z{R: 1, X: 0}
 
-// MatchElementKind is one step in a match network: series or shunt, L or C.
+// MatchElementKind 是匹配网络中的一步：串联或并联，L 或 C。
 type MatchElementKind string
 
 const (
@@ -20,7 +19,7 @@ const (
 	MatchShuntC  MatchElementKind = "shunt_C"
 )
 
-// MatchTopology names the shape of the network: an L section, a pi, or a T.
+// MatchTopology 命名网络拓扑：L 型、π 型或 T 型。
 type MatchTopology string
 
 const (
@@ -29,7 +28,7 @@ const (
 	MatchTopologyT  MatchTopology = "T"
 )
 
-// MatchStep is one element in a solution, said in normalized units relative to Z₀.
+// MatchStep 是解中的一元，以相对 Z₀ 的归一化单位表示。
 type MatchStep struct {
 	Kind       MatchElementKind
 	Normalized float64
@@ -41,8 +40,8 @@ type MatchStep struct {
 	SmithHint  string
 }
 
-// MatchSolution is one way to take a load to MatchZ0: the steps to build, the
-// path along constant-r and constant-g circles, and a score where less is better.
+// MatchSolution 是将负载送到 MatchZ0 的一种方案：搭建步骤、
+// 沿等 r 与等 g 圆的路径，以及越小越优的评分。
 type MatchSolution struct {
 	ID        string
 	Topology  MatchTopology
@@ -54,7 +53,7 @@ type MatchSolution struct {
 	Score     float64
 }
 
-// MatchStatus says whether advice could be given.
+// MatchStatus 表示能否给出匹配建议。
 type MatchStatus string
 
 const (
@@ -63,8 +62,8 @@ const (
 	MatchImpossible MatchStatus = "impossible"
 )
 
-// MatchAdvice is the outcome of ComputeMatchAdvice: a message, optional solutions,
-// and qualitative hints that tell how each element moves on the chart.
+// MatchAdvice 是 ComputeMatchAdvice 的结果：消息、可选方案列表，
+// 以及说明各元件在图上如何移动的定性提示。
 type MatchAdvice struct {
 	Status      MatchStatus
 	Message     string
@@ -73,7 +72,7 @@ type MatchAdvice struct {
 	Qualitative []string
 }
 
-// MatchOptions chooses which topologies to search and how densely to sample paths.
+// MatchOptions 选择搜索哪些拓扑及路径采样密度。
 type MatchOptions struct {
 	Topologies  []MatchTopology
 	QDelta      float64
@@ -155,9 +154,8 @@ func matchResidual(z Z) float64 {
 	return math.Hypot(z.R-1, z.X)
 }
 
-// BuildMatchWaypoints walks the steps from a load and samples each leg along the
-// chart's constant-r or constant-g circles. The caller may turn the slice into a
-// Trace for painting.
+// BuildMatchWaypoints 从负载沿各步行走，在等 r 或等 g 圆上分段采样。
+// 调用方可将切片转为 Trace 绘制。
 func BuildMatchWaypoints(load Z, steps []MatchStep, samplesPerStep int) []Z {
 	if samplesPerStep < 2 {
 		samplesPerStep = 8
@@ -396,14 +394,14 @@ func matchFinite(v float64) bool {
 	return !math.IsNaN(v) && !math.IsInf(v, 0)
 }
 
-// InsideUnitDisk says whether a normalized impedance belongs on the chart.
+// InsideUnitDisk 判断归一化阻抗是否落在图表上。
 func InsideUnitDisk(z Z) bool {
 	g := FromZ(z)
 	return g.Inside()
 }
 
-// ComputeMatchAdvice lists L, pi, and T ways to match load to MatchZ0 at z0 ohms.
-// When freqHz is positive, each step may include L or C in henries or farads.
+// ComputeMatchAdvice 列出在 z0 欧姆下将负载匹配到 MatchZ0 的 L、π、T 方案。
+// freqHz 为正时，各步可含亨利或法拉的 L/C 值。
 func ComputeMatchAdvice(load Z, z0, freqHz float64, opts MatchOptions) MatchAdvice {
 	qual := append([]string{}, matchQualitative...)
 	zRe, zIm := load.R, load.X
@@ -470,7 +468,7 @@ func ComputeMatchAdvice(load Z, z0, freqHz float64, opts MatchOptions) MatchAdvi
 	return MatchAdvice{Status: MatchOK, Message: msg, Load: load, Solutions: sols, Qualitative: qual}
 }
 
-// MatchPathTrace is the purple path an app shows after the operator picks a solution.
+// MatchPathTrace 是操作者选定方案后应用显示的匹配路径迹线。
 func MatchPathTrace(waypoints []Z, pal Palette) Trace {
 	return Trace{
 		Name:   "Match",
@@ -480,7 +478,7 @@ func MatchPathTrace(waypoints []Z, pal Palette) Trace {
 	}
 }
 
-// FormatHenry writes an inductance for a match step readout.
+// FormatHenry 为匹配步骤读数写电感值。
 func FormatHenry(h float64, ok bool) string {
 	if !ok || !matchFinite(h) {
 		return unknown
@@ -492,7 +490,7 @@ func FormatHenry(h float64, ok bool) string {
 	return figure(h*1e6, 3) + " µH"
 }
 
-// FormatFarad writes a capacitance for a match step readout.
+// FormatFarad 为匹配步骤读数写电容值。
 func FormatFarad(f float64, ok bool) string {
 	if !ok || !matchFinite(f) {
 		return unknown
@@ -504,7 +502,7 @@ func FormatFarad(f float64, ok bool) string {
 	return figure(f*1e9, 3) + " nF"
 }
 
-// StepComponentValue is the L or C value of one step, formatted.
+// StepComponentValue 返回一步的 L 或 C 值，已格式化。
 func (st MatchStep) StepComponentValue() string {
 	switch st.Kind {
 	case MatchSeriesL, MatchShuntL:

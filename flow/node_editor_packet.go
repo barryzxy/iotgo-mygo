@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Packet motion sizing, in DIPs, and the clock cadence it advances on.
+// 数据包运动尺寸（DIPs）及其推进的时钟节拍。
 const (
 	edPacketR     = 3.0
 	edPacketTick  = 33 * time.Millisecond
@@ -17,16 +17,15 @@ const (
 	edPacketTrail = 0.1
 )
 
-// packetPhase gives a marker's position along an edge, in [0,1). It reads the
-// frame clock so motion is smooth, and a seed desyncs neighbouring edges so
-// they do not march in lockstep. The seed is an edge index, not wall time.
+// packetPhase 给出标记在边上的位置，范围为 [0,1)。读取帧时钟使运动平滑，
+// 种子使相邻边不同步以免齐步。种子是边索引，而非挂钟时间。
 func packetPhase(now time.Time, seed int) float64 {
 	p := float64(now.UnixNano()) / float64(edPacketSpan)
 	p += float64(seed) * 0.137
 	return p - math.Floor(p)
 }
 
-// pathLength sums the segments of a screen polyline, in drawing units.
+// pathLength 对屏幕折线的各段求和，单位为绘制单位。
 func pathLength(pts [][2]float32) float64 {
 	var total float64
 	for i := 1; i < len(pts); i++ {
@@ -37,7 +36,7 @@ func pathLength(pts [][2]float32) float64 {
 	return total
 }
 
-// pointAt walks fraction t of a polyline and returns the screen point there.
+// pointAt 沿折线行走比例 t，返回该处屏幕点。
 func pointAt(pts [][2]float32, t float64) (float32, float32) {
 	if len(pts) == 0 {
 		return 0, 0
@@ -61,7 +60,7 @@ func pointAt(pts [][2]float32, t float64) (float32, float32) {
 	return last[0], last[1]
 }
 
-// packet draws a travelling dot, and a dim tail behind it, on one edge path.
+// packet 在一条边路径上绘制运动的点及其后方暗尾。
 func (v view) packet(p *ui.Painter, pts [][2]float32, ink s.Color, phase float64) {
 	r := v.size(edPacketR)
 	if px, py := pointAt(pts, wrapPhase(phase-edPacketTrail)); px != 0 || py != 0 {
@@ -71,10 +70,10 @@ func (v view) packet(p *ui.Painter, pts [][2]float32, ink s.Color, phase float64
 	p.Fill(ui.Rect{X: hx - r, Y: hy - r, W: 2 * r, H: 2 * r}, ink, r)
 }
 
-// wrapPhase folds a phase back into [0,1) after subtracting the tail offset.
+// wrapPhase 减去尾偏移后将相位折回 [0,1)。
 func wrapPhase(t float64) float64 { return t - math.Floor(t) }
 
-// edgePath routes an edge into a screen polyline for packet drawing.
+// edgePath 将边路由为屏幕折线，供 packet 绘制。
 func (v view) edgePath(g *FlowGraph, e FlowEdge, a, b int) [][2]float32 {
 	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
 	return v.path(from, to)

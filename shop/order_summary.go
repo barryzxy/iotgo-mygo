@@ -8,13 +8,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SummaryLine is one order amount; negative ones are discounts.
+// SummaryLine 是one order amount; negative ones are discounts。
 type SummaryLine struct {
 	Label  string
 	Amount float64
 }
 
-// OrderSummaryOptions word the summary.
+// OrderSummaryOptions 文案化summary。
 type OrderSummaryOptions struct{ Title, Total string }
 
 // OrderSummary shows lines, green discounts and a rolling total.

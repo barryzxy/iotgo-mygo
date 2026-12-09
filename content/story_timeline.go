@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Beat is a dated moment in a story.
+// Beat 是a dated moment in a story。
 type Beat struct {
 	Date              time.Time
 	Title, Text, Icon string
@@ -19,7 +19,7 @@ type Beat struct {
 // StoryTimelineOptions set the date layout.
 type StoryTimelineOptions struct{ Date string }
 
-// StoryTimeline is dated beats along a rail, oldest first.
+// StoryTimeline 是dated beats along a rail, oldest first。
 func StoryTimeline(beats []Beat, o StoryTimelineOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Date, "Jan 2006")

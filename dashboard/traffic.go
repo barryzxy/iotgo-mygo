@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Share is one named fraction; Icon is a Lucide name.
+// Share 是one named fraction; Icon is a Lucide name。
 type Share struct {
 	Name, Icon string
 	Share      float64
 }
 
-// TrafficOptions word the card.
+// TrafficOptions 文案化card。
 type TrafficOptions struct{ Title string }
 
 // Traffic shows sources as one split bar and ranked rows.

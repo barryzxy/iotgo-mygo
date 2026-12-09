@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ConicSpin turns a soft conic gradient behind content.
+// ConicSpin 在内容后面显示一个柔和的锥形渐变。
 func ConicSpin(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

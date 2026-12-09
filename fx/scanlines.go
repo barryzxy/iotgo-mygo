@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Scanlines rolls faint lines and a band down over content.
+// “扫描线”会在内容上滚动显示淡淡的线条和一条带状阴影。
 func Scanlines(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ShineBorder passes a sheen along content's border.
+// ShineBorder 在内容的边框上添加光泽。
 func ShineBorder(content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {
@@ -15,9 +15,9 @@ func ShineBorder(content func()) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	//// The sheen slides across the border, so its stops are the part that
-	//// moves; they are rebuilt in a binding that follows the loop instead of
-	//// in the body, which runs once.
+	//// 光泽滑过边界，因此它的停止点是
+	//// 移动；它们会在遵循循环的绑定中重建，而不是
+	//// 在主体中，只运行一次。
 	mid := spin(3 * time.Second)
 	none, w := s.Palette.Accent.Alpha(0), float32(0.15)
 	inside := func(v float32) float32 { return min(max(v, 0), 1) }

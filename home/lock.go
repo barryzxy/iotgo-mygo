@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LockOptions set the hold; Lock and Unlock take names.
+// LockOptions 设按住时长；Lock 与 Unlock 取名称。
 type LockOptions struct {
 	Hold                                               time.Duration
 	Locked, Unlocked, Lock, Unlock, HoldLock, HoldOpen string
 }
 
-// Lock locks and unlocks after a held press; cue Success.
+// Lock 按住后上锁/解锁；cue Success。
 func Lock(name string, locked *bool, o LockOptions) ui.Element {
 	c := ui.Current()
 	if o.Hold == 0 {
@@ -34,12 +34,12 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 	def(&o.HoldOpen, "Hold to unlock")
 	t := ui.Untrack(c.Theme)
 	lockedSig := ptr(locked)
-	// The press lives in closure state, not ui.Local: handlers move it and the
-	// build pass runs once. done ends the current press, early or not.
+	// 按压状态在闭包而非 ui.Local：handler 改动它，
+	// 构建只跑一次。done 结束当前按压，可提前。
 	done := true
 	var cancel func()
-	// The ring fills across the hold; it plays on press and resets when
-	// the press ends.
+	// 圆环随按住填充；按下播放，
+	// 松开时重置。
 	prog := ui.NewAnimated(0.0, ui.Animation{})
 	endPress := func() {
 		done = true
@@ -68,8 +68,8 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 				return fmt.Sprintf(o.Lock, name)
 			}).
 			Style(s.Width(size), s.Height(size), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Key("lock")
-		// The press captures the pointer, so moves outside the button still arrive;
-		// leaving is what cancels the hold, exactly as the old inside-or-out ok did.
+		// 按压捕获指针，移出按钮仍能收到；
+		// 离开即取消按住，同旧 inside-or-out ok。
 		b.OnPointer(func(e ui.PointerEvent) {
 			switch e.Kind {
 			case ui.PointerPress:
@@ -107,7 +107,7 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 			}
 		}))
 		b.Children(func() {
-			// The glyph re-pops when the bolt flips, the way the keyed Arrive did.
+			// 栓翻转时 glyph 再弹出，同带 key 的 Arrive。
 			ui.Dynamic(func() {
 				mark := "lock"
 				if !lockedSig.Get() {

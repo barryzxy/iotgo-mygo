@@ -1,4 +1,4 @@
-// Package game holds game interface components.
+// Package game 放游戏界面组件。
 package game
 
 import (
@@ -28,7 +28,7 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// hostLive mirrors a host value in a signal. The widgets read the signal,
+// hostLive 镜像 a host value in a signal. The widgets read the signal,。
 // and a poll on the ui clock brings the host's own writes back in.
 // A 1.0 view runs once: a bar told only its first number would keep
 // showing it after the app wrote another.
@@ -50,12 +50,12 @@ func hostLive[T comparable](get func() T) *ui.Signal[T] {
 	return sig
 }
 
-// glyph is a Lucide icon size DIP square.
+// 字形是一个 Lucide 图标大小的 DIP 正方形。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// card is the shared arriving card surface.
+// 卡片是共享的到达卡片界面。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -64,7 +64,7 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile is a tinted icon square.
+// tile 是a tinted icon square。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -72,7 +72,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// meter is a bar filled to share in ink.
+// meter 是a bar filled to share in ink。
 func meter(share float32, ink style.Color) ui.Element {
 	return liveMeter(func() float32 { return share }, ink)
 }
@@ -97,7 +97,7 @@ func liveMeter(share func() float32, ink style.Color) ui.Element {
 	}))
 }
 
-// unique panics when items repeat or are blank.
+// 当项目重复或为空时，唯一性检查会报错。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
@@ -108,17 +108,17 @@ func unique(component string, items []string) {
 	}
 }
 
-// number groups an integer for the current locale.
+// number 按当前区域设置分组 an integer for the current locale.。
 func number(n any) string {
 	c := ui.Current()
 	region := ui.Untrack(c.Region).Peek()
 	return i18n.FormatNumber(region.FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
-// pick is the default random choice in [0, n).
+// pick 是the default random choice in [0, n)。
 func pick(n int) int { return rand.IntN(n) }
 
-// ellipse is a closed ellipse path.
+// ellipse 是a closed ellipse path。
 func ellipse(cx, cy, rx, ry float32) *ui.Path {
 	const k = 0.5522847498
 	var p ui.Path
@@ -130,10 +130,10 @@ func ellipse(cx, cy, rx, ry float32) *ui.Path {
 	return p.Close()
 }
 
-// ring is a circle path starting at the top, clockwise.
+// ring 是a circle path starting at the top, clockwise。
 func ring(cx, cy, r float32) *ui.Path { return ellipse(cx, cy, r, r) }
 
-// heart is a filled heart path inside r.
+// heart 是a filled heart path inside r。
 func heart(r ui.Rect) *ui.Path {
 	var p ui.Path
 	x, y, w, h := r.X, r.Y, r.W, r.H
@@ -145,7 +145,7 @@ func heart(r ui.Rect) *ui.Path {
 	return p.Close()
 }
 
-// wedge is a pie slice, radians clockwise from the top.
+// wedge 是a pie slice, radians clockwise from the top。
 func wedge(cx, cy, r float32, a, b float64) *ui.Path {
 	var p ui.Path
 	p.MoveTo(cx, cy)
@@ -157,7 +157,7 @@ func wedge(cx, cy, r float32, a, b float64) *ui.Path {
 	return p.Close()
 }
 
-// Rarity grades an item.
+// Rarity 评定 an item。
 type Rarity int
 
 const (
@@ -178,7 +178,7 @@ func validRarity(component, label string, r Rarity) {
 	}
 }
 
-// Suit is a playing card suit.
+// Suit 是a playing card suit。
 type Suit int
 
 const (
@@ -188,7 +188,7 @@ const (
 	SuitClubs
 )
 
-// Card is one playing card; Rank is printed, as "Q".
+// Card 是one playing card; Rank is printed, as "Q"。
 type Card struct {
 	Rank string
 	Suit Suit
@@ -209,7 +209,7 @@ func suitInk(t *ui.Theme, s Suit) style.Color {
 	return t.Text
 }
 
-// face is a corner index above a large pip.
+// face 是a corner index above a large pip。
 func face(k Card, w float32) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -223,7 +223,7 @@ func face(k Card, w float32) {
 	})
 }
 
-// back is a card's patterned back.
+// back 是a card's patterned back。
 func back() {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -242,7 +242,7 @@ func back() {
 }
 
 // countdown is whole seconds left and the wait till the next one; 0 means
-// time is up, with no wait.
+// time 是up, with no wait。
 func countdown(until, now time.Time) (int64, time.Duration) {
 	// Unix seconds: Sub saturates past 292 years.
 	secs := until.Unix() - now.Unix()
@@ -259,7 +259,7 @@ func countdown(until, now time.Time) (int64, time.Duration) {
 	return secs, frac + time.Millisecond
 }
 
-// clock formats seconds as m:ss, or h:mm:ss past an hour.
+// clock 将 seconds as m:ss, or h:mm:ss past an hour. 格式化。
 func clock(secs int64) string {
 	if secs >= 3600 {
 		return fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)
@@ -267,7 +267,7 @@ func clock(secs int64) string {
 	return fmt.Sprintf("%d:%02d", secs/60, secs%60)
 }
 
-// star is a filled five-point star inside r.
+// star 是a filled five-point star inside r。
 func star(r ui.Rect) *ui.Path {
 	var p ui.Path
 	cx, cy := r.X+r.W/2, r.Y+r.H*0.54
@@ -288,7 +288,7 @@ func star(r ui.Rect) *ui.Path {
 	return p.Close()
 }
 
-// stars draws n of three stars, filled ones in ink.
+// stars 绘制 n of three stars, filled ones in ink.。
 func stars(n int, size float32, ink style.Color) {
 	ui.Row().Style(style.Gap(size * 0.15)).Children(func() {
 		for i := range 3 {

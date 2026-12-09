@@ -10,16 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The degrees round the edge are the angle of the reflection coefficient, and
-// a printed chart carries them at two degrees: 180 of them round a half
-// wavelength, numbered every tenth. Those counts are the chart's, so a change
-// to the graduation has to be a decision and not a slip.
+// TestRimDegreesAreTheAngleRoundTheEdge 缘上角度为 Γ 相角；2° 一步共 180 刻度，每 10° 标数。
 func TestRimDegreesAreTheAngleRoundTheEdge(t *testing.T) {
 	marks := RimDegrees(rimDegreesStep, rimDegreesLabel)
 	if len(marks) != 180 {
 		t.Fatalf("the angle scale carries %d marks, want one every 2 degrees", len(marks))
 	}
-	// It begins at the short circuit, at the left-hand edge, as 180.
+	// 左缘短路处起标 180°。
 	if marks[0].Label != "180" {
 		t.Errorf("the angle scale begins %q", marks[0].Label)
 	}
@@ -33,7 +30,7 @@ func TestRimDegreesAreTheAngleRoundTheEdge(t *testing.T) {
 		}
 		numbered++
 		last = m.Label
-		// The figure says the angle, and the angle is what RimMark holds.
+		// 数字与 RimMark.Angle 一致。
 		a, err := strconv.ParseFloat(strings.Replace(m.Label, minus, "-", 1), 64)
 		if err != nil {
 			t.Fatalf("the angle scale is numbered %q", m.Label)
@@ -45,13 +42,11 @@ func TestRimDegreesAreTheAngleRoundTheEdge(t *testing.T) {
 	if numbered != 36 {
 		t.Errorf("the angle scale numbers %d of its marks, want every tenth degree", numbered)
 	}
-	// It stops short of coming back round to 180 a second time, and so ends
-	// one numbered mark before the turn is whole.
+	// 末标 −170°，不回绕第二次 180°。
 	if last != minus+"170" {
 		t.Errorf("the angle scale's last figure is %q, want −170", last)
 	}
-	// The cardinal places are where the chart has them: 90 above the centre,
-	// 0 at the open circuit and −90 under it.
+	// 主点：上 90°、右 0°、下 −90°。
 	for _, want := range []struct {
 		label string
 		angle float64
@@ -69,16 +64,13 @@ func TestRimDegreesAreTheAngleRoundTheEdge(t *testing.T) {
 			t.Errorf("%q is written at %v, not %v", want.label, found.Angle, want.angle)
 		}
 	}
-	// A scale with no room in it, or numbered oftener than it is marked, is no
-	// scale at all - the same answer the wavelengths' one gives.
+	// 非法步长/标数参数应得空角度刻度。
 	if len(RimDegrees(0, 10)) != 0 || len(RimDegrees(5, 2)) != 0 {
 		t.Error("an impossible graduation of the degrees was taken for a scale")
 	}
 }
 
-// The two wavelength columns are one scale read each way: the same places, the
-// same figures a half wavelength apart, which is what the short circuit and the
-// open circuit both come to.
+// TestRimLoadColumnNumbersTheSamePlacesTheOtherWay 两列波长互为半波长，短路与开路同点。
 func TestRimLoadColumnNumbersTheSamePlacesTheOtherWay(t *testing.T) {
 	gen, load := RimTicks(rimStep, rimLabel), RimTicksLoad(rimStep, rimLabel)
 	if len(gen) != 250 || len(load) != 250 {
@@ -97,8 +89,7 @@ func TestRimLoadColumnNumbersTheSamePlacesTheOtherWay(t *testing.T) {
 		}
 		numbered++
 		last = load[i].Label
-		// Read together they say one thing: a half wavelength, the whole turn
-		// round the chart.
+		// 两列数字之和为 0.5（半波长）。
 		g, err := strconv.ParseFloat(gen[i].Label, 64)
 		if err != nil {
 			t.Fatalf("the generator column is numbered %q", gen[i].Label)
@@ -114,10 +105,7 @@ func TestRimLoadColumnNumbersTheSamePlacesTheOtherWay(t *testing.T) {
 	if numbered != 50 {
 		t.Errorf("the load column numbers %d of its marks, want fifty", numbered)
 	}
-	// The scale begins at the short circuit, where a wave has as far to go to
-	// the load as it has already come from the generator, and ends a hundredth
-	// before coming back round to it: the last figure, not the last mark, since
-	// the scale is graduated finer than it is numbered.
+	// 负载列自短路 0.50 起，末标 0.01；刻密于标。
 	if load[0].Label != "0.50" {
 		t.Errorf("the load column begins %q, want 0.50", load[0].Label)
 	}
@@ -129,17 +117,13 @@ func TestRimLoadColumnNumbersTheSamePlacesTheOtherWay(t *testing.T) {
 	}
 }
 
-// The room asked of the box is measured from the furthest column written and
-// the widest figure in it: too little and the outermost numbers are cut off,
-// too much and the chart is shrunk for figures it was never asked to write.
+// TestTheRimAsksRoomForItsOwnFurthestColumn rimRoom 按最外列与最宽字计算边距。
 func TestTheRimAsksRoomForItsOwnFurthestColumn(t *testing.T) {
 	pal := DefaultPalette(nil)
 	if got := rimRoom(pal, Labels{}); got != 0 {
 		t.Errorf("a chart that writes no column of the rim asks for %v of room", got)
 	}
-	// Each column is written outside the one before it, so a chart asked of
-	// more of them never gives up less room: an outer column whose figures are
-	// cut off by the edge of the box is a scale that was told and not written.
+	// 多列只增 rimRoom，外列不可被盒边裁切。
 	for _, less := range []Labels{{Rings: true}, {RimLoad: true}, {RimDegrees: true}, {Rings: true, RimLoad: true}} {
 		for _, more := range []Labels{{Rings: true, RimLoad: true}, AllLabels(), {RimLoad: true, RimDegrees: true}, AllLabels()} {
 			if !hasColumn(less, more) {
@@ -152,21 +136,14 @@ func TestTheRimAsksRoomForItsOwnFurthestColumn(t *testing.T) {
 	}
 }
 
-// The three columns are written one outside the other, and a figure is turned
-// with the rim: it is its own height that lies along the radius, so a column
-// clears the one before it by half their heights rather than by the width a
-// standing figure would have had to keep. Spaced by less than that, one
-// column's numbers are painted over the next and neither can be read.
+// TestRimColumnsAreSpacedByTheFiguresTheyWrite 三列外叠，沿 rim 旋转数字，径向间距约半字高。
 func TestRimColumnsAreSpacedByTheFiguresTheyWrite(t *testing.T) {
 	for _, pal := range []Palette{DefaultPalette(nil), flatPalette()} {
 		columns := rimColumns(AllLabels(), pal)
 		if len(columns) != 3 {
 			t.Fatalf("a chart asked of every column writes %d of them", len(columns))
 		}
-		// Turned, a column clears the one before it by their heights: the room a
-		// standing figure would have had to keep along the radius is its own
-		// width, which is more than two heights together. A graduation spaced by
-		// widths is written standing.
+		// 旋转字径向占高，列间距应小于直立字宽。
 		sizes := make([][2]float32, len(columns))
 		for i, col := range columns {
 			sizes[i][0], sizes[i][1] = rimFigureSize(col.marks, pal)
@@ -195,8 +172,7 @@ func TestRimColumnsAreSpacedByTheFiguresTheyWrite(t *testing.T) {
 			}
 		}
 	}
-	// The columns are stacked outward in the order a printed chart has them,
-	// and a chart asked of one of them alone writes it nearest the edge.
+	// 列顺序同印刷图；单列时贴最外缘。
 	if one := rimColumns(Labels{RimDegrees: true}, DefaultPalette(nil)); len(one) != 1 {
 		t.Errorf("a chart asked of one column writes %d of them", len(one))
 	} else if !(one[0].at < rimColumns(AllLabels(), DefaultPalette(nil))[2].at) {
@@ -204,10 +180,7 @@ func TestRimColumnsAreSpacedByTheFiguresTheyWrite(t *testing.T) {
 	}
 }
 
-// figuresClash says whether two of the rim's numbers cover one place. Turned
-// with the rim, a figure reaches its height out along the radius and its width
-// along the arc, so two of them clash only where the band of radius they cover
-// and the arc they cover both meet.
+// figuresClash 判断两 rim 数字区域是否重叠（旋转字径向高、切向宽）。
 func figuresClash(a, b rimFigure) bool {
 	if abs(a.radius-b.radius)*2 >= a.h+b.h {
 		return false
@@ -222,18 +195,14 @@ func figuresClash(a, b rimFigure) bool {
 	return arc*2 < float64(a.w+b.w)
 }
 
-// rimExtent is half the box a turned figure covers on the page: its width lies
-// along the tangent and its height out along the radius, so the angle of the
-// radius decides how the two share out between x and y.
+// rimExtent 返回旋转字在页面上外接盒的半宽半高。
 func rimExtent(f rimFigure, d disk) (float32, float32) {
 	phi := f.angle - d.rot
 	c, s := math.Abs(math.Cos(phi)), math.Abs(math.Sin(phi))
 	return float32(c)*f.h/2 + float32(s)*f.w/2, float32(s)*f.h/2 + float32(c)*f.w/2
 }
 
-// A turned scale is only worth having if nobody has to tilt the page to read
-// it: the figures under the centre take a half turn back, so no figure's
-// numbers ever advance towards the left, whichever way the disk is turned.
+// TestRimFiguresAreNeverTurnedUpsideDown 缘数字经 rimTurn 不倒置、不倒读。
 func TestRimFiguresAreNeverTurnedUpsideDown(t *testing.T) {
 	for _, rot := range []float64{0, math.Pi / 2, -math.Pi / 3} {
 		for i := range 360 {
@@ -261,13 +230,11 @@ func TestNoTwoRimFiguresAreWrittenOverEachOther(t *testing.T) {
 	}
 	for i := range figures {
 		a := figures[i]
-		// Off the disk's own face, which is where the grid is read from.
+		// 须在盘面外侧，勿压住网格。
 		if a.radius-a.h/2 < d.R {
 			t.Errorf("%q is laid out inside the chart's edge", a.label)
 		}
-		// Inside the room asked of the box: the turn lays the figure across the
-		// page differently at every angle, and it is that box, not the figure's
-		// own width and height, that the edge of the window would cut.
+		// 整体外接盒须在 rimRoom 内，旋转角改变页面包络。
 		hx, hy := rimExtent(a, d)
 		if a.x-hx < 0 || a.x+hx > 640 || a.y-hy < 0 || a.y+hy > 640 {
 			t.Errorf("%q is laid out over the box: %v wide at %v,%v", a.label, 2*hx, a.x, a.y)
@@ -280,8 +247,7 @@ func TestNoTwoRimFiguresAreWrittenOverEachOther(t *testing.T) {
 			}
 		}
 	}
-	// The circle closing the band is the outermost thing the rim writes, and the
-	// room asked of the box holds it whole.
+	// 收口圆为最外绘制物，须完整落在盒内。
 	if reach := d.R + rimBezel(columns, pal); reach > 320 {
 		t.Errorf("the enclosing circle stands at %v, past the %v the box gives up", reach, 320)
 	}
@@ -294,11 +260,7 @@ func abs(v float32) float32 {
 	return v
 }
 
-// The graduation is closed by a circle of its own, which is what makes the
-// scale read as a band rather than as numbers loose round the chart. It is
-// drawn in the scale's colour at the room the rim asked for, so it is looked
-// for at the four places where that room is tightest - and nowhere nearer the
-// middle, where the disk's own edge already is.
+// TestRimClosesItsGraduationWithACircle 刻度带以圆收口，在最窄四向检刻度色。
 func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 	pal := flatPalette()
 	labels := Labels{Rings: true, RimLoad: true, RimDegrees: true}
@@ -319,8 +281,7 @@ func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 			t.Errorf("no scale colour crosses %v, where the circle enclosing the graduation is drawn", place)
 		}
 	}
-	// Inside the band the circle closes there is only the chart's own face: a
-	// second ring of the scale's colour would be a bezel drawn twice over.
+	// 收口圆内侧不应再有一圈刻度色。
 	if n := paintedBlend(img, cx+at-14, cy-3, 10, 7, pal.Tick, white); n > 0 {
 		t.Errorf("%d pixels of scale colour stand inside the enclosing circle", n)
 	}
@@ -328,9 +289,7 @@ func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 
 }
 
-// hasColumn says whether every column the first set writes is written by the
-// second as well, which is how the room asked for is compared across sets of
-// columns that are each other's subsets.
+// hasColumn 判断 less 的 rim 列是否均为 more 的子集。
 func hasColumn(less, more Labels) bool {
 	for _, on := range []func(Labels) bool{
 		func(l Labels) bool { return l.Rings },

@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BodyMapOptions word the figure; Names run head to left leg.
+// BodyMapOptions 文案化figure；Names run head to left leg.。
 type BodyMapOptions struct {
 	Title, Prompt string
 	Names         [7]string
 }
 
-// BodyMap picks a region on a front-facing figure; cue Select.
+// BodyMap 选择a region on a front-facing figure；cue Select。
 func BodyMap(region *int, o BodyMapOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Where does it hurt?")

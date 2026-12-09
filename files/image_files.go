@@ -16,7 +16,7 @@ type ImageFile struct {
 	Image *ui.Bitmap
 }
 
-// ImageFiles shows selectable thumbnails with names; cue Select.
+// ImageFiles 显示selectable thumbnails with names；cue Select。
 func ImageFiles(label string, images []ImageFile, selected *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(images) == 0 || selected == nil || *selected < -1 || *selected >= len(images) {

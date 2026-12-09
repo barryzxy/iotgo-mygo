@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Aurora moves soft bands of theme colors behind content.
+// “极光”会在内容后方显示柔和的主题色带。
 func Aurora(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

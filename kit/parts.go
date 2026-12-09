@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Stagger arrives a row, staggered by its index.
+// Stagger 让一行按索引错开入场。
 //
 // 旧实现用 ui.Local 记住列表「出生」的时刻，只在这一秒内排队进场；1.0 删了 ui.Local，
 // 而列表元素的装配时刻本来就只有第一次会跑到，于是排队退化成按下标算延迟：前八行依次
@@ -23,7 +23,7 @@ func Stagger(list, row ui.Element, i int) ui.Element {
 	return Arrive(row, s.Transform{Y: ui.Untrack(c.Theme).Space(1)}, delay)
 }
 
-// CardHead is a card's title row: icon, title, then trailing.
+// CardHead 是卡片标题行：图标、标题、尾部。
 func CardHead(glyph, title string, trailing func()) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -38,12 +38,12 @@ func CardHead(glyph, title string, trailing func()) {
 	})
 }
 
-// Chip is a small tinted pill; new text cross-fades.
+// Chip 是小着色胶囊；新文字交叉淡入。
 //
-// text is a string value: a word that comes from state the caller keeps moving
-// (a count, a total) is handed a function or a signal, because the pill is
+// text 为字符串值：来自调用方持续变动状态的词
+//（计数、合计）用函数或 signal 传入，因为胶囊
 // made
-// once and only a binding can follow what changed after it.
+// 只建一次，只能靠 binding 跟随后续变化。
 func Chip[V ui.StringValue](text V, ink s.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

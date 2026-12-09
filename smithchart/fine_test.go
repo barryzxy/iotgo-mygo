@@ -4,13 +4,11 @@ import (
 	"testing"
 )
 
-// The dense net is drawn for a ladder of values rather than the handful the
-// grid is named for, and every rung of it has to be a curve the chart can
-// actually draw: a value the mapping has no ring for would take the path off
-// into a NaN and the whole net with it.
+// TestFineLaddersTableRealRings 密网按值阶梯绘制，非命名网格的少数环；
+// 每档须为可画曲线，无环映射会导致 NaN 拖累整网。
 func TestFineLaddersTableRealRings(t *testing.T) {
 	res, react := FineResistance(), FineReactance()
-	// Denser than the named grid by a wide margin, which is the point of it.
+	// 明显密于命名网格，此即密网用意。
 	if len(res) < 40 {
 		t.Errorf("the resistance ladder carries %d rings, want a printed chart's crowding", len(res))
 	}
@@ -27,9 +25,7 @@ func TestFineLaddersTableRealRings(t *testing.T) {
 			t.Errorf("a reactance of %v is no arc", v)
 		}
 	}
-	// In order, told once each, and mirrored: an inductance and the
-	// capacitance it stands for are drawn together or the axis is a boundary
-	// the chart never said it had.
+	// 递增、不重复、成对镜像：感抗与对应容抗须同绘，否则轴成未声明边界。
 	for i := 1; i < len(res); i++ {
 		if res[i] <= res[i-1] {
 			t.Errorf("the resistance ladder runs %v after %v", res[i], res[i-1])
@@ -47,8 +43,7 @@ func TestFineLaddersTableRealRings(t *testing.T) {
 			t.Errorf("a reactance of %v is mirrored by none", v)
 		}
 	}
-	// The values a caller would ask the dense net for are all in it, at the
-	// tenths a measurement is read to and the round numbers it is quoted at.
+	// 调用方会要的值均在表中：读至十分位与常用整数。
 	for _, v := range []float64{0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 10, 20, 50} {
 		if !has(res, v) {
 			t.Errorf("the resistance ladder drops %v", v)
@@ -61,7 +56,7 @@ func TestFineLaddersTableRealRings(t *testing.T) {
 	}
 }
 
-// has says whether a ladder carries a value.
+// has 判断阶梯是否含该值。
 func has(set []float64, v float64) bool {
 	for _, got := range set {
 		if got == v {
@@ -71,8 +66,7 @@ func has(set []float64, v float64) bool {
 	return false
 }
 
-// The dense net is the chart's quietest layer: drawn under the grid it is read
-// from, kept inside the disk it is drawn on, and asked for by name.
+// TestFineGridIsDrawnUnderTheChartAndNotPastIt 密网为最静底层：在网格下、圆内、按需显示。
 func TestFineGridIsDrawnUnderTheChartAndNotPastIt(t *testing.T) {
 	off, pal, _ := chartTester(320, 320, Props{})
 	if n := painted(off.Image(), 0, 0, 320, 320, pal.Fine); n != 0 {
@@ -83,8 +77,7 @@ func TestFineGridIsDrawnUnderTheChartAndNotPastIt(t *testing.T) {
 	if n := painted(img, 60, 60, 200, 200, pal.Fine); n == 0 {
 		t.Error("the dense net left nothing between the rings it is drawn under")
 	}
-	// Past the edge there is nothing to read a value off, and a curve run out
-	// there would be read as the disk's own.
+	// 缘外无读数；曲线伸出会被当成圆边。
 	for _, c := range [][4]int{{0, 0, 40, 40}, {280, 0, 40, 40}, {0, 280, 40, 40}, {280, 280, 40, 40}} {
 		if n := painted(img, c[0], c[1], c[2], c[3], pal.Fine); n > 0 {
 			t.Errorf("%d pixels of the dense net were painted in the corner at %v", n, c)
@@ -92,9 +85,7 @@ func TestFineGridIsDrawnUnderTheChartAndNotPastIt(t *testing.T) {
 	}
 }
 
-// The switch reaches the painter rather than staying a note in the props: the
-// dense net a chart is drawn with is the thinned ladder, and the middle of it is
-// still a net and not an empty disk.
+// TestThinningCutsLinesOutOfThePaintedNet 开关须传到绘制器：开启则稀化阶梯，中心仍有线非空盘。
 func TestThinningCutsLinesOutOfThePaintedNet(t *testing.T) {
 	props := Props{Labels: Labels{FineGrid: true}}
 	full, pal, _ := chartTester(320, 320, props)

@@ -14,10 +14,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DocPage is a searchable page in a section.
+// DocPage 是a searchable page in a section。
 type DocPage struct{ Section, Title, Text string }
 
-// DocSearchOptions word the search.
+// DocSearchOptions 文案化search。
 type DocSearchOptions struct{ Placeholder, Empty string }
 
 // DocSearch filters pages by query, grouped by section; cue Select.

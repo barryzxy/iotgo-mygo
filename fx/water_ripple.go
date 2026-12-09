@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WaterRipple expands a ring from each click over content.
+// WaterRipple 会在每次点击内容时扩展一个圆环。
 func WaterRipple(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

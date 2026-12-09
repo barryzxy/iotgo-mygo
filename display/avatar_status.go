@@ -3,7 +3,7 @@ package display
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// PresenceStatus is a person's availability.
+	// PresenceStatus 是a person's availability。
 )
 
 type PresenceStatus int

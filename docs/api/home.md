@@ -4,83 +4,83 @@
 
 ## 组件
 
-### `AirQuality(c *ui.Context, aqi int; o AirQualityOptions)`
+### `AirQuality(aqi int; o AirQualityOptions) ui.Element`
 
 AirQuality shows the air quality index on a ring.
 
-### `Automation(c *ui.Context, r Rule; on *bool; o AutomationOptions)`
+### `Automation(r Rule; on *bool; o AutomationOptions) ui.Element`
 
 Automation shows a when-then rule with a switch; cue Toggle.
 
-### `Blinds(c *ui.Context, name string; open *float64; o BlindsOptions)`
+### `Blinds(name string; open *float64; o BlindsOptions) ui.Element`
 
 Blinds slides blinds open and shut; cue Tick.
 
-### `Camera(c *ui.Context, name string; frame *ui.Bitmap; at time.Time; o CameraOptions)`
+### `Camera(name string; frame *ui.Bitmap; at time.Time; o CameraOptions) ui.Element`
 
 Camera shows a live frame; nil frame is offline.
 
-### `Device(c *ui.Context, name string; mark string; on *bool; o DeviceOptions)`
+### `Device(name string; mark string; on *bool; o DeviceOptions) ui.Element`
 
 Device is a tile that switches one device; cue Toggle.
 
-### `Energy(c *ui.Context, use []float64; o EnergyOptions)`
+### `Energy(use []float64; o EnergyOptions) ui.Element`
 
 Energy charts energy use per period; hover reads a bar.
 
-### `Fan(c *ui.Context, name string; speed *int; o FanOptions)`
+### `Fan(name string; speed *int; o FanOptions) ui.Element`
 
 Fan sets speed; its blades spin to match; cue Tick.
 
-### `Garage(c *ui.Context, name string; open *bool; o GarageOptions)`
+### `Garage(name string; open *bool; o GarageOptions) ui.Element`
 
 Garage opens and closes a garage door; cue Toggle.
 
-### `HomeSummary(c *ui.Context, s HomeStatus; o HomeSummaryOptions)`
+### `HomeSummary(s HomeStatus; o HomeSummaryOptions) ui.Element`
 
-HomeSummary is an overview of the home's state.
+HomeSummary is an overview of the home's state. The status arrives by value, so
 
-### `Humidity(c *ui.Context, percent float64; o HumidityOptions)`
+### `Humidity(percent float64; o HumidityOptions) ui.Element`
 
 Humidity gauges relative humidity against a comfort band.
 
-### `Light(c *ui.Context, name string; on *bool; level *float64; tone *int; o LightOptions)`
+### `Light(name string; on *bool; level *float64; tone *int; o LightOptions) ui.Element`
 
 Light switches a lamp, dims and tints it; cue Toggle.
 
-### `Lock(c *ui.Context, name string; locked *bool; o LockOptions)`
+### `Lock(name string; locked *bool; o LockOptions) ui.Element`
 
 Lock locks and unlocks after a held press; cue Success.
 
-### `Plug(c *ui.Context, name string; on *bool; watts float64; o PlugOptions)`
+### `Plug(name string; on *bool; watts float64; o PlugOptions) ui.Element`
 
 Plug switches an outlet, showing its draw; cue Toggle.
 
-### `Rooms(c *ui.Context, rooms []Room; picked *string; o RoomsOptions)`
+### `Rooms(rooms []Room; picked *string; o RoomsOptions) ui.Element`
 
 Rooms picks a room from a tab strip; cue Select.
 
-### `Scene(c *ui.Context, scenes []SceneItem; active *string; o SceneOptions)`
+### `Scene(scenes []SceneItem; active *string; o SceneOptions) ui.Element`
 
 Scene runs one of the home's scenes; cue Tap.
 
-### `Sensors(c *ui.Context, sensors []Sensor; o SensorsOptions)`
+### `Sensors(sensors []Sensor; o SensorsOptions) ui.Element`
 
 Sensors lists door and window sensors with their state.
 
-### `Speaker(c *ui.Context, name string; tr Track; playing *bool; volume *float64; o SpeakerOptions)`
+### `Speaker(name string; tr Track; playing *bool; volume *float64; o SpeakerOptions) ui.Element`
 
 Speaker plays a track and sets volume; cue Tick.
 
-### `Sprinklers(c *ui.Context, zones []Zone; running *string; o SprinklersOptions)`
+### `Sprinklers(zones []Zone; running *string; o SprinklersOptions) ui.Element`
 
 Sprinklers runs one zone with a countdown; cue Toggle.
 
-### `Thermostat(c *ui.Context, name string; target *float64; current float64; o ThermostatOptions)`
+### `Thermostat(name string; target *float64; current float64; o ThermostatOptions) ui.Element`
 
 Thermostat dials a target temperature; cue Tick.
 
-### `Vacuum(c *ui.Context, name string; state *VacuumState; battery float64; o VacuumOptions)`
+### `Vacuum(name string; state *VacuumState; battery float64; o VacuumOptions) ui.Element`
 
 Vacuum starts and docks a robot vacuum; cue Tap.
 

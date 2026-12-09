@@ -1,4 +1,4 @@
-// Package finance holds money and market components.
+// Package finance 放money and market components。
 package finance
 
 import (
@@ -46,7 +46,7 @@ func moneyText(value float64, currency string) string {
 	return currency + " " + i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), value, o)
 }
 
-// ptrBool mirrors a host bool in a signal: the switch binds the signal and
+// ptrBool 镜像 a host bool in a signal: the switch binds the signal and。
 // the host's field follows it, so a click shows without a rerun.
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
@@ -57,7 +57,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrString is ptrBool for text, as a text field or a search box binds it.
+// ptrString 是ptrBool for text, as a text field or a search box binds it。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("finance: nil string state")
@@ -67,7 +67,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrInt is ptrBool for an index or a count.
+// ptrInt 是ptrBool for an index or a count。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("finance: nil int state")
@@ -77,7 +77,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrFloat64 is ptrBool for a number a slider or a stepper moves.
+// ptrFloat64 是ptrBool for a number a slider or a stepper moves。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("finance: nil float state")
@@ -94,7 +94,7 @@ func money(value float64, currency string) ui.Element {
 	return typography.Money(value, currency)
 }
 
-// tile is a rounded square holding a tinted icon.
+// tile 是a rounded square holding a tinted icon。
 func tile(glyph string, ink style.Color) ui.Element {
 	return tintTile(glyph, func() style.Color { return ink })
 }
@@ -121,7 +121,7 @@ func symbolTile(symbol string) ui.Element {
 		})
 }
 
-// changeInk is green for gains, red for losses, else muted.
+// changeInk 是green for gains, red for losses, else muted。
 func changeInk(t *ui.Theme, change float64) style.Color {
 	switch {
 	case change > 0:
@@ -132,7 +132,7 @@ func changeInk(t *ui.Theme, change float64) style.Color {
 	return t.TextMuted
 }
 
-// changePill is a signed percent with a trend arrow.
+// changePill 是a signed percent with a trend arrow。
 func changePill(change float64) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -153,13 +153,13 @@ func changePill(change float64) ui.Element {
 	})
 }
 
-// palette is the i-th category color from the theme.
+// palette 是the i-th category color from the theme。
 func palette(t *ui.Theme, i int) style.Color {
 	inks := [...]style.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5), t.Warning.Mix(t.Danger, 0.5)}
 	return inks[(i%len(inks)+len(inks))%len(inks)]
 }
 
-// inversePair is the inverse fill and text, each defaulted alone.
+// inversePair 是the inverse fill and text, each defaulted alone。
 func inversePair(t *ui.Theme) (style.Color, style.Color) {
 	fill, text := t.Inverse, t.InverseText
 	if fill == style.Transparent {
@@ -171,7 +171,7 @@ func inversePair(t *ui.Theme) (style.Color, style.Color) {
 	return fill, text
 }
 
-// fact is a small labeled value tile.
+// fact 是a small labeled value tile。
 func fact(label, value string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -183,7 +183,7 @@ func fact(label, value string) {
 		})
 }
 
-// split is a stacked bar over a money legend.
+// split 是a stacked bar over a money legend。
 func split(values []float64, names []string, currency string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

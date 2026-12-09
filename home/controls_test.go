@@ -107,9 +107,9 @@ func TestCameraLiveAndOffline(t *testing.T) {
 	if !exact(tt, "Offline") || exact(tt, "LIVE") || tt.FrameRequested() {
 		t.Errorf("offline: %q", tt.Texts())
 	}
-	// The frame arrives by value: a live camera is a fresh mount, and
-	// only a live one runs the badge loop, so it is also the
-	// case that keeps asking for frames.
+	// 画面通过价值呈现：实时摄像头是一种全新的载体，并且
+	// 只有一只活的章鱼会绕着徽章转圈，所以它也是
+	// 一直要求提供帧的案例。
 	tt = ui.NewTester(padded(func() {
 		Camera("Porch", ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4))), at, CameraOptions{})
 	}), 420, 400)
@@ -192,7 +192,7 @@ func TestFanSpeeds(t *testing.T) {
 	if speed != 0 || tt.FrameRequested() {
 		t.Errorf("off: %d pending %v", speed, tt.FrameRequested())
 	}
-	// The state text reads Off too; press the button.
+	// 状态文本也显示“关闭”；请按下按钮。
 	low := rectOf(t, tt, "Low")
 	p := ui.Point{X: low.X - low.W/2 - 4, Y: low.Y + low.H/2}
 	before = baseline()

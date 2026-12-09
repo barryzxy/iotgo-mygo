@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FlashcardOptions word the card's two sides and its hint.
+// FlashcardOptions 文案化card's two sides and its hint。
 type FlashcardOptions struct{ Question, Answer, Hint string }
 
-// Flashcard flips between question and answer; cue Swipe.
+// Flashcard 翻转between question and answer；cue Swipe。
 //
 // 翻转是两条线：一条把卡片压成一条边再转回来（turn，一次 360ms 的 Keyframes，
 // 每次点击 Play 一次），另一条在卡片侧对之时换面（shown，180ms 后落定）。

@@ -4,7 +4,7 @@
 
 ## 组件
 
-### `Chart(c *ui.Context, props Props)`
+### `Chart(props Props) ui.Element`
 
 Chart shows a Smith chart as a native component: one call in the app's own
 
@@ -244,11 +244,11 @@ ZFromVSWRPhase builds Z from VSWR and reflection phase when magnitude alone
 
 ### `type MatchTopology { string }`
 
-### `type Palette { Disk ui.Color (Disk is the face of the chart and Edge the rim it stops at.); Edge ui.Color; Ring ui.Color (Ring is the grid's own line and Axis the real axis drawn over it,); Axis ui.Color; Fine ui.Color (Fine is the dense net drawn under the named grid, paler than it so); Tick ui.Color (Tick is the rim's scale and Text the figures that name the rings.); Text ui.Color; Small ui.Color; Trace ui.Color (Trace is a measurement's line and Mark the point on it. Readout is); Mark ui.Color; Readout ui.Color; VSWR ui.Color; Match ui.Color (Match is the path from a pinned load to the centre along a match network,); Admittance ui.Color (Admittance is the second net's line: the conductance and susceptance); Quality ui.Color (Quality is the arcs of equal Q, and Wave the standing wave laid along); Wave ui.Color; AdmittanceStyle Style (The three styles are how a chart tells its reference curves apart where a); VSWRStyle Style; QualityStyle Style; MatchStyle Style; RingWidth float32 (Measures, in DIPs.); EdgeWidth float32; TraceWidth float32; MarkWidth float32; TickWidth float32; FineWidth float32; AdmittanceWidth float32 (AdmittanceWidth is the second net's stroke. Left unsaid it is the impedance); TextSize float32 (TextSize numbers the rings and Small the rim's scale, whose figures); SmallSize float32; Dot float32 (Dot is how large a point's mark is across.); RimTick float32 (RimTick and RimTickMajor are how far the rim's marks reach past the); RimTickMajor float32; RimReach float32 (RimReach is how far the first column of the rim's numbers is written); RimGap float32; WaveReach float32 (WaveReach is how far the standing wave reaches off the axis, as a share) }`
+### `type Palette { Disk s.Color (Disk is the face of the chart and Edge the rim it stops at.); Edge s.Color; Ring s.Color (Ring is the grid's own line and Axis the real axis drawn over it,); Axis s.Color; Fine s.Color (Fine is the dense net drawn under the named grid, paler than it so); Tick s.Color (Tick is the rim's scale and Text the figures that name the rings.); Text s.Color; Small s.Color; Trace s.Color (Trace is a measurement's line and Mark the point on it. Readout is); Mark s.Color; Readout s.Color; VSWR s.Color; Match s.Color (Match is the path from a pinned load to the centre along a match network,); Admittance s.Color (Admittance is the second net's line: the conductance and susceptance); Quality s.Color (Quality is the arcs of equal Q, and Wave the standing wave laid along); Wave s.Color; AdmittanceStyle Style (The three styles are how a chart tells its reference curves apart where a); VSWRStyle Style; QualityStyle Style; MatchStyle Style; RingWidth float32 (Measures, in DIPs.); EdgeWidth float32; TraceWidth float32; MarkWidth float32; TickWidth float32; FineWidth float32; AdmittanceWidth float32 (AdmittanceWidth is the second net's stroke. Left unsaid it is the impedance); TextSize float32 (TextSize numbers the rings and Small the rim's scale, whose figures); SmallSize float32; Dot float32 (Dot is how large a point's mark is across.); RimTick float32 (RimTick and RimTickMajor are how far the rim's marks reach past the); RimTickMajor float32; RimReach float32 (RimReach is how far the first column of the rim's numbers is written); RimGap float32; WaveReach float32 (WaveReach is how far the standing wave reaches off the axis, as a share) }`
 
 ### `type PictureOptions { Scheme Scheme (Scheme picks a fixed printed palette. Zero keeps the theme/default palette); LightPaper bool (LightPaper uses a white chart face and dark ink suited to print/PDF.); Scale float32 (Scale is device pixels per DIP; zero means 1.) }`
 
-### `type Point { Z Z; Name string (Name is what the caller calls it, written beside it: the chart knows); Color ui.Color (Color is the dot's own, where the caller has one to keep; left out,); VSWR bool (VSWR rings the chart through the point, which is what makes a standing) }`
+### `type Point { Z Z; Name string (Name is what the caller calls it, written beside it: the chart knows); Color s.Color (Color is the dot's own, where the caller has one to keep; left out,); VSWR bool (VSWR rings the chart through the point, which is what makes a standing) }`
 
 ### `type Props { Grid Grid; Labels Labels; Points []Point; Traces []Trace; View *View (View is the app's own memory of the chart: the reading the pointer is); Palette *Palette (Palette is the chart's look; left out, it follows the window's theme.); Label string (Label names the chart to assistive technology, in the app's language,); Rotate float64 (Rotate turns the whole chart about its centre, in degrees, clockwise as); Scale float64 (Scale is how much of the box the disk is given: one, or nothing said,); Snap Snap (Snap says what the pointer is pulled onto: the sweep it is passing over,); OnPick func( Z) (OnPick is called with the impedance the pointer let go of, or the one); ReferenceZ0 float64 (ReferenceZ0 is the system impedance in ohms. When positive it is written) }`
 
@@ -260,11 +260,11 @@ ZFromVSWRPhase builds Z from VSWR and reflection phase when magnitude alone
 
 ### `type Style { uint8 }`
 
-### `type Trace { Name string; Points []Z; Color ui.Color; Style Style; FreqHz []float64 (FreqHz gives each point's frequency (Hz). When FreqGradient is set and); FreqGradient bool (FreqGradient tints the sweep along FreqHz.); Arrows bool (Arrows draws direction chevrons along the sweep.); ArrowEvery int (ArrowEvery is how many segments between arrows; zero means about eight per sweep.) }`
+### `type Trace { Name string; Points []Z; Color s.Color; Style Style; FreqHz []float64 (FreqHz gives each point's frequency (Hz). When FreqGradient is set and); FreqGradient bool (FreqGradient tints the sweep along FreqHz.); Arrows bool (Arrows draws direction chevrons along the sweep.); ArrowEvery int (ArrowEvery is how many segments between arrows; zero means about eight per sweep.) }`
 
 ### `type Trail { Max int (Max is how many points to keep; zero means smithTrailDefaultMax.); MinGap float64 (MinGap is the least |Δz| before another sample is kept; zero uses default.); MinInterval time.Duration (MinInterval is the shortest time between samples at the same place; zero); pts []Z; at time.Time }`
 
-### `type View { Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; pal Palette (pal is the look the last frame was painted with, kept beside the disk it); keys ui.Handle }`
+### `type View { Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; pal Palette (pal is the look the last frame was painted with, kept beside the disk it); keys ui.Element (keys 是这棵树自己的根元素：1.0 里 Element 不再一帧就过期，握住它就能在事件里); desc *ui.Signal[string] (desc 是无障碍读数：1.0 里改字段不会自动刷新 Description。) }`
 
 ### `type Z { R, X float64 }`
 

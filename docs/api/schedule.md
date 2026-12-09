@@ -4,123 +4,123 @@
 
 ## 组件
 
-### `Attendees(c *ui.Context, people []Attendee; o AttendeesOptions)`
+### `Attendees(people []Attendee; o AttendeesOptions) ui.Element`
 
 Attendees shows avatars with responses.
 
-### `Availability(c *ui.Context, cells *[]bool; selected *[]bool; o AvailabilityOptions)`
+### `Availability(cells *[]bool; selected *[]bool; o AvailabilityOptions) ui.Element`
 
 Availability picks free cells; busy ones stay shut; cue Toggle.
 
-### `Booking(c *ui.Context, days []time.Time; slots []string; day *int; slot *string; confirmed *bool; o BookingOptions)`
+### `Booking(days []time.Time; slots []string; day *int; slot *string; confirmed *bool; o BookingOptions) ui.Element`
 
 Booking chooses day and slot then confirms; cue Success.
 
-### `CalendarList(c *ui.Context, calendars []Calendar; visible *[]bool; o CalendarListOptions)`
+### `CalendarList(calendars []Calendar; visible *[]bool; o CalendarListOptions) ui.Element`
 
 CalendarList toggles calendar colors; cue Toggle.
 
-### `Classes(c *ui.Context, classes []ClassSession; o ClassesOptions)`
+### `Classes(classes []ClassSession; o ClassesOptions) ui.Element`
 
 Classes shows a weekly class timetable, one column per day.
 
-### `Conflicts(c *ui.Context, events []Event; o ConflictsOptions)`
+### `Conflicts(events []Event; o ConflictsOptions) ui.Element`
 
 Conflicts flags overlapping events.
 
-### `DayView(c *ui.Context, day time.Time; events []Event; o DayViewOptions)`
+### `DayView(day time.Time; events []Event; o DayViewOptions) ui.Element`
 
 DayView shows hours with events and a moving now line.
 
-### `DragCreate(c *ui.Context, start *time.Time; end *time.Time; created *bool; o DragCreateOptions)`
+### `DragCreate(start *time.Time; end *time.Time; created *bool; o DragCreateOptions) ui.Element`
 
 DragCreate drags over hours to create an event; cue Pop.
 
-### `EventBlock(c *ui.Context, event *Event)`
+### `EventBlock(event *Event) ui.Element`
 
 EventBlock drags a duration block; cue Drop.
 
-### `EventCard(c *ui.Context, event Event; o EventCardOptions)`
+### `EventCard(event Event; o EventCardOptions) ui.Element`
 
 EventCard shows title, time, place, and a color bar.
 
-### `FocusTime(c *ui.Context, blocks []FocusBlock; o FocusTimeOptions)`
+### `FocusTime(blocks []FocusBlock; o FocusTimeOptions) ui.Element`
 
 FocusTime shows focus blocks in a day bar.
 
-### `Itinerary(c *ui.Context, days []TripDay)`
+### `Itinerary(days []TripDay) ui.Element`
 
 Itinerary shows trip days with stops on a rail.
 
-### `MeetingCard(c *ui.Context, title string; when time.Time; attendees []string; joined *bool; o MeetingCardOptions)`
+### `MeetingCard(title string; when time.Time; attendees []string; joined *bool; o MeetingCardOptions) ui.Element`
 
 MeetingCard shows a meeting with join and attendees; cue Tap.
 
-### `MonthView(c *ui.Context, month time.Time; events []Event; selected *string; o MonthViewOptions)`
+### `MonthView(month time.Time; events []Event; selected *string; o MonthViewOptions) ui.Element`
 
 MonthView shows month cells with event chips; cue Select.
 
-### `NextEvent(c *ui.Context, event Event; o NextEventOptions)`
+### `NextEvent(event Event; o NextEventOptions) ui.Element`
 
 NextEvent shows the next event with countdown.
 
-### `NowLine(c *ui.Context, now time.Time)`
+### `NowLine(now time.Time) ui.Element`
 
 NowLine shows a line at the current time.
 
-### `QuickEvent(c *ui.Context, title *string; created *bool; o QuickEventOptions)`
+### `QuickEvent(title *string; created *bool; o QuickEventOptions) ui.Element`
 
 QuickEvent enters a one-line event; cue Pop.
 
-### `RSVP(c *ui.Context, response *RSVPResponse; o RSVPOptions)`
+### `RSVP(response *RSVPResponse; o RSVPOptions) ui.Element`
 
 RSVP selects yes, maybe, or no; cue Select.
 
-### `Reminder(c *ui.Context, choice *string; options []string; o ReminderOptions)`
+### `Reminder(choice *string; options []string; o ReminderOptions) ui.Element`
 
 Reminder selects remind-me options; cue Select.
 
-### `ResourceRows(c *ui.Context, resources []Resource; o ResourceRowsOptions)`
+### `ResourceRows(resources []Resource; o ResourceRowsOptions) ui.Element`
 
 ResourceRows shows rooms as rows on a time axis.
 
-### `ScheduleSend(c *ui.Context, choice *time.Time; options []time.Time; o ScheduleSendOptions)`
+### `ScheduleSend(choice *time.Time; options []time.Time; o ScheduleSendOptions) ui.Element`
 
 ScheduleSend selects send-later choices; cue Select.
 
-### `Shifts(c *ui.Context, shifts []Shift; o ShiftsOptions)`
+### `Shifts(shifts []Shift; o ShiftsOptions) ui.Element`
 
 Shifts shows staff shifts grouped by day.
 
-### `SlotCalendar(c *ui.Context, days []SlotDay; picked *int; o SlotCalendarOptions)`
+### `SlotCalendar(days []SlotDay; picked *int; o SlotCalendarOptions) ui.Element`
 
 SlotCalendar picks a date with free slots; cue Select.
 
-### `TimeOff(c *ui.Context, requests []TimeOffRequest; o TimeOffOptions)`
+### `TimeOff(requests []TimeOffRequest; o TimeOffOptions) ui.Element`
 
 TimeOff shows requests with status.
 
-### `Timesheet(c *ui.Context, hours []float64; o TimesheetOptions)`
+### `Timesheet(hours []float64; o TimesheetOptions) ui.Element`
 
 Timesheet shows hours per day and total.
 
-### `Upcoming(c *ui.Context, events []Event; o UpcomingOptions)`
+### `Upcoming(events []Event; o UpcomingOptions) ui.Element`
 
 Upcoming shows the next events, grouped by day.
 
-### `Waitlist(c *ui.Context, position int; o WaitlistOptions)`
+### `Waitlist(position int; o WaitlistOptions) ui.Element`
 
 Waitlist shows a position with rolling digits.
 
-### `WeekView(c *ui.Context, days []time.Time; events []Event; selected *string; o WeekViewOptions)`
+### `WeekView(days []time.Time; events []Event; selected *string; o WeekViewOptions) ui.Element`
 
 WeekView shows days with hours and event blocks; cue Select.
 
-### `YearView(c *ui.Context, year int; o YearViewOptions)`
+### `YearView(year int; o YearViewOptions) ui.Element`
 
 YearView shows twelve mini months; today is ringed.
 
-### `ZoneCompare(c *ui.Context, hour int; zones []Zone; o ZoneCompareOptions)`
+### `ZoneCompare(hour int; zones []Zone; o ZoneCompareOptions) ui.Element`
 
 ZoneCompare shows one UTC hour across zones, with work hours.
 

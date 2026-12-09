@@ -14,7 +14,7 @@ import (
 // LinkCardOptions dress the card; Host defaults to the URL's.
 type LinkCardOptions struct{ Icon, Host string }
 
-// LinkCard is a titled link with a description; cue Tap.
+// LinkCard 是a titled link with a description; cue Tap。
 func LinkCard(title, text, link string, o LinkCardOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Icon, "link")

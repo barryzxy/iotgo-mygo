@@ -9,9 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The overview shrinks a screen into a box, so its scale is the tighter of
-// the two ways it can fail to fit: width binds a wide board, height a
-// tall one. A board with no size has nothing to draw.
+// TestMinimapScale 验缩略图比例取宽、高中更紧的一边；无尺寸为 0。
 func TestMinimapScale(t *testing.T) {
 	wide := &Doc{Width: 880, Height: 300}
 	if got, want := minimapScale(wide, minimapWide, minimapTall), float32(minimapWide)/880; got != want {
@@ -26,17 +24,14 @@ func TestMinimapScale(t *testing.T) {
 	}
 }
 
-// The box drawn on it is the part of the screen the canvas holds: read
-// off the scroll and the room it has, and kept on the board rather than
-// hanging over an edge it cannot be scrolled past.
+// TestWindowBoxStaysOnTheScreen 验视口框反映滚动与可用区域且不越界。
 func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 	board := &Doc{Width: 800, Height: 400}
 	avail := ui.Rect{W: 200, H: 100}
 	if got := windowBox(board, 100, 50, avail, 1); got != (Box{X: 100, Y: 50, W: 200, H: 100}) {
 		t.Errorf("a hundred down and right came back %v", got)
 	}
-	// Zoomed in, the same room holds less of the screen, and the numbers it
-	// is scrolled by are content DIPs rather than the screen's own units.
+	// 放大后同区域只见更少内容，滚动量为内容 DIP。
 	if got := windowBox(board, 200, 0, avail, 2); got != (Box{X: 100, W: 100, H: 50}) {
 		t.Errorf("zoomed to two came back %v", got)
 	}
@@ -45,9 +40,7 @@ func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 	}
 }
 
-// A screen asked for an overview draws one a person can reach: a press near
-// its far end takes the canvas to that corner of the board, which is the
-// whole point of the thing.
+// TestMinimapPressScrolls 验点缩略图远端可把画布滚到对应角落。
 func TestMinimapPressScrolls(t *testing.T) {
 	var view View
 	view.SetZoom(2)
@@ -71,8 +64,7 @@ func TestMinimapPressScrolls(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A drag held on the map takes the canvas along with the pointer, and a
-// pointer that only passes over it leaves the canvas where it was.
+// TestMinimapDragScrolls 验按住拖动跟随指针，仅悬停不改滚动。
 func TestMinimapDragScrolls(t *testing.T) {
 	var view View
 	view.SetZoom(2)
@@ -106,8 +98,7 @@ func TestMinimapDragScrolls(t *testing.T) {
 	quiet(t, tt)
 }
 
-// Grabbing the overview moves the whole canvas, so it is heard once on the
-// grab: the steps of the drag and letting go add no further clicks.
+// TestMinimapGrabSoundsOnce 验抓起缩略图整段拖动只响一次 Swipe。
 func TestMinimapGrabSoundsOnce(t *testing.T) {
 	var view View
 	view.SetZoom(2)
@@ -134,8 +125,7 @@ func TestMinimapGrabSoundsOnce(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A screen nobody asked for one keeps its corner to itself: a wall board
-// shows the whole of itself already, and has no place for a map of it.
+// TestMinimapNeedsTheAsk 验未开启时不绘制 Overview。
 func TestMinimapNeedsTheAsk(t *testing.T) {
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{Doc: boardDoc(), Options: ViewOptions{EnableZoom: true}})
@@ -147,9 +137,7 @@ func TestMinimapNeedsTheAsk(t *testing.T) {
 	quiet(t, tt)
 }
 
-// An overview and a socket at a pipe's end add no motion: both are drawn
-// from where the canvas stands, so a board carrying nothing still asks for
-// no frames of its own.
+// TestMinimapAsksNoFrames 验缩略图与端口标记不额外要帧。
 func TestMinimapAsksNoFrames(t *testing.T) {
 	var view View
 	tt := ui.NewTester(func() {
@@ -165,8 +153,7 @@ func TestMinimapAsksNoFrames(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A picture of a board being looked over: the overview in its corner and the
-// sockets where the pipes end, for a person to look at rather than assert.
+// TestMinimapPicture 在设 MM_FRAMES 时保存缩略图与端口示意 PNG。
 func TestMinimapPicture(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {

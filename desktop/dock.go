@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DockApp is a dock app; a positive Badge shows.
+// DockApp 是a dock app; a positive Badge shows。
 type DockApp struct {
 	Name, Icon string
 	Running    bool

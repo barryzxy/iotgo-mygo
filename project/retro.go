@@ -10,16 +10,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RetroColumn is one retrospective column.
+// RetroColumn 是one retrospective column。
 type RetroColumn struct {
 	Title string
 	Cards []string
 }
 
-// RetroOptions word the add button and a new card.
+// RetroOptions 文案化add button and a new card。
 type RetroOptions struct{ Add, NewCard string }
 
-// Retro shows went-well, improve, and actions columns; cue Pop.
+// Retro 显示went-well, improve, and actions columns；cue Pop。
 func Retro(columns *[]RetroColumn, o RetroOptions) ui.Element {
 	c := ui.Current()
 	if columns == nil || len(*columns) == 0 {

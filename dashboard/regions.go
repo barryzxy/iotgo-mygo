@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RegionValue is one region and value; Code tags it.
+// RegionValue 是one region and value; Code tags it。
 type RegionValue struct {
 	Name, Code string
 	Value      float64
 }
 
-// RegionsOptions word the card; Total takes the sum.
+// RegionsOptions 文案化card；Total 取 the sum.。
 type RegionsOptions struct{ Title, Total string }
 
 // Regions ranks regions with value bars and shares.

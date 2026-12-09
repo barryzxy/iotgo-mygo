@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StatPointsOptions word the panel; Raise and Lower take names.
+// StatPointsOptions 文案化panel；Raise and Lower 取 names.。
 type StatPointsOptions struct{ Title, Points, Raise, Lower string }
 
 // StatPoints spends points, never below start values; cue Tick.

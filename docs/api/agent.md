@@ -4,163 +4,163 @@
 
 ## 组件
 
-### `AgentAvatar(c *ui.Context, name string; image *ui.Bitmap; working bool)`
+### `AgentAvatar(name string; image *ui.Bitmap; working func() bool) ui.Element`
 
 AgentAvatar is an avatar whose ring pulses while working.
 
-### `AgentBoard(c *ui.Context, label string; agents []BoardAgent; o AgentBoardOptions)`
+### `AgentBoard(label string; agents []BoardAgent; o AgentBoardOptions) ui.Element`
 
 AgentBoard shows agents as cards in status columns; cards move.
 
-### `AgentHandoff(c *ui.Context, from string; to string; note string; at time.Time)`
+### `AgentHandoff(from string; to string; note string; at time.Time) ui.Element`
 
 AgentHandoff is an arrow between two agents with a note.
 
-### `AgentStatus(c *ui.Context, state RunState; o AgentStatusOptions)`
+### `AgentStatus(state func() RunState; o AgentStatusOptions) ui.Element`
 
 AgentStatus shows a state dot and text.
 
-### `AgentWelcome(c *ui.Context, greeting string; prompts []Suggestion; capabilities []Capability; chosen *int; o AgentWelcomeOptions)`
+### `AgentWelcome(greeting string; prompts []Suggestion; capabilities []Capability; chosen *int; o AgentWelcomeOptions) ui.Element`
 
 AgentWelcome greets with starter prompts and capabilities; rises in.
 
-### `AnswerActions(c *ui.Context, text string; vote *int; o AnswerActionsOptions)`
+### `AnswerActions(text string; vote *int; o AnswerActionsOptions) ui.Element`
 
 AnswerActions are copy, retry, like and dislike.
 
-### `Approval(c *ui.Context, tool string; action string; reason string; decision *Decision; o ApprovalOptions)`
+### `Approval(tool string; action string; reason string; decision *Decision; o ApprovalOptions) ui.Element`
 
 Approval asks "allow this action?" with Allow and Deny.
 
-### `Artifact(c *ui.Context, name string; kind ArtifactKind; meta string; o ArtifactOptions)`
+### `Artifact(name string; kind ArtifactKind; meta string; o ArtifactOptions) ui.Element`
 
 Artifact is a card of a generated file with open.
 
-### `Branches(c *ui.Context, current *int; total int; o BranchesOptions)`
+### `Branches(current *int; total int; o BranchesOptions) ui.Element`
 
 Branches switches between answers with a position.
 
-### `Citation(c *ui.Context, n int; src Source)`
+### `Citation(n int; src Source) ui.Element`
 
 Citation is a numbered chip opening a source.
 
-### `ContextFiles(c *ui.Context, label string; files *[]ContextFile; o ContextFilesOptions)`
+### `ContextFiles(label string; files *[]ContextFile; o ContextFilesOptions) ui.Element`
 
 ContextFiles shows attached files as chips with remove.
 
-### `ContextMeter(c *ui.Context, used int; limit int; o ContextMeterOptions)`
+### `ContextMeter(used func() int; limit int; o ContextMeterOptions) ui.Element`
 
 ContextMeter is a ring of context used; warns near full.
 
-### `CostMeter(c *ui.Context, amount float64; budget float64; currency string; o CostMeterOptions)`
+### `CostMeter(amount float64; budget float64; currency string; o CostMeterOptions) ui.Element`
 
 CostMeter shows spend against a budget; digits roll.
 
-### `EvalScore(c *ui.Context, label string; checks []EvalCheck; o EvalScoreOptions)`
+### `EvalScore(label string; checks []EvalCheck; o EvalScoreOptions) ui.Element`
 
 EvalScore shows scores per check with pass marks.
 
-### `ImageGenerating(c *ui.Context, prompt string; progress float64)`
+### `ImageGenerating(prompt string; progress func() float64) ui.Element`
 
 ImageGenerating is a sheen placeholder with a percent.
 
-### `Memories(c *ui.Context, label string; facts *[]Memory; o MemoriesOptions)`
+### `Memories(label string; facts *[]Memory; o MemoriesOptions) ui.Element`
 
 Memories lists remembered facts with delete.
 
-### `ModelPicker(c *ui.Context, label string; models []Model; selected *int)`
+### `ModelPicker(label string; models []Model; selected *int) ui.Element`
 
 ModelPicker lists models with speed and cost tags.
 
-### `Plan(c *ui.Context, label string; steps []PlanStep; o PlanOptions)`
+### `Plan(label string; steps []PlanStep; o PlanOptions) ui.Element`
 
 Plan shows steps with pending, running and done marks.
 
-### `PromptBox(c *ui.Context, draft *string; model string; onSend func(text string); o PromptBoxOptions)`
+### `PromptBox(draft *string; model string; onSend func(text string); o PromptBoxOptions) ui.Element`
 
 PromptBox is a large prompt input with model and attach.
 
-### `PromptHistory(c *ui.Context, entries []string; at *int; o PromptHistoryOptions)`
+### `PromptHistory(entries []string; at *int; o PromptHistoryOptions) ui.Element`
 
 PromptHistory recalls earlier prompts with Up and Down; cue Tick.
 
-### `PromptLibrary(c *ui.Context, label string; prompts []SavedPrompt; query *string; chosen *int; o PromptLibraryOptions)`
+### `PromptLibrary(label string; prompts []SavedPrompt; query *string; chosen *int; o PromptLibraryOptions) ui.Element`
 
 PromptLibrary searches saved prompts; a click selects one.
 
-### `ProposedDiff(c *ui.Context, path string; diff string; decision *Decision; o ProposedDiffOptions)`
+### `ProposedDiff(path string; diff string; decision *Decision; o ProposedDiffOptions) ui.Element`
 
 ProposedDiff shows a diff with Apply and Reject.
 
-### `RateAnswer(c *ui.Context, rating *int; reasons []string; reason *int; sent *bool; o RateAnswerOptions)`
+### `RateAnswer(rating *int; reasons []string; reason *int; sent *bool; o RateAnswerOptions) ui.Element`
 
 RateAnswer takes a thumb, then a reason, then sends.
 
-### `Reasoning(c *ui.Context, body string; open *bool; o ReasoningOptions)`
+### `Reasoning(body string; open *bool; o ReasoningOptions) ui.Element`
 
 Reasoning is a collapsible reasoning panel; height springs.
 
-### `RunTimeline(c *ui.Context, label string; steps []RunStep; o RunTimelineOptions)`
+### `RunTimeline(label string; steps []RunStep; o RunTimelineOptions) ui.Element`
 
 RunTimeline shows steps of a run as growing waterfall bars.
 
-### `SearchSteps(c *ui.Context, label string; steps []SearchStep)`
+### `SearchSteps(label string; steps []SearchStep) ui.Element`
 
 SearchSteps shows search phases; the running one spins.
 
-### `SlashCommands(c *ui.Context, label string; commands []Command; query string; chosen *string; o SlashCommandsOptions)`
+### `SlashCommands(label string; commands []Command; query *string; chosen *string; o SlashCommandsOptions) ui.Element`
 
 SlashCommands lists the commands matching a "/" prompt.
 
-### `SourceCard(c *ui.Context, n int; src Source)`
+### `SourceCard(n int; src Source) ui.Element`
 
 SourceCard shows a title, host and snippet; lifts on hover.
 
-### `StopButton(c *ui.Context, running bool; o StopButtonOptions)`
+### `StopButton(running func() bool; o StopButtonOptions) ui.Element`
 
 StopButton is a square stop that pulses while running.
 
-### `StreamCode(c *ui.Context, lang string; code string; done bool; o StreamCodeOptions)`
+### `StreamCode(lang string; code string; done func() bool; o StreamCodeOptions) ui.Element`
 
 StreamCode is a code block filling as it streams.
 
-### `StreamText(c *ui.Context, text string; done bool)`
+### `StreamText(text string; done bool) ui.Element`
 
 StreamText shows text token by token with a caret.
 
-### `Suggestions(c *ui.Context, label string; prompts []Suggestion; draft *string)`
+### `Suggestions(label string; prompts []Suggestion; draft *string) ui.Element`
 
 Suggestions are prompt chips; a tap fills the box.
 
-### `SystemPrompt(c *ui.Context, label string; text *string; o SystemPromptOptions)`
+### `SystemPrompt(label string; text *string; o SystemPromptOptions) ui.Element`
 
 SystemPrompt is an editor with a token count.
 
-### `TaskProgress(c *ui.Context, label string; steps []string; current int; o TaskProgressOptions)`
+### `TaskProgress(label string; steps []string; current func() int; o TaskProgressOptions) ui.Element`
 
 TaskProgress shows the current step and a filling bar.
 
-### `Temperature(c *ui.Context, value *float64; o TemperatureOptions)`
+### `Temperature(value *float64; o TemperatureOptions) ui.Element`
 
 Temperature is a slider from Precise to Creative.
 
-### `Thinking(c *ui.Context, since time.Time; o ThinkingOptions)`
+### `Thinking(since time.Time; o ThinkingOptions) ui.Element`
 
 Thinking is a shimmering label with the elapsed time.
 
-### `TokenCount(c *ui.Context, used int; limit int; o TokenCountOptions)`
+### `TokenCount(used func() int; limit int; o TokenCountOptions) ui.Element`
 
 TokenCount shows tokens used of a limit; digits roll.
 
-### `ToolCall(c *ui.Context, name string; args string; state StepState; open *bool; o ToolCallOptions)`
+### `ToolCall(name string; args string; state func() StepState; open *bool; o ToolCallOptions) ui.Element`
 
 ToolCall shows a tool name, arguments and status; it expands.
 
-### `ToolResult(c *ui.Context, name string; body string; open *bool; o ToolResultOptions)`
+### `ToolResult(name string; body string; open *bool; o ToolResultOptions) ui.Element`
 
 ToolResult is a collapsible result body with copy.
 
-### `VoiceOrb(c *ui.Context, level float64; o VoiceOrbOptions)`
+### `VoiceOrb(level func() float64; o VoiceOrbOptions) ui.Element`
 
 VoiceOrb is an orb whose size follows a level.
 

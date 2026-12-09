@@ -7,57 +7,39 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// A scheme is a whole printed look a chart can be asked to wear: the four colour
-// sets a chart is drawn with when the point of drawing it is a paper, a slide or a
-// black-and-white copy, rather than the window it happens to be standing in. Each
-// one says the same five things - the impedance line, the admittance one held as
-// the other reading, the standing-wave ring, the equal-Q arcs, and the marks
-// between them - and tells them apart twice over, by colour and by line, so a chart
-// read in monotone, by a colour-blind eye, or shrunk into a figure caption is still
-// the same chart.
+// Scheme 是图表可套用的整套印刷外观：为纸张、幻灯片或黑白复印而非当前窗口所绘时使用的四套配色。
+// 每套说明相同五类——阻抗线、作为另一读数的 admittance 网、驻波环、等 Q 弧及其间标记——
+// 并用颜色与线型双重区分，以便单色印刷、色觉障碍或缩进图注时仍是同一图表。
 //
-// A scheme names no more than that. The face, the rim, the figures and the scales
-// keep coming from the theme, because a printed chart's grid is a light gray on
-// paper and a light gray on a dark window is nothing at all; the strength each
-// curve is painted at is the chart's rule rather than each scheme's, so that the
-// four of them are four sets of hues and not four ways of getting the hierarchy
-// wrong.
+// Scheme 不限定更多。盘面、轮圈、数字与刻度仍来自 theme，因印刷图网格是浅灰，
+// 深底上的浅灰会消失；各曲线强度由图表规则统一，四套仅是色相而非四套层级。
 type Scheme uint8
 
 const (
-	// SchemeInstrument is the instrument's own screen: deep blue for the
-	// measurement, brick red for the admittance read off the same disk, and a
-	// gold mark to look for.
+	// SchemeInstrument 为仪器屏：深蓝测量、砖红 admittance、金色标记便于辨认。
 	SchemeInstrument Scheme = iota + 1
-	// SchemeBalanced is the one a slide wants: hues far enough apart to be told
-	// across a room, none of them shouting.
+	// SchemeBalanced 适合幻灯：色相分得开、远距离可辨、不过分抢眼。
 	SchemeBalanced
-	// SchemeAcademic is a journal figure: near-black ink for the line the paper
-	// argues for, everything else quiet behind it.
+	// SchemeAcademic 为期刊插图：近黑墨强调论文主线，其余退后。
 	SchemeAcademic
-	// SchemeMono is what survives a photocopier: four grays, and the hierarchy
-	// carried entirely by the lines - solid, long-dashed, dashed, dotted.
+	// SchemeMono 经复印仍可读：四档灰度，层级全靠线型——实线、长虚线、虚线、点线。
 	SchemeMono
 )
 
-// Schemes is every scheme the chart carries, in the order a caller should offer
-// them: boldest colour to none at all.
+// Schemes 返回图表提供的全部 Scheme，顺序为供调用方展示用：从最艳到无色。
 func Schemes() []Scheme {
 	return []Scheme{SchemeInstrument, SchemeBalanced, SchemeAcademic, SchemeMono}
 }
 
-// schemeLook is one scheme's five inks at full strength, and the two line styles
-// that say what colour alone cannot: how the second net recedes, and how the equal-Q
-// arcs are broken.
+// schemeLook 是一套 Scheme 五色墨全强度及两种仅靠颜色说不清的线型：
+// 第二层网如何退后、等 Q 弧如何断续。
 type schemeLook struct {
 	z, y, vswr, quality, mark s.Color
 	admit, qualityStyle       Style
 }
 
-// schemes are the four tables, in the order Schemes says them. A scheme that is
-// not in here is answered with the theme's own look rather than with a panic: an
-// index saved by a window outlives the build that wrote it, and a chart drawn in
-// yesterday's colours is a chart nobody has to explain.
+// schemes 为四套查表，顺序同 Schemes。未收录的 Scheme 退回 theme 外观而非 panic：
+// 窗口保存的下标可跨版本，昨日配色无需解释。
 var schemes = map[Scheme]schemeLook{
 	SchemeInstrument: {
 		z: s.Hex("#204099"), y: s.Hex("#C42828"), vswr: s.Hex("#707070"),
@@ -75,20 +57,15 @@ var schemes = map[Scheme]schemeLook{
 		admit: StyleSolid, qualityStyle: StyleDashDot,
 	},
 	SchemeMono: {
-		// Four grays and no hue to fall back on, so the lines do the whole of the
-		// work: the admittance net is both the finest and the most broken thing on
-		// the disk, which is what asks to be read last.
+		// 四档灰度无色相可依赖，故全靠线型：admittance 网最细且最断续，表示最后读。
 		z: s.Hex("#222222"), y: s.Hex("#444444"), vswr: s.Hex("#777777"),
 		quality: s.Hex("#999999"), mark: s.Hex("#111111"),
 		admit: StyleLongDash, qualityStyle: StyleDotted,
 	},
 }
 
-// schemeGrid are the shares a scheme's ink is let down to when it is painted as a
-// grid rather than as a measurement: the same hue the eye is meant to follow, at
-// the strength a hundred curves can be laid at without becoming a shading. The
-// data lines are painted at none of these - a scheme's whole point is that the
-// sweep on the disk is the strongest line on it.
+// schemeGrid 是 Scheme 墨色绘成网格时稀释比例：色相供眼跟随，强度允许多条曲线而不成灰块。
+// 数据线不用这些比例——Scheme 要点是盘上扬扫线为盘上最强线。
 const (
 	schemeRing    = .60
 	schemeAxis    = .45
@@ -96,35 +73,24 @@ const (
 	schemeAdmit   = .55
 	schemeVSWR    = .45
 	schemeQuality = .50
-	// schemeWeight is the second net's stroke against the impedance net's: a quarter
-	// finer, which is the ratio a printed chart's two nets are drawn at, and the
-	// reason its colour is allowed to be as strong as it is.
+	// schemeWeight 是第二层网线宽相对阻抗网：细四分之一，同印刷图两网比例，
+	// 也是该色可较浓的原因。
 	schemeWeight = float32(0.8)
-	// schemeTrace is the sweep's own width - a main line, and thicker than the grid
-	// it is read against, whatever scheme it is read in.
+	// schemeTrace 为扫描线线宽，主线且比所对照网格更粗，与 Scheme 无关。
 	schemeTrace = float32(1.6)
 )
 
-// Palette is the scheme as the chart's look, drawn on the face the theme gives it.
+// Palette 将 Scheme 化为图表在 theme 盘面上的外观。
 //
-// Two rules do the work, and both are the chart's to keep rather than the page's to
-// patch afterwards:
+// 两条规则由图表承担，而非事后在页面上修补：
 //
-//   - The strength comes from the level. A scheme's ink is painted at full weight
-//     for what the reader came to look at (the sweep, its marks, the figures of the
-//     reading) and mixed back into the face for what it is looked against - the
-//     impedance grid, the dense net under it, the reference rings - so the grid sits
-//     in the band a printed chart's is in instead of competing with the line over it.
-//   - The lightness comes from the theme. Deep inks are what paper is drawn on; laid
-//     unchanged on a dark face they are the same hue as it, so on a dark theme every
-//     ink is first pushed toward the theme's own text colour. The hue, and so the
-//     difference between the four schemes, survives; only the strength it is read at
-//     changes.
+//   - 强度来自层级。Scheme 墨色对读者关注处（扫描、标记、读数数字）全浓度，
+//     对照处（阻抗网格、其下细网、参考环）混回盘面，使网格落在印刷图区间、不与叠线争抢。
+//   - 明暗来自 theme。深墨适合纸面；原样铺深底会与底同色，故深 theme 先将各色推向 theme 文字色。
+//     色相与四套 Scheme 差异保留，仅改变所读强度。
 //
-// What the scheme says nothing about - the disk, the edge, the rim's scale and
-// figures, the standing wave - is left for the theme to fill, the way any partial
-// palette is. A scheme this package does not carry answers as DefaultPalette's own
-// look, which is the chart with no scheme asked for.
+// Scheme 未说明的——盘面、边、轮圈刻度与数字、驻波——由 theme 补全，同任意局部 Palette。
+// 本包未收录的 Scheme 等价于未要求 Scheme 时的 DefaultPalette 外观。
 // 接收者不叫 s：本文件用 s 作为 style 包的别名（全仓惯例），一个叫 s 的接收者会在
 // 方法体里把样式包遮掉，于是 ink 闭包的 s.Color 指的是 Scheme 的字段而不是颜色类型。
 func (sch Scheme) Palette(t *ui.Theme) Palette {
@@ -154,11 +120,8 @@ func (sch Scheme) Palette(t *ui.Theme) Palette {
 	}
 }
 
-// liftedOnDark is a scheme's ink as it reads on this theme's face: turned toward
-// the text colour when the face is dark enough to swallow it, and left the colour
-// the scheme named when the chart is drawn on paper's equivalent. The threshold is
-// the one the design system's own theme calls dark, so a chart and the window
-// around it agree about which window they are in.
+// liftedOnDark 将 Scheme 墨色按本 theme 盘面可读化：面足够深时向文字色靠拢，否则保持 Scheme 所名颜色。
+// 阈值与设计系统 theme 的深浅判定一致，使图表与窗口对「深底」意见相同。
 func liftedOnDark(c s.Color, t *ui.Theme) s.Color {
 	if t == nil || relativeLuminance(t.Surface) >= .35 {
 		return c
@@ -166,10 +129,8 @@ func liftedOnDark(c s.Color, t *ui.Theme) s.Color {
 	return c.Mix(t.Text, .45)
 }
 
-// relativeLuminance is the colour's linearized sRGB luminance, which is what
-// calling a face light or dark has to be judged by: the mean of the three channels
-// says a saturated blue is bright and a pale yellow is dark, and both readings lose
-// the chart they were meant to keep legible.
+// relativeLuminance 为颜色的线性化 sRGB 相对亮度，用于判断盘面深浅：
+// 三通道均值会把饱和蓝读亮、淡黄读暗，二者都会损害图表可读性。
 func relativeLuminance(c s.Color) float64 {
 	linear := func(channel uint8) float64 {
 		value := float64(channel) / 255

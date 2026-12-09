@@ -4,51 +4,55 @@
 
 ## 组件
 
-### `Card(c *ui.Context, )`
+### `Arrive(e ui.Element; from style.Transform; delay time.Duration) ui.Element`
+
+// Arrive eases from a pose to rest as the element appears, fading in
+
+### `ArriveFade(e ui.Element; from style.Transform; fade float32; delay time.Duration) ui.Element`
+
+ArriveFade is Arrive with a partial fade: the element starts at 1-fade opaque.
+
+### `Card() ui.Element`
 
 Card returns the shared card surface.
 
-### `CardHead(c *ui.Context, glyph string; title string; trailing func())`
+### `Change(e ui.Element; cue sound.Cue; fn func()) ui.Element`
 
-CardHead is a card's title row: icon, title, then trailing.
+Change plays cue and runs fn when e's value changed.
 
-### `Chip(c *ui.Context, text string; ink ui.Color)`
+### `Click(e ui.Element; cue sound.Cue; fn func()) ui.Element`
 
-Chip is a small tinted pill; new text cross-fades.
+Click plays cue and runs fn when e is clicked.
 
-### `Muted(c *ui.Context, s string)`
+### `Lift(e ui.Element) ui.Element`
 
-Muted returns secondary text.
+Lift raises e 2 DIP while it is hovered.
 
-### `Numeric(c *ui.Context, s string)`
+### `Press(e ui.Element) ui.Element`
 
-Numeric returns text whose digits roll on change.
+Press shrinks e while it is pressed.
 
-### `Settle(c *ui.Context, e ui.Element; used []float32; read func() []float32)`
+### `Stagger(list ui.Element; row ui.Element; i int) ui.Element`
 
-Settle rebuilds when e's laid-out read differs from used.
-
-### `Slide(c *ui.Context, key int; content func())`
-
-Slide keys content, sliding in toward the side moved to.
-
-### `Stagger(c *ui.Context, list ui.Element; row ui.Element; i int)`
-
-Stagger arrives a row, staggered while its list is young.
+Stagger arrives a row, staggered by its index.
 
 ## 函数
 
-### `Arrive(e ui.Element; from ui.Pose; delay time.Duration) ui.Element`
+### `CardHead(glyph string; title string; trailing func()) `
 
-Arrive eases from a pose to rest on first build.
+CardHead is a card's title row: icon, title, then trailing.
 
-### `Changed(e ui.Element; cue sound.Cue) bool`
+### `Cycle(period time.Duration) func(p *ui.Painter) float32`
 
-Changed reports e.Changed and plays cue when true.
+// Cycle returns a looping phase for a Draw callback: 0 to 1 every
 
-### `Clicked(e ui.Element; cue sound.Cue) bool`
+### `EveryTick(fn func()) `
 
-Clicked reports e.Clicked and plays cue when true.
+EveryTick runs fn now and about every 16 ms until the component unmounts.
+
+### `Hover(el ui.Element) *ui.Signal[bool]`
+
+Hover reports whether the pointer is over el, as a signal a view can bind.
 
 ### `IndexFold(s string; q string) int, int`
 
@@ -58,10 +62,6 @@ IndexFold finds q in s ignoring case, as byte bounds.
 
 Inside clips fn to its box rounded by radius.
 
-### `Lift(e ui.Element) ui.Element`
-
-Lift raises e 2 DIP while it is hovered.
-
 ### `Log(component string; event string; args ...any) `
 
 Log records a component state change at debug level.
@@ -70,15 +70,33 @@ Log records a component state change at debug level.
 
 Marked spans s with lo..hi bold in the accent.
 
-### `Press(e ui.Element) ui.Element`
+### `Pressed(el ui.Element) *ui.Signal[bool]`
 
-Press shrinks e while it is pressed.
+Pressed is Hover for the press state, for a style that leans in while held.
+
+### `Ramp(d time.Duration; ease ui.Easing) func(p *ui.Painter) float32`
+
+Ramp returns a one-shot entrance progress for a Draw callback: 0 at build, 1
 
 ### `Resting(e ui.Element) bool`
 
-Resting reports e let go and still.
+Resting reports e still and no longer moving.
 
-### `Shade(a float32) ui.Color`
+### `Settle(e ui.Element; used []float32; read func() []float32) `
+
+Settle asks for another paint when e's laid-out read differs from used.
+
+### `Shade(a float32) style.Color`
 
 Shade is black at alpha a, for shadows.
+
+## 类型
+
+### `type CountValue { interface{} }`
+
+### `type IntValue { interface{} }`
+
+### `type SpanValue { interface{} }`
+
+### `type TimeValue { interface{} }`
 

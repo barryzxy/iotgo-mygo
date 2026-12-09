@@ -104,11 +104,11 @@ func TestListItem(t *testing.T) {
 
 func TestDescriptionList(t *testing.T) {
 	tt := ui.NewTester(func() {
-		DescriptionList([]KeyValuePair{{Key: "Name", Value: "Crychic"}, {Key: "Kind", Value: "UI"}})
+		DescriptionList([]KeyValuePair{{Key: "Name", Value: "iotgo-mygo"}, {Key: "Kind", Value: "UI"}})
 	}, 500, 200)
 	settles(t, tt, "DescriptionList")
 	find(t, tt, "Name")
-	find(t, tt, "Crychic")
+	find(t, tt, "iotgo-mygo")
 }
 
 func TestKeyValue(t *testing.T) {
@@ -185,9 +185,9 @@ func TestIconBox(t *testing.T) {
 }
 
 func TestLogo(t *testing.T) {
-	tt := ui.NewTester(func() { Logo("sparkles", "CrychicUI") }, 300, 200)
+	tt := ui.NewTester(func() { Logo("sparkles", "iotgo-mygo") }, 300, 200)
 	settles(t, tt, "Logo turn")
-	find(t, tt, "CrychicUI")
+	find(t, tt, "iotgo-mygo")
 }
 
 func TestPlaceholder(t *testing.T) {

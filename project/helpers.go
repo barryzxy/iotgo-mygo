@@ -1,4 +1,4 @@
-// Package project holds task management components.
+// Package project 放task management components。
 package project
 
 import (
@@ -12,14 +12,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Task is one project task; Assignee and Due are optional.
+// Task 是one project task; Assignee and Due are optional。
 type Task struct {
 	ID, Title, Assignee, Due string
 	Labels                   []string
 	Done                     bool
 }
 
-// PriorityLevel is a task priority.
+// PriorityLevel 是a task priority。
 type PriorityLevel uint8
 
 const (
@@ -29,7 +29,7 @@ const (
 	Low
 )
 
-// TaskStatus is a task state.
+// TaskStatus 是a task state。
 type TaskStatus uint8
 
 const (
@@ -123,7 +123,7 @@ func statusText(status TaskStatus, todo, doing, done string) string {
 	}
 }
 
-// priorityLook is a level's icon and ink.
+// priorityLook 是a level's icon and ink。
 func priorityLook(t *ui.Theme, level PriorityLevel) (string, style.Color) {
 	switch level {
 	case Urgent:
@@ -136,7 +136,7 @@ func priorityLook(t *ui.Theme, level PriorityLevel) (string, style.Color) {
 	return "chevrons-down", t.TextMuted
 }
 
-// statusLook is a status's icon and ink.
+// statusLook 是a status's icon and ink。
 func statusLook(t *ui.Theme, status TaskStatus) (string, style.Color) {
 	switch status {
 	case Doing:
@@ -178,14 +178,14 @@ func progressOf(value func() float64, color func() style.Color) ui.Element {
 	return bar
 }
 
-// card is the shared arriving card surface.
+// 卡片是共享的到达卡片界面。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
-// glyph is a small icon in the current text color.
+// glyph 是a small icon in the current text color。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
@@ -209,19 +209,19 @@ func pill(label string, on func() bool, ink style.Color, content func()) ui.Elem
 	})
 }
 
-// tile is a tinted rounded icon square.
+// tile 是a tinted rounded icon square。
 func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
-// tag is a small rounded label in ink, as wide as it needs.
+// tag 是a small rounded label in ink, as wide as it needs。
 func tag(text string, ink style.Color) ui.Element {
 	return fitTag(text, ink, func() float32 { return math.MaxFloat32 })
 }
 
-// fitTag is a tag at most room wide.
+// fitTag 是a tag at most room wide。
 //
 // 上限读的是函数而不是数值：装配那一轮卡片还没量过，room 只会是 0，
 // 把 0 钉进 MaxWidth 这张标签就永远只有几个像素宽。

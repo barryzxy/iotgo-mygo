@@ -12,7 +12,7 @@ import (
 )
 
 func TestCrumbsFold(t *testing.T) {
-	path := []string{"Home", "Work", "Projects", "Crychic", "Docs", "Readme"}
+	path := []string{"Home", "Work", "Projects", "iotgo-mygo", "Docs", "Readme"}
 	chosen := -1
 	tt := ui.NewTester(func() { Breadcrumbs("Path", path, &chosen, BreadcrumbsOptions{}) }, 700, 100)
 	if tt.HasText("Projects") || !tt.HasText("Docs") || !tt.HasText("Readme") {
@@ -24,7 +24,7 @@ func TestCrumbsFold(t *testing.T) {
 		t.Errorf("chosen %d", chosen)
 	}
 	click(t, tt, "More")
-	if !slices.Equal(tt.Menu(), []string{"Work", "Projects", "Crychic"}) {
+	if !slices.Equal(tt.Menu(), []string{"Work", "Projects", "iotgo-mygo"}) {
 		t.Fatalf("menu %q", tt.Menu())
 	}
 	if err := tt.ChooseMenuItem("Projects"); err != nil {

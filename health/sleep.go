@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Stage is a sleep stage.
+// Stage 是a sleep stage。
 type Stage int
 
 const (
@@ -20,20 +20,20 @@ const (
 	Deep
 )
 
-// SleepSpan is a stretch of the night in one stage.
+// SleepSpan 是a stretch of the night in one stage。
 type SleepSpan struct {
 	Stage   Stage
 	Minutes int
 }
 
-// SleepOptions word the chart; Start, if set, labels the axis.
+// SleepOptions 文案化chart；Start, if set, labels the axis.。
 type SleepOptions struct {
 	Title, Asleep, Span, Short, Clock string
 	Names                             [4]string
 	Start                             time.Time
 }
 
-// Sleep draws the night's stages as stepped bars.
+// Sleep 绘制 the night's stages as stepped bars.。
 func Sleep(spans []SleepSpan, o SleepOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Sleep")

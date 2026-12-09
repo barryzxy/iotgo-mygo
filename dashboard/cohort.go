@@ -9,14 +9,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CohortRow is one cohort, its size and retention by period.
+// CohortRow 是one cohort, its size and retention by period。
 type CohortRow struct {
 	Label  string
 	Size   int
 	Values []float64
 }
 
-// CohortOptions word the grid; Period and Users take numbers.
+// CohortOptions 文案化grid；Period and Users 取 numbers.。
 type CohortOptions struct{ Title, Period, Users string }
 
 // Cohort shades a retention grid; hover reads a cell.

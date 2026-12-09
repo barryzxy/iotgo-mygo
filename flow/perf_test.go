@@ -7,11 +7,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// paintsAt counts the frames a view laid out or painted over a second of
-// still input, after it has been shown and left to settle its own size. A
-// drawing that asks for a frame every so often (a pipe carrying, a record
-// turning) is heard here rather than through FrameRequested, which says
-// nothing of a painting waiting on a timer.
+// paintsAt 统计静止输入下一秒内 View 布局/绘制的帧数（已展示并定型后）。
+// 依赖定时器的动效（载流、转动）由此测得，而非 FrameRequested。
 func paintsAt(tt *ui.Tester) int {
 	tt.Frame()
 	tt.Advance(time.Second)
@@ -20,8 +17,7 @@ func paintsAt(tt *ui.Tester) int {
 	return tt.Stats().Frames - before
 }
 
-// screenOf is a screen of the test's own: nodes, pipes, and what runs
-// through them.
+// screenOf 返回带节点、连线和指定 Flow 的测试用 Doc。
 func screenOf(flow FlowKind) *Doc {
 	return New("Test", 800, 400).
 		Node("in", ShapeRectRound).At(20, 40, 150, 110).Title("Oscillator").
@@ -33,24 +29,20 @@ func screenOf(flow FlowKind) *Doc {
 		MustDoc()
 }
 
-// A screen with nothing moving in it asks for no frames: it paints once,
-// and then the window is left alone until the data says something.
+// TestStillScreenAsksNoFrames 验无动效画面除首绘外不再要帧。
 func TestStillScreenAsksNoFrames(t *testing.T) {
 	var view View
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{Doc: screenOf(FlowNone), View: &view})
 	}, 400, 200)
-	// The few are the frames that settle the fit and take the first of them
-	// in; after that a still screen asks for nothing.
+	// 前几帧用于适配与首绘；之后静止画面不再索要帧。
 	if n := paintsAt(tt); n > 3 {
 		t.Errorf("a still screen asked for %d frames", n)
 	}
 	quiet(t, tt)
 }
 
-// A pipe that carries is worth redrawing: the dash has to move, and a
-// screen that asked for nothing would freeze it in place. The comet of a
-// glowing pipe is the same promise, drawn the other way.
+// TestFlowingScreenAsksFrames 验载流/脉冲/发光连线需持续重绘。
 func TestFlowingScreenAsksFrames(t *testing.T) {
 	for _, flow := range []FlowKind{FlowForward, FlowPulse, FlowGlow} {
 		var view View

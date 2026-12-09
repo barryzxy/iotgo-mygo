@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TransferOptions word the card; SentTo takes amount and account.
+// TransferOptions 文案化card；SentTo 取 amount and account.。
 type TransferOptions struct{ Title, From, To, Amount, Confirm, Invalid, Done, SentTo string }
 
 // Transfer moves an amount between accounts on confirm; cue Send.

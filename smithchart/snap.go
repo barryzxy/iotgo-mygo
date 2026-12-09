@@ -2,46 +2,24 @@ package smithchart
 
 import "math"
 
-// Snap says what the pointer is pulled onto when it lands close to it. Left at
-// none, which is what a chart has always done, the reading is the plain place
-// the pointer stands - which is what a chart used as an instrument wants, since
-// a reading that is not the one under the cursor is a reading nobody asked for.
+// Snap 描述指针靠近时吸附到哪。均为 none 时保持原样，仪器用途需要光标下的真实位置。
 //
-// The two pulls are the same size, that size being the room the chart's
-// smallest figures are written at. It is the distance a hand aiming at a line,
-// or at where two of them cross, works to: nearer than it the person was
-// pointing at the line, further they were pointing at the place.
+// 两种吸附共用同一阈值：约为最小字号对应的 DIP，近线即认指线，更远即指点。
 type Snap struct {
-	// Trace pulls the pointer onto the sweep it is passing over, at a place on
-	// the line between two measurements rather than onto a measurement itself,
-	// since a sweep is read as that line.
+	// Trace 吸附到扫掠线段上最近点，而非单个测量点；扫掠按连线阅读。
 	Trace bool
-	// Grid pulls the pointer onto the crossing of two named curves, which is
-	// the impedance those two figures say together. Only the curves the chart
-	// is drawn for are crossed, so a net thinned at the crowded ends snaps to
-	// what the disk shows rather than to the ladder that was cut from it, and
-	// the dense net under either is no target: nothing numbers its crossings,
-	// so the pull would land on a value nobody wrote down. The second net's
-	// crossings are targets of their own, and are read back as the impedance
-	// that place on the disk stands for, which is how every reading on the
-	// chart is said.
+	// Grid 吸附到两族曲线交点，即两标号合读的阻抗。仅搜当前所绘网，
+	// 稀疏端不收进密梯；密网交点无标号不吸。导纳网交点单独求，再映回阻抗。
 	Grid bool
 }
 
-// snapRoom is how far off a line or a crossing the pointer may stand and still
-// be pulled onto it, in DIPs.
+// snapRoom 为仍算「靠近」线或交点的最大偏离（DIP）。
 func snapRoom(pal Palette) float32 { return pal.SmallSize }
 
-// snap is what the pointer reads with a pull asked for: the place it was over,
-// moved onto the sweep or the crossing it is nearest. Everything is measured on
-// the chart's own plane, where turning the disk and zooming the box both change
-// how many DIPs a unit is worth rather than how far apart two places are, so the
-// pull is the same size however the chart is held and however large it is drawn.
+// snap 在启用吸附时将指针位置拉到最近扫掠或交点。均在图表平面测距，
+// 旋转与缩放只改 DIP/单位，不改几何距离，故阈值与大小朝向无关。
 //
-// The sweep is looked for first and wins while it is near at all. A trace is the
-// caller's own data and only a few lines of it; the net crosses itself hundreds
-// of times, so a pull that took whichever stood nearer would let a grid crossing
-// carry the pointer off the line it was being followed along.
+// 先查扫掠且优先于网格：扫掠是少量线段，网格自交极多，否则会被交点拽离迹线。
 func (ch *chart) snap(g Gamma) Gamma {
 	d := ch.view.disk
 	if d.R <= 0 || (!ch.props.Snap.Trace && !ch.props.Snap.Grid) {
@@ -57,10 +35,8 @@ func (ch *chart) snap(g Gamma) Gamma {
 	return g
 }
 
-// snapTrace is the place on a sweep nearest the pointer, and whether any of the
-// sweep was near enough to be pulled to. The line is walked as it is painted -
-// from one measurement to the next, and broken wherever one of them ran off the
-// chart - so a pull never lands on a segment that was never drawn.
+// snapTrace 返回扫掠上最近点；若有段在 room 内则 ok。按绘制顺序走点，
+// 离盘处断开，绝不吸附到未绘线段。
 func (ch *chart) snapTrace(g Gamma, room float64) (Gamma, bool) {
 	if !ch.props.Snap.Trace {
 		return Gamma{}, false
@@ -87,11 +63,8 @@ func (ch *chart) snapTrace(g Gamma, room float64) (Gamma, bool) {
 	return best, found
 }
 
-// nearLine is how far a place stands from the line between two others, and the
-// place on that line it is nearest to. The ends of the line are kept: a pointer
-// beyond a sweep's first or last measurement is pulled back onto it rather than
-// onto the line run out past the data, because what is drawn stops there and
-// past it the chart is holding no measurement to read.
+// nearLine 返回点到线段的距离与线上最近点。端点钳制：超出首尾测量则拉回端点，
+// 不沿虚延长吸附，因图外无数据可读。
 func nearLine(a, b, p Gamma) (float64, Gamma) {
 	bx, by := b.Re-a.Re, b.Im-a.Im
 	ab := bx*bx + by*by
@@ -108,14 +81,8 @@ func nearLine(a, b, p Gamma) (float64, Gamma) {
 	return math.Hypot(p.Re-q.Re, p.Im-q.Im), q
 }
 
-// snapCrossings is the nearest crossing of the grid, of whichever nets are drawn,
-// and whether any of them stood within the pull. The impedance net is read in the
-// pointer's own figures; the second net is painted half a turn round the same
-// disk, which is a reflection through its centre and so leaves distances as it
-// found them. That net's crossing is therefore looked for as the mirrored place,
-// in the mirrored answer, rather than by a second search worked out for curves
-// which are the first net's own - and the nearer of the two is what the pointer
-// is pulled to, since neither net is the one a person means by pointing.
+// snapCrossings 在所绘网格中找最近交点。阻抗网用指针坐标；导纳网绘于半圈镜像，
+// 中心反射保距，故在镜像点搜网再映回，取更近者。
 func (ch *chart) snapCrossings(g Gamma, room float64) (Gamma, bool) {
 	if !ch.props.Snap.Grid {
 		return Gamma{}, false
@@ -132,21 +99,11 @@ func (ch *chart) snapCrossings(g Gamma, room float64) (Gamma, bool) {
 	return best, found
 }
 
-// snapNet is the nearest crossing of one net, told in that net's own figures, as
-// far off it the pointer stands and whether the pull reaches that far. Which net
-// is the caller's saying: the second one is the first's ladders read as
-// conductance and susceptance, which are only the same numbers held the other way
-// about, and searching it for the impedance rungs would look for curves that are
-// drawn nowhere.
+// snapNet 在一张网内找最近交点，坐标为该网读数。admittance 为真时搜电导/电纳梯，
+// 误用阻抗环会找不存在的曲线。
 //
-// The crossing of the ring named r and the arc named x is the place z = r + jx
-// reads as, so its candidates are worked out of the values the chart was drawn
-// for rather than out of where two curves meet: the same answer, and no circle
-// solved for it. Rings are tried only as far as the pointer stands from each of
-// them, since no crossing of a ring can be nearer than the ring itself, and the
-// room left over after a closer crossing is found narrows what the next ring has
-// to be tried for. Where the axis is drawn it is tried as the reactance of none
-// at all, which is what it is and the one line every resistance ring crosses.
+// 电阻环 r 与电抗弧 x 的交即 z=r+jx，故由标号值枚举候选而非解两圆交。
+// 环只试到与指针距离；已有更近交点则缩小后续环范围。轴作 x=0 一并尝试。
 func (ch *chart) snapNet(g Gamma, room float64, admittance bool) (Gamma, float64, bool) {
 	pal, d := ch.view.pal, ch.view.disk
 	var rs, xs []float64
@@ -156,10 +113,7 @@ func (ch *chart) snapNet(g Gamma, room float64, admittance bool) (Gamma, float64
 		rs, xs = ch.resistance(pal, d), ch.reactance(pal, d)
 	}
 	if ch.props.Labels.Axis {
-		// The ladder came out of the density, which hands back a slice each
-		// time so that nobody can write through it; it is copied anyway, since
-		// what is being added is this search's own business and not the
-		// ladder's.
+		// 密度函数每次返回新 slice 仍复制一份，因追加 0 属本次搜索私货。
 		xs = append(append([]float64{}, xs...), 0)
 	}
 	var best Gamma

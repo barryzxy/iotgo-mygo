@@ -66,7 +66,7 @@ func TestTapsStopWhenMotionTurnsOff(t *testing.T) {
 	}
 }
 
-// tapped clicks view at (80, 60) and samples it mid-life.
+// 点击 (80, 60) 处的视图并对其进行中期采样。
 func tapped(t *testing.T, view func(content func()) ui.Element, cue sound.Cue, mid time.Duration) {
 	t.Helper()
 	before := baseline()

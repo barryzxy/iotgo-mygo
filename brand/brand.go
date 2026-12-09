@@ -20,7 +20,7 @@ type Brand struct {
 	ID, Name, Docs string
 }
 
-// Known lists providers hosts may drop SVGs for.
+// Known 列出providers hosts may drop SVGs for。
 var Known = []Brand{
 	{"openai", "OpenAI", "https://platform.openai.com"},
 	{"anthropic", "Anthropic", "https://docs.anthropic.com"},
@@ -48,7 +48,7 @@ func list() []string {
 	return out
 }
 
-// Names lists every bundled provider id.
+// Names 列出every bundled provider id。
 func Names() []string {
 	return slices.Clone(names)
 }

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Overline is an uppercase spaced label with cross-fading changes.
+// Overline 是an uppercase spaced label with cross-fading changes。
 //
 // 大写这一步绕不过去：ui.StringValue 是并集约束，不能直接喂给 strings.ToUpper，
 // 所以用 kit.Read 收成取值函数再交给 ui.Text——转的是值的路子，不是把信号拍成一次性的字符串。

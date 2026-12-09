@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EnergyOptions word the chart; Labels name each bar.
+// EnergyOptions 标注图表；标签为每根条形图命名。
 type EnergyOptions struct {
 	Title, Unit, Peak string
 	Labels            []string
 }
 
-// Energy charts energy use per period; hover reads a bar.
+// 能耗图表显示每个周期的能耗；将鼠标悬停在图表上即可读取条形图。
 func Energy(use []float64, o EnergyOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Energy today")
@@ -40,12 +40,12 @@ func Energy(use []float64, o EnergyOptions) ui.Element {
 	top := math.Max(use[peak], 1e-9)
 	t := ui.Untrack(c.Theme)
 	kwh := func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) }
-	// hovered is the bar under the cursor, -1 for none; the footer readout follows it.
+	// 悬停在光标下方的栏，-1 表示无；页脚读数紧随其后。
 	hovered := ui.NewSignal(-1)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		kit.CardHead("zap", o.Title, func() {
-			// A bounded chip: long labels truncate, the title keeps room.
+			// 有边界的芯片：长标签被截断，标题保留空间。
 			ui.Row().Style(s.MinWidth(0), s.MaxWidth(t.Space(40)), s.Padding(t.Space(0.25), t.Space(2)), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.12))).
 				Children(func() {
 					ui.Textf(o.Peak, o.Labels[peak]).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Warning), s.MinWidth(0), s.SingleLine(true))
@@ -86,7 +86,7 @@ func Energy(use []float64, o EnergyOptions) ui.Element {
 				}
 			})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.End), s.Padding(t.Space(2), 0, 0, 0)).Children(func() {
-				// Footer reads the hovered bar, or the whole day when nothing is under it.
+				// 页脚显示鼠标悬停的栏，或在下方没有任何内容时显示全天。
 				kit.Numeric(func() string {
 					if hv := hovered.Get(); hv >= 0 {
 						return kwh(use[hv])

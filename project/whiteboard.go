@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StickyNote is one whiteboard note at a fractional position.
+// StickyNote 是one whiteboard note at a fractional position。
 type StickyNote struct {
 	ID, Text string
 	X, Y     float64

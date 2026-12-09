@@ -15,7 +15,7 @@ type VoiceOrbOptions struct {
 	Label string
 }
 
-// VoiceOrb is an orb whose size follows a level.
+// VoiceOrb 是an orb whose size follows a level。
 func VoiceOrb(level func() float64, o VoiceOrbOptions) ui.Element {
 	c := ui.Current()
 	lv := level()

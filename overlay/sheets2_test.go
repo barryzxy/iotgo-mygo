@@ -24,13 +24,13 @@ func TestShareSheet(t *testing.T) {
 	targets := []ShareTarget{{"Mail", "mail"}, {"Messages", "message-circle"}}
 	chosen, open, changed := -1, true, 0
 	tt := ui.NewTester(func() {
-		ShareSheet("Share", "https://crychic.dev/a", targets, &chosen, &open, ShareSheetOptions{}).OnChange(func() { changed++ })
+		ShareSheet("Share", "https://iotgo-mygo.dev/a", targets, &chosen, &open, ShareSheetOptions{}).OnChange(func() { changed++ })
 	}, 500, 500)
 	settles(t, tt, "sheet")
 	before := baseline()
 	click(t, tt, "Copy link")
 	tt.Frame()
-	if tt.Clipboard() != "https://crychic.dev/a" || !tt.HasText("Copied") || changed != 1 {
+	if tt.Clipboard() != "https://iotgo-mygo.dev/a" || !tt.HasText("Copied") || changed != 1 {
 		t.Fatalf("copy: clipboard %q, changed %d, %q", tt.Clipboard(), changed, tt.Texts())
 	}
 	tt.Advance(2 * time.Second)

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Mark is a tic-tac-toe cell.
+// Mark 是a tic-tac-toe cell。
 type Mark int
 
 const (
@@ -20,7 +20,7 @@ const (
 	MarkO
 )
 
-// TicTacToeOptions word the game; Taken takes a cell and mark.
+// TicTacToeOptions 文案化game；Taken 取 a cell and mark.。
 type TicTacToeOptions struct {
 	Turn, Win, Draw, Reset, Cell, Taken string
 	Marks                               [2]string
@@ -28,7 +28,7 @@ type TicTacToeOptions struct {
 
 var lines = [8][3]int{{0, 1, 2}, {3, 4, 5}, {6, 7, 8}, {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, {0, 4, 8}, {2, 4, 6}}
 
-// TicTacToe draws its win line; cues Pop, Success.
+// TicTacToe 绘制 its win line; cues Pop, Success.。
 func TicTacToe(board *[9]Mark, o TicTacToeOptions) ui.Element {
 	c := ui.Current()
 	if board == nil {
@@ -151,7 +151,7 @@ func TicTacToe(board *[9]Mark, o TicTacToeOptions) ui.Element {
 	return root
 }
 
-// markBox draws an X or O that draws in.
+// markBox 绘制 an X or O that draws in.。
 func markBox(m Mark, ink s.Color, size float32) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -175,7 +175,7 @@ func markBox(m Mark, ink s.Color, size float32) {
 	})
 }
 
-// winner is the mark holding a line and that line.
+// winner 是the mark holding a line and that line。
 func winner(board *[9]Mark) (Mark, int) {
 	for i, l := range lines {
 		if m := board[l[0]]; m != Blank && board[l[1]] == m && board[l[2]] == m {
@@ -185,7 +185,7 @@ func winner(board *[9]Mark) (Mark, int) {
 	return Blank, -1
 }
 
-// turn is the mark about to move: X opens, so X moves on level counts.
+// turn 是the mark about to move: X opens, so X moves on level counts。
 func turn(board [9]Mark) Mark {
 	xs, os := 0, 0
 	for _, m := range board {

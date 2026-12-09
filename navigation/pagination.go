@@ -141,8 +141,8 @@ func slots(page, pages int) []int {
 	return out
 }
 
-// pop springs e from small once, as it is built: ui.Keyframes starts playing on
-// creation and holds its last value, so the button dips and settles (crychic.pop).
+// pop 在建好时把 e 从略小弹回原大。
+// ui.Keyframes 一创建就开始，并停在最后一帧。
 func pop(e ui.Element) {
 	k := ui.Keyframes([]ui.Keyframe{{At: 0, Value: 1}, {At: time.Millisecond, Value: 0.8}, {At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	e.Style(s.ScaleX(k.Get), s.ScaleY(k.Get))

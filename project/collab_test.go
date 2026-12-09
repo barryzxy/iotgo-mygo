@@ -53,9 +53,9 @@ func TestWorkload(t *testing.T) {
 }
 
 func TestProjectCard(t *testing.T) {
-	tt := ui.NewTester(padded(func() { ProjectCard("Crychic", []string{"Ana"}, 0.5, ProjectCardOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { ProjectCard("iotgo-mygo", []string{"Ana"}, 0.5, ProjectCardOptions{}) }), 500, 220)
 	settles(t, tt)
-	if !tt.HasText("Crychic") || !tt.HasText("1 member") {
+	if !tt.HasText("iotgo-mygo") || !tt.HasText("1 member") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 }
@@ -63,7 +63,7 @@ func TestProjectCard(t *testing.T) {
 func TestProjectHeader(t *testing.T) {
 	tab := "Tasks"
 	tt := ui.NewTester(padded(func() {
-		ProjectHeader("Crychic", &tab, []string{"Tasks", "Docs"}, ProjectHeaderOptions{})
+		ProjectHeader("iotgo-mygo", &tab, []string{"Tasks", "Docs"}, ProjectHeaderOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()

@@ -9,7 +9,7 @@ import (
 // ClockItemOptions set the time layout.
 type ClockItemOptions struct{ Format string }
 
-// ClockItem is a menu bar clock; it turns each minute.
+// ClockItem 是a menu bar clock; it turns each minute。
 func ClockItem(o ClockItemOptions) ui.Element {
 	def(&o.Format, "Mon Jan 2  15:04")
 	t := theme()

@@ -14,12 +14,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ProductGalleryOptions word the gallery; Item takes the number.
+// ProductGalleryOptions 文案化gallery；Item 取 the number.。
 type ProductGalleryOptions struct {
 	Item, Previous, Next string
 }
 
-// ProductGallery shows a main image over thumbnails; cue Select.
+// ProductGallery 显示a main image over thumbnails；cue Select。
 func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions) ui.Element {
 	c := ui.Current()
 	if len(images) == 0 || selected == nil || *selected < 0 || *selected >= len(images) {

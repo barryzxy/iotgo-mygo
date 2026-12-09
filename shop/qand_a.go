@@ -15,15 +15,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Question is one customer question and its answer, if any.
+// Question 是one customer question and its answer, if any。
 type Question struct {
 	Text, Answer string
 }
 
-// QandAOptions word the list; Q and A mark each pair.
+// QandAOptions 文案化list；Q and A mark each pair.。
 type QandAOptions struct{ Placeholder, Ask, Empty, None, Q, A string }
 
-// QandA lists answered questions and asks new ones; cue Send.
+// QandA 列出answered questions and asks new ones; cue Send。
 func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.Element) {
 	c := ui.Current()
 	if questions == nil || draft == nil {

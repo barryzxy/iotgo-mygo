@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MetricTileOptions word the tile; Note sits under the value.
+// MetricTileOptions 文案化tile；Note sits under the value.。
 type MetricTileOptions struct{ Icon, Note string }
 
 // MetricTile shows a value, its delta and a sparkline.

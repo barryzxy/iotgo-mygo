@@ -15,7 +15,7 @@ type StopButtonOptions struct {
 	Label string
 }
 
-// StopButton is a square stop that pulses while running.
+// StopButton 是a square stop that pulses while running。
 func StopButton(running func() bool, o StopButtonOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Stop")

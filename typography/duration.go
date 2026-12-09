@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Duration is a human duration with rolling digits.
+// Duration 是a human duration with rolling digits。
 //
 // 同 Number，走 kit.SpanValue：时长是 time.Duration，ui 没给它做并集约束，而进度、
 // 运行时长这些恰恰是每帧都在涨的信号。

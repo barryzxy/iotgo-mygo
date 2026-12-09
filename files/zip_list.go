@@ -15,7 +15,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ZipEntry is one archived file and its compressed size.
+// ZipEntry 是one archived file and its compressed size。
 type ZipEntry struct {
 	Name             string
 	Size, Compressed int64
@@ -26,7 +26,7 @@ type ZipListOptions struct {
 	Compressed, Original string
 }
 
-// ZipList lists archive entries; one opens its sizes; cue Toggle.
+// ZipList 列出archive entries; one opens its sizes; cue Toggle。
 func ZipList(label string, entries []ZipEntry, opened *int, o ZipListOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(entries) == 0 || opened == nil || *opened < -1 || *opened >= len(entries) {

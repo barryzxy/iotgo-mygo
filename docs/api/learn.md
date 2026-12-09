@@ -4,83 +4,83 @@
 
 ## 组件
 
-### `Certificate(c *ui.Context, a Award; o CertificateOptions)`
+### `Certificate(a Award; o CertificateOptions) ui.Element`
 
 Certificate shows a completion certificate with a seal.
 
-### `CourseCard(c *ui.Context, k Course; o CourseCardOptions)`
+### `CourseCard(k Course; o CourseCardOptions) ui.Element`
 
 CourseCard shows a course with its cover and progress.
 
-### `FillBlank(c *ui.Context, before string; after string; answer string; text *string; checked *bool; o FillBlankOptions)`
+### `FillBlank(before string; after string; answer string; text *string; checked *bool; o FillBlankOptions) ui.Element`
 
 FillBlank checks a typed missing word; cues Success, Error.
 
-### `Flashcard(c *ui.Context, front string; back string; flipped *bool; o FlashcardOptions)`
+### `Flashcard(front string; back string; flipped *bool; o FlashcardOptions) ui.Element`
 
 Flashcard flips between question and answer; cue Swipe.
 
-### `Grade(c *ui.Context, score float64; o GradeOptions)`
+### `Grade(score float64; o GradeOptions) ui.Element`
 
 Grade shows a letter grade for a 0–100 score.
 
-### `HintReveal(c *ui.Context, hint string; shown *bool; o HintRevealOptions)`
+### `HintReveal(hint string; shown *bool; o HintRevealOptions) ui.Element`
 
 HintReveal keeps a hint hidden until asked; cue Open.
 
-### `Instructor(c *ui.Context, k Teacher; followed *bool; o InstructorOptions)`
+### `Instructor(k Teacher; followed *bool; o InstructorOptions) ui.Element`
 
 Instructor shows a teacher, stats and follow; cue Toggle.
 
-### `LessonPath(c *ui.Context, lessons []Lesson; picked *int; o LessonPathOptions)`
+### `LessonPath(lessons []Lesson; picked *int; o LessonPathOptions) ui.Element`
 
 LessonPath winds lessons down a path; cue Select.
 
-### `MatchPairs(c *ui.Context, pairs []Pair; order []int; matched *[]bool; o MatchPairsOptions)`
+### `MatchPairs(pairs []Pair; order []int; matched *[]bool; o MatchPairsOptions) ui.Element`
 
 MatchPairs links left to right; lines draw; cue Success.
 
-### `Notes(c *ui.Context, items []Highlight; o NotesOptions)`
+### `Notes(items []Highlight; o NotesOptions) ui.Element`
 
 Notes lists highlights, each with its note.
 
-### `OrderSteps(c *ui.Context, steps *[]string; correct []string; o OrderStepsOptions)`
+### `OrderSteps(steps *[]string; correct []string; o OrderStepsOptions) ui.Element`
 
 OrderSteps drags steps into order; cue Drop.
 
-### `Progress(c *ui.Context, modules []Module; o ProgressOptions)`
+### `Progress(modules []Module; o ProgressOptions) ui.Element`
 
 Progress shows course progress overall and by module.
 
-### `Quiz(c *ui.Context, q Question; picked *int; checked *bool; o QuizOptions)`
+### `Quiz(q Question; picked *int; checked *bool; o QuizOptions) ui.Element`
 
 Quiz picks a choice, then checks it; cues Success, Error.
 
-### `QuizResult(c *ui.Context, qs []Question; picks []int; o QuizResultOptions)`
+### `QuizResult(qs []Question; picks []int; o QuizResultOptions) ui.Element`
 
 QuizResult shows a score ring and each answer reviewed.
 
-### `Recall(c *ui.Context, due [4]string; grade *int; o RecallOptions)`
+### `Recall(due [4]string; grade *int; o RecallOptions) ui.Element`
 
 Recall grades how well a card was remembered; cue Select.
 
-### `StudyStreak(c *ui.Context, days []StudyDay; streak int; o StudyStreakOptions)`
+### `StudyStreak(days []StudyDay; streak int; o StudyStreakOptions) ui.Element`
 
 StudyStreak shows a week of study days against a goal.
 
-### `StudyTimer(c *ui.Context, sessions *int; o StudyTimerOptions)`
+### `StudyTimer(sessions *int; o StudyTimerOptions) ui.Element`
 
 StudyTimer runs focus and break, counting sessions; cue Notify.
 
-### `Syllabus(c *ui.Context, weeks []Week; open *int; o SyllabusOptions)`
+### `Syllabus(weeks []Week; open *int; o SyllabusOptions) ui.Element`
 
 Syllabus folds weeks open to their topics; cues Open, Close.
 
-### `TrueFalse(c *ui.Context, statement string; truth bool; said *Said; o TrueFalseOptions)`
+### `TrueFalse(statement string; truth bool; said *Said; o TrueFalseOptions) ui.Element`
 
 TrueFalse answers a statement once; cues Success, Error.
 
-### `Vocabulary(c *ui.Context, words []Word; open *int; o VocabularyOptions)`
+### `Vocabulary(words []Word; open *int; o VocabularyOptions) ui.Element`
 
 Vocabulary lists words; a row opens its example; cue Tap.
 

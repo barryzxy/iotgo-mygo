@@ -21,7 +21,7 @@ func settles(t *testing.T, tt *ui.Tester) {
 	tt.Advance(2 * time.Second)
 }
 
-// framePending is whether a frame or an animation is still on its way.
+// framePending 是whether a frame or an animation is still on its way。
 func framePending(tt *ui.Tester) bool { return tt.FrameRequested() || tt.Animating() }
 
 func click(t *testing.T, tt *ui.Tester, name string) {
@@ -40,7 +40,7 @@ func baseline() []sound.Cue {
 	return sound.Recent()
 }
 
-// heard lists cues played since baseline.
+// heard 列出cues played since baseline。
 func heard(before []sound.Cue) []sound.Cue {
 	after := sound.Recent()
 	if len(before) != 32 || slices.Equal(before, after) {

@@ -4,143 +4,143 @@
 
 ## 组件
 
-### `ColumnBrowser(c *ui.Context, label string; columns [][]string; selected *[]int)`
+### `ColumnBrowser(label string; columns [][]string; selected *[]int) ui.Element`
 
 ColumnBrowser shows Finder-style folder columns that slide in; cue Select.
 
-### `Compress(c *ui.Context, label string; before int64; after int64; o CompressOptions)`
+### `Compress(label string; before int64; after int64; o CompressOptions) ui.Element`
 
 Compress shows sizes before and after compression as two bars.
 
-### `Conflict(c *ui.Context, label string; mine FileItem; theirs FileItem; choice *ConflictChoice; o ConflictOptions)`
+### `Conflict(label string; mine FileItem; theirs FileItem; choice *ConflictChoice; o ConflictOptions) ui.Element`
 
 Conflict compares two copies, keeping one or both; cue Select.
 
-### `DownloadRow(c *ui.Context, item FileItem; progress float64; speed int64; opened *bool; o DownloadRowOptions)`
+### `DownloadRow(item FileItem; progress float64; speed int64; opened *bool; o DownloadRowOptions) ui.Element`
 
 DownloadRow shows progress, speed and time left; cue Success.
 
-### `Dropzone(c *ui.Context, label string; paths *[]string; o DropzoneOptions)`
+### `Dropzone(label string; paths *[]string; o DropzoneOptions) ui.Element`
 
 Dropzone takes dropped file paths; its border wakes; cue Drop.
 
-### `FileCard(c *ui.Context, item FileItem; action *FileAction; o FileCardOptions)`
+### `FileCard(item FileItem; action *FileAction; o FileCardOptions) ui.Element`
 
 FileCard shows a preview band, details and menu; it lifts.
 
-### `FileCrumbs(c *ui.Context, label string; parts []string; at *int; o FileCrumbsOptions)`
+### `FileCrumbs(label string; parts []string; at *int; o FileCrumbsOptions) ui.Element`
 
 FileCrumbs shows path crumbs with folder menus; cue Open.
 
-### `FileGrid(c *ui.Context, label string; list []FileItem; selected *int; o FileGridOptions)`
+### `FileGrid(label string; list []FileItem; selected *int; o FileGridOptions) ui.Element`
 
 FileGrid shows files as selectable icon tiles; cue Select.
 
-### `FileIcon(c *ui.Context, name string; o FileIconOptions)`
+### `FileIcon(name string; o FileIconOptions) ui.Element`
 
 FileIcon is a tile picked by extension; it swaps.
 
-### `FileList(c *ui.Context, label string; list []FileItem; selected *int; sort *FileSort; o FileListOptions)`
+### `FileList(label string; list []FileItem; selected *int; sort *FileSort; o FileListOptions) ui.Element`
 
 FileList shows file rows that sort by column; cue Select.
 
-### `FilePreview(c *ui.Context, label string; item FileItem; content string; img *ui.Bitmap; o FilePreviewOptions)`
+### `FilePreview(label string; item FileItem; content string; img *ui.Bitmap; o FilePreviewOptions) ui.Element`
 
 FilePreview shows text, an image or details by file type.
 
-### `FileSearch(c *ui.Context, label string; list []FileItem; query *string; kind *string; selected *int; o FileSearchOptions)`
+### `FileSearch(label string; list []FileItem; query *string; kind *string; selected *int; o FileSearchOptions) ui.Element`
 
 FileSearch filters files by name and type; cue Select.
 
-### `FileTags(c *ui.Context, label string; tags []string; selected *[]bool)`
+### `FileTags(label string; tags []string; selected *[]bool) ui.Element`
 
 FileTags toggles colored file tags, checked when on; cue Toggle.
 
-### `FileTypeFilter(c *ui.Context, label string; types []TypeCount; selected *int)`
+### `FileTypeFilter(label string; types []TypeCount; selected *int) ui.Element`
 
 FileTypeFilter toggles one type chip with its count; cue Toggle.
 
-### `FolderCard(c *ui.Context, name string; count int; opened *bool; o FolderCardOptions)`
+### `FolderCard(name string; count int; opened *bool; o FolderCardOptions) ui.Element`
 
 FolderCard opens a folder showing its item count; cue Open.
 
-### `ImageFiles(c *ui.Context, label string; images []ImageFile; selected *int)`
+### `ImageFiles(label string; images []ImageFile; selected *int) ui.Element`
 
 ImageFiles shows selectable thumbnails with names; cue Select.
 
-### `MoveDialog(c *ui.Context, label string; folders []string; target *int; o MoveDialogOptions)`
+### `MoveDialog(label string; folders []string; target *int; o MoveDialogOptions) ui.Element`
 
 MoveDialog chooses a target folder from a tree; cue Drop.
 
-### `NewFolder(c *ui.Context, name *string; o NewFolderOptions)`
+### `NewFolder(name *string; o NewFolderOptions) ui.Element`
 
 NewFolder names and submits a new folder; cue Pop.
 
-### `PathBar(c *ui.Context, label string; parts []string; at *int)`
+### `PathBar(label string; parts []string; at *int) ui.Element`
 
 PathBar shows the folders of a path; cue Tap.
 
-### `Permissions(c *ui.Context, label string; role *PermissionRole; o PermissionsOptions)`
+### `Permissions(label string; role *PermissionRole; o PermissionsOptions) ui.Element`
 
 Permissions picks owner, editor or viewer; cue Select.
 
-### `Properties(c *ui.Context, item FileItem; path string; kind string; created time.Time; o PropertiesOptions)`
+### `Properties(item FileItem; path string; kind string; created time.Time; o PropertiesOptions) ui.Element`
 
 Properties shows a file's size, type, dates and path.
 
-### `QuotaWarning(c *ui.Context, used int64; total int64; upgraded *bool; o QuotaWarningOptions)`
+### `QuotaWarning(used int64; total int64; upgraded *bool; o QuotaWarningOptions) ui.Element`
 
 QuotaWarning is a near-full storage banner with Upgrade; cue Warning.
 
-### `RecentFiles(c *ui.Context, label string; list []FileItem; opened *int; o RecentFilesOptions)`
+### `RecentFiles(label string; list []FileItem; opened *int; o RecentFilesOptions) ui.Element`
 
 RecentFiles lists files by when they were opened; cue Tap.
 
-### `RenameRow(c *ui.Context, name *string)`
+### `RenameRow(name *string) ui.Element`
 
 RenameRow edits a name in place and glows; cue Success.
 
-### `SelectBar(c *ui.Context, count int; action *SelectAction; o SelectBarOptions)`
+### `SelectBar(count int; action *SelectAction; o SelectBarOptions) ui.Element`
 
 SelectBar is a selection count with actions; cue Tap.
 
-### `ShareDialog(c *ui.Context, label string; people []SharePerson; link string; o ShareDialogOptions)`
+### `ShareDialog(label string; people []SharePerson; link string; o ShareDialogOptions) ui.Element`
 
 ShareDialog shows people with their roles and a copyable link.
 
-### `Starred(c *ui.Context, label string; list []FileItem; starred *[]bool; o StarredOptions)`
+### `Starred(label string; list []FileItem; starred *[]bool; o StarredOptions) ui.Element`
 
 Starred lists files with popping star toggles; cue Toggle.
 
-### `Storage(c *ui.Context, label string; parts []StoragePart; total int64; o StorageOptions)`
+### `Storage(label string; parts []StoragePart; total int64; o StorageOptions) ui.Element`
 
 Storage shows usage by type as a growing stacked bar.
 
-### `SyncRow(c *ui.Context, item FileItem; state SyncState; o SyncRowOptions)`
+### `SyncRow(item FileItem; state SyncState; o SyncRowOptions) ui.Element`
 
 SyncRow shows a file's sync state, spinning while syncing.
 
-### `Thumbs(c *ui.Context, label string; list []FileItem; zoom *float64; selected *int; o ThumbsOptions)`
+### `Thumbs(label string; list []FileItem; zoom *float64; selected *int; o ThumbsOptions) ui.Element`
 
 Thumbs shows tiles sized by a zoom slider; cue Tick.
 
-### `Trash(c *ui.Context, label string; items []FileItem; restored *int; o TrashOptions)`
+### `Trash(label string; items []FileItem; restored *int; o TrashOptions) ui.Element`
 
 Trash lists deleted items to restore; cue Success.
 
-### `UploadButtonRow(c *ui.Context, action *UploadAction; o UploadButtonRowOptions)`
+### `UploadButtonRow(action *UploadAction; o UploadButtonRowOptions) ui.Element`
 
 UploadButtonRow is Upload and a New menu; cue Open.
 
-### `UploadList(c *ui.Context, label string; uploads *[]UploadItem; o UploadListOptions)`
+### `UploadList(label string; uploads *[]UploadItem; o UploadListOptions) ui.Element`
 
 UploadList shows upload bars with cancel; cue Close.
 
-### `Versions(c *ui.Context, label string; versions []VersionItem; restored *int; o VersionsOptions)`
+### `Versions(label string; versions []VersionItem; restored *int; o VersionsOptions) ui.Element`
 
 Versions shows file versions on a rail; cue Success.
 
-### `ZipList(c *ui.Context, label string; entries []ZipEntry; opened *int; o ZipListOptions)`
+### `ZipList(label string; entries []ZipEntry; opened *int; o ZipListOptions) ui.Element`
 
 ZipList lists archive entries; one opens its sizes; cue Toggle.
 

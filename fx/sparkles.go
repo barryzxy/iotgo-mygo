@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Sparkles blinks small stars around content.
+// 闪光效果会在内容周围闪烁小星星。
 func Sparkles(content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {

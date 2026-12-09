@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DeviceShare is one device share; Icon overrides the default.
+// DeviceShare 是one device share; Icon overrides the default。
 type DeviceShare struct {
 	Kind, Icon string
 	Share      float64
 }
 
-// DevicesOptions word the card.
+// DevicesOptions 文案化card。
 type DevicesOptions struct{ Title string }
 
 // Devices shows device shares as tiles over one split bar.

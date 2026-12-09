@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CycleOptions word the ring; Period is bleeding days, default 5.
+// CycleOptions 文案化ring；Period is bleeding days, default 5.。
 type CycleOptions struct {
 	Title, Day, Next, Tomorrow string
 	Phases                     [4]string

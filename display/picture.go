@@ -8,11 +8,11 @@ import (
 
 // PictureOptions tune a Picture.
 type PictureOptions struct {
-	// Fit is Contain, Cover or FillBox.
+	// Fit 是Contain, Cover or FillBox。
 	Fit ui.Fit
 }
 
-// Picture is a rounded fading image with Fit.
+// Picture 是a rounded fading image with Fit。
 func Picture(image *ui.Bitmap, o PictureOptions) ui.Element {
 	c := ui.Current()
 	if image == nil || o.Fit < ui.Contain || o.Fit > ui.FillBox {

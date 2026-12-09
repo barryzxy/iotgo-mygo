@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CoinOptions word the coin; Count takes side and tally.
+// CoinOptions 文案化coin；Count 取 side and tally.。
 type CoinOptions struct {
 	Heads, Tails, Flip, Count string
 	Rand                      func(n int) int
 }
 
-// Coin flips a coin edge over edge; cue Pop.
+// Coin 翻转a coin edge over edge；cue Pop。
 func Coin(heads *bool, o CoinOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Flip, "Flip")

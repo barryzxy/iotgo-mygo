@@ -4,83 +4,83 @@
 
 ## 组件
 
-### `AlphaSlider(c *ui.Context, label string; value *ui.Color)`
+### `AlphaSlider(label string; value *style.Color) ui.Element`
 
 AlphaSlider sets a color's opacity over a checkered track.
 
-### `BeforeAfter(c *ui.Context, before ui.Color; after ui.Color; o BeforeAfterOptions)`
+### `BeforeAfter(before s.Color; after s.Color; o BeforeAfterOptions) ui.Element`
 
 BeforeAfter sets two swatches apart with an arrow.
 
-### `ColorBlind(c *ui.Context, colors []ui.Color; o ColorBlindOptions)`
+### `ColorBlind(colors []s.Color; o ColorBlindOptions) ui.Element`
 
 ColorBlind shows colors as color-blind eyes see them.
 
-### `ColorName(c *ui.Context, value ui.Color; names []NamedColor)`
+### `ColorName(value s.Color; names []NamedColor) ui.Element`
 
 ColorName shows the nearest of names for value; it cross-fades.
 
-### `ColorPicker(c *ui.Context, label string; value *ui.Color)`
+### `ColorPicker(label string; value *s.Color) ui.Element`
 
 ColorPicker is a color field opening MyGo's picker.
 
-### `ColorWell(c *ui.Context, label string; value *ui.Color)`
+### `ColorWell(label string; value *s.Color) ui.Element`
 
 ColorWell is a swatch button that opens MyGo's picker.
 
-### `Contrast(c *ui.Context, fg ui.Color; bg ui.Color; o ContrastOptions)`
+### `Contrast(fg style.Color; bg style.Color; o ContrastOptions) ui.Element`
 
 Contrast shows fg on bg, its ratio and marks.
 
-### `Eyedropper(c *ui.Context, label string; colors []ui.Color; value *ui.Color)`
+### `Eyedropper(label string; colors []s.Color; value *s.Color) ui.Element`
 
 Eyedropper picks a color from a strip under the pointer.
 
-### `GradientEditor(c *ui.Context, label string; stops *[]ui.GradientStop; o GradientEditorOptions)`
+### `GradientEditor(label string; stops *[]ui.GradientStop; o GradientEditorOptions) ui.Element`
 
 GradientEditor drags stops along a bar; a click adds one.
 
-### `HSLFields(c *ui.Context, label string; value *ui.Color; o HSLFieldsOptions)`
+### `HSLFields(label string; value *style.Color; o HSLFieldsOptions) ui.Element`
 
 HSLFields edits hue, saturation and lightness; the swatch follows.
 
-### `Harmony(c *ui.Context, label string; base ui.Color; value *ui.Color; o HarmonyOptions)`
+### `Harmony(label string; base s.Color; value *s.Color; o HarmonyOptions) ui.Element`
 
 Harmony offers base's complement, triad and analogous colors.
 
-### `HexField(c *ui.Context, label string; value *ui.Color; o HexFieldOptions)`
+### `HexField(label string; value *s.Color; o HexFieldOptions) ui.Element`
 
 HexField edits a color as hex beside its swatch.
 
-### `HueRing(c *ui.Context, label string; hue *float64)`
+### `HueRing(label string; hue *float64) ui.Element`
 
 HueRing sets a hue by dragging round a ring.
 
-### `OklchFields(c *ui.Context, label string; value *ui.Color; o OklchFieldsOptions)`
+### `OklchFields(label string; value *s.Color; o OklchFieldsOptions) ui.Element`
 
 OklchFields edits lightness, chroma and hue, noting sRGB's edge.
 
-### `Palette(c *ui.Context, base ui.Color; o PaletteOptions)`
+### `Palette(base s.Color; o PaletteOptions) ui.Element`
 
-Palette shows shades of base's hue; they grow in.
+Palette shows shades of base's hue; the series grows in as it appears.
 
-### `RGBFields(c *ui.Context, label string; value *ui.Color; o RGBFieldsOptions)`
+### `RGBFields(label string; value *s.Color; o RGBFieldsOptions) ui.Element`
 
 RGBFields edits red, green and blue; the swatch follows.
 
-### `RecentColors(c *ui.Context, label string; colors []ui.Color; value *ui.Color; o RecentColorsOptions)`
+### `RecentColors(label string; colors []s.Color; value *s.Color; o RecentColorsOptions) ui.Element`
 
-RecentColors shows colors newest first; a new one slides in.
+RecentColors shows colors newest first; the strip slides in as it appears.
 
-### `ShadePad(c *ui.Context, label string; value *ui.Color)`
+### `ShadePad(label string; value *style.Color) ui.Element`
 
 ShadePad sets saturation across and value up.
 
-### `SwatchGrid(c *ui.Context, label string; colors []ui.Color; value *ui.Color; o SwatchGridOptions)`
+### `SwatchGrid(label string; colors []s.Color; value *s.Color; o SwatchGridOptions) ui.Element`
 
 SwatchGrid picks one of its colors; the chosen one rings.
 
-### `ThemePreview(c *ui.Context, label string; th *ui.Theme)`
+### `ThemePreview(label string; th *ui.Theme) ui.Element`
 
 ThemePreview draws a small window in th; colors animate.
 
@@ -100,7 +100,7 @@ ThemePreview draws a small window in th; colors animate.
 
 ### `type HexFieldOptions { Invalid string (Invalid shows under text that is no hex color.) }`
 
-### `type NamedColor { Name string; Color ui.Color }`
+### `type NamedColor { Name string; Color s.Color }`
 
 ### `type OklchFieldsOptions { Names [3]string (Names label the lightness, chroma and hue inputs.); Gamut string (Gamut notes a color sRGB screens cannot show.) }`
 

@@ -12,14 +12,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SellerOptions word the card; Meta sits under the rating.
+// SellerOptions 文案化card；Meta sits under the rating.。
 type SellerOptions struct {
 	Follow, Following, Meta string
 	Verified                bool
 	Image                   *ui.Bitmap
 }
 
-// Seller shows avatar, rating and a follow pill; cue Toggle.
+// Seller 显示avatar, rating and a follow pill；cue Toggle。
 func Seller(name string, rating float64, followed *bool, o SellerOptions) ui.Element {
 	c := ui.Current()
 	if name == "" || !(rating >= 0 && rating <= 5) || followed == nil {

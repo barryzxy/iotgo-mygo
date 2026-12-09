@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RecallOptions word the prompt and the four grades.
+// RecallOptions 文案化prompt and the four grades。
 type RecallOptions struct {
 	Prompt string
 	Grades [4]string
 }
 
-// Recall grades how well a card was remembered; cue Select.
+// Recall 评定 how well a card was remembered; cue Select。
 func Recall(due [4]string, grade *int, o RecallOptions) ui.Element {
 	c := ui.Current()
 	if grade == nil || *grade < -1 || *grade > 3 {

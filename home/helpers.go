@@ -1,4 +1,4 @@
-// Package home holds smart home components.
+// Package home 放智能家居组件。
 package home
 
 import (
@@ -14,17 +14,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ---------- signal-bridge utilities (1.0 migration) ----------
+// ---------- Signal-Bridge 实用程序（1.0 迁移）----------
 
-// ptr mirrors a host pointer bidirectionally as a reactive signal.
-// Reads inside the component use sig.Get(); writes from handlers use sig.Set().
-// A 16 ms self-rescheduling timer copies host-side pointer writes back into the signal,
-// so that tests and external goroutines that mutate *p are detected within one Frame().
+// ptr 以反应式信号的形式双向镜像主机指针。
+// 在组件内读取使用 sig.Get()；从处理程序写入使用 sig.Set()。
+// 16 毫秒的自调度定时器将主机端指针写回信号，
+// 这样，在一次Frame()中就能检测到对*p进行变异的测试和外部goroutine。
 func ptr[T comparable](p *T) *ui.Signal[T] {
 	sig := ui.NewSignal(*p)
-	// signal→host: propagate component writes back to the pointer immediately.
+	// 信号→主机：立即将组件写入内容传播回指针。
 	ui.Watch(sig.Get, func(v, _ T) { *p = v })
-	// host→signal: poll the pointer every 16 ms (one frame at 60 fps).
+	// 主机→信号：每 16 毫秒轮询一次指针（60 fps 时为一帧）。
 	kit.EveryTick(func() {
 		if v := *p; v != sig.Peek() {
 			sig.Set(v)
@@ -33,15 +33,15 @@ func ptr[T comparable](p *T) *ui.Signal[T] {
 	return sig
 }
 
-// wireHover tracks hover state as a signal using the 1.0 OnHover callback.
+// wireHover 使用 1.0 OnHover 回调将悬停状态作为信号进行跟踪。
 func wireHover(e ui.Element) *ui.Signal[bool] {
 	h := ui.NewSignal(false)
 	e.OnHover(h.Set)
 	return h
 }
 
-// hostKey polls a host-derived comparable fingerprint at 16 ms intervals.
-// When the value changes the signal fires, waking ui.DynamicOn to rebuild the subtree.
+// hostKey 以 16 毫秒的间隔轮询主机派生的可比指纹。
+// 当值发生变化时，信号会触发，唤醒 ui.DynamicOn 以重建子树。
 func hostKey[T comparable](read func() T) *ui.Signal[T] {
 	k := ui.NewSignal(read())
 	kit.EveryTick(func() {
@@ -52,11 +52,11 @@ func hostKey[T comparable](read func() T) *ui.Signal[T] {
 	return k
 }
 
-// ---------- basic helpers ----------
+// ---------- 基本助手 ----------
 
-// inkOf unwraps a style.ColorValue (a plain color, function, signal or memo) into
-// a read function, because Mix and other color math only take concrete colors.
-// The Value unions carry type constraints, so they only appear in generic position.
+// inkOf 将 style.ColorValue（纯色、函数、信号或备忘录）解包为
+// 一个读取函数，因为Mix和其他颜色运算只接受具体颜色。
+// 值联合带有类型约束，因此它们仅出现在泛型位置。
 func inkOf[C style.ColorValue](v C) func() style.Color {
 	if f, ok := any(v).(func() style.Color); ok {
 		return f
@@ -81,12 +81,12 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// glyph is a Lucide icon size DIP square.
+// 字形是一个 Lucide 图标大小的 DIP 正方形。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// card is the shared arriving card surface.
+// 卡片是共享的到达卡片界面。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -101,9 +101,9 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile is a tinted icon square; lit animates the fill and text colour.
-// // mark and ink accept reactive values, so a caller can swap the icon
-// // or tint without a rebuild.
+// “图块”是一个带颜色的方形图标；“点亮”使填充色和文字颜色呈现动画效果。
+// // mark 和 ink 接受反应式值，因此调用者可以交换图标
+// // 或在不重建的情况下着色。
 func tile[M ui.StringValue, C style.ColorValue](mark M, ink C, size float32, lit func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -125,8 +125,8 @@ func tile[M ui.StringValue, C style.ColorValue](mark M, ink C, size float32, lit
 	})
 }
 
-// meter is a bar filled to share in ink; grow provides an entrance animation.
-// share accepts a binding, so a running countdown keeps the fill moving.
+// “仪表”是一个用墨水填充的条形图；“增长”提供一个入口动画。
+// share 接受 binding，运行中的倒计时会带动填充移动。
 func meter[S ui.FloatValue, C style.ColorValue](share S, ink C) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -138,18 +138,18 @@ func meter[S ui.FloatValue, C style.ColorValue](share S, ink C) ui.Element {
 		{At: 0, Value: 0},
 		{At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
 	})
-	// kit.ReadNum unwraps a plain number or a binding into one function.
+	// kit.ReadNum 将一个纯数字或绑定解包为一个函数。
 	read := kit.ReadNum(share)
 	tint := inkOf(ink)
 	w := ui.AnimateTo(func() float32 { return max(0, min(1, float32(read()))) }, ui.Smooth)
 	col := ui.AnimateColorTo(tint, ui.Snappy)
 	return bar.Draw(func(p *ui.Painter, r ui.Rect) {
-		// Paint follows no signal; the entrance and the spring ask their frames.
+		// 色彩不循迹；入口与泉水呼唤着它们的画框。
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * grow.Peek() * w.Peek(), H: r.H}, col.Peek(), 999)
 	})
 }
 
-// unique panics when items repeat or are blank.
+// 当项目重复或为空时，唯一性检查会报错。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
@@ -160,14 +160,14 @@ func unique(component string, items []string) {
 	}
 }
 
-// number groups a number for the current locale.
+// number groups 当前区域设置的数字。
 func number(n any) string {
 	c := ui.Current()
-	// Formats are attributes of the window, not of the number: read once.
+	// 格式是窗口的属性，而不是数字的属性：读取一次。
 	return i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
-// toggle is a labeled switch with a sliding knob, following the reactive on.
+// “切换”是一个带有滑动旋钮的带标签开关，位于“响应式开启”之后。
 func toggle(label string, on func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -184,14 +184,14 @@ func toggle(label string, on func() bool) ui.Element {
 	pad := t.Space(0.5)
 	return b.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		// Paint follows no signal; the knob's spring asks its own frames.
+		// 颜料不循迹；旋钮的弹簧自成一格。
 		x := pad + knob.Peek()*(r.W-r.H)
 		p.Fill(ui.Rect{X: r.X + x, Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
 
-// round is a round icon button in bg, brightening on hover.
-// label and mark accept reactive values, so a play/pause button can re-word itself in place.
+// 圆形是背景中的圆形图标按钮，鼠标悬停时会变亮。
+// label 和 mark 接受反应式值，因此播放/暂停按钮可以在原位重新显示文字。
 func round[L, M ui.StringValue](label L, mark M, size float32, bg, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -212,7 +212,7 @@ func round[L, M ui.StringValue](label L, mark M, size float32, bg, ink style.Col
 	})
 }
 
-// arc runs clockwise from a0 to a1 degrees.
+// 圆弧按顺时针方向从 a0 度到 a1 度。
 func arc(cx, cy, r, a0, a1 float32) *ui.Path {
 	var p ui.Path
 	n := max(2, int(math.Abs(float64(a1-a0))/4))
@@ -228,14 +228,14 @@ func arc(cx, cy, r, a0, a1 float32) *ui.Path {
 	return &p
 }
 
-// ring is a circle path starting at the top, clockwise.
+// ring 是从顶部顺时针的闭合圆路径。
 func ring(cx, cy, r float32) *ui.Path {
 	return arc(cx, cy, r, 0, 360).Close()
 }
 
 // ---------- countdown ----------
 
-// countdown returns a signal holding whole seconds until `until`, waking each second.
+// countdown 返回 signal，保存到 until 的整秒数，每秒唤醒一次。
 func countdown(until time.Time) *ui.Signal[int64] {
 	c := ui.Current()
 	now := c.Now()
@@ -254,7 +254,7 @@ func countdown(until time.Time) *ui.Signal[int64] {
 	return sig
 }
 
-// remaining computes whole seconds from now until until, floor at zero.
+// remaining 计算 now 到 until 的整秒，下限为 0。
 func remaining(until, now time.Time) int64 {
 	secs := until.Unix() - now.Unix()
 	if until.Nanosecond() > now.Nanosecond() {
@@ -266,7 +266,7 @@ func remaining(until, now time.Time) int64 {
 	return secs
 }
 
-// nextSec returns the duration to the next whole-second boundary before until.
+// nextSec 返回到 until 前下一整秒边界的时长。
 func nextSec(until, now time.Time) time.Duration {
 	frac := time.Duration((until.Nanosecond()-now.Nanosecond()+1e9)%1e9) * time.Nanosecond
 	if frac == 0 {

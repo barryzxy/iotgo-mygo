@@ -7,32 +7,26 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// slot is one of the chart's numbers as it is laid out: the place its centre
-// stands at, the top it is written from and the figure itself. Kept apart from
-// painting it so that a crowded ladder can be asked whether it writes one
-// figure over another, and the answer had without reading the pixels of every
-// glyph in the box.
+// slot 是图表上一个数字的布局：中心位置、顶基线与字形。
+// 与绘制分离，以便在拥挤阶梯上判断是否会叠字，而无需扫像素。
 type slot struct {
 	x, y float32
 	fig  text
 }
 
-// box is what a figure covers, written centred on its place and standing from
-// its top by its own height.
+// box 返回字形占位框：以位置为中心，自顶向下高为 ascent。
 func (s slot) box() (x0, y0, x1, y1 float32) {
 	return s.x - s.fig.width/2, s.y, s.x + s.fig.width/2, s.y + s.fig.ascent
 }
 
-// covers says whether the figure falls within the box it is given.
+// covers 判断字形是否与给定矩形相交。
 func (s slot) covers(x0, y0, x1, y1 float32) bool {
 	a, b, c, d := s.box()
 	return a < x1 && x0 < c && b < y1 && y0 < d
 }
 
-// hasRoom says whether a figure still has the gap it wants to every one laid
-// before it. Two numbers painted over one another read as a third, wrong one,
-// so a crowded ladder gives way to what was written first instead of filling
-// the band with ink.
+// hasRoom 判断新字与已排字之间是否留有 gap。叠字会变成错误第三读数，
+// 拥挤时让先写的保留，不把带子里涂满墨。
 func hasRoom(laid []slot, s slot, gap float32) bool {
 	x0, y0, x1, y1 := s.box()
 	for _, o := range laid {
@@ -43,14 +37,10 @@ func hasRoom(laid []slot, s slot, gap float32) bool {
 	return true
 }
 
-// figureGap is the least room left between two of the chart's numbers, told in
-// the size the smaller of them is written at. Half a figure of room, rather
-// than a hair, is what keeps a crowded row of them from reading as one word.
+// figureGap 是两数字间最小留白，按较小字号的一半取，以免挤成一字。
 func figureGap(pal Palette) float32 { return pal.SmallSize / 2 }
 
-// paint draws one frame of the chart: the disk and the net of rings on it,
-// the figures that name them, what the caller measured on top, and what the
-// pointer is asking for.
+// paint 绘制一帧：圆盘与网格、标号、调用方测量叠加层及指针读数。
 func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	if d.R <= 0 {
 		return
@@ -64,16 +54,12 @@ func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	if ch.props.Labels.StandingWave {
 		ch.paintWave(p, pal, d)
 	}
-	// The reading's own figures are booked first: a measurement is what a
-	// person came to the chart for, and a ring's number that would land on its
-	// ratio or its name is the one that gives way.
+	// 先预订读数相关数字：测量是看图目的；与读数或名称冲突的环标让路。
 	laid := ch.bookReading(pal, d)
 	ch.paintLabels(p, pal, d, &laid)
 
-	// A sweep that runs off the chart, as one taken through a negative
-	// resistance does, stops at the edge rather than painting over the
-	// figures round it. A point is left out of the clip altogether: it is
-	// one measurement, and its dot is read whole or not at all.
+	// 扫掠越盘（如经负电阻）在边缘截断，不压住周围数字。
+	// 单点不入 clip：一点一读，圆点要么完整要么不画。
 	p.ClipPath(face, func() {
 		for i, t := range ch.props.Traces {
 			ch.paintTrace(p, d, pal, t, i)
@@ -83,28 +69,23 @@ func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	ch.paintReadout(p, pal, d, r)
 }
 
-// strokePath strokes one path at a role's width, in its colour, in its line
-// style. Every line the chart draws that can be styled goes through here, so that
-// a style added to the palette cannot be missed by the very curve it was added
-// for, and so the floor under a width is said once: a chart asked for no stroke
-// at all is a chart whose lines have gone missing.
+// strokePath 按角色线宽、颜色与 Style 描边一条 path。
+// 可设线型的线均经此绘制；palette 增线型不会漏绘；
+// 线宽下限只在此处声明。
 func strokePath(p *ui.Painter, path *ui.Path, w float32, c s.Color, s Style) {
 	w = max(w, 0.5)
 	s.apply(path, w)
 	p.StrokePath(path, w, c)
 }
 
-// paintGrid strokes the nets the chart was asked for, the lines they are read
-// against and the edge the whole of it stops at. Each net is one path and one
-// stroke: a grid is a hundred curves, and each of them asking for a paint of
-// its own would say the same thing at a cost.
+// paintGrid 描所请求的网格、参考线及外缘。每网一条 path、一次描边，
+// 避免成百曲线各自 Stroke。
 func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 	ch.paintNet(p, pal, d, ch.resistance(pal, d), ch.reactance(pal, d),
 		pal.Ring, pal.RingWidth, StyleSolid)
 	if ch.props.Grid.Admittance {
-		// The second net is the first held the other way, which is a half turn
-		// of the same disk rather than a second set of curves to work out: a
-		// conductance is a resistance read from the short circuit end.
+		// 第二网即第一网反向持有，同盘转半圈，而非另算曲线：
+		// 电导即自短路端阅读的电阻。
 		ch.paintNet(p, pal, ch.admittanceDisk(d), ch.admittanceResistance(pal, d),
 			ch.admittanceReactance(pal, d), pal.Admittance, pal.AdmittanceWidth, pal.AdmittanceStyle)
 	}
@@ -112,8 +93,7 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 		ch.paintQuality(p, pal, d)
 	}
 
-	// The axis is the reactance of none at all, and the one line every
-	// resistance ring crosses.
+	// 轴为零电抗线，每条电阻环均与之相交。
 	if ch.props.Labels.Axis {
 		axis := &ui.Path{}
 		x0, y0 := d.at(Gamma{Re: -1})
@@ -121,8 +101,7 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 		axis.MoveTo(x0, y0).LineTo(x1, y1)
 		strokePath(p, axis.Cap(ui.ButtCap), pal.RingWidth, pal.Axis, StyleSolid)
 	}
-	// The other coordinate line is square across it, and is where a reading's
-	// phase is a quarter of a turn off the axis rather than on it.
+	// 另一坐标线与轴正交，对应相位偏离轴九十度的点。
 	if ch.props.Labels.Coordinates {
 		cross := &ui.Path{}
 		x0, y0 := d.at(Gamma{Im: -1})
@@ -136,11 +115,8 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 	p.StrokePath(edge, max(pal.EdgeWidth, 0.5), pal.Edge)
 }
 
-// paintNet strokes one family of resistance rings and one of reactance arcs, in
-// the colour it was given, at the width and in the line style it was given, on the
-// disk it was given: the impedance net and the admittance net are the same two
-// curves painted apart by half a turn, and a chart that lays one of them finer
-// than the other says which reading the disk was taken on.
+// paintNet 在指定 disk 上以给定色、线宽与 Style 绘一族电阻环与一族电抗弧。
+// 阻抗网与导纳网为同一两族曲线相差半圈；较细者标示读数取自哪一网。
 func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, c s.Color, w float32, s Style) {
 	path := &ui.Path{}
 	for _, v := range rs {
@@ -156,9 +132,7 @@ func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, 
 	strokePath(p, path, w, c, s)
 }
 
-// paintQuality strokes the arcs of equal Q, each with its own mirror under the
-// axis: the inductive half and the capacitive half of the same quality, which
-// are one circle's two ends rather than two circles.
+// paintQuality 描等 Q 弧，各含轴下镜像：同一 Q 的感性与容性半弧，同一圆的两段而非两圆。
 func (ch *chart) paintQuality(p *ui.Painter, pal Palette, d disk) {
 	path := &ui.Path{}
 	for _, q := range DefaultQ() {
@@ -172,26 +146,17 @@ func (ch *chart) paintQuality(p *ui.Painter, pal Palette, d disk) {
 	strokePath(p, path, pal.RingWidth, pal.Quality, pal.QualityStyle)
 }
 
-// admittanceDisk is the disk the second net is painted on: this one held half
-// a turn further round than the chart is being read at, so that a chart turned
-// to be read as admittance keeps its two nets a half turn apart rather than
-// laying them on each other.
+// admittanceDisk 为第二网的绘制 disk：比当前阅读朝向再转半圈，
+// 使导纳阅读时两网仍差半圈而非重叠。
 func (ch *chart) admittanceDisk(d disk) disk { return d.turned(d.rot + math.Pi) }
 
-// paintLabels writes the figures that name the grid. The resistance rings
-// are numbered above the axis, where their own crossing of it is, and the
-// reactance arcs at the end away from the open circuit, where the arc itself
-// runs out. The rim is numbered outside the edge altogether, which is the
-// room the view's margin keeps for it. Every one of them is laid against the
-// room the reading already took and the figures laid before it, since a fine
-// ladder numbers far more rings than the axis has room for.
+// paintLabels 书写命名网格的数字。电阻环标在轴上方过轴点；电抗弧标在远离开路端、
+// 弧终止处。周缘标在盘外，由视图边距留出。均避让已订读数与先排字，因密梯环数远超轴旁空间。
 func (ch *chart) paintLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot) {
 	ch.paintNetLabels(p, pal, d, laid, ch.resistance(pal, d), ch.reactance(pal, d),
 		ch.props.Labels.Resistance, ch.props.Labels.Reactance, pal.Text)
 	if ch.props.Grid.Admittance && (ch.props.Labels.Conductance || ch.props.Labels.Susceptance) {
-		// The second net's figures are in its own colour, because the two nets
-		// cross one another and a number read off the wrong one is a wrong
-		// number said confidently.
+		// 第二网标号用其专色：两网相交，错网数字会被当成正确读数。
 		ch.paintNetLabels(p, pal, ch.admittanceDisk(d), laid, ch.admittanceResistance(pal, d),
 			ch.admittanceReactance(pal, d), ch.props.Labels.Conductance,
 			ch.props.Labels.Susceptance, pal.Admittance)
@@ -204,9 +169,7 @@ func (ch *chart) paintLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot) {
 	}
 }
 
-// bookReading is the room the reading's figures take along the axis: the
-// standing-wave ratio at its own ring for every point that carries one and for
-// what the pointer is asking for, and the name the caller gave a point.
+// bookReading 沿轴预订读数占用的排版：各点 VSWR 环标、指针请求的 VSWR，以及点名。
 func (ch *chart) bookReading(pal Palette, d disk) []slot {
 	var laid []slot
 	gap := figureGap(pal)
@@ -237,11 +200,8 @@ func (ch *chart) bookReading(pal Palette, d disk) []slot {
 	return laid
 }
 
-// paintNetLabels numbers one net from the places netSlots laid it out, giving
-// way to whatever is written already: a figure that has no room left is left
-// out, and the ladder it belongs to is still drawn, since a curve nobody named
-// can be read off its neighbours while two figures on one place can be read as
-// neither.
+// paintNetLabels 按 netSlots 位置写一网标号，让位已订文字；无隙则跳过，曲线仍绘，
+// 无名曲线可邻推读，叠字则两处皆不可读。
 func (ch *chart) paintNetLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot,
 	rs, xs []float64, numberRings, numberArcs bool, c s.Color) {
 	gap := figureGap(pal)
@@ -254,11 +214,8 @@ func (ch *chart) paintNetLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot
 	}
 }
 
-// netSlots lays one net's figures out: the rings where they cross the axis on
-// the way out to the short circuit, the arcs at the end of their own curve.
-// Kept apart from painting them so that a crowded ladder can be asked which of
-// its numbers have room and which do not, without going through the pixels of
-// every glyph in the box.
+// netSlots 布局一网标号：环在朝短路端过轴处，弧在自身曲线末端。
+// 与绘制分离，拥挤时可判哪些数字有隙，无需遍历盒内像素。
 func netSlots(d disk, pal Palette, rs, xs []float64, numberRings, numberArcs bool) []slot {
 	var out []slot
 	if numberRings {
@@ -278,16 +235,13 @@ func netSlots(d disk, pal Palette, rs, xs []float64, numberRings, numberArcs boo
 	return out
 }
 
-// paintQualityLabels writes each quality at the top of its own arc, which is
-// the one place on it a figure is clear of the arc it belongs to and of the
-// axis every other figure of the chart is read against.
+// paintQualityLabels 在各 Q 弧顶端写标号，远离本弧与他标共用的轴。
 func (ch *chart) paintQualityLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot) {
 	gap := figureGap(pal)
 	for _, q := range DefaultQ() {
 		t := shapeText(formatValue(q), pal.SmallSize)
 		x, y := d.at(QLabel(q))
-		// Written right-aligned at x+t.width, which is the same place as
-		// centred half a figure further out.
+		// 锚于 x+t.width 右对齐，等同外移半字宽后居中。
 		s := slot{x: x + t.width/2, y: y - t.ascent/2, fig: t}
 		if !hasRoom(*laid, s, gap) {
 			continue
@@ -297,9 +251,7 @@ func (ch *chart) paintQualityLabels(p *ui.Painter, pal Palette, d disk, laid *[]
 	}
 }
 
-// paintTrace joins a sweep's measurements with a line, breaking it wherever
-// one of them is off the chart: a gap in a sweep says the reading was not a
-// place on the chart, which a line drawn through it would hide.
+// paintTrace 用线段连接扫掠点，离盘即断线；空隙表示该读数不在盘上，连线会掩盖此意。
 func (ch *chart) paintTrace(p *ui.Painter, d disk, pal Palette, t Trace, i int) {
 	pts := traceScreenPoints(d, t.Points)
 	if len(pts) < 2 {
@@ -409,9 +361,7 @@ func (ch *chart) paintTraceArrows(p *ui.Painter, pts []screenPt, c s.Color, w fl
 	for j := every; j < len(pts); j += every {
 		fillArrowhead(p, pts[j-1].x, pts[j-1].y, pts[j].x, pts[j].y, size, c)
 	}
-	// The stride rarely lands on the sweep's last reading, and the direction is
-	// worth most exactly there - it is where the sweep ended up. Skipped when the
-	// stride already marked that segment, so the same chevron is not laid twice.
+	// 步长很少落在末点，而终点方向最要紧；若步长已标该段则跳过，避免重复箭头。
 	if n := len(pts); (n-1)%every != 0 {
 		fillArrowhead(p, pts[n-2].x, pts[n-2].y, pts[n-1].x, pts[n-1].y, size, c)
 	}
@@ -432,9 +382,7 @@ func fillArrowhead(p *ui.Painter, x0, y0, x1, y1, size float32, c s.Color) {
 	p.FillPath(path, c)
 }
 
-// paintPoints holds up the measurements that are one reading each, with the
-// ring of the standing-wave ratio through them where the caller asks for it,
-// and the name the caller gave them beside them.
+// paintPoints 绘制单点测量；按需过点绘 VSWR 环，并在旁写点名。
 func (ch *chart) paintPoints(p *ui.Painter, pal Palette, d disk) {
 	for _, pt := range ch.props.Points {
 		g := FromZ(pt.Z)
@@ -455,17 +403,13 @@ func (ch *chart) paintPoints(p *ui.Painter, pal Palette, d disk) {
 		if pt.Name == "" {
 			continue
 		}
-		// The name is written where it was booked, so that the grid's own
-		// figures gave way to it rather than painting half a glyph into it.
+		// 点名写在预订位置，网格标号已让位，避免半字压入读数区。
 		s := nameSlot(d, pal, g, pt.Name)
 		s.fig.put(p, s.x, s.y, alignCentre, pal.Text)
 	}
 }
 
-// nameSlot is where a point's name is written: to the right of its mark while
-// there is room, and to the left where the chart runs out. Kept apart from
-// painting it so that booking the room and writing the figure cannot drift to
-// two different places.
+// nameSlot 返回点名排版：有余量则标在点右，近盘缘则改左侧；与绘制分离以免订位与落笔漂移。
 func nameSlot(d disk, pal Palette, g Gamma, name string) slot {
 	t := shapeText(name, pal.TextSize)
 	x, y := d.at(g)
@@ -476,27 +420,21 @@ func nameSlot(d disk, pal Palette, g Gamma, name string) slot {
 	return slot{x: x + off + t.width/2, y: y - t.ascent/2, fig: t}
 }
 
-// vswrSlot is where a standing-wave ratio is written: on the axis at its own
-// ring's crossing on the way out to the open circuit, which is the one place a
-// printed chart reads it from.
+// vswrSlot 为 VSWR 标号位置：轴上、该比圆环朝开路端过轴处，同印刷图读法。
 func vswrSlot(d disk, pal Palette, v, reach float64) slot {
 	t := shapeText(figure(v, 2), pal.SmallSize)
 	x, y := d.at(Gamma{Re: reach})
 	return slot{x: x, y: y - t.ascent - 2, fig: t}
 }
 
-// paintReadout is what the pointer or the keys are asking for: the line from
-// the matched centre out to it, the ring of its ratio through it, and the
-// figures, in the corner of the box, where there is always room for them and
-// a reading that followed the pointer would be written over the very grid it
-// is read from.
+// paintReadout 绘指针或键盘请求的读数：自匹配中心至该点的线、过点 VSWR 环，
+// 以及角隅数字，避免压在所读网格上。
 func (ch *chart) paintReadout(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	v := ch.view
 	if !v.Shown {
 		return
 	}
-	// The place itself, not the impedance it stands for: at the open circuit
-	// there are no figures to read back from, and the reading would go.
+	// 绘 Gamma 点本身，开路处无法反读阻抗，跟点走才不至于读数落空。
 	g := v.gamma
 	x, y := d.at(g)
 	paintVSWR(p, d, pal, g, pal.VSWR)
@@ -520,10 +458,7 @@ func (ch *chart) paintReadout(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	}
 }
 
-// paintVSWR rings the chart through a point and writes the ratio where its
-// ring crosses the axis on the way out to the open circuit, which is the one
-// place a printed chart reads it from. A ratio of nothing at all is a matched
-// load, which is the centre and rings nothing.
+// paintVSWR 过点画 VSWR 圆并在轴上过环处写比值；匹配负载在中心，不画环。
 func paintVSWR(p *ui.Painter, d disk, pal Palette, g Gamma, c s.Color) {
 	v := g.VSWR()
 	ring, ok := VSWRCircle(v)

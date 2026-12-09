@@ -11,7 +11,7 @@ import (
 // GlowMode 选光晕的运动方式，源自 React 系的 glow 变体。
 type GlowMode string
 
-// The halo either turns, swells, drifts hue, flows sideways, or holds.
+// 光晕会旋转、膨胀、色调漂移、横向流动或保持不变。
 const (
 	GlowRotate  GlowMode = "rotate"
 	GlowPulse   GlowMode = "pulse"

@@ -84,7 +84,7 @@ func relativeText(now, when time.Time, o RelativeTimeOptions) (string, time.Dura
 	return text, next
 }
 
-// RelativeTime is relative text updating with the clock.
+// RelativeTime 是relative text updating with the clock。
 //
 // 同 Timestamp，when 走 kit.TimeValue：事件时间本身也可能被改（推迟的工期、重排的
 // 班次），拍成一次性字符串就再也跟不上了。

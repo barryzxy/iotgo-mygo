@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Prop is one documented property.
+// Prop 是one documented property。
 type Prop struct {
 	Name, Type, Default, Text string
 	Required                  bool
 }
 
-// PropTableOptions word the table; Default formats a default.
+// PropTableOptions 文案化table；Default formats a default.。
 type PropTableOptions struct{ Title, Required, Default string }
 
-// PropTable lists props with types and defaults.
+// PropTable 列出props with types and defaults。
 func PropTable(props []Prop, o PropTableOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Props")

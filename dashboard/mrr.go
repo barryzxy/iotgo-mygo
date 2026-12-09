@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MRROptions word the card; Net takes the signed net new.
+// MRROptions 文案化card；Net 取 the signed net new.。
 type MRROptions struct{ Title, New, Expansion, Churn, Net string }
 
 // MRR shows recurring revenue split into new, expansion and churn.
@@ -70,7 +70,7 @@ func MRR(current, new, expansion, churn float64, currency string, o MRROptions) 
 	return root
 }
 
-// changeOf is green above zero, red below, else muted.
+// changeOf 是green above zero, red below, else muted。
 func changeOf(t *ui.Theme, v float64) s.Color {
 	switch {
 	case v > 0:

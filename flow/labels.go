@@ -1,14 +1,12 @@
 package flow
 
-// Labels are the words a screen reads out for assistive technology. The
-// library keeps no translator: the app hands these over with the diagram.
+// Labels 是屏幕为辅助技术读出的文案。库内无翻译器：应用随图一并提供。
 //
-// Only the words the screen itself owns are here. A node's title, its rows
-// and its tooltip come from the screen's author and are translated before
-// they are written down, so they never pass this way.
+// 仅收录屏幕自身拥有的措辞。节点标题、行与 tooltip 由作者撰写，
+// 写入前已翻译，故不经由此结构。
 type Labels struct {
-	// Off, Running, Warning, Alarm and Fault name what a tag says a part
-	// of the plant is doing; NoData is the state nothing answered for.
+	// Off、Running、Warning、Alarm、Fault 命名 tag 所报设备状态；
+	// NoData 表示没有任何应答。
 	Off     string
 	Running string
 	Warning string
@@ -22,13 +20,11 @@ type Labels struct {
 	Fit     string
 	Undo    string
 	Redo    string
-	// Minimap is the overview floated beside the canvas, named for what it
-	// pictures rather than for a button.
+	// Minimap 是画布旁浮动的总览，按所绘内容命名而非按钮名。
 	Minimap string
 }
 
-// DefaultLabels are the English words a screen falls back on when the app
-// hands over a field it left empty.
+// DefaultLabels 是应用留空字段时屏幕回退的英文措辞。
 func DefaultLabels() Labels {
 	return Labels{
 		Off: "Off", Running: "Running", Warning: "Warning",
@@ -39,8 +35,7 @@ func DefaultLabels() Labels {
 	}
 }
 
-// withDefaults fills the words the app left out, so a caller may hand over
-// only the ones it translates and keep the rest.
+// withDefaults 填补应用未提供的措辞，调用方可只翻译部分字段。
 func withDefaults(l Labels) Labels {
 	d := DefaultLabels()
 	if l.Off == "" {

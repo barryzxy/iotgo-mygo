@@ -7,38 +7,37 @@ import (
 	s "github.com/egoist/mygo/style"
 )
 
-// colorJSON carries a ui.Color as four bytes so it survives the wire without
-// the package-private wide-gamut field.
+// colorJSON 用四字节携带 ui.Color，以便在线路中存活，
+// 而不依赖包内私有的广色域字段。
 type colorJSON struct {
 	RGBA [4]uint8 `json:"rgba"`
 }
 
-// toColor snapshots the color's sRGB channels.
+// toColor 快照颜色的 sRGB 通道。
 func toColor(c s.Color) colorJSON {
 	return colorJSON{RGBA: [4]uint8{c.R, c.G, c.B, c.A}}
 }
 
-// color rebuilds a plain sRGB color from the stored channels. The channels go
-// through a constructor rather than a literal, because a literal leaves the
-// color flagged unset and an unset color is dropped where a style reads it.
+// color 从存储的通道重建普通 sRGB 颜色。通道经构造函数而非字面量，
+// 因为字面量会使颜色标记为未设置，未设置的颜色在 style 读取时会被丢弃。
 func (c colorJSON) color() s.Color {
 	return s.RGBA(c.RGBA[0], c.RGBA[1], c.RGBA[2], float32(c.RGBA[3])/255)
 }
 
-// portJSON mirrors Port; Kind and Side travel as their integer values.
+// portJSON 镜像 Port；Kind 与 Side 以整数值传输。
 type portJSON struct {
 	ID   string `json:"id"`
 	Kind int    `json:"kind"`
 	Side int    `json:"side"`
 }
 
-// fieldJSON mirrors NodeField.
+// fieldJSON 镜像 NodeField。
 type fieldJSON struct {
 	Label string `json:"label"`
 	Value string `json:"value"`
 }
 
-// nodeJSON mirrors FlowNode, dropping nothing but the undo history.
+// nodeJSON 镜像 FlowNode，仅省略撤销历史。
 type nodeJSON struct {
 	ID       string      `json:"id"`
 	Label    string      `json:"label,omitempty"`
@@ -57,7 +56,7 @@ type nodeJSON struct {
 	Fields   []fieldJSON `json:"fields,omitempty"`
 }
 
-// edgeJSON mirrors FlowEdge.
+// edgeJSON 镜像 FlowEdge。
 type edgeJSON struct {
 	From       string    `json:"from"`
 	To         string    `json:"to"`
@@ -68,15 +67,14 @@ type edgeJSON struct {
 	Color      colorJSON `json:"color"`
 }
 
-// graphJSON is the file envelope; Version gates future migrations.
+// graphJSON 是文件信封；Version 门控未来迁移。
 type graphJSON struct {
 	Version int        `json:"version"`
 	Nodes   []nodeJSON `json:"nodes"`
 	Edges   []edgeJSON `json:"edges"`
 }
 
-// SaveJSON encodes the graph's nodes and edges. The undo history is not part
-// of the document, so it is left out on purpose.
+// SaveJSON 编码图的节点与边。撤销历史不属于文档，故故意省略。
 func (g *FlowGraph) SaveJSON() ([]byte, error) {
 	out := graphJSON{Version: 1, Nodes: make([]nodeJSON, len(g.Nodes)), Edges: make([]edgeJSON, len(g.Edges))}
 	for i, n := range g.Nodes {
@@ -88,9 +86,8 @@ func (g *FlowGraph) SaveJSON() ([]byte, error) {
 	return json.MarshalIndent(out, "", "  ")
 }
 
-// LoadJSON decodes a document saved by SaveJSON into a fresh editable graph.
-// Edges naming a missing node are dropped so the canvas cannot hit an absent
-// box when it resolves their ends.
+// LoadJSON 将 SaveJSON 保存的文档解码到新的可编辑图。
+// 引用缺失节点的边会被丢弃，以免画布解析端点时碰到不存在的框。
 func LoadJSON(data []byte) (*FlowGraph, error) {
 	var in graphJSON
 	if err := json.Unmarshal(data, &in); err != nil {
@@ -110,7 +107,7 @@ func LoadJSON(data []byte) (*FlowGraph, error) {
 	return g, nil
 }
 
-// nodeToJSON projects a live node onto its wire form.
+// nodeToJSON 将活动节点投影到线路形式。
 func nodeToJSON(n FlowNode) nodeJSON {
 	out := nodeJSON{
 		ID: n.ID, Label: n.Label, Subtitle: n.Subtitle,
@@ -127,7 +124,7 @@ func nodeToJSON(n FlowNode) nodeJSON {
 	return out
 }
 
-// node rebuilds a FlowNode from its wire form.
+// node 从线路形式重建 FlowNode。
 func (n nodeJSON) node() FlowNode {
 	out := FlowNode{
 		ID: n.ID, Label: n.Label, Subtitle: n.Subtitle,
@@ -144,7 +141,7 @@ func (n nodeJSON) node() FlowNode {
 	return out
 }
 
-// edgeToJSON projects a live edge onto its wire form.
+// edgeToJSON 将活动边投影到线路形式。
 func edgeToJSON(e FlowEdge) edgeJSON {
 	return edgeJSON{
 		From: e.From, To: e.To, Label: e.Label,
@@ -153,7 +150,7 @@ func edgeToJSON(e FlowEdge) edgeJSON {
 	}
 }
 
-// edge rebuilds a FlowEdge from its wire form.
+// edge 从线路形式重建 FlowEdge。
 func (e edgeJSON) edge() FlowEdge {
 	return FlowEdge{
 		From: e.From, To: e.To, Label: e.Label,

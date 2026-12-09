@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Halftone sizes grid dots by a turning gradient behind content.
+// 半色调通过内容背后的旋转渐变来调整网格点的尺寸。
 func Halftone(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

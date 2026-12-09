@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PatternKind is the figure a Pattern repeats.
+// PatternKind是图案重复的图形。
 type PatternKind int
 
 const (
@@ -17,12 +17,12 @@ const (
 	Checks
 )
 
-// PatternOptions are a Pattern's optional knobs.
+// PatternOptions 是一个 Pattern 的可选旋钮。
 type PatternOptions struct {
 	Kind PatternKind // Stripes when zero
 }
 
-// Pattern drifts stripes or checks in theme tints behind content.
+// 图案漂移：条纹或格纹在内容后方以主题色调显示。
 func Pattern(o PatternOptions, content func()) ui.Element {
 	c := ui.Current()
 	if o.Kind != Stripes && o.Kind != Checks {

@@ -10,17 +10,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Pollutant is one reading; Value shows as given.
+// 污染物是一个读数；显示的值为给定值。
 type Pollutant struct{ Name, Value, Unit string }
 
-// AirQualityOptions word the card; Bands are good, moderate, poor, hazardous.
+// AirQualityOptions 卡片上的措辞；等级为良好、中等、差、危险。
 type AirQualityOptions struct {
 	Title, Index string
 	Bands        [4]string
 	Pollutants   []Pollutant
 }
 
-// AirQuality shows the air quality index on a ring.
+// “空气质量”在圆环上显示空气质量指数。
 func AirQuality(aqi int, o AirQualityOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Air quality")
@@ -56,7 +56,7 @@ func AirQuality(aqi int, o AirQualityOptions) ui.Element {
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(3))).Children(func() {
 			size := t.Space(26)
 			dial := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
-			// grow sweeps the ring in on mount; share settles at the index's arc.
+			// 生长将环扫入山体；共享在指数的弧线上稳定下来。
 			grow := ui.Keyframes([]ui.Keyframe{
 				{At: 0, Value: 0},
 				{At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut},

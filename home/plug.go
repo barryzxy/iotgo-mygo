@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PlugOptions word the plug; zero Today hides the day's use.
+// PlugOptions 文案化插座；Today 为 0 隐藏当日用量。
 type PlugOptions struct {
 	Room, Watts, Used, Switch string
 	Today                     float64
 }
 
-// Plug switches an outlet, showing its draw; cue Toggle.
+// Plug 开关插座并显示功率；cue Toggle。
 func Plug(name string, on *bool, watts float64, o PlugOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(name) == "" || on == nil || !(watts >= 0 && watts <= 1e5) || !(o.Today >= 0 && o.Today <= 1e6) {
@@ -32,7 +32,7 @@ func Plug(name string, on *bool, watts float64, o PlugOptions) ui.Element {
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			tile(func() string {
-				// The starting mark; lit below is the binding that follows on.
+				// 起始图标；下方 lit 是跟动的 binding。
 				if onSig.Peek() {
 					return "plug-zap"
 				}

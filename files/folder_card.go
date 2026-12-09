@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FolderCardOptions word the item count, "%d" taking it.
+// FolderCardOptions 文案化item count, "%d" taking it。
 type FolderCardOptions struct{ Item, Items string }
 
 // FolderCard opens a folder showing its item count; cue Open.

@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ChecklistItem is one editable checklist item; ID is unique.
+// ChecklistItem 是one editable checklist item; ID is unique。
 type ChecklistItem struct {
 	ID, Title string
 	Done      bool
 }
 
-// ChecklistOptions word the card; Toggle formats each box's label.
+// ChecklistOptions 文案化card；Toggle formats each box's label.。
 type ChecklistOptions struct{ Title, Count, Add, NewItem, Toggle, Empty string }
 
 // Checklist edits a checklist; cue Toggle, Pop.

@@ -6,25 +6,22 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EditorControlsOptions tunes the floating control strip.
+// EditorControlsOptions 调节浮动控制条。
 type EditorControlsOptions struct {
-	// Graph lets undo, redo, and fit roll this graph; nil hides them.
+	// Graph 供撤销、重做、适配滚动此图；nil 则隐藏它们。
 	Graph *FlowGraph
-	// Labels are the words the squares name themselves with, for a screen
-	// reader and for tests. Left alone they speak English, as the screen's own
-	// toolbar does; an app that translates hands over the same set it gives a
-	// Diagram, so one bar is not half in two languages.
+	// Labels 是方按钮自名的文案，供读屏与测试。默认英文，与屏幕工具栏一致；
+	// 应用翻译时传入与 Diagram 同一套，避免半中半英。
 	Labels Labels
-	// ZoomStep scales one click, as React Flow's default 1.2.
+	// ZoomStep 为单次点击缩放倍率，同 React Flow 默认 1.2。
 	ZoomStep float64
-	// Change runs after any button lands its camera move.
+	// Change 在任意按钮完成相机移动后运行。
 	Change func()
 }
 
-// EditorControls is a floating strip that zooms, fits, and rolls the graph.
+// EditorControls 是缩放、适配并滚动图的浮动条。
 //
-// It builds as a sibling of the NodeEditor canvas through o.Controls, so a
-// click edits shared state and the rebuild repaints the canvas in one pass.
+// 通过 o.Controls 与 NodeEditor 画布并列构建，点击编辑共享状态并一次 pass 重绘画布。
 func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -69,12 +66,10 @@ func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) 
 	return root
 }
 
-// controlBtn draws one square button that only edits shared state.
+// controlBtn 绘制仅编辑共享状态的一个方按钮。
 //
-// The glyph is what the eye gets and the
-// tip is what the screen reader and a
-// test get, since a node's Label names it for assistive technology and paints
-// nothing: a button that only sets Label is an empty square.
+// 字形给眼睛，tip 给读屏与测试；节点 Label 命名可访问性却不绘制：
+// 只设 Label 的按钮是空方块。
 func controlBtn(glyph, tip string, run func()) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

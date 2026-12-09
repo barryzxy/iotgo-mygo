@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ColorPicker is a color field opening MyGo's picker.
+// ColorPicker 是a color field opening MyGo's picker。
 func ColorPicker(label string, value *s.Color) ui.Element {
 	c := ui.Current()
 	if label == "" || value == nil {

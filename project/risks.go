@@ -16,7 +16,7 @@ type Risk struct {
 	Likelihood, Impact int
 }
 
-// RisksOptions word the card, axes and severity tags.
+// RisksOptions 文案化card, axes and severity tags。
 type RisksOptions struct{ Title, Likelihood, Impact, Low, Medium, High string }
 
 // Risks shows a likelihood by impact grid.

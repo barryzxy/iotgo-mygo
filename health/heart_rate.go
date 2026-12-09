@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HeartRateOptions word the card; Zones name resting, fat burn, cardio.
+// HeartRateOptions 文案化card；Zones name resting, fat burn, cardio.。
 type HeartRateOptions struct {
 	Title, Unit, Range string
 	Zones              [3]string

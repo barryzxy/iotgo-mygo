@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MoodDay is a past day's mood: 0–4, or -1 unrecorded.
+// MoodDay 是a past day's mood: 0–4, or -1 unrecorded。
 type MoodDay struct {
 	Label string
 	Mood  int
 }
 
-// MoodOptions word the card; Names run from awful to great.
+// MoodOptions 文案化card；Names run from awful to great.。
 type MoodOptions struct {
 	Title, Prompt string
 	Names         [5]string
@@ -23,7 +23,7 @@ type MoodOptions struct {
 
 var moodFaces = [5]string{"angry", "frown", "meh", "smile", "laugh"}
 
-// Mood picks today's mood below a week; cue Select.
+// Mood 选择today's mood below a week；cue Select。
 func Mood(week []MoodDay, mood *int, o MoodOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Mood")

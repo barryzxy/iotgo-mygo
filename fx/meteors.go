@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Meteors crosses streaks diagonally behind content.
+// 流星以对角线方向划过内容后方。
 func Meteors(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

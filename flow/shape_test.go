@@ -8,10 +8,10 @@ import (
 
 var shapeRect = ui.Rect{X: 10, Y: 20, W: 200, H: 100}
 
+// TestShapeHitsOnlyWhereItPaints 验命中区域与实绘轮廓一致。
 func TestShapeHitsOnlyWhereItPaints(t *testing.T) {
 	tri := pathFor(ShapeTriangle, shapeRect, 0)
-	// The point of a right-pointing triangle is its corner, and the box
-	// drawn around it is not the shape.
+	// 右指三角的尖在角点，外包框角不算形状内。
 	if !tri.Contains(10, 70) || !tri.Contains(110, 70) {
 		t.Error("triangle misses its back and middle")
 	}
@@ -41,9 +41,9 @@ func TestShapeHitsOnlyWhereItPaints(t *testing.T) {
 	}
 }
 
+// TestRoundedCornersAndGroupFrame 验圆角留白、零半径与超大圆角钳制。
 func TestRoundedCornersAndGroupFrame(t *testing.T) {
-	// A rounded corner keeps the point of its box bare; the same shape
-	// with no radius paints it.
+	// 圆角时框角无墨；半径 0 仍铺满矩形。
 	square := pathFor(ShapeRectRound, shapeRect, 0)
 	if !square.Contains(10.5, 20.5) {
 		t.Error("a rounded shape with no radius is not a rectangle")
@@ -55,16 +55,16 @@ func TestRoundedCornersAndGroupFrame(t *testing.T) {
 	if !round.Contains(30, 40) {
 		t.Error("a rounded corner cuts the face away")
 	}
-	// Radius past half the shorter side clamps rather than folding over.
+	// 半径超短边一半时钳制，不致自叠。
 	group := pathFor(ShapeGroup, shapeRect, 500)
 	if !group.Contains(110, 70) || !group.Contains(110, 20.5) {
 		t.Error("a clamped group frame does not fill its box")
 	}
 }
 
+// TestSymbolMapsOntoItsBox 验 symbol 按比例居中绘在框内。
 func TestSymbolMapsOntoItsBox(t *testing.T) {
-	// A 24-unit icon drawn into a taller box keeps its proportions and
-	// sits centered, so its top and bottom bands are not its own.
+	// 24 单位图标放进更高框时保持比例、上下留白不算图形。
 	n := &Node{
 		ID:     "ant",
 		Shape:  ShapePath,
@@ -76,9 +76,7 @@ func TestSymbolMapsOntoItsBox(t *testing.T) {
 	if sh.path == nil {
 		t.Fatal("a symbol's path data did not make an outline")
 	}
-	// k = 40/24, so the symbol paints y
-	// 20..60 of the box and none of it
-	// above or below.
+	// k=40/24，symbol 占 y 20..60，上下空白不可点。
 	if !sh.contains(120, 40) {
 		t.Error("symbol misses its own center")
 	}
@@ -86,33 +84,29 @@ func TestSymbolMapsOntoItsBox(t *testing.T) {
 		t.Error("symbol answers for the space left around it")
 	}
 
-	// Data that will not parse must still leave something to click.
+	// 解析失败仍留可点区域（退化为框）。
 	bad := &Node{ID: "x", Shape: ShapePath, SVG: "M 0 0 Q", SVGBox: Box{W: 24, H: 24}, Box: n.Box}
 	if got := shapeFor(bad, ui.Rect{X: 100, Y: 0, W: 40, H: 80}, 0); !got.contains(120, 40) {
 		t.Error("unparseable path data paints nothing where a box should show")
 	}
 }
 
+// TestSymbolLampSitsOnItsArt 验 symbol 上灯吸附笔画而非框角。
 func TestSymbolLampSitsOnItsArt(t *testing.T) {
-	// A lamp set on a symbol belongs to the line it lights, not to the
-	// empty corner of the box the art is drawn inside.
+	// 灯应落在所照线条上，而非图元外包空角。
 	sym, err := parseSymbol("M12 2 L12 22 M3 9 L21 9 L12 2 L3 9 M7 22 L17 22")
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The 24 units of the data twice over,
-	// so a point of it is twice as
-	// far in from the corner it is drawn at.
+	// 数据 24 单位映射加倍，点距角按 fit 缩放。
 	f := fitSymbol(Box{W: 24, H: 24}, sym.Box(), ui.Rect{W: 48, H: 48})
 
-	// Aimed beside the mast, the lamp comes back to the mast itself.
+	// 指向桅杆旁应回到桅杆本身。
 	if x, y := sym.near(f, 24, 20); !samePoint(Point{X: x, Y: y}, Point{X: 24, Y: 20}) {
 		t.Errorf("the lamp went to %v, %v, wanting the mast at 24, 20", x, y)
 	}
 
-	// Aimed at the box's top left, where the art paints nothing, it goes
-	// to the wire nearest there. The wire runs from 12,2 to 3,9 of the
-	// data, whose points answer 7x + 9y = 102 in the data's own units.
+	// 指向左上角空区，应落到最近导线（数据单位 7x+9y=102）。
 	x, y := sym.near(f, 4, 4)
 	if line := 7*x/2 + 9*y/2; line < 101.5 || line > 102.5 {
 		t.Errorf("the lamp at %v, %v is off every wire the symbol draws", x, y)
@@ -122,9 +116,9 @@ func TestSymbolLampSitsOnItsArt(t *testing.T) {
 	}
 }
 
+// TestSymbolReadsItsPathData 验 parseSymbol 读绝对/相对路径与非法数据。
 func TestSymbolReadsItsPathData(t *testing.T) {
-	// The antenna of the test's screen: a mast, a pair of dipoles and a
-	// base, written with absolute moves and lines.
+	// 测试天线：桅、偶极、底座，绝对 M/L。
 	sym, err := parseSymbol("M12 2 L12 22 M3 9 L21 9 L12 2 L3 9 M7 22 L17 22")
 	if err != nil {
 		t.Fatal(err)
@@ -133,8 +127,7 @@ func TestSymbolReadsItsPathData(t *testing.T) {
 		t.Errorf("the data covers %v", got)
 	}
 
-	// Relative commands follow the pen, and a repeated set of parameters
-	// needs no letter of its own.
+	// 相对命令跟笔走；重复参数可省略命令字。
 	rel, err := parseSymbol("m10 10 l5 5 5 -5 h-10")
 	if err != nil {
 		t.Fatal(err)
@@ -149,8 +142,7 @@ func TestSymbolReadsItsPathData(t *testing.T) {
 		t.Errorf("h-10 went to %+v, wanting the pen back where it started", last)
 	}
 
-	// A smooth curve mirrors the control point before it, and close comes
-	// back to where the subpath began.
+	// 平滑曲线镜像前控制点；Z 闭合子路径。
 	curve, err := parseSymbol("M0 0 Q5 10 10 0 T20 0 Z")
 	if err != nil {
 		t.Fatal(err)
@@ -172,6 +164,7 @@ func TestSymbolReadsItsPathData(t *testing.T) {
 	}
 }
 
+// TestPathDataParsedOnce 验同一路径数据 symbolPath 只解析一次（缓存）。
 func TestPathDataParsedOnce(t *testing.T) {
 	const d = "M0 0 L10 10"
 	first, second := symbolPath(d), symbolPath(d)

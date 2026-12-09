@@ -153,10 +153,10 @@ func TestNoteErrLogsChanges(t *testing.T) {
 		want string
 	}{
 		{nil, ""},
-		{down, "level=WARN msg=\"crychic: sound output unavailable\" err=\"no device\""},
+		{down, "level=WARN msg=\"iotgo-mygo: sound output unavailable\" err=\"no device\""},
 		{down, ""},
-		{other, "level=WARN msg=\"crychic: sound output unavailable\" err=\"device lost\""},
-		{nil, "level=INFO msg=\"crychic: sound output back\""},
+		{other, "level=WARN msg=\"iotgo-mygo: sound output unavailable\" err=\"device lost\""},
+		{nil, "level=INFO msg=\"iotgo-mygo: sound output back\""},
 		{nil, ""},
 	}
 	var last error

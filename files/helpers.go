@@ -1,4 +1,4 @@
-// Package files holds file management components.
+// Package files 放file management components。
 package files
 
 import (
@@ -22,7 +22,7 @@ type FileItem struct {
 	Size     int64
 	Modified time.Time
 	Dir      bool
-	// Path is the folder holding it, when shown.
+	// Path 是the folder holding it, when shown。
 	Path string
 }
 
@@ -32,7 +32,7 @@ func def(s *string, d string) {
 	}
 }
 
-// ptrValue mirrors a host *T in a signal so bound widgets stay reactive.
+// ptrValue 镜像 a host *T in a signal so bound widgets stay reactive.。
 // The component keeps owning the signal: the host pointer is only a view of
 // it, which is what 1.0 wants (a widget reads a signal, not a plain address).
 //
@@ -49,19 +49,19 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	return sig
 }
 
-// ptrString mirrors a host *string in a signal.
+// ptrString 镜像 a host *string in a signal.。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrBool mirrors a host *bool in a signal.
+// ptrBool 镜像 a host *bool in a signal.。
 func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrInt mirrors a host *int in a signal.
+// ptrInt 镜像 a host *int in a signal.。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// ptrFloat64 mirrors a host *float64 in a signal.
+// ptrFloat64 镜像 a host *float64 in a signal.。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
-// ptrSlice mirrors a host *[]T in a signal, comparing by element. A slice is
+// ptrSlice 镜像 a host *[]T in a signal, comparing by element. A slice is。
 // not comparable, so the signal needs its own equality; a host that replaces
 // the backing array (append, slices.Delete) is then seen as a change, while a
 // write through the old array is not - which is why the components here always
@@ -82,10 +82,10 @@ func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	return sig
 }
 
-// ptrIntSlice mirrors a host *[]int in a signal.
+// ptrIntSlice 镜像 a host *[]int in a signal.。
 func ptrIntSlice(ptr *[]int) *ui.Signal[[]int] { return ptrSlice(ptr, "int slice") }
 
-// ptrBoolSlice mirrors a host *[]bool in a signal.
+// ptrBoolSlice 镜像 a host *[]bool in a signal.。
 func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] { return ptrSlice(ptr, "bool slice") }
 
 func unit(v bool) float32 {
@@ -147,7 +147,7 @@ func itemGlyph(f FileItem) string {
 	return glyph(f.Name)
 }
 
-// kindInk is the theme color of a file's kind.
+// kindInk 是the theme color of a file's kind。
 func kindInk(t *ui.Theme, f FileItem) style.Color {
 	switch itemGlyph(f) {
 	case "folder", "file-archive":
@@ -165,7 +165,7 @@ func kindInk(t *ui.Theme, f FileItem) style.Color {
 	return t.TextMuted
 }
 
-// fileTile is a tinted square holding a file's icon.
+// fileTile 是a tinted square holding a file's icon。
 func fileTile(f FileItem, side float32) ui.Element {
 	return fileTileOf(f, func() float32 { return side })
 }
@@ -186,7 +186,7 @@ func fileTileOf(f FileItem, side func() float32) ui.Element {
 	})
 }
 
-// shortDate is the default date format of file rows.
+// shortDate 是the default date format of file rows。
 func shortDate(t time.Time) string { return t.Format("Jan 2, 2006") }
 
 // rowExit 让一行淡出退场。1.0 的退场不再是元素上的 Transition(...)，而是 s.Exit 说它
@@ -200,7 +200,7 @@ var rowExit = style.Of(
 	}),
 )
 
-// fileKey is a file's identity: its folder and name.
+// fileKey 是a file's identity: its folder and name。
 func fileKey(f FileItem) string { return fmt.Sprintf("%q %q", f.Path, f.Name) }
 
 // unique panics when two files share a folder and name.

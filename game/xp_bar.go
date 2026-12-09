@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// XPBarOptions word the bar; XP takes earned and needed.
+// XPBarOptions 文案化bar；XP 取 earned and needed.。
 type XPBarOptions struct{ Level, XP, Up string }
 
-// XPBar shows level progress; a new level plays Success.
+// XPBar 显示level progress；a new level plays Success.。
 func XPBar(level *int, xp *int64, need int64, o XPBarOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Level, "Level %d")

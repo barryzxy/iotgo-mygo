@@ -26,7 +26,7 @@ func padded(view func()) func() {
 	}
 }
 
-// rebuilt draws the padded view again, for a prop a test changed.
+// rebuilt 绘制 the padded view again, for a prop a test changed.。
 func rebuilt(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	if buildOf == nil {
@@ -57,7 +57,7 @@ func baseline() []sound.Cue {
 	return sound.Recent()
 }
 
-// heard lists cues played since baseline.
+// heard 列出cues played since baseline。
 func heard(before []sound.Cue) []sound.Cue {
 	after := sound.Recent()
 	if len(before) != 32 || slices.Equal(before, after) {

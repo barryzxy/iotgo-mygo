@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Reward is one day's prize.
+// Reward 是one day's prize。
 type Reward struct{ Icon, Amount string }
 
-// DailyRewardOptions word the calendar; Day takes a number.
+// DailyRewardOptions 文案化calendar；Day 取 a number.。
 type DailyRewardOptions struct{ Title, Day, Claim, Done, Streak string }
 
-// DailyReward shows days of rewards; claiming today's plays Success.
+// DailyReward 显示days of rewards；claiming today's plays Success.。
 func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Daily rewards")

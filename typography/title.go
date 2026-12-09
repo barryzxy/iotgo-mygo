@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Title is bold text whose changes cross-fade.
+// Title 是bold text whose changes cross-fade。
 //
 // 收 ui.StringValue 而不是 string：视图只装配一轮，传死字符串就把第一次的值钉住了，
 // 注释里那句「changes cross-fade」也就无从发生。

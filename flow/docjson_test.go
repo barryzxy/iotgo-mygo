@@ -6,12 +6,8 @@ import (
 	"testing"
 )
 
-// A screen is data, so the one written out
-// and read back has to be the one
-// that went in: a symbol's path data and
-// the box it is drawn in, the place
-// on the canvas a lead starts at, the via points it turns at, the styles
-// that change something and the ones that change nothing.
+// TestDocRoundTripsThroughJSON 验画面经 JSON 写出读回与入参一致：
+// symbol 路径与框、连线起止、拐点、有效与无效样式等。
 func TestDocRoundTripsThroughJSON(t *testing.T) {
 	doc := New("Board", 640, 200).Background("#101418").
 		Node("amp", ShapeTriangle).At(10, 10, 180, 180).Title("Driver\nstage").TitleSize(14).
@@ -33,9 +29,7 @@ func TestDocRoundTripsThroughJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The names a screen is written with and the numbers its parts are put
-	// at are both in the file, which is what makes it worth sending to a
-	// plant instead of only keeping in the program.
+	// 文件名与部件坐标都进文件，才值得下发车间而非只留在程序里。
 	for _, want := range []string{`"schemaVersion": 1`, "Driver\\nstage", "M 0 0 L 24 24", `"hidden": true`} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("the file does not say %s", want)
@@ -50,11 +44,7 @@ func TestDocRoundTripsThroughJSON(t *testing.T) {
 	}
 }
 
-// A file that is not this shape, or
-// that holds a screen that could not be
-// drawn, is refused at the door: half a
-// screen read as a whole one is worse
-// than no screen.
+// TestLoadDocRefusesWhatItCannotRead 验非本格式或无法绘制的画面在入口拒绝。
 func TestLoadDocRefusesWhatItCannotRead(t *testing.T) {
 	const tiny = `{"name":"a","width":10,"height":10}`
 	for _, tc := range []struct{ name, data string }{

@@ -4,9 +4,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// editState keeps camera and gesture between frames. The exported half is
-// what the floating controls read and write; the private half belongs to
-// the pointer gestures inside NodeEditor alone.
+// editState 在帧间保存相机与手势。导出的一半供浮动控件读写；
+// 私有的一半仅属 NodeEditor 内的指针手势。
 type editState struct {
 	cam      Camera
 	sel      string
@@ -19,54 +18,48 @@ type editState struct {
 	last     Pt
 	origin   Pt
 
-	// Search holds the NodeSearch query text as a signal, which is what the
-	// field writes and the list of matches follows.
+	// Search 以 signal 保存 NodeSearch 查询文本，字段写入、匹配列表跟随。
 	Search *ui.Signal[string]
-	// edits counts the changes the canvas and the panels are built under: a
-	// 1.0 view runs once, so a move of the camera says so here.
+	// edits 计数画布与面板构建所依据的变更：1.0 视图只运行一次，相机移动在此声明。
 	edits *ui.Signal[int]
-	// Log records recent edits for DevToolsPanel, newest last.
+	// Log 为 DevToolsPanel 记录最近编辑，新者在后。
 	Log []EditorChange
-	// vw, vh cache the canvas viewport measured during Draw.
+	// vw、vh 缓存 Draw 时测得的画布视口。
 	vw, vh float64
-	// searchUp and devUp remember whether a floating panel was last up. The
-	// panels are built again with every edit, so the sound of one folding
-	// away cannot be remembered by the panel itself.
+	// searchUp、devUp 记住浮动面板上次是否展开。面板随每次编辑重建，
+	// 收起声不能由面板自身记忆。
 	searchUp bool
 	devUp    bool
 }
 
-// changed says the editor moved of its own accord, which is what builds the
-// canvas and the panels over it again.
+// changed 声明编辑器自行移动，从而再次构建其上画布与面板。
 func (st *editState) changed() {
 	st.edits.Set(st.edits.Peek() + 1)
 }
 
-// following is the count the editor's parts read as they are built, so that
-// what they show is what the last edit left.
+// following 是编辑器各部分构建时读取的计数，使其显示上次编辑留下的状态。
 func (st *editState) following() int { return st.edits.Get() }
 
-// EditorChange is one entry in the editor's change log.
+// EditorChange 是编辑器变更日志的一条。
 type EditorChange struct {
-	// Kind is the action: "add", "link", "move", "undo"...
+	// Kind 为动作："add"、"link"、"move"、"undo"…
 	Kind string
-	// Target names the node or edge the action touched.
+	// Target 命名动作触及的节点或边。
 	Target string
-	// Detail carries a short human-readable tail.
+	// Detail 带短可读尾巴。
 	Detail string
 }
 
-// Zoom reports the current camera scale.
+// Zoom 报告当前相机缩放。
 func (s *editState) Zoom() float64 { return s.cam.Zoom }
 
-// Pan reports the current screen-space pan.
+// Pan 报告当前屏幕空间平移。
 func (s *editState) Pan() (x, y float64) { return s.cam.Pan.X, s.cam.Pan.Y }
 
-// Selected is the node id the editor highlights, or "".
+// Selected 是编辑器高亮的节点 id，或 ""。
 func (s *editState) Selected() string { return s.sel }
 
-// SelectedNodes lists the whole selection, primary first. A single click
-// leaves it one long; shift-clicks grow it.
+// SelectedNodes 列出整组选中，主选在前。单击保持一项；shift 点击扩充。
 func (s *editState) SelectedNodes() []string {
 	if s.sel == "" {
 		return append([]string(nil), s.also...)
@@ -74,7 +67,7 @@ func (s *editState) SelectedNodes() []string {
 	return append([]string{s.sel}, s.also...)
 }
 
-// isSelected reports whether id is primary or an added member of the set.
+// isSelected 报告 id 是否为主选或追加成员。
 func (s *editState) isSelected(id string) bool {
 	if id == "" || id == s.sel {
 		return id != ""
@@ -87,8 +80,7 @@ func (s *editState) isSelected(id string) bool {
 	return false
 }
 
-// SelectNode makes id the selection, or toggles its membership when additive.
-// The primary slot stays populated so the toolbar keeps one anchor to hang on.
+// SelectNode 将 id 设为选中，additive 时切换其成员资格。主槽保持占用，工具栏仍有锚点。
 func (s *editState) SelectNode(g *FlowGraph, id string, additive bool) {
 	if id == "" {
 		return
@@ -119,27 +111,27 @@ func (s *editState) SelectNode(g *FlowGraph, id string, additive bool) {
 	s.also = append(s.also, id)
 }
 
-// ClearSelection empties the whole set.
+// ClearSelection 清空整组选中。
 func (s *editState) ClearSelection() { s.sel, s.also = "", nil }
 
-// zoomBy rescales around the cached viewport center and keeps the band.
+// zoomBy 绕缓存视口中心缩放并保持在允许带内。
 func (s *editState) zoomBy(factor float64) {
 	s.cam = clampZoom(s.cam.ZoomAt(factor, Pt{X: s.vw / 2, Y: s.vh / 2}))
 }
 
-// setZoom rescales to an exact level around the viewport center.
+// setZoom 绕视口中心缩放到精确级别。
 func (s *editState) setZoom(want float64) {
 	s.cam = clampZoom(s.cam.ZoomTo(want, s.vw, s.vh))
 }
 
-// pick selects a node for the editor and recenters it, as search does.
+// pick 为编辑器选中节点并重新居中，同搜索所做。
 func (s *editState) pick(g *FlowGraph, id string) {
 	s.sel, s.also = id, nil
 	s.center(g, id)
 	s.note("select", id, "focused from panel")
 }
 
-// fit frames the whole graph inside the viewport with slack.
+// fit 将整图框入视口并留余量。
 func (s *editState) fit(g *FlowGraph) {
 	if len(g.Nodes) == 0 || s.vw <= 0 {
 		return
@@ -148,7 +140,7 @@ func (s *editState) fit(g *FlowGraph) {
 	s.cam = clampZoom(s.cam.Fit(lo, hi, s.vw, s.vh, 24))
 }
 
-// center pans so the node sits at the viewport center.
+// center 平移使节点位于视口中心。
 func (s *editState) center(g *FlowGraph, id string) {
 	i := g.nodeIndex(id)
 	if i < 0 || s.vw <= 0 {
@@ -158,7 +150,7 @@ func (s *editState) center(g *FlowGraph, id string) {
 	s.cam = s.cam.CenterOn(Pt{X: n.X + n.W/2, Y: n.Y + n.H/2}, s.vw, s.vh)
 }
 
-// note appends a change log entry, keeping the last 64 like a scrollback.
+// note 追加变更日志项，像回滚一样保留最近 64 条。
 func (s *editState) note(kind, target, detail string) {
 	s.Log = append(s.Log, EditorChange{Kind: kind, Target: target, Detail: detail})
 	if len(s.Log) > 64 {
@@ -166,9 +158,8 @@ func (s *editState) note(kind, target, detail string) {
 	}
 }
 
-// newEditState is the camera and the gestures of one editor, made as the
-// editor is made: a 1.0 component holds its own state, which lasts as long as
-// the element does, and the floating panels built beside the canvas share it.
+// newEditState 是单一编辑器的相机与手势，随编辑器创建：1.0 组件自持状态，
+// 与元素同寿，画布旁浮动面板共享之。
 func newEditState() *editState {
 	return &editState{
 		cam:      Default(),

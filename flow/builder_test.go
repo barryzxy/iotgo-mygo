@@ -72,8 +72,7 @@ func TestBuilderWritesWhatItIsGiven(t *testing.T) {
 	if main.Style.Width != 6 {
 		t.Errorf("link width = %v, want the style's", main.Style.Width)
 	}
-	// A pipe that says nothing about its route goes straight: the way these
-	// screens draw a line, and so the model's zero value.
+	// 未声明路由的管线走直线：本屏画法及 model 零值。
 	if main.Route != RouteStraight {
 		t.Errorf("link route = %v, want the straight one a screen gets for asking nothing", main.Route)
 	}
@@ -81,16 +80,14 @@ func TestBuilderWritesWhatItIsGiven(t *testing.T) {
 	if lead.From.At == nil || lead.To.At == nil || lead.Route != RouteOrthogonal {
 		t.Errorf("lead = %+v, want both ends at a place on the canvas", lead)
 	}
-	// What the screen never says stays unset, so the palette answers.
+	// 画面未声明的属性保持未设置，由 palette 补全。
 	if lead.Flow != FlowNone || lead.Style.Width != 0 || osc.Style.Radius != 0 {
 		t.Error("an unset property came out as something other than nothing")
 	}
 }
 
 func TestBuilderKeepsEveryNodeItAdded(t *testing.T) {
-	// Adding a node can move the slice the builder is writing into; a
-	// title written after the tenth node once landed in the array the
-	// builder stopped looking at.
+	// 追加节点可能搬迁 builder 写入的切片；第十个之后写的标题曾落到 builder 已不再看的数组。
 	b := New("Many", 1920, 800)
 	for i := range 40 {
 		b.Node(fmt.Sprintf("n%d", i), ShapeRect).At(float32(i*10), 0, 20, 20).Title("stage")

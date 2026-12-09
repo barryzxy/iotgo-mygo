@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Percent is localized percent text with sign coloring.
+// Percent 是localized percent text with sign coloring。
 //
 // 同 Number：收 ui.FloatValue。涨跌色过去是「视图重跑时顺手算出来的」，1.0 视图不
 // 重跑，所以它也得做成绑定——否则数字滚到新档位，颜色还停在第一次那一档。

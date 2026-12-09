@@ -11,7 +11,7 @@ import (
 // AboutOptions describe the app; Format words the version.
 type AboutOptions struct{ Icon, Version, Format, Copyright, Credits string }
 
-// About is an app's about window.
+// About 是an app's about window。
 func About(app string, o AboutOptions) ui.Element {
 	def(&o.Icon, "app-window")
 	def(&o.Format, "Version %s")

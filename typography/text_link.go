@@ -43,7 +43,7 @@ func link(label, url string, external bool) ui.Element {
 	return root
 }
 
-// TextLink is a link whose underline grows on hover.
+// TextLink 是a link whose underline grows on hover。
 func TextLink(label, url string) ui.Element {
 	return link(label, url, false)
 }

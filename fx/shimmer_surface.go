@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ShimmerSurface passes a slow sheen over a surface behind content.
+// ShimmerSurface 在内容背后的表面上呈现出缓慢的光泽。
 func ShimmerSurface(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

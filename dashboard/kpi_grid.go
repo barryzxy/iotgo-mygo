@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// KPI is one tile; Icon is Lucide, Points a trend.
+// KPI 是one tile; Icon is Lucide, Points a trend。
 type KPI struct {
 	Label, Value, Delta, Icon string
 	Points                    []float64
 }
 
-// KPIGrid shows KPI tiles in two columns; values roll.
+// KPIGrid 显示KPI tiles in two columns；values roll.。
 func KPIGrid(tiles []KPI) ui.Element {
 	c := ui.Current()
 	if len(tiles) == 0 {

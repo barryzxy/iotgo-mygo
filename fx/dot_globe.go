@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DotGlobe turns a sphere of dots behind content.
+// DotGlobe 在内容后面呈现一个由点组成的球体。
 func DotGlobe(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
@@ -20,7 +20,7 @@ func DotGlobe(content func()) ui.Element {
 		turn := 2 * math.Pi * float64(phase(p, start, 20*time.Second))
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)*0.4
 		for i := range n {
-			// A Fibonacci lattice spreads points evenly.
+			// 斐波那契格点将点均匀分布。
 			y := 1 - 2*(float64(i)+0.5)/n
 			ring, a := math.Sqrt(1-y*y), 2.39996*float64(i)+turn
 			x, z := ring*math.Cos(a), ring*math.Sin(a)

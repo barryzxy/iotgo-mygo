@@ -20,13 +20,13 @@ type VersionItem struct {
 	Current    bool
 }
 
-// VersionsOptions word the versions.
+// VersionsOptions 文案化versions。
 type VersionsOptions struct {
 	Restore, Current string
 	FormatDate       func(t time.Time) string
 }
 
-// Versions shows file versions on a rail; cue Success.
+// Versions 显示file versions on a rail；cue Success。
 func Versions(label string, versions []VersionItem, restored *int, o VersionsOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(versions) == 0 || restored == nil || *restored < -1 || *restored >= len(versions) {

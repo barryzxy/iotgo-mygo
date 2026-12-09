@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// field colors Cell-sized cells A, B, C by three sines.
+// 场颜色单元格大小的单元格 A、B、C 由三个正弦函数表示。
 var field = shader.MustCompile(`package main
 
 var A vec4
@@ -26,7 +26,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 }
 `)
 
-// Plasma colors cells by moving sine fields behind content.
+// 等离子体通过将正弦场移至内容后面来为单元格着色。
 func Plasma(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

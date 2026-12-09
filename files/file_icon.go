@@ -11,11 +11,11 @@ import (
 
 // FileIconOptions size a FileIcon.
 type FileIconOptions struct {
-	// Size is the tile's side; zero gives the default.
+	// Size 是the tile's side; zero gives the default。
 	Size float32
 }
 
-// FileIcon is a tile picked by extension; it swaps.
+// FileIcon 是a tile picked by extension; it swaps。
 func FileIcon(name string, o FileIconOptions) ui.Element {
 	c := ui.Current()
 	if name == "" {

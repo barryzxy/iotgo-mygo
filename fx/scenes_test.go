@@ -43,7 +43,7 @@ func TestScenesMove(t *testing.T) {
 	}
 }
 
-// checkScene checks the loop, the box and reduced motion.
+// checkScene 检查循环、方框和减少动画效果。
 func checkScene(t *testing.T, name, box string, view func() ui.Element) {
 	t.Helper()
 	tt := ui.NewTester(func() {
@@ -58,7 +58,7 @@ func checkScene(t *testing.T, name, box string, view func() ui.Element) {
 	}
 	moves(t, tt, name)
 	r := find(t, tt, box)
-	// One pixel more holds the antialiased edge.
+	// 多一个像素可以容纳抗锯齿边缘。
 	r = ui.Rect{X: r.X - 1, Y: r.Y - 1, W: r.W + 2, H: r.H + 2}
 	if out := ink(tt, ui.Rect{W: 300, H: 220}) - ink(tt, r); out != 0 {
 		t.Errorf("%s paints %d pixels outside its box", name, out)

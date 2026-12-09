@@ -4,83 +4,67 @@
 
 ## 组件
 
-### `ActivityRings(c *ui.Context, rings [3]Ring; o ActivityRingsOptions)`
+### `ActivityRings(rings [3]Ring; o ActivityRingsOptions) ui.Element`
 
 ActivityRings closes three nested rings toward their goals.
 
-### `BMI(c *ui.Context, kg float64; meters float64; o BMIOptions)`
+### `BMI(kg float64; meters float64; o BMIOptions) ui.Element`
 
 BMI places body mass index on a 15–40 band scale.
 
-### `BodyMap(c *ui.Context, region *int; o BodyMapOptions)`
+### `BodyMap(region *int; o BodyMapOptions) ui.Element`
 
 BodyMap picks a region on a front-facing figure; cue Select.
 
-### `Breathe(c *ui.Context, running *bool; o BreatheOptions)`
+### `Breathe(running *bool; o BreatheOptions) ui.Element`
 
 Breathe grows and shrinks a circle with breath; cue Tap.
 
-### `Calories(c *ui.Context, eaten int; burned int; goal int; o CaloriesOptions)`
-
-Calories rings what is left after eaten and burned.
-
-### `Cycle(c *ui.Context, day int; length int; o CycleOptions)`
-
-Cycle marks today on a ring of the cycle's days.
-
-### `GoalStreak(c *ui.Context, days []bool; o GoalStreakOptions)`
+### `GoalStreak(days []bool; o GoalStreakOptions) ui.Element`
 
 GoalStreak counts days in a row a goal was met.
 
-### `Habits(c *ui.Context, habits []string; days []string; done *[][]bool; o HabitsOptions)`
+### `Habits(habits []string; days []string; done *[][]bool; o HabitsOptions) ui.Element`
 
 Habits toggles habits by day with streaks; cue Toggle.
 
-### `HeartRate(c *ui.Context, bpm int; samples []int; o HeartRateOptions)`
-
-HeartRate beats at bpm over a line of recent samples.
-
-### `Intervals(c *ui.Context, work time.Duration; rest time.Duration; rounds int; o IntervalsOptions)`
+### `Intervals(work time.Duration; rest time.Duration; rounds int; o IntervalsOptions) ui.Element`
 
 Intervals alternates work and rest for rounds; cue Notify.
 
-### `Macros(c *ui.Context, macros [3]Macro; o MacrosOptions)`
+### `Macros(macros [3]Macro; o MacrosOptions) ui.Element`
 
 Macros shows protein, carbs and fat with an energy split.
 
-### `Meal(c *ui.Context, d Dish; o MealOptions)`
+### `Meal(d Dish; o MealOptions) ui.Element`
 
 Meal shows a meal with its photo, energy and nutrients.
 
-### `Medication(c *ui.Context, doses *[]Dose; o MedicationOptions)`
+### `Medication(doses *[]Dose; o MedicationOptions) ui.Element`
 
 Medication lists doses with taken marks; cue Toggle.
 
-### `Mood(c *ui.Context, week []MoodDay; mood *int; o MoodOptions)`
+### `Mood(week []MoodDay; mood *int; o MoodOptions) ui.Element`
 
 Mood picks today's mood below a week; cue Select.
 
-### `Sleep(c *ui.Context, spans []SleepSpan; o SleepOptions)`
+### `Sleep(spans []SleepSpan; o SleepOptions) ui.Element`
 
 Sleep draws the night's stages as stepped bars.
 
-### `Steps(c *ui.Context, steps int; goal int; o StepsOptions)`
-
-Steps shows a step count toward a daily goal.
-
-### `Vitals(c *ui.Context, vitals []Vital; o VitalsOptions)`
+### `Vitals(vitals []Vital; o VitalsOptions) ui.Element`
 
 Vitals lays readings out as tiles marked by range.
 
-### `Water(c *ui.Context, glasses *int; goal int; o WaterOptions)`
+### `Water(glasses *int; goal int; o WaterOptions) ui.Element`
 
 Water fills glasses toward a goal; cue Pop.
 
-### `Weight(c *ui.Context, points []WeightPoint; o WeightOptions)`
+### `Weight(points []WeightPoint; o WeightOptions) ui.Element`
 
 Weight draws a weight trend with its change and goal.
 
-### `Workout(c *ui.Context, s Session; o WorkoutOptions)`
+### `Workout(s Session; o WorkoutOptions) ui.Element`
 
 Workout shows a finished workout with its stats.
 

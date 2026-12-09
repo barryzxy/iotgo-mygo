@@ -203,7 +203,7 @@ func TestC50CopyOverrides(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	card := ui.NewTester(padded(func() {
-		ProjectCard("Crychic", []string{"Ana", "Ben"}, 0.5, ProjectCardOptions{Members: "%d people"})
+		ProjectCard("iotgo-mygo", []string{"Ana", "Ben"}, 0.5, ProjectCardOptions{Members: "%d people"})
 	}), 500, 220)
 	if !card.HasText("2 people") {
 		t.Errorf("texts %q", card.Texts())

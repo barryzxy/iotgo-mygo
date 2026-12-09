@@ -5,29 +5,23 @@ import (
 	"encoding/json"
 )
 
-// DefaultHistory is how many states an editor remembers. A state is a screen
-// as its own file, which is small next to what an archive keeps, but nobody
-// means to step back a hundred times.
+// DefaultHistory 是编辑器记忆的状态数。一状态即画面自有文件，比归档小得多，
+// 但没人打算退一百步。
 const DefaultHistory = 64
 
-// ResetHistory starts a screen's undo stack, seeded with the screen as it
-// stands. An app calls it on taking a screen onto its editing page, so
-// the first undo returns to what was opened rather than to nothing.
+// ResetHistory 启动画面的撤销栈，以当前画面为种子。应用把画面接到编辑页时调用，
+// 使首次撤销回到打开时而非空。
 //
-// The name says which Reset it is: FlowGraph.Reset seeds a graph, and a Doc
-// with its contents cleared is a different thing entirely.
+// 名称标明是哪种 Reset：FlowGraph.Reset 播种图，清空内容的 Doc 完全不同。
 func (d *Doc) ResetHistory(limit int) {
 	d.hist = NewHistory[[]byte](limit)
 	d.hist.Push(d.snapshot())
 }
 
-// Commit records the screen as it now stands, so the author can come back to
-// it. Call it after a change, not before: a stack of states has no words
-// for a change that never happened, and an app that snapshotted first had to
-// take the snapshot back when it turned out the change was nothing.
+// Commit 记录画面现状，供作者退回。应在变更之后调用，而非之前：
+// 状态栈无法描述未发生的变更；先快照的应用在变更落空时须收回快照。
 //
-// A screen with no stack yet gets one holding only this state, which is what
-// an app that forgot to seed it still deserves.
+// 尚无栈的画面会得到仅含此状态的栈，忘记播种的应用仍应得到。
 func (d *Doc) Commit() {
 	if d.hist == nil {
 		d.ResetHistory(DefaultHistory)
@@ -40,28 +34,27 @@ func (d *Doc) Commit() {
 	d.hist.Push(next)
 }
 
-// CanUndo reports whether an earlier state of the screen is waiting.
+// CanUndo 报告是否有更早的画面状态等待。
 func (d *Doc) CanUndo() bool { return d.hist != nil && d.hist.CanUndo() }
 
-// CanRedo reports whether a state the author stepped back from is waiting.
+// CanRedo 报告是否有作者刚退过的状态等待。
 func (d *Doc) CanRedo() bool { return d.hist != nil && d.hist.CanRedo() }
 
-// Undo rolls the screen back one state and reports whether it did.
+// Undo 将画面回退一步并报告是否成功。
 func (d *Doc) Undo() bool {
 	if !d.CanUndo() {
 		return false
 	}
 	state := d.hist.Undo()
 	if !d.restore(state) {
-		// The screen stayed where it was, so the stack must too, or the next
-		// undo would step back from a state nobody is looking at.
+		// 画面未动，栈亦须不动，否则下次 undo 会从无人查看的状态再退。
 		d.hist.Redo()
 		return false
 	}
 	return true
 }
 
-// Redo reapplies one rolled-back state and reports whether it did.
+// Redo 重新应用一步回滚状态并报告是否成功。
 func (d *Doc) Redo() bool {
 	if !d.CanRedo() {
 		return false
@@ -74,9 +67,8 @@ func (d *Doc) Redo() bool {
 	return true
 }
 
-// snapshot is the screen as its own file, or nothing when it cannot be
-// written. A screen that will not write has no states to remember, and the
-// author finds that out when saving rather than from a half undo.
+// snapshot 是画面自有文件，写不出则为空。写不出的画面没有可记状态，
+// 作者在保存时发现，而非从半途 undo 得知。
 func (d *Doc) snapshot() []byte {
 	b, err := d.JSON()
 	if err != nil {
@@ -85,11 +77,8 @@ func (d *Doc) snapshot() []byte {
 	return b
 }
 
-// restore puts a snapshot back onto the screen it came from, in the same
-// document the app is holding. Validate is read past on purpose: a screen
-// caught between two edits is often invalid, and stepping back through one is
-// what an undo is for. The swap leaves the stack alone: it is the road
-// rather than one of the states along it.
+// restore 将快照放回其来源画面，于应用持有的同一文档。故意跳过 Validate：
+// 两编辑之间的画面常无效，经其退回正是 undo 用途。交换不动栈：栈是路而非路上一态。
 func (d *Doc) restore(b []byte) bool {
 	var f docFile
 	if err := json.Unmarshal(b, &f); err != nil || f.Doc == nil {

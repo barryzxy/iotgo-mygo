@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VoteOptions word the card; Vote formats each button's label.
+// VoteOptions 文案化card；Vote formats each button's label.。
 type VoteOptions struct{ Title, Vote, Total, One, Top string }
 
 // Vote adds dot votes on cards; cue Pop.

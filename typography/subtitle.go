@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Subtitle is muted text whose changes cross-fade.
+// Subtitle 是muted text whose changes cross-fade。
 //
 // 同 Title：收 ui.StringValue，文案才跟得上信号。
 func Subtitle[V ui.StringValue](text V) ui.Element {

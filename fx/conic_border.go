@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ConicBorder rings content with a turning conic gradient.
+// ConicBorder 用旋转的锥形渐变环绕内容。
 func ConicBorder(content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrderStepsOptions word the list; Count takes placed and total.
+// OrderStepsOptions 文案化list；Count 取 placed and total.。
 type OrderStepsOptions struct{ Title, Count, Done string }
 
 // OrderSteps drags steps into order; cue Drop.

@@ -7,77 +7,47 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// zoomEase is how long the screen takes to come to a size the operator
-// asked for: long enough to see where it came from, short enough not to
-// keep them waiting for what is on the far side of it.
+// zoomEase 为画面过渡到操作员所求尺寸所用时长：够看见从哪来，又不太久挡后面的内容。
 const zoomEase = 180 * time.Millisecond
 
-// View is where an operator has a screen:
-// how large it is drawn, how far it
-// is scrolled, and what is chosen. The app keeps it, so the screen holds its
-// place over a rebuild, a page change and
-// a new Doc of the same screen. Its
-// zero value fits the screen and chooses nothing.
+// View 保存操作员对画面的掌控：绘制倍率、滚动位置与选中项。应用持有它，
+// 重建、换页或同屏新 Doc 时状态不丢。零值整屏适配且不选中任何节点。
 type View struct {
-	// Zoom is how many window DIPs one unit of the screen is drawn at. Zero
-	// asks for the whole screen at once, which is what a screen shows until
-	// the operator zooms into it.
+	// Zoom 为一画面单位占多少窗口 DIP。0 表示一次显示整屏，直至操作员放大。
 	Zoom float32
-	// Scroll is where the canvas is scrolled. The scroll container writes
-	// there as the operator wheels or trackpads, and the view writes there
-	// too while a drag pans it. It is made the first time a screen is
-	// built, so a View left zero still scrolls.
+	// Scroll 为画布滚动量。滚动容器与拖拽平移均写入；首次建屏时创建，零值 View 仍可滚动。
 	Scroll *ui.ScrollState
-	// Selected is the node the operator chose and Hovered the one the
-	// pointer is on, by their IDs. Empty names nothing.
+	// Selected 为操作员所选节点 ID，Hovered 为指针所在节点 ID。空串表示无。
 	Selected string
 	Hovered  string
 
-	// fit is the factor that shows the whole screen at the size the canvas
-	// last had, and at is the factor it was last drawn at. A build knows
-	// the size it had, not the one it
-	// is about to have, so the first frame
-	// of a screen, and every frame after a resize, is a step behind.
+	// fit 为在上次画布尺寸下显示整屏的倍率，at 为上次实际绘制倍率。构建只知已有尺寸，
+	// 不知即将尺寸，故首帧及每次 resize 后首帧滞后一帧。
 	fit, at float32
-	// want is the factor the operator asked for, and easeFrom the one the
-	// move to it started at, when it started and where it is going. The
-	// factor drawn is read from the clock rather than written to it, so a
-	// build only ever reads where the move has got to.
+	// want 为操作员所求倍率，easeFrom 为缓动起点，easeStart 为起点时刻。绘制倍率读时钟不写时钟，构建只读当前进度。
 	want, easeFrom float32
 	easeStart      time.Time
-	// reveal is the node asked to come into view, and reveals the number of
-	// asks made, so the same node asked twice is heard twice.
+	// reveal 为请求滚入视口的节点，reveals 为请求次数，同一节点问两次听两次。
 	reveal  string
 	reveals int
-	// pan is a drag in progress: where the pointer took hold of the canvas,
-	// and how far the content was scrolled then.
+	// pan 为进行中的拖拽：指针抓住画布处及当时内容滚动量。
 	pan      *Point
 	panStart Point
-	// press is where the canvas took hold of the pointer, in its own DIPs,
-	// so a release there is a pipe being chosen and a release that strayed
-	// is the end of a drag.
+	// press 为画布抓住指针处（画布 DIP），该处释放为选管，滑移释放为拖结束。
 	press *Point
-	// look is the overview being held: its moves follow the pointer instead
-	// of passing over it, until the press is let go of.
+	// look 为按住总览：移动跟随指针而非掠过，直至松开。
 	look bool
-	// keys is the screen's own element, which is what the zoom and the fit
-	// answer to while the focus sits anywhere inside this screen.
+	// keys 为画面自身元素，焦点在屏内时缩放与适配快捷键挂其上。
 	keys ui.Element
-	// moved counts what the screen did of its own accord. A 1.0 view is made
-	// once, so the parts that follow the camera, the choice and the pointer
-	// are built under this count, and a change to any of them builds them
-	// again.
+	// moved 计数画面自行变更。1.0 视图建一次，跟相机、选中与指针的部件挂此计数，任一变化则重建它们。
 	moved *ui.Signal[int]
-	// loop is the frames a zoom still on its way asks for, and nil
-	// once the screen sits where it was asked to.
+	// loop 为缓动缩放尚在途中时所要的帧循环，到位后为 nil。
 	loop *ui.FrameLoop
-	// pending says an ask is waiting for the frames to show, which is what
-	// wakes a loop that had fallen quiet.
+	// pending 表示尚有未展示的变更，用于唤醒已安静的 loop。
 	pending bool
 }
 
-// scroll is the screen's scroll state, made the first time it is needed so a
-// View left at its zero value has somewhere to write where it got to.
+// scroll 为画面滚动状态，首次需要时创建，零值 View 也有写入处。
 func (v *View) scroll() *ui.ScrollState {
 	if v.Scroll == nil {
 		v.Scroll = ui.NewScrollState()
@@ -85,7 +55,7 @@ func (v *View) scroll() *ui.ScrollState {
 	return v.Scroll
 }
 
-// tick is the count the screen's parts read to follow it.
+// tick 为屏各部跟随的变更计数。
 func (v *View) tick() *ui.Signal[int] {
 	if v.moved == nil {
 		v.moved = ui.NewSignal[int](0)
@@ -93,10 +63,7 @@ func (v *View) tick() *ui.Signal[int] {
 	return v.moved
 }
 
-// changed says the screen moved as the operator did it rather than as the app
-// asked: what is drawn over it is built again, and, while a zoom is
-// easing to the size it was asked for, the frames keep coming to show
-// where it got to.
+// changed 声明画面因操作员而非应用而移动：覆层重建；缓动缩放途中持续要帧展示进度。
 func (v *View) changed() {
 	v.pending = true
 	v.bump()
@@ -105,22 +72,16 @@ func (v *View) changed() {
 	}
 }
 
-// Refresh says the app's own data moved: the screen is built again, and so
-// asks its Resolver once more. A 1.0 view is made once, so values handed as
-// functions rather than as signals reach the canvas only when the app, which
-// knows when they changed, says so here.
+// Refresh 声明应用数据已变：重建画面并再问 Resolver。1.0 视图只建一次，函数式值须在此通知才上画布。
 func (v *View) Refresh() { v.bump() }
 
-// bump builds the screen again, which is how a 1.0 view follows a camera the
-// app moved rather than a signal it holds.
+// bump 再次构建画面，使 1.0 视图跟随应用移动的相机而非其持有的 signal。
 func (v *View) bump() {
 	t := v.tick()
 	t.Set(t.Peek() + 1)
 }
 
-// chase asks for the frames an easing zoom needs. It is made once, as the
-// screen is built, and tied to that component: the frames stop as the screen
-// goes, and Start wakes them again for the next ask.
+// chase 为缓动缩放索要帧循环，建屏时创建一次并绑组件：屏销毁则停，Start 为下次请求唤醒。
 func (v *View) chase() {
 	if v.loop != nil {
 		return
@@ -135,44 +96,37 @@ func (v *View) chase() {
 	})
 }
 
-// RevealTo asks the screen to bring that node into view, as an alarm the
-// operator has not seen is worth. The screen follows the ask and scrolls the
-// node it stands for, and asks again count for count.
+// RevealTo 请求将节点滚入视口，例如未读报警。画面跟随请求滚动对应节点，重复请求计次累计。
 func (v *View) RevealTo(id string) {
 	v.reveal, v.reveals = id, v.reveals+1
 	v.changed()
 }
 
-// Fit draws the whole screen at once again, whatever the operator zoomed to.
+// Fit 再次整屏显示，不论当前缩放到哪。
 func (v *View) Fit() {
 	v.Zoom = 0
 	v.changed()
 }
 
-// Select remembers the node chosen, over the one chosen before it.
+// Select 记住所选节点，覆盖此前选择。
 func (v *View) Select(id string) {
 	v.Selected = id
 	v.changed()
 }
 
-// SetZoom draws the screen at the factor asked for, or fits the whole of it
-// again at zero. The ask is followed rather than watched: a plain field of a
-// struct the app holds moves nothing on its own.
+// SetZoom 按所求倍率绘制，0 则再次适配整屏。跟随请求而非监视字段，结构体字段本身不驱动 UI。
 func (v *View) SetZoom(z float32) {
 	v.Zoom = z
 	v.changed()
 }
 
-// ZoomBy makes the screen larger (dir 1) or smaller (dir -1) by the step the
-// options allow, from the size it is drawn at rather than from whatever the
-// operator last asked for, so it works the same from a fitted screen.
+// ZoomBy 按 Options 步进放大（dir 1）或缩小（dir -1），基于当前绘制倍率而非上次请求，适配状态下同样有效。
 func (v *View) ZoomBy(dir float32, o ViewOptions) {
 	v.Zoom = clampViewZoom(v.at*float32(math.Pow(float64(o.step()), float64(dir))), o)
 	v.changed()
 }
 
-// scaleBy multiplies the zoom by a factor that comes as it happens, as a
-// pinch or a trackpad does, leaving a fitted screen fitted to nothing.
+// scaleBy 按实时因子（捏合、触控板）乘缩放，使适配状态失效。
 func (v *View) scaleBy(k float32, o ViewOptions) {
 	if k <= 0 {
 		return
@@ -184,10 +138,7 @@ func (v *View) scaleBy(k float32, o ViewOptions) {
 	v.changed()
 }
 
-// setZoom is the factor to draw at, given the size the canvas has, and
-// remembers the fit measured from it. A new ask starts a move from the
-// factor on the screen, which is why the factor comes from the clock of the
-// frame rather than from the ask itself.
+// setZoom 根据画布尺寸返回绘制倍率并记住 fit。新请求从屏上倍率缓动，故读帧时钟而非请求本身。
 func (v *View) setZoom(d *Doc, avail ui.Rect, o ViewOptions, now time.Time) float32 {
 	if fitZoom(d, avail) == 0 && v.at > 0 {
 		// 画布还没量到尺寸——一帧都没有的地方，或刚从重装配里出来。这时候量不
@@ -199,16 +150,12 @@ func (v *View) setZoom(d *Doc, avail ui.Rect, o ViewOptions, now time.Time) floa
 	v.fit = fitZoom(d, avail)
 	want := v.wantZoom(o)
 	if want != v.want {
-		// Only an ask is worth easing to: a fit that moved because the box
-		// the screen sits in changed (or because it is being measured for
-		// the first time) simply shows, or a screen would go on asking for
-		// the frames of an easing the clock never carries home.
+		// 仅操作员明确请求才值得缓动：因容器尺寸变或首次量测导致的 fit 变化直接显示，
+		// 否则屏会一直要时钟永远送不到的缓动帧。
 		if v.Zoom != 0 && v.at > 0 && v.want > 0 {
 			v.easeFrom, v.easeStart = v.at, now
 		} else {
-			// Nothing is on the screen yet to move from: the first size a
-			// screen is drawn at, and the size after a window was too small
-			// to measure, simply shows.
+			// 屏上尚无起点的可移动倍率：首次绘制尺寸，或窗口过小量不出时，直接显示。
 			v.easeStart = time.Time{}
 		}
 		v.want = want
@@ -223,18 +170,13 @@ func (v *View) setZoom(d *Doc, avail ui.Rect, o ViewOptions, now time.Time) floa
 		v.at = want
 		return v.at
 	}
-	// A zoom is a scale, so it eases as
-	// one does: the same share of what is
-	// left of the way in the same share
-	// of the time, and the same look for
-	// a screen made larger as for one made smaller.
+	// 缩放按缓动曲线：剩余路程同比例时间走完，放大与缩小观感一致。
 	p = 1 - math.Pow(1-p, 3)
 	v.at = v.easeFrom * float32(math.Pow(float64(want/v.easeFrom), p))
 	return v.at
 }
 
-// wantZoom is the factor to draw at: what the operator asked for, or the
-// whole screen when the ask is for nothing in particular.
+// wantZoom 为应绘制倍率：操作员所求，或无特指时整屏。
 func (v *View) wantZoom(o ViewOptions) float32 {
 	switch {
 	case v.Zoom != 0:
@@ -245,12 +187,10 @@ func (v *View) wantZoom(o ViewOptions) float32 {
 	return 1
 }
 
-// easing says the screen is still on its way to the size asked for, which
-// is how long a build keeps asking for the frames to show it in.
+// easing 报告画面仍在向所求尺寸过渡，构建据此持续要帧。
 func (v *View) easing() bool { return !v.easeStart.IsZero() }
 
-// fitZoom is the factor that draws the whole screen inside r, or zero when
-// either has no size to measure.
+// fitZoom 为在 r 内显示整屏的倍率，无可量尺寸则为 0。
 func fitZoom(d *Doc, r ui.Rect) float32 {
 	if d.Width <= 0 || d.Height <= 0 || r.W <= 0 || r.H <= 0 {
 		return 0
@@ -258,17 +198,15 @@ func fitZoom(d *Doc, r ui.Rect) float32 {
 	return min(r.W/d.Width, r.H/d.Height)
 }
 
-// clampViewZoom keeps a zoom between what the operator is allowed.
+// clampViewZoom 将缩放限制在操作员允许范围内。
 func clampViewZoom(z float32, o ViewOptions) float32 {
 	return min(max(z, o.min()), o.max())
 }
 
-// nodeRect is where a node sits on the canvas, in window DIPs.
+// nodeRect 为节点在画布上的矩形（窗口 DIP）。
 func nodeRect(b Box, zoom float32) ui.Rect {
 	return ui.Rect{X: b.X * zoom, Y: b.Y * zoom, W: b.W * zoom, H: b.H * zoom}
 }
 
-// round puts a size onto a pixel, so a
-// lamp or a line of text does not sit
-// half over one.
+// round 将尺寸对齐像素，避免灯或文字跨半像素。
 func round(v float32) float32 { return float32(math.Round(float64(v))) }

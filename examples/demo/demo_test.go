@@ -42,7 +42,7 @@ func TestLogEventInBodyQueuesInsteadOfWriting(t *testing.T) {
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		a.useCtx(c)
-		a.note("crychic: button click") // 开窗这几帧里 kit.Log 就是这么叫进来的
+		a.note("iotgo-mygo: button click") // 开窗这几帧里 kit.Log 就是这么叫进来的
 		kit.Muted("舞台")
 	}, 400, 300)
 	if got := tt.OwnedWrites(); len(got) != 0 {

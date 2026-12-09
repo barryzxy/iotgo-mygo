@@ -2,7 +2,7 @@ package smithchart
 
 import "math"
 
-// NormalizeZ divides physical R+jX by z0. z0 must be positive.
+// NormalizeZ 用 z0 除物理 R+jX 得到归一化值。z0 必须为正。
 func NormalizeZ(rOhm, xOhm, z0 float64) (Z, bool) {
 	if z0 <= 0 || !matchFinite(rOhm) || !matchFinite(xOhm) {
 		return Z{}, false
@@ -10,7 +10,7 @@ func NormalizeZ(rOhm, xOhm, z0 float64) (Z, bool) {
 	return Z{R: rOhm / z0, X: xOhm / z0}, true
 }
 
-// DenormalizeZ multiplies normalized Z by z0.
+// DenormalizeZ 将归一化 Z 乘以 z0。
 func DenormalizeZ(z Z, z0 float64) (rOhm, xOhm float64) {
 	if z0 <= 0 {
 		return math.NaN(), math.NaN()
@@ -18,7 +18,7 @@ func DenormalizeZ(z Z, z0 float64) (rOhm, xOhm float64) {
 	return z.R * z0, z.X * z0
 }
 
-// ZFromReflectCoeff maps |Γ| and phase (radians, anticlockwise from +Re) to Z.
+// ZFromReflectCoeff 由 |Γ| 与相位（弧度，自 +Re 逆时针）映射到 Z。
 func ZFromReflectCoeff(mag, phaseRad float64) Z {
 	if mag < 0 {
 		mag = 0
@@ -26,7 +26,7 @@ func ZFromReflectCoeff(mag, phaseRad float64) Z {
 	return At(phaseRad, mag).Z()
 }
 
-// GammaMagFromVSWR is |Γ| implied by a standing-wave ratio (≥ 1).
+// GammaMagFromVSWR 由驻波比（≥1）推出 |Γ|。
 func GammaMagFromVSWR(vswr float64) (float64, bool) {
 	if vswr < 1 || math.IsInf(vswr, 1) {
 		if math.IsInf(vswr, 1) {
@@ -37,8 +37,7 @@ func GammaMagFromVSWR(vswr float64) (float64, bool) {
 	return (vswr - 1) / (vswr + 1), true
 }
 
-// ZFromVSWRPhase builds Z from VSWR and reflection phase when magnitude alone
-// is what the instrument reported.
+// ZFromVSWRPhase 在仪器只报告幅度时，由 VSWR 与反射相位构造 Z。
 func ZFromVSWRPhase(vswr, phaseRad float64) (Z, bool) {
 	mag, ok := GammaMagFromVSWR(vswr)
 	if !ok {
@@ -48,8 +47,8 @@ func ZFromVSWRPhase(vswr, phaseRad float64) (Z, bool) {
 	return z, ValidLoadZ(z) || InsideUnitDisk(z)
 }
 
-// GammaMagFromPowerRatio is |Γ| from reflected and forward power (linear watts).
-// The ratio must not exceed one; pFwd must be positive.
+// GammaMagFromPowerRatio 由反射功率与入射功率（瓦特线性值）求 |Γ|。
+// 比值不得超过 1；pFwd 必须为正。
 func GammaMagFromPowerRatio(pRef, pFwd float64) (float64, bool) {
 	if pFwd <= 0 || pRef < 0 || !matchFinite(pRef) || !matchFinite(pFwd) {
 		return 0, false
@@ -61,7 +60,7 @@ func GammaMagFromPowerRatio(pRef, pFwd float64) (float64, bool) {
 	return math.Sqrt(ratio), true
 }
 
-// WattsFromDBm converts dBm to linear watts.
+// WattsFromDBm 将 dBm 转为线性瓦特。
 func WattsFromDBm(dBm float64) float64 {
 	if !matchFinite(dBm) {
 		return math.NaN()
@@ -69,9 +68,8 @@ func WattsFromDBm(dBm float64) float64 {
 	return math.Pow(10, dBm/10) / 1000
 }
 
-// ZFromForwardReflectWatts builds normalized Z from forward/reflected power,
-// reflection phase (radians), and reference z0 (ohms). Phase must come from a
-// direction-finding or bridge measurement; power alone only fixes |Γ|.
+// ZFromForwardReflectWatts 由正向/反射功率、反射相位（弧度）与参考 z0（欧姆）
+// 构造归一化 Z。相位须来自测向或桥路测量；仅靠功率只能确定 |Γ|。
 func ZFromForwardReflectWatts(pFwd, pRef, phaseRad, z0 float64) (Z, bool) {
 	mag, ok := GammaMagFromPowerRatio(pRef, pFwd)
 	if !ok {
@@ -79,19 +77,18 @@ func ZFromForwardReflectWatts(pFwd, pRef, phaseRad, z0 float64) (Z, bool) {
 	}
 	z := ZFromReflectCoeff(mag, phaseRad)
 	if z0 > 0 {
-		// z is already normalized on the chart plane; z0 is for callers who
-		// also show physical ohms via DenormalizeZ.
+		// z 已在图表平面上归一化；z0 供调用方用 DenormalizeZ 显示物理欧姆。
 		_ = z0
 	}
 	return z, InsideUnitDisk(z) && z.R > 0
 }
 
-// ZFromForwardReflectDBm is the dBm form of ZFromForwardReflectWatts.
+// ZFromForwardReflectDBm 是 ZFromForwardReflectWatts 的 dBm 形式。
 func ZFromForwardReflectDBm(pFwdDBm, pRefDBm, phaseRad, z0 float64) (Z, bool) {
 	return ZFromForwardReflectWatts(WattsFromDBm(pFwdDBm), WattsFromDBm(pRefDBm), phaseRad, z0)
 }
 
-// SweepTrace builds a frequency-tinted trace with direction arrows.
+// SweepTrace 构造沿频率渐变色、带方向箭头的迹线。
 func SweepTrace(points []Z, freqHz []float64, pal Palette) Trace {
 	tr := Trace{
 		Points:       append([]Z(nil), points...),

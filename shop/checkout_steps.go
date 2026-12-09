@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CheckoutStep is one checkout stage.
+// CheckoutStep 是one checkout stage。
 type CheckoutStep uint8
 
 // Checkout stages.

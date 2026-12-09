@@ -7,27 +7,27 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PictureOptions controls off-screen renders for PNG export and thumbnails.
+// PictureOptions 控制离屏渲染（PNG 导出与缩略图）。
 type PictureOptions struct {
-	// Scheme picks a fixed printed palette. Zero keeps the theme/default palette
-	// unless Props.Palette is already set.
+	// Scheme 选用固定印刷调色板。为零则保留主题/默认调色板，
+	// 除非 Props.Palette 已设置。
 	Scheme Scheme
-	// LightPaper uses a white chart face and dark ink suited to print/PDF.
+	// LightPaper 使用白底图表面色与适合印刷/PDF 的深色墨迹。
 	LightPaper bool
-	// Scale is device pixels per DIP; zero means 1.
+	// Scale 为每 DIP 的设备像素数；为零则为 1。
 	Scale float32
 }
 
-// PresetReport is academic ink on white paper at 2× for documents.
+// PresetReport 为白纸上学术墨色、2×，供文档使用。
 var PresetReport = PictureOptions{Scheme: SchemeAcademic, LightPaper: true, Scale: 2}
 
-// PresetSlide is balanced hues on white at 2× for projection.
+// PresetSlide 为白底均衡色相、2×，供投影使用。
 var PresetSlide = PictureOptions{Scheme: SchemeBalanced, LightPaper: true, Scale: 2}
 
-// PresetInstrument is the instrument-screen scheme on white at 2×.
+// PresetInstrument 为仪器屏配色、白底、2×。
 var PresetInstrument = PictureOptions{Scheme: SchemeInstrument, LightPaper: true, Scale: 2}
 
-// exportLightTheme is the face and ink export renders use when LightPaper is on.
+// exportLightTheme 为 LightPaper 导出渲染所用的面色与墨色。
 func exportLightTheme() *ui.Theme {
 	return &ui.Theme{
 		Surface:   s.Hex("#ffffff"),
@@ -41,11 +41,11 @@ func exportLightTheme() *ui.Theme {
 	}
 }
 
-// PaletteForExport builds the palette a PictureWithOptions frame will paint with.
+// PaletteForExport 构建 PictureWithOptions 一帧将使用的调色板。
 func PaletteForExport(opt PictureOptions) Palette {
 	t := exportLightTheme()
 	if !opt.LightPaper {
-		t = exportLightTheme() // still need a theme; caller may override via Props.Palette
+		t = exportLightTheme() // 仍需主题；调用方可经 Props.Palette 覆盖
 	}
 	base := DefaultPalette(t)
 	var pal Palette
@@ -64,7 +64,7 @@ func PaletteForExport(opt PictureOptions) Palette {
 	return pal
 }
 
-// PreparePictureProps copies props for export: no picker, palette from options.
+// PreparePictureProps 为导出复制 props：无拾取器，调色板来自选项。
 func PreparePictureProps(props Props, opt PictureOptions) Props {
 	out := props
 	out.OnPick = nil
@@ -78,7 +78,7 @@ func PreparePictureProps(props Props, opt PictureOptions) Props {
 	return out
 }
 
-// PictureWithOptions renders one frame with export theme and optional scale.
+// PictureWithOptions 用导出主题与可选缩放渲染一帧。
 func PictureWithOptions(width, height int, props Props, opt PictureOptions) image.Image {
 	if width <= 0 {
 		width = 320

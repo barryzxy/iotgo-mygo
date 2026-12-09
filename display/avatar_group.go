@@ -11,7 +11,7 @@ import (
 
 // AvatarGroupOptions tune an AvatarGroup.
 type AvatarGroupOptions struct {
-	// Max is how many avatars show before "+N".
+	// Max 是how many avatars show before "+N"。
 	Max int
 }
 

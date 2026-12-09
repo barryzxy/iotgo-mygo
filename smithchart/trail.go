@@ -5,22 +5,19 @@ import (
 	"time"
 )
 
-// ValidLoadZ says whether a normalized impedance is a passive load the chart
-// can show and match: on the unit disk with positive resistance.
+// ValidLoadZ 判断归一化阻抗是否为图表可显示、可匹配的被动负载：在单位圆盘内且电阻为正。
 func ValidLoadZ(z Z) bool {
 	return InsideUnitDisk(z) && z.R > 0
 }
 
-// Trail keeps recent chart positions for a live feed. It drops duplicates that
-// sit too close together or arrive too soon, and caps length so a long run does
-// not paint one solid smear.
+// Trail 为实时数据保留近期图表位置。会丢弃过近或过密的重复点，
+// 并限制长度，避免长时间运行画成一片实色。
 type Trail struct {
-	// Max is how many points to keep; zero means smithTrailDefaultMax.
+	// Max 保留的点数；为零则用 trailDefaultMax。
 	Max int
-	// MinGap is the least |Δz| before another sample is kept; zero uses default.
+	// MinGap 再保留样本前 |Δz| 的最小间隔；为零用默认。
 	MinGap float64
-	// MinInterval is the shortest time between samples at the same place; zero
-	// uses one second.
+	// MinInterval 同一点上两次样本的最短间隔；为零则为一秒。
 	MinInterval time.Duration
 
 	pts []Z
@@ -47,7 +44,7 @@ func (t *Trail) limits() (max int, gap float64, every time.Duration) {
 	return max, gap, every
 }
 
-// Append tries to record z at at. It returns whether the trail grew.
+// Append 尝试在 at 记录 z。返回轨迹是否变长。
 func (t *Trail) Append(z Z, at time.Time) bool {
 	if !ValidLoadZ(z) {
 		return false
@@ -68,16 +65,15 @@ func (t *Trail) Append(z Z, at time.Time) bool {
 	return true
 }
 
-// Clear drops every sample.
+// Clear 丢弃全部样本。
 func (t *Trail) Clear() {
 	t.pts, t.at = nil, time.Time{}
 }
 
-// Len is how many samples are held.
+// Len 返回当前持有的样本数。
 func (t *Trail) Len() int { return len(t.pts) }
 
-// Points returns a copy of valid samples for drawing a trace. Fewer than two
-// valid points yields nil.
+// Points 返回可用于绘迹线的有效样本副本。少于两个有效点则返回 nil。
 func (t *Trail) Points() []Z {
 	if len(t.pts) < 2 {
 		return nil
@@ -94,7 +90,7 @@ func (t *Trail) Points() []Z {
 	return out
 }
 
-// TrailTrace is a sweep line through trail points, using the palette trace ink.
+// TrailTrace 用 palette 迹线墨色贯穿 trail 点连成扫掠线。
 func TrailTrace(points []Z, pal Palette) Trace {
 	if len(points) < 2 {
 		return Trace{}

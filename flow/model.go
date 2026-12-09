@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Box is a rectangle in the screen's own units.
+// Box 是画面单位中的矩形。
 type Box struct {
 	X float32 `json:"x"`
 	Y float32 `json:"y"`
@@ -13,46 +13,44 @@ type Box struct {
 	H float32 `json:"h"`
 }
 
-// Right and Bottom are where the box ends.
+// Right、Bottom 为框的右、下边界。
 func (b Box) Right() float32  { return b.X + b.W }
 func (b Box) Bottom() float32 { return b.Y + b.H }
 
-// Center is the middle of the box.
+// Center 为框中心。
 func (b Box) Center() Point { return Point{b.X + b.W/2, b.Y + b.H/2} }
 
-// Point is a place in the screen's units.
+// Point 是画面单位中的位置。
 type Point struct {
 	X float32 `json:"x"`
 	Y float32 `json:"y"`
 }
 
-// ShapeKind is the outline a node draws, fills and answers hits with.
+// ShapeKind 是节点绘制、填充与命中的轮廓。
 type ShapeKind int
 
 const (
-	// ShapeRect is a plain rectangle: the zero value, so a node that says
-	// nothing about its shape is one.
+	// ShapeRect 为普通矩形：零值，未声明形状即为矩形。
 	ShapeRect ShapeKind = iota
-	// ShapeRectRound is a rectangle with the palette's corner radius.
+	// ShapeRectRound 为带 palette 圆角的矩形。
 	ShapeRectRound
-	// ShapeTriangle points right, as an amplifier stage.
+	// ShapeTriangle 指向右，如放大级。
 	ShapeTriangle
-	// ShapeTriangleUp points up.
+	// ShapeTriangleUp 指向上。
 	ShapeTriangleUp
-	// ShapeTrapezoid is narrow at the right, as a filter or a horn.
+	// ShapeTrapezoid 右侧收窄，如滤波器或号筒。
 	ShapeTrapezoid
-	// ShapeDiamond is a rhombus, for switches and decisions.
+	// ShapeDiamond 为菱形，用于开关与判决。
 	ShapeDiamond
-	// ShapeCircle is an ellipse filling the box.
+	// ShapeCircle 为填满外框的椭圆。
 	ShapeCircle
-	// ShapeGroup is a light frame around sub-items, with its title on top.
+	// ShapeGroup 为子项浅色框，标题在上。
 	ShapeGroup
-	// ShapePath draws SVG path data, for symbols no primitive covers: an
-	// antenna, a transformer. Node.SVG holds the data.
+	// ShapePath 绘制 SVG 路径，用于基元未覆盖的符号：天线、变压器等。数据在 Node.SVG。
 	ShapePath
 )
 
-// Side is where a port sits on its node's box.
+// Side 为端口在节点框上的位置。
 type Side int
 
 const (
@@ -60,108 +58,95 @@ const (
 	SideRight
 	SideTop
 	SideBottom
-	// SideCenter is the middle, for a lead that comes out of nowhere.
+	// SideCenter 为正中，用于无起点的引线。
 	SideCenter
 )
 
-// RowKind is what one row of a node's list shows.
+// RowKind 为节点列表一行显示的内容。
 type RowKind int
 
 const (
-	// RowIndicator is a label with a state dot: the zero value.
+	// RowIndicator 为带状态点的标签：零值。
 	RowIndicator RowKind = iota
-	// RowValue is a label with a number, by the row's Format and Unit.
+	// RowValue 为带数字的标签，按 Format 与 Unit。
 	RowValue
-	// RowText is a label with a text value, or the label alone.
+	// RowText 为带文字值或仅标签。
 	RowText
-	// RowTrend is a RowValue with the recent shape of its number drawn
-	// beside it: the same label and reading, plus the direction it has been
-	// going in.
+	// RowTrend 为 RowValue 并在旁绘制近期走势：同标签读数加走向。
 	RowTrend
 )
 
-// RowLayout is how a node's rows sit inside it.
+// RowLayout 为节点内行的排布方式。
 type RowLayout int
 
 const (
-	// RowStack puts one row under the next, the label at the start and its
-	// dot at the end: the zero value.
+	// RowStack 逐行堆叠，标签起、点止：零值。
 	RowStack RowLayout = iota
-	// RowGrid spreads them over as many columns as fit, as the "external,
-	// wind, door" row under a lock's frame.
+	// RowGrid 尽量多列铺开，如锁框下「external, wind, door」行。
 	RowGrid
-	// RowBracket sets them side by side under a branch line, each taking an
-	// equal share of the width, which is how an interlock's row reads as one
-	// check with several conditions rather than as several checks.
+	// RowBracket 均分宽并列于支线下，联锁一行多读作一项多条件而非多项检查。
 	RowBracket
 )
 
-// RouteKind is how a link finds its way between two ports.
+// RouteKind 为连线在端口间的寻路方式。
 type RouteKind int
 
 const (
-	// RouteStraight joins the two ports as the crow flies: the zero value,
-	// and the way a pipe is drawn on these screens, since a line that only
-	// goes where its ports are is easier to trace with the eye.
+	// RouteStraight 直线相连：零值，也是本屏管线画法，只走端口间更易目追。
 	RouteStraight RouteKind = iota
-	// RouteOrthogonal runs along the axes with rounded corners, for a pipe
-	// that has to leave a side square and must not cut across whatever
-	// stands between the two ports.
+	// RouteOrthogonal 沿轴圆角折线，需垂直离侧且不横穿中间障碍。
 	RouteOrthogonal
 )
 
-// FlowKind is what moves along a link.
+// FlowKind 为沿连线移动的内容种类。
 type FlowKind int
 
 const (
-	// FlowNone leaves the link a still pipe: the zero value.
+	// FlowNone 静止管线：零值。
 	FlowNone FlowKind = iota
-	// FlowForward runs dashes from From to To.
+	// FlowForward 虚线自 From 向 To。
 	FlowForward
-	// FlowBackward runs them the other way.
+	// FlowBackward 反向。
 	FlowBackward
-	// FlowPulse sends one dash back and forth, as a check or an interlock
-	// being polled.
+	// FlowPulse 单格往返，如轮询检查或联锁。
 	FlowPulse
-	// FlowGlow runs a bright head with a fading tail along the pipe, the
-	// effect that says something is going down the line now rather than
-	// that the line could carry it.
+	// FlowGlow 亮头暗尾沿管移动，表示此刻有物在线而非仅可载流。
 	FlowGlow
 )
 
-// ArrowMode is which ends of a link get an arrowhead.
+// ArrowMode 为连线哪些端画箭头。
 type ArrowMode int
 
 const (
-	// ArrowAuto draws one at To when the link flows: the zero value.
+	// ArrowAuto 有流动时在 To 画箭头：零值。
 	ArrowAuto ArrowMode = iota
-	// ArrowAlways draws one at To whatever the flow.
+	// ArrowAlways 总在 To 画，不论流动。
 	ArrowAlways
-	// ArrowBoth draws them at both ends.
+	// ArrowBoth 两端都画。
 	ArrowBoth
-	// ArrowNever draws none.
+	// ArrowNever 不画。
 	ArrowNever
 )
 
-// State is what a tag says a part of the screen is doing.
+// State 为 tag 所报画面部件在做什么。
 type State int
 
 const (
-	// StateUnknown is no value, or one too old to trust: drawn grey.
+	// StateUnknown 无值或过旧不可信：绘灰。
 	StateUnknown State = iota
-	// StateOff is de-energised, idle: dim.
+	// StateOff 未激励、空闲：暗。
 	StateOff
-	// StateOn is running as it should.
+	// StateOn 正常运行。
 	StateOn
-	// StateWarn is running outside its comfortable range.
+	// StateWarn 超出舒适范围仍运行。
 	StateWarn
-	// StateAlarm is a condition the operator must act on.
+	// StateAlarm 须操作员处置。
 	StateAlarm
-	// StateFault is something broken: a blown stage, a bad conversion.
+	// StateFault 故障：级烧、转换坏等。
 	StateFault
 )
 
-// String names the state for logs and tests.
+// String 为日志与测试命名状态。
 func (s State) String() string {
 	switch s {
 	case StateOff:
@@ -178,9 +163,8 @@ func (s State) String() string {
 	return "unknown"
 }
 
-// Style overrides how a node or a row shows, in colors written as
-// "#rgb", "#rgba", "#rrggbb" or "#rrggbbaa". Every field left at its zero
-// value follows the palette, so a screen says only what it means to change.
+// Style 覆盖节点或行外观，颜色写为 "#rgb"、"#rgba"、"#rrggbb"、"#rrggbbaa"。
+// 零值字段跟 palette，画面只写要改的。
 type Style struct {
 	Fill        string  `json:"fill,omitempty"`
 	Border      string  `json:"border,omitempty"`
@@ -189,119 +173,101 @@ type Style struct {
 	BorderWidth float32 `json:"borderWidth,omitempty"`
 }
 
-// LinkStyle overrides how a link shows.
+// LinkStyle 覆盖连线外观。
 type LinkStyle struct {
 	Color  string    `json:"color,omitempty"`
-	Live   string    `json:"live,omitempty"` // the flowing part, and an energised still line
+	Live   string    `json:"live,omitempty"` // 流动部分，以及仍载流的静止线
 	Width  float32   `json:"width,omitempty"`
-	Dash   []float32 `json:"dash,omitempty"` // a still line's pattern, in the screen's units
+	Dash   []float32 `json:"dash,omitempty"` // 静止线型，画面单位
 	Arrows ArrowMode `json:"arrows,omitempty"`
 }
 
-// Node is one box, symbol or frame of the screen.
+// Node 是画面的一个框、符号或框架。
 type Node struct {
-	// ID names the node, unique in the Doc: it is the element's key and
-	// what callbacks and View.RevealTo carry.
+	// ID 在 Doc 内唯一：元素 key 及回调、View.RevealTo 所用。
 	ID string `json:"id"`
-	// Shape is its outline; SVG and SVGBox matter only for ShapePath.
+	// Shape 为轮廓；SVG、SVGBox 仅 ShapePath 需要。
 	Shape ShapeKind `json:"shape,omitempty"`
-	// SVG is path data, as an SVG's d attribute, for ShapePath.
+	// SVG 为路径数据，等同 SVG d，用于 ShapePath。
 	SVG string `json:"svg,omitempty"`
-	// SVGBox is the range that data is drawn in, which the view maps onto
-	// Box; a 24x24 icon's box is Box{W: 24, H: 24}. It is always written:
-	// a screen's file says every field of every part, whether or not it
-	// matters to this one, so a reader never has to guess what leaving one
-	// out meant.
+	// SVGBox 为数据绘制范围，视图映射到 Box；24×24 图标即 Box{W:24,H:24}。恒写入：
+	// 文件写出每部分每字段，读者不必猜省略含义。
 	SVGBox Box `json:"svgBox"`
 
 	Box Box `json:"box"`
-	// Title is the component's name. It may hold newlines, as a narrow
-	// stage whose label wraps by hand.
+	// Title 为组件名，可含换行，如窄级手折标签。
 	Title string `json:"title,omitempty"`
-	// TitleSize is its text size in the screen's units; zero uses the
-	// palette's.
+	// TitleSize 为画面单位字号；零用 palette。
 	TitleSize float32 `json:"titleSize,omitempty"`
-	// Rows are the labels and states listed inside it.
+	// Rows 为内部标签与状态列表。
 	Rows []Row `json:"rows,omitempty"`
-	// RowLayout is how those rows sit.
+	// RowLayout 为行如何排。
 	RowLayout RowLayout `json:"rowLayout,omitempty"`
-	// Tag is where the node's own state comes from; a row with no tag of
-	// its own shows this one.
+	// Tag 为节点自身状态来源；行无 tag 时显示此 tag。
 	Tag   string `json:"tag,omitempty"`
 	Style Style  `json:"style"`
-	// Hidden leaves out the node, its rows and every link at it.
+	// Hidden 隐藏节点、其行及相连连线。
 	Hidden bool `json:"hidden,omitempty"`
 }
 
-// Row is one line of a node's list.
+// Row 为节点列表一行。
 type Row struct {
 	Label string `json:"label,omitempty"`
-	// Tag is where its value comes from; empty falls back to the node's.
+	// Tag 为值来源；空则退回节点 tag。
 	Tag  string  `json:"tag,omitempty"`
 	Kind RowKind `json:"kind,omitempty"`
 	Unit string  `json:"unit,omitempty"`
-	// Format is a float verb for a RowValue, such as "%.1f".
+	// Format 为 RowValue 的浮点动词，如 "%.1f"。
 	Format string `json:"format,omitempty"`
-	// Trend is the shape a RowTrend's number has been making, oldest first.
-	// The screen draws it and thinks nothing of it: the app that keeps the
-	// history is what fills it in, and a row with none draws a flat line.
+	// Trend 为 RowTrend 数值走势，最旧在前。画面只绘制不管填：
+	// 保有历史的应用填入，无则画平线。
 	Trend []float64 `json:"trend,omitempty"`
 	Style Style     `json:"style"`
 }
 
-// Port is one end of a link: a
-// node's side, or a place on the canvas.
+// Port 为连线一端：节点侧面或画布上的点。
 type Port struct {
-	// Node is a node's ID, and Side where on it the link starts.
+	// Node 为节点 ID，Side 为所接侧面。
 	Node string `json:"node,omitempty"`
 	Side Side   `json:"side,omitempty"`
-	// At is a place on the canvas, for a
-	// lead with no node of its own: the
-	// branch lines inside a lock's frame, an antenna's feed.
+	// At 为画布点，用于无节点的引线：锁框内支路、天线馈线等。
 	At *Point `json:"at,omitempty"`
 }
 
-// Link is a pipe or lead between two ports.
+// Link 为两端口间的管道或引线。
 type Link struct {
-	// ID is optional; it names the link for nothing but a screen's own
-	// bookkeeping, and need not be unique.
+	// ID 可选，仅画面自有簿记用，不必唯一。
 	ID   string `json:"id,omitempty"`
 	From Port   `json:"from"`
 	To   Port   `json:"to"`
-	// Via are places the link runs through, in the screen's units; given
-	// any, the link stops routing and only turns there.
+	// Via 为连线途经点（画面单位）；有则停止自动路由仅经此转折。
 	Via   []Point   `json:"via,omitempty"`
 	Route RouteKind `json:"route,omitempty"`
 	Flow  FlowKind  `json:"flow,omitempty"`
-	// Tag is what says whether the link is live; empty means live
-	// whenever its flow is not FlowNone.
+	// Tag 声明是否载流；空则在 Flow 非 FlowNone 时视为载流。
 	Tag   string    `json:"tag,omitempty"`
 	Style LinkStyle `json:"style"`
 }
 
-// Doc is a whole screen: its parts, their leads and their size.
+// Doc 为整屏：部件、引线及尺寸。
 type Doc struct {
-	// Name titles the screen, for its accessibility description.
+	// Name 为画面标题，用于可访问描述。
 	Name string `json:"name"`
-	// Width and Height are the screen's units, the box a view fits itself
-	// into. 1920x800 is the board these screens come in, but the author
-	// says which board it is drawn on: a screen with no size is refused by
-	// Validate rather than silently given someone else's.
+	// Width、Height 为画面单位，视图自适应之框。1920×800 为常见板幅，作者须声明；
+	// 无尺寸由 Validate 拒绝而非静默用他人尺寸。
 	Width  float32 `json:"width"`
 	Height float32 `json:"height"`
-	// Background is the canvas color; empty follows the palette.
+	// Background 为画布色；空跟 palette。
 	Background string `json:"background,omitempty"`
 
 	Nodes []Node `json:"nodes,omitempty"`
 	Links []Link `json:"links,omitempty"`
 
-	// hist remembers the states an editor passed through on the way here. It
-	// is no part of a screen's file: a save writes the screen, not the road
-	// taken to it.
+	// hist 记编辑途中的状态，不属于画面文件：保存写画面而非来路。
 	hist *History[[]byte]
 }
 
-// NodeByID returns the node with that ID, or nil.
+// NodeByID 返回该 ID 节点，或 nil。
 func (d *Doc) NodeByID(id string) *Node {
 	for i := range d.Nodes {
 		if d.Nodes[i].ID == id {
@@ -311,7 +277,7 @@ func (d *Doc) NodeByID(id string) *Node {
 	return nil
 }
 
-// VisibleNodes are the nodes a view draws, in the order they were written.
+// VisibleNodes 为视图绘制的节点，按写入顺序。
 func (d *Doc) VisibleNodes() []Node {
 	out := make([]Node, 0, len(d.Nodes))
 	for _, n := range d.Nodes {
@@ -322,10 +288,10 @@ func (d *Doc) VisibleNodes() []Node {
 	return out
 }
 
-// touches reports whether the link has an end at that node.
+// touches 报告连线是否在该节点有端。
 func (l *Link) touches(id string) bool { return l.From.Node == id || l.To.Node == id }
 
-// VisibleLinks are the links a view draws: those with both ends showing.
+// VisibleLinks 为视图绘制的连线：两端均可见。
 func (d *Doc) VisibleLinks() []Link {
 	out := make([]Link, 0, len(d.Links))
 	for _, l := range d.Links {
@@ -344,8 +310,7 @@ func (d *Doc) VisibleLinks() []Link {
 	return out
 }
 
-// Validate checks what would otherwise only show up as a missing shape or a
-// wrong number while the view paints: a screen is worth failing early.
+// Validate 检查否则只在绘制时才暴露的问题：画面宜早失败。
 func (d *Doc) Validate() error {
 	if d.Width <= 0 || d.Height <= 0 {
 		return fmt.Errorf("flow: screen %q has no size", d.Name)
@@ -387,9 +352,7 @@ func (d *Doc) Validate() error {
 	return nil
 }
 
-// formatOK reports whether a format prints exactly one number: a row's
-// format comes from a screen's author, and a wrong verb would print into
-// the screen at runtime.
+// formatOK 报告 format 是否只打印一个数：行 format 来自作者，错误动词会在运行时印进画面。
 func formatOK(format string) bool {
 	return !strings.Contains(fmt.Sprintf(format, 1.5), "%!")
 }

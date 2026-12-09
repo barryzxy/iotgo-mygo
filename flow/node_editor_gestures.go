@@ -6,8 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/sound"
 )
 
-// press begins a drag, a port link, or a pan. additive extends the selection
-// set instead of replacing it, matching shift-click on a node.
+// press 开始拖拽、端口连线或平移。additive 扩展选集而非替换，等同 shift 点节点。
 func press(st *editState, g *FlowGraph, world, screen Pt, button int, additive bool) bool {
 	if button != 0 {
 		return false
@@ -20,8 +19,7 @@ func press(st *editState, g *FlowGraph, world, screen Pt, button int, additive b
 	if i := g.hit(world); i >= 0 {
 		before := st.SelectedNodes()
 		st.SelectNode(g, g.Nodes[i].ID, additive)
-		// The canvas paints nodes, it has no button to sound the pick, so the
-		// changed set says it.
+		// 画布绘制节点，没有按钮发声；由变更的选集代为通知。
 		if !slices.Equal(before, st.SelectedNodes()) {
 			sound.Play(sound.Select)
 		}
@@ -36,7 +34,7 @@ func press(st *editState, g *FlowGraph, world, screen Pt, button int, additive b
 	return true
 }
 
-// move follows the pointer for the gesture in flight.
+// move 跟随进行中的手势的指针。
 func move(st *editState, g *FlowGraph, world, screen Pt) {
 	switch {
 	case st.drag >= 0:
@@ -52,14 +50,14 @@ func move(st *editState, g *FlowGraph, world, screen Pt) {
 	}
 }
 
-// release ends the gesture and commits any edit.
+// release 结束手势并提交任意编辑。
 func release(st *editState, g *FlowGraph, o NodeEditorOptions, world Pt) {
 	switch {
 	case st.drag >= 0:
 		if st.moved {
 			g.Commit()
 			st.note("move", g.Nodes[st.drag].ID, "dropped at new spot")
-			// Only a node that really left its spot lands with a sound.
+			// 只有真正离开原位的节点落下时才有声音。
 			sound.Play(sound.Drop)
 			changed(o)
 		}

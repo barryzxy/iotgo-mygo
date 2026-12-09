@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WidgetFrameOptions word the frame; Note sits by the title.
+// WidgetFrameOptions 文案化frame；Note sits by the title.。
 type WidgetFrameOptions struct{ Menu, Refresh, Icon, Note string }
 
 // WidgetFrame frames a widget; menu refresh reloads it; cue Tap.

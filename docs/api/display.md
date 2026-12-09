@@ -4,223 +4,221 @@
 
 ## 组件
 
-### `AccentCard(c *ui.Context, content func())`
+### `AccentCard(content func()) ui.Element`
 
 AccentCard is a card with an accent border growing in.
 
-### `Achievement(c *ui.Context, name string; iconName string; unlocked bool)`
+### `Achievement(name string; iconName string; unlocked func() bool) ui.Element`
 
 Achievement shows an icon, name and unlock shine.
 
-### `Activity(c *ui.Context, actor string; action string; object string; when string)`
+### `Activity(actor string; action string; object string; when string) ui.Element`
 
 Activity shows actor, action, object and time fading in.
 
-### `Avatar(c *ui.Context, name string; image *ui.Bitmap)`
+### `Avatar(name string; image *ui.Bitmap) ui.Element`
 
 Avatar is an image or initials in a circle.
 
-### `AvatarGroup(c *ui.Context, names []string; o AvatarGroupOptions)`
+### `AvatarGroup(names []string; o AvatarGroupOptions) ui.Element`
 
 AvatarGroup overlaps avatars and spreads them on hover.
 
-### `AvatarStatus(c *ui.Context, name string; image *ui.Bitmap; status PresenceStatus)`
+### `AvatarStatus(name string; image *ui.Bitmap; status PresenceStatus) ui.Element`
 
 AvatarStatus adds an animated presence dot to an avatar.
 
-### `Badge(c *ui.Context, text string; o BadgeOptions)`
+### `Badge(text string; o BadgeOptions) ui.Element`
 
 Badge is a small semantic pill popping in.
 
-### `Checklist(c *ui.Context, items []ChecklistItem)`
+### `Checklist(items []ChecklistItem) ui.Element`
 
 Checklist fades rows in and grows their checks.
 
-### `Chip(c *ui.Context, label string; avatar *ui.Bitmap)`
+### `Chip(label string; avatar *ui.Bitmap) ui.Element`
 
 Chip is an avatar and text pill lifting on hover.
 
-### `Comparison(c *ui.Context, before float64; after float64)`
+### `Comparison(before func() float64; after func() float64) ui.Element`
 
 Comparison shows before and after values with an arrow.
 
-### `CountBadge(c *ui.Context, count int; content func())`
+### `CountBadge(count func() int; content func()) ui.Element`
 
 CountBadge shows a rolling count over a child's corner.
 
-### `CountdownTo(c *ui.Context, target time.Time)`
+### `CountdownTo(target time.Time) ui.Element`
 
 CountdownTo is days, hours, minutes and seconds to a time.
 
-### `Counter(c *ui.Context, target int)`
+### `Counter(target func() int) ui.Element`
 
 Counter is a big number counting toward its target.
 
-### `Delta(c *ui.Context, value float64)`
+### `Delta(value func() float64) ui.Element`
 
 Delta is a signed change colored up or down.
 
-### `DescriptionList(c *ui.Context, items []KeyValuePair)`
+### `DescriptionList(items []KeyValuePair) ui.Element`
 
 DescriptionList fades in key and value rows with dividers.
 
-### `DotBadge(c *ui.Context, o DotBadgeOptions; content func())`
+### `DotBadge(o DotBadgeOptions; content func()) ui.Element`
 
 DotBadge pops a dot over a child's corner.
 
-### `Feature(c *ui.Context, iconName string; title string; text string)`
+### `Feature(iconName string; title string; text string) ui.Element`
 
 Feature is an icon box, title and text rising in.
 
-### `Figure(c *ui.Context, image *ui.Bitmap; caption string)`
+### `Figure(image *ui.Bitmap; caption string) ui.Element`
 
 Figure is an image with a caption fading in.
 
-### `IDCard(c *ui.Context, name string; image *ui.Bitmap; fields []KeyValuePair)`
+### `IDCard(name string; image *ui.Bitmap; fields []KeyValuePair) ui.Element`
 
 IDCard pairs an avatar and name with field rows.
 
-### `IconBox(c *ui.Context, name string; o IconBoxOptions)`
+### `IconBox(name string; o IconBoxOptions) ui.Element`
 
 IconBox is an icon in a tinted rounded square.
 
-### `IconView(c *ui.Context, name string; o IconViewOptions)`
+### `IconView(name string; o IconViewOptions) ui.Element`
 
 IconView shows a Lucide icon with swapping content.
 
-### `Indicator(c *ui.Context, color ui.Color)`
+### `Indicator(color s.Color) ui.Element`
 
-Indicator is a colored dot animating to new states.
-
-### `InfoCard(c *ui.Context, title string; body string; footer func())`
+### `InfoCard(title string; body string; footer func()) ui.Element`
 
 InfoCard is a card with title, body and footer slots.
 
-### `KPI(c *ui.Context, label string; value float64; delta float64)`
+### `KPI(label string; value float64; delta float64) ui.Element`
 
 KPI pairs a big number with a sliding trend arrow.
 
-### `KeyValue(c *ui.Context, key string; value string)`
+### `KeyValue(key string; value func() string) ui.Element`
 
 KeyValue is one key and value pair; value cross-fades.
 
-### `Legend(c *ui.Context, items []LegendItem)`
+### `Legend(items []LegendItem) ui.Element`
 
 Legend fades in swatches with labels.
 
-### `Level(c *ui.Context, level int; progress float64; o LevelOptions)`
+### `Level(level int; progress func() float64; o LevelOptions) ui.Element`
 
 Level pairs a level number with a progress bar.
 
-### `ListItem(c *ui.Context, title string; subtitle string; o ListItemOptions; trailing func())`
+### `ListItem(title string; subtitle string; o ListItemOptions; trailing func()) ui.Element`
 
 ListItem is an icon, text and trailing slot row.
 
-### `LiveClock(c *ui.Context, )`
+### `LiveClock() ui.Element`
 
 LiveClock is the current time with seconds ticking.
 
-### `Locale(c *ui.Context, label string)`
+### `Locale(label func() string) ui.Element`
 
 Locale is a language pill cross-fading on change.
 
-### `Logo(c *ui.Context, mark string; wordmark string)`
+### `Logo(mark string; wordmark string) ui.Element`
 
 Logo is a mark and wordmark; the mark turns in.
 
-### `MediaCard(c *ui.Context, title string; body string; image *ui.Bitmap)`
+### `MediaCard(title string; body string; image *ui.Bitmap) ui.Element`
 
 MediaCard is a card whose top image zooms on hover.
 
-### `Metric(c *ui.Context, value float64; unit string)`
+### `Metric(value func() float64; unit string) ui.Element`
 
 Metric is a rolling value with a caller's unit.
 
-### `OrSeparator(c *ui.Context, label string)`
+### `OrSeparator(label string) ui.Element`
 
 OrSeparator puts a label between two growing lines.
 
-### `Persona(c *ui.Context, name string; role string; image *ui.Bitmap)`
+### `Persona(name string; role string; image *ui.Bitmap) ui.Element`
 
 Persona is an avatar, name and role fading in.
 
-### `Picture(c *ui.Context, image *ui.Bitmap; o PictureOptions)`
+### `Picture(image *ui.Bitmap; o PictureOptions) ui.Element`
 
 Picture is a rounded fading image with Fit.
 
-### `Placeholder(c *ui.Context, label string; w float32; h float32)`
+### `Placeholder(label string; w float32; h float32) ui.Element`
 
 Placeholder is a dashed box whose dash color animates.
 
-### `Presence(c *ui.Context, status PresenceStatus; label string)`
+### `Presence(status func() PresenceStatus; label func() string) ui.Element`
 
 Presence is a status dot and caller's label.
 
-### `Price(c *ui.Context, current float64; old float64; currency string)`
+### `Price(current func() float64; old func() float64; currency string) ui.Element`
 
 Price shows a current price and an old struck price.
 
-### `RemovableTag(c *ui.Context, text string; visible *bool)`
+### `RemovableTag(text string; visible func() bool; onRemove func()) ui.Element`
 
 RemovableTag is a tag whose cross collapses it out.
 
-### `Ribbon(c *ui.Context, label string; content func())`
+### `Ribbon(label string; content func()) ui.Element`
 
 Ribbon slides a corner label over its content.
 
-### `Score(c *ui.Context, value float64; o ScoreOptions)`
+### `Score(value func() float64; o ScoreOptions) ui.Element`
 
 Score draws a number ring to its value.
 
-### `Stars(c *ui.Context, rating float64; o StarsOptions)`
+### `Stars(rating float64; o StarsOptions) ui.Element`
 
 Stars is a read-only rating with halves and staggered fills.
 
-### `Stat(c *ui.Context, label string; value float64)`
+### `Stat(label string; value func() float64) ui.Element`
 
 Stat is a muted label over a rolling value.
 
-### `StatCard(c *ui.Context, label string; value float64; delta float64)`
+### `StatCard(label string; value func() float64; delta float64) ui.Element`
 
 StatCard pairs a rolling value with a delta.
 
-### `StatusBadge(c *ui.Context, text string; live bool)`
+### `StatusBadge(text string; live func() bool) ui.Element`
 
 StatusBadge is a pill with a status dot and text.
 
-### `StepList(c *ui.Context, steps []string; current int)`
+### `StepList(steps []string; current int) ui.Element`
 
 StepList shows done, current and next steps read-only.
 
-### `Streak(c *ui.Context, days int)`
+### `Streak(days func() int) ui.Element`
 
 Streak is a flickering flame beside a rolling day count.
 
-### `Swatch(c *ui.Context, color ui.Color)`
+### `Swatch(color s.Color) ui.Element`
 
 Swatch is a color sample with its hex value.
 
-### `Tag(c *ui.Context, text string; o TagOptions)`
+### `Tag(text string; o TagOptions) ui.Element`
 
 Tag is a rounded label fading in.
 
-### `Thumbnail(c *ui.Context, image *ui.Bitmap; iconName string)`
+### `Thumbnail(image *ui.Bitmap; iconName string) ui.Element`
 
 Thumbnail is a small image with an icon fallback.
 
-### `Timeline(c *ui.Context, events []string)`
+### `Timeline(events []string) ui.Element`
 
 Timeline staggers vertical events with dots and a line.
 
-### `Version(c *ui.Context, version string)`
+### `Version(version func() string) ui.Element`
 
 Version is a version pill cross-fading on change.
 
-### `Watermark(c *ui.Context, text string; content func())`
+### `Watermark(text string; content func()) ui.Element`
 
 Watermark tiles faint text over its content.
 
-### `Weather(c *ui.Context, condition WeatherCondition; temperature float64; unit string)`
+### `Weather(condition func() WeatherCondition; temperature func() float64; unit string) ui.Element`
 
 Weather is a condition icon and temperature.
 
@@ -234,15 +232,15 @@ Weather is a condition icon and temperature.
 
 ### `type ChecklistItem { Label string; Done bool }`
 
-### `type DotBadgeOptions { Color ui.Color (Color is the dot color; zero is Accent.) }`
+### `type DotBadgeOptions { Color s.Color (Color is the dot color; zero is Accent.) }`
 
-### `type IconBoxOptions { Color ui.Color (Color tints the box and icon; zero is Accent.) }`
+### `type IconBoxOptions { Color s.Color (Color tints the box and icon; zero is Accent.) }`
 
 ### `type IconViewOptions { Size float32 (Size is the icon's edge in DIPs; zero is 16.) }`
 
 ### `type KeyValuePair { Key, Value string }`
 
-### `type LegendItem { Label string; Color ui.Color }`
+### `type LegendItem { Label string; Color s.Color }`
 
 ### `type LevelOptions { Label string (Label precedes the level number.) }`
 

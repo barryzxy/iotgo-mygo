@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui/shader"
 )
 
-// GradientText fills text from accent to success; it rises in.
+// GradientText 将文本从强调色填充为成功色；文本逐渐显现。
 func GradientText(text string) ui.Element {
 	c := ui.Current()
 	s := headline(text)

@@ -4,199 +4,199 @@
 
 ## 组件
 
-### `Attachment(c *ui.Context, name string; bytes int64)`
+### `Attachment(name string; bytes int64) ui.Element`
 
 Attachment is a file chip showing its size.
 
-### `Bubble(c *ui.Context, m Message; o BubbleOptions)`
+### `Bubble(m Message; o BubbleOptions) ui.Element`
 
 Bubble is one message, mine on the right in accent.
 
-### `CallBanner(c *ui.Context, title string; joined *bool; o CallBannerOptions)`
+### `CallBanner(title string; joined *bool; o CallBannerOptions) ui.Element`
 
 CallBanner is a "call in progress" bar with join.
 
-### `ChannelList(c *ui.Context, label string; channels []Channel; selected *int)`
+### `ChannelList(label string; channels []Channel; selected *int) ui.Element`
 
 ChannelList shows "#" channels with unread dots.
 
-### `ChatEmpty(c *ui.Context, title string; text string; action string)`
+### `ChatEmpty(title string; text string; action string) ui.Element`
 
 ChatEmpty is an empty chat with a wave.
 
-### `ChatHeader(c *ui.Context, name string; status string; image *ui.Bitmap; o ChatHeaderOptions)`
+### `ChatHeader(name string; status string; image *ui.Bitmap; o ChatHeaderOptions) ui.Element`
 
 ChatHeader shows avatar, name, status and call buttons.
 
-### `ChatSearch(c *ui.Context, label string; list []Message; query *string; jump *int; o ChatSearchOptions)`
+### `ChatSearch(label string; list []Message; query *string; jump *int; o ChatSearchOptions) ui.Element`
 
 ChatSearch finds messages; a click on one jumps to it.
 
-### `ChatWindow(c *ui.Context, name string; status string; list []Message; onSend func(text string); o ChatWindowOptions)`
+### `ChatWindow(name string; status string; list []Message; onSend func(text string); o ChatWindowOptions) ui.Element`
 
 ChatWindow joins a header, a message list and a composer.
 
-### `CodeMessage(c *ui.Context, lang string; code string; o CodeMessageOptions)`
+### `CodeMessage(lang string; code string; o CodeMessageOptions) ui.Element`
 
 CodeMessage is a code block bubble with copy.
 
-### `Composer(c *ui.Context, draft *string; onSend func(text string); o ComposerOptions)`
+### `Composer(draft *string; onSend func(text string); o ComposerOptions) ui.Element`
 
 Composer has attach, a text area and send; Enter sends.
 
-### `ContactMessage(c *ui.Context, name string; image *ui.Bitmap; added *bool; o ContactMessageOptions)`
+### `ContactMessage(name string; image *ui.Bitmap; added *bool; o ContactMessageOptions) ui.Element`
 
 ContactMessage is a contact card in a bubble with add.
 
-### `ConversationList(c *ui.Context, label string; items []Conversation; selected *int)`
+### `ConversationList(label string; items []Conversation; selected *int) ui.Element`
 
 ConversationList shows avatar, name, last line, time and unread.
 
-### `DayDivider(c *ui.Context, label string)`
+### `DayDivider(label string) ui.Element`
 
 DayDivider is a day label between two lines; fades in.
 
-### `DeletedMessage(c *ui.Context, o DeletedMessageOptions)`
+### `DeletedMessage(o DeletedMessageOptions) ui.Element`
 
 DeletedMessage is a "Message deleted" placeholder; fades in.
 
-### `EditedMessage(c *ui.Context, at time.Time; o EditedMessageOptions)`
+### `EditedMessage(at time.Time; o EditedMessageOptions) ui.Element`
 
 EditedMessage is an "(edited)" mark whose tip shows the time.
 
-### `EmojiBurst(c *ui.Context, emoji string)`
+### `EmojiBurst(emoji string) ui.Element`
 
 EmojiBurst is a big emoji message that bounces.
 
-### `FloatingConversation(c *ui.Context, l *FloatingConversationState; s *ConversationState; o FloatingConversationOptions)`
+### `FloatingConversation(l *FloatingConversationState; s *ConversationState; o FloatingConversationOptions) ui.Element`
 
 FloatingConversation scrolls the transcript behind a floating composer, but
 
-### `Forwarded(c *ui.Context, from string; m Message; o ForwardedOptions)`
+### `Forwarded(from string; m Message; o ForwardedOptions) ui.Element`
 
 Forwarded is a "forwarded from" header in a bubble.
 
-### `GlassComposer(c *ui.Context, l *FloatingConversationState; draft *string; onSend func(text string); o GlassComposerOptions)`
+### `GlassComposer(l *FloatingConversationState; draft *string; onSend func(text string); o GlassComposerOptions) ui.Element`
 
 GlassComposer keeps the draft, the actions and Enter, and swaps only the
 
-### `Handoff(c *ui.Context, name string; image *ui.Bitmap; at time.Time; o HandoffOptions)`
+### `Handoff(name string; image *ui.Bitmap; at time.Time; o HandoffOptions) ui.Element`
 
 Handoff is an "agent joined" event with an avatar.
 
-### `HoldToRecord(c *ui.Context, label string; recording *bool; onCancel func(); o HoldToRecordOptions)`
+### `HoldToRecord(label string; recording *bool; onCancel func(); o HoldToRecordOptions) ui.Element`
 
 HoldToRecord records while held; sliding away cancels.
 
-### `ImageMessage(c *ui.Context, label string; image *ui.Bitmap; open *bool; o ImageMessageOptions)`
+### `ImageMessage(label string; image *ui.Bitmap; open *bool; o ImageMessageOptions) ui.Element`
 
 ImageMessage is an image bubble that opens large.
 
-### `JumpToLatest(c *ui.Context, count int; o JumpToLatestOptions)`
+### `JumpToLatest(count int; o JumpToLatestOptions) ui.Element`
 
 JumpToLatest is a pill with a count after scrolling up.
 
-### `LinkPreview(c *ui.Context, title string; host string; image *ui.Bitmap)`
+### `LinkPreview(title string; host string; image *ui.Bitmap) ui.Element`
 
 LinkPreview is a title, host and image card; fades in.
 
-### `LocationMessage(c *ui.Context, address string)`
+### `LocationMessage(address string) ui.Element`
 
 LocationMessage is a map tile with pin and address.
 
-### `MarkdownMessage(c *ui.Context, m Message)`
+### `MarkdownMessage(m Message) ui.Element`
 
 MarkdownMessage is a bubble rendered with ui/markdown.
 
-### `Members(c *ui.Context, label string; online []string; offline []string; chosen *int; o MembersOptions)`
+### `Members(label string; online []string; offline []string; chosen *int; o MembersOptions) ui.Element`
 
 Members lists online and offline groups; a tap picks one.
 
-### `Mention(c *ui.Context, name string)`
+### `Mention(name string) ui.Element`
 
 Mention is a highlighted "@name" in text.
 
-### `MessageList(c *ui.Context, label string; list []Message; o MessageListOptions)`
+### `MessageList(label string; list []Message; o MessageListOptions) ui.Element`
 
 MessageList groups bubbles by sender; new ones slide up.
 
-### `MessageMenu(c *ui.Context, label string; chosen *int; o MessageMenuOptions; content func())`
+### `MessageMenu(label string; chosen *int; o MessageMenuOptions; content func()) ui.Element`
 
 MessageMenu shows reply, copy, edit and delete over hovered content.
 
-### `MessageStatus(c *ui.Context, state SendState; retry func(); o MessageStatusOptions)`
+### `MessageStatus(state SendState; retry func(); o MessageStatusOptions) ui.Element`
 
 MessageStatus shows a sending clock or a failed retry.
 
-### `MessageTime(c *ui.Context, at time.Time; content func())`
+### `MessageTime(at time.Time; content func()) ui.Element`
 
 MessageTime shows a message's time on hover.
 
-### `OnlineBar(c *ui.Context, label string; names []string)`
+### `OnlineBar(label string; names []string) ui.Element`
 
 OnlineBar shows avatars of who is online; new ones pop.
 
-### `Pinned(c *ui.Context, sender string; text string; o PinnedOptions)`
+### `Pinned(sender string; text string; o PinnedOptions) ui.Element`
 
 Pinned is a pinned message bar; a click jumps.
 
-### `PollMessage(c *ui.Context, question string; options []string; votes *[]int; chosen *int; o PollMessageOptions)`
+### `PollMessage(question string; options []string; votes *[]int; chosen *int; o PollMessageOptions) ui.Element`
 
 PollMessage shows options with vote bars; bars grow.
 
-### `QuickReplies(c *ui.Context, label string; replies []string; chosen *int)`
+### `QuickReplies(label string; replies []string; chosen *int) ui.Element`
 
 QuickReplies are reply chips; the tapped one sends.
 
-### `ReactionPicker(c *ui.Context, label string; emoji []string; chosen *string)`
+### `ReactionPicker(label string; emoji []string; chosen *string) ui.Element`
 
 ReactionPicker is a row of emoji; it scales in.
 
-### `Reactions(c *ui.Context, label string; items *[]Reaction)`
+### `Reactions(label string; items *[]Reaction) ui.Element`
 
 Reactions shows emoji counts; a tap toggles mine.
 
-### `Receipt(c *ui.Context, state Delivery; o ReceiptOptions)`
+### `Receipt(state Delivery; o ReceiptOptions) ui.Element`
 
 Receipt shows sent, delivered and read checks; checks cross-fade.
 
-### `ReplyQuote(c *ui.Context, sender string; text string; o ReplyQuoteOptions)`
+### `ReplyQuote(sender string; text string; o ReplyQuoteOptions) ui.Element`
 
 ReplyQuote quotes a message; a click jumps to it.
 
-### `Sticker(c *ui.Context, label string; image *ui.Bitmap; o StickerOptions)`
+### `Sticker(label string; image *ui.Bitmap; o StickerOptions) ui.Element`
 
 Sticker is a large image without a bubble; pops in.
 
-### `StreamingMarkdown(c *ui.Context, m Message)`
+### `StreamingMarkdown(m Message) ui.Element`
 
 StreamingMarkdown renders growing Markdown block by block.
 
-### `SystemMessage(c *ui.Context, text string)`
+### `SystemMessage(text string) ui.Element`
 
 SystemMessage is a centered muted event line.
 
-### `Thread(c *ui.Context, replies int; open *bool; o ThreadOptions)`
+### `Thread(replies int; open *bool; o ThreadOptions) ui.Element`
 
 Thread shows a reply count that opens a side thread.
 
-### `Translate(c *ui.Context, original string; translated string; showTranslation *bool; o TranslateOptions)`
+### `Translate(original string; translated string; showTranslation *bool; o TranslateOptions) ui.Element`
 
 Translate toggles original and translation; it cross-fades.
 
-### `Turn(c *ui.Context, outgoing bool; content func( *ui.Context))`
+### `Turn(outgoing bool; content func()) ui.Element`
 
 Turn lays one utterance out apart from its surface, such as a Bubble.
 
-### `Typing(c *ui.Context, label string)`
+### `Typing(label string) ui.Element`
 
 Typing is three dots bouncing in a bubble.
 
-### `UnreadDivider(c *ui.Context, label string)`
+### `UnreadDivider(label string) ui.Element`
 
 UnreadDivider is a "new messages" line that fades.
 
-### `VoiceMessage(c *ui.Context, label string; levels []float64; length time.Duration; playing *bool; o VoiceMessageOptions)`
+### `VoiceMessage(label string; levels []float64; length time.Duration; playing *bool; o VoiceMessageOptions) ui.Element`
 
 VoiceMessage is play, a waveform and the time left.
 
@@ -222,7 +222,7 @@ VoiceMessage is play, a waveform and the time left.
 
 ### `type Conversation { Name, Last string; At time.Time; Unread int; Avatar *ui.Bitmap }`
 
-### `type ConversationState { Scroll ui.ScrollState (Scroll is where the transcript stands; hosts may read or set it.); paused bool; pauseY float32 }`
+### `type ConversationState { Scroll *ui.ScrollState (Scroll is where the transcript stands; hosts may read or set it. Leave it); paused bool; pauseY float32 }`
 
 ### `type DeletedMessageOptions { Text string }`
 
@@ -230,13 +230,13 @@ VoiceMessage is play, a waveform and the time left.
 
 ### `type EditedMessageOptions { Mark string }`
 
-### `type FloatingConversationOptions { JumpLabel string (JumpLabel names the button that resumes following. Required.); Content func( *ui.Context) (Content builds the turns, usually with Turn.); Composer func( *ui.Context) (Composer builds the docked input, usually a GlassComposer.); TopInset float32 (TopInset clears a header the transcript scrolls under; negative is zero.) }`
+### `type FloatingConversationOptions { JumpLabel string (JumpLabel names the button that resumes following. Required.); Content func() (Content builds the turns, usually with Turn.); Composer func() (Composer builds the docked input, usually a GlassComposer.); TopInset float32 (TopInset clears a header the transcript scrolls under; negative is zero.) }`
 
 ### `type FloatingConversationState { height float32; cardHeight float32; footerHeight float32 }`
 
 ### `type ForwardedOptions { From string }`
 
-### `type GlassComposerOptions { Label, Placeholder string (Label names the editor, Placeholder hints while it is empty.); Send, Stop string (Send and Stop name the two pill actions.); Running bool (Running reports the host is still working.); Accessory func( *ui.Context) (Accessory holds controls in the card's bottom row, such as chips.); Footer func( *ui.Context) (Footer sits under the card, so the glass stays visually light.); OnStop func() (OnStop runs when Stop is clicked. Required while Running.); Lines int (Lines caps how tall the editor grows; zero gives six lines.) }`
+### `type GlassComposerOptions { Label, Placeholder string (Label names the editor, Placeholder hints while it is empty.); Send, Stop string (Send and Stop name the two pill actions.); Running bool (Running reports the host is still working.); Accessory func() (Accessory holds controls in the card's bottom row, such as chips.); Footer func() (Footer sits under the card, so the glass stays visually light.); OnStop func() (OnStop runs when Stop is clicked. Required while Running.); Lines int (Lines caps how tall the editor grows; zero gives six lines.) }`
 
 ### `type HandoffOptions { Joined string }`
 

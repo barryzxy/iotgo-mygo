@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BMIOptions word the scale; Bands run under to obese.
+// BMIOptions 文案化scale；Bands run under to obese.。
 type BMIOptions struct {
 	Title string
 	Bands [4]string

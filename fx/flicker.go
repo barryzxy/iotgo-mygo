@@ -7,10 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// dips are the loop's dim spans: from, to, brightness.
+// 凹陷是循环的暗淡跨度：起点、终点、亮度。
 var dips = [...][3]float32{{0.1, 0.12, 0.2}, {0.14, 0.16, 0.5}, {0.6, 0.62, 0.3}}
 
-// Flicker shows text dimming in bursts like a failing sign.
+// 闪烁效果显示文本像故障的标志一样间歇性变暗。
 func Flicker(text string) ui.Element {
 	sp := headline(text)
 	e := filled(sp)

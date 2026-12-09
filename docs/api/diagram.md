@@ -4,7 +4,7 @@
 
 ## 组件
 
-### `Mermaid(c *ui.Context, source string; o MermaidOptions)`
+### `Mermaid(source string; o MermaidOptions) ui.Element`
 
 Mermaid draws Mermaid source in theme colors, shrunk to fit.
 

@@ -1,4 +1,4 @@
-// Package dashboard holds analytics components.
+// Package dashboard 放analytics components。
 package dashboard
 
 import (
@@ -15,7 +15,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Point is one value in a series.
+// Point 是one value in a series。
 type Point struct {
 	Label string
 	Value float64
@@ -55,7 +55,7 @@ func progress(value float64, color style.Color) ui.Element {
 	return bar
 }
 
-// series draws an animated line over a soft area.
+// series 绘制 an animated line over a soft area.。
 func series(who string, points []Point, ink style.Color) ui.Element {
 	c := ui.Current()
 	if len(points) < 2 {
@@ -123,7 +123,7 @@ func statusInk(t *ui.Theme, s Status) style.Color {
 	return [...]style.Color{t.Success, t.Warning, t.Danger}[s]
 }
 
-// statusGlyph is a health state's icon.
+// statusGlyph 是a health state's icon。
 func statusGlyph(s Status) string {
 	return [...]string{"circle-check", "triangle-alert", "circle-x"}[s]
 }
@@ -140,7 +140,7 @@ func deltaChip(text string) ui.Element {
 	return tone(text, ink, glyph)
 }
 
-// tone is a tinted pill with an icon and number.
+// tone 是a tinted pill with an icon and number。
 func tone(text string, ink style.Color, glyph string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -155,13 +155,13 @@ func tone(text string, ink style.Color, glyph string) ui.Element {
 // falling reports a change written with a minus sign.
 func falling(text string) bool { return strings.HasPrefix(text, "-") || strings.HasPrefix(text, "−") }
 
-// palette is the i-th category color from the theme.
+// palette 是the i-th category color from the theme。
 func palette(t *ui.Theme, i int) style.Color {
 	inks := [...]style.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5), t.Warning.Mix(t.Danger, 0.5)}
 	return inks[(i%len(inks)+len(inks))%len(inks)]
 }
 
-// number formats an int or float with the locale's grouping.
+// number 将 an int or float with the locale's grouping. 格式化。
 func number(v any) string {
 	c := ui.Current()
 	// 1.0 的 Region() 是 Reader：装配期取一次用 Peek，别在视图体里订阅。
@@ -174,7 +174,7 @@ func moneyText(v float64, currency string) string {
 	return currency + " " + i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), v, i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2})
 }
 
-// tile is a rounded square holding a tinted icon.
+// tile 是a rounded square holding a tinted icon。
 func tile(glyph string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -192,14 +192,14 @@ func unique(component string, names []string) {
 	}
 }
 
-// card is the shared widget surface that arrives once.
+// card 是the shared widget surface that arrives once。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
-// ptrBool mirrors a host bool in a signal: the widget binds the signal and the
+// ptrBool 镜像 a host bool in a signal: the widget binds the signal and the。
 // host's field follows it, so a click redraws the view instead of leaving it
 // as it was assembled.
 func ptrBool(ptr *bool) *ui.Signal[bool] {
@@ -211,7 +211,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrString is ptrBool for text.
+// ptrString 是ptrBool for text。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("dashboard: nil string state")
@@ -221,7 +221,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrInt is ptrBool for an index or a count.
+// ptrInt 是ptrBool for an index or a count。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("dashboard: nil int state")

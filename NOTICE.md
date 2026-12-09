@@ -15,32 +15,14 @@
   （上游为 kepano 的 Pele），仅 `diagram` 导入它；不碰 `diagram` 的程序不链接，
   体积约增 6 MB。
 
-## 内置组件包（源自 CrychicUI，MIT）
+## 组件源码（MIT）
 
-除 `theme`、`components`、`icons` 三处为本库自研外，其余 **42 个顶层组件包**是从
-[CrychicUI](https://github.com/ELY-Open-Source/CrychicUI)（模块路径
-`github.com/ELY-Open-Source/CrychicUI`）的源码整体内置进来的，按本库的分包约定
-拆开摆放，并在其上换了本库自己的 token 层（`theme`）：
-
-```
-account agent button chart chat choice code color content dashboard data
-datetime desktop devtools diagram display feedback files finance form fx
-game geo health home icon input kit layout learn mail marketing media
-motion navigation overlay project schedule shop social sound typography
-```
-
-- 与本表同义的重复自研件已删除，以 CrychicUI 的实现为准；`components`
-  只保留本库独有的 qrcode、hotkey、hotkey_input。
-- `theme` 是本库自写的 token 引擎，不是 CrychicUI 的那份；组件读主题一律经
-  `c.Theme()` 与 `theme.Palette/Style/Metrics`。
-- `icon/svg` 随 `icon` 包一起搬入，其素材归因见下一节。
-
-CrychicUI 的授权（MIT License）：
+下列 MIT 文本随组件源码一并保留：
 
 ```text
 MIT License
 
-Copyright (c) 2026 CrychicUI contributors
+Copyright (c) 2026 iotgo-mygo contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -61,18 +43,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## 内置图标数据（两套 Lucide 副本）
+## 内置图标数据（Lucide）
 
-本库带两份同源的 Lucide 图标，形态不同，版本也不同，分别记录以免混为一谈：
-
-### icons/lucide（自研生成，1.70.0）
-
-`icons/lucide/icons_gen.go` 内联了 Lucide 的 SVG `path` **数据**（非任何 Go 代码），
-由本库自己的解析器用原生 `ui.MustParseSVG` 渲染，每个图标一个类型安全的 Go 函数
-（`func Activity() *ui.SVG`）：
-
-- **Lucide Icons** — https://lucide.dev，ISC License，`lucide-static` **1.70.0**；
-  每个图标仅提取 24×24 视口下的 path 字符串，其余外壳、解析与缓存由本库自研。
+本库只带一份 Lucide：`icon/svg`。原先的 `icons/lucide` 函数表已撤，避免两套入口并存。
 
 ISC License (Lucide)：
 
@@ -94,20 +67,18 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### icon/svg（随 CrychicUI 内置，1.58.0）
+### icon/svg（Lucide 1.88.0）
 
-`icon/svg` 是 2159 个原始 `.svg` 文件，由 `icon` 包 `//go:embed` 后按 kebab 名字
-解析（`icon.Must`/`icon.Filled`/`icon.Names`）。它们随 CrychicUI 的组件一起搬入，
-上游取自 npm `lucide-static` **1.58.0**，除删掉文件头的许可注释行外未作修改：
+`icon/svg` 由 `icon` 包 `//go:embed` 后按 kebab 名字解析（`icon.Must`/`icon.Filled`/`icon.Names`）。
+上游是 [Lucide 1.88.0](https://github.com/lucide-icons/lucide/releases/tag/1.88.0) 发布包
+`lucide-icons-1.88.0.zip` 里的 svg，未改路径数据。其中 2181 个是当前正式名，另外 325 个是同包
+json 里的旧名别名，文件内容与正式图标相同，所以 `trash-2` 这类旧名字仍能取到。
 
-- **Lucide Icons** — https://lucide.dev，ISC License，版本 1.58.0；许可文本同上。
-- 其中若干图标派生自 **Feather** 项目，那部分另受 MIT License 约束
-  （Copyright (c) 2013-present Cole Bemis）。派生图标的完整名单见 CrychicUI 的
-  `THIRD_PARTY_NOTICES.md`；MIT 许可文本与上文 CrychicUI 段一致。
+- **Lucide Icons** — https://lucide.dev，ISC License，版本 1.88.0；许可文本同上。
+- 其中若干图标派生自 **Feather**（Copyright (c) 2013-present Cole Bemis），
+  另受 MIT License 约束，许可文本与上面的 MIT 段一致。
 
-两套副本是同一批图标的不同承载形态，本库不合并它们：`icons/lucide` 给类型安全的
-函数调用，`icon/svg` 给 `icon` 包里按名取图的组件（按钮、标签、侧栏导航等）使用。
-新增图标需求时优先用 `icons/lucide`，别再往 `icon/svg` 里加文件。
+新增图标放进 `icon/svg`，文件名即 kebab 名，用 `icon.Must` 取。
 
 ## 迁移源码（源自 mygox-ui，MIT）
 
@@ -163,5 +134,4 @@ kepano 2026），许可文本同上，需一并随副本分发。
 - **lobe-mygo**（ISC）—— hotkey / floating / draggable / upload 的选项与状态机契约。
 - **Onevra**（见其仓库许可）—— 主题 / 密度 / 图标语义习惯的参考；本库已移除对它的依赖。
 
-上述三库不构成代码衍生。**CrychicUI 不在此列**——它的组件包是按其 MIT 许可整体
-内置的源码，见上文「内置组件包」。修改这些区域时请保持本文件的归因准确。
+上述三库不构成代码衍生。修改这些区域时请保持本文件的归因准确。

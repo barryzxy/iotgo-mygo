@@ -4,123 +4,123 @@
 
 ## 组件
 
-### `About(c *ui.Context, app string; o AboutOptions)`
+### `About(app string; o AboutOptions) ui.Element`
 
 About is an app's about window.
 
-### `BatteryItem(c *ui.Context, level float32; o BatteryItemOptions)`
+### `BatteryItem(level float32; o BatteryItemOptions) ui.Element`
 
 BatteryItem is a menu bar battery with its charge.
 
-### `BrightnessHUD(c *ui.Context, level float32; o BrightnessHUDOptions)`
+### `BrightnessHUD(level *ui.Signal[float32]; o BrightnessHUDOptions) ui.Element`
 
-BrightnessHUD shows brightness, fading after a change.
+BrightnessHUD shows brightness, fading after a change. level is a signal: the
 
-### `ClockItem(c *ui.Context, o ClockItemOptions)`
+### `ClockItem(o ClockItemOptions) ui.Element`
 
 ClockItem is a menu bar clock; it turns each minute.
 
-### `ControlCenter(c *ui.Context, s *Controls; o ControlCenterOptions)`
+### `ControlCenter(s *Controls; o ControlCenterOptions) ui.Element`
 
 ControlCenter has quick toggles and sliders; cue Toggle.
 
-### `DesktopIcon(c *ui.Context, name string; mark string; selected *bool; opened *int)`
+### `DesktopIcon(name string; mark string; selected *bool; opened *int) ui.Element`
 
 DesktopIcon selects on click; opening bumps opened; cue Open.
 
-### `Dock(c *ui.Context, apps []DockApp; opened *string)`
+### `Dock(apps []DockApp; opened *string) ui.Element`
 
 Dock magnifies under the pointer; clicks report; cue Tap.
 
-### `InspectorPane(c *ui.Context, sections []InspectorSection)`
+### `InspectorPane(sections []InspectorSection) ui.Element`
 
 InspectorPane is folding sections of values; folds report; cue Toggle.
 
-### `Launcher(c *ui.Context, apps []LaunchApp; query *string; picked *string; o LauncherOptions)`
+### `Launcher(apps []LaunchApp; query *string; picked *string; o LauncherOptions) ui.Element`
 
 Launcher is an app grid filtered by query; cue Select.
 
-### `LockScreen(c *ui.Context, user string; password *string; check func( string) bool; unlocked *bool; o LockScreenOptions)`
+### `LockScreen(user string; password *string; check func( string) bool; unlocked *bool; o LockScreenOptions) ui.Element`
 
 LockScreen unlocks when check passes; cue Success.
 
-### `MenuBar(c *ui.Context, app string; menus []Menu; chosen *string)`
+### `MenuBar(app string; menus []Menu; chosen *string) ui.Element`
 
 MenuBar is an app menu bar; opening reports; cue Open.
 
-### `NotificationCenter(c *ui.Context, notes []DesktopNote; o NotificationCenterOptions)`
+### `NotificationCenter(notes []DesktopNote; o NotificationCenterOptions) ui.Element`
 
 NotificationCenter lists notifications by app; clear cues Delete.
 
-### `PermissionPrompt(c *ui.Context, app string; resource string; access *Access; o PermissionPromptOptions)`
+### `PermissionPrompt(app string; resource string; access *Access; o PermissionPromptOptions) ui.Element`
 
 PermissionPrompt asks to allow access; cue Tap.
 
-### `Preferences(c *ui.Context, tabs []PrefTab; picked *int; body func())`
+### `Preferences(tabs []PrefTab; picked *int; body func()) ui.Element`
 
 Preferences is a window of icon tabs; cue Select.
 
-### `ProgressWindow(c *ui.Context, title string; done int; total int; o ProgressWindowOptions)`
+### `ProgressWindow(title string; done int; total int; o ProgressWindowOptions) ui.Element`
 
 ProgressWindow shows a task's progress with a cancel; cue Tap.
 
-### `SnapLayouts(c *ui.Context, picked *Snap; o SnapLayoutsOptions)`
+### `SnapLayouts(picked *Snap; o SnapLayoutsOptions) ui.Element`
 
 SnapLayouts picks an area of a window layout; cue Select.
 
-### `SourceList(c *ui.Context, groups []SourceGroup; current *string)`
+### `SourceList(groups []SourceGroup; current *string) ui.Element`
 
 SourceList is a grouped sidebar list; cue Select.
 
-### `Spaces(c *ui.Context, names []string; current *int)`
+### `Spaces(names []string; current *int) ui.Element`
 
 Spaces are workspace dots; the current one widens; cue Select.
 
-### `StatusBar(c *ui.Context, left []StatusItem; right []StatusItem)`
+### `StatusBar(left []StatusItem; right []StatusItem) ui.Element`
 
 StatusBar is a window's status bar, items left and right.
 
-### `TaskManager(c *ui.Context, procs []Process; o TaskManagerOptions)`
+### `TaskManager(procs []Process; o TaskManagerOptions) ui.Element`
 
 TaskManager lists processes busiest first, with CPU and memory.
 
-### `TerminalWindow(c *ui.Context, title string; lines []string; o TerminalWindowOptions)`
+### `TerminalWindow(title string; lines []string; o TerminalWindowOptions) ui.Element`
 
 TerminalWindow is a terminal window with a blinking caret.
 
-### `TitleTabs(c *ui.Context, tabs []string; picked *int; o TitleTabsOptions)`
+### `TitleTabs(tabs []string; picked *int; o TitleTabsOptions) ui.Element`
 
 TitleTabs are tabs in a title bar; cue Select.
 
-### `TrafficLights(c *ui.Context, o TrafficLightsOptions)`
+### `TrafficLights(o TrafficLightsOptions) ui.Element`
 
 TrafficLights close, minimize and zoom; cue Tap.
 
-### `TrayMenu(c *ui.Context, items []TrayItem; chosen *string; o TrayMenuOptions)`
+### `TrayMenu(items []TrayItem; chosen *string; o TrayMenuOptions) ui.Element`
 
 TrayMenu is a tray command menu; opening reports; cue Open.
 
-### `UnifiedToolbar(c *ui.Context, title string; query *string; o UnifiedToolbarOptions)`
+### `UnifiedToolbar(title string; query *string; o UnifiedToolbarOptions) ui.Element`
 
 UnifiedToolbar has nav, a title and search; cue Tap.
 
-### `UpdatePrompt(c *ui.Context, app string; version string; notes []string; o UpdatePromptOptions)`
+### `UpdatePrompt(app string; version string; notes []string; o UpdatePromptOptions) ui.Element`
 
 UpdatePrompt offers a new version; Install cues Success, Later Tap.
 
-### `VolumeHUD(c *ui.Context, level float32; o VolumeHUDOptions)`
+### `VolumeHUD(level *ui.Signal[float32]; o VolumeHUDOptions) ui.Element`
 
-VolumeHUD shows the volume, fading after a change.
+VolumeHUD shows the volume, fading after a change. level is a signal: the
 
-### `WifiItem(c *ui.Context, networks []Network; current *string; o WifiItemOptions)`
+### `WifiItem(networks []Network; current *string; o WifiItemOptions) ui.Element`
 
 WifiItem is a Wi-Fi menu; opening reports; cue Select.
 
-### `WindowFrame(c *ui.Context, title string; o WindowFrameOptions; body func())`
+### `WindowFrame(title string; o WindowFrameOptions; body func()) ui.Element`
 
 WindowFrame is a window with a title bar around body.
 
-### `WindowSwitcher(c *ui.Context, windows []SwitchWindow; current *int; o WindowSwitcherOptions)`
+### `WindowSwitcher(windows []SwitchWindow; current *int; o WindowSwitcherOptions) ui.Element`
 
 WindowSwitcher is an alt-tab strip; next cycles; cue Tick.
 

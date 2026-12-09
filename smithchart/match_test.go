@@ -34,7 +34,7 @@ func TestComputeMatchAdviceMatched(t *testing.T) {
 	}
 }
 
-// BuildMatchWaypoints should end near the match centre for a known L solution.
+// TestBuildMatchWaypointsReachesCentre 已知 L 解路径应接近匹配中心。
 func TestBuildMatchWaypointsReachesCentre(t *testing.T) {
 	a := ComputeMatchAdvice(Z{R: 0.4, X: 0.3}, 50, 1e6, MatchOptions{Topologies: []MatchTopology{MatchTopologyL}})
 	if a.Status != MatchOK || len(a.Solutions) == 0 {

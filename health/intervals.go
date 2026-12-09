@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IntervalsOptions word the timer; Round takes round and rounds.
+// IntervalsOptions 文案化timer；Round 取 round and rounds.。
 type IntervalsOptions struct{ Work, Rest, Round, Start, Pause, Reset, Done string }
 
 type intervalState struct {

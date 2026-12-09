@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Confetti bursts falling, spinning pieces over content when run changes.
+// 彩纸屑爆裂落下，在运行变化时在内容上方旋转。
 func Confetti(run *ui.Signal[uint64], content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

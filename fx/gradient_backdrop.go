@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GradientBackdrop fills behind content from accent to surface, turning slowly.
+// 渐变背景从强调色到表面色填充在内容后面，缓慢变化。
 func GradientBackdrop(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

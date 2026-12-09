@@ -12,17 +12,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Category is one storefront category tile.
+// Category 是one storefront category tile。
 type Category struct {
 	Name  string
 	Image *ui.Bitmap
 	Count int
 }
 
-// CategoriesOptions word the count, "%d" taking it.
+// CategoriesOptions 文案化count, "%d" taking it。
 type CategoriesOptions struct{ Item, Items string }
 
-// Categories shows image tiles that zoom on hover; cue Tap.
+// Categories 显示image tiles that zoom on hover；cue Tap。
 func Categories(categories []Category, selected *int, o CategoriesOptions) ui.Element {
 	c := ui.Current()
 	if len(categories) == 0 || selected == nil || *selected < -1 || *selected >= len(categories) {

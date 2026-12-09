@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FootnotesOptions word the list; Back names a back link.
+// FootnotesOptions 文案化list；Back names a back link.。
 type FootnotesOptions struct{ Title, Back string }
 
-// Footnotes lists notes; every back click reports; cue Tap.
+// Footnotes 列出notes; every back click reports; cue Tap。
 func Footnotes(notes []string, back *int, o FootnotesOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Notes")

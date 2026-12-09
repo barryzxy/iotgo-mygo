@@ -78,7 +78,7 @@ func TestHumidityBands(t *testing.T) {
 }
 
 func TestSensorsSummary(t *testing.T) {
-	// The list arrives by value, so every update is a fresh mount.
+	// 列表按值传入，每次更新都是新挂载。
 	tt := ui.NewTester(padded(func() {
 		Sensors([]Sensor{{Name: "Front door", Open: true}, {Name: "Kitchen window", Kind: WindowSensor, Open: true}, {Name: "Back door"}}, SensorsOptions{})
 	}), 420, 400)
@@ -198,7 +198,7 @@ func TestSprinklersRun(t *testing.T) {
 }
 
 func TestHomeSummaryStatus(t *testing.T) {
-	// The status arrives by value, so each reading gets its own mount.
+	// status 按值传入，每次读数单独挂载。
 	s := HomeStatus{Name: "14 Alder Street", Inside: 21.46, Energy: 8.2, Lights: 4, On: 7, Locked: true}
 	tt := ui.NewTester(padded(func() { HomeSummary(s, HomeSummaryOptions{}) }), 420, 400)
 	settles(t, tt)

@@ -4,7 +4,7 @@
 
 ## 组件
 
-### `Gallery(c *ui.Context, )`
+### `Gallery() ui.Element`
 
 Gallery 画一排内置国旗，每面带国家名做无障碍名与 tooltip。
 

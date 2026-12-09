@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GridBackdrop draws faint grid lines drifting behind content.
+// GridBackdrop 绘制漂浮在内容背后的浅色网格线。
 func GridBackdrop(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

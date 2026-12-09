@@ -135,7 +135,7 @@ func TestEditsLogCounts(t *testing.T) {
 	pt.Type("an")
 	pt.Frame()
 	s := buf.String()
-	for _, want := range []string{`msg="crychic: Transfer edited" runes=2`, `msg="crychic: Payees query" runes=2`} {
+	for _, want := range []string{`msg="iotgo-mygo: Transfer edited" runes=2`, `msg="iotgo-mygo: Payees query" runes=2`} {
 		if !strings.Contains(s, want) {
 			t.Errorf("missing %s in %s", want, s)
 		}

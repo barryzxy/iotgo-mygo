@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Sprint is one sprint's completed points.
+// Sprint 是one sprint's completed points。
 type Sprint struct {
 	Name   string
 	Points int
 }
 
-// VelocityOptions word the chart; Average takes the mean.
+// VelocityOptions 文案化chart；Average 取 the mean.。
 type VelocityOptions struct{ Title, Average string }
 
 // Velocity shows points per sprint bars against their average.

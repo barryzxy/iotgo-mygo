@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Charge is one invoice line.
+// Charge 是one invoice line。
 type Charge struct {
 	Label  string
 	Amount float64
 }
 
-// InvoiceOptions word the invoice; To and Date are caller meta.
+// InvoiceOptions 文案化invoice；To and Date are caller meta.。
 type InvoiceOptions struct{ Subtotal, Tax, Total, To, Date string }
 
 // Invoice shows lines, subtotal, tax, total and a status chip.

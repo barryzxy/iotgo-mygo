@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AnomalyOptions word the card; Flagged takes the count.
+// AnomalyOptions 文案化card；Flagged 取 the count.。
 type AnomalyOptions struct{ Title, Flagged string }
 
 // Anomaly charts a series with flagged points pulsing and listed.

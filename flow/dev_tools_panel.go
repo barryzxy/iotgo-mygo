@@ -5,20 +5,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DevToolsPanelOptions tunes the inspection overlay.
+// DevToolsPanelOptions 调节检查浮层。
 type DevToolsPanelOptions struct {
-	// Graph supplies node counts for the summary line.
+	// Graph 为摘要行提供节点计数。
 	Graph *FlowGraph
-	// Show gates the panel; its × button clears the flag.
+	// Show 控制面板；× 按钮清空标志。
 	Show *ui.Signal[bool]
-	// Change runs when the panel closes.
+	// Change 在面板关闭时运行。
 	Change func()
 }
 
-// DevToolsPanel is the floating inspector: viewport, selection, change log.
+// DevToolsPanel 是浮动检查器：视口、选中项、变更日志。
 //
-// It reads only what editState already keeps, so it costs no extra
-// bookkeeping and cannot drift from what the canvas actually drew.
+// 仅读取 editState 已有内容，不增额外簿记，也不会与画布实际绘制偏离。
 func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -26,16 +25,13 @@ func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 		panic("diagram: DevToolsPanel needs Show")
 	}
 	root = ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true)
-	// One chime for each opening and each folding away, however the panel was
-	// closed. The card is rebuilt with every edit, so what the panel was
-	// doing last is remembered in the state and not here.
+	// 每次打开与收起各响一次，不论如何关闭。卡片随每次编辑重建，
+	// 上一状态记在 state 而非此处。
 	chime(&st.devUp, o.Show)
-	// Dock bottom-right: the top-left of a canvas belongs to its nodes,
-	// and an inspector that eats clicks there breaks dragging on first use.
+	// 停靠右下：画布左上角属于节点，检查器占点击会首次就用不了拖拽。
 	ui.Show(o.Show, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.End), s.Justify(s.End)).PassThrough(true).Children(func() {
-			// What the inspector prints is what the last edit left, so it is
-			// made again inside a Dynamic as the count the editor keeps moves.
+			// 检查器打印上次编辑留下的内容，故在编辑器计数变化时于 Dynamic 内重做。
 			ui.Dynamic(func() {
 				st.following()
 				card := panel(240).Style(s.Padding(t.Space(2), t.Space(2.5)), s.Margin(0, 8, 8, 0))
@@ -50,7 +46,7 @@ func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 	return root
 }
 
-// devHead draws the title row with its close button.
+// devHead 绘制标题行及其关闭按钮。
 func devHead(st *EditorState, o DevToolsPanelOptions) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -65,7 +61,7 @@ func devHead(st *EditorState, o DevToolsPanelOptions) {
 	})
 }
 
-// devViewport prints camera numbers plus the graph size it is looking at.
+// devViewport 打印相机数值及其所视图的规模。
 func devViewport(st *EditorState, o DevToolsPanelOptions) {
 	px, py := st.Pan()
 	nodes, edges := 0, 0
@@ -83,7 +79,7 @@ func devViewport(st *EditorState, o DevToolsPanelOptions) {
 	ui.Text("selected: "+sel).Style(s.FontSize(10.5), s.TextColor(s.Palette.TextMuted))
 }
 
-// devLog prints the last four edits, newest first, like a scrollback.
+// devLog 打印最近四次编辑，新者在前，类似回滚缓冲。
 func devLog(st *EditorState) {
 	if len(st.Log) == 0 {
 		ui.Text("Interact with the canvas…").Style(s.FontSize(10), s.TextColor(s.Palette.TextMuted))

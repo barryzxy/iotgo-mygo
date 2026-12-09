@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Spotlight casts a soft light following the pointer.
+// 聚光灯会随着指针投射出柔和的光线。
 func Spotlight(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)

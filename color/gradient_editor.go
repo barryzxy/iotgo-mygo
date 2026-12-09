@@ -74,7 +74,7 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 	})
 }
 
-// handle is one draggable stop; it cues Drop.
+// handle 是one draggable stop; it cues Drop。
 func handle(root ui.Element, stops *[]ui.GradientStop, all *ui.Signal[[]ui.GradientStop], i int, w, hs float32, name string) {
 	// 位置与颜色都从 all 里读；越界给个空值，免得外部缩短了停止点就崩。
 	at := func() ui.GradientStop {
@@ -141,7 +141,7 @@ func sorted(stops []ui.GradientStop) []ui.GradientStop {
 	return out
 }
 
-// sample is the gradient's color at at.
+// sample 是the gradient's color at at。
 func sample(stops []ui.GradientStop, at float32) style.Color {
 	s := sorted(stops)
 	if at <= s[0].At {

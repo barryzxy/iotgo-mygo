@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SensorKind is what a contact sensor guards.
+// SensorKind 表示门窗传感器守护对象。
 type SensorKind int
 
 const (
@@ -18,17 +18,17 @@ const (
 	WindowSensor
 )
 
-// Sensor is one contact sensor; Since is shown as given.
+// Sensor 是一个触点传感器；Since 原样展示。
 type Sensor struct {
 	Name, Room, Since string
 	Kind              SensorKind
 	Open              bool
 }
 
-// SensorsOptions word the list; Count takes the open count.
+// SensorsOptions 文案化列表；Count 取打开数量。
 type SensorsOptions struct{ Title, Open, Closed, AllClosed, Count, Empty string }
 
-// Sensors lists door and window sensors with their state.
+// Sensors 列出门窗传感器及状态。
 func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Sensors")
@@ -47,8 +47,8 @@ func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
 	unique("Sensors", names)
 	t := ui.Untrack(c.Theme)
 	root := card().Role(ui.RoleList)
-	// The slice is host data reassigned wholesale, so poll a fingerprint of it;
-	// when it moves, the Dynamic below redraws the list from the current sensors.
+	// slice 是宿主整段替换的数据，故轮询其指纹；
+	// 指纹变时下方 Dynamic 用当前 sensors 重绘列表。
 	fingerprint := hostKey(func() string {
 		var b strings.Builder
 		b.WriteString(strconv.Itoa(len(sensors)))

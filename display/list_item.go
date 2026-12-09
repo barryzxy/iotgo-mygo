@@ -16,7 +16,7 @@ type ListItemOptions struct {
 	Clickable bool
 }
 
-// ListItem is an icon, text and trailing slot row.
+// ListItem 是an icon, text and trailing slot row。
 func ListItem(title, subtitle string, o ListItemOptions, trailing func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

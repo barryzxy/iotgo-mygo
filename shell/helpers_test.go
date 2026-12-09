@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// fakeWindow is the part of a window a Frame drives, with the calls recorded.
+// fakeWindow 是the part of a window a Frame drives, with the calls recorded。
 // 没有 Title()：1.0 的窗口不广播标题改动，FakeWindow 只需记住 SetTitle 收到的那个。
 type fakeWindow struct {
 	minimized int

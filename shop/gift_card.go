@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GiftCardOptions word the face; Code shows only its last four.
+// GiftCardOptions 文案化face；Code shows only its last four.。
 type GiftCardOptions struct{ Title, From, Code string }
 
-// GiftCard is a card face: amount, message, sender, code.
+// GiftCard 是a card face: amount, message, sender, code。
 func GiftCard(amount float64, currency, message string, o GiftCardOptions) ui.Element {
 	c := ui.Current()
 	if amount < 0 || !finite(amount) || currency == "" || message == "" {

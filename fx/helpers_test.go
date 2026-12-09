@@ -32,14 +32,14 @@ func panics(t *testing.T, what string, fn func()) {
 
 func render(view func()) { ui.Render(view, 200, 200, 1) }
 
-// shot hashes the last frame.
+// 镜头对最后一帧进行哈希处理。
 func shot(tt *ui.Tester) uint64 {
 	h := fnv.New64a()
 	h.Write(tt.Image().Pix)
 	return h.Sum64()
 }
 
-// moves checks the frame changes soon and keeps changing.
+// 移动时，检查帧是否很快发生变化并持续变化。
 func moves(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	a, changed := shot(tt), false
@@ -60,7 +60,7 @@ func moves(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-// holds checks reduced motion stops the frames and the picture.
+// 按住“检查”键可停止动画和画面。
 func holds(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
@@ -73,7 +73,7 @@ func holds(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-// count is how many pixels in r are exactly k.
+// count 是 r 中正好等于 k 的像素数。
 func count(tt *ui.Tester, r ui.Rect, k style.Color) int {
 	img, n := tt.Image(), 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
@@ -86,7 +86,7 @@ func count(tt *ui.Tester, r ui.Rect, k style.Color) int {
 	return n
 }
 
-// ink counts pixels in r off the background.
+// 墨水计数像素在背景的 r 处。
 func ink(tt *ui.Tester, r ui.Rect) int {
 	bg, img, n := ui.LightTheme().Background, tt.Image(), 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
@@ -99,7 +99,7 @@ func ink(tt *ui.Tester, r ui.Rect) int {
 	return n
 }
 
-// baseline fills Recent with Error, which fx never plays.
+// 基线将“最近”填充为“错误”，fx 从不播放。
 func baseline() []sound.Cue {
 	sound.ResetRecent()
 	for range 31 {

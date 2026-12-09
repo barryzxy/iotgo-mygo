@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HealthBarOptions word the bar; Count takes hp and max.
+// HealthBarOptions 文案化bar；Count 取 hp and max.。
 type HealthBarOptions struct{ Label, Count string }
 
-// HealthBar shows hit points; damage leaves a trail that drains.
+// HealthBar 显示hit points；damage leaves a trail that drains.。
 func HealthBar(hp *int, most int, o HealthBarOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "HP")

@@ -4,123 +4,123 @@
 
 ## 组件
 
-### `CallControls(c *ui.Context, state *CallState; o CallControlsOptions)`
+### `CallControls(state *CallState; o CallControlsOptions) ui.Element`
 
 CallControls toggles call controls; cue Toggle.
 
-### `CallScreen(c *ui.Context, caller string; started time.Time; ended *bool; o CallScreenOptions)`
+### `CallScreen(caller string; started time.Time; ended *bool; o CallScreenOptions) ui.Element`
 
 CallScreen shows caller and timer; end cues Close.
 
-### `ComposeWindow(c *ui.Context, value *Compose; o ComposeWindowOptions)`
+### `ComposeWindow(value *Compose; o ComposeWindowOptions) ui.Element`
 
 ComposeWindow edits and sends mail; cue Send.
 
-### `ContactCard(c *ui.Context, person Contact; action *string; o ContactCardOptions)`
+### `ContactCard(person Contact; action *string; o ContactCardOptions) ui.Element`
 
 ContactCard shows avatar, name, fields and actions; cue Tap.
 
-### `Contacts(c *ui.Context, contacts []Contact; selected *string; o ContactsOptions)`
+### `Contacts(contacts []Contact; selected *string; o ContactsOptions) ui.Element`
 
 Contacts lists people under letters and selects one; cue Select.
 
-### `Folders(c *ui.Context, folders []Folder; selected *string)`
+### `Folders(folders []Folder; selected *string) ui.Element`
 
 Folders selects mail folders with counts; cue Select.
 
-### `Inbox(c *ui.Context, mails []Mail; selected *string; o InboxOptions)`
+### `Inbox(mails []Mail; selected *string; o InboxOptions) ui.Element`
 
 Inbox lists mail, unread bold; cue Select.
 
-### `IncomingCall(c *ui.Context, caller string; accepted *bool; declined *bool; o IncomingCallOptions)`
+### `IncomingCall(caller string; accepted *bool; declined *bool; o IncomingCallOptions) ui.Element`
 
 IncomingCall accepts or declines a pulsing call; cue Notify.
 
-### `MailAttachments(c *ui.Context, attachments []Attachment; o MailAttachmentsOptions)`
+### `MailAttachments(attachments []Attachment; o MailAttachmentsOptions) ui.Element`
 
 MailAttachments shows attachment cards with sizes.
 
-### `MailLabels(c *ui.Context, labels []MailLabel; selected *map[string]bool)`
+### `MailLabels(labels []MailLabel; selected *map[string]bool) ui.Element`
 
 MailLabels toggles colored labels; cue Toggle.
 
-### `MailRow(c *ui.Context, m Mail; archived *bool)`
+### `MailRow(m Mail; archived *bool) ui.Element`
 
 MailRow shows a message and swipes to archive; cue Swipe.
 
-### `MailSearch(c *ui.Context, query *MailQuery; o MailSearchOptions)`
+### `MailSearch(query *MailQuery; o MailSearchOptions) ui.Element`
 
 MailSearch edits text, sender, and filter chips.
 
-### `MailThread(c *ui.Context, messages []ThreadMessage; open *map[string]bool)`
+### `MailThread(messages []ThreadMessage; open *map[string]bool) ui.Element`
 
 MailThread toggles collapsed messages; the last starts open; cue Toggle.
 
-### `MessageTemplates(c *ui.Context, replies []SavedReply; selected *int; o MessageTemplatesOptions)`
+### `MessageTemplates(replies []SavedReply; selected *int; o MessageTemplatesOptions) ui.Element`
 
 MessageTemplates selects saved replies; cue Select.
 
-### `Notification(c *ui.Context, notice Notice; opened *bool)`
+### `Notification(notice Notice; opened *bool) ui.Element`
 
 Notification opens a notification row; cue Tap.
 
-### `NotificationSettings(c *ui.Context, settings *[]NotificationSetting; o NotificationSettingsOptions)`
+### `NotificationSettings(settings *[]NotificationSetting; o NotificationSettingsOptions) ui.Element`
 
 NotificationSettings toggles channels by event; cue Toggle.
 
-### `OutOfOffice(c *ui.Context, value *AutoReply; o OutOfOfficeOptions)`
+### `OutOfOffice(value *AutoReply; o OutOfOfficeOptions) ui.Element`
 
 OutOfOffice edits automatic reply dates and message; cue Toggle.
 
-### `Participants(c *ui.Context, participants []Participant; o ParticipantsOptions)`
+### `Participants(participants []Participant; o ParticipantsOptions) ui.Element`
 
 Participants lists call participants with mute marks.
 
-### `PriorityInbox(c *ui.Context, important []Mail; other []Mail; o PriorityInboxOptions)`
+### `PriorityInbox(important []Mail; other []Mail; o PriorityInboxOptions) ui.Element`
 
 PriorityInbox groups important and other messages.
 
-### `ReadingPane(c *ui.Context, mails []Mail; selected *string)`
+### `ReadingPane(mails []Mail; selected *string) ui.Element`
 
 ReadingPane shows selected mail beside the list.
 
-### `Recipients(c *ui.Context, to *[]string; cc *[]string; bcc *[]string; o RecipientsOptions)`
+### `Recipients(to *[]string; cc *[]string; bcc *[]string; o RecipientsOptions) ui.Element`
 
 Recipients edits To, Cc, and Bcc chips; cue Pop.
 
-### `ScreenShare(c *ui.Context, sharing *bool; o ScreenShareOptions)`
+### `ScreenShare(sharing *bool; o ScreenShareOptions) ui.Element`
 
 ScreenShare stops the active share; cue Close.
 
-### `SendLater(c *ui.Context, at *time.Time; o SendLaterOptions)`
+### `SendLater(at *time.Time; o SendLaterOptions) ui.Element`
 
 SendLater selects a scheduled send time; cue Select.
 
-### `Signature(c *ui.Context, text *string; o SignatureOptions)`
+### `Signature(text *string; o SignatureOptions) ui.Element`
 
 Signature edits a signature with live preview.
 
-### `Snooze(c *ui.Context, at *time.Time; o SnoozeOptions)`
+### `Snooze(at *time.Time; o SnoozeOptions) ui.Element`
 
 Snooze selects a later reading time; cue Select.
 
-### `Spam(c *ui.Context, spam *bool; o SpamOptions)`
+### `Spam(spam *bool; o SpamOptions) ui.Element`
 
 Spam marks a message as not spam; cue Tap.
 
-### `UndoSend(c *ui.Context, visible *bool; o UndoSendOptions)`
+### `UndoSend(visible *bool; o UndoSendOptions) ui.Element`
 
 UndoSend undoes a sent message; cue Close.
 
-### `Unsubscribe(c *ui.Context, reasons []string; reason *string; confirmed *bool; o UnsubscribeOptions)`
+### `Unsubscribe(reasons []string; reason *string; confirmed *bool; o UnsubscribeOptions) ui.Element`
 
 Unsubscribe confirms a selected reason; cue Success.
 
-### `VideoGrid(c *ui.Context, participants []Participant)`
+### `VideoGrid(participants []Participant) ui.Element`
 
 VideoGrid shows participant tiles and speaker rings.
 
-### `Voicemail(c *ui.Context, messages []VoiceMessage; playing *int; o VoicemailOptions)`
+### `Voicemail(messages []VoiceMessage; playing *int; o VoicemailOptions) ui.Element`
 
 Voicemail plays messages and reveals transcripts; cue Toggle.
 
@@ -156,7 +156,7 @@ Voicemail plays messages and reveals transcripts; cue Toggle.
 
 ### `type MailAttachmentsOptions { One, Many string }`
 
-### `type MailLabel { ID, Name string; Color ui.Color }`
+### `type MailLabel { ID, Name string; Color s.Color }`
 
 ### `type MailQuery { Text, From string; Attachments, Links bool }`
 

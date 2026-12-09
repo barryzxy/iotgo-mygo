@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UploadAction is an upload or creation action.
+// UploadAction 是an upload or creation action。
 type UploadAction uint8
 
 // Upload row actions.
@@ -20,12 +20,12 @@ const (
 	UploadNewFile
 )
 
-// UploadButtonRowOptions word the buttons and menu.
+// UploadButtonRowOptions 文案化buttons and menu。
 type UploadButtonRowOptions struct {
 	Upload, New, Folder, File string
 }
 
-// UploadButtonRow is Upload and a New menu; cue Open.
+// UploadButtonRow 是Upload and a New menu; cue Open。
 func UploadButtonRow(action *UploadAction, o UploadButtonRowOptions) (root, upload, newMenu ui.Element) {
 	c := ui.Current()
 	if action == nil || *action > UploadNewFile {

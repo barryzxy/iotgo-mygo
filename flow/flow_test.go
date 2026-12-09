@@ -2,7 +2,7 @@ package flow
 
 import "testing"
 
-// Camera round-trips a point through screen and world space.
+// TestCameraRoundTrip 验点在屏幕与世界空间往返不变。
 func TestCameraRoundTrip(t *testing.T) {
 	c := Camera{Pan: Pt{X: 30, Y: -12}, Zoom: 2.5}
 	want := Pt{X: 7, Y: 9}
@@ -12,7 +12,7 @@ func TestCameraRoundTrip(t *testing.T) {
 	}
 }
 
-// ZoomAt holds the focused world point fixed.
+// TestZoomAtHoldsFocus 验 ZoomAt 保持焦点世界点不动。
 func TestZoomAtHoldsFocus(t *testing.T) {
 	c := Default()
 	focus := Pt{X: 100, Y: 40}
@@ -23,7 +23,7 @@ func TestZoomAtHoldsFocus(t *testing.T) {
 	}
 }
 
-// CubicAt returns the endpoints at t zero and one.
+// TestCubicAtEndpoints 验 CubicAt 在 t=0、1 返回端点。
 func TestCubicAtEndpoints(t *testing.T) {
 	p0, c1, c2, p1 := Pt{X: 0}, Pt{X: 3, Y: 6}, Pt{X: 9, Y: 6}, Pt{X: 12, Y: 4}
 	if CubicAt(p0, c1, c2, p1, 0) != p0 {
@@ -34,7 +34,7 @@ func TestCubicAtEndpoints(t *testing.T) {
 	}
 }
 
-// SampleCubic yields one more point than its step count.
+// TestSampleCubicCount 验 SampleCubic 比步数多一个点。
 func TestSampleCubicCount(t *testing.T) {
 	pts := SampleCubic(Pt{}, Pt{X: 1}, Pt{X: 2}, Pt{X: 3}, 5)
 	if len(pts) != 6 {
@@ -42,7 +42,7 @@ func TestSampleCubicCount(t *testing.T) {
 	}
 }
 
-// Route straight returns only the two endpoints.
+// TestRouteStraight 验 EdgeStraight 路由只有两端点。
 func TestRouteStraight(t *testing.T) {
 	pts := Route(EdgeStraight, Pt{X: 1, Y: 2}, Pt{X: 8, Y: 9}, 8)
 	if len(pts) != 2 || pts[0].X != 1 || pts[1].Y != 9 {
@@ -50,7 +50,7 @@ func TestRouteStraight(t *testing.T) {
 	}
 }
 
-// Route step inserts two corner points between the ends.
+// TestRouteStep 验 EdgeStep 路由在中间插入两个拐点。
 func TestRouteStep(t *testing.T) {
 	pts := Route(EdgeStep, Pt{X: 0, Y: 0}, Pt{X: 10, Y: 4}, 8)
 	if len(pts) != 4 || pts[1].X != 5 || pts[2].Y != 4 {
@@ -58,7 +58,7 @@ func TestRouteStep(t *testing.T) {
 	}
 }
 
-// InRect accepts inside points and rejects outside ones.
+// TestInRect 验 InRect 接受内部点、拒绝外部点。
 func TestInRect(t *testing.T) {
 	if !InRect(Pt{X: 5, Y: 5}, Pt{}, Pt{X: 10, Y: 10}) {
 		t.Errorf("inside point rejected")
@@ -68,7 +68,7 @@ func TestInRect(t *testing.T) {
 	}
 }
 
-// History undoes back to the first state and stops.
+// TestHistoryUndoToStart 验 History 撤销至首状态后停止。
 func TestHistoryUndoToStart(t *testing.T) {
 	h := NewHistory[int](10)
 	for _, v := range []int{1, 2, 3} {
@@ -82,7 +82,7 @@ func TestHistoryUndoToStart(t *testing.T) {
 	}
 }
 
-// Push after undo clears the redo branch.
+// TestHistoryPushDropsRedo 验撤销后 Push 清空重做分支。
 func TestHistoryPushDropsRedo(t *testing.T) {
 	h := NewHistory[int](10)
 	h.Push(1)
@@ -97,7 +97,7 @@ func TestHistoryPushDropsRedo(t *testing.T) {
 	}
 }
 
-// History drops the oldest state past its limit.
+// TestHistoryLimit 验 History 超限时丢弃最旧状态。
 func TestHistoryLimit(t *testing.T) {
 	h := NewHistory[int](3)
 	for _, v := range []int{1, 2, 3, 4} {

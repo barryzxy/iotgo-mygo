@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CaloriesOptions word the card's ring and stats.
+// CaloriesOptions 文案化card's ring and stats。
 type CaloriesOptions struct{ Title, Left, Over, Eaten, Burned, Goal, Unit string }
 
 // Calories rings what is left after eaten and burned.

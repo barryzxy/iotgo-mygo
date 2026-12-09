@@ -6,8 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// boardDoc is a whole, valid screen with a node whose title a test can change
-// and a link whose far end a test can drop off the screen.
+// boardDoc 返回完整合法画面，含可改标题的节点与可被测试去掉远端的连线。
 func boardDoc() *Doc {
 	return New("Board", 640, 200).
 		Node("amp", ShapeRect).At(10, 10, 180, 180).Title("Driver").
@@ -16,8 +15,7 @@ func boardDoc() *Doc {
 		MustDoc()
 }
 
-// Rolling a screen back puts it as it was into the document the app is
-// holding, so nothing beside the canvas has to be re-pointed after an undo.
+// TestDocUndoKeepsTheHeldScreen 验撤销把画面写回应用持有的 Doc，画布旁无需重绑指针。
 func TestDocUndoKeepsTheHeldScreen(t *testing.T) {
 	doc := boardDoc()
 	doc.ResetHistory(8)
@@ -41,9 +39,7 @@ func TestDocUndoKeepsTheHeldScreen(t *testing.T) {
 	}
 }
 
-// Committing a screen that did not change records nothing, so an editor may
-// commit after every handler instead of working out first whether anything
-// actually moved.
+// TestDocCommitSkipsWhatDidNotChange 验未变更的 Commit 不记状态，编辑器可在每个 handler 后直接 Commit。
 func TestDocCommitSkipsWhatDidNotChange(t *testing.T) {
 	doc := boardDoc()
 	doc.ResetHistory(8)
@@ -58,9 +54,7 @@ func TestDocCommitSkipsWhatDidNotChange(t *testing.T) {
 	}
 }
 
-// A screen caught between two edits rolls back all the same: an undo that
-// insisted on a valid screen would strand its author on the half-finished one
-// they were trying to leave.
+// TestDocUndoStepsThroughAnUnfinishedScreen 验两编辑之间的无效画面仍可撤销，否则作者困在半成品上。
 func TestDocUndoStepsThroughAnUnfinishedScreen(t *testing.T) {
 	doc := boardDoc()
 	doc.ResetHistory(8)
@@ -77,8 +71,7 @@ func TestDocUndoStepsThroughAnUnfinishedScreen(t *testing.T) {
 	}
 }
 
-// Stepping back does not end the history: the states before it are still
-// there to step back through, and forward again over.
+// TestDocUndoRollsFurtherBackThanOnce 验可连续后退，更早状态仍在栈中可再进再退。
 func TestDocUndoRollsFurtherBackThanOnce(t *testing.T) {
 	doc := boardDoc()
 	doc.ResetHistory(8)
@@ -109,9 +102,7 @@ func TestDocUndoRollsFurtherBackThanOnce(t *testing.T) {
 	}
 }
 
-// The squares the screen floats over its canvas undo and redo the document,
-// and tell the app it was done, so a panel beside it stops describing a
-// change nobody is looking at any more.
+// TestDiagramHistoryControlsRollTheScreen 验画布上撤销/重做按钮滚动文档并通知应用，旁面板不再描述过期变更。
 func TestDiagramHistoryControlsRollTheScreen(t *testing.T) {
 	doc := boardDoc()
 	doc.ResetHistory(8)
@@ -146,9 +137,7 @@ func TestDiagramHistoryControlsRollTheScreen(t *testing.T) {
 	quiet(t, tt)
 }
 
-// A wall screen is not being laid out, so it offers no undo: an operator
-// who presses for one should find nothing rather than a change taken out
-// from under the person beside them.
+// TestDiagramWallScreenOffersNoUndo 验墙面屏未编排故无撤销，按键不应偷走旁人的变更。
 func TestDiagramWallScreenOffersNoUndo(t *testing.T) {
 	doc := boardDoc()
 	doc.ResetHistory(8)

@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BorderBeam runs a light segment around content's border.
+// BorderBeam 在内容边框周围显示一条光带。
 func BorderBeam(content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {
@@ -15,10 +15,10 @@ func BorderBeam(content func()) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	//// The beam's angle is the one thing here that moves, so it is
-	//// the only thing read in a binding: spin gives a loop that runs
-	//// as long as this component does, and s.Dynamic follows it without rebuilding the
-	//// children each frame.
+	//// 这里唯一会移动的是光束的角度，因此
+	//// 绑定中读取的唯一内容：spin 提供一个运行的循环
+	//// 只要此组件这样做，并且 s.Dynamic 遵循它而不重建
+	//// 每个帧的子项。
 	turn := spin(4 * time.Second)
 	none := s.Palette.Accent.Alpha(0)
 	stops := []ui.GradientStop{at(none, 0), at(none, 0.8), at(s.Palette.Accent, 0.95), at(none, 1)}

@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SyncState is a file's synchronization state.
+// SyncState 是a file's synchronization state。
 type SyncState uint8
 
 // Sync states.
