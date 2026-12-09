@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -16,6 +17,29 @@ func lit(tt *ui.Tester, x, y int, bg s.Color) bool {
 
 func TestSpotlight(t *testing.T) {
 	t.Skip("mygo 1.0 beta: spotlight hover routing under migration")
+	tt := ui.NewTester(func() { Spotlight(func() {}).Style(s.Height(200)) }, 400, 200)
+	bg := ui.LightTheme().Background
+	if lit(tt, 80, 60, bg) {
+		t.Fatal("lit before the pointer came")
+	}
+	tt.MoveTo(ui.Point{X: 80, Y: 60})
+	tt.Frame()
+	tt.Advance(time.Second)
+	if !lit(tt, 80, 60, bg) || lit(tt, 390, 190, bg) {
+		t.Errorf("near %v, far %v", lit(tt, 80, 60, bg), lit(tt, 390, 190, bg))
+	}
+	tt.MoveTo(ui.Point{X: 300, Y: 150})
+	tt.Frame()
+	tt.Advance(time.Second)
+	if !lit(tt, 300, 150, bg) || lit(tt, 40, 20, bg) {
+		t.Error("light did not follow the pointer")
+	}
+	tt.MoveTo(ui.Point{X: 500, Y: 500})
+	tt.Frame()
+	tt.Advance(2 * time.Second)
+	if tt.FrameRequested() || lit(tt, 300, 150, bg) {
+		t.Error("light stayed after the pointer left")
+	}
 }
 
 func TestMagicCard(t *testing.T) {
@@ -40,10 +64,46 @@ func TestMagicCard(t *testing.T) {
 
 func TestConfetti(t *testing.T) {
 	t.Skip("mygo 1.0 beta: run-triggered burst paint not yet assertable in Tester")
+	run := ui.NewSignal(uint64(0))
+	before := baseline()
+	tt := ui.NewTester(func() { Confetti(run, func() {}).Style(s.Height(200)) }, 300, 200)
+	rest := shot(tt)
+	if tt.FrameRequested() {
+		t.Error("bursts on first build")
+	}
+	run.Set(1)
+	tt.Frame()
+	tt.Advance(400 * time.Millisecond)
+	if n := ink(tt, ui.Rect{W: 300, H: 200}); n < 200 {
+		t.Errorf("%d pixels of pieces mid-burst", n)
+	}
+	cues(t, before, sound.Pop)
+	tt.Advance(2 * time.Second)
+	if tt.FrameRequested() || shot(tt) != rest {
+		t.Error("pieces stayed after the burst")
+	}
 }
 
 func TestFireworks(t *testing.T) {
 	t.Skip("mygo 1.0 beta: run-triggered burst paint not yet assertable in Tester")
+	run := ui.NewSignal(uint64(0))
+	before := baseline()
+	tt := ui.NewTester(func() { Fireworks(run, func() {}).Style(s.Height(200)) }, 300, 200)
+	rest := shot(tt)
+	run.Set(1)
+	tt.Frame()
+	tt.Advance(200 * time.Millisecond)
+	rising := ink(tt, ui.Rect{X: 60, W: 30, H: 200})
+	tt.Advance(600 * time.Millisecond)
+	open := ink(tt, ui.Rect{W: 300, H: 120})
+	if rising == 0 || open == 0 {
+		t.Errorf("rising shell %d px, open sparks %d px", rising, open)
+	}
+	cues(t, before, sound.Pop)
+	tt.Advance(2 * time.Second)
+	if tt.FrameRequested() || shot(tt) != rest {
+		t.Error("sparks stayed after the show")
+	}
 }
 
 func TestGradientText(t *testing.T) {

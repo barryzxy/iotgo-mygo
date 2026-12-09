@@ -97,10 +97,12 @@ func tapped(t *testing.T, view func(content func()) ui.Element, cue sound.Cue, m
 
 func TestClickBurst(t *testing.T) {
 	t.Skip("mygo 1.0 beta: DrawOver faces do not yet receive PointerPress in Tester")
+	tapped(t, ClickBurst, sound.Pop, 200*time.Millisecond)
 }
 
 func TestWaterRipple(t *testing.T) {
 	t.Skip("mygo 1.0 beta: DrawOver faces do not yet receive PointerPress in Tester")
+	tapped(t, WaterRipple, sound.Drop, 300*time.Millisecond)
 }
 
 func TestCaretBlinks(t *testing.T) {
