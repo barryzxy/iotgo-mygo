@@ -11,33 +11,33 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// asking is how a one-line dialog reads and sends.
+// asking 是how a one-line dialog reads and sends。
 type asking struct {
 	component, title, label, cancel, submit string
 	rename                                  bool
-	// submitted runs on the submit path only, after the draft landed in the
-	// host's value and the dialog began to leave: a view assembled once
-	// never re-reads the pointers it passed in, so committing a rename is
-	// the callback's job, not the next build's.
+	// 提交 runs on the 提交 path 仅, after the 草稿 landed in the。
+	// host's value and 对话框 began to leave: a view assembled once。
+	// never re-读取 the pointers it passed in, so committing a 重命名 is。
+	// the 回调's job, not the next build's。
 	submitted func()
-	// closed runs once the panel came down, whichever way it came down. A
-	// host that keeps a target beside the open flag cleans it up on this
-	// call: the dismissal is the kernel's, and a view assembled once would
-	// never notice the flag flipping on its own.
+	// closed 只跑一趟 面板 came down, whichever way it came down. A。
+	// 宿主 that 保持 a target 旁侧 the open 标志 cleans it up on this。
+	// call: the 关闭 is the kernel's, and a 视图 装配 once would。
+	// never notice the 标志 翻转 on its own。
 	closed func()
 }
 
-// ask is a one-line dialog submitting a draft.
+// ask 是a one-line dialog submitting a draft。
 func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	root = ui.Box()
 	draft := ui.NewSignal(*value)
 	submitOK := func() bool {
-		// Get rather than Peek: the check rides on the send button's Disabled
-		// attribute, and an attribute re-evaluates only where it follows the
-		// signals it reads — a Peeked draft would freeze the button shut at
-		// the value the draft had when the dialog was built.
+		// Get 而非 than Peek: the check 跟随 on the send 按钮's 禁用。
+		// 说明：attribute, and an attribute re-evaluates only where it follows the。
+		// signals it 读取 — a Peeked 草稿 would 冻结 the 按钮 shut at。
+		// the value the draft had when 对话框 was built。
 		d := strings.TrimSpace(draft.Get())
 		return d != "" && (!a.rename || d != *value)
 	}
@@ -59,9 +59,9 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 		inp := ui.TextInputBase(draft)
 		inp.Label(a.label)
 		if a.rename {
-			// The selection marks the name being renamed, which is the host's
-			// value the draft starts from rather than whatever a cancelled
-			// session left behind.
+			// The selection marks the name being renamed, which is 宿主's。
+			// 值 the 草稿 starts from 而非 than whatever a 取消。
+			// 会话 left behind。
 			end := utf8.RuneCountInString(*value)
 			if dot := strings.LastIndex(*value, "."); dot > 0 {
 				end = utf8.RuneCountInString((*value)[:dot])
@@ -90,8 +90,8 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 			})
 		})
 	})
-	// Each opening starts from what the host holds now: the draft is the dialog's
-	// own, so a cancelled session never leaks into the next one.
+	// Each opening starts from what 宿主 holds now: the draft is 对话框's。
+	// own, so a 取消 会话 never 泄漏 into the next one。
 	ui.Watch(openSig.Get, func(v, _ bool) {
 		if v {
 			draft.Set(*value)

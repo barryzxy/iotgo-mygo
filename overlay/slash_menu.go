@@ -12,7 +12,7 @@ type SlashMenuOptions struct {
 	Empty string
 }
 
-// SlashMenu pops icon commands under the caller's field.
+// SlashMenu 弹出icon commands under the caller's field。
 func SlashMenu(label string, field ui.Element, query func() string, commands []MenuItem, chosen *int, open *bool, o SlashMenuOptions) ui.Element {
 	items("SlashMenu", label, commands, chosen)
 	if open == nil {

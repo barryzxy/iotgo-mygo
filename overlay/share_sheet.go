@@ -20,7 +20,7 @@ type ShareSheetOptions struct {
 	Copy, Copied string
 }
 
-// ShareSheet offers targets and a link to copy.
+// ShareSheet 提供targets and a link to copy。
 func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bool, o ShareSheetOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || link == "" || len(targets) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(targets) {

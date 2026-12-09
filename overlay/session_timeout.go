@@ -16,18 +16,18 @@ import (
 // SessionTimeoutOptions 调整 SessionTimeout。
 type SessionTimeoutOptions struct {
 	Title, Stay, Leave string
-	// Text takes the seconds left.
+	// Text takes the 秒 left。
 	Text string
-	// OnStay runs as the user stays, OnLeave as they sign out, before the panel
+	// OnStay runs as the user stays, OnLeave as they sign out, before 面板。
 	// closes. 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，
 	// 所以动作从选项进来，和 ConfirmDialog.Confirmed 一致。
 	OnStay, OnLeave func()
 }
 
-// SessionTimeout counts down to deadline; it closes itself at zero. The host
+// SessionTimeout counts down to deadline; it closes itself at zero. 宿主。
 // keeps the deadline, and an extended session is a new one: 视图只跑一趟,
-// so it reads the host's *time.Time through a signal and a moved deadline is
-// heard while the panel is still up.
+// so it reads 宿主's *time.Time through a signal and a moved deadline is。
+// heard while 面板 is still up。
 func SessionTimeout(deadline *time.Time, open *bool, o SessionTimeoutOptions) (root, stay, leave ui.Element) {
 	c := ui.Current()
 	if deadline == nil || deadline.IsZero() || open == nil {

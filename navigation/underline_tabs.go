@@ -16,7 +16,7 @@ type UnderlineTabsOptions struct {
 	Trailing  func(i int, size float32)
 }
 
-// UnderlineTabs are tabs whose underline slides to the chosen one.
+// UnderlineTabs are 标签 whose 下划线 slides to the 所选 one。
 func UnderlineTabs(label string, names []string, active *int, o UnderlineTabsOptions) ui.Element {
 	tabs("UnderlineTabs", label, names, active)
 	// 命名、切换与音效都在引擎里了，门面只剩变更记录一句；回调在点击那一刻同步

@@ -14,7 +14,7 @@ type CurrencyFieldOptions struct {
 	Currency string
 }
 
-// CurrencyField prefixes currency and rounds to cents on blur.
+// CurrencyField 前缀currency and rounds to cents on blur。
 func CurrencyField(label string, value *float64, o CurrencyFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(*value) {
@@ -33,8 +33,8 @@ func CurrencyField(label string, value *float64, o CurrencyFieldOptions) ui.Elem
 			sig_value := ptrFloat64(value)
 			in := ui.NumberInput(sig_value, 0, 1000000000, 0.01).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 			wireChanged(root, in, nil)
-			// Rounding the amount to cents is what leaving the field does, an event
-			// in 1.0: polled from a view that runs once, it would happen never.
+			// Rounding the amount to cents is what leaving 字段 does, an event。
+			// in 1.0: polled from a view that 只跑一趟, it would happen never。
 			in.OnFocus(func(on bool) {
 				if !on {
 					sig_value.Set(math.Round(sig_value.Get()*100) / 100)

@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// shown reads the text inside the number field named name.
+// shown 读取the text inside the number field named name。
 func shown(t *testing.T, tt *ui.Tester, name string) string {
 	t.Helper()
 	a, ok := tt.AccessByRole(ui.RoleTextField, name)
@@ -17,7 +17,7 @@ func shown(t *testing.T, tt *ui.Tester, name string) string {
 	return a.Value
 }
 
-// typeInto focuses the field named name and writes at its end.
+// typeInto focuses 字段 named name and writes at its end。
 func typeInto(t *testing.T, tt *ui.Tester, name string) {
 	t.Helper()
 	r := find(t, tt, name)
@@ -102,9 +102,9 @@ func TestNumberInputTakesWhatTheAppSets(t *testing.T) {
 }
 
 func TestNumberInputSuffixKeepsTheNumberAlone(t *testing.T) {
-	// A unit painted inside the box is copy, not part of the value: the field
-	// still shows the number on its own, the arrow still steps it, and a digit
-	// typed next to the unit still parses as a number.
+	// A unit painted inside the box is copy, not part of the value: 字段。
+	// still shows the 数字 on its own, the 箭头 still 步进 it, and a digit。
+	// 说明：typed next to the unit still parses as a number。
 	ms := ui.NewSignal(5000.0)
 	tt := ui.NewTester(func() {
 		NumberInput("Timeout", ms, NumberInputOptions{Min: 0, Max: 60000, Step: 100, Suffix: "ms"})

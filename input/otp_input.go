@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// codeInput is the shared boxed one-time-code input.
+// codeInput 是the shared boxed one-time-code input。
 func codeInput(label string, value *string, length int, masked, success bool) ui.Element {
 	c := ui.Current()
 	if value == nil || length <= 0 || length > 12 {
@@ -64,8 +64,8 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 					}
 					return s.Palette.Border
 				}, ui.Snappy).Get)).Children(func() {
-					// Each box shows its own digit, so it is redrawn whenever the
-					// code under it changes; the view body would freeze the first.
+					// Each box shows its own digit, so it is 重绘 每当 the。
+					// code under it 变化; the 视图 body would 冻结 the first。
 					ui.Dynamic(func() {
 						runes := []rune(sig_value.Get())
 						if i >= len(runes) {

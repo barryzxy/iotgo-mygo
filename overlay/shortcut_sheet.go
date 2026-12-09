@@ -29,7 +29,7 @@ type ShortcutSheetOptions struct {
 	Close string
 }
 
-// ShortcutSheet lists shortcuts by group in a dialog.
+// ShortcutSheet 列出shortcuts by group in a dialog。
 func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutSheetOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || len(groups) == 0 || open == nil {

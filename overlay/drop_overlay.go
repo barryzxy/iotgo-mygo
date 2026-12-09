@@ -17,7 +17,7 @@ type DropOverlayOptions struct {
 	Text string
 }
 
-// DropOverlay veils content while files drag over it.
+// DropOverlay 遮住content while files drag over it。
 func DropOverlay(files *[]string, o DropOverlayOptions, content func()) ui.Element {
 	root := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill))
 	over := ui.NewSignal(false)

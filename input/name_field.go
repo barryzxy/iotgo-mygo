@@ -7,11 +7,11 @@ import (
 )
 
 type NameFieldOptions struct {
-	// Given and Family are placeholder copy.
+	// 说明：Given and Family are Placeholder copy。
 	Given, Family string
 }
 
-// NameField edits given and family names in one row.
+// NameField 编辑given and family names in one row。
 func NameField(given, family *string, o NameFieldOptions) ui.Element {
 	c := ui.Current()
 	if given == nil || family == nil {

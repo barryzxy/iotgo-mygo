@@ -17,7 +17,7 @@ type PaywallOptions struct {
 	OnUpgrade func()
 }
 
-// Paywall blurs content under an upgrade card.
+// Paywall 模糊content under an upgrade card。
 func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrade ui.Element) {
 	c := ui.Current()
 	if title == "" || content == nil {
@@ -26,7 +26,7 @@ func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrad
 	def(&o.Upgrade, "Upgrade")
 	t := ui.Untrack(c.Theme)
 	root = ui.Box()
-	// A paywall stays shut: only the upgrade path leaves it, so the flag holds.
+	// 说明：A paywall stays shut: only the upgrade path leaves it, so the flag holds。
 	cover(root, ui.NewSignal(true), t.Space(1), content, func() {
 		card(title, text, "sparkles", func() {
 			upgrade = primary(o.Upgrade, s.Palette.Accent, s.Palette.AccentText)

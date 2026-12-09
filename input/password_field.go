@@ -18,7 +18,7 @@ type PasswordFieldOptions struct {
 	Placeholder string
 }
 
-// PasswordField masks input, reveals it and shows strength.
+// PasswordField 掩码input, reveals it and shows strength。
 func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -29,9 +29,9 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	visible := ui.NewSignal(false)
 	sig_value := ptrString(value)
-	// The score is a binding over what is typed: read
-	// once as the view was made, the bars would stand still
-	// while the password grows.
+	// The score is a 绑定 over what is typed: read。
+	// once as the view was made, 标签条s would stand still。
+	// while the 密码 grows。
 	score := ui.NewMemo(func() int { return passwordStrength(sig_value.Get()) })
 	return root.Children(func() {
 		ui.Text(label).Style(style.FontWeight(500))
@@ -47,8 +47,8 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 			button.Label("Reveal " + label)
 			button.Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(button).Children(func() {
-				// The icon is given as a function of the toggle, which is what an
-				// Icon follows: chosen once, it would stay an eye forever.
+				// 说明：The icon is given as a function of the toggle, which is what an。
+				// Icon 跟随: 所选 once, it would stay an eye forever。
 				ui.Icon(func() *ui.SVG {
 					if visible.Get() {
 						return icon.Must("eye-off")
@@ -78,7 +78,7 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 	})
 }
 
-// passwordStrength scores length and character classes.
+// passwordStrength scores length and character 类别。
 func passwordStrength(s string) int {
 	score := 0
 	if len([]rune(s)) >= 8 {

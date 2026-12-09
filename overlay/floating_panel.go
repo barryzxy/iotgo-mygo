@@ -17,7 +17,7 @@ type FloatingPanelOptions struct {
 	Height float32
 }
 
-// FloatingPanel drags anywhere and springs back inside.
+// FloatingPanel 拖动anywhere and springs back inside。
 func FloatingPanel(title string, at *ui.Point, o FloatingPanelOptions, content func()) ui.Element {
 	if title == "" || at == nil || content == nil || !finite(at.X) || !finite(at.Y) || !finite(o.Height) || o.Height < 0 {
 		panic(fmt.Sprintf("overlay: FloatingPanel %q needs a finite place, height and content", title))

@@ -13,7 +13,7 @@ type CommandPaletteOptions struct {
 	Empty string
 }
 
-// CommandPalette opens on Cmd+K and filters commands as typed.
+// CommandPalette 打开on Cmd+K and filters commands as typed。
 func CommandPalette(label string, commands []MenuItem, chosen *int, open *bool, o CommandPaletteOptions) ui.Element {
 	c := ui.Current()
 	items("CommandPalette", label, commands, chosen)

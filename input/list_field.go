@@ -13,11 +13,11 @@ import (
 
 // ListFieldOptions 调整 ListField。
 type ListFieldOptions struct {
-	// Add and Item are caller copy.
+	// Add and Item 是调用方文案。
 	Add, Item string
 }
 
-// ListField edits rows of strings with add and remove.
+// ListField 编辑rows of strings with add and remove。
 func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 	c := ui.Current()
 	if items == nil {
@@ -33,8 +33,8 @@ func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		// revised counts a row added or dropped; the rows are remade from it, since
-		// a slice of strings is not something a signal can hold.
+		// revised 计数 a 行 added or dropped; the 行 are remade from it, since。
+		// 说明：a slice of strings is not something a signal can hold。
 		revised := ui.NewSignal[int](0)
 		ui.Dynamic(func() {
 			revised.Get()

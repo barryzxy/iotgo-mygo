@@ -56,8 +56,8 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 		t.Errorf("cancel: open %v, confirmed %d, changed %d", open, yes, changed)
 	}
 	cues(t, before, sound.Open, sound.Tap)
-	// The dim press and the key are the dismissal no button sounds for:
-	// the base says the panel came down without choosing anything.
+	// 说明：The dim press and the key are the dismissal no button sounds for:。
+	// the base says 面板 came down without choosing anything。
 	open = true
 	tt.Frame()
 	before = baseline()

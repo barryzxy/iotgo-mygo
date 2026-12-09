@@ -8,7 +8,7 @@ import (
 
 // CVCFieldOptions 调整 CVCField。
 type CVCFieldOptions struct {
-	// Label and Error are caller copy.
+	// Label and Error 是调用方文案。
 	Label, Error string
 }
 

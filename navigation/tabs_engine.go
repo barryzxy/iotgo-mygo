@@ -115,10 +115,10 @@ type tabsResult struct {
 }
 
 // tabsState 跨框架持久存在，而不是元素。影子指数和
-// menu open flag are signals so the native widgets bind to them; the scroll
+// menu open flag are signals so the 原生控件 bind to them; the scroll。
 // is a
-// shared or internal ui.ScrollState; the rest are last-round caches for the
-// reveal-on-select pass.
+// shared or internal ui.ScrollState; the rest are 上一轮缓存 for the。
+// 揭示所选趟。
 type tabsState struct {
 	shadow       *ui.Signal[int]
 	menuOpen     *ui.Signal[bool]
@@ -132,7 +132,7 @@ type tabsState struct {
 	warm         bool
 }
 
-// drawTabs runs TabsBase through a shadow index.
+// drawTabs 运行TabsBase through a shadow index。
 func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	c := ui.Current()
 	if selected == nil {
@@ -159,11 +159,11 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	res := tabsResult{root: root}
 	var view ui.Element
 	tabs := make([]ui.Element, len(items))
-	// One cue and one host callback per switch taken, and a veto honoured: a click
-	// on a tab, an arrow key through TabsBase and a pick out of the overflow
+	// One cue and one 宿主回调 per switch taken, and a veto honoured: a click。
+	// on a 标签, an 箭头 key through TabsBase and a pick out of the 溢出。
 	// menu
-	// all move the shadow signal, so they land in this one branch and the bars
-	// built on the engine need not each remember to add it.
+	// all move the shadow signal, so they land in this one branch and 标签条s。
+	// 构建 on the 引擎 need not each remember to add it。
 	//
 	// kit.WhenMoved 而不是 ui.Watch：影子位是按宿主的 selected 播种的，装配那一趟它俩相等，
 	// 今天靠「to == *selected」恰好挡得住；比上一趟是不靠这个巧合——换种子、加档位都可能
@@ -177,8 +177,8 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 			return
 		}
 		if cfg.beforeLeave != nil && !cfg.beforeLeave(*selected, to) {
-			// Revert to the committed index. The guard above (to == *selected)
-			// ends the ping-pong this Set would otherwise start with TabsBase.
+			// Revert to the 已提交索引. The guard above (to == *selected)。
+			// 说明：ends the ping-pong this Set would otherwise start with TabsBase。
 			s.shadow.Set(*selected)
 			if *selected >= 0 && *selected < len(tabs) {
 				tabs[*selected].Focus()
@@ -197,9 +197,9 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 		view.Children(func() {
 			parts := ui.TabsBase(s.shadow)
 			res.list = parts.List.Key("list")
-			// The bar names itself here, not in each facade: a host drawing
-			// TabBar directly gets the same accessible tablist as the named
-			// bars, and a blank label leaves the list unnamed.
+			// 标签条 names itself here, not in each facade: a host drawing。
+			// TabBar directly gets the same 可访问 tablist as the named。
+			// bars, and a blank label leaves the 列表 unnamed。
 			if cfg.label != "" {
 				res.list.Label(cfg.label)
 			}
@@ -266,7 +266,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	return res
 }
 
-// tabClampIndex keeps -1 for an empty list.
+// tabClampIndex 保持-1 for an empty list。
 func tabClampIndex(i, n int) int {
 	if n == 0 {
 		return -1
@@ -274,15 +274,15 @@ func tabClampIndex(i, n int) int {
 	return max(0, min(i, n-1))
 }
 
-// vertical reports a top-to-bottom axis.
+// vertical 报告a top-to-bottom axis。
 func (a tabAxis) vertical() bool { return a == axisLeft || a == axisRight }
 
-// compactAdd keeps the add button after tabs.
+// compactAdd 保持the add button after tabs。
 func (cfg tabsConfig) compactAdd() bool {
 	return cfg.addable && cfg.just == justifyStart && cfg.tabLayout == nil && cfg.flow != flowWrap
 }
 
-// tabBuildSlot gives each bar slot stable identity.
+// tabBuildSlot 提供each bar slot stable identity。
 func tabBuildSlot(key string, build func()) {
 	c := ui.Current()
 	if build == nil {
@@ -291,7 +291,7 @@ func tabBuildSlot(key string, build func()) {
 	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(ui.Untrack(c.Theme).Space(1))).Children(func() { build() })
 }
 
-// tabConfigureList separates axis limits from content.
+// tabConfigureList 分离axis limits from content。
 func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -341,7 +341,7 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	}
 }
 
-// tabConfigureItem presets flex before overrides.
+// tabConfigureItem 预设flex before overrides。
 func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -355,7 +355,7 @@ func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	}
 }
 
-// tabBuildContent draws icon, label and badge.
+// tabBuildContent 绘制icon, label and badge。
 func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -379,9 +379,9 @@ func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	}
 }
 
-// tabBuildMore keeps native menu keyboard semantics. The check on each entry
-// follows the shadow signal, and picking one moves the shadow, so the reveal,
-// the sound and the host callback all run through the same Watch in drawTabs.
+// tabBuildMore 保持native menu keyboard semantics. The check on each entry。
+// 跟随 shadow signal, and picking one moves the shadow, so the reveal,。
+// the sound and 宿主 callback all run through the same Watch in drawTabs。
 func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
 	c := ui.Current()
 	m := ui.MenuBase(s.menuOpen)

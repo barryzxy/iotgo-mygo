@@ -47,8 +47,8 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 	query := ui.NewSignal("")
 	root := ui.Column().Style(style.Width(t.Space(80)), style.Gap(t.Space(2)))
 	shown := *chosen
-	// The grid lists the groups that match, so it is rebuilt from the query
-	// instead of being laid out once at the first keystroke.
+	// 说明：The grid lists the groups that match, so it is rebuilt from the query。
+	// 改为 of being laid out once at the first keystroke。
 	grid := func(q string) {
 		ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(64))).Children(func() {
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {

@@ -11,11 +11,11 @@ import (
 
 // IPFieldOptions 调整 IPField。
 type IPFieldOptions struct {
-	// Label, Placeholder and Error are caller copy.
+	// Label, Placeholder and Error 是调用方文案。
 	Label, Placeholder, Error string
 }
 
-// IPField edits four octets and validates their range.
+// IPField 编辑four octets and validates their range。
 func IPField(value *string, o IPFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -33,8 +33,8 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(1)))
-	// pendingCaret holds where to put the caret once the field has the text the
-	// octets were grouped into; -1 is that nothing is waiting.
+	// pendingCaret holds where to put the caret once 字段 has the text the。
+	// 八位组 were 分组 into; -1 is that nothing is waiting。
 	pendingCaret := ui.NewSignal[int](-1)
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
@@ -42,9 +42,9 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 		in := ui.TextInput(sig_value)
 		in.Placeholder(o.Placeholder)
 		in.Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
-		// Grouping the digits moves the caret along with the text it stands in.
-		// It can only be moved once the field has the grouped text, which its own
-		// binding does; this watch, made after it, runs next.
+		// Grouping the 数字 移动 the 插入符 along with the text it stands in。
+		// It can only be moved once 字段 has the grouped text, which its own。
+		// 绑定 does; this watch, made after it, runs next。
 		ui.Watch(sig_value.Get, func(text, was string) {
 			if at := pendingCaret.Peek(); at >= 0 && at <= len(text) {
 				in.SetTextSelection(at, at)
@@ -58,7 +58,7 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 				pendingCaret.Set(len(formatted))
 			}
 		})
-		// the error only stands once something is typed and it is not an address
+		// 说明：the error only stands once something is typed and it is not an address。
 		ui.Show(func() bool {
 			text := sig_value.Get()
 			return text != "" && !validIPv4(text)
@@ -68,7 +68,7 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 	})
 }
 
-// formatIPv4 groups digits and preserves typed octet boundaries.
+// formatIPv4 groups 数字 and preserves typed octet boundaries。
 func formatIPv4(s string) string {
 	if strings.Contains(s, ".") {
 		parts := strings.Split(s, ".")

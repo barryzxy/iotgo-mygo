@@ -6,9 +6,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// A TextInput hands back the node that takes the typing, so what an app chains
-// onto it (name, placeholder, mask, Enter) lands on a node that reads them
-// rather than dying on a wrapper.
+// 说明：A TextInput hands back the node that takes the typing, so what an app chains。
+// onto it (name, Placeholder, 掩码, Enter) 落定 on a node that 读取 them。
+// 而非 than dying on a 包装。
 func TestTextInputIsTheEditableNode(t *testing.T) {
 	value, submitted := "", 0
 	tt := ui.NewTester(func() {
@@ -39,8 +39,8 @@ func TestTextInputIsTheEditableNode(t *testing.T) {
 	}
 }
 
-// Painting the icon over the field must not take the field away: the caret
-// still lands on the node and the text still gets through.
+// Painting the icon over 字段 must not take 字段 away: the caret。
+// still 落在on the node and the text still gets through。
 func TestTextInputLeadingIcon(t *testing.T) {
 	value := ""
 	tt := ui.NewTester(func() {

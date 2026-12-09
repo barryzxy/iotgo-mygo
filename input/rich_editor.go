@@ -21,7 +21,7 @@ func RichEditor(doc *richtext.Document) ui.Element {
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		ui.Row().Style(s.Gap(t.Space(1))).Children(func() {
-			// doc.Formatting is a binding reads, so the toolbar is rebuilt as it moves
+			// doc.Formatting is a 绑定 reads, so the toolbar is rebuilt as it moves。
 			ui.Dynamic(func() {
 				format := doc.Formatting()
 				for _, action := range []struct {

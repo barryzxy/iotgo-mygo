@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// anchor is a toggle button for a test overlay.
+// anchor 是a toggle button for a test overlay。
 func anchor(label string, open *bool) ui.Element {
 	b := ui.ButtonBase().Label(label).Style(style.Width(100), style.Height(32)).Children(func() { ui.Text(label) })
 	b.OnClick(func() {
@@ -70,7 +70,7 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 	}
 	settles(t, tt, "HoverCard")
 	card := find(t, tt, "Profile")
-	// Cross the gap in steps, a frame apart.
+	// 分步跨间隙，每步隔一帧。
 	for _, y := range []float32{r.Y + r.H + 2, r.Y + r.H + 5, card.Y + card.H/2} {
 		tt.MoveTo(ui.Point{X: card.X + card.W/2, Y: y})
 		tt.Advance(16 * time.Millisecond)
@@ -103,7 +103,7 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Error("the tip text is not on the tip")
 	}
 	panics(t, "no text", func() { render(func() { RichTooltip(ui.Box(), "x", "") }) })
-	// Most icon buttons have one line to say and no heading to put on it.
+	// Most icon buttons have one line to say and no 标题 to put on it。
 	plain := ui.NewTester(func() {
 		a := ui.ButtonBase().Label("Fold").Style(style.Width(100), style.Height(32))
 		RichTooltip(a, "", "Fold the list away")
@@ -115,8 +115,8 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Fatalf("a tip with no title did not show: %q", plain.Texts())
 	}
 	if got := find(t, plain, "Fold the list away"); got.H > 2*32 {
-		// A fixed-width column would wrap this line into several; one line is the
-		// whole point of leaving the title out.
+		// 说明：A fixed-width column would wrap this line into several; one line is the。
+		// 整 point of leaving the title out。
 		t.Fatalf("a tip with no title is drawn as a column %v tall", got.H)
 	}
 }

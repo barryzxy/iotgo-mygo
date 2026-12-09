@@ -11,11 +11,11 @@ import (
 
 // TOCOptions 调整 TOC。
 type TOCOptions struct {
-	// Title heads the list of headings.
+	// Title heads the 列表 of 标题。
 	Title string
 }
 
-// TOC lists headings beside their sections; the marker follows scrolling.
+// TOC 列出headings beside their sections; the marker follows scrolling。
 func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(headings) == 0 || section == nil {
@@ -25,8 +25,8 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Align(s.Stretch), s.Gap(t.Space(4))).Label(label)
 	st := ui.NewScrollState()
-	// active is the section the scroll has reached; it moves every frame the
-	// scroll settles, so the run of nav buttons redraws from this signal.
+	// active 是the section the scroll has reached; it moves every frame the。
+	// 滚动 settles, so the run of nav buttons redraws from this signal。
 	active := ui.NewSignal(0)
 	var tops func() []float32
 	root.Children(func() {
@@ -35,8 +35,8 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 		id := nav.ID()
 		nav.Children(func() {
 			kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(2.5)))
-			// Which heading is active changes with scrolling; rebuilding the buttons
-			// lets the accent bar glide between them via the match on the nav id.
+			// Which 标题 is 当前 变化 with scrolling; rebuilding the buttons。
+			// lets the 强调色 bar glide between them via the 匹配 on the nav id。
 			ui.Dynamic(func() {
 				cur := active.Get()
 				for i, h := range headings {
@@ -65,15 +65,15 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 			})
 		})
 	})
-	// Follow the scroll: recompute the active section whenever the position moves.
+	// Follow the 滚动: recompute the 当前 章节 每当 the 位置 移动。
 	ui.Watch(func() int { return reading(tops(), st.Y(), st.MaxY()) }, func(now, _ int) { active.Set(now) })
 	kit.Settle(root, []float32{float32(active.Peek())}, func() []float32 { return []float32{float32(reading(tops(), st.Y(), st.MaxY()))} })
 	return root
 }
 
-// reading is the section the scroll has reached, given the current position y
-// and how far it can go maxY. It reads plain floats so it stays testable
-// without a laid-out scroll state.
+// reading is the 章节 the 滚动 has reached, Given the 当前 位置 y。
+// 说明：and how far it can go maxY. It reads plain floats so it stays testable。
+// without a laid-out 滚动状态。
 func reading(tops []float32, y, maxY float32) int {
 	if len(tops) > 1 && tops[len(tops)-1] == 0 {
 		return 0

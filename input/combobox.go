@@ -26,16 +26,16 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 		combo.Input.Placeholder(label)
 		combo.Input.Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		combo.Input.Style(s.Width(s.Fill))
-		// The field shows the choice again once it loses the focus without one
-		// being picked, which the old code kept by watching focus every frame.
+		// 字段 shows the choice again once it loses the focus without one。
+		// being 选定, which the old code kept by watching 焦点 每 帧。
 		combo.Input.OnFocus(func(on bool) {
 			if !on {
 				text.Set(*selected)
 			}
 		})
-		// A choice is heard when the field settles on one of the options, which
-		// covers the click, Enter and the typed word alike: 1.0's combobox has
-		// no Chosen() to poll, and its item hands are its own.
+		// A choice is heard when 字段 settles on one of the options, which。
+		// 说明：covers the click, Enter and the typed word alike: 1.0's combobox has。
+		// no 所选() to 轮询, and its 项 hands are its own。
 		wireChanged(root, combo.Input, func() {
 			if picked := text.Get(); slices.Contains(options, picked) {
 				sound.Play(sound.Select)
@@ -45,9 +45,9 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 		combo.Popup(func(panel ui.Element) {
 			panel.Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			kit.Arrive(panel, s.Transform{Scale: 0.96}, 0)
-			// The options are a list the typed text filters, so they are drawn
-			// with For over a function: the popup is made once per open, and the
-			// rows follow the query as it changes.
+			// 说明：The options are a list the typed text filters, so they are drawn。
+			// with For over a function: the 弹出 is made once per open, and the。
+			// 行 follow the 查询 as it 变化。
 			ui.For(func() []string {
 				if !combo.Filtering() {
 					return options
@@ -57,8 +57,8 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 				item := combo.Item(option)
 				item.Style(s.Padding(t.Space(2), t.Space(3)))
 				item.Style(s.Radius(t.Radius - t.Space(0.5)))
-				// The option highlighted is Checked, so its Checked style paints it;
-				// reading Highlighted here would freeze the first row's look.
+				// 说明：The option highlighted is Checked, so its Checked style paints it;。
+				// reading Highlighted here would 冻结 the first 行's look。
 				item.Style(s.Checked(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)))
 				item.Children(func() { ui.Text(option) })
 			})
@@ -66,7 +66,7 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 	})
 }
 
-// matchingOptions filters options, prefix matches first.
+// matchingOptions 筛选 Options, 前缀 匹配 first。
 func matchingOptions(options []string, query string) []string {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {

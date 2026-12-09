@@ -10,11 +10,11 @@ import (
 
 // PhoneFieldOptions 调整 PhoneField。
 type PhoneFieldOptions struct {
-	// CountryCode and Placeholder are caller copy.
+	// CountryCode and Placeholder 是调用方文案。
 	CountryCode, Placeholder string
 }
 
-// PhoneField groups digits as they are typed.
+// PhoneField 分组digits as they are typed。
 func PhoneField(label string, value *string, o PhoneFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -39,7 +39,7 @@ func PhoneField(label string, value *string, o PhoneFieldOptions) ui.Element {
 	})
 }
 
-// groupDigits groups digits by the given widths.
+// groupDigits groups 数字 by the Given 宽度。
 func groupDigits(s string, widths []int) string {
 	d := asciiDigits(s)
 	var parts []string

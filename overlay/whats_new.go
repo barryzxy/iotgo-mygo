@@ -20,7 +20,7 @@ type WhatsNewOptions struct {
 	Back, Next, Done string
 }
 
-// WhatsNew pages through new features in a modal.
+// WhatsNew 分页through new features in a modal。
 func WhatsNew(title string, features []Feature, page *int, open *bool, o WhatsNewOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || len(features) == 0 || page == nil || open == nil || !valid(*page, len(features)) {

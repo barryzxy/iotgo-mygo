@@ -14,7 +14,7 @@ import (
 
 // SignaturePadOptions 调整 SignaturePad。
 type SignaturePadOptions struct {
-	// Width and Height size the pad; Clear labels its action.
+	// 宽度 and 高度 size the pad; Clear 文案 its action。
 	Width, Height float32
 	Clear         string
 }
@@ -24,7 +24,7 @@ type signatureStroke struct {
 	at   time.Time
 }
 
-// SignaturePad draws pointer strokes and clears them.
+// SignaturePad 绘制pointer strokes and clears them。
 func SignaturePad(o SignaturePadOptions) ui.Element {
 	c := ui.Current()
 	if o.Width == 0 {
@@ -41,12 +41,12 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)))
-	// A slice of strokes is not something a signal can hold; the pad is repainted
-	// whenever a stroke is added, extended or cleared.
+	// 说明：A slice of strokes is not something a signal can hold; the pad is repainted。
+	// 每当 a 笔画 is added, extended or 清除。
 	var strokes []signatureStroke
 	var current *ui.Path
 	drawing := false
-	// drawn counts the strokes finished, which is what asks for the tick.
+	// 绘制 计数 the strokes finished, which is what asks for the tick。
 	drawn := ui.NewSignal[int](0)
 	kit.WhenMoved(drawn.Get, func(n, _ int) {
 		if n == 0 {
@@ -94,8 +94,8 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 				if current != nil {
 					p.StrokePath(current, t.Space(0.5), s.Palette.Text)
 				}
-				// the strokes fade in, so the pad keeps asking
-				// for frames until the last one is done
+				// 说明：the strokes fade in, so the pad keeps asking。
+				// 说明：for frames until the last one is done。
 				if fading {
 					p.RepaintNext()
 				}

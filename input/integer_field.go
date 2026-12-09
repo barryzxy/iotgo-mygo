@@ -11,15 +11,15 @@ import (
 
 // IntegerFieldOptions 调整 IntegerField。
 type IntegerFieldOptions struct {
-	// Min and Max bound the value.
+	// Min and Max 限制 the 值。
 	Min, Max int
 	// Step 是what an arrow moves by；1 when empty。
 	Step int
-	// Help and Error are caller copy.
+	// Help and Error 是调用方文案。
 	Help, Error string
 }
 
-// IntegerField types a whole number and nudges it by step.
+// IntegerField 输入a whole number and nudges it by step。
 func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -69,8 +69,8 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 			kit.Press(increase).Children(func() { ui.Text("+") })
 			increase.OnClick(func() { push(min(o.Max, max(o.Min, *value+o.Step))) })
 		})
-		// What was typed is dropped when the field loses the focus without the
-		// text being a number, so the read-out shows the value it holds again.
+		// What was typed is dropped when 字段 loses the focus without the。
+		// 说明：text being a number, so the read-out shows the value it holds again。
 		ui.Watch(focused.Get, func(on, was bool) {
 			if !on && was {
 				text.Set(strconv.Itoa(*value))

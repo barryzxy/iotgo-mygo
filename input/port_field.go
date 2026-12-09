@@ -11,11 +11,11 @@ import (
 
 // PortFieldOptions 调整 PortField。
 type PortFieldOptions struct {
-	// Label and Error are caller copy.
+	// Label and Error 是调用方文案。
 	Label, Error string
 }
 
-// PortField edits a port from 1 through 65535.
+// PortField 编辑a port from 1 through 65535。
 func PortField(label string, value *int, o PortFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || *value < 0 {
@@ -49,8 +49,8 @@ func PortField(label string, value *int, o PortFieldOptions) ui.Element {
 				text.Set(strconv.Itoa(*value))
 			}
 		})
-		// The warning follows what is typed, so it is a
-		// branch and not an if the view body settled once.
+		// 说明：The warning follows what is typed, so it is a。
+		// 分支 and not an if the 视图 body settled once。
 		ui.Show(func() bool {
 			if text.Get() == "" {
 				return false

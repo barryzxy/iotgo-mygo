@@ -4,7 +4,7 @@ import "github.com/egoist/mygo/ui"
 
 // EditableTitleOptions 调整 EditableTitle。
 type EditableTitleOptions struct {
-	// Placeholder shows while the title is empty.
+	// Placeholder 显示while the title is empty。
 	Placeholder string
 }
 

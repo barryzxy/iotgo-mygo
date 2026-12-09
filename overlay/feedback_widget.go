@@ -14,7 +14,7 @@ import (
 // FeedbackWidgetOptions 调整 FeedbackWidget。
 type FeedbackWidgetOptions struct {
 	Label, Title, Placeholder, Send string
-	// OnSend runs as the user sends, with what the field holds, before the
+	// OnSend runs as the user sends, with what 字段 holds, before the。
 	// panel closes. 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它
 	// 顶掉，所以动作从选项进来，和 ConfirmDialog.Confirmed 一致。
 	OnSend func(text string)
@@ -39,8 +39,8 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 		bHot := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentText, 0.12*unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 			Children(func() {
-				// The button becomes a close affordance while the form shows,
-				// so the glyph is a branch on the open state.
+				// 说明：The button becomes a close affordance while the form shows,。
+				// so the 字形 is a 分支 on the open state。
 				glyph := func(name string) {
 					ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				}

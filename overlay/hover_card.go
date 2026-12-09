@@ -12,7 +12,7 @@ import (
 
 const hoverGrace = 300 * time.Millisecond
 
-// HoverCard shows a card while anchor or card is hovered.
+// HoverCard 显示a card while anchor or card is hovered。
 func HoverCard(label string, anchor ui.Element, content func()) ui.Element {
 	if label == "" || content == nil {
 		panic(fmt.Sprintf("overlay: HoverCard %q needs content", label))

@@ -12,11 +12,11 @@ var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 
 // EmailFieldOptions 调整 EmailField。
 type EmailFieldOptions struct {
-	// Placeholder and Error are caller copy.
+	// Placeholder and Error 是调用方文案。
 	Placeholder, Error string
 }
 
-// EmailField validates its address when focus leaves.
+// EmailField 校验its address when focus leaves。
 func EmailField(label string, value *string, o EmailFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -35,8 +35,8 @@ func EmailField(label string, value *string, o EmailFieldOptions) ui.Element {
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
 		wireChanged(root, in, nil)
-		// Leaving the field is an event in 1.0: validating in the view body, which
-		// runs once, could never catch the second blur.
+		// Leaving 字段 is an event in 1.0: validating in the view body, which。
+		// 只跑一趟, could never catch the second blur。
 		in.OnFocus(func(on bool) {
 			if on {
 				errText.Set("")
@@ -46,7 +46,7 @@ func EmailField(label string, value *string, o EmailFieldOptions) ui.Element {
 				errText.Set(o.Error)
 			}
 		})
-		// the error only stands while the field holds one
+		// the error only stands while 字段 holds one。
 		ui.Show(func() bool { return errText.Get() != "" }, func() {
 			kit.Arrive(ui.Text(errText.Get).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		})

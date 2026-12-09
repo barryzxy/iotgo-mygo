@@ -12,11 +12,11 @@ import (
 // StepDialogOptions 调整 StepDialog。
 type StepDialogOptions struct {
 	Back, Next, Done string
-	// Count formats the step and total.
+	// Count 格式化the step and total。
 	Count string
 }
 
-// StepDialog pages through steps; page builds step i.
+// StepDialog 分页through steps; page builds step i。
 func StepDialog(title string, steps []string, step *int, open *bool, page func(i int), o StepDialogOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || len(steps) == 0 || step == nil || open == nil || page == nil || !valid(*step, len(steps)) {

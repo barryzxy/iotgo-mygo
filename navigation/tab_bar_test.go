@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The exported names keep the engine's order.
+// 说明：The exported names keep the engine's order。
 func TestTabBarNamesMap(t *testing.T) {
 	for l, want := range []tabLook{lookLine, lookBar, lookCard, lookSegment, lookHighlight} {
 		if tabLook(l) != want {
@@ -26,7 +26,7 @@ func TestTabBarNamesMap(t *testing.T) {
 	}
 }
 
-// An item's icon name resolves only when set.
+// 说明：An item's icon name resolves only when set。
 func TestBarItems(t *testing.T) {
 	items := barItems([]TabItem{{Label: "One", Icon: "x"}, {Label: "Two"}})
 	if items[0].Icon == nil || items[1].Icon != nil {
@@ -35,7 +35,7 @@ func TestBarItems(t *testing.T) {
 	panics(t, "an unknown icon", func() { barItems([]TabItem{{Label: "One", Icon: "not-an-icon"}}) })
 }
 
-// The bar reports switches, closes and adds.
+// 标签条 reports switches, closes and adds。
 func TestTabBarEvents(t *testing.T) {
 	selected, picked, closed, added := 0, -1, -1, 0
 	tt := ui.NewTester(func() {
@@ -59,7 +59,7 @@ func TestTabBarEvents(t *testing.T) {
 	}
 }
 
-// A vetoed switch leaves *selected and reports nothing.
+// 否决的切换不改 *selected 且不上报。
 func TestTabBarBeforeLeave(t *testing.T) {
 	selected, picked := 0, 0
 	tt := ui.NewTester(func() {
@@ -74,9 +74,9 @@ func TestTabBarBeforeLeave(t *testing.T) {
 	}
 }
 
-// The cue rides the switch, not the facade: a host drawing the bar through
-// TabBar itself hears the same pick the named bars do, and a switch vetoed
-// before it lands stays quiet, so a refusal is not dressed as a success.
+// The cue rides the switch, not the facade: a host drawing 标签条 through。
+// 说明：TabBar itself hears the same pick the named bars do, and a switch vetoed。
+// before it 落定 stays 安静, so a 拒绝 is not dressed as a Success。
 func TestTabBarSwitchCue(t *testing.T) {
 	selected := 0
 	tt := ui.NewTester(func() {
@@ -107,8 +107,8 @@ func TestTabBarSwitchCue(t *testing.T) {
 	cues(t, before)
 }
 
-// The bar names and marks itself: a host drawing TabBar gets the same
-// accessible tablist and the same changed root the named facades do.
+// 标签条 names and marks itself: a host drawing TabBar gets the same。
+// 可访问 tablist and the same changed root the named facades do。
 func TestTabBarNamesAndMarksItself(t *testing.T) {
 	selected, marks := 0, 0
 	tt := ui.NewTester(func() {
@@ -127,10 +127,10 @@ func TestTabBarNamesAndMarksItself(t *testing.T) {
 	}
 }
 
-// The spreads the bar face names all reach the engine, the two that
-// spend room at the edges included: a host asking for a pair of tabs to
-// sit evenly in the row cannot tell an unfilled face from the row being
-// too narrow for it.
+// The spreads 标签条 face names all reach the engine, the two that。
+// spend room at the 边缘 included: a 宿主 asking for a pair of 标签 to。
+// sit evenly in the 行 cannot tell an unfilled face from the 行 being。
+// too 过窄 for it。
 func TestTabBarJustifyMaps(t *testing.T) {
 	for j, want := range []tabJust{justifyStart, justifyCenter, justifyEnd, justifyBetween,
 		justifyAround, justifyEvenly, justifyFill} {

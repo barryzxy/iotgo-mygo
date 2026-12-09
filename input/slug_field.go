@@ -19,22 +19,22 @@ type SlugFieldOptions struct {
 	Label string
 }
 
-// slugState is what a SlugField derives its slug from.
+// slugState 是what a SlugField derives its slug from。
 type slugState struct {
 	title  string
 	locked bool
 }
 
-// SlugField derives a slug from a title until locked.
+// SlugField 派生a slug from a title until locked。
 //
-// The title is read through a function, which is how a
-// 1.0 view follows what the app renames; the slug and the lock
-// are the app's own, mirrored by the field.
+// 说明：The title is read through a function, which is how a。
+// 1.0 视图 跟随 what the app renames; the slug and the lock。
+// are the app's own, mirrored by 字段。
 //
 // Usage:
 //
-//	title := ui.NewSignal("My First Post")
-//	input.SlugField(title.Get, &slug, &locked, input.SlugFieldOptions{})
+//	title := ui.NewSignal("My First 后")。
+//	input.SlugField(title.Get, &slug, &锁定, input.SlugFieldOptions{})。
 func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptions) ui.Element {
 	c := ui.Current()
 	if title == nil {
@@ -50,8 +50,8 @@ func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptio
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	sig_locked := ptrBool(locked)
 	sig_slug := ptrString(slug)
-	// The slug follows the title until the field is locked, which is watched
-	// rather than settled as the view is made: a 1.0 view runs once.
+	// The slug follows the title until 字段 is locked, which is watched。
+	// rather than settled as the view is made: 1.0 视图 只跑一趟。
 	ui.Watch(func() slugState {
 		return slugState{title: title(), locked: sig_locked.Get()}
 	}, func(now, was slugState) {
@@ -73,8 +73,8 @@ func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptio
 			})
 			lock := ui.ButtonBase().Label("Lock "+o.Label).Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(lock).Children(func() {
-				// The glyph is a function of the lock, which is what an Icon
-				// follows: picked once, it would stay open forever.
+				// 说明：The glyph is a function of the lock, which is what an Icon。
+				// 跟随: 选定 once, it would stay open forever。
 				ui.Icon(func() *ui.SVG {
 					if sig_locked.Get() {
 						return icon.Must("lock")
@@ -91,7 +91,7 @@ func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptio
 	})
 }
 
-// slugify writes lower-case words joined by hyphens.
+// slugify 写入 lower-case words joined by 连字符。
 func slugify(s string) string {
 	var out strings.Builder
 	lastDash := true

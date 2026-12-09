@@ -18,7 +18,7 @@ type ToTopOptions struct {
 	After float32
 }
 
-// ToTop appears past a scroll and scrolls st back up.
+// 说明：ToTop appears past a scroll and scrolls st back up。
 func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Element) {
 	c := ui.Current()
 	if label == "" || st == nil || o.After < 0 || math.IsNaN(float64(o.After)) || math.IsInf(float64(o.After), 0) {

@@ -16,7 +16,7 @@ type CountedFieldOptions struct {
 	Max         int
 }
 
-// CountedField counts characters and warns near the limit.
+// CountedField 计数characters and warns near the limit。
 func CountedField(label string, value *string, o CountedFieldOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {
@@ -34,8 +34,8 @@ func CountedField(label string, value *string, o CountedFieldOptions) ui.Element
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
 		wireChanged(root, in, nil)
-		// The count, its colour and the warning are bindings over the value: the
-		// view runs once, so reading the text here would freeze at zero.
+		// The count, its colour and the warning are 绑定s over the value: the。
+		// view 运行once, so reading the text here would freeze at zero。
 		count := ui.NewMemo(func() int { return utf8.RuneCountInString(sig_value.Get()) })
 		counter := kit.Muted(func() string { return strconv.Itoa(count.Get()) + "/" + strconv.Itoa(o.Max) })
 		counter.Style(s.AlignSelf(s.End), s.FontSize(t.Rem(0.85)))

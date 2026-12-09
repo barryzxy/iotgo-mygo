@@ -8,9 +8,9 @@ import (
 // TabLook 是how a bar marks the tab in hand。
 type TabLook uint8
 
-// Tab looks, in the order the engine keeps them.
+// 说明：Tab looks, in the order the engine keeps them。
 const (
-	// TabLookLine underlines the chosen tab.
+	// TabLookLine 为所选标签加下划线。
 	TabLookLine TabLook = iota
 	TabLookBar
 	TabLookCard
@@ -18,10 +18,10 @@ const (
 	TabLookHighlight
 )
 
-// TabSize scales a bar's padding with the theme.
+// TabSize 用 theme 缩放条带内边距。
 type TabSize uint8
 
-// Tab sizes, in the order the engine keeps them.
+// 说明：Tab sizes, in the order the engine keeps them。
 const (
 	// TabSizeMedium 是the bar's own scale。
 	TabSizeMedium TabSize = iota
@@ -32,9 +32,9 @@ const (
 // TabOverflow 是bar's policy for tabs that overflow。
 type TabOverflow uint8
 
-// Overflow policies, in the order the engine keeps them.
+// 溢出 policies, in the order the 引擎 保持 them。
 const (
-	// TabOverflowScroll scrolls the strip and adds a menu.
+	// TabOverflowScroll 滚动条带并加菜单。
 	TabOverflowScroll TabOverflow = iota
 	TabOverflowWrap
 	TabOverflowNone
@@ -46,78 +46,78 @@ type TabItem struct {
 	Label string
 	// Icon 是kebab icon name before the label。
 	Icon string
-	// Badge counts beside the label.
+	// Badge 显示在标签旁。
 	Badge string
 	// Tooltip 是the hover text；Label when blank。
 	Tooltip string
-	// Disabled keeps the tab out of reach.
+	// Disabled 使标签不可达。
 	Disabled bool
-	// NoClose leaves this tab without a close button.
+	// NoClose leaves this 标签 无需 a Close 按钮。
 	NoClose bool
 }
 
-// TabBarOptions tune a TabBar; zero values are the plain bar.
+// TabBarOptions 调整 TabBar；零值为默认条。
 type TabBarOptions struct {
 	// Label 是the tablist's accessible name；blank leaves it unnamed。
 	Label string
-	// Look chooses how the chosen tab is marked.
+	// Look 选择如何标记当前标签。
 	Look TabLook
 	// Placement 是the edge the bar runs along。
 	Placement TabPlacement
-	// Justify spreads the tabs along the bar.
+	// Justify 沿标签条铺开标签。
 	Justify TabJustify
 	// Overflow 是the policy for tabs，do not fit。
 	Overflow TabOverflow
-	// Size scales padding and glyphs.
+	// Size 缩放内边距与字形。
 	Size TabSize
-	// Gap spaces the tabs apart; the theme's when nil.
+	// Gap 设置标签间距；nil 时用 theme。
 	Gap *float32
-	// ScrollState shares the strip's offset with the caller.
+	// ScrollState 与调用方共享条带偏移。
 	ScrollState *ui.ScrollState
-	// KeepScrollbars leaves the overflow bar on screen.
+	// KeepScrollbars 让溢出滚动条留在屏幕上。
 	KeepScrollbars bool
-	// Closable puts a close button on every tab.
+	// Closable 为每个标签加关闭按钮。
 	Closable bool
-	// Addable puts an add button past the tabs.
+	// Addable 在标签后放添加按钮。
 	Addable bool
-	// AddDisabled greys the add button out.
+	// AddDisabled 将添加按钮置灰。
 	AddDisabled bool
-	// NoSlide paints the mark in place instead of gliding.
+	// NoSlide 就地绘制标记而非滑动。
 	NoSlide bool
-	// TabStyle styles one tab after the look is set.
+	// TabStyle 在设定外观后样式化单个标签。
 	TabStyle func(tab ui.Element, index int, selected bool)
-	// Layout sizes the bar's root.
+	// Layout 设定标签条根节点尺寸。
 	Layout func(root ui.Element)
-	// TabLayout lays out one tab.
+	// TabLayout 布局单个标签。
 	TabLayout func(tab ui.Element, i int)
-	// Prefix and Suffix flank the whole strip.
+	// 前缀 and 后缀 flank the 整 条带。
 	Prefix, Suffix func()
-	// Leading and Trailing flank one tab.
+	// Leading and Trailing flank one 标签。
 	Leading, Trailing func(i int, size float32)
 	// Menu 是tab's context menu。
 	Menu func(i int) func(*ui.Menu)
-	// BeforeLeave vetoes a switch the user asked for.
+	// BeforeLeave 否决用户请求的切换。
 	BeforeLeave func(from, to int) bool
-	// Changed runs once a switch was taken.
+	// Changed 在切换生效后运行一次。
 	Changed func(i int)
-	// Closed runs with the tab the user asked to close.
+	// Closed 在用户请求关闭标签时带上该标签。
 	Closed func(i int)
-	// Added runs when the add button was taken.
+	// Added 在按下添加按钮时运行。
 	Added func()
-	// Close, Add and More name the operation buttons.
+	// Close、Add 与 More 是 operation buttons 的文案。
 	Close, Add, More string
 }
 
-// TabBar draws tabs over *selected; panel is the strip. The host callbacks go
-// straight into the engine: in the run-once view there is no result flag left to
-// read after the pass, so onChanged/onClosed/onAdded fire the moment the user
-// acts, from inside the Watch and the button handlers.
+// TabBar draws tabs over *selected; panel is the strip. 宿主 callbacks go。
+// straight into the 引擎: in the run-once 视图 there is no 结果 标志 left to。
+// 读取 after the 趟, so onChanged/onClosed/onAdded fire the 时刻 the 用户。
+// 说明：acts, from inside the Watch and the button handlers。
 func TabBar(selected *int, items []TabItem, o TabBarOptions) (root, panel ui.Element) {
 	res := drawTabs(selected, barItems(items), barConfig(o))
 	return res.root, res.list
 }
 
-// barItems resolves an item's icon name onto the engine's item.
+// barItems 解析an item's icon name onto the engine's item。
 func barItems(items []TabItem) []tabItem {
 	out := make([]tabItem, len(items))
 	for i, item := range items {
@@ -130,7 +130,7 @@ func barItems(items []TabItem) []tabItem {
 	return out
 }
 
-// barConfig maps the exported face onto the engine's own words.
+// barConfig 映射the exported face onto the engine's own words。
 func barConfig(o TabBarOptions) tabsConfig {
 	return tabsConfig{
 		label: o.Label, look: tabLook(o.Look), axis: barAxis(o.Placement, axisTop),

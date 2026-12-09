@@ -11,7 +11,7 @@ import (
 
 // QuantityInputOptions 调整 QuantityInput。
 type QuantityInputOptions struct {
-	// Min and Max bound the quantity.
+	// Min and Max 限制 the 数量。
 	Min, Max int
 }
 

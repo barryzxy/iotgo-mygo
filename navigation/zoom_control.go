@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ZoomControlOptions tune a ZoomControl; zero values take defaults.
+// ZoomControlOptions tune a ZoomControl; zero 值 take 默认。
 type ZoomControlOptions struct {
 	Min, Max, Step, FitTo float64
 	Out, In, Fit          string
@@ -54,8 +54,8 @@ func ZoomControl(label string, zoom *float64, o ZoomControlOptions) ui.Element {
 		kit.Log("ZoomControl", "zoomed", "percent", math.Round(v*100))
 	}
 	return root.Children(func() {
-		// The arrows' off bindings read Get: Disabled subscribes through the
-		// function, and a Peek inside would freeze the disabled look at build time.
+		// The arrows' off 绑定s read Get: Disabled subscribes through the。
+		// function, and a Peek 内部 would 冻结 the 禁用 look at build time。
 		arrowButton(o.Out, "minus", func() bool { return zs.Get() <= o.Min }, sound.Tick, func() {
 			set(max(o.Min, math.Round((zs.Peek()-o.Step)/o.Step)*o.Step))
 		})

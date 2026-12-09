@@ -17,7 +17,7 @@ type CardNumberFieldOptions struct {
 	Label string
 }
 
-// CardNumberField groups card digits and swaps its brand icon.
+// CardNumberField 分组card digits and swaps its brand icon。
 func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -41,7 +41,7 @@ func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
 	})
 }
 
-// groupCardDigits formats card digits in fours.
+// groupCardDigits formats card 数字 in fours。
 func groupCardDigits(s string) string {
 	d := asciiDigits(s)
 	if len(d) > 19 {
@@ -58,7 +58,7 @@ func groupCardDigits(s string) string {
 	return strings.Join(parts, " ")
 }
 
-// cardBrandIcon picks an icon from a card prefix.
+// cardBrandIcon 选择an icon from a card prefix。
 func cardBrandIcon(s string) string {
 	digits := asciiDigits(s)
 	if strings.HasPrefix(digits, "4") {

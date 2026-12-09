@@ -10,11 +10,11 @@ import (
 
 // URLFieldOptions 调整 URLField。
 type URLFieldOptions struct {
-	// Scheme, Placeholder and Error are caller copy.
+	// Scheme, Placeholder and Error 是调用方文案。
 	Scheme, Placeholder, Error string
 }
 
-// URLField keeps a scheme and validates hosts on blur.
+// URLField 保持a scheme and validates hosts on blur。
 func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -37,8 +37,8 @@ func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 			sig_value := ptrString(value)
 			in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 			wireChanged(root, in, nil)
-			// Leaving the field is an event in 1.0: validating in the view body,
-			// which runs once, could never catch the second blur.
+			// Leaving 字段 is an event in 1.0: validating in the view body,。
+			// which 运行once, could never catch the second blur。
 			in.OnFocus(func(on bool) {
 				if on {
 					errText.Set("")
@@ -53,7 +53,7 @@ func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 				}
 			})
 		})
-		// the error only stands while the field holds one
+		// the error only stands while 字段 holds one。
 		ui.Show(func() bool { return errText.Get() != "" }, func() {
 			kit.Arrive(ui.Text(errText.Get).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		})

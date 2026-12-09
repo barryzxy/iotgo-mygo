@@ -103,7 +103,7 @@ func TestInlineEdit(t *testing.T) {
 	}
 }
 
-// Escape folds the field back without saving, so it sounds like leaving.
+// Escape folds 字段 back without saving, so it sounds like leaving。
 func TestInlineEditEscape(t *testing.T) {
 	value := "Draft"
 	tt := ui.NewTester(func() { EditableText(&value, EditableTextOptions{}) }, 400, 200)

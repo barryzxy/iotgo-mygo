@@ -12,7 +12,7 @@ type AutosizeInputOptions struct {
 	MinWidth, MaxWidth float32
 }
 
-// AutosizeInput follows its text width with a transition.
+// AutosizeInput 跟随its text width with a transition。
 func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -31,9 +31,9 @@ func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		sig_value := ptrString(value)
-		// The field is as wide as its text, which is laid out outside the window
-		// and springs to the new width; both are read through the signal, so the
-		// width keeps following what is typed.
+		// 字段 is as wide as its text, which is laid out outside the window。
+		// 说明：and springs to the new width; both are read through the signal, so the。
+		// width 保持following what is typed。
 		width := ui.AnimateTo(func() float32 {
 			text := sig_value.Get()
 			if text == "" {

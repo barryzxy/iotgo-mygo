@@ -6,12 +6,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ViewSwitchOptions name the three views.
+// ViewSwitchOptions name the three 视图。
 type ViewSwitchOptions struct {
 	List, Grid, Board string
 }
 
-// ViewSwitch picks a list, grid or board view by icon.
+// ViewSwitch 选择a list, grid or board view by icon。
 func ViewSwitch(label string, view *int, o ViewSwitchOptions) ui.Element {
 	def(&o.List, "List")
 	def(&o.Grid, "Grid")

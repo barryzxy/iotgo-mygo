@@ -11,11 +11,11 @@ import (
 
 // JSONFieldOptions 调整 JSONField。
 type JSONFieldOptions struct {
-	// Label, Placeholder and Error are caller copy.
+	// Label, Placeholder and Error 是调用方文案。
 	Label, Placeholder, Error string
 }
 
-// JSONField edits JSON and fades in validation errors.
+// JSONField 编辑JSON and fades in validation errors。
 func JSONField(value *string, o JSONFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -39,7 +39,7 @@ func JSONField(value *string, o JSONFieldOptions) ui.Element {
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
 		wireChanged(root, in, nil)
-		// the error only stands while the text is non-empty JSON-less
+		// 说明：the error only stands while the text is non-empty JSON-less。
 		ui.Show(func() bool {
 			text := sig_value.Get()
 			return strings.TrimSpace(text) != "" && !json.Valid([]byte(text))

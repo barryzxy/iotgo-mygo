@@ -10,9 +10,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ptrString mirrors a host *string in a signal so bound widgets stay reactive.
-// The component keeps owning the signal: the host pointer is only a view of it,
-// which is what 1.0 wants (a widget reads a signal, not a plain address).
+// ptrString 用 signal 镜像宿主 *string，绑定控件保持响应。
+// 组件持有 signal：宿主指针只是其视图，符合 1.0（控件读 signal 而非裸地址）。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("input: nil string state")
@@ -22,7 +21,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrBool mirrors a host *bool in a signal.
+// ptrBool 用 signal 镜像宿主 *bool。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("input: nil bool state")
@@ -32,7 +31,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrInt mirrors a host *int in a signal.
+// ptrInt 用 signal 镜像宿主 *int。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("input: nil int state")
@@ -42,7 +41,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrFloat64 mirrors a host *float64 in a signal.
+// ptrFloat64 用 signal 镜像宿主 *float64。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("input: nil float64 state")
@@ -52,10 +51,10 @@ func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	return sig
 }
 
-// finite 报告是否 v is finite。
+// finite 报告 v 是否有限。
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
-// asciiDigits keeps only ASCII digits.
+// asciiDigits 只保留 ASCII 数字。
 func asciiDigits(s string) string {
 	var out strings.Builder
 	for _, r := range s {
@@ -66,14 +65,13 @@ func asciiDigits(s string) string {
 	return out.String()
 }
 
-// wireChanged marks root changed whenever input reports a change, then runs then.
-// 0.11.1 polled input.Changed() from the view, which ran every frame; a 1.0 view
-// runs once, so the flag has to ride the change event instead.
+// wireChanged 在 input 上报变化时标记 root 已变，再运行 then。
+// 0.11.1 在视图中轮询 input.Changed()，每帧运行；1.0 视图
+// 只跑一趟，标志须挂在变更事件上。
 //
-//	input.OnChange(func() { root.SetChanged(); sound.Play(sound.Tick); then() })
+//	说明：input.OnChange(func() { root.SetChanged(); sound.Play(sound.Tick); then() })。
 //
-// input is a plain element or a typed text widget, which OnChange returns
-// differently.
+// input 是普通元素或文本控件，OnChange 返回方式不同。
 func wireChanged(root ui.Element, input any, then func()) {
 	mark := func() {
 		root.SetChanged()
@@ -94,19 +92,19 @@ func wireChanged(root ui.Element, input any, then func()) {
 	}
 }
 
-// numberBase is the row holding a number and its arrows.
+// numberBase 是容纳数字与箭头的行。
 func numberBase() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background))
 }
 
-// wireStepper runs step once per arrow click or arrow key. A 0.11.1 view found a
-// click by polling Clicked every frame, which a 1.0 view, run once, cannot:
+// wireStepper 在箭头点击或方向键时各跑一次 step。0.11.1 每帧轮询
+// Clicked 找点击，1.0 单次构图视图做不到：
 //
-//	wireStepper(root, decrease, increase, func(dir int) { … })
+//	说明：wireStepper(root, decrease, increase, func(dir int) { … })。
 //
-// dir is -1 down and 1 up, so a field clamps and reports inside step.
+// dir 为 -1 向下、1 向上，字段在 step 内钳制并上报。
 func wireStepper[N int | float64](root ui.Element, decrease, increase ui.Element, step func(dir N)) {
 	fire := func(dir N) { step(dir) }
 	decrease.OnClick(func() { fire(-1) })
@@ -115,13 +113,12 @@ func wireStepper[N int | float64](root ui.Element, decrease, increase ui.Element
 	root.OnShortcut(0, ui.KeyUp, func() { fire(1) })
 }
 
-// every repeats tick every d until it reports false or the branch goes.
-// c.After arms one timer and hands back its cancel, so a countdown arms the
-// next one from within the last:
+// every 每 d 重复 tick，直至返回 false 或分支结束。
+// c.After 启动定时器并返回 cancel，倒计时可从上一次内部再启动：
 //
-//	every(c, time.Second, func() bool { left.Set(left.Peek() - 1); return left.Peek() > 0 })
+//	每(c, time.Second, func() bool { left.Set(left.Peek() - 1); return left.Peek() > 0 })。
 //
-// Call it while the branch is being made, so its cleanup can cancel the timer.
+// 在构建分支时调用，以便 cleanup 能取消定时器。
 func every(d time.Duration, tick func() bool) {
 	c := ui.Current()
 	var cancel func()

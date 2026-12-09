@@ -14,41 +14,41 @@ import (
 
 // NumberInputOptions 调整 NumberInput。
 type NumberInputOptions struct {
-	// Min, Max and Step bound what is typed and what an arrow moves by.
-	// A Max of zero reads as the hundred the other number fields stop at.
+	// Min, Max and Step 限制 what is typed and what an 箭头 移动 by。
+	// 说明：A Max of zero reads as the hundred the other number fields stop at。
 	Min, Max, Step float64
-	// NoStepper drops the arrows, for a cell with no room for them.
+	// 说明：NoStepper drops the arrows, for a cell with no room for them。
 	NoStepper bool
 	// Placeholder 是what an empty field shows；caller copy。
 	Placeholder string
 	// Suffix 是unit painted inside the box, after the number。
-	// The ms of a wait, the percent of a share. It is caller copy
-	// and names nothing of its own: the value stays the number alone, so
-	// what is typed, stepped and written back is not the unit's business.
-	// An empty suffix draws nothing.
+	// The ms of a wait, the percent of a share. It is 调用方文案。
+	// 说明：and names nothing of its own: the value stays the number alone, so。
+	// what 是typed, stepped and written back is not the unit's business。
+	// 空后缀不绘制任何内容。
 	Suffix string
 }
 
-// NumberInput types a number, and steps it by arrow or key.
+// NumberInput 输入a number, and steps it by arrow or key。
 //
-// NumberField only rolls between its arrows. This one takes what is typed,
-// which is what a port, a baud rate or a scaling factor needs. Label names
-// the field and both arrows for assistive technology; it is caller copy,
-// and nothing is drawn for it.
+// NumberField 仅 rolls between its arrows. This one takes what is typed,。
+// which is what a 端口, a baud rate or a 缩放 因子 needs. Label 命名。
+// 字段 and both arrows for assistive technology; it is caller copy,。
+// and nothing is 绘制 for it。
 //
 // Usage:
 //
-//	box := input.NumberInput("Slave ID", app.slave, input.NumberInputOptions{
-//		Min: 1, Max: 247, Step: 1,
+//	说明：box := input.NumberInput("Slave ID", app.Slave, input.NumberInputOptions{。
+//	说明：Min: 1, Max: 247, Step: 1,。
 //	})
-//	box.Style(style.Width(110))
-//	box.OnChange(func() {
-//		s.dirty = true
+//	box.Style(style.宽度(110))。
+//	说明：box.OnChange(func() {。
+//	说明：s.dirty = true。
 //	})
 //
-// Text that parses inside the bounds lands at once. A half-typed draft stays
-// while the field holds the focus and goes back to the value when it loses
-// it. A value the app sets replaces the draft either way.
+// 说明：Text that parses inside the bounds lands at once. A half-typed draft stays。
+// while 字段 holds the focus and goes back to the value when it loses。
+// it. A 值 the app sets replaces the 草稿 either way。
 func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(value.Peek()) {
@@ -72,8 +72,8 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 	}
 	root.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return border }, ui.Snappy).Get))
 	text := ui.NewSignal(format(value.Peek()))
-	// carried is the number the field's own text last stood for, so a value the
-	// app sets replaces a draft while the field's own writing does not.
+	// carried is the number 字段's own text last stood for, so a value the。
+	// app sets replaces a draft while 字段's own writing does not。
 	carried := ui.NewSignal(value.Peek())
 	ui.Watch(value.Get, func(v, was float64) {
 		if v == was || v == carried.Peek() {
@@ -92,8 +92,8 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		root.SetChanged()
 	}
 	advance := func(delta float64) {
-		// Rounding through the decimals the value and the step need keeps a
-		// step of a tenth from leaving binary tails behind.
+		// Rounding through the 小数 the 值 and the step need 保持 a。
+		// step of a tenth from leaving 二进制 尾数 behind。
 		now := value.Peek()
 		v := now + delta
 		p := math.Pow10(max(digits(now), digits(o.Step)))
@@ -107,8 +107,8 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		arrow := func(word, glyph string, delta float64, atBound func() bool) {
 			b := ui.ButtonBase().Label(word+" "+label).
 				Style(style.Padding(theme.ControlPadY(), t.Space(1)), style.TextColor(style.Palette.TextMuted))
-			// Whether an arrow is spent is read with every step rather than once as
-			// the row was made.
+			// Whether an 箭头 is spent is 读取 with 每 step 而非 than once as。
+			// the 行 was made。
 			b.Disabled(func() bool { return atBound() })
 			kit.Press(b).Children(func() { ui.Text(glyph) })
 			b.OnClick(func() {
@@ -127,17 +127,17 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		field.Range(o.Min, o.Max, value)
 		field.Step(o.Step)
 		wireChanged(root, field, func() {
-			// Only text that reads as a number inside the bounds lands; a draft
-			// stays in the box until the field lets go of it.
+			// 仅 text that 读取 as a 数字 内部 the 边界 落定; a 草稿。
+			// stays in the box until 字段 lets go of it。
 			if v, err := strconv.ParseFloat(strings.TrimSpace(text.Get()), 64); err == nil && finite(v) && v >= o.Min && v <= o.Max {
 				set(v)
 			}
 		})
-		// The arrows are the field's own keys, so they ride its shortcuts.
+		// The arrows are 字段's own keys, so they ride its shortcuts。
 		field.OnShortcut(0, ui.KeyUp, func() { advance(o.Step) })
 		field.OnShortcut(0, ui.KeyDown, func() { advance(-o.Step) })
-		// The draft is replaced by the value it settled on when the field lets go
-		// of the focus or submits, which were polled every frame before.
+		// The draft is replaced by the value it settled on when 字段 lets go。
+		// of the 焦点 or 提交, which were polled 每 帧 before。
 		field.OnSubmit(func() { text.Set(format(value.Peek())) })
 		field.OnFocus(func(on bool) {
 			if !on {
@@ -145,13 +145,13 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 			}
 		})
 		if o.Suffix != "" {
-			// Inside the box rather than beside it: the box keeps whatever width
-			// the row leaves it, and the unit does not have to fight the number
-			// for room. It holds its own width, so a tight box clips the number
-			// the person can still read in the arrows, not the word that says
-			// what the number means. It is padded rather than left flush, since the
-			// number it follows and the arrow that comes after it are both drawn
-			// without a gap of their own.
+			// 内部 the box 而非 than 旁侧 it: the box 保持 whatever 宽度。
+			// 说明：the row leaves it, and the unit does not have to fight the number。
+			// for room. It holds its own 宽度, so a tight box 裁剪 the 数字。
+			// 说明：the person can still read in the arrows, not the word that says。
+			// what the 数字 means. It is padded 而非 than left 贴齐, since the。
+			// 数字 it 跟随 and the 箭头 that comes after it are both 绘制。
+			// 无需 a 间隙 of their own。
 			kit.Muted(o.Suffix).Style(style.NoShrink(true), style.Padding(0, t.Space(1), 0, t.Space(1)))
 		}
 		if !o.NoStepper {
@@ -161,7 +161,7 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 	return root
 }
 
-// digits counts the decimals a number is shown with.
+// 数字 计数 the 小数 a 数字 is shown with。
 func digits(v float64) int {
 	s := strconv.FormatFloat(v, 'f', -1, 64)
 	if i := strings.IndexByte(s, '.'); i >= 0 {

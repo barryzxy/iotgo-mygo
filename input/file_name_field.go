@@ -14,7 +14,7 @@ type FileNameFieldOptions struct {
 	Placeholder string
 }
 
-// FileNameField edits a name while its extension stays fixed.
+// FileNameField 编辑a name while its extension stays fixed。
 func FileNameField(label string, name *string, extension string, o FileNameFieldOptions) ui.Element {
 	c := ui.Current()
 	if name == nil || strings.TrimSpace(extension) == "" {

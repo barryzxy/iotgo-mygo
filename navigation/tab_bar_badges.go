@@ -9,11 +9,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TabBarBadges are tabs with count badges whose digits roll. counts is a
+// 说明：TabBarBadges are tabs with count badges whose digits roll. counts is a。
 // reader, not a slice, because 视图只跑一趟: a badge can roll to a
-// new number only when the number it reads subscribes it (a signal's Get,
-// say), and a plain slice changed by the host would leave the digits at
-// their first values.
+// new 数字 仅 when the 数字 it 读取 subscribes it (a signal's Get,。
+// say), and a plain slice changed by 宿主 would leave the digits at。
+// their first 值。
 func TabBarBadges(label string, names []string, counts func() []int, active *int) ui.Element {
 	c := ui.Current()
 	tabs("TabBarBadges", label, names, active)
@@ -29,10 +29,10 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 		}
 	}
 	t := ui.Untrack(c.Theme)
-	// The badge is drawn once per tab, so the active index lives in a signal
-	// fed by Changed: the colour glide and the rolling digits both follow it,
-	// and the pick is logged straight from the callback instead of a
-	// post-pass flag.
+	// 说明：The badge is drawn once per tab, so the active index lives in a signal。
+	// fed by Changed: the 颜色 glide and the rolling 数字 both follow it,。
+	// 说明：and the pick is logged straight from the callback instead of a。
+	// 后-趟 标志。
 	cur := ui.NewSignal(*active)
 	root, _ := TabBar(active, tabItems(names), TabBarOptions{
 		Label: label, Overflow: TabOverflowNone, Changed: func(i int) {
@@ -55,8 +55,8 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 					return s.Palette.TextMuted
 				}, ui.Snappy).Get),
 			).Children(func() {
-				// Reads the slice at the tab's index each time the reader fires, so
-				// the digits roll in place instead of the whole bar remounting.
+				// 读取 the 切片 at the 标签's 索引 each time the reader 触发, so。
+				// 说明：the digits roll in place instead of the whole bar remounting。
 				motion.RollingDigits(func() int64 { return int64(countAt(counts, i)) }).Style(s.FontSize(t.Rem(0.75)))
 			})
 		},
@@ -64,8 +64,8 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 	return root
 }
 
-// countAt reads count i through read, holding the badge at zero rather than
-// taking the window down when a host shrinks its list under the bar.
+// countAt 读取 count i through 读取, holding the 徽章 at zero 而非 than。
+// taking the window down when a host shrinks its list under 标签条。
 func countAt(counts func() []int, i int) int {
 	got := counts()
 	if i < 0 || i >= len(got) {

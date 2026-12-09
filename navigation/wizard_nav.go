@@ -28,8 +28,8 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 	root = ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(4))).Label(label)
 	sel := ptrInt(step)
 	root.Children(func() {
-		// Get, not Peek: a reactive Disabled must subscribe to the step signal,
-		// else it is computed once at step 0 and Back stays disabled forever.
+		// Get, not Peek: a reactive 禁用 must 订阅 to the step signal,。
+		// else it is computed once at step 0 and Back stays 禁用 forever。
 		back := button.Ghost(o.Back).Key("back").Disabled(func() bool { return sel.Get() == 0 })
 		kit.Click(back, sound.Tap, func() {
 			if p := sel.Peek() - 1; p >= 0 {
@@ -42,7 +42,7 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 				pip(ui.Box(), func() bool { return i == sel.Get() }).Key(i)
 			}
 		})
-		// The last step shows Finish, the others Next; redrawn from the step signal.
+		// 说明：The last step shows Finish, the others Next; redrawn from the step signal。
 		ui.Dynamic(func() {
 			if sel.Get() == n-1 {
 				finish = kit.Click(button.Solid(o.Finish).Key("finish"), sound.Tap, func() {

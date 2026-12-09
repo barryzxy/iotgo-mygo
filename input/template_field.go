@@ -9,11 +9,11 @@ import (
 
 // TemplateFieldOptions 调整 TemplateField。
 type TemplateFieldOptions struct {
-	// Placeholder and Insert are caller copy.
+	// Placeholder and Insert 是调用方文案。
 	Placeholder, Insert string
 }
 
-// TemplateField inserts variable tokens from a menu.
+// TemplateField 插入variable tokens from a menu。
 func TemplateField(label string, value *string, variables []string, o TemplateFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || len(variables) == 0 {
@@ -31,8 +31,8 @@ func TemplateField(label string, value *string, variables []string, o TemplateFi
 		wireChanged(root, in, nil)
 		menu := ui.MenuButton(o.Insert, func(m *ui.Menu) {
 			for _, variable := range variables {
-				// A menu item now reports its own click instead of being polled
-				// for one from the view.
+				// 说明：A menu item now reports its own click instead of being polled。
+				// for one from the 视图。
 				m.Item(variable).OnClick(func() {
 					sig_value.Set(sig_value.Peek() + "{" + variable + "}")
 					root.SetChanged()

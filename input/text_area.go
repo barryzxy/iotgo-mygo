@@ -10,17 +10,17 @@ import (
 
 // TextAreaOptions 调整 TextArea。
 type TextAreaOptions struct {
-	// MinLines and MaxLines bound height; zero is 3-8.
+	// MinLines and MaxLines 限制 高度; zero is 3-8。
 	MinLines, MaxLines int
 	Placeholder        string
-	// Buffer edits lines in place of value.
+	// Buffer 编辑lines in place of value。
 	Buffer *ui.TextBuffer
-	// ReadOnly keeps the lines selectable and copyable but out of reach, the same
-	// quiet face TextInput gives a field you cannot type in.
+	// ReadOnly 保持 the 行 selectable and copyable but out of reach, the same。
+	// 安静 face TextInput gives a 字段 you cannot type in。
 	ReadOnly bool
 }
 
-// TextArea grows with its lines and transitions height.
+// 说明：TextArea grows with its lines and transitions height。
 func TextArea(value *string, o TextAreaOptions) ui.Element {
 	c := ui.Current()
 	if value == nil && o.Buffer == nil || value != nil && o.Buffer != nil {

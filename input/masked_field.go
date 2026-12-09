@@ -9,11 +9,11 @@ import (
 
 // MaskedFieldOptions 调整 MaskedField。
 type MaskedFieldOptions struct {
-	// Label and Placeholder are caller copy.
+	// Label and Placeholder 是调用方文案。
 	Label, Placeholder string
 }
 
-// MaskedField fills a mask such as ###-##-####.
+// MaskedField 填充a mask such as ###-##-####。
 func MaskedField(label string, value *string, mask string, o MaskedFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !strings.Contains(mask, "#") {
@@ -37,7 +37,7 @@ func MaskedField(label string, value *string, mask string, o MaskedFieldOptions)
 	})
 }
 
-// applyDigitMask fills # slots with typed digits.
+// 说明：applyDigitMask fills # slots with typed digits。
 func applyDigitMask(text, mask string) string {
 	digits := asciiDigits(text)
 	var out strings.Builder

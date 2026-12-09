@@ -15,7 +15,7 @@ type FullscreenModalOptions struct {
 	Close string
 }
 
-// FullscreenModal fills the window and slides up.
+// FullscreenModal 填充the window and slides up。
 func FullscreenModal(title string, open *bool, o FullscreenModalOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

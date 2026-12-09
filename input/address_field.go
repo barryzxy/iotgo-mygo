@@ -13,11 +13,11 @@ type Address struct{ Street, City, Region, Postal string }
 
 // AddressFieldOptions 调整 AddressField。
 type AddressFieldOptions struct {
-	// Street, City, Region and Postal are row labels.
+	// 街道, City, Region and Postal are 行 文案。
 	Street, City, Region, Postal string
 }
 
-// AddressField edits street, city, region and postal code.
+// AddressField 编辑street, city, region and postal code。
 func AddressField(value *Address, o AddressFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

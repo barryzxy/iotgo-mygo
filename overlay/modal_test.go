@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// dialogWith renders a Modal and returns its close button.
+// dialogWith renders a 模态 and returns its Close 按钮。
 func dialogWith(t *testing.T, o ModalOptions) ui.Rect {
 	t.Helper()
 	open := true
@@ -80,8 +80,8 @@ func TestModalFooter(t *testing.T) {
 	}
 }
 
-// A form whose answers are still being typed is not thrown away by a click
-// outside it: KeepOpen holds it up, and the close button stays the way out.
+// 说明：A form whose answers are still being typed is not thrown away by a click。
+// 外部 it: KeepOpen holds it up, and the Close 按钮 stays the way out。
 func TestModalKeepOpen(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
@@ -94,18 +94,18 @@ func TestModalKeepOpen(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleDialog, "Draft"); !ok {
 		t.Fatal("the panel is a dialog that assistive technology cannot name")
 	}
-	// A press on the dim asks nothing: the half-typed form stays up.
+	// 说明：A press on the dim asks nothing: the half-typed form stays up。
 	tt.ClickAt(ui.Point{X: 10, Y: 10})
 	tt.Frame()
 	if !open || !tt.HasText("Body") || changed != 0 {
 		t.Fatalf("a press on the dim put a kept dialog away: open %v, changed %d", open, changed)
 	}
-	// The key does answer for someone: even a kept dialog goes away on Escape.
+	// 说明：The key does answer for someone: even a kept dialog goes away on Escape。
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 	if open || changed != 1 {
 		t.Fatalf("Escape: open %v, changed %d", open, changed)
 	}
-	// One open, one close: holding the dialog up is not a second of either.
+	// One open, one close: holding 对话框 up is not a second of either。
 	cues(t, before, sound.Open, sound.Close)
 }

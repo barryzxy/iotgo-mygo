@@ -10,9 +10,9 @@ import (
 )
 
 // MenuItem 是label, Lucide icon, shortcut text, group heading and whether it。
-// can be taken at all. Disabled keeps the row visible: hiding
-// rows the host cannot run would make the menu change shape
-// under the cursor. Such a row reads as ink on paper and takes no click.
+// can be taken at all. 禁用 保持 the 行 可见: 隐藏。
+// rows 宿主 cannot run would make 菜单 change shape。
+// under the 光标. Such a 行 读取 as 墨迹 on 纸 and takes no click。
 type MenuItem struct {
 	Label, Icon, Keys, Group string
 	Disabled                 bool

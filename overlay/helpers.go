@@ -14,9 +14,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// host mirrors live in host.go, so this file stays short enough to read.
+// host 镜像定义在 host.go，本文件保持短小可读。
 
-// wireMoved plays default open/close cues when openSig changes.
+// wireMoved 在 openSig 变化时播放默认开关提示音。
 func wireMoved(openSig *ui.Signal[bool], component string) {
 	kit.WhenMoved(openSig.Get, func(v, _ bool) {
 		if v {
@@ -29,8 +29,8 @@ func wireMoved(openSig *ui.Signal[bool], component string) {
 	})
 }
 
-// moved cues each way openSig moves and logs it. A nil cue stays silent: some
-// overlays only ever sound their opening.
+// moved 在 openSig 每次翻动时提示并记日志。nil 提示音保持安静：
+// 有些浮层只在打开时发声。
 //
 // 「装配那一趟也算从关上翻开」是 0.11 的口径（那时比的是 ui.Local 里种下的 false），
 // 1.0 里它害多于利：ui.Watch 的第一次 apply 带着零值的 prev，宿主每重装配一轮，这条
@@ -57,14 +57,14 @@ func moved(openSig *ui.Signal[bool], component string, onOpen, onClose func()) {
 	})
 }
 
-// wireHover tracks pointer hover for animated styles.
+// wireHover 跟踪指针悬停，供动画样式使用。
 func wireHover(e ui.Element) *ui.Signal[bool] {
 	h := ui.NewSignal(false)
 	e.OnHover(h.Set)
 	return h
 }
 
-// onClosed runs fn when open transitions from true to false.
+// onClosed 在 open 从 true 变 false 时运行 fn。
 func onClosed(open *ui.Signal[bool], fn func()) {
 	ui.Watch(open.Get, func(v, was bool) {
 		if was && !v {
@@ -73,46 +73,38 @@ func onClosed(open *ui.Signal[bool], fn func()) {
 	})
 }
 
-// dialogOpts tune the base a dialog is drawn on.
+// dialogOpts 调整对话框所绘制的底座。
 type dialogOpts struct {
-	// Label 是 panel for assistive technology 的文案。
+	// Label 为辅助技术命名面板。
 	Label string
-	// Hold, when given, says whether the dim is answering for anyone: a form
-	// whose answers are still being typed keeps the dialog up, as the 0.x
-	// dimmed flag did, while Escape, the close button and the confirm row
-	// still work.
+	// Hold 若给出，表示遮罩是否为他人应答：表单仍在输入时保持对话框，
+	// 同 0.x 的 dimmed 标志；Escape、关闭与确认行仍可用。
 	Hold func() bool
-	// Own says the caller sounds and reports the panel's going away itself, as
-	// Modal and ShortcutSheet do, so the base leaves a dismissal to it.
+	// Own 表示调用方自行发声并上报面板关闭，如 Modal 与
+	// ShortcutSheet，底座把关闭交给它处理。
 	Own bool
 }
 
-// leaving is a dialog's open flag and how it last came down. A press on
-// the dim and the Escape key are the kernel's one dismissal: no answer
-// came back, so the base says the panel is down with a Close cue and
-// a report to the host. A button that did answer marks it with Choose:
-// its own cue has spoken, and the caller tells the host itself when it
-// should hear.
+// leaving 是对话框 open 标志及最近关闭方式。按遮罩与 Escape
+// 是内核的统一关闭：无应答时底座用 Close 提示并上报宿主。
+// 有应答的按钮用 Choose 标记：自有提示已发声，由调用方决定何时上报。
 //
-// 0.x could read this off the kernel's Dismissed(), which only counted the
-// press and the key; 1.0's dismiss writes the same open signal a button does,
-// so the two say which they are.
+// 0.x 可读内核 Dismissed()，只计按遮罩与按键；1.0 的 dismiss
+// 写同一 open signal 如同按钮，二者据此区分来源。
 type leaving struct {
 	*ui.Signal[bool]
 	answered *ui.Signal[bool]
 }
 
-// Choose puts the panel away with an answer in hand.
+// Choose 带着应答收起面板。
 func (l *leaving) Choose() {
 	l.answered.Set(true)
 	l.Set(false)
 }
 
-// dialog shows a styled panel over a dim while open, on the base every dialog
-// shares: the dim press, Escape and every button come down through one open
-// signal, and how it came down decides what the panel says on its way. The
-// caller keeps the signal - a palette's search state rides the same one - and
-// makes it with hostOpen so the host's own writes reach the panel.
+// dialog 在 open 时用遮罩上的样式面板绘制；各对话框共用底座：
+// 按遮罩、Escape 与按钮都经同一 open signal 关闭，关闭方式决定收拢时的提示。
+// 调用方持有 signal（调色板搜索状态可共用），用 hostOpen 让宿主写入直达面板。
 func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts, body func()) *leaving {
 	if open == nil {
 		panic("overlay: nil open state")
@@ -164,7 +156,7 @@ func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts,
 	return down
 }
 
-// heading is a title row with a close button.
+// heading 是带关闭按钮的标题行。
 func heading(title, closeLabel string) (shut ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -179,7 +171,7 @@ func heading(title, closeLabel string) (shut ui.Element) {
 	return shut
 }
 
-// primary is a filled button in tone; its caller cues.
+// primary 是按色调填充的按钮；提示音由调用方播放。
 func primary(label string, tone, ink s.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -189,11 +181,9 @@ func primary(label string, tone, ink s.Color) ui.Element {
 		Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 }
 
-// side runs an overlay panel with a backdrop while open. It hands back
-// the same leaving bundle a dialog does: a button that answers sounds its
-// own cue and tells the host itself, and marks the going away with Choose
-// so the panel does not say it a second time; the dim press and Escape
-// are the kernel's one dismissal, and the panel cues and reports those.
+// side 在 open 时用背板运行侧浮层面板。返回与 dialog 相同的
+// leaving：应答按钮自播提示并自行上报，用 Choose 标记以免重复；
+// 按遮罩与 Escape 是内核统一关闭，面板负责那些提示与上报。
 func side(root ui.Element, open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func(), onDismiss func()) *leaving {
 	openSig := ptrBool(open)
 	bindOpen(root, open, openSig)
@@ -229,7 +219,7 @@ func side(root ui.Element, open *bool, label string, place func(back ui.Element)
 	return &leaving{Signal: openSig, answered: answered}
 }
 
-// bottom places a side panel on the window's bottom edge.
+// bottom 把侧面板放在窗口底边。
 func bottom() func(back ui.Element) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -239,7 +229,7 @@ func bottom() func(back ui.Element) ui.Element {
 	}
 }
 
-// quiet is a ghost button; its caller cues.
+// quiet 是幽灵按钮；提示音由调用方播放。
 func quiet(label string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -249,9 +239,8 @@ func quiet(label string) ui.Element {
 		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
-// entries lists menu items; on is the row ticked, pick runs for a click.
-// on is a binding rather than an int, so the tick follows the host's
-// *chosen without the menu being rebuilt.
+// entries 列出菜单项；on 是勾选行，点击跑 pick。
+// on 是绑定而非 int，勾选跟随宿主 *chosen 而无需重建菜单。
 func entries(items []MenuItem, on func() int, pick func(i int)) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -264,13 +253,12 @@ func entries(items []MenuItem, on func() int, pick func(i int)) {
 			bHot := wireHover(b)
 			ink := s.Palette.Text
 			if it.Disabled {
-				// A row that cannot run keeps its place and loses its colour: the
-				// menu says what the app can do, and shows which of it is out of
-				// reach right now rather than pretending the action never existed.
+				// 不可执行的行占位但失色：菜单展示应用能做什么，
+				// 并标明当下不可达，而非假装该操作不存在。
 				ink = s.Palette.TextMuted.Alpha(0.6)
 			}
-			// The row's colour follows the pointer, so it is read inside the
-			// binding rather than folded into a colour made once.
+			// 行颜色跟随指针，因此在绑定内读取，
+			// 而非一次性写死的颜色。
 			bg := func() s.Color {
 				switch {
 				case it.Disabled:
@@ -317,7 +305,7 @@ func items(component, label string, list []MenuItem, chosen *int) {
 	}
 }
 
-// lighter returns the lighter of two theme colors.
+// lighter 返回两个 theme 颜色中较亮者。
 func lighter(a, b s.Color) s.Color {
 	if int(a.R)+int(a.G)+int(a.B) > int(b.R)+int(b.G)+int(b.B) {
 		return a
@@ -342,17 +330,17 @@ func unit(on bool) float32 {
 	return 0
 }
 
-// finite reports v is a number and not infinite.
+// finite 报告 v 是有限数字。
 func finite(v float32) bool {
 	return !math.IsNaN(float64(v)) && !math.IsInf(float64(v), 0)
 }
 
-// dist is the squared distance between two points.
+// dist 是两点间距离的平方。
 func dist(a, b ui.Point) float32 {
 	return (a.X-b.X)*(a.X-b.X) + (a.Y-b.Y)*(a.Y-b.Y)
 }
 
-// toned is a feedback tone's color and Lucide icon.
+// toned 返回 feedback 色调的颜色与 Lucide 图标。
 func toned(t *ui.Theme, tone feedback.Tone) (s.Color, string) {
 	switch tone {
 	case feedback.ToneInfo:
@@ -367,7 +355,7 @@ func toned(t *ui.Theme, tone feedback.Tone) (s.Color, string) {
 	panic("overlay: unknown tone")
 }
 
-// wireOpenFocus focuses field once each time open becomes true.
+// wireOpenFocus 在 open 变 true 时聚焦 field 一次。
 func wireOpenFocus(open *ui.Signal[bool], field interface{ Focus(...ui.FocusOptions) }) {
 	asked := ui.NewSignal(false)
 	ui.Watch(open.Get, func(v, _ bool) {

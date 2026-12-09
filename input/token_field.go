@@ -15,7 +15,7 @@ type TokenFieldOptions struct {
 	Placeholder string
 }
 
-// TokenField adds chips with Enter or comma.
+// 说明：TokenField adds chips with Enter or comma。
 func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 	c := ui.Current()
 	if tags == nil || draft == nil {
@@ -27,8 +27,8 @@ func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
-	// revised counts every chip added or dropped; the row of chips is redrawn
-	// from it, since a slice of tags is not something a signal can hold.
+	// revised 计数 每 chip added or dropped; the 行 of chip is 重绘。
+	// from it, since a 切片 of 标签 is not something a signal can hold。
 	revised := ui.NewSignal[int](0)
 	sig_draft := ptrString(draft)
 	add := func(text string) {

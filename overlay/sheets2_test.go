@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// pull drags from a point in frame steps, then releases.
+// 拉动 drags from a point in 帧 步进, then 松开。
 func pull(tt *ui.Tester, x, y, dx, dy float32, steps int) {
 	tt.Press(ui.Point{X: x, Y: y}, 0)
 	for i := 1; i <= steps; i++ {
@@ -80,7 +80,7 @@ func TestMiniPlayer(t *testing.T) {
 	}
 	settles(t, tt, "player")
 	r := find(t, tt, "Song")
-	// The bar sits on the bottom border's row above.
+	// 标签条 sits on the bottom border's row above。
 	lit, y := 0, int(r.Y+r.H)-2
 	for x := int(r.X) + 8; x < int(r.X+r.W)-8; x++ {
 		if p := tt.Image().RGBAAt(x, y); p.R == th.Accent.R && p.G == th.Accent.G && p.B == th.Accent.B {

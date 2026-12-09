@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BusyVeil covers content with a spinner and message while busy.
+// BusyVeil covers 内容 with a 转圈 and 消息 while 忙碌。
 func BusyVeil(busy *ui.Signal[bool], message string, content func()) ui.Element {
 	c := ui.Current()
 	if busy == nil {

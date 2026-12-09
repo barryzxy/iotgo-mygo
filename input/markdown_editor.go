@@ -15,7 +15,7 @@ type MarkdownEditorOptions struct {
 	Placeholder string
 }
 
-// MarkdownEditor edits Markdown beside a cross-fading preview.
+// MarkdownEditor 编辑Markdown beside a cross-fading preview。
 func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 	c := ui.Current()
 	if source == nil {
@@ -29,7 +29,7 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 	sig_source := ptrString(source)
 	last := ui.NewSignal(*source)
 	previous := ui.NewSignal(*source)
-	// fade crosses the old render out and the new one in whenever the source moves
+	// 淡入 crosses the old render out and the new one in 每当 the source 移动。
 	fade := ui.NewAnimated(1, ui.Animation{Duration: 160 * time.Millisecond, Ease: ui.EaseOut})
 	ui.Watch(func() string { return sig_source.Get() }, func(text, was string) {
 		if text == was {
@@ -53,7 +53,7 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 			current := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill))
 			current.Style(ui.LiveOpacity(fade))
 			current.Children(func() { markdown.View(last, nil) })
-			// the render being left stands only while the cross-fade runs
+			// 说明：the render being left stands only while the cross-fade runs。
 			ui.Show(func() bool { return fade.Get() < 1 }, func() {
 				old := ui.Box().Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill))
 				old.Style(ui.LiveOpacity(func() float32 { return 1 - fade.Get() }))

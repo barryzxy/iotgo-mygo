@@ -14,21 +14,21 @@ import (
 
 // SearchHistoryOptions 调整 SearchHistory。
 type SearchHistoryOptions struct {
-	// Placeholder and Empty are caller copy.
+	// Placeholder and Empty 是调用方文案。
 	Placeholder, Empty string
 }
 
-// SearchHistory keeps recent searches below its input.
+// SearchHistory 保持recent searches below its input。
 //
-// The query is a signal, which the field both reads and
-// writes; the history is a plain slice, which no signal can hold,
-// so the list below the input is redrawn whenever a search is
-// saved or removed.
+// The query is a signal, which 字段 both reads and。
+// 写入; the 历史 is a plain 切片, which no signal can hold,。
+// so the 列表 below the input is 重绘 每当 a 搜索 is。
+// 保存 or 移除。
 //
 // Usage:
 //
-//	query, history := ui.NewSignal(""), []string{}
-//	input.SearchHistory(query, &history, input.SearchHistoryOptions{})
+//	查询, 历史 := ui.NewSignal(""), []string{}。
+//	input.SearchHistory(查询, &历史, input.SearchHistoryOptions{})。
 func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryOptions) ui.Element {
 	c := ui.Current()
 	if query == nil || history == nil {
@@ -43,8 +43,8 @@ func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryO
 	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(2)))
-	// revised counts the edits of the slice, which is what asks the list to be
-	// made again.
+	// revised 计数 the 编辑 of the 切片, which is what asks the 列表 to be。
+	// 说明：made again。
 	revised := ui.NewSignal[int](0)
 	return root.Children(func() {
 		in := ui.TextInput(query)
@@ -54,8 +54,8 @@ func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryO
 			if k.Key != ui.KeyEnter || k.Text() == "" {
 				return false
 			}
-			// Saving rides the key: a 1.0 view runs once, so a flag noticed as the
-			// view was made could never catch the second Enter.
+			// Saving rides the key: 1.0 视图 只跑一趟, so a flag noticed as the。
+			// 视图 was made could never catch the second Enter。
 			text := query.Peek()
 			*history = append([]string{text}, slices.DeleteFunc(*history, func(s string) bool { return s == text })...)
 			revised.Set(revised.Peek() + 1)
@@ -82,8 +82,8 @@ func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryO
 						choose.Style(style.Grow(1), style.Justify(style.Start), style.Padding(t.Space(1), t.Space(2)), style.TextColor(style.Palette.Text))
 						choose.Children(func() { ui.Text(item) })
 						kit.Click(choose, sound.Select, func() {
-							// The query is the field's own signal, so the text lands in
-							// the box as well as in the app.
+							// The query is 字段's own signal, so the text lands in。
+							// 说明：the box as well as in the app。
 							query.Set(item)
 							root.SetChanged()
 							kit.Log("SearchHistory", "selected", "index", i)

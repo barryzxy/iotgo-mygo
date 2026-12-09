@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AnchorMenu opens a menu list under a trigger the caller built.
+// AnchorMenu 打开a menu list under a trigger the caller built。
 func AnchorMenu(trigger ui.Element, label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 	c := ui.Current()
 	items("AnchorMenu", label, list, chosen)

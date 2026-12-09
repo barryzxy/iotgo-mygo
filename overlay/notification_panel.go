@@ -26,7 +26,7 @@ type NoticeGroup struct {
 
 // NotificationPanelOptions 调整 NotificationPanel。
 type NotificationPanelOptions struct {
-	// Empty shows when there are no notices.
+	// Empty 显示when there are no notices。
 	Empty string
 }
 

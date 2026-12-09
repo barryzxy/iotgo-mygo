@@ -11,8 +11,8 @@ func TestFindBar(t *testing.T) {
 	open, query, current := ui.NewSignal(false), ui.NewSignal(""), ui.NewSignal(0)
 	hay := "banana"
 	tt := ui.NewTester(func() {
-		// The app counts matches for the query it is handed, exactly as it would
-		// for a real document behind the bar.
+		// 说明：The app counts matches for the query it is handed, exactly as it would。
+		// for a real document behind 标签条。
 		FindBar(open, query, func() int { return strings.Count(hay, query.Get()) }, current, FindBarOptions{})
 	}, 420, 120)
 	if _, ok := tt.Find("Done"); ok {
@@ -59,7 +59,7 @@ func TestFindBarNoMatches(t *testing.T) {
 	}, 420, 120)
 	tt.Frame()
 	// Nothing 是asked for, so nothing is counted, even though an empty string。
-	// stands inside every text.
+	// stands 内部 每 text。
 	if tt.HasText("No matches") || tt.HasText("1 of 7") {
 		t.Fatalf("texts %q with an empty query", tt.Texts())
 	}

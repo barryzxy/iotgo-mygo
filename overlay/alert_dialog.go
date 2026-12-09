@@ -12,16 +12,16 @@ import (
 
 // AlertDialogOptions 调整 AlertDialog。
 type AlertDialogOptions struct {
-	// Buttons lists the actions, left to right; "OK" when empty.
+	// Buttons 列出the actions, left to right; "OK" when empty。
 	Buttons []string
-	// Destructive marks the last button in the danger color.
+	// Destructive 标记the last button in the danger color。
 	Destructive bool
-	// OnChosen receives the index tapped, 0-based.
+	// OnChosen receives the 索引 点按, 0-based。
 	OnChosen func(index int)
 }
 
-// AlertDialog shows a title and message over action buttons, like
-// AppKit's alert. Chosen taps play a cue and report through OnChosen.
+// AlertDialog 显示a title and message over action buttons, like。
+// 说明：AppKit's alert. Chosen taps play a cue and report through OnChosen。
 func AlertDialog(title, message string, open *bool, o AlertDialogOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil {

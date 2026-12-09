@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MultiCombo adds chosen items as removable chips.
+// MultiCombo adds 所选 项 as removable chip。
 func MultiCombo(label string, chosen *[]string, options []string) ui.Element {
 	c := ui.Current()
 	if chosen == nil || len(options) == 0 {
@@ -18,8 +18,8 @@ func MultiCombo(label string, chosen *[]string, options []string) ui.Element {
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	draft := ui.NewSignal("")
-	// revised counts every chip added or dropped; the row is redrawn from it,
-	// since a slice of choices is not something a signal can hold.
+	// revised 计数 每 chip added or dropped; the 行 is 重绘 from it,。
+	// since a 切片 of choices is not something a signal can hold。
 	revised := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Dynamic(func() {

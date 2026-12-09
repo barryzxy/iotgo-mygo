@@ -16,7 +16,7 @@ type VerticalTabsOptions struct {
 	Trailing  func(i int, size float32)
 }
 
-// VerticalTabs are tabs in a column; the indicator slides.
+// VerticalTabs are 标签 in a 列; the 指示器 slides。
 func VerticalTabs(label string, names []string, active *int, o VerticalTabsOptions) ui.Element {
 	tabs("VerticalTabs", label, names, active)
 	placement := o.Placement

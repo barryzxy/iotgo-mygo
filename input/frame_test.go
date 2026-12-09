@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// strokes lists border rows down the column x.
+// strokes 列表 边框 行 down the 列 x。
 func strokes(tt *ui.Tester, x int, border style.Color) []int {
 	img := tt.Image()
 	var ys []int

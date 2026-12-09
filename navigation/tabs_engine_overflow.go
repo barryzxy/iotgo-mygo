@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// tabScrollState returns the shared or internal state.
+// tabScrollState 返回the shared or internal state。
 func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 	if cfg.scroll != nil {
 		return cfg.scroll
@@ -15,7 +15,7 @@ func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 	return s.scroll
 }
 
-// tabBarBand is the width a kept scrollbar needs.
+// tabBarBand 是the width a kept scrollbar needs。
 func tabBarBand() float32 {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -32,7 +32,7 @@ func tabBarBand() float32 {
 	return thumb + 6
 }
 
-// tabViewport keeps fixed slots outside the scroll.
+// tabViewport 保持fixed slots outside the scroll。
 func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	var view ui.Element
 	if cfg.flow != flowScroll {
@@ -72,7 +72,7 @@ func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 		}
 		if !cfg.axis.vertical() {
 			view.OnScroll(func(ev ui.ScrollEvent) bool {
-				// A vertical wheel over a horizontal strip scrolls it sideways.
+				// 水平条带上纵滚轮会横向滚动。
 				if ev.DX != 0 || ev.DY == 0 || track.MaxX() <= 0 {
 					return false
 				}
@@ -84,7 +84,7 @@ func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	return view
 }
 
-// tabContentBounds counts overflowing custom sizes.
+// 说明：tabContentBounds counts overflowing custom sizes。
 func tabContentBounds(list ui.Element, tabs []ui.Element) ui.Rect {
 	r := list.LayoutBounds()
 	for _, tab := range tabs {
@@ -95,7 +95,7 @@ func tabContentBounds(list ui.Element, tabs []ui.Element) ui.Rect {
 	return r
 }
 
-// tabReserveOverflow lets scroll see the Flex overflow.
+// 说明：tabReserveOverflow lets scroll see the Flex overflow。
 func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	if cfg.flow != flowScroll || (cfg.just != justifyFill && cfg.tabLayout == nil) {
 		return
@@ -109,9 +109,9 @@ func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	}
 }
 
-// tabOverflowing checks the current main axis. The extent is a layout reading,
-// so it is taken untracked: the tabs are made once, and the arrows that matter
-// follow the viewport below rather than this build-time guess.
+// tabOverflowing 检查the current main axis. The extent is a layout reading,。
+// so it is taken untracked: the 标签 are made once, and the arrows that matter。
+// follow the 视口 below 而非 than this build-time guess。
 func tabOverflowing(s *tabsState, cfg tabsConfig) bool {
 	track := tabScrollState(s, cfg)
 	if cfg.axis.vertical() {
@@ -120,12 +120,12 @@ func tabOverflowing(s *tabsState, cfg tabsConfig) bool {
 	return ui.Untrack(track.MaxX) > .5
 }
 
-// tabSizeChanged ignores rounding in scroll coords.
+// tabSizeChanged 忽略rounding in scroll coords。
 func tabSizeChanged(a, b ui.Rect) bool {
 	return math.Abs(float64(a.W-b.W)) > .01 || math.Abs(float64(a.H-b.H)) > .01
 }
 
-// tabRevealOffset lands near ScrollIntoView's nearest.
+// tabRevealOffset 落在near ScrollIntoView's nearest。
 func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float32) (float32, bool) {
 	if tb.W <= 0 || tb.H <= 0 {
 		return offset, false
@@ -134,7 +134,7 @@ func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float3
 	if vertical {
 		start, size, box, room = tb.Y, tb.H, vb.Y, vb.H
 	}
-	// LayoutBounds lags one round, so keep a half-DIP margin.
+	// LayoutBounds lags one round, so keep a 半 DIP 边距。
 	if start >= box-.5 && start+size <= box+room+.5 {
 		return offset, false
 	}
@@ -150,16 +150,16 @@ func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float3
 	return want, want != offset
 }
 
-// tabUpdateViewport reveals the chosen tab as the selection moves and fades the
-// ends the strip can still scroll to.
+// 说明：tabUpdateViewport reveals the chosen tab as the selection moves and fades the。
+// ends the 条带 can still 滚动 to。
 func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	c := ui.Current()
 	track := tabScrollState(s, cfg)
 	if cfg.flow != flowScroll {
 		return
 	}
-	// Reveal only when it may help: the selection moving is the case a host cares
-	// about, and reading the shadow signal fires it without a per-frame poll.
+	// Reveal 仅 when it may help: the 选中 移动 is the case a 宿主 cares。
+	// about, and reading the shadow signal fires it without a 逐帧轮询。
 	ui.Watch(s.shadow.Get, func(at, _ int) {
 		if at < 0 || at >= len(tabs) {
 			return

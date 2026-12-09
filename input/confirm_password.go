@@ -11,11 +11,11 @@ import (
 
 // ConfirmPasswordOptions 调整 ConfirmPassword。
 type ConfirmPasswordOptions struct {
-	// Password, Confirm and Error are caller copy.
+	// Password, Confirm and Error 是调用方文案。
 	Password, Confirm, Error string
 }
 
-// ConfirmPassword compares two masked fields and draws a match mark.
+// ConfirmPassword 比较two masked fields and draws a match mark。
 func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Element {
 	c := ui.Current()
 	if password == nil || confirm == nil {
@@ -34,8 +34,8 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
-		// A 1.0 input's Label is the accessibility name only, so both captions are
-		// drawn, as every other field in this package draws its own.
+		// 说明：A 1.0 input's Label is the accessibility name only, so both captions are。
+		// 绘制, as 每 other 字段 in this package draws its own。
 		ui.Text(o.Password).Style(s.FontWeight(500))
 		sig_password := ptrString(password)
 		first := ui.TextInput(sig_password)
@@ -52,8 +52,8 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 		second.Label(o.Confirm)
 		second.Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		wireChanged(root, second, nil)
-		// Whether the two agree is state the fields move, so it is read by the
-		// bindings that show the mark, never once by the view body.
+		// Whether the two agree is state 字段s move, so it is read by the。
+		// 绑定s that show the mark, never once by the view body。
 		matched := func() bool {
 			return sig_password.Get() != "" && sig_password.Get() == sig_confirm.Get()
 		}
@@ -66,10 +66,10 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 				})
 			})
 		})
-		// A chime the moment the two first agree, which is what the old frame
-		// loop caught by comparing against last time. kit.WhenMoved does that
-		// job for us: the pass that assembled the field reads the pair as the
-		// app left it, and only a later disagreement→agreement counts.
+		// 说明：A chime the moment the two first agree, which is what the old frame。
+		// 说明：loop caught by comparing against last time. kit.WhenMoved does that。
+		// job for us: the pass that assembled 字段 reads the pair as the。
+		// 说明：app left it, and only a later disagreement→agreement counts。
 		kit.WhenMoved(matched, func(now, _ bool) {
 			if now {
 				sound.Play(sound.Success)

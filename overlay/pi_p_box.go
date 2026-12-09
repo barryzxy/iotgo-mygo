@@ -76,9 +76,9 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 			land(to)
 		}
 	}
-	// The host's corner and the room's settled size are plain values, so
-	// the box is parked on the ui clock rather than in a body that runs
-	// once. A drag in flight is left alone: the pointer owns the box then.
+	// 宿主's corner and the room's settled size are plain values, so。
+	// 说明：the box is parked on the ui clock rather than in a body that runs。
+	// once. A 拖动 in 拖动 is left alone: the 指针 owns the box then。
 	followHost(func() [3]float32 {
 		r := roomFn()
 		return [3]float32{float32(*corner), r.W, r.H}

@@ -24,7 +24,7 @@ func NoteInput(value *string, placeholder string) ui.Element {
 			root.SetChanged()
 			sound.Play(sound.Tick)
 		})
-		// the placeholder only stands while the note is empty
+		// 说明：the placeholder only stands while the note is empty。
 		ui.Show(func() bool { return sig_value.Get() == "" }, func() {
 			placeholderText := ui.Text(placeholder)
 			placeholderText.Style(s.Position(s.Absolute), s.Left(t.Space(3)), s.Top(t.Space(3)), s.TextColor(s.Palette.TextMuted))

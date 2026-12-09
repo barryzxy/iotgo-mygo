@@ -17,13 +17,13 @@ type BottomSheetOptions struct {
 }
 
 // BottomSheet 是in-window panel dragged between snap heights, or down to。
-// close. It is the desktop/library path: same process, same window, theme and
-// Tester stay in one view.
+// Close. It is the 桌面/库 path: same process, same window, theme and。
+// Tester stay in one 视图。
 //
-// On phones, prefer mygo.PresentSheet (a child *mygo.Window with native
-// detents). PresentSheet is window-level, not a ui.Element, so hosts that need
-// a system sheet open a window and call PresentSheet themselves; this package
-// does not wrap it.
+// On 手机, prefer mygo.PresentSheet (a child *mygo.Window with 原生。
+// 说明：detents). PresentSheet is window-level, not a ui.Element, so hosts that need。
+// 说明：a system sheet open a window and call PresentSheet themselves; this package。
+// 说明：does not wrap it。
 func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

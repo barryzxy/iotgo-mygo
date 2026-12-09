@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// scale maps tabSize to a theme spacing factor.
+// scale 映射tabSize to a theme spacing factor。
 func (cfg tabsConfig) scale() float32 {
 	switch cfg.size {
 	case sizeSmall:
@@ -20,8 +20,8 @@ func (cfg tabsConfig) scale() float32 {
 	}
 }
 
-// tabPaintItem styles one tab. The mark, colour and card border all read the
-// shadow signal, so the look follows a selection without the bar rebuilding.
+// tabPaintItem 样式化one tab. The mark, colour and card border all read the。
+// shadow signal, so the look follows a selection without 标签条 rebuilding。
 func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig) {
 	t := ui.Untrack(ui.Current().Theme)
 	on := func() bool { return st.shadow.Get() == i }
@@ -52,7 +52,7 @@ func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig) {
 		}
 		return s.Color{}
 	}
-	// A pointer over an inactive tab still lifts its ground a touch.
+	// 非当前标签悬停仍会略抬起底色。
 	lift := func() s.Color {
 		if hot.Get() && !on() {
 			return s.Palette.Text.Alpha(.05)
@@ -82,9 +82,9 @@ func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig) {
 	}
 }
 
-// tabPaintEdge slides the indicator between items. It runs once but paints from
-// a DrawOver that follows the shadow signal, easing the box toward the tab now
-// chosen with a handful of animated scalars.
+// tabPaintEdge slides the indicator between items. It 只跑一趟 but paints from。
+// a DrawOver that 跟随 shadow signal, easing the box toward the tab now。
+// chosen with a handful of 动画标量。
 func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsConfig) {
 	c := ui.Current()
 	if cfg.look == lookCard || cfg.noSlide || cfg.flow == flowWrap {
@@ -105,8 +105,8 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	if cfg.look == lookBar {
 		inset = t.Space(2)
 	}
-	// target is the chosen tab's box relative to the list, or false before it has
-	// a layout; the animated scalars hold the box while it glides.
+	// target 是the chosen tab's box relative to the list, or false before it has。
+	// a layout; the 动画标量 hold the box while it glides。
 	target := func() (ui.Rect, bool) {
 		at := st.shadow.Peek()
 		if at < 0 || at >= len(tabs) {
@@ -118,9 +118,9 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 		}
 		return ui.Rect{X: ar.X - lr.X, Y: ar.Y - lr.Y, W: ar.W, H: ar.H}, true
 	}
-	// The bar eases on four animated scalars, and a Draw does not follow
-	// what it reads: this effect reads the chosen tab and the scalars and
-	// asks for the repaint that paints the box where they have it.
+	// 标签条 eases on four animated scalars, and a Draw does not follow。
+	// what it 读取: this effect 读取 the 所选 标签 and the 标量 and。
+	// 说明：asks for the repaint that paints the box where they have it。
 	ui.Effect(func() {
 		st.shadow.Get()
 		xa.Get()
@@ -164,7 +164,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	})
 }
 
-// tabEdge places the bar on the content-facing edge.
+// tabEdge places 标签条 on the content-facing edge。
 func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 	switch axis {
 	case axisBottom:
@@ -181,13 +181,13 @@ func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 	return r
 }
 
-// tabPlaceClose parks a button over its slot. A reactive style func re-runs only
-// when a signal it reads moves, and LayoutBounds is not a signal — read
-// cold it is the empty pre-layout box, which hid the button forever.
-// slot.Size() is the one signal that fires once the slot has been laid out,
-// and the scroll state fires as the strip slides; subscribing to both makes
-// the offset read live bounds and un-hide the button the frame the slot
-// gains size.
+// 说明：tabPlaceClose parks a button over its slot. A reactive style func re-runs only。
+// when a signal it 读取 移动, and LayoutBounds is not a signal — 读取。
+// cold it is the 空 pre-布局 box, which hid the 按钮 forever。
+// slot.Size() is the one signal that 触发 once the slot has been laid out,。
+// and the 滚动状态 fires as the strip slides; subscribing to both makes。
+// 说明：the offset read live bounds and un-hide the button the frame the slot。
+// 说明：gains size。
 func tabPlaceClose(button, slot, list ui.Element, scroll *ui.ScrollState) {
 	size := slot.Size()
 	offset := func() ui.Rect {
@@ -208,7 +208,7 @@ func tabPlaceClose(button, slot, list ui.Element, scroll *ui.ScrollState) {
 	})
 }
 
-// tabSymbol picks a self-drawn operation glyph.
+// tabSymbol 选择a self-drawn operation glyph。
 type tabSymbol uint8
 
 const (
@@ -217,13 +217,13 @@ const (
 	tabMoreSym
 )
 
-// tabOperationSize is a scaled square hit target.
+// tabOperationSize 是a scaled square hit target。
 func tabOperationSize(cfg tabsConfig) float32 {
 	c := ui.Current()
 	return ui.Untrack(c.Theme).Space(6) * cfg.scale()
 }
 
-// tabOperation keeps native button behavior and glyphs.
+// tabOperation 保持native button behavior and glyphs。
 func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -234,9 +234,9 @@ func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig
 		d, stroke := min(r.W, r.H)*.25, max(1, size/16)
 		switch sym {
 		case tabCloseSym:
-			// The rotated cross needs sqrt2 to match the plus.
+			// 说明：The rotated cross needs sqrt2 to match the plus。
 			d = d*math.Sqrt2 - stroke/2
-			// Line draws axial segments, so rotate 45 degrees.
+			// Line 绘制axial segments, so rotate 45 degrees。
 			p.Transform(ui.Rotation(45).Around(x, y), func() {
 				p.Line(x-d, y, x+d, y, stroke, ink)
 				p.Line(x, y-d, x, y+d, stroke, ink)

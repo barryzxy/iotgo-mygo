@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// pressable is a button counting its clicks into hits.
+// pressable 是a button counting its clicks into hits。
 func pressable(label string, hits *int) {
 	ui.ButtonBase().Label(label).Style(style.Width(120), style.Height(40)).OnClick(func() {
 		*hits++
@@ -97,7 +97,7 @@ func TestLockOverlay(t *testing.T) {
 		t.Errorf("locked content took a click")
 	}
 	before := baseline()
-	// Tab skips the locked content to Unlock.
+	// 标签 skips the 锁定 内容 to 解锁。
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()

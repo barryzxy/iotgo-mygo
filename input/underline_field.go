@@ -11,7 +11,7 @@ type UnderlineFieldOptions struct {
 	Placeholder string
 }
 
-// UnderlineField grows an underline from its center on focus.
+// UnderlineField grows an 下划线 from its center on 焦点。
 func UnderlineField(label string, value *string, o UnderlineFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

@@ -63,7 +63,7 @@ func TestPreviewPane(t *testing.T) {
 	settles(t, tt, "first item")
 	key = 2
 	tt.Frame()
-	// Texts leaves out the page fading away.
+	// Texts leaves out the page 淡出 away。
 	if !tt.HasText("Item 2") || !tt.FrameRequested() {
 		t.Fatalf("no cross-fade: %q", tt.Texts())
 	}

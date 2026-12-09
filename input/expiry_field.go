@@ -11,11 +11,11 @@ import (
 
 // ExpiryFieldOptions 调整 ExpiryField。
 type ExpiryFieldOptions struct {
-	// Label and Error are caller copy.
+	// Label and Error 是调用方文案。
 	Label, Error string
 }
 
-// ExpiryField formats MM/YY and validates its month.
+// ExpiryField 格式化MM/YY and validates its month。
 func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -38,7 +38,7 @@ func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 		wireChanged(root, in, func() {
 			sig_value.Set(formatExpiry(sig_value.Get()))
 		})
-		// the error only stands once the field is full and the date is not real
+		// the error only stands once 字段 is full and the date is not real。
 		ui.Show(func() bool {
 			text := sig_value.Get()
 			return len(text) == 5 && !validExpiry(text)
@@ -48,7 +48,7 @@ func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 	})
 }
 
-// formatExpiry inserts the MM/YY separator.
+// formatExpiry inserts the MM/YY 分隔符。
 func formatExpiry(s string) string {
 	d := asciiDigits(s)
 	if len(d) > 4 {

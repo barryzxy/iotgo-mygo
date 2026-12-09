@@ -3,7 +3,7 @@ package overlay
 import "github.com/egoist/mygo/ui"
 
 // MenuState 是anchored menu's open flag, held by the host instead of being。
-// made beside the menu on every build.
+// made beside 菜单 on every build。
 //
 // 1.0 的视图只装配一轮：一块会变的内容靠 ui.DynamicOn 推一层代号重来，重来那一块里
 // 现写的量也跟着重来。菜单的开合若就写在那里，点开的菜单会在下一格（任何一次重画：
@@ -18,13 +18,13 @@ type MenuState struct {
 // Open 报告是否 the menu is shown。
 func (m *MenuState) Open() bool { return m.open }
 
-// Close puts the menu down: a page change takes what the menu hangs from away,
-// and coming back to it already unfolded is not what the operator asked for.
+// Close puts 菜单 down: a page change takes what 菜单 hangs from away,。
+// 说明：and coming back to it already unfolded is not what the operator asked for。
 func (m *MenuState) Close() { m.open = false }
 
-// Menu draws the menu with the host's active row ticked, reporting a pick to
-// onPick. A list that no longer holds the active row ticks nothing, and an
-// active row out of the list's range is no row at all, as in AnchorMenu.
+// Menu draws 菜单 with 宿主's active row ticked, reporting a pick to。
+// onPick. A 列表 that no longer holds the 当前 行 ticks nothing, and an。
+// 说明：active row out of the list's range is no row at all, as in AnchorMenu。
 func (m *MenuState) Menu(trigger ui.Element, label string, list []MenuItem, active int, onPick func(int)) ui.Element {
 	if m == nil {
 		panic("overlay: nil menu state")

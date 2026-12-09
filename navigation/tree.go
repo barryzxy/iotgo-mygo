@@ -30,11 +30,11 @@ func nodes(component string, list []Node) {
 	}
 }
 
-// branch is one tree build: shared state for every row. Each folder keeps a
-// signal for whether it is open (seeded from the host map on first pass) and
+// 分支 is one 树 build: shared state for 每 行. Each 文件夹 保持 a。
+// signal for whether it is open (seeded from 宿主 map on first pass) and。
 // the
-// whole tree shares one chosen signal, so opening a folder or picking a leaf
-// re-draws just what reads them instead of rebuilding the view.
+// 整 树 shares one 所选 signal, so opening a 文件夹 or picking a leaf。
+// re-draws just what 读取 them 改为 of rebuilding the 视图。
 type branch struct {
 	component  string
 	open       map[string]*ui.Signal[bool]
@@ -45,7 +45,7 @@ type branch struct {
 	cue        sound.Cue
 }
 
-// rows builds list as indented rows under parent.
+// 行 builds 列表 as indented 行 under 父。
 func (b branch) rows(list []Node, parent string, depth int) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -128,7 +128,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 	}
 }
 
-// tree lays nodes out as indented rows.
+// 树 lays nodes out as indented 行。
 func tree(component, label string, list []Node, chosen *string, open map[string]bool, glyph func(Node, bool) string, cue sound.Cue) ui.Element {
 	c := ui.Current()
 	if label == "" || len(list) == 0 || chosen == nil || open == nil {

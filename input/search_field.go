@@ -15,7 +15,7 @@ type SearchFieldOptions struct {
 	Placeholder string
 }
 
-// SearchField has a search icon, clear button and Escape clearing.
+// SearchField has a 搜索 icon, clear 按钮 and Escape 清除。
 //
 // 指针版在这里把 *string 镜像成信号，控件读的是那份镜像；调用方若还要自己盯着
 // 输入内容（比如边打边过滤），那它得和控件读同一个信号——同一指针镜像两次会各回灌
@@ -62,7 +62,7 @@ func searchField(sig_value *ui.Signal[string], o SearchFieldOptions) ui.Element 
 			return true
 		})
 		wireChanged(root, in, nil)
-		// the clear button only stands while there is a query to clear
+		// 说明：the clear button only stands while there is a query to clear。
 		ui.Show(func() bool { return sig_value.Get() != "" }, func() {
 			clear := ui.ButtonBase()
 			clear.Key("clear")

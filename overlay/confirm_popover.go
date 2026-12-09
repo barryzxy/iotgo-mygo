@@ -16,7 +16,7 @@ type ConfirmPopoverOptions struct {
 	OnYes func()
 }
 
-// ConfirmPopover asks to confirm; yes reports Yes.
+// ConfirmPopover 请求to confirm; yes reports Yes。
 func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (root, yes ui.Element) {
 	c := ui.Current()
 	if open == nil {

@@ -14,24 +14,24 @@ type ModalOptions struct {
 	Close string
 	// Width 是the panel's cap；the theme's when zero。
 	Width float32
-	// Confirm labels the dialog's action button.
+	// Confirm labels 对话框's action button。
 	Confirm string
-	// Danger paints that button in the danger tone.
+	// Danger 绘制that button in the danger tone。
 	Danger bool
-	// Confirmed runs when that button closes the dialog.
+	// Confirmed 运行when that button closes the dialog。
 	Confirmed func()
-	// Footer replaces the default button row.
+	// Footer 替换the default button row。
 	Footer func()
-	// KeepOpen holds the dialog up when a click on the dim would put it
-	// away, as a form whose answers are still being typed wants. The Escape
-	// key, the close button and the confirm row still work. Options are
-	// built every frame, so a dialog that may be put away once it is clean
-	// says that here.
+	// KeepOpen holds 对话框 up when a click on the dim would put it。
+	// 说明：away, as a form whose answers are still being typed wants. The Escape。
+	// key, the Close 按钮 and the confirm 行 still work. Options are。
+	// 构建 每 帧, so a 对话框 that may be put away once it is 干净。
+	// 说明：says that here。
 	KeepOpen bool
-	// Closed runs when the panel came down, by any of the ways down. A
-	// host that keeps a target beside the open flag clears it here: the
-	// dismissal writes the flag, and a view assembled once never re-reads
-	// it to notice.
+	// Closed runs when 面板 came down, by any of the ways down. A。
+	// 宿主 that 保持 a target 旁侧 the open 标志 清除 it here: the。
+	// 关闭 写入 the 标志, and a 视图 装配 once never re-读取。
+	// 说明：it to notice。
 	Closed func()
 }
 

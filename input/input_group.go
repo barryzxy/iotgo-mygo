@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InputGroup joins inputs and one action with shared borders.
+// InputGroup 连接inputs and one action with shared borders。
 func InputGroup(labels []string, values []*string, actionLabel string) (root, action ui.Element) {
 	c := ui.Current()
 	if len(labels) == 0 || len(labels) != len(values) || actionLabel == "" {
@@ -35,9 +35,9 @@ func InputGroup(labels []string, values []*string, actionLabel string) (root, ac
 		action = ui.ButtonBase().Label(actionLabel).Style(s.Padding(t.Space(2), t.Space(3)), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.BorderColor(s.Palette.
 			Accent), s.BorderWidth(1, 1, 1, 0), s.Radius(0, t.Radius, t.Radius, 0))
 		action.Children(func() { ui.Text(actionLabel).Style(s.SingleLine(true)) })
-		// The click belongs to the app, which wires the returned action, so the
-		// group's own cue rides the pointer release instead of the single OnClick
-		// slot the host fills.
+		// 说明：The click belongs to the app, which wires the returned action, so the。
+		// group's own cue 跟随 the 指针 松开 改为 of the single OnClick。
+		// slot 宿主 fills。
 		action.OnPointer(func(ev ui.PointerEvent) {
 			if ev.Kind == ui.PointerRelease && ev.Button == 0 {
 				sound.Play(sound.Tap)

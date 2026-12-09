@@ -10,11 +10,11 @@ import (
 
 // IBANFieldOptions 调整 IBANField。
 type IBANFieldOptions struct {
-	// Label and Error are caller copy.
+	// Label and Error 是调用方文案。
 	Label, Error string
 }
 
-// IBANField groups by four and validates the checksum.
+// IBANField 分组by four and validates the checksum。
 func IBANField(value *string, o IBANFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -37,7 +37,7 @@ func IBANField(value *string, o IBANFieldOptions) ui.Element {
 		wireChanged(root, in, func() {
 			sig_value.Set(formatIBAN(sig_value.Get()))
 		})
-		// the error only stands once the number is complete and the checksum fails
+		// 说明：the error only stands once the number is complete and the checksum fails。
 		ui.Show(func() bool {
 			text := sig_value.Get()
 			return ibanComplete(text) && !ibanValid(text)
@@ -47,7 +47,7 @@ func IBANField(value *string, o IBANFieldOptions) ui.Element {
 	})
 }
 
-// formatIBAN uppercases and groups an IBAN by four.
+// 说明：formatIBAN uppercases and groups an IBAN by four。
 func formatIBAN(s string) string {
 	var clean strings.Builder
 	for _, r := range strings.ToUpper(s) {

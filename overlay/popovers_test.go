@@ -115,7 +115,7 @@ func TestSelectMenu(t *testing.T) {
 func TestMentionMenu(t *testing.T) {
 	textSig := ui.NewSignal("")
 	chosen, open := -1, false
-	// The menu reads query as a binding, so typing moves its list.
+	// 菜单 reads query as a 绑定, so typing moves its list。
 	query := func() string {
 		text := textSig.Get()
 		if i := strings.LastIndex(text, "@"); i >= 0 {
@@ -177,7 +177,7 @@ func TestSlashMenu(t *testing.T) {
 	tt.Type("/ta")
 	tt.Frame()
 	r := find(t, tt, "Table")
-	// A press sliding off a row keeps typing here.
+	// 说明：A press sliding off a row keeps typing here。
 	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y - 40})
 	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y - 40})

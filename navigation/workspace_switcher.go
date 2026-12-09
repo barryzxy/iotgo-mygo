@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WorkspaceSwitcher picks a workspace from a list with avatars.
+// WorkspaceSwitcher 选择a workspace from a list with avatars。
 func WorkspaceSwitcher(label string, spaces []string, picked *int, open *bool) ui.Element {
 	c := ui.Current()
 	if label == "" || len(spaces) == 0 || picked == nil || open == nil || !valid(*picked, len(spaces)) {

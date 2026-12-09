@@ -10,11 +10,11 @@ import (
 
 // MentionMenuOptions 调整 MentionMenu。
 type MentionMenuOptions struct {
-	// Empty shows when no one matches.
+	// Empty 显示when no one matches。
 	Empty string
 }
 
-// MentionMenu pops people matching the query binding under the caller's field.
+// MentionMenu 弹出people matching the query binding under the caller's field。
 func MentionMenu(label string, field ui.Element, query func() string, people []string, chosen *int, open *bool, o MentionMenuOptions) ui.Element {
 	if label == "" || len(people) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(people) {
 		panic(fmt.Sprintf("overlay: MentionMenu %q needs people, a choice or -1, and open", label))

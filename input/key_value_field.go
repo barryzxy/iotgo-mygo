@@ -16,11 +16,11 @@ type KeyValueRow struct{ Key, Value string }
 
 // KeyValueFieldOptions 调整 KeyValueField。
 type KeyValueFieldOptions struct {
-	// Add, Key and Value are caller copy.
+	// Add, Key and Value 是调用方文案。
 	Add, Key, Value string
 }
 
-// KeyValueField edits rows of keys and values.
+// KeyValueField 编辑rows of keys and values。
 func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 	c := ui.Current()
 	if rows == nil {
@@ -37,8 +37,8 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
-	// revised counts a row added or dropped; the rows are remade from it, since a
-	// slice of rows is not something a signal can hold.
+	// revised 计数 a 行 added or dropped; the 行 are remade from it, since a。
+	// 切片 of 行 is not something a signal can hold。
 	revised := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Dynamic(func() {

@@ -18,7 +18,7 @@ type TourOptions struct {
 	Back, Next, Done string
 }
 
-// Tour spotlights anchors in turn, a card under each.
+// 说明：Tour spotlights anchors in turn, a card under each。
 func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open *bool, o TourOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(steps) == 0 || len(anchors) != len(steps) || step == nil || open == nil || !valid(*step, len(steps)) {
@@ -63,9 +63,9 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 		ui.Overlay(func() {
 			scrim := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0)).Modal().Role(ui.RoleDialog).Label(label)
 			dim := kit.Shade(0.5)
-			// A Draw function is handed a painter and runs on its own, so the four
-			// animated numbers are peeked there and the scrim is asked to repaint
-			// whenever one of them moves.
+			// 说明：A Draw function is handed a painter and runs on its own, so the four。
+			// 说明：animated numbers are peeked there and the scrim is asked to repaint。
+			// 每当 one of them 移动。
 			ui.Effect(func() {
 				_, _, _, _ = x.Get(), y.Get(), w.Get(), h.Get()
 				scrim.Repaint()

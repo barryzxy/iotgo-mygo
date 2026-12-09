@@ -9,17 +9,17 @@ import (
 // PromptDialogOptions 调整 PromptDialog。
 type PromptDialogOptions struct {
 	Label, Cancel, Submit string
-	// Submitted runs when the value landed in the host's pointer, on the
-	// submit path alone — the same hook RenameDialog offers a host whose
-	// view is assembled once and never re-reads that pointer.
+	// Submitted runs when the value landed in 宿主's pointer, on the。
+	// 提交 path alone — the same 钩子 RenameDialog offers a 宿主 whose。
+	// view 是assembled once and never re-reads that pointer。
 	Submitted func()
-	// Closed runs when the panel came down, submitted or not — the same
-	// cleanup hook RenameDialog offers a host that keeps a target beside
-	// the open flag.
+	// Closed runs when 面板 came down, submitted or not — the same。
+	// 清理 钩子 RenameDialog offers a 宿主 that 保持 a target 旁侧。
+	// the open 标志。
 	Closed func()
 }
 
-// PromptDialog asks for one line; value changes only on submit.
+// PromptDialog 请求for one line; value changes only on submit。
 func PromptDialog(title string, value *string, open *bool, o PromptDialogOptions) (root, send ui.Element) {
 	if title == "" || value == nil || open == nil {
 		panic(fmt.Sprintf("overlay: PromptDialog %q needs a value and open", title))
