@@ -23,39 +23,52 @@ go list -m -f '{{.Dir}}' github.com/egoist/mygo            # MyGo 的 docs/ 与 
 
 ## 认知模型（最关键）
 
-本库组件是**立即模式的绘制函数**，在每帧构建里以 `c *ui.Context` 为首参调用，返回
-MyGo 的 `ui.Element` 句柄；它不是"声明式节点值"。
+本库对齐 **MyGo 1.0**（保留式、基于信号）：视图 `func()` **只装配一次**；需要上下文时
+`c := ui.Current()`。元素挂载后常驻，只有绑到信号的属性才会更新。迁移细则见
+https://mygo.run/zh/docs/ui/migration 。
 
 ```go
-ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-    btn := button.Ghost(c, translatedLabel)         // 组件在闭包内绘制，返回 ui.Element
-    if btn.Clicked() { /* 只在构建里汇报事件，副作用交宿主 */ }
+import s "github.com/egoist/mygo/style"
+
+ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+    button.Ghost(translatedLabel).OnClick(func() { /* 副作用交宿主 */ })
 })
 ```
 
-- **链式是规范用法**：件返回 `ui.Element`，故 `.Gap() .Padding() .Border() .Radius()
-  .Background() .FontSize() .Grow() .Shrink() .Width() .Size() .Label() .Tooltip()` 可直接续写；
-  微调样式优先链式，别为无谓样式多包一层 Box。
+- **样式用 `.Style(s.…)`**，不要写 0.x 链式 `.Padding(16).Gap(8)`。悬停/按下用 `s.Hover` /
+  `s.Pressed` 等，不要轮询 `.Hovered()`。
+- **条件与列表**：变化中的分支用 `ui.Show` / `ui.For` / `ui.Dynamic` / `ui.DynamicOn`，
+  不要在视图主体里用依赖可变状态的普通 `if`/`for`（装配期只跑一轮）。
+- **状态**：优先 `ui.NewSignal` / `ui.NewMemo`；控件接收信号（如 `ui.TextInput(draft)`）。
+  本库许多公开 API 仍接受宿主 `*bool`/`*string`/`*int` 作兼容，内部会镜像成信号
+  （见下方「指针桥」）。
+- **事件**：`OnClick` / `OnChange` / `OnSubmit` / `OnHover`；不要 `Clicked()` /
+  `Changed()` / `Submitted()`。
 - **不要把 `pkg.XXX(...)` 的返回值当子元素列表**塞进 `Children(...)`；`Children` 接收 `func()`。
-- 调用形态两类，**按具体函数走，不要"统一 Options"**：位置参数（`ProviderButton(c, label, icon)`、
-  `ButtonGroup(c, items, selected)`）、必填 Options 结构体（`Badge(c, text, BadgeOptions{…})`、
-  `FollowButton(c, on, FollowButtonOptions{…})`）。本库组件不采用 Onevra 那种变参 `opts...` 写法。
-  事件与状态只有一套（MyGo）：`.Clicked() .Changed() .Hovered() .Submitted()`；值控件以指针绑定
-  （`*bool`/`*string`/`*int`）。
+- 调用形态两类，**按具体函数走**：位置参数或必填 Options 结构体；不用变参 `opts...`。
 
 ## 生命周期红线（违反即崩溃/状态错乱）
 
-- `ui.Element` 句柄仅在当前构建轮有效，**绝不跨帧保存**；跨帧状态放业务结构体字段、`ui.Handle`
-  或 `ui.Local`。
-- 有状态件（选择器、分段、输入框、Tabs、滚动位置等）之前先 `c.Key(...)`；按钮自身不配 key，
-  key 其父容器。
-- 主题由宿主根视图每帧 `theme.Apply(c, theme.Options{…})` 安装；**视图内部与组件绝不调用
-  `SetTheme`**。颜色、圆角、间距一律读 `c.Theme()` / `theme.Palette()`，不要硬编码 hex。
-- 构建同步跑在 UI 线程每帧；**构建里不启动后台/I/O/解析**。重活放别处算好，回主线程再请求帧。
-- **一次性反馈只写在 `kit.WhenMoved(get, fn)` 里**（音效、写日志、回调宿主）：`ui.Watch` 在登记那一趟
-  就跑一次 apply，且交给回调的 prev 是零值，宿主整页重装配时会把「本来就是这个值」当成刚发生的一次
-  动作——页面自己出声、宿主回调被白调。要每趟对齐宿主指针的镜像回写仍用 `ui.Watch`。
-  守卫：`internal/archtest` 的 cueWatch（禁止 `sound.Play` 出现在 `ui.Watch` 回调直接体内）。
+- 跨帧状态放业务字段或 `*ui.Signal`；**不要** `ui.Local` / `ui.Handle`（1.0 已移除）。
+- 有状态件在元素上 `.Key(...)`（建好之后再 Key）；按钮自身通常不配 key，key 其父容器。
+- 主题由宿主根视图 `theme.Apply(...)` 安装；**组件内不 `SetTheme`**。颜色用 `s.Palette` /
+  `ui.Untrack(c.Theme)`，不要硬编码 hex；构造颜色用 `s.RGB`/`s.Hex`，不要 `style.Color{R:…}`
+  字面量（`set` 标志为 false 时样式会忽略）。
+- 装配与绑定在 UI 线程；**装配里不启动后台 I/O**。goroutine 里改 UI 用事先拿到的 `c.Post`。
+- **一次性反馈只写在 `kit.WhenMoved(get, fn)` 里**（音效、日志、回调宿主）：`ui.Watch` 在登记
+  那一趟就跑一次 apply，且 prev 是零值，整页重装配会把「本来就是这个值」当成刚发生的动作。
+  镜像宿主指针回写仍可用 `ui.Watch`。守卫：`internal/archtest` 的 cueWatch。
+
+## 指针桥（兼容层，非理想态）
+
+宿主仍传 `*bool`/`*int` 时，组件用 `hostOpen` / `sel` 一类助手把指针镜像成信号；必须轮询时
+统一走 **`kit.EveryTick`**（带 `OnCleanup`），不要再手写 `c.After(16ms, …)` 自调度。
+新代码优先直接传 `*ui.Signal[T]`。弹层开合跨 `ui.Dynamic` 重建时，开合标志放宿主
+（如 `overlay.MenuState`），不要写在 Dynamic 体内。
+
+**BottomSheet vs PresentSheet**：`overlay.BottomSheet` 是窗内自绘面板（桌面/库件/
+Tester）。手机上的系统 sheet 用 `mygo.PresentSheet(parent, child *Window, …)`——窗口级
+API，不是 `ui.Element`；宿主自行开子窗口再 Present，本库不包一层假组件。
 
 ## 图标与文案
 
@@ -77,7 +90,7 @@ ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 
 `theme.Space(n)` 是长度的唯一来源（随密度收放），容器留白则再往上抽一层：`theme.Inset` 六档
 （`theme/inset.go`）按**角色**而不是按件给默认内衬，用法是展开
-`.Padding(theme.InsetCard.Pad(c))`；**一档一个数、四边相同**，不再有纵横两个值。
+`.Padding(theme.InsetCard.Pad())`（或包内现行签名）；**一档一个数、四边相同**，不再有纵横两个值。
 
 `InsetBadge`(4) → `InsetChip`(8) → `InsetBar`(10) → `InsetRow`(12) → `InsetCard`(14) →
 `InsetSection`(22)，括号里是默认 DIP。新增容器类件时先选角色再取档，不要回到
@@ -100,25 +113,25 @@ ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 
 各组件包按 tier 组织，**只允许向下 import**（`to < from`），由 `internal/archtest` 校验：
 0 资产/音效（icon·brand·flag·sound·theme）→ 1 纯逻辑（kit·series·ansi·flow）→ 2-5 组件类目 →
-6 示例 → 7 命令。类目包（tier 2-5）沿用"一文件一个导出组件、文件名=蛇形件名、首参名 c"的约束。
-完整包表与 tier 细则见 `references/packages.md`。算术/解析类逻辑放 tier-1 纯函数包并单测，
-UI 层只绘制与事件。
+6 示例 → 7 命令。类目包（tier 2-5）沿用「一文件一个导出组件、文件名=蛇形件名」；1.0 下组件**不再**强制
+`c *ui.Context` 首参（用 `ui.Current()`）。完整包表见 `references/packages.md`。
 
 ## 测试与校验
 
-无窗口优先：用 `ui.NewTester` + `newTestApp`，以无障碍 label 找元素后 `Click`/`Key` 断言状态。
-按 AGENTS.md **只为真正会坏的行为写测试**（输入→状态、纯逻辑、刚修的回归、帧预算），不测
-"某串标签有没有上屏"。UI 新测试跑 `-count=5` 消除偶发。提交前从模块目录执行：
+无窗口优先：`ui.NewTester`；并行测若用 Tester/信号须先 `ui.TakeTurn(t)`。
+只为真正会坏的行为写测试。提交前：
 
 ```sh
 gofmt -l .
 go vet ./...
+go run github.com/egoist/mygo/cmd/mygo vet ./<pkg>   # 按包；勿对未收口包误报
 go test ./internal/...
 go test ./...
 go build ./...
 ```
 
-`gofmt -l .` 必须为空。详见 `references/testing.md`。
+`gofmt -l .` 必须为空。`mygo migrate-ui` 对 `Path.Trim` 等可能误报——以 mygo `ui.Path.Trim`
+仍存在为准。详见 `references/testing.md`。
 
 ## 接入宿主
 
