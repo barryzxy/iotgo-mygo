@@ -4,255 +4,270 @@
 
 ## 组件
 
-### `AddressField(c *ui.Context, value *Address; o AddressFieldOptions)`
+### `AddressField(value *Address; o AddressFieldOptions) ui.Element`
 
 AddressField edits street, city, region and postal code.
 
-### `AdornedField(c *ui.Context, label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions)`
+### `AdornedField(label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions) ui.Element`
 
 AdornedField has prefix and suffix slots with focus tint.
 
-### `Autocomplete(c *ui.Context, label string; value *string; suggestions []string)`
+### `Autocomplete(label string; value *string; suggestions []string) ui.Element`
 
 Autocomplete is a text input with filtering styled suggestions.
 
-### `AutosizeInput(c *ui.Context, value *string; o AutosizeInputOptions)`
+### `AutosizeInput(value *string; o AutosizeInputOptions) ui.Element`
 
 AutosizeInput follows its text width with a transition.
 
-### `CVCField(c *ui.Context, value *string; o CVCFieldOptions)`
+### `CVCField(value *string; o CVCFieldOptions) ui.Element`
 
 CVCField is three or four masked digits.
 
-### `CardNumberField(c *ui.Context, value *string; o CardNumberFieldOptions)`
+### `CardNumberField(value *string; o CardNumberFieldOptions) ui.Element`
 
 CardNumberField groups card digits and swaps its brand icon.
 
-### `ClearableField(c *ui.Context, label string; value *string; o ClearableFieldOptions)`
+### `ClearableField(label string; value *string; o ClearableFieldOptions) ui.Element`
 
 ClearableField shows a clear button while text is present.
 
-### `Combobox(c *ui.Context, label string; selected *string; options []string)`
+### `Combobox(label string; selected *string; options []string) ui.Element`
 
 Combobox is a styled combobox with a scaling popup.
 
-### `CommandInput(c *ui.Context, label string; value *string; commands []string)`
+### `CommandInput(label string; value *string; commands []string) ui.Element`
 
 CommandInput opens / commands and inserts a choice.
 
-### `ConfirmPassword(c *ui.Context, password *string; confirm *string; o ConfirmPasswordOptions)`
+### `ConfirmPassword(password *string; confirm *string; o ConfirmPasswordOptions) ui.Element`
 
 ConfirmPassword compares two masked fields and draws a match mark.
 
-### `CountedField(c *ui.Context, label string; value *string; o CountedFieldOptions)`
+### `CountedField(label string; value *string; o CountedFieldOptions) ui.Element`
 
 CountedField counts characters and warns near the limit.
 
-### `CurrencyField(c *ui.Context, label string; value *float64; o CurrencyFieldOptions)`
+### `CurrencyField(label string; value *float64; o CurrencyFieldOptions) ui.Element`
 
 CurrencyField prefixes currency and rounds to cents on blur.
 
-### `DebouncedSearch(c *ui.Context, label string; query *string; reported *string; o DebouncedSearchOptions)`
+### `DebouncedSearch(label string; query *string; reported *string; o DebouncedSearchOptions) ui.Element`
 
 DebouncedSearch reports a query after a pause.
 
-### `EditableText(c *ui.Context, value *string; o EditableTextOptions)`
+### `EditableText(value *string; o EditableTextOptions) ui.Element`
 
 EditableText turns text into an input and saves with Enter.
 
-### `EditableTitle(c *ui.Context, value *string; o EditableTitleOptions)`
+### `EditableTitle(value *string; o EditableTitleOptions) ui.Element`
 
 EditableTitle is a heading-sized inline edit.
 
-### `EmailField(c *ui.Context, label string; value *string; o EmailFieldOptions)`
+### `EmailField(label string; value *string; o EmailFieldOptions) ui.Element`
 
 EmailField validates its address when focus leaves.
 
-### `ExpiryField(c *ui.Context, value *string; o ExpiryFieldOptions)`
+### `ExpiryField(value *string; o ExpiryFieldOptions) ui.Element`
 
 ExpiryField formats MM/YY and validates its month.
 
-### `FileNameField(c *ui.Context, label string; name *string; extension string; o FileNameFieldOptions)`
+### `FileNameField(label string; name *string; extension string; o FileNameFieldOptions) ui.Element`
 
 FileNameField edits a name while its extension stays fixed.
 
-### `FilledField(c *ui.Context, label string; value *string; o FilledFieldOptions)`
+### `FilledField(label string; value *string; o FilledFieldOptions) ui.Element`
 
 FilledField is a filled field whose color animates.
 
-### `FilterSearch(c *ui.Context, query *string; filters []string; selected *[]string; o FilterSearchOptions)`
+### `FilterSearch(query *string; filters []string; selected *[]string; o FilterSearchOptions) ui.Element`
 
 FilterSearch has a search field with toggleable filter chips.
 
-### `FindBar(c *ui.Context, open *bool; query *string; matches int; current *int; o FindBarOptions)`
+### `FindBar(open *ui.Signal[bool]; query *ui.Signal[string]; matches func() int; current *ui.Signal[int]; o FindBarOptions) ui.Element`
 
 FindBar is the styled sibling of ui.FindBar: while open is true it draws a query
 
-### `FloatingLabel(c *ui.Context, label string; value *string; o FloatingLabelOptions)`
+```go
+found := ui.NewMemo(func() []int { return find(doc.Get(), query.Get()) })
+input.FindBar(finding, query, func() int { return len(found.Get()) }, match)
+```
+
+### `FloatingLabel(label string; value *string; o FloatingLabelOptions) ui.Element`
 
 FloatingLabel floats its label on focus or value.
 
-### `IBANField(c *ui.Context, value *string; o IBANFieldOptions)`
+### `IBANField(value *string; o IBANFieldOptions) ui.Element`
 
 IBANField groups by four and validates the checksum.
 
-### `IPField(c *ui.Context, value *string; o IPFieldOptions)`
+### `IPField(value *string; o IPFieldOptions) ui.Element`
 
 IPField edits four octets and validates their range.
 
-### `InputGroup(c *ui.Context, labels []string; values []*string; actionLabel string)`
+### `InputGroup(labels []string; values []*string; actionLabel string) ui.Element`
 
 InputGroup joins inputs and one action with shared borders.
 
-### `IntegerField(c *ui.Context, label string; value *int; o IntegerFieldOptions)`
+### `IntegerField(label string; value *int; o IntegerFieldOptions) ui.Element`
 
 IntegerField types a whole number and nudges it by step.
 
-### `JSONField(c *ui.Context, value *string; o JSONFieldOptions)`
+### `JSONField(value *string; o JSONFieldOptions) ui.Element`
 
 JSONField edits JSON and fades in validation errors.
 
-### `KeyValueField(c *ui.Context, rows *[]KeyValueRow; o KeyValueFieldOptions)`
+### `KeyValueField(rows *[]KeyValueRow; o KeyValueFieldOptions) ui.Element`
 
 KeyValueField edits rows of keys and values.
 
-### `ListField(c *ui.Context, label string; items *[]string; o ListFieldOptions)`
+### `ListField(label string; items *[]string; o ListFieldOptions) ui.Element`
 
 ListField edits rows of strings with add and remove.
 
-### `MarkdownEditor(c *ui.Context, source *string; o MarkdownEditorOptions)`
+### `MarkdownEditor(source *string; o MarkdownEditorOptions) ui.Element`
 
 MarkdownEditor edits Markdown beside a cross-fading preview.
 
-### `MaskedField(c *ui.Context, label string; value *string; mask string; o MaskedFieldOptions)`
+### `MaskedField(label string; value *string; mask string; o MaskedFieldOptions) ui.Element`
 
 MaskedField fills a mask such as ###-##-####.
 
-### `MentionInput(c *ui.Context, label string; value *string; people []string)`
+### `MentionInput(label string; value *string; people []string) ui.Element`
 
 MentionInput opens @ suggestions and inserts a mention.
 
-### `MultiCombo(c *ui.Context, label string; chosen *[]string; options []string)`
+### `MultiCombo(label string; chosen *[]string; options []string) ui.Element`
 
 MultiCombo adds chosen items as removable chips.
 
-### `NameField(c *ui.Context, given *string; family *string; o NameFieldOptions)`
+### `NameField(given *string; family *string; o NameFieldOptions) ui.Element`
 
 NameField edits given and family names in one row.
 
-### `NoteInput(c *ui.Context, value *string; placeholder string)`
+### `NoteInput(value *string; placeholder string) ui.Element`
 
 NoteInput is a borderless text area with a fading placeholder.
 
-### `NumberField(c *ui.Context, label string; value *float64; o NumberFieldOptions)`
+### `NumberField(label string; value *float64; o NumberFieldOptions) ui.Element`
 
 NumberField has arrows, keys and rolling digits.
 
-### `NumberInput(c *ui.Context, label string; value *float64; o NumberInputOptions)`
+### `NumberInput(label string; value *ui.Signal[float64]; o NumberInputOptions) ui.Element`
 
 NumberInput types a number, and steps it by arrow or key.
 
 ```go
-box := input.NumberInput(c, "Slave ID", &s.slave, input.NumberInputOptions{
+box := input.NumberInput("Slave ID", app.slave, input.NumberInputOptions{
 	Min: 1, Max: 247, Step: 1,
-}).Width(110)
-if box.Changed() {
+})
+box.Style(style.Width(110))
+box.OnChange(func() {
 	s.dirty = true
-}
+})
 ```
 
-### `OTPInput(c *ui.Context, value *string; length int; o OTPInputOptions)`
+### `OTPInput(value *string; length int; o OTPInputOptions) ui.Element`
 
 OTPInput is n digit boxes with paste and completion cues.
 
-### `PasswordField(c *ui.Context, label string; value *string; o PasswordFieldOptions)`
+### `PasswordField(label string; value *string; o PasswordFieldOptions) ui.Element`
 
 PasswordField masks input, reveals it and shows strength.
 
-### `PercentField(c *ui.Context, label string; value *float64)`
+### `PercentField(label string; value *float64) ui.Element`
 
 PercentField is a percent suffix clamped from zero to 100.
 
-### `PhoneField(c *ui.Context, label string; value *string; o PhoneFieldOptions)`
+### `PhoneField(label string; value *string; o PhoneFieldOptions) ui.Element`
 
 PhoneField groups digits as they are typed.
 
-### `PinInput(c *ui.Context, value *string; length int; o PinInputOptions)`
+### `PinInput(value *string; length int; o PinInputOptions) ui.Element`
 
 PinInput is masked digit boxes with popping dots.
 
-### `PortField(c *ui.Context, label string; value *int; o PortFieldOptions)`
+### `PortField(label string; value *int; o PortFieldOptions) ui.Element`
 
 PortField edits a port from 1 through 65535.
 
-### `QuantityInput(c *ui.Context, label string; value *int; o QuantityInputOptions)`
+### `QuantityInput(label string; value *int; o QuantityInputOptions) ui.Element`
 
 QuantityInput is minus, a rolling value and plus.
 
-### `RegexField(c *ui.Context, pattern *string; sample string; o RegexFieldOptions)`
+### `RegexField(pattern *string; sample string; o RegexFieldOptions) ui.Element`
 
 RegexField shows a match count for a pattern and sample.
 
-### `RichEditor(c *ui.Context, doc *richtext.Document)`
+### `RichEditor(doc *richtext.Document) ui.Element`
 
 RichEditor is a rich text editor with a styled toolbar.
 
-### `SearchField(c *ui.Context, value *string; o SearchFieldOptions)`
+### `SearchField(value *string; o SearchFieldOptions) ui.Element`
 
 SearchField has a search icon, clear button and Escape clearing.
 
-### `SearchHistory(c *ui.Context, query *string; history *[]string; o SearchHistoryOptions)`
+### `SearchHistory(query *ui.Signal[string]; history *[]string; o SearchHistoryOptions) ui.Element`
 
 SearchHistory keeps recent searches below its input.
 
-### `SignaturePad(c *ui.Context, o SignaturePadOptions)`
+```go
+query, history := ui.NewSignal(""), []string{}
+input.SearchHistory(query, &history, input.SearchHistoryOptions{})
+```
+
+### `SignaturePad(o SignaturePadOptions) ui.Element`
 
 SignaturePad draws pointer strokes and clears them.
 
-### `SlugField(c *ui.Context, title string; slug *string; locked *bool; o SlugFieldOptions)`
+### `SlugField(title func() string; slug *string; locked *bool; o SlugFieldOptions) ui.Element`
 
 SlugField derives a slug from a title until locked.
 
-### `TemplateField(c *ui.Context, label string; value *string; variables []string; o TemplateFieldOptions)`
+```go
+title := ui.NewSignal("My First Post")
+input.SlugField(title.Get, &slug, &locked, input.SlugFieldOptions{})
+```
+
+### `TemplateField(label string; value *string; variables []string; o TemplateFieldOptions) ui.Element`
 
 TemplateField inserts variable tokens from a menu.
 
-### `TextArea(c *ui.Context, value *string; o TextAreaOptions)`
+### `TextArea(value *string; o TextAreaOptions) ui.Element`
 
 TextArea grows with its lines and transitions height.
 
-### `TextField(c *ui.Context, label string; value *string; o TextFieldOptions)`
+### `TextField(label string; value *string; o TextFieldOptions) ui.Element`
 
 TextField is a labeled input with a shaking error.
 
-### `TextInput(c *ui.Context, value *string; o TextInputOptions)`
+### `TextInput(value *string; o TextInputOptions) *ui.TextInputElement`
 
-TextInput is a bordered input with nothing wrapped around it. The element it
+TextInput is a bordered input with nothing wrapped around it. It hands back
 
 ```go
-field := input.TextInput(c, &a.host, input.TextInputOptions{LeadingIcon: "globe"}).Label("Host")
-if field.Submitted() {
-	a.connect()
-}
+field := input.TextInput(&a.host, input.TextInputOptions{LeadingIcon: "globe"})
+field.Label("Host")
+field.OnSubmit(a.connect)
 ```
 
-### `TokenField(c *ui.Context, tags *[]string; draft *string; o TokenFieldOptions)`
+### `TokenField(tags *[]string; draft *string; o TokenFieldOptions) ui.Element`
 
 TokenField adds chips with Enter or comma.
 
-### `URLField(c *ui.Context, label string; value *string; o URLFieldOptions)`
+### `URLField(label string; value *string; o URLFieldOptions) ui.Element`
 
 URLField keeps a scheme and validates hosts on blur.
 
-### `UnderlineField(c *ui.Context, label string; value *string; o UnderlineFieldOptions)`
+### `UnderlineField(label string; value *string; o UnderlineFieldOptions) ui.Element`
 
 UnderlineField grows an underline from its center on focus.
 
-### `UnitField(c *ui.Context, label string; value *float64; unit *string; units []string; o UnitFieldOptions)`
+### `UnitField(label string; value *float64; unit *string; units []string; o UnitFieldOptions) ui.Element`
 
 UnitField pairs a number with a unit select.
 
-### `VerifyField(c *ui.Context, label string; code *string; o VerifyFieldOptions)`
+### `VerifyField(label string; code *string; o VerifyFieldOptions) ui.Element`
 
 VerifyField has a send button with a countdown.
 
@@ -346,11 +361,11 @@ VerifyField has a send button with a countdown.
 
 ### `type TemplateFieldOptions { Placeholder, Insert string (Placeholder and Insert are caller copy.) }`
 
-### `type TextAreaOptions { MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string; Buffer *ui.TextBuffer (Buffer edits lines in place of value.) }`
+### `type TextAreaOptions { MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string; Buffer *ui.TextBuffer (Buffer edits lines in place of value.); ReadOnly bool (ReadOnly keeps the lines selectable and copyable but out of reach, the same) }`
 
-### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
+### `type TextFieldOptions { Placeholder, Help string (Placeholder and Help are caller copy.); Error func() string (Error is the validation message, empty while the value is good. A 1.0 view); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
 
-### `type TextInputOptions { Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
+### `type TextInputOptions { Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.); Password bool (Password masks the text, as a credential field does.) }`
 
 ### `type TokenFieldOptions { Placeholder string (Placeholder is caller copy.) }`
 

@@ -15,6 +15,9 @@ type TextAreaOptions struct {
 	Placeholder        string
 	// Buffer edits lines in place of value.
 	Buffer *ui.TextBuffer
+	// ReadOnly keeps the lines selectable and copyable but out of reach, the same
+	// quiet face TextInput gives a field you cannot type in.
+	ReadOnly bool
 }
 
 // TextArea grows with its lines and transitions height.
@@ -36,7 +39,16 @@ func TextArea(value *string, o TextAreaOptions) ui.Element {
 	} else {
 		raw = ui.TextArea(ptrString(value))
 	}
-	raw.Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	background := s.Palette.Background
+	if o.ReadOnly {
+		// 不能输入的格子保持安静：底色压一格，与 TextInput 同一口径。
+		background = background.Mix(t.Text, 0.04)
+	}
+	raw.Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	raw.ReadOnly(o.ReadOnly)
+	if o.ReadOnly {
+		raw.Style(s.TextColor(s.Palette.TextMuted))
+	}
 	raw.Lines(o.MinLines, o.MaxLines)
 	raw.Placeholder(o.Placeholder)
 	raw.Style(ui.Animate(&ui.Transition{Size: true, Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}}))
