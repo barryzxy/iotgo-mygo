@@ -6,7 +6,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// SparkBarsOptions tune a SparkBars.
+// SparkBarsOptions 用于配置 SparkBars。
 type SparkBarsOptions = SparklineOptions
 
 // SparkBars are tiny bars without axes.

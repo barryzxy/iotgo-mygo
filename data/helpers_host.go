@@ -135,7 +135,7 @@ func bind[T comparable](p *T) *ui.Signal[T] {
 // 主机mirrors一个字段eitherside写入，因此binding和主机agree：
 // widget 的 change 落在指针中，并且应用程序从
 // 在 reaches 视图之外 tick later. 视图在 1.0 中出现一次 assembled，所以
-// nothing else carry write across.
+// 别无它处再承载这次写入。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("data: nil state")

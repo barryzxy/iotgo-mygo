@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MatrixOptions tune a Matrix.
+// MatrixOptions 用于配置 Matrix。
 type MatrixOptions struct {
 	// Mark names a check; it takes the row and column.
 	Mark string

@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// ParallelOptions tune a Parallel.
+// ParallelOptions 用于配置 Parallel。
 type ParallelOptions = LineOptions
 
 // Parallel draws rows across their own scaled axes.

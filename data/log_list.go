@@ -26,9 +26,9 @@ type LogLine struct {
 	Time, Text string
 }
 
-// LogListOptions tune a LogList.
+// LogListOptions 用于配置 LogList。
 type LogListOptions struct {
-	// Height of the list; zero gives the default.
+	// Height 为列表高度；零则用默认。
 	Height float32
 	// Levels name the four levels, debug first.
 	Levels [4]string

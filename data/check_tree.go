@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Node is a label with nested nodes.
+// Node 是带嵌套节点的标签。
 type Node struct {
 	Label    string
 	Children []Node

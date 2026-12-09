@@ -10,7 +10,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// SlopeOptions tune a Slope.
+// SlopeOptions 用于配置 Slope。
 type SlopeOptions = LineOptions
 
 // Slope joins each name's values across two columns.

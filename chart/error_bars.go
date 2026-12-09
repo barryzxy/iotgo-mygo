@@ -9,11 +9,11 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// ErrorBarsOptions tune an ErrorBars.
+// ErrorBarsOptions 用于配置 ErrorBars。
 type ErrorBarsOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 	// Tip words a point: label, value, error.
 	Tip string

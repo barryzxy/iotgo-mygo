@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// JSONTreeOptions tune a JSONTree.
+// JSONTreeOptions 用于配置 JSONTree。
 type JSONTreeOptions struct {
 	// Expand names an arrow; it takes the key.
 	Expand string

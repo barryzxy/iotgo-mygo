@@ -11,7 +11,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// PopulationOptions tune a Population.
+// PopulationOptions 用于配置 Population。
 type PopulationOptions = LineOptions
 
 // Population sets two bars back to back per group.

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TotalsRowOptions tune a TotalsRow.
+// TotalsRowOptions 用于配置 TotalsRow。
 type TotalsRowOptions struct {
 	// Total heads the first column.
 	Total string

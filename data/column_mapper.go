@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ColumnMapperOptions tune a ColumnMapper.
+// ColumnMapperOptions 用于配置 ColumnMapper。
 type ColumnMapperOptions struct {
 	// Skip names leaving a column unmapped.
 	Skip string

@@ -9,11 +9,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ExpandTableOptions tune an ExpandTable.
+// ExpandTableOptions 用于配置 ExpandTable。
 type ExpandTableOptions struct {
 	// Expand names an arrow; it takes the row.
 	Expand string
-	// Height scrolls the rows within it; zero shows them all.
+	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
@@ -30,7 +30,7 @@ func ExpandTable(label string, cols []Column, n int, open *ui.Set[int], cell fun
 	root.Children(func() {
 		head(root, "ExpandTable", cols, nil, func() {
 			ui.Box().Style(s.Width(t.Space(6)), s.NoShrink(true))
-		})
+		}, nil)
 		body(root, n, o.Height, picks{}, func(i int) {
 			// The row reads the set as it paints, and the detail is shown by
 			// the same reading: a view assembled once would freeze both.

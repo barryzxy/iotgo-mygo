@@ -9,9 +9,9 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// ComboOptions tune a Combo.
+// ComboOptions 用于配置 Combo。
 type ComboOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
 	// Format prints bars, Line the line; "%g" default.
 	Format, Line string

@@ -16,7 +16,7 @@ type Node struct {
 	Children []Node
 }
 
-// SunburstOptions tune a Sunburst.
+// SunburstOptions 用于配置 Sunburst。
 type SunburstOptions = PieOptions
 
 // arcPart is one node's ring and angles.

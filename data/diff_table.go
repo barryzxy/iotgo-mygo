@@ -26,7 +26,7 @@ type DiffRow struct {
 	Cells, Before []string
 }
 
-// DiffTableOptions tune a DiffTable.
+// DiffTableOptions 用于配置 DiffTable。
 type DiffTableOptions struct {
 	// Added, Removed and Edited name the marks.
 	Added, Removed, Edited string
@@ -58,7 +58,7 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 	root.Children(func() {
 		head(root, "DiffTable", cols, nil, func() {
 			ui.Box().Style(s.Width(t.Space(4)), s.NoShrink(true))
-		})
+		}, nil)
 		for i, r := range rows {
 			l := look[r.Change]
 			row := ui.Row().Style(s.Background(l.ink.Alpha(0.1 * unit(r.Change != ChangeSame))))

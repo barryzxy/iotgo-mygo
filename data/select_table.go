@@ -8,11 +8,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SelectTableOptions tune a SelectTable.
+// SelectTableOptions 用于配置 SelectTable。
 type SelectTableOptions struct {
 	// All names the header check; Row takes the number.
 	All, Row string
-	// Height scrolls the rows within it; zero shows them all.
+	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
@@ -45,7 +45,7 @@ func SelectTable(label string, cols []Column, n int, chosen *ui.Set[int], cell f
 				}
 				changed("all", "on", all.Get())
 			})
-		})
+		}, nil)
 		body(root, n, o.Height, picks{}, func(i int) {
 			on := mirror(func() bool { return chosen.Has(i) })
 			line(hovered(func() bool { return chosen.Has(i) }), cols, func() {

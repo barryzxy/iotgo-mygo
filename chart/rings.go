@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// RingsOptions tune a Rings; Format takes a percent.
+// RingsOptions 用于配置 Rings; Format takes a percent。
 type RingsOptions = PieOptions
 
 // Rings draws progress rings; vs run 0 to 1.

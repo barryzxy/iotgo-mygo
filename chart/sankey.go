@@ -15,7 +15,7 @@ type Flow struct {
 	Value    float64
 }
 
-// SankeyOptions tune a Sankey.
+// SankeyOptions 用于配置 Sankey。
 type SankeyOptions = LineOptions
 
 // Sankey links nodes by flows as wide as their value.

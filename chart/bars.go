@@ -8,10 +8,10 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// BarsOptions tune a bar chart.
+// BarsOptions 用于配置 bar chart。
 type BarsOptions = LineOptions
 
-// Bars draws a vertical bar per label.
+// Bars 为每个标签画一根竖柱。
 func Bars(label string, labels []string, vs []float64, at *int, o BarsOptions) ui.Element {
 	c := ui.Current()
 	values("Bars", label, labels, vs)

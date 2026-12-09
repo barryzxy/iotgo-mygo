@@ -10,13 +10,13 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// StreamingOptions tune a Streaming.
+// StreamingOptions 用于配置 Streaming。
 type StreamingOptions struct {
 	// Window is how many values show; zero gives 30.
 	Window int
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 }
 

@@ -8,7 +8,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// WaterfallOptions tune a Waterfall.
+// WaterfallOptions 用于配置 Waterfall。
 type WaterfallOptions struct {
 	Height float32
 	// Format prints a value; Total names the last bar.

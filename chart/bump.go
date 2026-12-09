@@ -10,9 +10,9 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// BumpOptions tune a Bump.
+// BumpOptions 用于配置 Bump。
 type BumpOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
 	// Tip words a point: series, rank, label.
 	Tip string

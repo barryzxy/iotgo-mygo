@@ -11,7 +11,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// GaugeChartOptions tune a GaugeChart.
+// GaugeChartOptions 用于配置 GaugeChart。
 type GaugeChartOptions struct {
 	// Bands are rising band tops: green, amber, red.
 	Bands []float64

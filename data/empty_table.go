@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EmptyTableOptions tune an EmptyTable.
+// EmptyTableOptions 用于配置 EmptyTable。
 type EmptyTableOptions struct {
 	// Icon is a Lucide name; "inbox" when empty.
 	Icon string
@@ -34,7 +34,7 @@ func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOp
 	t := ui.Untrack(c.Theme)
 	root := frame(label)
 	root.Children(func() {
-		head(root, "EmptyTable", cols, nil, nil)
+		head(root, "EmptyTable", cols, nil, nil, nil)
 		box := ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(theme.InsetSection.Pad()))
 		kit.Arrive(box, s.Transform{Y: t.Space(2)}, 0).Children(func() {
 			ui.Icon(icon.Must(o.Icon)).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.TextColor(s.Palette.TextMuted))

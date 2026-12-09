@@ -13,7 +13,7 @@ type Dir struct {
 	Children []Dir
 }
 
-// DirTreeOptions tune a DirTree.
+// DirTreeOptions 用于配置 DirTree。
 type DirTreeOptions struct {
 	// Expand names an arrow; it takes the name.
 	Expand string

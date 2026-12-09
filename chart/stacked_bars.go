@@ -8,7 +8,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// StackedBarsOptions tune a StackedBars.
+// StackedBarsOptions 用于配置 StackedBars。
 type StackedBarsOptions = LineOptions
 
 // StackedBars piles each series' bar per label.

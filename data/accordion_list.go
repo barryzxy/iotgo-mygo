@@ -9,14 +9,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AccordionListOptions tune an AccordionList.
+// AccordionListOptions 用于配置 AccordionList。
 type AccordionListOptions struct {
-	// AllowCollapse lets a click close the open row. nil defaults to true;
-	// set it to false to always keep exactly one row expanded.
+	// AllowCollapse 允许点击收起已展开行；nil 默认为 true。
+	// 设为 false 则始终保持恰好一行展开。
 	AllowCollapse *bool
 }
 
-// AccordionList opens one row's detail at a time.
+// AccordionList 一次只展开一行的明细。
 func AccordionList(label string, titles []string, open *int, detail func(i int), o AccordionListOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(titles) == 0 || open == nil || detail == nil || *open < -1 || *open >= len(titles) {
@@ -26,9 +26,9 @@ func AccordionList(label string, titles []string, open *int, detail func(i int),
 	unique("AccordionList", label, titles)
 	t := ui.Untrack(c.Theme)
 	root := frame(label).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
-	// Both sides open a row: the click here, and the app setting *open. The
-	// signal follows the field so the detail and the arrow land on the row the
-	// app chose last, not the one the build saw.
+	// 两侧都能展开行：此处点击与应用设置 *open。
+	// signal 跟随字段，明细与箭头落在上次应用选中的行，
+	// 而非构建时看到的那一行。
 	opened := host(open)
 	root.Children(func() {
 		for i, title := range titles {

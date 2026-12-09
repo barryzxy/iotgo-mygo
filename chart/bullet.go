@@ -8,7 +8,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// BulletOptions tune a Bullet.
+// BulletOptions 用于配置 Bullet。
 type BulletOptions struct {
 	// Bands are rising range tops behind the bar.
 	Bands []float64

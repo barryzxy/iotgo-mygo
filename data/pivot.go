@@ -17,7 +17,7 @@ type Record struct {
 	Value    float64
 }
 
-// PivotOptions tune a Pivot.
+// PivotOptions 用于配置 Pivot。
 type PivotOptions struct {
 	// Total heads the sums; Format prints a value.
 	Total, Format string
@@ -65,7 +65,7 @@ func Pivot(label string, records []Record, o PivotOptions) ui.Element {
 	}
 	root := frame(label)
 	root.Children(func() {
-		head(root, "Pivot", heads, nil, nil)
+		head(root, "Pivot", heads, nil, nil, nil)
 		// The rows follow the records: they are worked out above and never
 		// change, so they are drawn once with the view.
 		for r, name := range append(slices.Clone(rows), "") {

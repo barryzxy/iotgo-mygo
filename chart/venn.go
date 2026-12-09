@@ -11,11 +11,11 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// VennOptions tune a Venn.
+// VennOptions 用于配置 Venn。
 type VennOptions struct {
 	// Size is the chart's width; zero gives the default.
 	Size float32
-	// Format prints a count; "%g" when empty.
+	// Format 打印计数；空则用 "%g"。
 	Format string
 	// Join joins set names; " & " default.
 	Join string

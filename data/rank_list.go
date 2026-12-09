@@ -16,9 +16,9 @@ type Ranked struct {
 	Value float64
 }
 
-// RankListOptions tune a RankList.
+// RankListOptions 用于配置 RankList。
 type RankListOptions struct {
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 }
 

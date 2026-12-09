@@ -2,11 +2,11 @@ package chart
 
 import "github.com/egoist/mygo/ui"
 
-// WeekdayBarsOptions tune a WeekdayBars.
+// WeekdayBarsOptions 用于配置 WeekdayBars。
 type WeekdayBarsOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 	// Days names Monday to Sunday; English when empty.
 	Days [7]string

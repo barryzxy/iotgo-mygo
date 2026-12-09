@@ -29,7 +29,7 @@ type GeoRegion struct {
 	Polygons  []Polygon
 }
 
-// ChoroplethOptions tune a Choropleth.
+// ChoroplethOptions 用于配置 Choropleth。
 type ChoroplethOptions struct {
 	// Height of the map; zero gives the default.
 	Height float32

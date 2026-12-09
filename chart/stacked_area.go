@@ -5,7 +5,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// StackedAreaOptions tune a StackedArea.
+// StackedAreaOptions 用于配置 StackedArea。
 type StackedAreaOptions = LineOptions
 
 // StackedArea piles filled series on each other.

@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// HeatmapOptions tune a Heatmap.
+// HeatmapOptions 用于配置 Heatmap。
 type HeatmapOptions = LineOptions
 
 // Heatmap shades cells by value; at counts row-major.

@@ -10,7 +10,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// ToggleLegendOptions tune a ToggleLegend.
+// ToggleLegendOptions 用于配置 ToggleLegend。
 type ToggleLegendOptions = LineOptions
 
 // ToggleLegend draws lines whose legend hides series by hidden.

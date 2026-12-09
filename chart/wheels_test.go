@@ -14,7 +14,7 @@ func TestWheelsPick(t *testing.T) {
 	cases := []struct {
 		name string
 		view func(at *int)
-		// x, y find part 0 from the box center.
+		// x、y 从盒子中心定位扇区 0。
 		x, y float32
 	}{
 		{"Pie", func(at *int) { Pie("Users", names, vs, at, PieOptions{}) }, 30, -40},

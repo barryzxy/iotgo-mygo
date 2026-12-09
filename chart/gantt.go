@@ -16,11 +16,11 @@ type Task struct {
 	Start, End time.Time
 }
 
-// GanttOptions tune a Gantt.
+// GanttOptions 用于配置 Gantt。
 type GanttOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Date is a Go layout; "Jan 2" default.
+	// Date 为 Go layout；默认 "Jan 2"。
 	Date string
 }
 

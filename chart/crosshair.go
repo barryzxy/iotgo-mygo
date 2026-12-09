@@ -8,7 +8,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// CrosshairOptions tune a Crosshair.
+// CrosshairOptions 用于配置 Crosshair。
 type CrosshairOptions = LineOptions
 
 // Crosshair crosses the hovered point, reading values.

@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Moment is a dated title and text.
+// Moment 是带日期的标题与正文。
 type Moment struct{ Date, Title, Text string }
 
-// TimelineList lays dated rows on a line; they stagger in.
+// TimelineList 把时间行排在时间轴上；错峰入场。
 func TimelineList(label string, moments []Moment) ui.Element {
 	c := ui.Current()
 	if label == "" || len(moments) == 0 {

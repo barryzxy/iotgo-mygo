@@ -5,7 +5,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// StepLineOptions tune a StepLine.
+// StepLineOptions 用于配置 StepLine。
 type StepLineOptions = LineOptions
 
 // StepLine draws series in steps.

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MasterDetailOptions tune a MasterDetail.
+// MasterDetailOptions 用于配置 MasterDetail。
 type MasterDetailOptions struct {
 	// Empty shows while nothing is chosen.
 	Empty string

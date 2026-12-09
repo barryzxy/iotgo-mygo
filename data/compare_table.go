@@ -16,7 +16,7 @@ type Feature struct {
 	Has  []bool
 }
 
-// CompareTableOptions tune a CompareTable.
+// CompareTableOptions 用于配置 CompareTable。
 type CompareTableOptions struct {
 	// Yes and No name the marks.
 	Yes, No string
@@ -43,7 +43,7 @@ func CompareTable(label string, plans []string, features []Feature, o CompareTab
 	}
 	root := frame(label)
 	root.Children(func() {
-		head(root, "CompareTable", cols, nil, nil)
+		head(root, "CompareTable", cols, nil, nil, nil)
 		for r, f := range features {
 			line(hovered(nil), cols, nil, func(col int) {
 				if col == 0 {

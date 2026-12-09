@@ -9,34 +9,53 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Column is a table column; zero Width shares.
+// Column 是手绘表的一列；Width 为零则均分剩余宽度。
 type Column struct {
 	Title string
 	Width float32
-	// End aligns cells to the end.
+	// End 把单元格靠尾对齐。
 	End bool
+	// ID 是排序键；空则用 Title（与 GridTable 的列 ID 心智对齐）。
+	ID string
+	// Sortable 为 false 时该列不可点排序；sort 非空时默认 true。
+	Sortable *bool
 }
 
-// TableOptions tune a Table.
+func (c Column) sortKey() string {
+	if c.ID != "" {
+		return c.ID
+	}
+	return c.Title
+}
+
+func (c Column) canSort() bool {
+	if c.Sortable == nil {
+		return true
+	}
+	return *c.Sortable
+}
+
+// TableOptions 调手绘 Table。
 type TableOptions struct {
-	// Empty shows while there are no rows.
+	// Empty 无行时的文案。
 	Empty string
-	// Height scrolls the rows within it; zero shows them all.
+	// Height 把行滚进定高；零则全部展开。
 	Height float32
-	// Chosen is the chosen row, -1 for none: the scroll box keeps the
-	// arrow keys on it and the caller keeps it across frames. The view
-	// follows it both ways, so a row chosen by the user lands here and
-	// a row the app picks lights up.
+	// Chosen 是选中行，-1 表示无；滚动表自己管方向键。
 	Chosen *int
-	// Fill virtualizes rows into the room the table is given. Height wins.
+	// Fill 在 Height 为零时吃满父布局并虚拟化行。Height 优先。
 	Fill bool
-	// Picked reports the row chosen.
+	// Density 控制行内边距；nil 用主题默认。
+	Density *Density
+	// Picked 报告用户选中的行。
 	Picked func(row int)
-	// Submitted reports Enter or a double click on the chosen row.
+	// Sorted 在表头写入新排序后回调。
+	Sorted func()
+	// Submitted 报告回车或双击选中行。
 	Submitted func(row int)
 }
 
-// Table sorts on header clicks; caller orders rows.
+// Table 点表头排序；行序由调用方维护。
 func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row, col int), o TableOptions) ui.Element {
 	c := ui.Current()
 	columns("Table", label, cols)
@@ -50,38 +69,26 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 	if o.Chosen != nil {
 		chosen = host(o.Chosen)
 	}
-	sized := o.Fill && o.Height == 0 || o.Height > 0
+	h := tableHeight(o.Height, o.Fill)
+	sized := h != 0
 	row := func(i int) {
-		// A scroll box paints the chosen row itself; a table showing every
-		// row has no list to ask, so its rows carry the choice instead.
 		var lit func() bool
 		if chosen != nil && !sized {
 			lit = func() bool { return chosen.Get() == i }
 		}
-		r := line(hovered(lit), cols, nil, func(col int) { cell(i, col) })
+		r := line(hovered(lit), cols, nil, func(col int) { cell(i, col) }, o.Density)
 		if chosen != nil && !sized {
 			r.OnClick(func() { chosen.Set(i) })
 		}
 	}
 	if sized {
-		// A list needs a box to scroll in, so the table takes its share
-		// of the room rather than the height its rows happen to need.
 		root.Style(s.Grow(1), s.MinHeight(0))
 	}
 	root.Children(func() {
-		head(root, "Table", cols, sort, nil)
+		head(root, "Table", cols, sort, nil, o.Sorted)
 		p := picks{chosen: chosen, activate: o.Submitted}
-		h := o.Height
-		if o.Fill && o.Height == 0 {
-			// The rows come and go as the box scrolls, rather than every one of
-			// them being built at once.
-			h = -1
-		}
 		body(root, n, h, p, row)
 		if chosen != nil && o.Picked != nil {
-			// chosen 是宿主选行的镜像，装配那一趟它就带着宿主的当前行号：拿 ui.Watch
-			// 的 prev（零值）比，等于把「本来选着第 3 行」当成刚发生的点击，每轮整页
-			// 重装配都补一声 Select、再白调一次 o.Picked。比上一趟才只认真正换了行。
 			kit.WhenMoved(chosen.Get, func(v, _ int) {
 				if !valid(v, n) {
 					return
@@ -99,8 +106,7 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 	return root
 }
 
-// picks is what a scrolled list's rows tell the component: the row chosen,
-// and the row activated by Enter or a double click.
+// picks 是滚动列表回传的选行与激活。
 type picks struct {
 	chosen   *ui.Signal[int]
 	activate func(row int)

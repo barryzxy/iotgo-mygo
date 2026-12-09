@@ -10,10 +10,10 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// DumbbellOptions tune a Dumbbell.
+// DumbbellOptions 用于配置 Dumbbell。
 type DumbbellOptions = LineOptions
 
-// Dumbbell joins two dots per category, the first on top.
+// Dumbbell 每类用两点连线，第一点在上。
 func Dumbbell(label string, labels []string, from, to Series, at *int, o DumbbellOptions) ui.Element {
 	c := ui.Current()
 	vals, names := table("Dumbbell", label, labels, []Series{from, to})

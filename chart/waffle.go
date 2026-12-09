@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WaffleOptions tune a Waffle.
+// WaffleOptions 用于配置 Waffle。
 type WaffleOptions = PieOptions
 
 // Waffle fills a 10 by 10 grid by share.

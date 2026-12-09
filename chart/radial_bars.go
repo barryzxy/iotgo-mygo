@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// RadialBarsOptions tune a RadialBars.
+// RadialBarsOptions 用于配置 RadialBars。
 type RadialBarsOptions = PieOptions
 
 // RadialBars draws concentric arcs, the first outermost.

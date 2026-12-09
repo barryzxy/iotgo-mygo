@@ -47,7 +47,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-// baseline fills Recent with Error, which chart never plays.
+// baseline 用 Error 填充 Recent，chart 不会播放它。
 func baseline() []sound.Cue {
 	for range 32 {
 		sound.Play(sound.Error)
@@ -73,7 +73,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func near(a, b uint8) bool { return a-b < 24 || b-a < 24 }
 
-// inked counts pixels near k inside r.
+// inked 统计 r 内接近 k 的像素数。
 func inked(tt *ui.Tester, r ui.Rect, k style.Color) int {
 	img := tt.Image()
 	n := 0

@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Export is a format name and the text it copies.
+// Export 是格式名及其复制的文本。
 type Export struct{ Name, Data string }
 
-// ExportMenu opens formats; choosing one copies its data.
+// ExportMenu 展开格式；选定后将 data 复制到剪贴板。
 func ExportMenu(label string, exports []Export, chosen *int, open *bool) ui.Element {
 	c := ui.Current()
 	if label == "" || len(exports) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(exports) {

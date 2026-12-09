@@ -14,7 +14,7 @@ import (
 // Version is a named, dated save with a note.
 type Version struct{ Name, When, Note string }
 
-// VersionListOptions tune a VersionList.
+// VersionListOptions 用于配置 VersionList。
 type VersionListOptions struct {
 	// Restore names the button; Current marks the live one.
 	Restore, Current string

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ChartCardOptions tune a ChartCard.
+// ChartCardOptions 用于配置 ChartCard。
 type ChartCardOptions struct {
 	// Delta prints the change; "%+.1f%%" when empty.
 	Delta string

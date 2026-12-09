@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Action is an action's label and Lucide icon.
+// Action 是操作文案与 Lucide 图标。
 type Action struct{ Label, Icon string }
 
-// BulkBarOptions tune a BulkBar.
+// BulkBarOptions 用于配置 BulkBar。
 type BulkBarOptions struct {
 	// Selected takes the count.
 	Selected, Clear string

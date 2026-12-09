@@ -46,7 +46,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-// baseline fills Recent with Error, which data never plays.
+// baseline 用 Error 填充 Recent，data 不会播放它。
 func baseline() []sound.Cue {
 	for range 32 {
 		sound.Play(sound.Error)

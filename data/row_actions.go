@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RowActions is a "…" button opening actions.
+// RowActions 是打开操作菜单的「…」按钮。
 func RowActions(label string, actions []Action, chosen *int, open *bool) ui.Element {
 	c := ui.Current()
 	actionsValid("RowActions", actions)

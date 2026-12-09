@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TableToolbarOptions tune a TableToolbar.
+// TableToolbarOptions 用于配置 TableToolbar。
 type TableToolbarOptions struct {
 	Search, Filters, Columns, Density string
 	// Densities label compact, default and roomy.

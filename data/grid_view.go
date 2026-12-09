@@ -15,9 +15,9 @@ import (
 // Tile is a label and Lucide icon.
 type Tile struct{ Label, Icon string }
 
-// GridViewOptions tune a GridView.
+// GridViewOptions 用于配置 GridView。
 type GridViewOptions struct {
-	// Height of the list; zero gives the default.
+	// Height 为列表高度；零则用默认。
 	Height float32
 }
 

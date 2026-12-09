@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FunnelOptions tune a Funnel.
+// FunnelOptions 用于配置 Funnel。
 type FunnelOptions struct {
 	// Format prints a value; Rate takes a stage's percent kept.
 	Format, Rate string

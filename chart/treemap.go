@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// TreemapOptions tune a Treemap.
+// TreemapOptions 用于配置 Treemap。
 type TreemapOptions = LineOptions
 
 // cell is one Treemap node, flattened in order.

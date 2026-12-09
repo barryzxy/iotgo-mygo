@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PaginatedOptions tune a Paginated.
+// PaginatedOptions 用于配置 Paginated。
 type PaginatedOptions struct {
 	// Size is rows per page; zero gives 10.
 	Size int
@@ -42,7 +42,7 @@ func Paginated(label string, cols []Column, n int, cell func(row, col int), page
 	// app set from the outside reaches the view a tick later.
 	shown := host(page)
 	return root.Children(func() {
-		head(root, "Paginated", cols, nil, nil)
+		head(root, "Paginated", cols, nil, nil, nil)
 		// The page's rows are made anew for the page, entering as they arrive:
 		// 1.0's view is assembled once, so the page swap is a keyed rebuild.
 		ui.DynamicOn(shown.Get, func(at int) {

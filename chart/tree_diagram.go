@@ -10,9 +10,9 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// TreeDiagramOptions tune a TreeDiagram.
+// TreeDiagramOptions 用于配置 TreeDiagram。
 type TreeDiagramOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
 }
 

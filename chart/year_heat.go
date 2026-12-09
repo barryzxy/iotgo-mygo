@@ -8,13 +8,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// YearHeatOptions tune a YearHeat.
+// YearHeatOptions 用于配置 YearHeat。
 type YearHeatOptions struct {
 	// Cell is a day's side; zero gives the default.
 	Cell float32
-	// Format prints a count; "%g" when empty.
+	// Format 打印计数；空则用 "%g"。
 	Format string
-	// Date is a Go layout; "Jan 2" default.
+	// Date 为 Go layout；默认 "Jan 2"。
 	Date string
 }
 

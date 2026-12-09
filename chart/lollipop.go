@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// LollipopOptions tune a Lollipop.
+// LollipopOptions 用于配置 Lollipop。
 type LollipopOptions = LineOptions
 
 // Lollipop draws a stem up to a dot per label.

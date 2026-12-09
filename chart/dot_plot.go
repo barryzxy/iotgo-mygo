@@ -10,7 +10,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// DotPlotOptions tune a DotPlot.
+// DotPlotOptions 用于配置 DotPlot。
 type DotPlotOptions = LineOptions
 
 // DotPlot sets a dot per category, first on top.

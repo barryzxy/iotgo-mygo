@@ -14,7 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TableFooterOptions tune a TableFooter.
+// TableFooterOptions 用于配置 TableFooter。
 type TableFooterOptions struct {
 	// Sizes offered; nil gives 10, 25, 50.
 	Sizes []int

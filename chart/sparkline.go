@@ -6,7 +6,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// SparklineOptions tune a Sparkline or SparkBars.
+// SparklineOptions 用于配置 Sparkline or SparkBars。
 type SparklineOptions struct {
 	// Width and Height; zero gives the defaults.
 	Width, Height float32

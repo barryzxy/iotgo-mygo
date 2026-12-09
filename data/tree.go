@@ -11,110 +11,101 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Item is one row of a Tree: a folder, or a leaf standing inside one.
-// Folders and leaves share the shape because a browser shows them in one
-// column, and a chooser that lists only folders is the same column with the
-// leaves left out (that is what DirTree does).
+// Item 是 Tree 的一行：文件夹，或其中的叶子。
+// 文件夹与叶子共用形状，浏览器在同一列展示；
+// 只列文件夹的选择器也是此列，去掉叶子即可（DirTree 如此）。
 type Item struct {
-	// Key names the row to the host. Open and chosen hold keys, so it has
-	// to be unique across the whole tree, not just among the siblings.
-	// An id is the usual choice; a path works too.
+	// Key 向宿主命名此行；Open 与 chosen 存 key，须
+	// 整棵树唯一，不限于兄弟之间。
+	// 常用 id；path 也可以。
 	Key string
-	// Name is the row text. Unlike Key it may hold anything, slashes and
-	// twins included, so a filter can leave two rows reading the same.
+	// Name 是行文案；Unlike Key 可含斜杠与重名，
+	// 过滤器可让两行显示相同文字。
 	Name string
-	// Folder marks a row that can open. A leaf spares the arrow's slot so
-	// both rows start their text on the same line.
+	// Folder 标记可展开的行；叶子不占箭头位，
+	// 两种行文案从同一列起笔。
 	Folder bool
-	// Kids says the folder holds rows the host left out of this frame. A
-	// tree listing a shut folder without its children keeps its arrow only
-	// through this, and the arrow is where a fold gets opened.
+	// Kids 表示文件夹还有宿主本帧未带的子行。
+	// 列出不带子节点的关闭文件夹时，靠它仍显示箭头；
+	// 箭头即折叠展开处。
 	Kids bool
-	// Count is the small number after the name: items held, entries found.
+	// Count 是名称后的小数字：条目数或命中数。
 	Count int
-	// ShowCount prints it. Folders usually do; leaves say nothing.
+	// ShowCount 控制是否显示；文件夹常用，叶子通常关。
 	ShowCount bool
-	// Icon is a kebab name. Empty picks folder, or file, by kind.
+	// Icon 为 kebab 图标名；空则按 folder/file 默认。
 	Icon string
-	// Trailing draws what the host wants after the name: a badge, a time, a
-	// hit. It runs inside the row's pass, so it may read Clicked for its own
-	// taps and needs the frame's context to draw anything at all.
+	// Trailing 在名称后绘制宿主附加内容：徽标、时间等。
+	// 在行绘制 pass 内执行，可读 Clicked 处理点击；
+	// 需要 frame 的 context 才能画。
 	Trailing func()
-	// Children are the rows one level down, in whatever order the host
-	// wants them. Filtering and sorting stay the host's business.
+	// Children 是下一层行，顺序由宿主决定；
+	// 过滤与排序归宿主处理。
 	Children []Item
 }
 
-// TreeOptions tune a Tree.
+// TreeOptions 用于配置 Tree。
 type TreeOptions struct {
-	// Expand names the arrow; it takes the name.
+	// Expand 命名箭头；参数为名称。
 	Expand string
-	// Tap hands a folder row's click to the host. A browser wants that
-	// click to open the folder and note where the next item lands, which
-	// is more than choosing it; a chooser wants the choice alone and leaves
-	// this nil, and the tree then opens and shuts the folder itself.
+	// Tap 把文件夹行点击交给宿主；浏览器要打开并记下落点，
+	// 不止于选中；选择器只要选中，留 nil，
+	// 树自行开合文件夹。
 	Tap func(key string)
-	// Picked hands the host a leaf row's choice, by click or by key: the
-	// tree marks the row chosen and nothing more — what reading that note
-	// means is the host's business. A view assembled once cannot watch the
-	// chosen pointer it passed in, so a host that opens files from a tree
-	// needs this hook and not a frame boundary. Folder rows are Tap's.
+	// Picked 把叶子行的选中交给宿主，点击或按键皆可；
+	// 树只标记选中，含义归宿主。视图只装配一次，
+	// 无法监视传入的 chosen 指针；从树打开文件需此钩子，
+	// 非 frame 边界。文件夹行走 Tap。
 	Picked func(key string)
-	// Folded reports an arrow's turn: the set already changed, and the
-	// host that lists a shut folder without what is inside it owes a
-	// re-flatten to show the rows the fold reveals. A host whose items
-	// carry every child needs nothing here — the tree walks them itself.
+	// Folded 报告箭头开合：集合已变；宿主若列出
+	// 无内装的关闭文件夹，须重新扁平化以显示展开行。
+	// 数据自带全部子节点时可不设——树自行遍历。
 	Folded func(key string, open bool)
-	// Drag names the value a row carries when the pointer drags it out;
-	// nil leaves that row where it stands. The host chooses what that
-	// value is, and gets it back at Drop. It goes on the list's own row,
-	// so a draggable row still answers a click like any other.
+	// Drag 定义行被拖出时携带的值；nil 表示不可拖。
+	// 宿主决定值，并在 Drop 收回。挂在列表行上，
+	// 可拖行仍可正常响应点击。
 	Drag func(key string) any
-	// Takes says whether a row accepts a value: it gates both the row's
-	// highlight and the drop itself, so a row that refuses never answers.
-	// nil takes whatever Drag handed out.
+	// Takes 判断行是否接受拖入值；同时门控高亮与 Drop。
+	// 拒绝则永不响应；nil 接受 Drag 给出的任何值。
 	Takes func(key string, v any) bool
-	// Drop hands the host a value let go over one of its rows. The row
-	// already said it takes that value, so the host need not re-check.
+	// Drop 把释放在某行上的值交给宿主；
+	// 行已接受该值，宿主无需再判。
 	Drop func(key string, v any)
-	// Menu returns the context menu of one row, which the secondary click
-	// opens where the row stands; the menu key does the same for the row
-	// chosen while the tree has the focus. Nil for a row with nothing to
-	// offer, so an empty menu never pops. The build runs as the menu opens
-	// and again in the frame after an item was chosen, where Chosen reports
-	// it. A rename or delete belongs next to the row it names, not in
-	// a bar above the whole tree.
+	// Menu 返回行的上下文菜单；副击在行处打开，
+	// 菜单键对焦点行同样有效。无项则 nil，
+	// 避免空菜单。打开时构建，选中项后
+	// 再构建一帧，Chosen 报告结果。重命名/删除
+	// 应挨住行，而非整树上的工具条。
 	Menu func(key string) func(m *ui.Menu)
-	// RowPadding is the row's inset. A tree is denser than a list, so the
-	// default is theme.InsetBar and not InsetRow.
+	// RowPadding 为行内边距；树比列表密，
+	// 默认 theme.InsetBar 而非 InsetRow。
 	RowPadding theme.Inset
-	// RowHeight pins a row; zero lets the content decide.
+	// RowHeight 固定行高；零则由内容决定。
 	RowHeight float32
-	// Height of the whole tree; zero gives the default.
+	// Height 为整棵树高度；零则用默认。
 	Height float32
-	// KeepAccent paints the chosen row in the accent whatever holds the
-	// keyboard — what a tree beside an editor needs, since the editor
-	// keeps the keys and the row would otherwise fall back to grey.
+	// KeepAccent 让选中行保持 accent，无论键盘在谁。
+	// 旁侧编辑器占键盘时仍要高亮选中行，
+	// 否则选中行会退回灰色。
 	KeepAccent bool
-	// Empty draws the column when there is no row at all. Saying why is the
-	// host's business: nothing found and nothing ever written are two
-	// different news.
+	// Empty 在无行时绘制列；原因文案归宿主：
+	// 「未找到」与「从未写入」是两类信息。
 	Empty func()
 }
 
-// treeRow is a flattened row and how deep it stands.
+// treeRow 是扁平化的一行及其深度。
 type treeRow struct {
 	item  Item
 	depth int
 }
 
-// foldable reports a row that can be opened: the tree carries what is
-// inside it, or the host says there is more than it brought this frame.
+// foldable 报告行可否展开：树已带子节点，
+// 或宿主声明本帧外还有内容。
 func (it Item) foldable() bool { return it.Kids || len(it.Children) > 0 }
 
-// Tree is a folder tree that scrolls: rows flatten depth-first, a folder's
-// children show only while it is open, and one row at a time is chosen.
-// open holds the keys the host folded out; chosen is the key it stands on.
+// Tree 是可滚动的文件夹树：深度优先扁平化，
+// 仅展开文件夹显示子行，一次选中一行。
+// open 存已展开的 key；chosen 为当前选中 key。
 func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o TreeOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || open == nil || chosen == nil {
@@ -129,24 +120,18 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleTree).Label(label)
-	// The rows follow the folds: an open set is reactive, so ui.Dynamic lays
-	// the column out again when a folder is folded or opened, where 1.0 builds
-	// a view once and rows walked at build time would leave every folder shut.
-	// The choice is peeked at and never read, because a click that built the
-	// column again would make a new list and take the keyboard focus with the
-	// old one: the rows after it would answer the pointer alone.
+	// 行随折叠变化：open 集合可响应，ui.Dynamic 在
+	// 开合时重排；1.0 只构建一次视图，构建时遍历会令文件夹全关。
+	// chosen 只 Peek 不 Read，否则重建列表会带走键盘焦点，
+	// 后续行只能响应指针。
 	sel := host(chosen)
-	// idx is the cursor of the column the last build laid out. The
-	// folds move the rows and build a new list, so the cursor is made
-	// with it, stood on the row the choice shows at; the choice is
-	// peeked and never read, since a click that built the column again
-	// would take the keyboard focus with the old list.
+	// idx 是上次构建列的光标。折叠移动行并新建列表，
+	// 光标随之落在选中行；chosen 仍只 Peek，
+	// 避免重建时焦点被旧列表带走。
 	var idx *ui.Signal[int]
-	// rowAt is the cursor's place in this build's column: the choice, or
-	// none when it fell out of the rows — the note got deleted, the
-	// folder shut, the filter moved on. Zero would sit the cursor on the
-	// first row instead, so the first click there would change nothing
-	// and the row answer nobody.
+	// rowAt 是本构建列中光标下标：选中 key 对应行，
+	// 或 -1（key 已删、文件夹关、过滤变更）。
+	// 不可用 0 代替 -1，否则首行点击无效。
 	rowAt := func(rows []treeRow, key string) int {
 		for i, r := range rows {
 			if r.item.Key == key {
@@ -155,8 +140,8 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 		}
 		return -1
 	}
-	// rows is the column of this build, kept for the watch below: a choice the
-	// host makes itself has to move the cursor over the rows that are showing.
+	// rows 是本构建的列，供下方 Watch：宿主改选中时
+	// 须在当前行上移动光标。
 	var rows []treeRow
 	root.Children(func() {
 		ui.Dynamic(func() {
@@ -180,28 +165,25 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 			}
 			walk(items, 0)
 			if len(rows) == 0 {
-				// No list when there is nothing to list: it grows into the box
-				// and pushes the empty state's sentence to the bottom of it.
+				// 无可列行时不建列表；空状态占满盒子，
+				// 文案贴底显示。
 				o.Empty()
 				return
 			}
 			idx = ui.NewSignal(rowAt(rows, sel.Peek()))
-			// A row is a target: the kernel gives a dragged value to the
-			// innermost element that asked for its type, so both DragOver and
-			// Drop are read every frame, hover or no hover. The source is not
-			// here: it goes on the list's own row through DragRows, because a
-			// draggable element inside a row takes the press and the row then
-			// stops choosing what it is clicked on.
+			// 行是拖放目标：内核把拖值给最内层索要类型的元素，
+			// DragOver 与 Drop 每帧都读。拖源不在此：
+			// 经 DragRows 挂在列表行上，行内可拖元素会抢走 press，
+			// 行便不再把点击当选中。
 			decorate := func(it Item) func(ui.Element) {
 				if o.Drop == nil {
 					return nil
 				}
 				return func(row ui.Element) {
 					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
-					// 1.0 hands a drag over and a drop to the row's own handlers
-					// rather than letting the row read them each frame. A row
-					// that refuses what is carried never lights up, and the drag
-					// ends as the miss it was instead of landing on it.
+					// 1.0 把 drag over 与 drop 交给行自己的 handler，
+					// 而非每帧由行读取。拒收的行不高亮，
+					// 拖放以 miss 结束而非误落。
 					hot := ui.NewSignal(false)
 					row.OnDragOver(func(v any, over bool) { hot.Set(over && wants(v)) })
 					row.Style(s.When(func() bool { return hot.Get() }, s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Radius(t.Radius)))
@@ -215,9 +197,8 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 					})
 				}
 			}
-			// Dragged rows come by index into the flattened list, which is this
-			// frame's; the guard is for the input handled after a rebuild moved
-			// rows out from under it.
+			// 拖行按本帧扁平列表下标定位；
+			// 重建后行已移走，须防越界输入。
 			var dragRows func([]int) any
 			if o.Drag != nil {
 				dragRows = func(rs []int) any {
@@ -241,29 +222,22 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 						glyph = "file"
 					}
 				}
-				// The menu goes on the list's own row and not on what the row
-				// holds: the menu key opens the menu of the row the list chose,
-				// and asks that row for it, so a menu set on the text inside
-				// answers the pointer alone and leaves the key mute.
+				// 菜单挂在列表行上，而非行内子元素：
+				// 菜单键向列表选中行索取菜单；设在内部文本上
+				// 只能响应指针，菜单键无效。
 				if o.Menu != nil {
 					if build := o.Menu(it.Key); build != nil {
 						r.Element().ContextMenu(build)
 					}
 				}
-				// What the row means runs on the click, not on the press that
-				// chose it: a press may still drag the row out, and an action
-				// taken as it goes down would rebuild the column under the
-				// drag it just began (a folder folded on its own press takes
-				// the drag source's node away with the rows). 1.0 reports a
-				// choice as the press lands, so the cursor still moves then;
-				// the action lands as the pointer is let go, as Clicked did
-				// before 1.0, and a drag never answers as a click.
+				// 行语义在 Click 执行，而非选中它的 press；
+				// press 可能开始拖行，按下即动作会重建列。
+				// 1.0 在 press 落地时报告选中，光标会动；
+				// 动作在松手时触发，如旧版 Clicked；拖不算点击。
 				r.Element().OnClick(func() {
 					sel.Set(it.Key)
-					// The arrow folds a branch; a row's click answers another
-					// question. A browser opens the folder it lands on, and only
-					// a host that knows what a folder means to it can say so —
-					// hence Tap.
+					// 箭头折叠分支；行点击回答另一问题。
+					// 浏览器打开落点文件夹；语义归宿主——故用 Tap。
 					if it.Folder {
 						if o.Tap != nil {
 							o.Tap(it.Key)
@@ -279,10 +253,8 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 					}
 					kit.Log("Tree", "clicked", "key", it.Key)
 				})
-				// Kids counts as well: a shut folder whose children the host did
-				// not carry this frame still has to say it can be opened. A row
-				// borrows its indent and arrow from the helper every tree here
-				// uses; everything after the arrow belongs to the row itself.
+				// Kids 同理：宿主未带子节点的关闭文件夹仍须显示可展开。
+				// 行向 branch 借用缩进与箭头；箭头之后归行自定。
 				branch(root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
 					it.foldable(), open, decorate(it), func(key string, isOpen bool) {
 						if o.Folded != nil {
@@ -309,10 +281,9 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 				RowPadding: o.RowPadding,
 				KeepAccent: o.KeepAccent,
 				DragRows:   dragRows,
-				// The list reports the row the user chose; the key is what the
-				// host keeps, so a column rebuilt for another filter stands the
-				// cursor on the same row again. Choosing is all it does: the
-				// row's own click (above) carries what the key means.
+				// 列表报告用户选中行；宿主存 key，
+				// 过滤重建后光标仍对齐同一 key。
+				// 列表只做选中；key 含义由行点击（上）承担。
 				Picked: func(i int) {
 					if !valid(i, len(rows)) {
 						return
@@ -324,9 +295,8 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 			})
 			list.Style(s.Grow(1), s.MinHeight(0))
 		})
-		// A choice the host made itself moves the cursor too, without building
-		// the column again: the rows are this build's, and the key they hold
-		// is what the host keeps.
+		// 宿主自改选中也移动光标，无需重建列：
+		// 行属本构建，key 与宿主一致。
 		ui.Watch(sel.Get, func(v, was string) {
 			if v == was || idx == nil {
 				return

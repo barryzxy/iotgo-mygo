@@ -10,7 +10,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// HBarsOptions tune an HBars.
+// HBarsOptions 用于配置 HBars。
 type HBarsOptions = LineOptions
 
 // HBars draws horizontal bars, the first on top.

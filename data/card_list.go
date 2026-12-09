@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Card is a title, text and Lucide icon.
+// Card 是标题、正文与 Lucide 图标。
 type Card struct{ Title, Text, Icon string }
 
 // CardList stacks cards that lift on hover.

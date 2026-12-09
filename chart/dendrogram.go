@@ -15,9 +15,9 @@ type Join struct {
 	Height float64
 }
 
-// DendrogramOptions tune a Dendrogram.
+// DendrogramOptions 用于配置 Dendrogram。
 type DendrogramOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
 }
 

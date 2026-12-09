@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ReorderListOptions tune a ReorderList.
+// ReorderListOptions 用于配置 ReorderList。
 type ReorderListOptions struct {
-	// Height of the list; zero gives the default.
+	// Height 为列表高度；零则用默认。
 	Height float32
 }
 

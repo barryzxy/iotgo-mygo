@@ -8,7 +8,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// MarimekkoOptions tune a Marimekko.
+// MarimekkoOptions 用于配置 Marimekko。
 type MarimekkoOptions = LineOptions
 
 // Marimekko stacks shares in columns as wide as their totals.

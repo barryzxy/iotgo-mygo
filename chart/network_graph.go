@@ -14,9 +14,9 @@ import (
 // Edge links two nodes by index.
 type Edge struct{ From, To int }
 
-// NetworkGraphOptions tune a NetworkGraph.
+// NetworkGraphOptions 用于配置 NetworkGraph。
 type NetworkGraphOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
 }
 

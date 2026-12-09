@@ -9,11 +9,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// EditTableOptions tune an EditTable.
+// EditTableOptions 用于配置 EditTable。
 type EditTableOptions struct {
 	// Edit takes the column and row number.
 	Edit string
-	// Height scrolls the rows within it; zero shows them all.
+	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
@@ -52,7 +52,7 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 		}
 	})
 	root.Children(func() {
-		head(root, "EditTable", cols, nil, nil)
+		head(root, "EditTable", cols, nil, nil, nil)
 		body(root, len(rows), o.Height, picks{}, func(i int) {
 			line(hovered(nil), cols, nil, func(col int) {
 				// Each cell shows its text or its editor as where says: 1.0's

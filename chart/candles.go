@@ -13,11 +13,11 @@ type Candle struct {
 	Open, High, Low, Close float64
 }
 
-// CandlesOptions tune a Candles or an OHLC.
+// CandlesOptions 用于配置 Candles or an OHLC。
 type CandlesOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 	// Tip words a candle: label, open, high, low, close.
 	Tip string

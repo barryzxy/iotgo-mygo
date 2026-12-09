@@ -11,11 +11,11 @@ type Series struct {
 	Values []float64
 }
 
-// LineOptions tune a line chart.
+// LineOptions 用于配置 line chart。
 type LineOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 }
 

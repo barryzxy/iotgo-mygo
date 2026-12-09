@@ -15,11 +15,11 @@ type Group struct {
 	Values []float64
 }
 
-// BoxPlotOptions tune a BoxPlot.
+// BoxPlotOptions 用于配置 BoxPlot。
 type BoxPlotOptions struct {
-	// Height of the chart; zero gives the default.
+	// Height 为图表高度；零则用默认。
 	Height float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 	// Tip words a group: name, median, lower, upper quartile.
 	Tip string

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DonutOptions tune a Donut.
+// DonutOptions 用于配置 Donut。
 type DonutOptions struct {
 	Size float32
 	// Format prints values; Total names the sum.

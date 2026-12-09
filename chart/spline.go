@@ -2,7 +2,7 @@ package chart
 
 import "github.com/egoist/mygo/ui"
 
-// SplineOptions tune a Spline.
+// SplineOptions 用于配置 Spline。
 type SplineOptions = LineOptions
 
 // Spline draws series as smooth curves through their points.

@@ -11,11 +11,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CSVPreviewOptions tune a CSVPreview.
+// CSVPreviewOptions 用于配置 CSVPreview。
 type CSVPreviewOptions struct {
 	// Header names the switch; Column takes the number.
 	Header, Column, Empty string
-	// Height scrolls the rows within it; zero shows them all.
+	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
@@ -68,7 +68,7 @@ func CSVPreview(label string, text *string, header *bool, o CSVPreviewOptions) u
 			}
 			table := frame(label).Style(kit.Enter)
 			table.Children(func() {
-				head(table, "CSVPreview", cols, nil, nil)
+				head(table, "CSVPreview", cols, nil, nil, nil)
 				bodyRows(table, len(rows), o.Height, rows, cols)
 			})
 		})

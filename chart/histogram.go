@@ -8,7 +8,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// HistogramOptions tune a Histogram.
+// HistogramOptions 用于配置 Histogram。
 type HistogramOptions struct {
 	// Bins is the bar count; zero gives 10.
 	Bins   int

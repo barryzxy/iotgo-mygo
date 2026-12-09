@@ -15,7 +15,7 @@ type Stock struct {
 	Count, Max int
 }
 
-// InventoryOptions tune an Inventory.
+// InventoryOptions 用于配置 Inventory。
 type InventoryOptions struct {
 	// Low turns bars red; zero gives 0.2.
 	Low float64

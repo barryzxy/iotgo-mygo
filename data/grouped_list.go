@@ -16,9 +16,9 @@ type Group struct {
 	Items []string
 }
 
-// GroupedListOptions tune a GroupedList.
+// GroupedListOptions 用于配置 GroupedList。
 type GroupedListOptions struct {
-	// Height of the list; zero gives the default.
+	// Height 为列表高度；零则用默认。
 	Height float32
 }
 

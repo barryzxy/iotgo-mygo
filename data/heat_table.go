@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HeatTableOptions tune a HeatTable.
+// HeatTableOptions 用于配置 HeatTable。
 type HeatTableOptions struct {
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 }
 

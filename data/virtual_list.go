@@ -10,15 +10,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VirtualListOptions tune a VirtualList.
+// VirtualListOptions 用于配置 VirtualList。
 type VirtualListOptions struct {
-	// Height of the list; zero gives the default.
+	// Height 为列表高度；零则用默认。
 	Height float32
 	// RowPadding overrides the per-row inset (default theme.InsetRow).
 	// Dense trees and file lists use theme.InsetBar or theme.InsetChip to
 	// tighten vertical space.
 	RowPadding theme.Inset
-	// KeepAccent paints the chosen row in the accent whatever holds the
+	// KeepAccent 让选中行保持 accent，无论键盘在谁。
 	// keyboard focus. Without it the list follows AppKit: the accent marks
 	// the list the arrows move, so a chosen row falls back to the theme's
 	// pressed surface as soon as the focus leaves, and stops answering the

@@ -15,7 +15,7 @@ import (
 // Rule is a field, operator and value.
 type Rule struct{ Field, Op, Value string }
 
-// FilterBuilderOptions tune a FilterBuilder.
+// FilterBuilderOptions 用于配置 FilterBuilder。
 type FilterBuilderOptions struct {
 	Add string
 	// Rule part names; each takes the rule number.

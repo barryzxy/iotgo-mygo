@@ -7,7 +7,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// OHLCOptions tune an OHLC.
+// OHLCOptions 用于配置 OHLC。
 type OHLCOptions = CandlesOptions
 
 // OHLC ticks open and close on range lines.

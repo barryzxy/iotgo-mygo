@@ -16,7 +16,7 @@ type DiffItem struct {
 	Text   string
 }
 
-// DiffListOptions tune a DiffList.
+// DiffListOptions 用于配置 DiffList。
 type DiffListOptions struct {
 	// Added, Removed and Edited name the marks.
 	Added, Removed, Edited string

@@ -10,7 +10,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// RadarOptions tune a Radar.
+// RadarOptions 用于配置 Radar。
 type RadarOptions = PieOptions
 
 // Radar plots series on spokes; at picks a spoke.

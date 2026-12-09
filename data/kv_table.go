@@ -15,7 +15,7 @@ import (
 // Pair is a key and its value.
 type Pair struct{ Key, Value string }
 
-// KVTableOptions tune a KVTable.
+// KVTableOptions 用于配置 KVTable。
 type KVTableOptions struct {
 	// Copy takes the key.
 	Copy string

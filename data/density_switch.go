@@ -24,7 +24,7 @@ func (d Density) Pad(t *ui.Theme) float32 {
 	return t.Space([]float32{2, 1, 3.5}[d])
 }
 
-// DensitySwitchOptions tune a DensitySwitch.
+// DensitySwitchOptions 用于配置 DensitySwitch。
 type DensitySwitchOptions struct {
 	// Names label compact, default and roomy.
 	Names [3]string

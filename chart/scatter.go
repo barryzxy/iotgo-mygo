@@ -10,7 +10,7 @@ type Point struct {
 	X, Y, Size float64
 }
 
-// ScatterOptions tune a Scatter.
+// ScatterOptions 用于配置 Scatter。
 type ScatterOptions = LineOptions
 
 // Scatter places points on two axes.

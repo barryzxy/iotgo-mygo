@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Audit is who did what, and when.
+// Audit 记录谁做了什么、何时发生。
 type Audit struct{ Who, What, When string }
 
-// AuditTrail lists changes by person; rows stagger in.
+// AuditTrail 按人列出变更；行错峰入场。
 func AuditTrail(label string, audits []Audit) ui.Element {
 	c := ui.Current()
 	if label == "" || len(audits) == 0 {

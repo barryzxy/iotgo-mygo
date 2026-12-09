@@ -2,11 +2,11 @@ package chart
 
 import "github.com/egoist/mygo/ui"
 
-// PieOptions tune a Pie.
+// PieOptions 用于配置 Pie。
 type PieOptions struct {
 	// Size is the pie's width; zero gives the default.
 	Size float32
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 }
 

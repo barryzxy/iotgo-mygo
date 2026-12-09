@@ -16,7 +16,7 @@ type Note struct {
 	Text       string
 }
 
-// AnnotatedOptions tune an Annotated.
+// AnnotatedOptions 用于配置 Annotated。
 type AnnotatedOptions = LineOptions
 
 // Annotated draws lines with labeled notes on points.

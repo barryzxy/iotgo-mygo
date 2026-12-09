@@ -9,7 +9,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// PolarAreaOptions tune a PolarArea.
+// PolarAreaOptions 用于配置 PolarArea。
 type PolarAreaOptions = PieOptions
 
 // PolarArea sizes equal wedges by value.

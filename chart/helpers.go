@@ -1,4 +1,4 @@
-// Package chart draws data with MyGo's ui/chart.
+// Package chart 用 MyGo 的 ui/chart 绘制数据。
 package chart
 
 import (
@@ -14,48 +14,38 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// tone is series i's color: theme hues, lighter each lap.
+// tone 返回系列 i 的颜色：主题色，每圈变浅。
 func tone(t *ui.Theme, i int) s.Color {
 	base := []s.Color{t.Accent, t.Success, t.Warning, t.Danger}
 	return base[i%len(base)].Mix(t.Background, 0.35*float32(i/len(base)%3))
 }
 
-// growth is the grow-in animation, read where a mark is styled. It is a value
-// to follow, not a number to take: the view runs once, so a mark that
-// wants to
-// rise asks for its span from a function reading this.
+// growth 是标记样式处读取的入场生长动画。
+// 它是跟随的值而非快照：视图只跑一次，
+// 要长高的标记从此函数取 span。
 func growth() *ui.Animated {
 	return ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 }
 
-// rampOf is the same rise for a Draw function: a path is painted, not styled,
-// so
-// nothing subscribes for it and the painter's clock drives the phase instead.
-// Both run 0 to 1 over 700 ms with the same easing, so marks and
-// paths rise
-// together.
+// rampOf 供 Draw 用的同款上升：路径是画出来的，
+// 无样式订阅，相位跟 Painter 时钟走。
+// 与 growth 同为 700ms、同缓动，标记与路径齐长。
 func rampOf() func(p *ui.Painter) float32 {
 	return kit.Ramp(700*time.Millisecond, ui.EaseOut)
 }
 
-// static is a span that holds its place while the chart grows: the band a
-// bar
-// stands in, or the row of a heat map.
+// static 在图表生长时保持位置的 span：柱的 band 或热图行。
 func static(s mc.Span) func() mc.Span { return func() mc.Span { return s } }
 
-// risen is a bar's span from the scale's zero up to value, stretched by the
-// growth. The value is scaled and not the fraction, so the bar lifts off the
-// scale's own zero line even when the domain dips below it, which is what
-// y.Span(0, v*g) did while the view still ran every frame.
+// risen 是柱从刻度零到 value 的 span，经 growth 拉伸。
+// 缩放的是值而非比例，域低于零时柱仍从零线起，
+// 等同旧版每帧 y.Span(0, v*g)。
 func risen(g *ui.Animated, y mc.Linear, value float64) func() mc.Span {
 	return grown(g, y, 0, value)
 }
 
-// grown is a span from lo to hi measured out from the scale's zero as
-// g rises:
-// a bar lifts off the zero line, and the segment of a stack lifts together
-// with
-// the segments under it.
+// grown 是随 g 从零线量出的 lo..hi span：
+// 柱离零线升起，堆叠段与下方段一同抬起。
 func grown(g *ui.Animated, y mc.Linear, lo, hi float64) func() mc.Span {
 	return func() mc.Span {
 		k := float64(g.Get())
@@ -63,34 +53,30 @@ func grown(g *ui.Animated, y mc.Linear, lo, hi float64) func() mc.Span {
 	}
 }
 
-// reaching is a span from a fixed base toward a value, as far along as
-// the
-// growth has got: a waterfall step still falling to where it lands.
+// reaching 从固定基线朝 value 延伸，长度随 growth：
+// 瀑布图的台阶仍落向终点。
 func reaching(g *ui.Animated, y mc.Linear, base, value float64) func() mc.Span {
 	return func() mc.Span { return y.Span(base, base+(value-base)*float64(g.Get())) }
 }
 
-// num is a fraction that holds its place, for a mark that only fades.
+// num 返回固定分数，供只淡入的标记用。
 func num(v float32) func() float32 { return func() float32 { return v } }
 
-// stretching is a span whose far end runs out from its near one as g
-// rises, for
-// a mark that is not drawn from the scale's zero: a gantt task starting where
-// it
-// starts and reaching toward its end.
+// stretching 的远端随 g 从近端伸出，用于
+// 不从刻度零起画的标记：Gantt 任务从起点伸向终点。
 func stretching(g *ui.Animated, s mc.Span) func() mc.Span {
 	return func() mc.Span { return mc.Span{Lo: s.Lo, Hi: s.Lo + (s.Hi-s.Lo)*g.Get()} }
 }
 
-// growBy is a size rising with g, for a dot's diameter.
+// growBy 是随 g 变大的尺寸，用于圆点直径。
 func growBy(g *ui.Animated, v float32) func() float32 {
 	return func() float32 { return v * g.Get() }
 }
 
-// spring moves marks to new values.
+// spring 让标记补间到新值。
 var spring = ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true})
 
-// springs eases each value to its target.
+// springs 把每个值缓动到目标。
 //
 // 起手值取 Peek：这是造补间时抄下的当前值，不是订阅——装配体里 Get 会被 1.0 记成
 // 「读一次就再也不跟」，而跟着目标走的是 AnimateTo 自己挂的那条 Watch。

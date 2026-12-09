@@ -18,7 +18,7 @@ type Query struct {
 	Groups []Query
 }
 
-// QueryBuilderOptions tune a QueryBuilder.
+// QueryBuilderOptions 用于配置 QueryBuilder。
 type QueryBuilderOptions struct {
 	All, Any, AddRule, AddGroup, RemoveGroup string
 	// Rule part names; each takes the rule number.

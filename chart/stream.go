@@ -5,7 +5,7 @@ import (
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
-// StreamOptions tune a Stream.
+// StreamOptions 用于配置 Stream。
 type StreamOptions = LineOptions
 
 // Stream stacks areas around a center line.

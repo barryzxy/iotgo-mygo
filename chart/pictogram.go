@@ -11,11 +11,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PictogramOptions tune a Pictogram.
+// PictogramOptions 用于配置 Pictogram。
 type PictogramOptions struct {
 	// Per is one icon's value; zero gives 1.
 	Per float64
-	// Format prints a value; "%g" when empty.
+	// Format 打印数值；空则用 "%g"。
 	Format string
 }
 

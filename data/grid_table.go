@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GridTableOptions tune a GridTable.
+// GridTableOptions 用于配置 GridTable。
 type GridTableOptions struct {
 	// Empty shows under the header while there are no rows.
 	Empty string

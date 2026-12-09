@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Section is a titled set of key and value pairs.
+// Section 是一组带标题的键值对。
 type Section struct {
 	Title  string
 	Fields []Pair
 }
 
-// RecordView shows one record's fields in sections; it fades in.
+// RecordView 分区展示一条记录的字段；淡入显示。
 func RecordView(label string, sections []Section) ui.Element {
 	c := ui.Current()
 	if label == "" || len(sections) == 0 {

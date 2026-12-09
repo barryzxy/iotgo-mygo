@@ -17,11 +17,11 @@ type TreeRow struct {
 	Children []TreeRow
 }
 
-// TreeTableOptions tune a TreeTable.
+// TreeTableOptions 用于配置 TreeTable。
 type TreeTableOptions struct {
 	// Expand takes the row's first cell.
 	Expand string
-	// Height scrolls the rows within it; zero shows them all.
+	// Height 限制行区高度；零则全部展开。
 	Height float32
 }
 
@@ -71,7 +71,7 @@ func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Set[string]
 	}, slices.Equal)
 	root := frame(label)
 	root.Children(func() {
-		head(root, "TreeTable", cols, nil, nil)
+		head(root, "TreeTable", cols, nil, nil, nil)
 		rowsIn(shown, func(s shownRow) string { return s.path }, o.Height, func(s shownRow) {
 			line(hovered(nil), cols, nil, func(col int) {
 				if col > 0 {
