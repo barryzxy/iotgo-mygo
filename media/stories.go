@@ -101,7 +101,8 @@ func Stories(label string, n int, at *int, slide func(i int), o StoriesOptions) 
 	return root.Children(func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(o.Height)).Children(func() {
 			kit.Slide(sel, func() {
-				shown := sel.Get()
+				// 内容由 Slide 按 sel 重建，这里取当下值用 Peek。
+				shown := sel.Peek()
 				ui.Box().Style(s.Width(s.Fill), s.Height(o.Height)).Children(func() { slide(shown) })
 			})
 		})

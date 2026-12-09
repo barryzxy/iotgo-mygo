@@ -19,7 +19,12 @@ type WaveformOptions struct {
 // share played, from 0 to 1, so the tint follows a clip running.
 func Waveform(label string, levels []float64, played func() float64, o WaveformOptions) ui.Element {
 	c := ui.Current()
-	if label == "" || len(levels) == 0 || played == nil || !(played() >= 0 && played() <= 1) {
+	if label == "" || len(levels) == 0 || played == nil {
+		panic(fmt.Sprintf("media: Waveform %q needs a label, levels and played from 0 to 1", label))
+	}
+	// 校验问的是「传进来的这个函数眼下给不给得出 0..1」，取一次走 Untrack：装配体里
+	// 直接调用会被 1.0 记成「读一次就再也不跟」，而往后跟着播放走的是下面那条补间。
+	if p0 := ui.Untrack(played); !(p0 >= 0 && p0 <= 1) {
 		panic(fmt.Sprintf("media: Waveform %q needs a label, levels and played from 0 to 1", label))
 	}
 	for _, v := range levels {

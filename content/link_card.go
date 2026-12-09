@@ -44,7 +44,8 @@ func LinkCard(title, text, link string, o LinkCardOptions) ui.Element {
 				ui.Text(o.Host).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 			})
 			// 悬停时箭头向右上挪一点：位移是样式属性，两个轴各绑一份读数。
-			glyph("arrow-up-right", 16).Style(s.TextColor(t.TextMuted.Mix(t.Accent, hover())),
+			// 墨色也交给属性自己跟（传取值函数），装配时读一次的话它不会随悬停变。
+			glyph("arrow-up-right", 16).Style(s.TextColor(func() s.Color { return t.TextMuted.Mix(t.Accent, hover()) }),
 				s.X(func() float32 { return t.Space(0.75) * shift() }),
 				s.Y(func() float32 { return -t.Space(0.75) * shift() }))
 		})

@@ -70,11 +70,14 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 							// 图标在选中时飞入一次：Show 翻转时会清组重建，所以两支各画一颗，
 							// 图标元素不留到另一支去复用。
+							// 这两处读 on 交给颜色属性自己跟：装配时读一次的话，勾选的墨色
+							// 会一直停在装配那一刻，要等 Show 重建才换。
+							inkOf := func() s.Color { return t.TextMuted.Mix(ink, unit(on())) }
 							mk := func() ui.Element {
-								return glyph(a.mark, 14).Style(s.TextColor(t.TextMuted.Mix(ink, unit(on()))))
+								return glyph(a.mark, 14).Style(s.TextColor(inkOf))
 							}
 							ui.Show(on, func() { kit.Arrive(mk(), s.Transform{Scale: 0.5, Rotate: -20}, 0) }, func() { mk() })
-							ui.Text(a.text).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(ink, unit(on()))), s.NoShrink(true), s.MaxWidth(room), s.SingleLine(true))
+							ui.Text(a.text).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(func() s.Color { return t.Text.Mix(ink, unit(on())) }), s.NoShrink(true), s.MaxWidth(room), s.SingleLine(true))
 						})
 					})
 					b.OnClick(func() {

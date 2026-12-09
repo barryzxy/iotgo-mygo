@@ -32,8 +32,9 @@ func VoiceMessage(label string, levels []float64, length time.Duration, playing 
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	// 播放状态归宿主，进度归这里：一个心跳每 50ms 把进度往前推，读它的都跟着走。
 	running := host(playing)
-	pos := ui.NewSignal[time.Duration](0)
-	last := ui.NewSignal[time.Time](time.Time{})
+	// 计时器自己维护的状态：beat 在装配期就先跑一拍，写上走 OwnedWrite 报备。
+	pos := ui.NewSignal[time.Duration](0).OwnedWrite()
+	last := ui.NewSignal[time.Time](time.Time{}).OwnedWrite()
 	var beat func()
 	beat = func() {
 		if running.Peek() {

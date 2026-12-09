@@ -47,7 +47,9 @@ func FloatingConversation(l *FloatingConversationState, s *ConversationState, o 
 		height = restingComposer
 	}
 	s.resume()
-	follow := s.AtLatest() && !s.paused
+	// 起手这一次是装配时读的快照：滚动位置是窗口值，装配体里直接读会被 1.0 记成
+	// 「读一次就再也不跟」；往后「还在不在末尾」由下面那颗按钮自己用 Show 跟。
+	follow := ui.Untrack(s.AtLatest) && !s.paused
 	if follow {
 		s.JumpToLatest()
 	}

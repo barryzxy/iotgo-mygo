@@ -108,8 +108,9 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 						}
 					})
 					ui.Box().Style(s.Grow(1), s.MaxWidth(t.Space(140))).Children(func() {
+						// Slide 的内容随 shown 重建，读数取 Peek 就够，别再挂一层订阅。
 						kit.Slide(shown, func() {
-							ui.Image(images[shown.Get()]).Style(s.Width(s.Fill), s.AspectRatio(1.4)).Label(fmt.Sprintf(o.Item, shown.Get()+1))
+							ui.Image(images[shown.Peek()]).Style(s.Width(s.Fill), s.AspectRatio(1.4)).Label(fmt.Sprintf(o.Item, shown.Peek()+1))
 						})
 					})
 					arrow(o.Forth, forth, func() bool { return shown.Get() == last }, func() {

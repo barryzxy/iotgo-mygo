@@ -132,7 +132,8 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 				Children(o.Footer)
 		}
 		// Only a resting card shows the height the blur is measured against.
-		if blank() {
+		// 量高是装配那一轮的事：读一次就够，按钮的显隐才跟着草稿走（上面那两条 Show）。
+		if ui.Untrack(blank) {
 			card.Draw(func(_ *ui.Painter, r ui.Rect) {
 				if l.cardHeight != r.H {
 					l.cardHeight = r.H

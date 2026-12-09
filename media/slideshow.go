@@ -53,7 +53,7 @@ func Slideshow(label string, n int, at *int, slide func(i int), o SlideshowOptio
 	})
 	return root.Children(func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
-			kit.Slide(sel, func() { slide(sel.Get()) })
+			kit.Slide(sel, func() { slide(sel.Peek()) })
 		})
 		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1)), s.Radius(999), s.Background(s.Palette.Border), s.Overflow(s.Clip))
 		bar.Children(func() {
