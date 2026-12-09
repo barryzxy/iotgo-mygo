@@ -39,11 +39,12 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 	sig := ptrBool(open)
 	var recent []seen
 	refresh := func() {
-		title := r.Title()
+		// 三处读数取快照：路由变了由下面那条 Watch 交付，refresh 自己不该挂订阅。
+		title := ui.Untrack(r.Title)
 		if title == "" {
-			title = r.Path()
+			title = ui.Untrack(r.Path)
 		}
-		now := seen{r.Location(), title}
+		now := seen{ui.Untrack(r.Location), title}
 		if len(recent) > 0 && recent[0].loc == now.loc {
 			// The page is already at the front: it only gained its title, which
 			// the route sets when its view runs, after the move.

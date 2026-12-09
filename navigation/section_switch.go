@@ -25,6 +25,7 @@ func SectionSwitch(label string, names []string, active *int, section func(i int
 	return root.Children(func() {
 		seg := ui.Segmented(sel, names...).Label(label)
 		kit.Change(seg, sound.Select, func() { kit.Log("SectionSwitch", "switched", "index", sel.Peek()) })
-		kit.Slide(sel, func() { section(sel.Get()) })
+		// 内容由 Slide 按 sel 重建，取当下值用 Peek。
+		kit.Slide(sel, func() { section(sel.Peek()) })
 	})
 }

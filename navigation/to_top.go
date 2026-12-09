@@ -44,6 +44,7 @@ func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Elemen
 			})
 		})
 	})
-	kit.Settle(root, []float32{unit(st.Y() > o.After)}, func() []float32 { return []float32{unit(st.Y() > o.After)} })
+	// 种子那一份取快照：Settle 只拿它定起手值，之后怎么动由它自己那条 binding 管。
+	kit.Settle(root, ui.Untrack(func() []float32 { return []float32{unit(st.Y() > o.After)} }), func() []float32 { return []float32{unit(st.Y() > o.After)} })
 	return root, up
 }

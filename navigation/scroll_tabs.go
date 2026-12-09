@@ -56,6 +56,7 @@ func ScrollTabs(label string, names []string, active *int, o ScrollTabsOptions) 
 			kit.Log("ScrollTabs", "scrolled", "dir", 1)
 		})
 	})
-	kit.Settle(root, []float32{st.X(), st.MaxX()}, func() []float32 { return []float32{st.X(), st.MaxX()} })
+	// 种子那一份取快照：Settle 只拿它定起手值，之后怎么动由它自己那条 binding 管。
+	kit.Settle(root, ui.Untrack(func() []float32 { return []float32{st.X(), st.MaxX()} }), func() []float32 { return []float32{st.X(), st.MaxX()} })
 	return root, back, forth
 }

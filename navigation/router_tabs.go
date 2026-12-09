@@ -13,7 +13,8 @@ import (
 // RouterTabs are tabs over r's pages, which slide.
 func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route)) ui.Element {
 	c := ui.Current()
-	at := routed("RouterTabs", label, r, pages)
+	// 起手这一页只是种子：真正跟着路由走的是下面那条 Watch（它调 routed 读 r.Path）。
+	at := ui.Untrack(func() int { return routed("RouterTabs", label, r, pages) })
 	if page == nil {
 		panic(fmt.Sprintf("navigation: RouterTabs %q needs a page builder", label))
 	}

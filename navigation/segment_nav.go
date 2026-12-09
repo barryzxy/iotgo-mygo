@@ -12,7 +12,8 @@ import (
 // fresh value with sel.Peek() rather than a host int that the reactive write
 // back may not have reached yet.
 func SegmentNav(label string, r *ui.Router, pages []Page) ui.Element {
-	sel := ui.NewSignal(routed("SegmentNav", label, r, pages))
+	// 起手那一格是快照：之后 sel 由控件自己推，路由变化不再回灌。
+	sel := ui.NewSignal(ui.Untrack(func() int { return routed("SegmentNav", label, r, pages) }))
 	names := make([]string, len(pages))
 	for i, p := range pages {
 		names[i] = p.Name

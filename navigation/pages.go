@@ -15,6 +15,8 @@ func routed(component, label string, r *ui.Router, pages []Page) int {
 	if label == "" || r == nil || len(pages) == 0 {
 		panic(fmt.Sprintf("navigation: %s %q needs a router and pages", component, label))
 	}
+	// 这里照读不解锁：Watch 的 getter 也调 routed，路由一变它得跟着醒；只要起手那一页
+	// 的调用方（RouterTabs / SegmentNav 的装配期）自己包 ui.Untrack。
 	at, path := -1, r.Path()
 	for i, p := range pages {
 		if p.Name == "" || !strings.HasPrefix(p.Path, "/") {

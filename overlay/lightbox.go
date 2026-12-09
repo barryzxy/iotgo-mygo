@@ -87,7 +87,8 @@ func Lightbox(label string, images []*ui.Bitmap, captions []string, at *int, ope
 					arrow(o.Back, back, func() bool { return shown.Get() == 0 }, func() { turn(shown.Get() - 1) })
 					ui.Box().Style(s.Grow(1), s.MaxWidth(t.Space(140))).Children(func() {
 						kit.Slide(shown, func() {
-							ui.Image(images[shown.Get()]).Style(s.Width(s.Fill), s.AspectRatio(1.4))
+							// 内容由 Slide 按 shown 重建，取当下值用 Peek。
+							ui.Image(images[shown.Peek()]).Style(s.Width(s.Fill), s.AspectRatio(1.4))
 						})
 					})
 					arrow(o.Forth, forth, func() bool { return shown.Get() == last }, func() { turn(shown.Get() + 1) })
