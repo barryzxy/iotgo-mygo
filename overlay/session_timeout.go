@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SessionTimeoutOptions tune a SessionTimeout.
+// SessionTimeoutOptions 调整 SessionTimeout。
 type SessionTimeoutOptions struct {
 	Title, Stay, Leave string
 	// Text takes the seconds left.
@@ -25,7 +25,7 @@ type SessionTimeoutOptions struct {
 }
 
 // SessionTimeout counts down to deadline; it closes itself at zero. The host
-// keeps the deadline, and an extended session is a new one: the view runs once,
+// keeps the deadline, and an extended session is a new one: 视图只跑一趟,
 // so it reads the host's *time.Time through a signal and a moved deadline is
 // heard while the panel is still up.
 func SessionTimeout(deadline *time.Time, open *bool, o SessionTimeoutOptions) (root, stay, leave ui.Element) {

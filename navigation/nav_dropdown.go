@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NavDropdown is a link that opens a panel of sublinks.
+// NavDropdown 是link that opens a panel of sublinks。
 func NavDropdown(label string, links []string, picked *int, open *bool) ui.Element {
 	c := ui.Current()
 	if label == "" || len(links) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(links) {

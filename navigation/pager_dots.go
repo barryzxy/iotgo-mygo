@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PagerDotsOptions tune PagerDots.
+// PagerDotsOptions 调整 PagerDots。
 type PagerDotsOptions struct {
-	// Page names a dot; %d is its number.
+	// 页面名称为一个点； %d 是它的编号。
 	Page string
 }
 
-// PagerDots are dots for pages; the active one widens.
+// PagerDots 是页面的点；活跃的扩大。
 func PagerDots(label string, page *int, n int, o PagerDotsOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || n < 2 || page == nil || !valid(*page, n) {

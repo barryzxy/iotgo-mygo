@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ClosableTabsOptions tune ClosableTabs.
+// ClosableTabsOptions 调整 ClosableTabs。
 type ClosableTabsOptions struct {
-	// Add names the add button; Close and Untitled format names.
+	// Add 是添加按钮文案；Close 与 Untitled 格式化名称。
 	Add, Close, Untitled string
 }
 
-// ClosableTabs are card tabs that close and add.
+// ClosableTabs 是可关闭与添加的卡片标签。
 func ClosableTabs(label string, names *[]string, active *int, o ClosableTabsOptions) ui.Element {
 	if label == "" || names == nil || active == nil || len(*names) == 0 && *active != -1 || len(*names) > 0 && !valid(*active, len(*names)) {
 		panic("navigation: ClosableTabs needs a label, tabs and an active index, -1 when empty")

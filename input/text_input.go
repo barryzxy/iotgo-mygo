@@ -8,11 +8,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TextInputOptions tune a TextInput.
+// TextInputOptions 调整 TextInput。
 type TextInputOptions struct {
-	// Placeholder is what an empty field shows; caller copy.
+	// Placeholder 是what an empty field shows；caller copy。
 	Placeholder string
-	// LeadingIcon is a kebab icon name painted inside the field. It is
+	// LeadingIcon 是kebab icon name painted inside the field. It is。
 	// decoration, so give the field its accessible name with Label.
 	LeadingIcon string
 	// ReadOnly keeps the text selectable and copyable but out of reach.
@@ -21,7 +21,7 @@ type TextInputOptions struct {
 	Password bool
 }
 
-// TextInput is a bordered input with nothing wrapped around it. It hands back
+// TextInput 是bordered input with nothing wrapped around it. It hands back。
 // the node that takes the typing, so what an app gives it - Label,
 // OnSubmit, and the options Placeholder and Password - lands where
 // those work. TextField wraps its input in a labelled column, which
@@ -39,7 +39,7 @@ type TextInputOptions struct {
 //	field.Label("Host")
 //	field.OnSubmit(a.connect)
 //
-// LeadingIcon is decoration only, so the chained Label is the name a reader gets.
+// LeadingIcon 是decoration only, so the chained Label is the name a reader gets。
 func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	c := ui.Current()
 	if value == nil {
@@ -56,7 +56,7 @@ func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 		// A field you cannot type in stays quiet: no accent, no hover lift.
 		background = background.Mix(t.Text, 0.04)
 	} else {
-		// Focus and hover are style attributes in 1.0: the view runs once, and the
+		// Focus and hover are style attributes in 1.0: 视图只跑一趟, and the
 		// look still follows the pointer and the caret.
 		in.Style(
 			s.Hover(s.BorderColor(t.Border.Mix(t.Text, 0.25))),

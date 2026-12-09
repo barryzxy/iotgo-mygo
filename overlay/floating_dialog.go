@@ -11,14 +11,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FloatingDialogOptions tune a FloatingDialog.
+// FloatingDialogOptions 调整 FloatingDialog。
 type FloatingDialogOptions struct {
 	Close     string
 	Width     float32
 	MaxHeight float32
 }
 
-// FloatingDialog is a titled card the pointer can drag anywhere over the page.
+// FloatingDialog 是titled card the pointer can drag anywhere over the page。
 func FloatingDialog(title string, open *bool, at *ui.Point, o FloatingDialogOptions, content func()) ui.Element {
 	if title == "" || open == nil || at == nil || content == nil || !finite(at.X) || !finite(at.Y) {
 		panic(fmt.Sprintf("overlay: FloatingDialog %q needs open, a finite place and content", title))

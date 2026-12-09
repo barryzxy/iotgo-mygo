@@ -11,21 +11,21 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Shortcut is an action and the keys that run it.
+// Shortcut 是action and the keys that run it。
 type Shortcut struct {
 	Label string
 	Keys  []string
 }
 
-// ShortcutGroup is a titled group of shortcuts.
+// ShortcutGroup 是titled group of shortcuts。
 type ShortcutGroup struct {
 	Title     string
 	Shortcuts []Shortcut
 }
 
-// ShortcutSheetOptions tune a ShortcutSheet.
+// ShortcutSheetOptions 调整 ShortcutSheet。
 type ShortcutSheetOptions struct {
-	// Close names the close button.
+	// Close 是 close button 的文案。
 	Close string
 }
 

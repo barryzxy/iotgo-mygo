@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Feature is one page of a WhatsNew.
+// Feature 是one page of a WhatsNew。
 type Feature struct{ Icon, Title, Text string }
 
-// WhatsNewOptions tune a WhatsNew.
+// WhatsNewOptions 调整 WhatsNew。
 type WhatsNewOptions struct {
 	Back, Next, Done string
 }

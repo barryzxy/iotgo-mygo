@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RouterTabs are tabs over r's pages, which slide.
+// RouterTabs 是 r 页面上的选项卡，可以滑动。
 func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route)) ui.Element {
 	c := ui.Current()
 	// 起手这一页只是种子：真正跟着路由走的是下面那条 Watch（它调 routed 读 r.Path）。
@@ -20,15 +20,15 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
-	// The shown index lives in a signal so TabsBase drives it and reads it back.
-	// last only exists to decide the slide direction; slide is a keyframe value
-	// the body follows through LivePose, replayed whenever the route moves.
+	// 显示的索引位于信号中，因此 TabsBase 驱动它并将其读回。
+	// 最后的存在只是为了决定滑动方向； Slide 是关键帧值
+	// 身体跟随 LivePose，每当路线移动时都会重播。
 	sel := ui.NewSignal(at)
 	last := ui.NewSignal(at)
 	slide := ui.Keyframes([]ui.Keyframe{{At: 0, Value: 0}, {At: time.Millisecond, Value: 0}})
-	// r.Path() reads the router's signal, so this watch re-runs on every
-	// navigation — whether it started here or elsewhere — and that is what makes
-	// the underline and the slide follow the route in a view that runs once.
+	// r.Path() 读取路由器的信号，因此该监视在每个路由器上重新运行
+	// 导航——无论是从这里开始还是从其他地方开始——这就是使
+	// 下划线和幻灯片遵循运行一次的视图中的路线。
 	ui.Watch(func() int { return routed("RouterTabs", label, r, pages) }, func(now, _ int) {
 		if now < 0 || now == last.Peek() {
 			return
@@ -48,8 +48,8 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 		list := parts.List.Label(label).Style(s.Gap(t.Space(1)))
 		id := list.ID()
 		list.Children(func() {
-			// Rebuild the underline marks when the index moves: underlined reads a
-			// plain on flag, so the whole row follows sel through Dynamic.
+			// 当索引移动时重建下划线标记：下划线读取a
+			// 标志上是普通的，所以整行都跟随 sel 到 Dynamic。
 			ui.Dynamic(func() {
 				cur := sel.Get()
 				for i, p := range pages {

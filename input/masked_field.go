@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MaskedFieldOptions tune a MaskedField.
+// MaskedFieldOptions 调整 MaskedField。
 type MaskedFieldOptions struct {
 	// Label and Placeholder are caller copy.
 	Label, Placeholder string

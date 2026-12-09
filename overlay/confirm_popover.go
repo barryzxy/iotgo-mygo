@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ConfirmPopoverOptions tune a ConfirmPopover.
+// ConfirmPopoverOptions 调整 ConfirmPopover。
 type ConfirmPopoverOptions struct {
 	Question, Yes, No string
 	// OnYes runs as the user confirms, before the panel closes. 1.0 的 OnClick

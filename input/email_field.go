@@ -10,7 +10,7 @@ import (
 
 var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 
-// EmailFieldOptions tune an EmailField.
+// EmailFieldOptions 调整 EmailField。
 type EmailFieldOptions struct {
 	// Placeholder and Error are caller copy.
 	Placeholder, Error string

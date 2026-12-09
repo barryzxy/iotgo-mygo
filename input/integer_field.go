@@ -9,11 +9,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IntegerFieldOptions tune an IntegerField.
+// IntegerFieldOptions 调整 IntegerField。
 type IntegerFieldOptions struct {
 	// Min and Max bound the value.
 	Min, Max int
-	// Step is what an arrow moves by; 1 when empty.
+	// Step 是what an arrow moves by；1 when empty。
 	Step int
 	// Help and Error are caller copy.
 	Help, Error string

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AnchorNav is section links that scroll to their sections below.
+// AnchorNav 是跳到下方对应章节的节链接。
 func AnchorNav(label string, sections []string, section func(i int)) ui.Element {
 	c := ui.Current()
 	if label == "" || len(sections) == 0 || section == nil {
@@ -43,8 +43,8 @@ func AnchorNav(label string, sections []string, section func(i int)) ui.Element 
 			}
 		})
 		tops := sectioned(st, sections, section)
-		// Scroll once the click lands, after the sections have their layout; reset
-		// the jump so the same section can be clicked again.
+		// 点击落稳且章节完成布局后再滚动；重置
+		// 跳转标记以便同一节可再次点击。
 		ui.Watch(jump.Get, func(i, _ int) {
 			if i < 0 {
 				return

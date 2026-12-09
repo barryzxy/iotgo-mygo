@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TemplateFieldOptions tune a TemplateField.
+// TemplateFieldOptions 调整 TemplateField。
 type TemplateFieldOptions struct {
 	// Placeholder and Insert are caller copy.
 	Placeholder, Insert string

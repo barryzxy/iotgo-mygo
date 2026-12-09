@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UnitFieldOptions tune a UnitField.
+// UnitFieldOptions 调整 UnitField。
 type UnitFieldOptions struct {
 	// Min, Max and Step bound the number.
 	Min, Max, Step float64

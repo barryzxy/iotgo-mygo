@@ -1,4 +1,4 @@
-// Package navigation holds bars, tabs, menus and paths.
+// Package navigation 提供顶栏、标签、菜单与路径。
 package navigation
 
 import (
@@ -12,18 +12,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// mark matches one component's sliding indicator across items.
+// mark 在多项间匹配同一组件的滑动指示器。
 type mark struct{ id uint64 }
 
-// glide flies the indicator of component id between items. In 1.0 a transition
-// is a style attribute, so this returns one to chain with .Style, naming Position
-// and Size (the marker slides and resizes between cells) plus the shared Match id.
+// glide 让组件 id 的指示器在项间飞行。1.0 里 transition
+// 是样式属性，故返回可链 .Style 的属性，含 Position
+// 与 Size（标记在格间滑并缩放）及共用 Match id。
 func glide(id uint64) s.Attr {
 	return ui.Animate(&ui.Transition{Position: true, Size: true, Animation: ui.Snappy, Match: mark{id}})
 }
 
-// stack puts the indicator under face, one cell. Keys ride the elements now that
-// c.Key is gone, and grid placement is a style attribute rather than a method.
+// stack 把指示器叠在 face 下同一格。Key 挂在元素上，
+// c.Key 已移除，网格落位是样式属性而非方法。
 func stack(on bool, indicator func() ui.Element, face func() ui.Element) {
 	ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 		if on {
@@ -33,9 +33,9 @@ func stack(on bool, indicator func() ui.Element, face func() ui.Element) {
 	})
 }
 
-// rowBase is a full-width button tinted while hovered. Hover is a style attribute
-// now (s.Hover), animated by a color transition, instead of polling Hovered() each
-// frame — the view only runs once.
+// rowBase 是全宽按钮，悬停时着色。Hover 是样式属性
+// （s.Hover），由颜色过渡动画，而非每帧轮询 Hovered()
+// ——视图只跑一趟。
 func rowBase(label string) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	return kit.Press(ui.ButtonBase().Label(label).Style(
@@ -46,25 +46,25 @@ func rowBase(label string) ui.Element {
 	))
 }
 
-// row is a rowBase showing label.
+// row 是显示 label 的 rowBase。
 func row(label string) ui.Element {
 	return rowBase(label).Children(func() { ui.Text(label).Style(s.SingleLine(true), s.Width(s.Fill)) })
 }
 
-// valid reports whether i indexes n items.
+// valid 报告 i 是否索引 n 项。
 func valid(i, n int) bool { return i >= 0 && i < n }
 
-// def sets an empty copy field to its English default.
+// def 把空文案字段设为英文默认值。
 func def(field *string, english string) {
 	if *field == "" {
 		*field = english
 	}
 }
 
-// pip is a page dot that widens while on. on is a binding so the
-// dot follows the
-// current page after the view runs its single pass; the width and color animate
-// off one spring (ui.AnimateTo), read through func bindings.
+// pip 是激活会变宽的页点。on 是绑定，使
+// 点跟随
+// 视图单次跑完后的当前页；宽高与颜色经
+// 单一 ui.AnimateTo spring 动画，经 func 绑定读取。
 func pip(e ui.Element, on func() bool) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	k := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
@@ -82,10 +82,10 @@ func unit(on bool) float32 {
 	return 0
 }
 
-// arrowButton is a small icon button playing cue; onClick runs when it is pressed.
-// It no longer returns whether it was clicked (immediate mode ran per frame): the
-// action moves into onClick, and off is a binding so the disabled look follows the
-// page. Hover darkens via s.Hover instead of polling Hovered().
+// arrowButton 是小图标按钮并播放 cue；按下跑 onClick。
+// 不再返回是否点过（即时模式每帧跑）：
+// 动作放进 onClick，off 是绑定使禁用外观跟
+// 随页面。Hover 经 s.Hover 变暗而非轮询 Hovered()。
 func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick func()) {
 	t := ui.Untrack(ui.Current().Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius),
@@ -100,9 +100,9 @@ func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick fun
 	})
 }
 
-// ptrBool mirrors host *bool in a signal so bound widgets stay reactive; changes
-// flow signal -> pointer (ui.Watch). The navigation views run once, so state that
-// a widget mutates must live in a signal, not a bare pointer.
+// ptrBool 用 signal 镜像宿主 *bool，绑定控件保持响应；
+// 变化 signal -> 指针（ui.Watch）。navigation 视图只跑一趟，
+// 控件改的状态须在 signal 里而非裸指针。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("navigation: nil bool state")
@@ -112,7 +112,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrInt mirrors host *int in a signal.
+// ptrInt 用 signal 镜像宿主 *int。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("navigation: nil int state")
@@ -122,7 +122,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrFloat mirrors host *float64 in a signal.
+// ptrFloat 用 signal 镜像宿主 *float64。
 func ptrFloat(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("navigation: nil float64 state")
@@ -132,7 +132,7 @@ func ptrFloat(ptr *float64) *ui.Signal[float64] {
 	return sig
 }
 
-// ptrString mirrors host *string in a signal.
+// ptrString 用 signal 镜像宿主 *string。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("navigation: nil string state")
@@ -142,8 +142,8 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrBoolSlice mirrors host *[]bool in a signal. Callers clone before flipping a
-// flag so Set sees a distinct value, per the 1.0 signal rules.
+// ptrBoolSlice 用 signal 镜像宿主 *[]bool。翻转前应 clone，
+// 让 Set 见到新值，符合 1.0 signal 规则。
 func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
 	if ptr == nil {
 		panic("navigation: nil []bool state")
@@ -153,8 +153,8 @@ func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
 	return sig
 }
 
-// ptrStringSlice mirrors host *[]string in a signal, for trails and stacks. Clone
-// the slice before Set so the equal check sees a distinct value.
+// ptrStringSlice 用 signal 镜像宿主 *[]string，供 trail 与栈。
+// Set 前 clone 切片，相等检查才能见到新值。
 func ptrStringSlice(ptr *[]string) *ui.Signal[[]string] {
 	if ptr == nil {
 		panic("navigation: nil []string state")
@@ -164,7 +164,7 @@ func ptrStringSlice(ptr *[]string) *ui.Signal[[]string] {
 	return sig
 }
 
-// wireHover tracks pointer hover for animated styles that go beyond a color.
+// wireHover 跟踪指针悬停，供超出纯色的动画样式。
 func wireHover(e ui.Element) *ui.Signal[bool] {
 	h := ui.NewSignal(false)
 	e.OnHover(h.Set)

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RegexFieldOptions tune a RegexField.
+// RegexFieldOptions 调整 RegexField。
 type RegexFieldOptions struct {
 	// Label, Error and Matches are caller copy.
 	Label, Error, Matches string

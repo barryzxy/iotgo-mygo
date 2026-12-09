@@ -12,14 +12,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Step is a step's title and description.
+// Step 是step's title and description。
 type Step struct{ Title, Detail string }
 
-// StepperNav is vertical steps with descriptions; lines fill.
+// StepperNav 是vertical steps with descriptions；lines fill。
 //
-// In 1.0 the current step is a signal mirroring *current; colours, the check or
-// number swap and the connector fill all read it through bindings so picking a
-// step updates in place.
+// 1.0 中 the current step is a signal mirroring *current; colours, the check or
+// 数字交换和连接器填充全部通过绑定读取，因此选择一个
+// 步骤更新到位。
 func StepperNav(label string, steps []Step, current *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(steps) < 2 || current == nil || !valid(*current, len(steps)) {

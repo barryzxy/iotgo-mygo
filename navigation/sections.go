@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// sectioned builds titled sections in a scroll that st tracks.
+// sectioned 在 st 跟踪的卷轴中构建有标题的部分。
 func sectioned(st *ui.ScrollState, titles []string, section func(i int)) (tops func() []float32) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -35,9 +35,9 @@ func sectioned(st *ui.ScrollState, titles []string, section func(i int)) (tops f
 	}
 }
 
-// opener is a menu trigger whose chevron turns while open. open is a signal so
-// the background and the chevron follow the panel after the one-pass view; link
-// styles it as a plain accent trigger that never fills on hover.
+// opener 是一个菜单触发器，其 V 形在打开时会旋转。打开是一个信号，所以
+// the background and the chevron follow the panel after the 单次构图; link
+// 将其样式设置为普通重音触发器，悬停时永远不会填充。
 func opener(label string, open *ui.Signal[bool], link bool) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	fg := style.Palette.Text
@@ -66,7 +66,7 @@ func opener(label string, open *ui.Signal[bool], link bool) ui.Element {
 	return b
 }
 
-// toggled flips open on a click, cueing Open.
+// 单击即可打开切换的翻盖，提示“打开”。
 func toggled(b ui.Element, open *ui.Signal[bool]) {
 	b.OnClick(func() {
 		if open.Set(!open.Peek()); open.Peek() {
@@ -75,9 +75,9 @@ func toggled(b ui.Element, open *ui.Signal[bool]) {
 	})
 }
 
-// popup opens body in an arriving panel under trigger, tracking open in a signal.
-// In 1.0 ui.Popover takes a *Signal[bool] and a func(panel) that builds content;
-// the panel is styled and the body nested inside it, as before.
+// 弹出窗口在触发下在到达的面板中打开正文，跟踪信号中的打开情况。
+// 1.0 中 ui.Popover takes a *Signal[bool] and a func(panel) that builds content;
+// 与以前一样，面板已设计好样式，主体也嵌套在其中。
 func popup(trigger ui.Element, open *ui.Signal[bool], body func()) {
 	t := ui.Untrack(ui.Current().Theme)
 	toggled(trigger, open)
@@ -86,7 +86,7 @@ func popup(trigger ui.Element, open *ui.Signal[bool], body func()) {
 	})
 }
 
-// checked is a menu row with a popping check.
+// checked 是带有弹出检查的菜单行。
 func checked(label string, on bool, lead func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

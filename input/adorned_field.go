@@ -3,11 +3,11 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// AdornedFieldOptions tune an AdornedField.
+	// AdornedFieldOptions 调整 AdornedField。
 )
 
 type AdornedFieldOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 
@@ -22,7 +22,7 @@ func AdornedField(label string, value *string, prefix, suffix func(), o AdornedF
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(0, t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		// Focus tint is a style pseudo-class in 1.0: the view runs once, and the
+		// Focus tint is a style pseudo-class in 1.0: 视图只跑一趟, and the
 		// look still follows the caret.
 		row.Style(s.Background(s.Palette.Background), s.FocusWithin(s.Background(s.Palette.Accent.Alpha(0.08))))
 		row.Style(ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))

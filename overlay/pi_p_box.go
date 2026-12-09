@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PiPBoxOptions tune a PiPBox.
+// PiPBoxOptions 调整 PiPBox。
 type PiPBoxOptions struct {
 	Height float32
 }
 
-// PiPBox is thrown to a corner, 0 to 3.
+// PiPBox 是thrown to a corner, 0 to 3。
 func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Element {
 	if label == "" || corner == nil || content == nil || !valid(*corner, 4) || !finite(o.Height) || o.Height < 0 {
 		panic(fmt.Sprintf("overlay: PiPBox %q needs a corner 0..3, a finite height and content", label))

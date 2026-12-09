@@ -6,13 +6,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TopBarOptions tune a TopBar.
+// TopBarOptions 调整 TopBar。
 type TopBarOptions struct {
-	// Back names the back button.
+	// Back 是 back button 的文案。
 	Back string
 }
 
-// TopBar is a title between back and actions; titles cross-fade.
+// TopBar 是title between back and actions; titles cross-fade。
 func TopBar(title string, o TopBarOptions, actions func()) (root, back ui.Element) {
 	c := ui.Current()
 	if title == "" {

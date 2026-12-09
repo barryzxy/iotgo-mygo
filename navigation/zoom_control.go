@@ -17,7 +17,7 @@ type ZoomControlOptions struct {
 	Out, In, Fit          string
 }
 
-// ZoomControl is minus, a rolling percent, plus and fit.
+// ZoomControl 是minus, a rolling percent, plus and fit。
 func ZoomControl(label string, zoom *float64, o ZoomControlOptions) ui.Element {
 	c := ui.Current()
 	if o.Min == 0 {

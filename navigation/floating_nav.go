@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FloatingNavOptions tune a FloatingNav.
+// FloatingNavOptions 调整 FloatingNav。
 type FloatingNavOptions struct {
-	// After is how far down the pill appears.
+	// After 是胶囊出现的下滚距离。
 	After float32
 }
 
-// FloatingNav is a pill nav sliding down past After.
+// FloatingNav 是滚过 After 后下滑的胶囊导航。
 func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, o FloatingNavOptions) ui.Element {
 	c := ui.Current()
 	tabs("FloatingNav", label, links, active)
@@ -37,8 +37,8 @@ func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, 
 				ui.Animate(&ui.Transition{Position: true, Colors: true, Animation: ui.Snappy})).FocusGroup(ui.Horizontal).Label(label).Key("pill")
 			id := pill.ID()
 			pill.Children(func() {
-				// The pill is built once per appearance, but which tab is active moves;
-				// the run of buttons redraws from the active signal so the marker glides.
+				// 胶囊每次出现建一次，但当前标签会变；
+				// 按钮列随 active signal 重绘以使标记滑动。
 				ui.Dynamic(func() {
 					cur := sel.Get()
 					for i, l := range links {

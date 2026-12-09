@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CommandPaletteOptions tune a CommandPalette.
+// CommandPaletteOptions 调整 CommandPalette。
 type CommandPaletteOptions struct {
 	Empty string
 }

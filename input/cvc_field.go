@@ -6,13 +6,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CVCFieldOptions tune a CVCField.
+// CVCFieldOptions 调整 CVCField。
 type CVCFieldOptions struct {
 	// Label and Error are caller copy.
 	Label, Error string
 }
 
-// CVCField is three or four masked digits.
+// CVCField 是three or four masked digits。
 func CVCField(value *string, o CVCFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

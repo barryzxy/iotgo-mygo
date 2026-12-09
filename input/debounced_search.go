@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DebouncedSearchOptions tune a DebouncedSearch.
+// DebouncedSearchOptions 调整 DebouncedSearch。
 type DebouncedSearchOptions struct {
 	// Placeholder and Searching are copy; Delay defaults to 300 ms.
 	Placeholder, Searching string

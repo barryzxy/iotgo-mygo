@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SheetStackOptions tune a SheetStack.
+// SheetStackOptions 调整 SheetStack。
 type SheetStackOptions struct {
 	Close string
 }

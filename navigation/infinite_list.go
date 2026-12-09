@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InfiniteListOptions tune an InfiniteList.
+// InfiniteListOptions 调整 InfiniteList。
 type InfiniteListOptions struct {
-	// Loading names the spinner row.
+	// Loading 是加载行文案。
 	Loading string
 }
 
-// InfiniteList asks for more near its end.
+// InfiniteList 在接近末尾时请求更多。
 func InfiniteList(label string, count int, loading bool, item func(i int), more func(), o InfiniteListOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || count < 0 || item == nil || more == nil {
@@ -25,8 +25,8 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 	t := ui.Untrack(c.Theme)
 	root := ui.ScrollView().Label(label)
 	st := ui.NewScrollState()
-	// asked names the count for which more() has already fired, so a scroll near
-	// the end only asks once; the scroll state is a signal the effect below reads.
+	// asked 记录已触发 more() 的次数，近尾滚动
+	// 只请求一次；滚动状态是下方 effect 读的 signal。
 	asked := ui.NewSignal[int](-1)
 	root.TrackScroll(st)
 	var body ui.Element
@@ -44,9 +44,9 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 			}
 		})
 	})
-	// once asks for the next page, one call per count: both the scroll effect
-	// below and the fits check follow it, so a count is asked for once
-	// whatever says so.
+	// 一旦请求下一页，每次调用一次：同时具有滚动效果
+	// 下面是配合检查，因此需要一次计数
+	// 不管怎么说。
 	once := func(why string) {
 		if loading || count == asked.Peek() {
 			return
@@ -55,17 +55,17 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 		kit.Log("InfiniteList", "more", "count", count, "why", why)
 		more()
 	}
-	// Ask for more once the scroll nears the end: reading st.Y()/MaxY() tracks the
-	// scroll signal, so the effect re-runs as the view lays out and scrolls. 1.0
-	// lays out what a rebuild adds, so nothing waits on the old repaint loop.
+	// 当滚动接近结束时询问更多：读取 st.Y()/MaxY() 跟踪
+	// 滚动信号，因此效果会在视图布局和滚动时重新运行。 1.0
+	// 列出了重建添加的内容，因此旧的重绘循环上没有任何等待。
 	ui.Effect(func() {
 		at, max := st.Y(), st.MaxY()
 		if max > 0 && max-at < t.Space(30) {
 			once("end")
 		}
 	})
-	// Rows that fit the window never scroll, so the effect hears nothing of them:
-	// ask a frame after the column is laid out, and stop asking then.
+	// 适合窗口的行永远不会滚动，因此效果听不到它们：
+	// 列布置好后询问一个框架，然后停止询问。
 	ui.OnFrame(func(ui.Frame) bool {
 		if body.LayoutBounds().H == 0 {
 			return true

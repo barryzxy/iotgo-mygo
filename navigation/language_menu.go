@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LanguageMenu lists languages with a check on the chosen one.
+// LanguageMenu 列出了语言并勾选了所选语言。
 func LanguageMenu(label string, langs []string, chosen *int, open *bool) ui.Element {
 	c := ui.Current()
 	if label == "" || len(langs) == 0 || chosen == nil || open == nil || !valid(*chosen, len(langs)) {

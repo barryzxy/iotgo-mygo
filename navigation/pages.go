@@ -7,10 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Page is a destination's name and router path.
+// Page 是destination's name and router path。
 type Page struct{ Name, Path string }
 
-// routed checks pages and finds the deepest one r shows.
+// routed 检查 pages and finds the deepest one r shows。
 func routed(component, label string, r *ui.Router, pages []Page) int {
 	if label == "" || r == nil || len(pages) == 0 {
 		panic(fmt.Sprintf("navigation: %s %q needs a router and pages", component, label))

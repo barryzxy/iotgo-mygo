@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NavRail is a narrow rail: icons with labels under them. Selection lives in a
-// signal mirroring *active; a ui.Dynamic re-runs the keyed rows so the marker
-// glides and the colours follow, instead of the old per-frame shown/Hovered poll.
+// NavRail 是narrow rail: icons with labels under them. Selection lives in a。
+// 信号镜像*激活； ui.Dynamic 重新运行键控行，以便标记
+// 滑动并跟随颜色，而不是显示旧的每帧/悬停民意调查。
 func NavRail(label string, list []NavItem, active *int) ui.Element {
 	c := ui.Current()
 	items("NavRail", label, list, active)

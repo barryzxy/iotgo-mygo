@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TOCOptions tune a TOC.
+// TOCOptions 调整 TOC。
 type TOCOptions struct {
 	// Title heads the list of headings.
 	Title string

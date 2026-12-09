@@ -14,7 +14,7 @@ func TestRadialMenu(t *testing.T) {
 		RadialMenu(fan, RadialMenuOptions{OnPick: func(i int) { picked = i }})
 	}, 400, 400)
 	settles(t, tt, "RadialMenu")
-	// Folded: only the trigger exists, no tool labels leak out.
+	// 折叠：只有扳机存在，没有工具标签泄漏。
 	if _, ok := tt.Find("Copy"); ok {
 		t.Fatal("tools dealt while folded")
 	}
@@ -23,7 +23,7 @@ func TestRadialMenu(t *testing.T) {
 	find(t, tt, "Edit")
 	find(t, tt, "Copy")
 	find(t, tt, "Fav")
-	// Picking Copy marks it and folds the fan away.
+	// 选择“复制”会对其进行标记并将扇子折叠起来。
 	click(t, tt, "Copy")
 	settles(t, tt, "pick")
 	if picked != 1 {
@@ -32,7 +32,7 @@ func TestRadialMenu(t *testing.T) {
 	if _, ok := tt.Find("Copy"); ok {
 		t.Fatal("fan stayed open after pick")
 	}
-	// Reopening keeps the fan usable and picks a different tool.
+	// 重新打开可保持风扇可用并选择不同的工具。
 	click(t, tt, "Tool fan")
 	settles(t, tt, "reopen")
 	click(t, tt, "Edit")

@@ -11,12 +11,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BottomSheetOptions tune a BottomSheet.
+// BottomSheetOptions 调整 BottomSheet。
 type BottomSheetOptions struct {
 	Heights []float32
 }
 
-// BottomSheet is an in-window panel dragged between snap heights, or down to
+// BottomSheet 是in-window panel dragged between snap heights, or down to。
 // close. It is the desktop/library path: same process, same window, theme and
 // Tester stay in one view.
 //

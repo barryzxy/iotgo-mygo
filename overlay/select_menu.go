@@ -11,12 +11,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SelectMenuOptions tune a SelectMenu.
+// SelectMenuOptions 调整 SelectMenu。
 type SelectMenuOptions struct {
 	Placeholder, Search, Empty string
 }
 
-// SelectMenu is a button opening a searchable list of choices.
+// SelectMenu 是button opening a searchable list of choices。
 func SelectMenu(label string, options []string, chosen *int, open *bool, o SelectMenuOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(options) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(options) {

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// JSONFieldOptions tune a JSONField.
+// JSONFieldOptions 调整 JSONField。
 type JSONFieldOptions struct {
 	// Label, Placeholder and Error are caller copy.
 	Label, Placeholder, Error string

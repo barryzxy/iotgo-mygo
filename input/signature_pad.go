@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SignaturePadOptions tune a SignaturePad.
+// SignaturePadOptions 调整 SignaturePad。
 type SignaturePadOptions struct {
 	// Width and Height size the pad; Clear labels its action.
 	Width, Height float32

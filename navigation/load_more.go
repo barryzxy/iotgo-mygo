@@ -11,15 +11,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LoadMoreOptions tune a LoadMore.
+// LoadMoreOptions 调整 LoadMore。
 type LoadMoreOptions struct {
-	// Step is shown per click; 10 when zero.
+	// Step 是shown per click；10 when zero。
 	Step int
-	// More is the button's copy.
+	// More 是the button's copy。
 	More string
 }
 
-// LoadMore shows items and a button for more.
+// LoadMore 显示项目和更多按钮。
 func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreOptions) ui.Element {
 	c := ui.Current()
 	if o.Step == 0 {
@@ -34,9 +34,9 @@ func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreO
 	sel := ptrInt(shown)
 	start := ui.NewSignal(0)
 	return root.Children(func() {
-		// How many items show depends on the shown signal, so the list and the
-		// "more" button are redrawn when it moves; start marks the first item of
-		// the newest batch so their arrival staggers from there.
+		// 显示多少项目取决于显示的信号，因此列表和
+		// “更多”按钮移动时会重新绘制； start 标记第一项
+		// 最新一批，所以他们的到达从那里开始。
 		ui.Dynamic(func() {
 			for i := range sel.Get() {
 				kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: 6}, time.Duration(min(max(i-start.Get(), 0), 10))*40*time.Millisecond).

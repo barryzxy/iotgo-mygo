@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PreviewPaneOptions tune a PreviewPane.
+// PreviewPaneOptions 调整 PreviewPane。
 type PreviewPaneOptions struct {
 	Empty string
 }

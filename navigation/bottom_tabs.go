@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BottomTabs are mobile tabs; the active icon bounces.
+// BottomTabs 是移动端标签；当前图标会弹跳。
 func BottomTabs(label string, list []NavItem, active *int) ui.Element {
 	c := ui.Current()
 	items("BottomTabs", label, list, active)

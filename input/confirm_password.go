@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ConfirmPasswordOptions tune a ConfirmPassword.
+// ConfirmPasswordOptions 调整 ConfirmPassword。
 type ConfirmPasswordOptions struct {
 	// Password, Confirm and Error are caller copy.
 	Password, Confirm, Error string

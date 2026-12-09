@@ -12,20 +12,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RecentNavOptions tune a RecentNav.
+// RecentNavOptions 调整 RecentNav。
 type RecentNavOptions struct {
 	Back, Forward, Recent string
 }
 
-// seen is a page RecentNav saw shown.
+// 看到的是显示的RecentNav 页面。
 type seen struct{ loc, title string }
 
-// RecentNav is back, forward and a menu of recent pages.
+// RecentNav 是back, forward and a menu of recent pages。
 //
-// The router's own readers track, so the trigger title and the checked row
-// follow its moves without a signal of ours; the recent list is a plain
-// slice kept by a watch on the location (and refreshed when the menu
-// opens, so a title that arrived after its page was pushed lands on the row).
+// 路由器自己的阅读器跟踪，因此触发标题和检查的行
+// 在没有我们信号的情况下跟随它的行动；最近的清单很简单
+// 切片由手表保存在该位置（并在菜单打开时刷新）
+// 打开，因此页面被推送后到达的标题会落在该行上）。
 func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || r == nil || open == nil {
@@ -46,8 +46,8 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 		}
 		now := seen{ui.Untrack(r.Location), title}
 		if len(recent) > 0 && recent[0].loc == now.loc {
-			// The page is already at the front: it only gained its title, which
-			// the route sets when its view runs, after the move.
+			// 该页面已经在前面：它只获得了标题，这
+			// 路径在移动后运行其视图时设置。
 			recent[0] = now
 			return
 		}
@@ -55,8 +55,8 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 		recent = append([]seen{now}, rest[:min(len(rest), 7)]...)
 	}
 	refresh()
-	// A page pushed from elsewhere still counts as seen: the watch keeps the
-	// list honest between the clicks this bar sees.
+	// 从其他地方推送的页面仍然算作所看到的：手表保留
+	// 诚实地列出该栏看到的点击次数。
 	ui.Watch(func() string { return r.Location() }, func(_, _ string) { refresh() })
 	moved := func(event string) { kit.Log("RecentNav", event) }
 	root.Children(func() {
@@ -85,8 +85,8 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 				Style(style.Rotate(func() float32 { return 180 * turn.Get() }))
 		})
 		popup(trigger, sig, func() {
-			// The menu is built when it opens: this is where a row sees the
-			// title its page set after it was first recorded.
+			// 菜单在打开时构建：这是一行看到的位置
+			// 首次记录后为其页面设置标题。
 			refresh()
 			at := ui.Untrack(r.Location)
 			ui.Column().Style(style.Width(t.Space(56)), style.Gap(t.Space(0.5))).Children(func() {

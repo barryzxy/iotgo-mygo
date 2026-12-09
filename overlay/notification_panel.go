@@ -12,25 +12,25 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Notice is one notification.
+// Notice 是one notification。
 type Notice struct {
 	Title, Text string
 	Unread      bool
 }
 
-// NoticeGroup is a titled group of notices.
+// NoticeGroup 是titled group of notices。
 type NoticeGroup struct {
 	Title   string
 	Notices []Notice
 }
 
-// NotificationPanelOptions tune a NotificationPanel.
+// NotificationPanelOptions 调整 NotificationPanel。
 type NotificationPanelOptions struct {
 	// Empty shows when there are no notices.
 	Empty string
 }
 
-// NotificationPanel is a bell opening grouped notices.
+// NotificationPanel 是bell opening grouped notices。
 func NotificationPanel(label string, groups []NoticeGroup, open *bool, o NotificationPanelOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || open == nil {

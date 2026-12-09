@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DropOverlayOptions tune a DropOverlay.
+// DropOverlayOptions 调整 DropOverlay。
 type DropOverlayOptions struct {
 	Text string
 }

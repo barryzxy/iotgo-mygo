@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// KeyValueRow is one key and value input row.
+// KeyValueRow 是one key and value input row。
 type KeyValueRow struct{ Key, Value string }
 
-// KeyValueFieldOptions tune a KeyValueField.
+// KeyValueFieldOptions 调整 KeyValueField。
 type KeyValueFieldOptions struct {
 	// Add, Key and Value are caller copy.
 	Add, Key, Value string

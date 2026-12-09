@@ -11,15 +11,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BreadcrumbsOptions tune Breadcrumbs.
+// BreadcrumbsOptions 调整 Breadcrumbs。
 type BreadcrumbsOptions struct {
-	// Max shows at most this many crumbs; 4 when zero.
+	// Max 最多显示的屑数；为零时 4。
 	Max int
-	// More names the menu holding the hidden crumbs.
+	// More 是收纳隐藏屑的菜单文案。
 	More string
 }
 
-// Breadcrumbs is a path; its middle folds away.
+// Breadcrumbs 是路径；中间会折叠。
 func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {
@@ -42,8 +42,8 @@ func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions)
 			shown = append(shown, i)
 		}
 	}
-	// Which crumbs show depends only on path/Max, fixed at build, so the row is
-	// drawn once; nothing tints by chosen, so pick just writes the host pointer.
+	// 显示哪些屑仅由 path/Max 决定，构建时固定，行
+	// 只画一次；不按选中着色，pick 只写宿主指针。
 	root.Children(func() {
 		for n, i := range shown {
 			if n > 0 {

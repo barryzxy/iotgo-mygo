@@ -5,9 +5,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AutosizeInputOptions tune an AutosizeInput.
+// AutosizeInputOptions 调整 AutosizeInput。
 type AutosizeInputOptions struct {
-	// Placeholder is caller copy; MinWidth and MaxWidth bound the field.
+	// Placeholder 是caller copy；MinWidth and MaxWidth bound the field。
 	Placeholder        string
 	MinWidth, MaxWidth float32
 }

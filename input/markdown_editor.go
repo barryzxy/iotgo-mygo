@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui/markdown"
 )
 
-// MarkdownEditorOptions tune a MarkdownEditor.
+// MarkdownEditorOptions 调整 MarkdownEditor。
 type MarkdownEditorOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

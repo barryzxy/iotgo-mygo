@@ -9,18 +9,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ResultGroup is a titled group of search results.
+// ResultGroup 是titled group of search results。
 type ResultGroup struct {
 	Title   string
 	Results []string
 }
 
-// SpotlightSearchOptions tune a SpotlightSearch.
+// SpotlightSearchOptions 调整 SpotlightSearch。
 type SpotlightSearchOptions struct {
 	Empty string
 }
 
-// SpotlightSearch is a large centered search with grouped results.
+// SpotlightSearch 是large centered search with grouped results。
 func SpotlightSearch(label string, groups []ResultGroup, chosen *[2]int, open *bool, o SpotlightSearchOptions) ui.Element {
 	if label == "" || len(groups) == 0 || chosen == nil || open == nil {
 		panic(fmt.Sprintf("overlay: SpotlightSearch %q needs groups, a choice and open", label))

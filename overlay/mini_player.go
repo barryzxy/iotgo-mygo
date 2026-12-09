@@ -13,12 +13,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MiniPlayerOptions tune a MiniPlayer.
+// MiniPlayerOptions 调整 MiniPlayer。
 type MiniPlayerOptions struct {
 	Play, Pause string
 }
 
-// MiniPlayer is a floating play bar with progress.
+// MiniPlayer 是floating play bar with progress。
 func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPlayerOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || playing == nil || math.IsNaN(float64(progress)) || progress < 0 || progress > 1 {

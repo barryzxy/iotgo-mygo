@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VerticalTabsOptions tune VerticalTabs.
+// VerticalTabsOptions 调整 VerticalTabs。
 type VerticalTabsOptions struct {
 	Placement TabPlacement
 	Justify   TabJustify

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ConfirmDialogOptions tune a ConfirmDialog.
+// ConfirmDialogOptions 调整 ConfirmDialog。
 type ConfirmDialogOptions struct {
 	Cancel, Confirm string
 	// Confirmed runs as the confirm button is clicked, before the dialog

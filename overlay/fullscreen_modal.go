@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FullscreenModalOptions tune a FullscreenModal.
+// FullscreenModalOptions 调整 FullscreenModal。
 type FullscreenModalOptions struct {
-	// Close names the close button.
+	// Close 是 close button 的文案。
 	Close string
 }
 

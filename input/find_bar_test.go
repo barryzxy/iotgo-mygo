@@ -58,7 +58,7 @@ func TestFindBarNoMatches(t *testing.T) {
 		FindBar(open, query, func() int { return strings.Count(hay, query.Get()) }, current, FindBarOptions{})
 	}, 420, 120)
 	tt.Frame()
-	// Nothing is asked for, so nothing is counted, even though an empty string
+	// Nothing 是asked for, so nothing is counted, even though an empty string。
 	// stands inside every text.
 	if tt.HasText("No matches") || tt.HasText("1 of 7") {
 		t.Fatalf("texts %q with an empty query", tt.Texts())

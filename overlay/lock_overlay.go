@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LockOverlayOptions tune a LockOverlay.
+// LockOverlayOptions 调整 LockOverlay。
 type LockOverlayOptions struct {
 	Text, Unlock string
 }

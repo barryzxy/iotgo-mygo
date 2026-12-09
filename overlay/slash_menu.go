@@ -6,9 +6,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SlashMenuOptions tune a SlashMenu.
+// SlashMenuOptions 调整 SlashMenu。
 type SlashMenuOptions struct {
-	// Empty shows when no command matches.
+	// Empty 在无命令匹配时显示。
 	Empty string
 }
 

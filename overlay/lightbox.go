@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LightboxOptions tune a Lightbox.
+// LightboxOptions 调整 Lightbox。
 type LightboxOptions struct {
 	Back, Forth, Close string
 }

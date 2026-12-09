@@ -31,9 +31,9 @@ func TestFooterNav(t *testing.T) {
 	picked := [2]int{-1, -1}
 	gs := []LinkGroup{{"Product", []string{"Pricing"}}, {"Company", []string{"About", "Careers"}}}
 	tt := ui.NewTester(func() { FooterNav("Footer", gs, &picked) }, 600, 300)
-	// 1.0 skips enter poses on the first painted frame (an app does not
-	// fade in its initial content), so the arrival animation is only
-	// observable on a later reveal; assert the columns rendered.
+	// 1.0 跳过在第一个绘制的帧上输入姿势（应用程序不
+	// 淡入其初始内容），因此到达动画只是
+	// 可以在稍后的揭示中观察到；断言呈现的列。
 	if !tt.HasText("Careers") {
 		t.Errorf("the columns did not render: %q", tt.Texts())
 	}
@@ -89,8 +89,8 @@ func TestRelatedNav(t *testing.T) {
 	cues(t, before, sound.Tap)
 }
 
-// pages routes /inbox and /sent to titled text. View runs it once per page, so
-// the Match switch is the documented way to tell pages apart.
+// 页面路由 /inbox 和 /sent 到标题文本。 View 每页运行一次，所以
+// 匹配开关是区分页面的有记录的方法。
 func pages(rt *ui.Route) {
 	switch {
 	case rt.Match("/inbox"):
@@ -130,8 +130,8 @@ func TestRecentNav(t *testing.T) {
 	cues(t, before, sound.Tap, sound.Tap, sound.Open, sound.Tap)
 	shut := countText(tt, "Inbox")
 	click(t, tt, "Recent pages")
-	// One row per page, even one seen twice: in 1.0 a row reports one name
-	// (its label and its text are the same node), so a second row would show
+	// 每页一行，甚至出现两次：在 1.0 中，一行报告一个名称
+	// （它的标签和文本是同一个节点），所以第二行将显示
 	// two.
 	if n := countText(tt, "Inbox") - shut; n != 1 {
 		t.Errorf("a page seen twice should be one row: %q", tt.Texts())
@@ -139,7 +139,7 @@ func TestRecentNav(t *testing.T) {
 	panics(t, "no open", func() { render(func() { RecentNav("x", ui.NewRouter("/"), nil, RecentNavOptions{}) }) })
 }
 
-// countText counts entries equal to s.
+// countText 计数等于 s 的条目。
 func countText(tt *ui.Tester, s string) int {
 	n := 0
 	for _, x := range tt.Texts() {

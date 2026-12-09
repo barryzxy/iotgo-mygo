@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TextAreaOptions tune a TextArea.
+// TextAreaOptions 调整 TextArea。
 type TextAreaOptions struct {
 	// MinLines and MaxLines bound height; zero is 3-8.
 	MinLines, MaxLines int

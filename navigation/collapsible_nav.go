@@ -9,15 +9,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CollapsibleNavOptions tune a CollapsibleNav.
+// CollapsibleNavOptions 调整 CollapsibleNav。
 type CollapsibleNavOptions struct {
-	// Collapse and Expand name the toggle button.
+	// Collapse 与 Expand 是折叠按钮文案。
 	Collapse, Expand string
 }
 
-// CollapsibleNav folds a side nav to icons. The open flag lives in a signal
-// mirroring the host *bool; one spring (ui.AnimateTo) drives both the column width
-// and the labels' fade, so collapsing animates without a per-frame rebuild.
+// CollapsibleNav 把侧栏收成图标。open 存在 signal
+// 镜像宿主 *bool；单一 ui.AnimateTo spring 同时驱动列宽
+// 与标签淡出，折叠动画无需逐帧重建。
 func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o CollapsibleNavOptions) ui.Element {
 	items("CollapsibleNav", label, list, active)
 	if open == nil {

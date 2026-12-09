@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RichTooltip is a fading tooltip with title and text.
+// RichTooltip 是fading tooltip with title and text。
 //
 // The title may be empty, leaving a one-line tip: what an icon button's
 // explanation usually is, with no heading repeating the label. Text must

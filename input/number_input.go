@@ -12,16 +12,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NumberInputOptions tune a NumberInput.
+// NumberInputOptions 调整 NumberInput。
 type NumberInputOptions struct {
 	// Min, Max and Step bound what is typed and what an arrow moves by.
 	// A Max of zero reads as the hundred the other number fields stop at.
 	Min, Max, Step float64
 	// NoStepper drops the arrows, for a cell with no room for them.
 	NoStepper bool
-	// Placeholder is what an empty field shows; caller copy.
+	// Placeholder 是what an empty field shows；caller copy。
 	Placeholder string
-	// Suffix is a unit painted inside the box, after the number.
+	// Suffix 是unit painted inside the box, after the number。
 	// The ms of a wait, the percent of a share. It is caller copy
 	// and names nothing of its own: the value stays the number alone, so
 	// what is typed, stepped and written back is not the unit's business.

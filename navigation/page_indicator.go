@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PageIndicatorOptions tune a PageIndicator.
+// PageIndicatorOptions 调整 PageIndicator。
 type PageIndicatorOptions struct {
-	// Back and Forth name the arrows.
+	// 前后命名箭头。
 	Back, Forth string
 }
 
-// PageIndicator shows "3 / 10" between arrows; digits roll.
+// PageIndicator 在箭头之间显示“3 / 10”；数字滚动。
 func PageIndicator(label string, page *int, n int, o PageIndicatorOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || n < 1 || page == nil || !valid(*page, n) {

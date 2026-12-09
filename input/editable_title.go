@@ -2,13 +2,13 @@ package input
 
 import "github.com/egoist/mygo/ui"
 
-// EditableTitleOptions tune an EditableTitle.
+// EditableTitleOptions 调整 EditableTitle。
 type EditableTitleOptions struct {
 	// Placeholder shows while the title is empty.
 	Placeholder string
 }
 
-// EditableTitle is a heading-sized inline edit.
+// EditableTitle 是heading-sized inline edit。
 func EditableTitle(value *string, o EditableTitleOptions) ui.Element {
 	c := ui.Current()
 	if o.Placeholder == "" {

@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuickLinks is a grid of lifting icon tiles. A tile lifts and deepens its shadow
-// on hover: a wireHover signal feeds an animated value read through s.Y/s.Shadow
-// bindings, so it stays reactive after the one-pass view.
+// QuickLinks 是grid of lifting icon tiles. A tile lifts and deepens its shadow。
+// 悬停时：wireHover 信号提供通过 s.Y/s.Shadow 读取的动画值
+// bindings, so it stays reactive after the 单次构图.。
 func QuickLinks(label string, links []NavItem, picked *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(links) == 0 || picked == nil || *picked < -1 || *picked >= len(links) {

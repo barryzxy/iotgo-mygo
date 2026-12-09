@@ -11,12 +11,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SortMenuOptions tune a SortMenu.
+// SortMenuOptions 调整 SortMenu。
 type SortMenuOptions struct {
 	Ascending, Descending string
 }
 
-// SortMenu picks a sort key and direction; the arrow turns.
+// SortMenu 选择排序键和方向；箭头转动。
 func SortMenu(label string, keys []string, key *int, desc, open *bool, o SortMenuOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(keys) == 0 || key == nil || desc == nil || open == nil || !valid(*key, len(keys)) {

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Combobox is a styled combobox with a scaling popup.
+// Combobox 是styled combobox with a scaling popup。
 func Combobox(label string, selected *string, options []string) ui.Element {
 	c := ui.Current()
 	if selected == nil || !slices.Contains(options, *selected) {

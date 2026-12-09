@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Sitemap is a nested page list fading in.
+// Sitemap 是nested page list fading in。
 func Sitemap(label string, list []Node, picked *string) ui.Element {
 	c := ui.Current()
 	if label == "" || len(list) == 0 || picked == nil {

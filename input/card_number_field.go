@@ -11,9 +11,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CardNumberFieldOptions tune a CardNumberField.
+// CardNumberFieldOptions 调整 CardNumberField。
 type CardNumberFieldOptions struct {
-	// Label is caller copy.
+	// Label 是caller copy。
 	Label string
 }
 

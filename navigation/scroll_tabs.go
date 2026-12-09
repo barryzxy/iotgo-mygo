@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ScrollTabsOptions tune ScrollTabs.
+// ScrollTabsOptions 调整 ScrollTabs。
 type ScrollTabsOptions struct {
-	// Back and Forth name the arrow buttons.
+	// Back 和 Forth 命名箭头按钮。
 	Back, Forth string
 }
 
-// ScrollTabs are overflowing tabs with arrow buttons.
+// ScrollTab 是带有箭头按钮的溢出选项卡。
 func ScrollTabs(label string, names []string, active *int, o ScrollTabsOptions) (root, back, forth ui.Element) {
 	c := ui.Current()
 	tabs("ScrollTabs", label, names, active)
@@ -25,10 +25,10 @@ func ScrollTabs(label string, names []string, active *int, o ScrollTabsOptions) 
 	root = ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(1)))
 	st := ui.NewScrollState()
 	step := t.Space(40)
-	// An arrow is disabled at its own end of the strip and lights on hover;
+	// 箭头在其自己的条带末端被禁用，并在悬停时亮起；
 	// both
-	// read live state through a function so the buttons grey out and glow as the
-	// strip scrolls, without the view rerunning.
+	// 通过函数读取实时状态，使按钮变灰并随着
+	// 条带滚动，而不重新运行视图。
 	arrow := func(name, glyph string, off func() bool) ui.Element {
 		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
 		hot := wireHover(b)

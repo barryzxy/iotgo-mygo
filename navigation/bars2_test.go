@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// bare reports whether label's center shows the page.
+// bare 报告 label 中心是否露出页面。
 func bare(t *testing.T, tt *ui.Tester, label string) bool {
 	t.Helper()
 	r, bg := find(t, tt, label), ui.LightTheme().Background
@@ -86,7 +86,7 @@ func TestPageIndicator(t *testing.T) {
 	panics(t, "page past the end", func() { render(func() { p := 10; PageIndicator("x", &p, 10, PageIndicatorOptions{}) }) })
 }
 
-// scrolled builds a tall scroll tracked by st beside extra.
+// scrolled 在 extra 旁建由 st 跟踪的高滚动区。
 func scrolled(st *ui.ScrollState, extra func()) func() {
 	return func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
@@ -109,8 +109,8 @@ func TestToTop(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Back to top")
 	settles(t, tt, "back up")
-	// The facade owns the scroll-up action, so the test reads its effect rather
-	// than wiring an OnClick that would replace the facade's kit.Click.
+	// 门面拥有上滚动作，测试读其效果而非
+	// 接会顶替门面 kit.Click 的 OnClick。
 	if st.Y() != 0 {
 		t.Errorf("y %v", st.Y())
 	}
@@ -212,8 +212,8 @@ func TestTabBarBadges(t *testing.T) {
 		t.Errorf("active %d", active)
 	}
 	settles(t, tt, "picked")
-	// The digits roll through a content transition, which draws without asking
-	// for frames, so the check is the number that lands, not Animating.
+	// 数字经 content transition 翻动，绘制时不索要
+	// 帧，故断言落定的数字而非 Animating。
 	counts.Set([]int{3, 13})
 	tt.Frame()
 	if !tt.HasText("13") {

@@ -7,9 +7,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Navbar is a brand, links and actions; the underline slides. Selection lives in
-// a signal mirroring *active, so a ui.Dynamic re-runs the keyed links and the
-// underline glides instead of the old per-frame shown/Hovered poll.
+// Navbar 是brand, links and actions; the underline slides. Selection lives in。
+// 信号镜像*活动，因此 ui.Dynamic 重新运行键控链接和
+// 下划线滑动而不是旧的每帧显示/悬停民意调查。
 func Navbar(brand string, links []string, active *int, actions func()) ui.Element {
 	c := ui.Current()
 	if brand == "" || len(links) == 0 || active == nil || !valid(*active, len(links)) {

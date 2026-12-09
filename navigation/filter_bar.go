@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FilterBarOptions tune a FilterBar.
+// FilterBarOptions 调整 FilterBar。
 type FilterBarOptions struct {
-	// Clear names the clear-all button.
+	// Clear 是清空全部按钮文案。
 	Clear string
 }
 
-// FilterBar is filter chips with a clear-all.
+// FilterBar 是带清空全部的筛选 chip。
 func FilterBar(label string, options []string, selected *[]string, o FilterBarOptions) ui.Element {
 	c := ui.Current()
 	if selected == nil {
@@ -26,9 +26,9 @@ func FilterBar(label string, options []string, selected *[]string, o FilterBarOp
 	def(&o.Clear, "Clear all")
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
-	// FilterChips keeps its own chip signals and reports through OnChange, so
-	// the clear button follows a flag set there: the view runs once, and a
-	// bare len of *selected would be the count at build time for good.
+	// FilterChips 自持 chip signal 并经 OnChange 上报，
+	// 清空按钮跟那里的标志：视图只跑一趟，裸
+	// len(*selected) 只是构建时的计数。
 	any := ui.NewSignal(len(*selected) > 0)
 	return root.Children(func() {
 		choice.FilterChips(label, options, selected).OnChange(func() {

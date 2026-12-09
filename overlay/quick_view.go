@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuickViewOptions tune a QuickView.
+// QuickViewOptions 调整 QuickView。
 type QuickViewOptions struct {
-	// Close names the close button.
+	// Close 是 close button 的文案。
 	Close string
 }
 
-// QuickView is a preview card scaling up over its anchor.
+// QuickView 是preview card scaling up over its anchor。
 func QuickView(anchor ui.Element, title string, open *bool, o QuickViewOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

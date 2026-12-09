@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IBANFieldOptions tune an IBANField.
+// IBANFieldOptions 调整 IBANField。
 type IBANFieldOptions struct {
 	// Label and Error are caller copy.
 	Label, Error string
@@ -82,7 +82,7 @@ func ibanClean(s string) string {
 
 func ibanComplete(s string) bool { return len(ibanClean(s)) >= 8 }
 
-// ibanValid checks an IBAN's mod-97 checksum.
+// ibanValid 检查 an IBAN's mod-97 checksum。
 func ibanValid(s string) bool {
 	clean := ibanClean(s)
 	if len(clean) < 4 || len(clean) > 34 {

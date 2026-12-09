@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IconToolbar is groups of icon buttons with tooltips.
+// IconToolbar 是带工具提示的图标按钮组。
 func IconToolbar(label string, groups [][]NavItem, used *[2]int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(groups) == 0 || used == nil {
@@ -38,7 +38,7 @@ func IconToolbar(label string, groups [][]NavItem, used *[2]int) ui.Element {
 				ui.Box().Style(s.Width(1), s.Height(t.Space(5)), s.Background(s.Palette.Border)).Key(fmt.Sprint("gap", g))
 			}
 			for i, tool := range tools {
-				// Hover fills via s.Hover + a color transition, not a Hovered() poll.
+				// 悬停填充用 s.Hover 加颜色过渡，非 Hovered() 轮询。
 				b := kit.Press(ui.ButtonBase().Label(tool.Label).Tooltip(tool.Label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius),
 					s.Background(s.Palette.SurfaceHover.Alpha(0)),
 					s.Hover(s.Background(s.Palette.SurfaceHover)),

@@ -8,9 +8,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CurrencyFieldOptions tune a CurrencyField.
+// CurrencyFieldOptions 调整 CurrencyField。
 type CurrencyFieldOptions struct {
-	// Currency is the visible symbol or code.
+	// Currency 是the visible symbol or code。
 	Currency string
 }
 

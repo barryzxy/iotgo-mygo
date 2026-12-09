@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RadialMenuOptions tune a RadialMenu.
+// RadialMenuOptions 调整 RadialMenu。
 type RadialMenuOptions struct {
-	// Stagger spaces the tools as they deal out, 0 to 70ms; 28ms when zero.
+	// 在处理工具时交错间隔 0 到 70 毫秒；零时 28 毫秒。
 	Stagger time.Duration
-	// Radius is the fan reach, 44 to 104; 68 when zero.
+	// Radius 是the fan reach, 44 to 104；68 when zero。
 	Radius float32
-	// OnPick runs with the index of the tool just picked.
+	// OnPick 使用刚刚选取的工具的索引运行。
 	OnPick func(i int)
 }
 
@@ -27,20 +27,20 @@ const (
 	radialMenuTool   = 44
 )
 
-// clampf keeps v inside lo and hi.
+// Clipf 将 v 保持在 lo 和 hi 内。
 func clampf(v, lo, hi float32) float32 {
 	return min(max(v, lo), hi)
 }
 
-// RadialMenu tucks tools behind one round button. Pressing the button turns
-// the plus into a cross and deals the tools out in a half circle; picking
-// one tool marks it and folds the fan away.
+// RadialMenu 将工具隐藏在一个圆形按钮后面。按下按钮即可转动
+// 加号变成十字形，并将工具排列成半圆；采摘
+// 一个工具可以标记它并将风扇折叠起来。
 //
-// In 1.0 the fold lives in signals (open, selected) and each tool's deal-out in
-// a persistent ui.Animated. The tools are built only while open (ui.Show), so a
-// folded fan leaks no tool labels; their travel, scale and fade are func bindings
-// reading that animated, which the window follows at paint and asks frames for
-// while it moves. Per-tool Animation.Delay is the stagger.
+// 1.0 中 the fold lives in signals (open, selected) and each tool's deal-out in
+// 持久的 ui.Animated。这些工具仅在打开（ui.Show）时构建，因此
+// 折叠扇漏气无工具标签；它们的行进、缩放和淡入淡出是 func 绑定
+// 读取该动画，窗口在绘制时跟随该动画并请求帧
+// 当它移动时。每个工具的 Animation.Delay 是交错的。
 func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 	c := ui.Current()
 	if len(items) < 2 || len(items) > 6 {
@@ -68,7 +68,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 	cx, cy := size/2, size/2
 	n := len(items)
 
-	// One deal-out spring per tool, delayed by its index so they cascade.
+	// 每个工具都有一个处理弹簧，由其索引延迟，因此它们级联。
 	outs := make([]*ui.Animated, n)
 	hovers := make([]*ui.Signal[bool], n)
 	for i := range outs {
@@ -78,7 +78,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 		})
 		hovers[i] = ui.NewSignal(false)
 	}
-	// hoverAmt smooths a tool's hover bump unless the desktop asks for less motion.
+	// hrefAmt 可以平滑工具的悬停凹凸，除非桌面要求减少运动。
 	hoverAmt := func(i int) func() float32 { return func() float32 { return unit(hovers[i].Get()) } }
 	if !ui.Untrack(c.Preferences).ReduceMotion {
 		amt := make([]*ui.Animated, n)
@@ -112,7 +112,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 				dy := -float32(math.Sin(a)) * o.Radius
 				k := outs[i].Get
 				hv := hoverAmt(i)
-				// A tool is a round button so it takes focus and clicks.
+				// 工具是一个圆形按钮，因此需要焦点并单击。
 				tool := kit.Press(ui.ButtonBase().Key(i).Label(items[i].Label).Tooltip(items[i].Label))
 				tool.OnHover(hovers[i].Set)
 				tool.Style(

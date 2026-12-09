@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MentionMenuOptions tune a MentionMenu.
+// MentionMenuOptions 调整 MentionMenu。
 type MentionMenuOptions struct {
 	// Empty shows when no one matches.
 	Empty string

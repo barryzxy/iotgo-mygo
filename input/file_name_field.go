@@ -8,9 +8,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FileNameFieldOptions tune a FileNameField.
+// FileNameFieldOptions 调整 FileNameField。
 type FileNameFieldOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ActionSheetOptions tune an ActionSheet.
+// ActionSheetOptions 调整 ActionSheet。
 type ActionSheetOptions struct {
 	Cancel string
 }
 
-// ActionSheet is a bottom list of actions with Cancel.
+// ActionSheet 是bottom list of actions with Cancel。
 func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o ActionSheetOptions) ui.Element {
 	c := ui.Current()
 	items("ActionSheet", title, actions, chosen)

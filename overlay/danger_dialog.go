@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DangerDialogOptions tune a DangerDialog.
+// DangerDialogOptions 调整 DangerDialog。
 type DangerDialogOptions struct {
 	Cancel, Confirm string
 	// Confirmed runs as the confirm button is clicked, before the dialog

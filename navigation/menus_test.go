@@ -11,7 +11,7 @@ import (
 
 var heads = []string{"Intro", "Setup", "Usage", "Notes"}
 
-// body is a tall section with a unique marker text.
+// 正文是一个较高的部分，带有独特的标记文本。
 func body() func(i int) {
 	return func(i int) { ui.Box().Style(s.Height(260)).Children(func() { ui.Textf("Body %d", i) }) }
 }

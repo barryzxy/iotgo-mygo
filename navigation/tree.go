@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Node is a labeled destination; nil Children makes a leaf.
+// Node 是labeled destination; nil Children makes a leaf。
 type Node struct {
 	Label    string
 	Children []Node
 }
 
-// nodes checks labels: present, slash-free, unique among siblings.
+// nodes 检查 labels: present, slash-free, unique among siblings。
 func nodes(component string, list []Node) {
 	seen := map[string]bool{}
 	for _, n := range list {

@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SearchFieldOptions tune a SearchField.
+// SearchFieldOptions 调整 SearchField。
 type SearchFieldOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuantityInputOptions tune a QuantityInput.
+// QuantityInputOptions 调整 QuantityInput。
 type QuantityInputOptions struct {
 	// Min and Max bound the quantity.
 	Min, Max int
 }
 
-// QuantityInput is minus, a rolling value and plus.
+// QuantityInput 是minus, a rolling value and plus。
 func QuantityInput(label string, value *int, o QuantityInputOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

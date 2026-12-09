@@ -14,17 +14,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PaginationOptions tune a Pagination.
+// PaginationOptions 调整 Pagination。
 type PaginationOptions struct {
-	// Prev, Next name arrows; Page names a page.
+	// 上一个、下一个名称箭头；页面命名一个页面。
 	Prev, Next, Page string
 }
 
-// Pagination lists pages with gaps; the current pops.
+// 分页列出有间隙的页面；当前的流行音乐。
 //
-// In 1.0 the page is a signal mirroring *page; the slot row is redrawn with
-// ui.Dynamic because which pages show depends on the current one, and each
-// button's tint/check reads the signal through a binding.
+// 1.0 中 the page is a signal mirroring *page; the slot row is redrawn with
+// ui.Dynamic 因为显示哪些页面取决于当前页面，并且每个页面
+// 按钮的色调/检查通过绑定读取信号。
 func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || page == nil || pages < 1 || *page < 1 || *page > pages {
@@ -47,8 +47,8 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 				to(p)
 			}
 		})
-		// Which pages show (and where the gaps fall) depends on the current one,
-		// so the run of buttons is redrawn whenever the page signal moves.
+		// 显示哪些页面（以及空白在哪里）取决于当前页面，
+		// 因此，只要页面信号移动，按钮的运行就会重新绘制。
 		ui.Dynamic(func() {
 			for n, p := range slots(sel.Get(), pages) {
 				if p == 0 {
@@ -57,8 +57,8 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 				}
 				on := func() bool { return sel.Get() == p }
 				b := pageButton(fmt.Sprintf(o.Page, p), "", on, nil).Checked(on).Key(p)
-				// The current page springs in; on a redraw only the page that just
-				// became current is built with a pop, the rest stay put.
+				// 当前页面弹出；仅重绘刚刚的页面
+				// 流行是用流行音乐建造的，其余的保持原样。
 				if p == sel.Peek() {
 					pop(b)
 				}
@@ -78,9 +78,9 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 	})
 }
 
-// pageButton is a square page or arrow button. on/off are bindings so the tint
-// and the disabled look follow the current page after the single build pass;
-// hover darkens via a tracked signal instead of polling Hovered().
+// pageButton 是一个方形页面或箭头按钮。开/关是绑定，因此色调
+// 在单个构建过程之后，禁用的外观将跟随当前页面；
+// hover darkens via a tracked signal 而非轮询 Hovered().。
 func pageButton(name, glyph string, on, off func() bool) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
@@ -112,7 +112,7 @@ func pageButton(name, glyph string, on, off func() bool) ui.Element {
 	return b
 }
 
-// slots lists pages around page; 0 is a gap.
+// 槽列出页面周围的页面； 0 是一个间隙。
 func slots(page, pages int) []int {
 	keep := []int{1, pages, page - 1, page, page + 1}
 	if page <= 4 {

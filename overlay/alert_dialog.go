@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AlertDialogOptions tune an AlertDialog.
+// AlertDialogOptions 调整 AlertDialog。
 type AlertDialogOptions struct {
 	// Buttons lists the actions, left to right; "OK" when empty.
 	Buttons []string

@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TourStep is one stop of a Tour.
+// TourStep 是one stop of a Tour。
 type TourStep struct{ Title, Text string }
 
-// TourOptions tune a Tour.
+// TourOptions 调整 Tour。
 type TourOptions struct {
 	Back, Next, Done string
 }

@@ -2,7 +2,7 @@ package overlay
 
 import "github.com/egoist/mygo/ui"
 
-// MenuState is an anchored menu's open flag, held by the host instead of being
+// MenuState 是anchored menu's open flag, held by the host instead of being。
 // made beside the menu on every build.
 //
 // 1.0 的视图只装配一轮：一块会变的内容靠 ui.DynamicOn 推一层代号重来，重来那一块里
@@ -15,7 +15,7 @@ type MenuState struct {
 	open bool
 }
 
-// Open reports whether the menu is shown.
+// Open 报告是否 the menu is shown。
 func (m *MenuState) Open() bool { return m.open }
 
 // Close puts the menu down: a page change takes what the menu hangs from away,

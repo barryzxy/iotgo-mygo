@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ToTopOptions tune a ToTop.
+// ToTopOptions 调整 ToTop。
 type ToTopOptions struct {
-	// After is how far down the button appears.
+	// After 是how far down the button appears。
 	After float32
 }
 

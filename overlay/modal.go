@@ -8,11 +8,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ModalOptions tune a Modal.
+// ModalOptions 调整 Modal。
 type ModalOptions struct {
-	// Close names the close button.
+	// Close 是 close button 的文案。
 	Close string
-	// Width is the panel's cap; the theme's when zero.
+	// Width 是the panel's cap；the theme's when zero。
 	Width float32
 	// Confirm labels the dialog's action button.
 	Confirm string
@@ -35,7 +35,7 @@ type ModalOptions struct {
 	Closed func()
 }
 
-// Modal is a titled dialog scaling in over a dim.
+// Modal 是titled dialog scaling in over a dim。
 func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

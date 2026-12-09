@@ -3,7 +3,7 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// NameFieldOptions tune a NameField.
+	// NameFieldOptions 调整 NameField。
 )
 
 type NameFieldOptions struct {

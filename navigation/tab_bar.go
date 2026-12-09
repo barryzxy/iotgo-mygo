@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TabLook is how a bar marks the tab in hand.
+// TabLook 是how a bar marks the tab in hand。
 type TabLook uint8
 
 // Tab looks, in the order the engine keeps them.
@@ -23,13 +23,13 @@ type TabSize uint8
 
 // Tab sizes, in the order the engine keeps them.
 const (
-	// TabSizeMedium is the bar's own scale.
+	// TabSizeMedium 是the bar's own scale。
 	TabSizeMedium TabSize = iota
 	TabSizeSmall
 	TabSizeLarge
 )
 
-// TabOverflow is a bar's policy for tabs that overflow.
+// TabOverflow 是bar's policy for tabs that overflow。
 type TabOverflow uint8
 
 // Overflow policies, in the order the engine keeps them.
@@ -40,15 +40,15 @@ const (
 	TabOverflowNone
 )
 
-// TabItem is one tab of a bar.
+// TabItem 是one tab of a bar。
 type TabItem struct {
-	// Label names the tab and is its accessible name.
+	// Label 是 tab and is its accessible name 的文案。
 	Label string
-	// Icon is a kebab icon name before the label.
+	// Icon 是kebab icon name before the label。
 	Icon string
 	// Badge counts beside the label.
 	Badge string
-	// Tooltip is the hover text; Label when blank.
+	// Tooltip 是the hover text；Label when blank。
 	Tooltip string
 	// Disabled keeps the tab out of reach.
 	Disabled bool
@@ -58,15 +58,15 @@ type TabItem struct {
 
 // TabBarOptions tune a TabBar; zero values are the plain bar.
 type TabBarOptions struct {
-	// Label is the tablist's accessible name; blank leaves it unnamed.
+	// Label 是the tablist's accessible name；blank leaves it unnamed。
 	Label string
 	// Look chooses how the chosen tab is marked.
 	Look TabLook
-	// Placement is the edge the bar runs along.
+	// Placement 是the edge the bar runs along。
 	Placement TabPlacement
 	// Justify spreads the tabs along the bar.
 	Justify TabJustify
-	// Overflow is the policy for tabs that do not fit.
+	// Overflow 是the policy for tabs，do not fit。
 	Overflow TabOverflow
 	// Size scales padding and glyphs.
 	Size TabSize
@@ -94,7 +94,7 @@ type TabBarOptions struct {
 	Prefix, Suffix func()
 	// Leading and Trailing flank one tab.
 	Leading, Trailing func(i int, size float32)
-	// Menu is a tab's context menu.
+	// Menu 是tab's context menu。
 	Menu func(i int) func(*ui.Menu)
 	// BeforeLeave vetoes a switch the user asked for.
 	BeforeLeave func(from, to int) bool

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ListFieldOptions tune a ListField.
+// ListFieldOptions 调整 ListField。
 type ListFieldOptions struct {
 	// Add and Item are caller copy.
 	Add, Item string

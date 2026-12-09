@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PortFieldOptions tune a PortField.
+// PortFieldOptions 调整 PortField。
 type PortFieldOptions struct {
 	// Label and Error are caller copy.
 	Label, Error string

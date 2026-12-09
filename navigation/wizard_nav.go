@@ -10,12 +10,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WizardNavOptions tune a WizardNav.
+// WizardNavOptions 调整 WizardNav。
 type WizardNavOptions struct {
 	Back, Next, Finish string
 }
 
-// WizardNav is back, step dots and next or finish.
+// WizardNav 是back, step dots and next or finish。
 func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish ui.Element) {
 	c := ui.Current()
 	if label == "" || n < 2 || step == nil || !valid(*step, n) {

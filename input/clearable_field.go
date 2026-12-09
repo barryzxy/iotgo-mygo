@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ClearableFieldOptions tune a ClearableField.
+// ClearableFieldOptions 调整 ClearableField。
 type ClearableFieldOptions struct {
 	// Placeholder and Clear label the field and action.
 	Placeholder, Clear string

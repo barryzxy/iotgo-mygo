@@ -12,11 +12,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Steps are numbered steps joined by filling lines.
+// 台阶是由填充线连接的编号台阶。
 //
-// In 1.0 the current step is a signal mirroring *current; every colour, fill and
-// check reads it through a binding so picking a step re-tints in place, and the
-// done/number swap uses ui.Show instead of a build-time if.
+// 1.0 中 the current step is a signal mirroring *current; every colour, fill and
+// 检查通过绑定读取它，因此选择一个步骤重新着色到位，并且
+// 完成/数字交换使用 ui.Show 而不是构建时 if。
 func Steps(label string, steps []string, current *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(steps) < 2 || current == nil || !valid(*current, len(steps)) {

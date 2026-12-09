@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StepDialogOptions tune a StepDialog.
+// StepDialogOptions 调整 StepDialog。
 type StepDialogOptions struct {
 	Back, Next, Done string
 	// Count formats the step and total.

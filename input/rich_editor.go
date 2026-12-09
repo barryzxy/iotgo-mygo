@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui/richtext"
 )
 
-// RichEditor is a rich text editor with a styled toolbar.
+// RichEditor 是rich text editor with a styled toolbar。
 func RichEditor(doc *richtext.Document) ui.Element {
 	c := ui.Current()
 	if doc == nil {

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// URLFieldOptions tune a URLField.
+// URLFieldOptions 调整 URLField。
 type URLFieldOptions struct {
 	// Scheme, Placeholder and Error are caller copy.
 	Scheme, Placeholder, Error string

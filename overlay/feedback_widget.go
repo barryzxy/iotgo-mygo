@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FeedbackWidgetOptions tune a FeedbackWidget.
+// FeedbackWidgetOptions 调整 FeedbackWidget。
 type FeedbackWidgetOptions struct {
 	Label, Title, Placeholder, Send string
 	// OnSend runs as the user sends, with what the field holds, before the
@@ -20,7 +20,7 @@ type FeedbackWidgetOptions struct {
 	OnSend func(text string)
 }
 
-// FeedbackWidget is a round button opening a form.
+// FeedbackWidget 是round button opening a form。
 func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, send ui.Element) {
 	c := ui.Current()
 	if text == nil || open == nil {

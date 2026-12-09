@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ShareTarget is a label and Lucide icon.
+// ShareTarget 是label and Lucide icon。
 type ShareTarget struct{ Label, Icon string }
 
-// ShareSheetOptions tune a ShareSheet.
+// ShareSheetOptions 调整 ShareSheet。
 type ShareSheetOptions struct {
 	Copy, Copied string
 }

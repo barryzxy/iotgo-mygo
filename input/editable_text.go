@@ -79,7 +79,7 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 	})
 }
 
-// EditableTextOptions tune an EditableText.
+// EditableTextOptions 调整 EditableText。
 type EditableTextOptions struct {
 	// Placeholder shows while the value is empty.
 	Placeholder string

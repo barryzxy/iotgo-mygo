@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CommanderOptions tune a Commander.
+// CommanderOptions 调整 Commander。
 type CommanderOptions struct {
-	// Empty shows when no command matches.
+	// Empty 在无命令匹配时显示。
 	Empty string
 }
 
-// Commander is a searchable command list; the highlight slides.
+// Commander 是可搜命令列表；高亮会滑动。
 func Commander(label string, commands []string, chosen *int, o CommanderOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(commands) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(commands) {
@@ -30,8 +30,8 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 	query := ui.NewSignal("")
 	hi := ui.NewSignal(0)
 	id := root.ID()
-	// current holds the matches from the last redraw so the search field's
-	// shortcuts and submit can act on them after the view has run its once pass.
+	// current 保存上次重绘的匹配，供搜索框
+	// 快捷键与提交在单次构图后仍能作用。
 	var current []int
 	choose := func(i int) {
 		*chosen = i
@@ -49,8 +49,8 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 		})
 		field.OnShortcut(0, ui.KeyDown, func() { hi.Set(min(hi.Peek()+1, len(current)-1)) })
 		field.OnShortcut(0, ui.KeyUp, func() { hi.Set(max(hi.Peek()-1, 0)) })
-		// The rows follow the query and the highlight: this block re-runs when
-		// either moves, so the accent slides between rows via the match on root.
+		// 行随查询与高亮变化：本块在二者
+		// 移动时重跑，强调色经 root 的 match 在行间滑动。
 		ui.Dynamic(func() {
 			q := strings.ToLower(strings.TrimSpace(query.Get()))
 			current = current[:0]
@@ -72,7 +72,7 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 						return ui.Box().Style(s.Width(s.Fill), s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(commands[i]).Style(s.SingleLine(true)) })
 					})
 				})
-				// Only a pointer arriving takes the highlight.
+				// 仅指针进入才拿高亮。
 				b.OnHover(func(in bool) {
 					if in {
 						hi.Set(n)

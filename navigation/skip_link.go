@@ -9,20 +9,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SkipLink opens while focused and moves focus to target.
+// SkipLink 在聚焦时打开并将焦点移至目标。
 //
-// In 1.0 the focus target is a *ui.Element the caller keeps via .Ref, and the
-// reveal is driven by an OnFocus signal feeding an animated height. The link
-// carries the animated height itself (not just a clipping bar) because a tester
-// reads an element's shown box, which an ancestor's clip does not shrink: a
-// zero-height link is the collapsed state the accessibility check looks for.
+// 1.0 中 the focus target is a *ui.Element the caller keeps via .Ref, and the
+// 显示由提供动画高度的 OnFocus 信号驱动。链接
+// 携带动画高度本身（不仅仅是剪切条），因为测试人员
+// 读取元素的显示框，祖先的剪辑不会缩小：a
+// 零高度链接是可访问性检查寻找的折叠状态。
 func SkipLink(label string, target *ui.Element) (link ui.Element) {
 	c := ui.Current()
 	if label == "" || target == nil {
 		panic(fmt.Sprintf("navigation: SkipLink %q needs a label and a target", label))
 	}
 	t := ui.Untrack(c.Theme)
-	// In flow: Tab reaches absolute elements last.
+	// 在流程中：Tab 最后到达绝对元素。
 	bar := ui.Box().Style(s.Width(s.Fill), s.Overflow(s.Clip))
 	focused := ui.NewSignal(false)
 	k := ui.AnimateTo(func() float32 { return unit(focused.Get()) }, ui.Snappy)

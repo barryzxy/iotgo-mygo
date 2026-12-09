@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PasswordFieldOptions tune a PasswordField.
+// PasswordFieldOptions 调整 PasswordField。
 type PasswordFieldOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

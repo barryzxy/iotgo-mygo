@@ -11,12 +11,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CoachmarkOptions tune a Coachmark.
+// CoachmarkOptions 调整 Coachmark。
 type CoachmarkOptions struct {
 	GotIt string
 }
 
-// Coachmark is one tip at a pulsing anchor.
+// Coachmark 是one tip at a pulsing anchor。
 func Coachmark(anchor ui.Element, title, text string, open *bool, o CoachmarkOptions) ui.Element {
 	if title == "" || open == nil {
 		panic(fmt.Sprintf("overlay: Coachmark %q needs open", title))

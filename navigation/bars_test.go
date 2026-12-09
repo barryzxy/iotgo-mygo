@@ -32,8 +32,8 @@ func TestTopBar(t *testing.T) {
 	var back ui.Element
 	tt := ui.NewTester(func() {
 		_, back = TopBar("Inbox", TopBarOptions{}, nil)
-		// OnClick replaces, so a host that wires its own action re-states the tap
-		// cue with kit.Click rather than losing the button's sound.
+		// OnClick 会顶替，宿主若自接动作须用 kit.Click
+		// 重申点按提示，以免丢掉按钮音效。
 		kit.Click(back, sound.Tap, func() { backs++ })
 	}, 500, 100)
 	before := baseline()
@@ -43,8 +43,8 @@ func TestTopBar(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	settles(t, tt, "TopBar")
-	// TopBar takes the title as a value, so it renders once; the cross-fade shows
-	// on the first paint rather than on a host re-write the view never re-reads.
+	// TopBar 按值接标题故只渲一次；交叉淡入在
+	// 首帧出现，而非宿主改写视图不重读时。
 	if !tt.HasText("Inbox") {
 		t.Errorf("title missing: %q", tt.Texts())
 	}

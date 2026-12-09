@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FloatingPanelOptions tune a FloatingPanel.
+// FloatingPanelOptions 调整 FloatingPanel。
 type FloatingPanelOptions struct {
 	Height float32
 }

@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PillTabsOptions tune PillTabs.
+// PillTabsOptions 调整 PillTabs。
 type PillTabsOptions struct {
 	Placement TabPlacement
 	Justify   TabJustify
@@ -16,7 +16,7 @@ type PillTabsOptions struct {
 	Trailing  func(i int, size float32)
 }
 
-// PillTabs are tabs whose pill slides to the chosen one.
+// PillTab 是一种将药丸滑至所选选项的选项卡。
 func PillTabs(label string, names []string, active *int, o PillTabsOptions) ui.Element {
 	tabs("PillTabs", label, names, active)
 	// Changed 在点击那一刻同步触发，日志直接写在回调里。

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IPFieldOptions tune an IPField.
+// IPFieldOptions 调整 IPField。
 type IPFieldOptions struct {
 	// Label, Placeholder and Error are caller copy.
 	Label, Placeholder, Error string
@@ -101,7 +101,7 @@ func formatIPv4(s string) string {
 	return strings.Join(parts, ".")
 }
 
-// validIPv4 checks all four octets' range.
+// validIPv4 检查 all four octets' range。
 func validIPv4(s string) bool {
 	parts := strings.Split(s, ".")
 	if len(parts) != 4 {

@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RenameDialogOptions tune a RenameDialog.
+// RenameDialogOptions 调整 RenameDialog。
 type RenameDialogOptions struct {
 	Label, Cancel, Save string
 	// Submitted runs when the draft landed in the host's name, on the

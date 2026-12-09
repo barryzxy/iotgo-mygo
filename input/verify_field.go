@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VerifyFieldOptions tune a VerifyField.
+// VerifyFieldOptions 调整 VerifyField。
 type VerifyFieldOptions struct {
 	// Placeholder, Send and Resend are copy; Countdown defaults to 3s.
 	Placeholder, Send, Resend string

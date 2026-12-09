@@ -13,9 +13,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SlugFieldOptions tune a SlugField.
+// SlugFieldOptions 调整 SlugField。
 type SlugFieldOptions struct {
-	// Label is caller copy.
+	// Label 是caller copy。
 	Label string
 }
 

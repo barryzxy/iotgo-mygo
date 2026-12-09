@@ -46,7 +46,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-// baseline fills Recent with Swipe, which navigation never plays.
+// baseline 用 Swipe 填满 Recent，navigation 从不播放。
 func baseline() []sound.Cue {
 	for range 32 {
 		sound.Play(sound.Swipe)

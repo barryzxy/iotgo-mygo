@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FooterNav is columns of links under titles.
+// FooterNav 是标题下的多列链接。
 func FooterNav(label string, gs []LinkGroup, picked *[2]int) ui.Element {
 	c := ui.Current()
 	groups("FooterNav", label, gs, picked)
@@ -20,7 +20,7 @@ func FooterNav(label string, gs []LinkGroup, picked *[2]int) ui.Element {
 			kit.Arrive(col, s.Transform{Y: t.Space(2)}, 0).Children(func() {
 				ui.Text(grp.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.SingleLine(true))
 				for i, l := range grp.Links {
-					// Hover tints via s.Hover + a color transition, not a per-frame Hovered() poll.
+					// 悬停用 s.Hover 加颜色过渡着色，非逐帧 Hovered() 轮询。
 					b := kit.Press(ui.ButtonBase().Label(l).Style(s.Radius(t.Radius),
 						s.TextColor(t.TextMuted),
 						s.Hover(s.TextColor(t.Text)),

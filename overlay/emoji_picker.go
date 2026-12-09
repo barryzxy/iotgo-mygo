@@ -10,21 +10,21 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Emoji is a character and its searchable name.
+// Emoji 是character and its searchable name。
 type Emoji struct{ Char, Name string }
 
-// EmojiGroup is a titled group of emoji.
+// EmojiGroup 是titled group of emoji。
 type EmojiGroup struct {
 	Title string
 	Emoji []Emoji
 }
 
-// EmojiPickerOptions tune an EmojiPicker.
+// EmojiPickerOptions 调整 EmojiPicker。
 type EmojiPickerOptions struct {
 	Empty string
 }
 
-// EmojiPicker is a searchable grid of emoji by group.
+// EmojiPicker 是searchable grid of emoji by group。
 func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPickerOptions) ui.Element {
 	if label == "" || len(groups) == 0 || chosen == nil {
 		panic(fmt.Sprintf("overlay: EmojiPicker %q needs groups and a choice", label))

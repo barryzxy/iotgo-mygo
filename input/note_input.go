@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NoteInput is a borderless text area with a fading placeholder.
+// NoteInput 是borderless text area with a fading placeholder。
 func NoteInput(value *string, placeholder string) ui.Element {
 	c := ui.Current()
 	if value == nil {

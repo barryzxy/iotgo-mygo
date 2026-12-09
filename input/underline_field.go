@@ -3,11 +3,11 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// UnderlineFieldOptions tune an UnderlineField.
+	// UnderlineFieldOptions 调整 UnderlineField。
 )
 
 type UnderlineFieldOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

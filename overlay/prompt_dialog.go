@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PromptDialogOptions tune a PromptDialog.
+// PromptDialogOptions 调整 PromptDialog。
 type PromptDialogOptions struct {
 	Label, Cancel, Submit string
 	// Submitted runs when the value landed in the host's pointer, on the

@@ -3,11 +3,11 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// FloatingLabelOptions tune a FloatingLabel.
+	// FloatingLabelOptions 调整 FloatingLabel。
 )
 
 type FloatingLabelOptions struct {
-	// Placeholder is used while the value is empty.
+	// Placeholder 是used while the value is empty。
 	Placeholder string
 }
 

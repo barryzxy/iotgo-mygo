@@ -15,7 +15,7 @@ import (
 // the English defaults, mirroring ui.FindBar. The library does not translate,
 // so a host passes T() output here and the bar reads in the window's language.
 type FindBarOptions struct {
-	// Placeholder is the query field's empty text (caller copy).
+	// Placeholder 是the query field's empty text (caller copy)。
 	Placeholder string
 	// Prev, Next and Done label the steppers and the close button.
 	Prev, Next, Done string
@@ -25,7 +25,7 @@ type FindBarOptions struct {
 	NoMatches string
 }
 
-// FindBar is the styled sibling of ui.FindBar: while open is true it draws a query
+// FindBar 是the styled sibling of ui.FindBar：while open is true it draws a query。
 // field, a match counter and previous/next/done buttons; when open is false it
 // paints nothing. The app owns the search: matches counts the matches of query,
 // which the bar follows, and the bar steps current, from 0, among them. Enter

@@ -52,7 +52,7 @@ func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	return sig
 }
 
-// finite reports whether v is finite.
+// finite 报告是否 v is finite。
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 // asciiDigits keeps only ASCII digits.

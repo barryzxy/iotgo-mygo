@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TopSheetOptions tune a TopSheet.
+// TopSheetOptions 调整 TopSheet。
 type TopSheetOptions struct {
-	// Close names the close button.
+	// Close 是 close button 的文案。
 	Close string
 }
 
-// TopSheet is a panel dropping from the top.
+// TopSheet 是panel dropping from the top。
 func TopSheet(title string, open *bool, o TopSheetOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

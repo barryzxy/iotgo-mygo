@@ -84,13 +84,13 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 	})
 }
 
-// OTPInputOptions tune an OTPInput.
+// OTPInputOptions 调整 OTPInput。
 type OTPInputOptions struct {
-	// Label names the hidden input.
+	// Label 是 hidden input 的文案。
 	Label string
 }
 
-// OTPInput is n digit boxes with paste and completion cues.
+// OTPInput 是n digit boxes with paste and completion cues。
 func OTPInput(value *string, length int, o OTPInputOptions) ui.Element {
 	if o.Label == "" {
 		o.Label = "One-time code"

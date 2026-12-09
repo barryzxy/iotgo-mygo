@@ -7,18 +7,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// tabs checks a tab component's labels and active index.
+// tabs 检查 a tab component's labels and active index。
 func tabs(component, label string, names []string, active *int) {
 	if label == "" || len(names) == 0 || active == nil || !valid(*active, len(names)) {
 		panic(fmt.Sprintf("navigation: %s needs a label, tabs and an active index", component))
 	}
 }
 
-// TabPlacement is which edge a bar runs along.
+// TabPlacement 是which edge a bar runs along。
 type TabPlacement uint8
 
 const (
-	// TabPlacementAuto keeps each bar's own edge.
+	// TabPlacementAuto 保持每个条形自己的边缘。
 	TabPlacementAuto TabPlacement = iota
 	TabPlacementTop
 	TabPlacementBottom
@@ -26,11 +26,11 @@ const (
 	TabPlacementRight
 )
 
-// TabJustify spreads tabs across the bar's main axis.
+// TabJustify 将制表符分布在栏的主轴上。
 type TabJustify uint8
 
 const (
-	// TabJustifyAuto keeps each bar's own spread.
+	// TabJustifyAuto 保持每个条形自己的传播。
 	TabJustifyAuto TabJustify = iota
 	TabJustifyStart
 	TabJustifyCenter
@@ -41,7 +41,7 @@ const (
 	TabJustifyFill
 )
 
-// barAxis maps a placement onto the engine axis.
+// barAxis 将位置映射到引擎轴上。
 func barAxis(p TabPlacement, fallback tabAxis) tabAxis {
 	switch p {
 	case TabPlacementTop:
@@ -57,7 +57,7 @@ func barAxis(p TabPlacement, fallback tabAxis) tabAxis {
 	}
 }
 
-// barJustify maps a justify onto the engine value.
+// barJustify 将 justify 映射到引擎值。
 func barJustify(j TabJustify, fallback tabJust) tabJust {
 	switch j {
 	case TabJustifyStart:
@@ -79,7 +79,7 @@ func barJustify(j TabJustify, fallback tabJust) tabJust {
 	}
 }
 
-// tabItems maps plain names onto bar items.
+// tabItems 将普通名称映射到栏项目上。
 func tabItems(names []string) []TabItem {
 	items := make([]TabItem, len(names))
 	for i, name := range names {
@@ -88,7 +88,7 @@ func tabItems(names []string) []TabItem {
 	return items
 }
 
-// underlined styles one tab; extra, if set, follows the name.
+// 下划线样式一个选项卡； extra（如果设置）位于名称后面。
 func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	fg := s.Palette.TextMuted

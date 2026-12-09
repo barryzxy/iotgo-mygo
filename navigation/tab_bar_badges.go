@@ -10,7 +10,7 @@ import (
 )
 
 // TabBarBadges are tabs with count badges whose digits roll. counts is a
-// reader, not a slice, because the view runs once: a badge can roll to a
+// reader, not a slice, because 视图只跑一趟: a badge can roll to a
 // new number only when the number it reads subscribes it (a signal's Get,
 // say), and a plain slice changed by the host would leave the digits at
 // their first values.

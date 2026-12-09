@@ -1,4 +1,4 @@
-// Package overlay holds dialogs, sheets, popovers and menus.
+// Package overlay 提供对话框、底部表、弹出层与菜单。
 package overlay
 
 import (
@@ -75,7 +75,7 @@ func onClosed(open *ui.Signal[bool], fn func()) {
 
 // dialogOpts tune the base a dialog is drawn on.
 type dialogOpts struct {
-	// Label names the panel for assistive technology.
+	// Label 是 panel for assistive technology 的文案。
 	Label string
 	// Hold, when given, says whether the dim is answering for anyone: a form
 	// whose answers are still being typed keeps the dialog up, as the 0.x
@@ -302,7 +302,7 @@ func entries(items []MenuItem, on func() int, pick func(i int)) {
 	})
 }
 
-// items checks menu items and a chosen index or -1.
+// items 检查 menu items and a chosen index or -1。
 func items(component, label string, list []MenuItem, chosen *int) {
 	if label == "" || len(list) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(list) {
 		panic(fmt.Sprintf("overlay: %s %q needs items and a choice or -1", component, label))
@@ -325,14 +325,14 @@ func lighter(a, b s.Color) s.Color {
 	return b
 }
 
-// def sets an empty copy field to its English default.
+// def 把空文案字段设为英文默认值。
 func def(field *string, english string) {
 	if *field == "" {
 		*field = english
 	}
 }
 
-// valid reports whether i indexes n items.
+// valid 报告 i 是否索引 n 项。
 func valid(i, n int) bool { return i >= 0 && i < n }
 
 func unit(on bool) float32 {

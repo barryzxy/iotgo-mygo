@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AccountNav is an avatar opening an account menu.
+// AccountNav 是点头像打开账户菜单。
 func AccountNav(name string, image *ui.Bitmap, items []string, picked *int, open *bool) ui.Element {
 	c := ui.Current()
 	if name == "" || len(items) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(items) {

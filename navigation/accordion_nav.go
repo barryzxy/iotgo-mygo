@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AccordionNav opens one group of links at once.
+// AccordionNav 一次只展开一组链接。
 func AccordionNav(label string, gs []LinkGroup, picked *[2]int, opened *int) ui.Element {
 	c := ui.Current()
 	groups("AccordionNav", label, gs, picked)
@@ -40,10 +40,10 @@ func AccordionNav(label string, gs []LinkGroup, picked *[2]int, opened *int) ui.
 					switch {
 					case sig.Get():
 						*opened = g
-						// ui.Accordion opens its sections one by one: closing the others
-						// as this one opens is the documented way to keep one at a time,
-						// and a programmatic Set is not a user change, so it does not
-						// call back into OnChange.
+						// ui.Accordion 逐段展开：其余段随当前段打开而关闭，
+						// 是文档规定的「一次只开一段」用法，
+						// 程序 Set 不算用户改动，因此不会
+						// 回调 OnChange。
 						for j, other := range sigs {
 							if j != g && other.Peek() {
 								other.Set(false)

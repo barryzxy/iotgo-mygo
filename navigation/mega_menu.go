@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LinkGroup is a titled group of links.
+// LinkGroup 是titled group of links。
 type LinkGroup struct {
 	Title string
 	Links []string
 }
 
-// groups checks link groups and a picked group and link.
+// groups 检查 link groups and a picked group and link。
 func groups(component, label string, gs []LinkGroup, picked *[2]int) {
 	if label == "" || len(gs) == 0 || picked == nil {
 		panic(fmt.Sprintf("navigation: %s needs a label, groups and a pick", component))
@@ -30,7 +30,7 @@ func groups(component, label string, gs []LinkGroup, picked *[2]int) {
 	}
 }
 
-// MegaMenu opens a wide panel of grouped links.
+// MegaMenu 打开一个包含分组链接的宽面板。
 func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Element {
 	c := ui.Current()
 	groups("MegaMenu", label, gs, picked)

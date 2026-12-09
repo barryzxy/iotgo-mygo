@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MenuStrip is a bar of titles opening links.
+// MenuStrip 是bar of titles opening links。
 func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.Element {
 	c := ui.Current()
 	groups("MenuStrip", label, menus, picked)
@@ -19,8 +19,8 @@ func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface)).
 		FocusGroup(ui.Horizontal).Label(label)
-	// One open-signal per menu so ui.Popover can drive each; a trigger click
-	// opens one and closes the rest, mirroring *opened for the host.
+	// 每个菜单一个打开信号，因此 ui.Popover 可以驱动每个菜单；触发点击
+	// 打开一个并关闭其余的，镜像*为主机打开。
 	sigs := make([]*ui.Signal[bool], len(menus))
 	for g := range menus {
 		sigs[g] = ui.NewSignal(*opened == g)

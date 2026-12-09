@@ -11,9 +11,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BackLink is an arrow and label; hover nudges it. The arrow's slide reads a
-// spring following a hover signal (wireHover), so it stays reactive after the
-// one-pass view: a bare b.Hovered() poll no longer exists in 1.0.
+// BackLink 是箭头加标签；悬停会轻推。箭头滑动读
+// 跟随悬停信号 wireHover 的 spring，单次构图后仍响应，
+// 因为 1.0 已无裸 b.Hovered() 轮询。
 func BackLink(label string) ui.Element {
 	c := ui.Current()
 	if label == "" {

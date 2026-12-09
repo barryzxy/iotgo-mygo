@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TokenFieldOptions tune a TokenField.
+// TokenFieldOptions 调整 TokenField。
 type TokenFieldOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

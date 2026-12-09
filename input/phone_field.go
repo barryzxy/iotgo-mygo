@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PhoneFieldOptions tune a PhoneField.
+// PhoneFieldOptions 调整 PhoneField。
 type PhoneFieldOptions struct {
 	// CountryCode and Placeholder are caller copy.
 	CountryCode, Placeholder string

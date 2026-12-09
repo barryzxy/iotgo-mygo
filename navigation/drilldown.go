@@ -13,19 +13,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DrilldownOptions tune a Drilldown.
+// DrilldownOptions 调整 Drilldown。
 type DrilldownOptions struct {
-	// Back names the row leading up.
+	// Back 是返回上一级的行文案。
 	Back string
 }
 
-// Drilldown slides into submenus; a back row leads out.
+// Drilldown 滑入子菜单；返回行可退出。
 //
-// In 1.0 the trail and the choice live in signals that mirror the caller's
-// pointers. kit.Slide keys its page on the trail's depth, so pressing a node
-// (which sets the trail signal) re-keys the page and plays the travel, while
-// the strip it slides in stays put and laid out. Hover rides s.Hover rather
-// than polling Hovered().
+// 1.0 中 trail 与 choice 存在镜像调用方
+// 指针的 signal。kit.Slide 按 trail 深度分页，点节点
+// （会设 trail signal）重键页面并播放位移，
+// 滑动条容器保持布局不动。Hover 用 s.Hover 而非
+// 轮询 Hovered()。
 func Drilldown(label string, list []Node, chosen *string, trail *[]string, o DrilldownOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(list) == 0 || chosen == nil || trail == nil {
@@ -42,10 +42,10 @@ func Drilldown(label string, list []Node, chosen *string, trail *[]string, o Dri
 		kit.Log("Drilldown", event, "depth", depth)
 	}
 	return root.Children(func() {
-		// The travel is kit.Slide's: its clip box and the page that moves are made
-		// once, and only the page inside them is rebuilt as the trail changes.
-		// Inside a ui.Dynamic the whole strip was rebuilt, and a page whose clip box
-		// has never been laid out has no ancestor to enter from, so nothing slid.
+		// 位移属 kit.Slide：clip 与移动页只建
+		// 一次，trail 变时只重建内部页面。
+		// ui.Dynamic 里整条会重建，clip 从未布局的页
+		// 无从进入的祖先，故不会出现滑动。
 		kit.Slide(func() int { return len(tr.Get()) }, func() {
 			path := tr.Peek()
 			level := list

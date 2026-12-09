@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UnderlineTabsOptions tune UnderlineTabs.
+// UnderlineTabsOptions 调整 UnderlineTabs。
 type UnderlineTabsOptions struct {
 	Placement TabPlacement
 	Justify   TabJustify

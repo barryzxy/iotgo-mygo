@@ -8,12 +8,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FileNav is a folder tree with icons by file kind.
+// FileNav 是按类型带图标的文件夹树。
 func FileNav(label string, list []Node, chosen *string, open map[string]bool) ui.Element {
 	return tree("FileNav", label, list, chosen, open, fileIcon, sound.Select)
 }
 
-// fileIcon picks an icon by folder or extension.
+// fileIcon 按文件夹或扩展名选图标。
 func fileIcon(n Node, open bool) string {
 	switch {
 	case n.Children != nil && open:

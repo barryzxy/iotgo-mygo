@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// tabLook picks a bar's appearance only.
+// tabLook 仅选择栏的外观。
 type tabLook uint8
 
 const (
@@ -21,7 +21,7 @@ const (
 	lookHighlight
 )
 
-// tabAxis sets orientation and indicator edge.
+// tabAxis 设置方向和指示器边缘。
 type tabAxis uint8
 
 const (
@@ -31,7 +31,7 @@ const (
 	axisRight
 )
 
-// tabJust aligns tabs across the main axis.
+// tabJust 将制表符与主轴对齐。
 type tabJust uint8
 
 const (
@@ -44,7 +44,7 @@ const (
 	justifyFill
 )
 
-// tabFlow picks one overflow policy.
+// tabFlow 选择一种溢出策略。
 type tabFlow uint8
 
 const (
@@ -53,7 +53,7 @@ const (
 	flowNone
 )
 
-// tabSize scales padding through theme spacing.
+// tabSize 通过主题间距缩放填充。
 type tabSize uint8
 
 const (
@@ -62,7 +62,7 @@ const (
 	sizeLarge
 )
 
-// tabItem is one tab with optional content.
+// tabItem 是一个带有可选内容的选项卡。
 type tabItem struct {
 	Label    string
 	Icon     *ui.SVG
@@ -72,17 +72,17 @@ type tabItem struct {
 	NoClose  bool
 }
 
-// tabWords holds host strings for operation buttons.
+// tabWords 保存操作按钮的主机字符串。
 type tabWords struct{ Close, Add, More string }
 
-// tabsConfig holds data and builders, never elements.
+// tabsConfig 保存数据和构建器，而不是元素。
 type tabsConfig struct {
 	look tabLook
 	axis tabAxis
 	just tabJust
 	flow tabFlow
 	size tabSize
-	// label names the tablist; blank leaves it unnamed.
+	// label 是 tablist; blank leaves it unnamed 的文案。
 	label       string
 	gap         *float32
 	scroll      *ui.ScrollState
@@ -100,21 +100,21 @@ type tabsConfig struct {
 	trailing    func(i int, size float32)
 	menu        func(i int) func(*ui.Menu)
 	beforeLeave func(from, to int) bool
-	// onChanged, onClosed and onAdded report the user's actions; in the run-once
-	// view there is no polled result flag to read after the pass, so the facades
-	// hand their host callbacks straight to the engine.
+	// onChanged、onClosed 和 onAdded 报告用户的操作；在运行一次
+	// 查看通过后没有要读取的轮询结果标志，因此外观
+	// 将它们的主机回调直接交给引擎。
 	onChanged func(selected int)
 	onClosed  func(i int)
 	onAdded   func()
 	words     tabWords
 }
 
-// tabsResult elements live one build round.
+// tabsResult 元素存在于一轮构建中。
 type tabsResult struct {
 	root, list ui.Element
 }
 
-// tabsState persists across frames, never an element. The shadow index and the
+// tabsState 跨框架持久存在，而不是元素。影子指数和
 // menu open flag are signals so the native widgets bind to them; the scroll
 // is a
 // shared or internal ui.ScrollState; the rest are last-round caches for the
@@ -222,7 +222,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 						}
 					})
 					if cfg.closable && !item.NoClose {
-						// RoleTab is a leaf; the button stays a sibling.
+						// RoleTab 是leaf; the button stays a sibling。
 						button := ui.ButtonBase().Key(fmt.Sprintf("close-%d", i)).Disabled(item.Disabled)
 						tabOperation(button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
 						tabPlaceClose(button, closeSlot, res.list, s.scroll)

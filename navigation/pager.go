@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PagerOptions tune a Pager.
+// PagerOptions 调整 Pager。
 type PagerOptions struct {
-	// Prev, Next name arrows; Format writes the page.
+	// 上一个、下一个名称箭头；格式写入页面。
 	Prev, Next, Format string
 }
 
-// Pager steps pages around "Page x of y".
+// 寻呼机围绕“第 x 页，共 y 页”步进分页。
 func Pager(label string, page *int, pages int, o PagerOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || page == nil || pages < 1 || *page < 1 || *page > pages {

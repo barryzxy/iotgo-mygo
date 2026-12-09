@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Autocomplete is a text input with filtering styled suggestions.
+// Autocomplete 是text input with filtering styled suggestions。
 func Autocomplete(label string, value *string, suggestions []string) ui.Element {
 	c := ui.Current()
 	if value == nil || len(suggestions) == 0 {

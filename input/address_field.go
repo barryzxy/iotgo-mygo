@@ -8,10 +8,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Address is the value an AddressField edits.
+// Address 是the value an AddressField edits。
 type Address struct{ Street, City, Region, Postal string }
 
-// AddressFieldOptions tune an AddressField.
+// AddressFieldOptions 调整 AddressField。
 type AddressFieldOptions struct {
 	// Street, City, Region and Postal are row labels.
 	Street, City, Region, Postal string

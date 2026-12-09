@@ -8,13 +8,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DrawerOptions tune a Drawer.
+// DrawerOptions 调整 Drawer。
 type DrawerOptions struct {
-	// Close names the close button.
+	// Close 是 close button 的文案。
 	Close string
 }
 
-// Drawer is a side panel sliding in from the end.
+// Drawer 是side panel sliding in from the end。
 func Drawer(title string, open *bool, o DrawerOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

@@ -35,7 +35,7 @@ func TestDockBar(t *testing.T) {
 	panics(t, "bad opened", func() { render(func() { o := 2; DockBar("x", apps, &o) }) })
 }
 
-// menuCase drives one popover menu: open, then pick.
+// menuCase 驱动一个弹出菜单：打开，然后选择。
 type menuCase struct {
 	name, trigger, pick string
 	view                func() ui.Element
@@ -101,8 +101,8 @@ func TestZoomControl(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Fit")
 	click(t, tt, "Zoom in")
-	// The percent rolls through a content transition, which draws without asking
-	// for frames, so the check is the number that lands, not Animating.
+	// 百分比滚动通过内容转换，无需询问即可绘制
+	// 帧，故断言落定的数字而非 Animating。
 	if zoom != 1.25 || !tt.HasText("125") {
 		t.Fatalf("zoom %v, percent %q", zoom, tt.Texts())
 	}

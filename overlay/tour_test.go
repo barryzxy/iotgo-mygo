@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// lit reports whether label's center shows the page background.
+// lit 报告是否 label's center shows the page background。
 func lit(t *testing.T, tt *ui.Tester, label string) bool {
 	t.Helper()
 	r, bg := find(t, tt, label), ui.LightTheme().Background

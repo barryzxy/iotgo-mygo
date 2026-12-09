@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ExpiryFieldOptions tune an ExpiryField.
+// ExpiryFieldOptions 调整 ExpiryField。
 type ExpiryFieldOptions struct {
 	// Label and Error are caller copy.
 	Label, Error string
@@ -60,7 +60,7 @@ func formatExpiry(s string) string {
 	return d
 }
 
-// validExpiry checks the month of a complete MM/YY value.
+// validExpiry 检查 the month of a complete MM/YY value。
 func validExpiry(s string) bool {
 	month, err := strconv.Atoi(strings.TrimSuffix(s[:2], "/"))
 	return err == nil && month >= 1 && month <= 12

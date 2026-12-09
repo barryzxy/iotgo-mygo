@@ -11,14 +11,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TextFieldOptions tune a TextField.
+// TextFieldOptions 调整 TextField。
 type TextFieldOptions struct {
 	// Placeholder and Help are caller copy.
 	Placeholder, Help string
-	// Error is the validation message, empty while the value is good. A 1.0 view
+	// Error 是the validation message, empty while the value is good. A 1.0 view。
 	// runs once, so the message is read through a function and follows the app.
 	Error func() string
-	// LeadingIcon is a kebab icon name inside the field.
+	// LeadingIcon 是kebab icon name inside the field。
 	LeadingIcon string
 	// Buffer edits indexed text in place of value.
 	Buffer *ui.TextBuffer
@@ -34,7 +34,7 @@ func heldText(get func() string) string {
 	return get()
 }
 
-// TextField is a labeled input with a shaking error.
+// TextField 是labeled input with a shaking error。
 func TextField(label string, value *string, o TextFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil && o.Buffer == nil || value != nil && o.Buffer != nil {

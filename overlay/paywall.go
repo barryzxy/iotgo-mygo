@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PaywallOptions tune a Paywall.
+// PaywallOptions 调整 Paywall。
 type PaywallOptions struct {
 	Upgrade string
 	// OnUpgrade runs as the user takes the upgrade. 1.0 的 OnClick 是一个槽位，

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AppSwitcher opens a grid of apps from an icon button.
+// AppSwitcher 从图标按钮打开应用网格。
 func AppSwitcher(label string, apps []NavItem, picked *int, open *bool) ui.Element {
 	c := ui.Current()
 	if label == "" || len(apps) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(apps) {

@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FilterSearchOptions tune a FilterSearch.
+// FilterSearchOptions 调整 FilterSearch。
 type FilterSearchOptions struct {
-	// Placeholder is caller copy.
+	// Placeholder 是caller copy。
 	Placeholder string
 }
 

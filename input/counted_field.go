@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CountedFieldOptions tune a CountedField.
+// CountedFieldOptions 调整 CountedField。
 type CountedFieldOptions struct {
-	// Placeholder is caller copy; Max is the character limit.
+	// Placeholder 是caller copy；Max is the character limit。
 	Placeholder string
 	Max         int
 }

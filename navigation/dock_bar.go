@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DockBar is a bottom dock whose icons magnify by pointer.
+// DockBar 是底部坞；指针靠近时图标放大。
 func DockBar(label string, apps []NavItem, opened *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(apps) == 0 || opened == nil || *opened < -1 || *opened >= len(apps) {

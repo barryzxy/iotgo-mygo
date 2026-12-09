@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SearchHistoryOptions tune a SearchHistory.
+// SearchHistoryOptions 调整 SearchHistory。
 type SearchHistoryOptions struct {
 	// Placeholder and Empty are caller copy.
 	Placeholder, Empty string

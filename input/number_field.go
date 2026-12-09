@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NumberFieldOptions tune a NumberField.
+// NumberFieldOptions 调整 NumberField。
 type NumberFieldOptions struct {
 	// Min, Max and Step bound keyboard changes.
 	Min, Max, Step float64
