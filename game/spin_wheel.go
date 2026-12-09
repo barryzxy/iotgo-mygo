@@ -66,12 +66,12 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 		f, to := spinFrom.Peek(), spinTo.Peek()
 		return f + (to-f)*(1-math.Pow(1-u, 3))
 	}
-	// 转过的格号与落地各挂一个 Watch：跨格响一下，转到底才放下 done。
+	// 转过的格号与落地各挂一条 Watch：跨格响一下，转到底才放下 done。
 	// turn 每帧在变，所以这两条 Watch 每个转身帧都重算，不必另找地方记账。
-	ui.Watch(func() int { return under(phiAt(float64(turn.Get()))) }, func(at, was int) {
-		if at != was {
-			sound.Play(sound.Tick)
-		}
+	// 跨格那条走 kit.WhenMoved：装配那一趟 turn 停在起点，算出来的格号就是 *picked，而
+	// ui.Watch 交来的 prev 是零值，于是宿主一重装配就有一声没人转的 Tick。
+	kit.WhenMoved(func() int { return under(phiAt(float64(turn.Get()))) }, func(at, _ int) {
+		sound.Play(sound.Tick)
 	})
 	ui.Watch(func() bool { return turn.Get() >= 1 }, func(over, was bool) {
 		if over && !was {

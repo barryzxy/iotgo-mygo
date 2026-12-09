@@ -36,7 +36,6 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 	// 剩余秒数建好那一刻就算得出来；之后由 Watch 按拍改写，Effect 只管续下一拍。
 	first, _ := countdown(deadline, c.Now())
 	left := ui.NewSignal(first)
-	warned := ui.NewSignal(time.Time{})
 	ui.Effect(func() {
 		tick.Get()
 		secs, wait := countdown(deadline, c.Now())
@@ -45,14 +44,18 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 		}
 		ui.OnCleanup(c.After(wait, func() { tick.Set(tick.Peek() + 1) }))
 	})
-	ui.Watch(func() int64 {
+	// 提示音要的是「刚踏进警戒区」那一格，所以比的是上一趟的秒数而不是一个 warned 标记：
+	// warned 住在件自己造的信号里，宿主每重装配一轮它就被清一次，倒数到 10 秒以内时
+	// 每轮都再响一声。kit.WhenMoved 交来的 was 是上一趟的读数，跨不过去的秒数自然只算
+	// 一次；代价是「进页面时就已经在警戒区」不再补一声——那本来也不是刚发生的倒计时。
+	// left 的改写同属「秒真的动了才要写」，装配那一趟 left 已按 first 播过种。
+	kit.WhenMoved(func() int64 {
 		tick.Get()
 		secs, _ := countdown(deadline, c.Now())
 		return secs
-	}, func(secs, _ int64) {
+	}, func(secs, was int64) {
 		left.Set(secs)
-		if secs > 0 && secs <= warnSecs && warned.Peek() != deadline {
-			warned.Set(deadline)
+		if secs > 0 && secs <= warnSecs && was > warnSecs {
 			sound.Play(sound.Warning)
 			kit.Log("TurnTimer", "warned", "left", secs)
 		}

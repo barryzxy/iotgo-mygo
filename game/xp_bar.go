@@ -33,7 +33,10 @@ func XPBar(level *int, xp *int64, need int64, o XPBarOptions) ui.Element {
 	got := hostLive(func() int64 { return *xp })
 	// "刚升级"住进信号：升级亮两秒，计时器到点自己熄掉。
 	lit := ui.NewSignal(false)
-	ui.Watch(lvl.Get, func(v, was int) {
+	// 等级归宿主，装配那一趟 lvl 就带着它当前的级数：拿 ui.Watch 的零值比，任何高于 1 的
+	// 等级都像「刚升上来」，宿主每重装配一轮就亮一次、响一声 Success。was 用 WhenMoved 交
+	// 来的上一趟读数，降级仍旧不出声。
+	kit.WhenMoved(lvl.Get, func(v, was int) {
 		if v > was {
 			lit.Set(true)
 			sound.Play(sound.Success)

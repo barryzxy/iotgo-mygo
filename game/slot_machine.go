@@ -118,9 +118,11 @@ func reel(symbols []string, from, to int, moving bool, i int, cell float32, stop
 		return window
 	}
 	roll := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: time.Duration(900+350*i) * time.Millisecond, Value: 1}})
-	// 转满一圈落地：停稳这一格时计数往前进，最后一格停下时结果才亮出来。
-	ui.Watch(func() bool { return roll.Get() >= 1 }, func(done, was bool) {
-		if !done || was || stopped.Peek() != i {
+	// 转满一圈落地：停稳这一格时计数往前进，最后一格停下时结果才亮出来。挡重复靠的是
+	// stopped 这个计数，不是 ui.Watch 交来的 was——那一趟的 prev 恒为零值，等于没挡。
+	// 换成 kit.WhenMoved 后「值翻了」这件事由上一趟的读数说话，与整页重装配无关。
+	kit.WhenMoved(func() bool { return roll.Get() >= 1 }, func(done, _ bool) {
+		if !done || stopped.Peek() != i {
 			return
 		}
 		stopped.Set(i + 1)
