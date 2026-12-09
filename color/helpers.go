@@ -190,7 +190,10 @@ func swatchOf(get func() style.Color, label string, w, h float32) ui.Element {
 	b := ui.Box().Style(style.Width(w), style.Height(h), style.NoShrink(true),
 		style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
 		Role(ui.RoleImage).Label(label)
-	shown := get()
+	// The chip starts on the colour it is given and follows it from the
+	// effect below; reading get here is a one-shot, so it is taken untracked
+	// rather than reported as a read that never updates.
+	shown := ui.Untrack(get)
 	ui.Effect(func() { shown = get(); b.Repaint() })
 	return b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		checker(p, r, t)

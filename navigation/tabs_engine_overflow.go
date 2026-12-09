@@ -109,13 +109,15 @@ func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	}
 }
 
-// tabOverflowing checks the current main axis.
+// tabOverflowing checks the current main axis. The extent is a layout reading,
+// so it is taken untracked: the tabs are made once, and the arrows that matter
+// follow the viewport below rather than this build-time guess.
 func tabOverflowing(s *tabsState, cfg tabsConfig) bool {
 	track := tabScrollState(s, cfg)
 	if cfg.axis.vertical() {
-		return track.MaxY() > .5
+		return ui.Untrack(track.MaxY) > .5
 	}
-	return track.MaxX() > .5
+	return ui.Untrack(track.MaxX) > .5
 }
 
 // tabSizeChanged ignores rounding in scroll coords.

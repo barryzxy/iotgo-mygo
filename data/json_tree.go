@@ -46,7 +46,7 @@ func JSONTree(label string, value any, open *ui.Set[string], o JSONTreeOptions) 
 			at = func(k string) any { i, _ := strconv.Atoi(k); return v[i] }
 		}
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
-			branch(root, "JSONTree", fmt.Sprintf(o.Expand, key), path, depth, at != nil, open, nil, func() {
+			branch(root, "JSONTree", fmt.Sprintf(o.Expand, key), path, depth, at != nil, open, nil, nil, func() {
 				ui.Text(key).Style(s.FontWeight(s.Bold), s.SingleLine(true))
 				shown, ink := scalar(t, v)
 				if at != nil {

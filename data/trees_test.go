@@ -84,7 +84,9 @@ func TestTree(t *testing.T) {
 	}
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() { Tree("Notes", items, open, &chosen, TreeOptions{}) }, 400, 400)
+	picked := ""
+	opts := TreeOptions{Picked: func(key string) { picked = key }}
+	tt := ui.NewTester(func() { Tree("Notes", items, open, &chosen, opts) }, 400, 400)
 	if tt.HasText("502") || !tt.HasText("Sites") {
 		t.Fatalf("shut folder %q", tt.Texts())
 	}
@@ -103,6 +105,12 @@ func TestTree(t *testing.T) {
 	if chosen != "n2" {
 		t.Fatalf("chose %q", chosen)
 	}
+	// The leaf's choice reaches the host the frame it happens: a view
+	// assembled once never re-reads the chosen pointer, so opening the note
+	// is the callback's job, not the next frame's.
+	if picked != "n2" {
+		t.Errorf("picked %q, want n2", picked)
+	}
 	// A row's own button is the row's business: the hit badge jumps the editor
 	// and leaves the choice where it was.
 	click(t, tt, "Jump to line 3")
@@ -114,6 +122,11 @@ func TestTree(t *testing.T) {
 	click(t, tt, "Sites")
 	if chosen != "f2" || open.Has("f2") {
 		t.Errorf("leaf folder: chose %q, open %v", chosen, open.Has("f2"))
+	}
+	// A folder row is Tap's business: the leaf hook stays where the last
+	// leaf left it, so a host doesn't open a folder like a file.
+	if picked != "n2" {
+		t.Errorf("the folder picked %q", picked)
 	}
 	cues(t, before, sound.Toggle, sound.Select, sound.Select)
 	panics(t, "twin keys", func() {

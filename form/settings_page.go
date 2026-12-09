@@ -228,12 +228,15 @@ func catButton(cat SettingsCategory, on bool, choose func()) {
 		ink = s.Palette.Accent
 	}
 	// The fill reads the pointer, so the lit entry follows the pointer as it
-	// crosses it and shows the pick it stands for.
+	// crosses it and shows the pick it stands for. The pointer is read before
+	// the branch: a watch whose first run reads no signal never runs again,
+	// and an entry that was lit when it was made would keep its tint.
 	bg := func() s.Color {
+		hot := bHot.Get()
 		switch {
 		case on:
 			return s.Palette.Accent.Alpha(0.12)
-		case bHot.Get():
+		case hot:
 			return s.Palette.SurfaceHover
 		}
 		return s.Palette.Surface.Alpha(0)
