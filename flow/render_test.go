@@ -335,7 +335,7 @@ func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 func TestDiagramPicture(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {
-		t.Skip()
+		t.Skip("set MM_FRAMES to write a flow picture")
 	}
 	doc := New("Transmitter", 800, 400).Background("#0b2233").
 		Node("osc", ShapeRectRound).At(20, 40, 160, 120).Title("Oscillator").

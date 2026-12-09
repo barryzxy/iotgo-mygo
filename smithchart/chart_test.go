@@ -374,7 +374,7 @@ func framesAt(tt *ui.Tester) int {
 func TestChartPicture(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {
-		t.Skip()
+		t.Skip("set MM_FRAMES to write a smithchart picture")
 	}
 	// A feeder's sweep through a band, running out toward the edge of the
 	// chart, and the two measurements it is between.

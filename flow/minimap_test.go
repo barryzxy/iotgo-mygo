@@ -170,7 +170,7 @@ func TestMinimapAsksNoFrames(t *testing.T) {
 func TestMinimapPicture(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {
-		t.Skip()
+		t.Skip("set MM_FRAMES to write a minimap picture")
 	}
 	var view View
 	view.SetZoom(1.5)

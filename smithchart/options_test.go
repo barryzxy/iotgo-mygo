@@ -281,7 +281,7 @@ func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 func TestChartPictureOfEveryOption(t *testing.T) {
 	dir := os.Getenv("MM_FRAMES")
 	if dir == "" {
-		t.Skip()
+		t.Skip("set MM_FRAMES to write a smithchart options picture")
 	}
 	labels := Labels{
 		Rings: true, RimLoad: true, RimDegrees: true,

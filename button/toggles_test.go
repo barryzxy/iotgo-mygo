@@ -120,10 +120,6 @@ func TestShortcutButton(t *testing.T) {
 	quiet(t, tt)
 }
 
-func TestShortcutButtonDisabledAncestor(t *testing.T) {
-	t.Skip("window shortcuts in 1.0 do not yet respect ancestor Disabled")
-}
-
 func TestSlideConfirmCatchSpring(t *testing.T) {
 	var accent s.Color
 	tt := ui.NewTester(func() {
