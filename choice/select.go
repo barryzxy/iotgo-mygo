@@ -31,8 +31,22 @@ type SelectOptions[T comparable] struct {
 	Placeholder string
 	// Empty shows when nothing matches; "No results" when empty.
 	Empty string
+	// Open is where the popup's open state lives. Left nil the select makes
+	// its own, which is all a view built once needs; a host that builds its
+	// views again hands in a signal of its own, so a popup the operator has
+	// just opened is still open after the next build.
+	Open *ui.Signal[bool]
 	// Changed runs after a new choice.
 	Changed func(T)
+}
+
+// popupSignal is where the popup's open state lives: the caller's when it
+// brought one, this build's otherwise.
+func popupSignal(open *ui.Signal[bool]) *ui.Signal[bool] {
+	if open != nil {
+		return open
+	}
+	return ui.NewSignal(false)
 }
 
 // Select picks one item of any comparable value.
@@ -66,7 +80,7 @@ func Select[T comparable](label string, o SelectOptions[T]) ui.Element {
 
 // listedSelect is a Select whose popup lists every option.
 func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) string, state *ui.Signal[T]) ui.Element {
-	open := ui.NewSignal(false)
+	open := popupSignal(o.Open)
 	sel := ui.SelectBaseOpen(state, open)
 	shown := func() string { return text(state.Get()) }
 	root := trigger(sel.Trigger.Label(label), open, o.Width, func() { ui.Text(shown).Style(s.SingleLine(true)) })
@@ -91,7 +105,7 @@ func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) s
 func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) string, state *ui.Signal[T]) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	open := ui.NewSignal(false)
+	open := popupSignal(o.Open)
 	query := ui.NewSignal("")
 	root := ui.ButtonBase().Label(label)
 	root.OnClick(func() {

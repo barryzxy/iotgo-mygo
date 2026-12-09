@@ -189,6 +189,13 @@ func (v *View) scaleBy(k float32, o ViewOptions) {
 // factor on the screen, which is why the factor comes from the clock of the
 // frame rather than from the ask itself.
 func (v *View) setZoom(d *Doc, avail ui.Rect, o ViewOptions, now time.Time) float32 {
+	if fitZoom(d, avail) == 0 && v.at > 0 {
+		// 画布还没量到尺寸——一帧都没有的地方，或刚从重装配里出来。这时候量不
+		// 出整屏的倍率，wantZoom 会退到 1，把整屏按 1:1 画一帧再缩回整屏，
+		// 每一次重建都闪这一下。上一次画在哪儿就还画在哪儿，等尺寸到了再算；
+		// 一面都没画过（第一次装配）才照旧退到 1。
+		return v.at
+	}
 	v.fit = fitZoom(d, avail)
 	want := v.wantZoom(o)
 	if want != v.want {
