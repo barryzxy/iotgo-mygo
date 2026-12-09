@@ -136,6 +136,7 @@ func TestGoRules(t *testing.T) {
 				bad = append(bad, checkLegacyPoll(fset, f)...)
 				bad = append(bad, checkGoneAPIs(fset, f)...)
 				bad = append(bad, checkSilent(fset, f)...)
+				bad = append(bad, checkCueWatch(fset, f)...)
 			}
 		}
 		for _, b := range bad {
@@ -240,6 +241,13 @@ func TestRulesCatch(t *testing.T) {
 		{"silent matrix", "", head + "func A() ui.Matrix { return ui.Matrix{} }\n", silent, 1},
 		{"silent stroke", "", head + "func A(p ui.Painter) { p.Stroke(ui.Rect{}, ui.Black, 4, 1) }\n", silent, 1},
 		{"painter fill ok", "", head + "func A(p ui.Painter) { p.FillRect(ui.Rect{}, ui.Black) }\n", silent, 0},
+		// 一次性音效写在 ui.Watch 的 apply 直接体里：登记那一趟就响，宿主每重装配一轮补一声。
+		{"cue in watch", "", head + "func A() { ui.Watch(sel.Get, func(v, _ int) { sound.Play(sound.Select) }) }\n", cueWatch, 1},
+		{"cue in watch branch", "", head + "func A() { ui.Watch(open.Get, func(v, _ bool) { if v { sound.Play(sound.Open) } else { sound.Play(sound.Close) } }) }\n", cueWatch, 1},
+		// 嵌套 FuncLit 是另一个执行时机（定时器、点击回调），在那里出声合法。
+		{"cue in timer closure", "", head + "func A() { ui.Watch(due.Get, func(v, _ ui.Time) { fire := func() { sound.Play(sound.Success) }; c.After(0, fire) }) }\n", cueWatch, 0},
+		{"cue in WhenMoved ok", "", head + "func A() { kit.WhenMoved(sel.Get, func(v, _ int) { sound.Play(sound.Select) }) }\n", cueWatch, 0},
+		{"watch without cue", "", head + "func A() { ui.Watch(sel.Get, func(v, _ int) { left.Set(v) }) }\n", cueWatch, 0},
 		// 外观轴：一根可以，第二根（变体之外又造尺寸）不行；转口别名不算自己开了轴。
 		{"one axis", "", head + "type ButtonVariant uint8\n", axes, 0},
 		{"second axis", "", head + "type ButtonVariant uint8\ntype ButtonSize uint8\n", axes, 1},
@@ -272,6 +280,8 @@ func poll(fset *token.FileSet, f *ast.File, _ string) []string { return checkLeg
 func gone(fset *token.FileSet, f *ast.File, _ string) []string { return checkGoneAPIs(fset, f) }
 
 func silent(fset *token.FileSet, f *ast.File, _ string) []string { return checkSilent(fset, f) }
+
+func cueWatch(fset *token.FileSet, f *ast.File, _ string) []string { return checkCueWatch(fset, f) }
 
 func axes(fset *token.FileSet, f *ast.File, _ string) []string { return checkAxes(fset, f) }
 
