@@ -48,8 +48,8 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 	drawing := false
 	// drawn counts the strokes finished, which is what asks for the tick.
 	drawn := ui.NewSignal[int](0)
-	ui.Watch(drawn.Get, func(n, was int) {
-		if n == was || n == 0 {
+	kit.WhenMoved(drawn.Get, func(n, _ int) {
+		if n == 0 {
 			return
 		}
 		root.SetChanged()

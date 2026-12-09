@@ -36,8 +36,10 @@ func ImageMessage(label string, image *ui.Bitmap, open *bool, o ImageMessageOpti
 	zoom := ui.AnimateTo(func() float32 { return 1 + 0.04*unit(rootHot.Get()) }, ui.Snappy)
 	// 大图那层自己关自己：它把 open 写回 false，这里听镜像信号补上收场的提示。
 	showing := host(open)
-	ui.Watch(showing.Get, func(v, was bool) {
-		if was && !v {
+	// 收起才响那一声。走 kit.WhenMoved：showing 是宿主指针的镜像，比的是上一趟而不是零值，
+	// 翻回关才算一次收起；装配那一趟无论是开是关都不该有声音。
+	kit.WhenMoved(showing.Get, func(v, _ bool) {
+		if !v {
 			sound.Play(sound.Close)
 			kit.Log("ImageMessage", "open", false)
 		}

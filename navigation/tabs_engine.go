@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -163,8 +164,12 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	// menu
 	// all move the shadow signal, so they land in this one branch and the bars
 	// built on the engine need not each remember to add it.
-	ui.Watch(s.shadow.Get, func(to, from int) {
-		if to == from || to == *selected {
+	//
+	// kit.WhenMoved 而不是 ui.Watch：影子位是按宿主的 selected 播种的，装配那一趟它俩相等，
+	// 今天靠「to == *selected」恰好挡得住；比上一趟是不靠这个巧合——换种子、加档位都可能
+	// 让装配那一趟看起来像刚切了一次页签，而那一声与那一次 onChanged 都没人做过。
+	kit.WhenMoved(s.shadow.Get, func(to, _ int) {
+		if to == *selected {
 			return
 		}
 		if to < 0 || to >= len(items) || items[to].Disabled {

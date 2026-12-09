@@ -143,12 +143,14 @@ func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts,
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(body)
 	})
 	down := &leaving{Signal: open, answered: answered}
-	ui.Watch(open.Get, func(v, was bool) {
+	// 同 moved 的口径：open 是宿主的信号，装配那一趟它可能已经开着，比零值会把「本来开着」
+	// 再走一遍开门分支、把关闭那一声留到下一轮重装配才响。
+	kit.WhenMoved(open.Get, func(v, _ bool) {
 		switch {
-		case v && !was:
+		case v:
 			// 每一次打开都从「还没人答」开始：上一轮的选择不留给下一轮。
 			answered.Set(false)
-		case was && !v:
+		default:
 			if answered.Peek() {
 				answered.Set(false)
 				return

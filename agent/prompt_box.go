@@ -95,8 +95,10 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 			})
 		})
 	})
-	ui.Watch(pending.Get, func(was, text string) {
-		if text == "" || text == was {
+	// 发送是一次性的：pending 写进非空才算用户按了发送。走 kit.WhenMoved 而不是 ui.Watch，
+	// 因为后者在装配那一趟也要跑一次 apply，今天不出事只靠 pending 恰好还是空串。
+	kit.WhenMoved(pending.Get, func(text, _ string) {
+		if text == "" {
 			return
 		}
 		pending.Set("")

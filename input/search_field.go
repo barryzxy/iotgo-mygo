@@ -37,8 +37,10 @@ func searchField(sig_value *ui.Signal[string], o SearchFieldOptions) ui.Element 
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
 	cleared := ui.NewSignal[bool](false)
-	ui.Watch(cleared.Get, func(on, was bool) {
-		if !on || on == was {
+	// 同 EditableText 的 saved：cleared 是一次性信号，比上一趟而不是比零值，重装配那一趟
+	// 不把刚清空过的那次再报一遍。
+	kit.WhenMoved(cleared.Get, func(on, _ bool) {
+		if !on {
 			return
 		}
 		cleared.Set(false)

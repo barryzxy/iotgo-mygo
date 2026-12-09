@@ -67,16 +67,11 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 			})
 		})
 		// A chime the moment the two first agree, which is what the old frame
-		// loop caught by comparing against last time. Watch runs its apply once at
-		// first with the zero value before, so that pass is skipped: passwords the
-		// app already matched are not a change the user made.
-		fresh := true
-		ui.Watch(matched, func(now, before bool) {
-			if fresh {
-				fresh = false
-				return
-			}
-			if now && !before {
+		// loop caught by comparing against last time. kit.WhenMoved does that
+		// job for us: the pass that assembled the field reads the pair as the
+		// app left it, and only a later disagreement→agreement counts.
+		kit.WhenMoved(matched, func(now, _ bool) {
+			if now {
 				sound.Play(sound.Success)
 			}
 		})

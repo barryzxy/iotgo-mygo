@@ -20,8 +20,10 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 	editing := ui.NewSignal[bool](false)
 	draft := ui.NewSignal("")
 	saved := ui.NewSignal[bool](false)
-	ui.Watch(saved.Get, func(on, was bool) {
-		if !on || on == was {
+	// saved 是一次性的信号（响过就按回去），比上一趟而不是比零值：宿主重装配那一趟
+	// ui.Watch 也会跑一次 apply，靠 prev 恰好是 false 才没把上一秒的保存再报一遍。
+	kit.WhenMoved(saved.Get, func(on, _ bool) {
+		if !on {
 			return
 		}
 		saved.Set(false)

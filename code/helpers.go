@@ -444,7 +444,10 @@ func compact(n int) string {
 func watchEditor(st *editor.State, component string) {
 	// Version 是编辑器登记的跟踪读（内部 track 了变更信号），Buffer.Version 只是快照；
 	// 调用点都在 editor.View 之后，此时 ensure 已按当前主题装好编辑器。
-	ui.Watch(func() uint64 { return st.Version() }, func(_, _ uint64) {
+	//
+	// 必须是 kit.WhenMoved：这里对 prev 毫无判断，ui.Watch 装配那一趟照样跑一次 apply，
+	// 于是宿主每重装配一轮编辑器就响一声「刚改过」。比上一趟才只认真正动了笔。
+	kit.WhenMoved(func() uint64 { return st.Version() }, func(_, _ uint64) {
 		sound.Play(sound.Tick)
 		kit.Log(component, "edited")
 	})
