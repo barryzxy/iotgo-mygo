@@ -79,8 +79,11 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 		}
 		body(root, n, h, p, row)
 		if chosen != nil && o.Picked != nil {
-			ui.Watch(chosen.Get, func(v, was int) {
-				if v == was || !valid(v, n) {
+			// chosen 是宿主选行的镜像，装配那一趟它就带着宿主的当前行号：拿 ui.Watch
+			// 的 prev（零值）比，等于把「本来选着第 3 行」当成刚发生的点击，每轮整页
+			// 重装配都补一声 Select、再白调一次 o.Picked。比上一趟才只认真正换了行。
+			kit.WhenMoved(chosen.Get, func(v, _ int) {
+				if !valid(v, n) {
 					return
 				}
 				root.SetChanged()

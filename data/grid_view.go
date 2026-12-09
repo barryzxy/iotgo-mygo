@@ -38,8 +38,10 @@ func GridView(label string, tiles []Tile, chosen *int, o GridViewOptions) ui.Ele
 	// The choice is the grid's own signal, mirrored into the app's field: a
 	// key no tile has, -1, chooses none.
 	sel := host(chosen)
-	ui.Watch(sel.Get, func(v, was int) {
-		if v != was && v >= 0 {
+	// sel 装配那一趟就带着宿主的当前格号，ui.Watch 的 prev 是零值，于是每轮重装配都
+	// 把「本来选着第 3 格」听成刚选了一次；比上一趟才只认真正换了格。
+	kit.WhenMoved(sel.Get, func(v, _ int) {
+		if v >= 0 {
 			sound.Play(sound.Select)
 			kit.Log("GridView", "chose", "index", v)
 		}

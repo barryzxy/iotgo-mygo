@@ -60,12 +60,12 @@ func GroupedList(label string, groups []Group, chosen *[2]int, o GroupedListOpti
 	// group title is a header: the keys pass it, and a click does not choose
 	// it.
 	sel := host(chosen)
-	ui.Watch(sel.Get, func(v, was [2]int) {
-		if v == was || v[1] < 0 {
-			return
+	// 同 GridView：sel 带着宿主的当前条目装配，比零值会把「本来就选着」当成刚选了一次。
+	kit.WhenMoved(sel.Get, func(v, _ [2]int) {
+		if v[1] >= 0 {
+			sound.Play(sound.Select)
+			kit.Log("GroupedList", "chose", "group", v[0], "index", v[1])
 		}
-		sound.Play(sound.Select)
-		kit.Log("GroupedList", "chose", "group", v[0], "index", v[1])
 	})
 	root.Children(func() {
 		ui.List(flat, func(at [2]int) [2]int { return at }, func(at [2]int, _ ui.ListRow) {

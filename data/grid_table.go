@@ -93,19 +93,11 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 		}
 		// What the header wrote is read back from the signal rather than
 		// caught in the act, so an order the caller set itself is heard the
-		// same as one the user clicked. The first read is the table being
-		// made under the order it already has: a Watch reports it with a
-		// zero for what came before, which is no news to anyone.
+		// same as one the user clicked. kit.WhenMoved skips the pass that
+		// assembled the table: that one already carries the order it has,
+		// and ui.Watch would hand it a zero for what came before.
 		if sort != nil {
-			fresh := true
-			ui.Watch(sort.Get, func(v, was ui.SortOrder) {
-				if fresh {
-					fresh = false
-					return
-				}
-				if v == was {
-					return
-				}
+			kit.WhenMoved(sort.Get, func(v, _ ui.SortOrder) {
 				sound.Play(sound.Tick)
 				kit.Log("GridTable", "sorted", "order", turned(v))
 				root.SetChanged()
@@ -115,13 +107,8 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 			})
 		}
 		if chosen != nil {
-			fresh := true
-			ui.Watch(chosen.Get, func(v, was int) {
-				if fresh {
-					fresh = false
-					return
-				}
-				if v == was || !valid(v, n) {
+			kit.WhenMoved(chosen.Get, func(v, _ int) {
+				if !valid(v, n) {
 					return
 				}
 				sound.Play(sound.Select)
