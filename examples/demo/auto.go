@@ -120,7 +120,7 @@ func (a *App) stage(w comp, i int) {
 	why := guard(func() { box.Children(func() { skip = a.invoke(w, i, box) }) })
 	switch {
 	case why != "":
-		if a.learn(key, why) {
+		if a.learn(key, why) || a.learnBlank(key, why) {
 			// 从这次失败里学到了参数该怎么造：不记成未渲染，下一轮重画这张卡。
 			a.halted = true
 			// 视图体里不直接写信号：约到下一轮，让造参自学的新参数生效。
@@ -182,6 +182,15 @@ func (a *App) invoke(w comp, i int, anchor ui.Element) string {
 		args = append(args, val)
 	}
 	a.texts[w.pkg+"."+w.name] = s.texts
+	// 记下这一趟留空过哪些 Options 文案字段：件若因此报 "needs a label" 一类，
+	// learnBlank 只回退这里点过名的路径，没留空过的报错与留空策略无关。
+	a.blankPaths[w.pkg+"."+w.name] = s.blankPaths
+	// 定点覆盖在造完全部实参之后落地：库里那些「份额相加不能超一」「下标必须真的在
+	// 列表里」的条件写在件里、名字上没有，反射推不出来，只能按路径点名给值（seedfix.go）。
+	// 路径没落地的直接把原因喊出来，宁可卡片显示未渲染，也不让一条写错的覆盖静默失效。
+	if bad := a.applyFixes(w.pkg+"."+w.name, args); len(bad) > 0 {
+		return "覆盖表没落地：" + strings.Join(bad, "、")
+	}
 	v.Call(args)
 	// overlay 件起始关闭（见 seeder.pointer），卡片补一个触发钮：点了才把
 	// 窗口级 open 翻 true。指针缓存在 holds 里，重画时同一份回来，件才看得见它

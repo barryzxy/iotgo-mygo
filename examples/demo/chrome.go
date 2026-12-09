@@ -99,8 +99,11 @@ func (a *App) topBar() {
 			display.Badge(a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
 		})
 	}, func() {
+		// 宽度必须由这里给死：Bar 的中槽是按内容宽（auto）摆的，而 input 族自己写的是
+		// Width(Fill)，在 auto 宽父里只会算出 0，整条搜索框塌成只剩一个放大镜图标
+		// （点击命中区也是 0 宽，点了没反应）。给个确定宽度，父槽才会被撑开。
 		input.SearchField(&a.query, input.SearchFieldOptions{Placeholder: "搜索包名、组件名或说明"}).
-			Style(s.Grow(1), s.MaxWidth(t.Space(56))).Key("demo/search").OnChange(a.bump)
+			Style(s.Width(t.Space(56)), s.Shrink(1), s.MinWidth(t.Space(28))).Key("demo/search").OnChange(a.bump)
 	}, func() {
 		choice.Segments("视图", []string{"示例", "目录", "主题"}, &a.tab).Key("demo/tabs").OnChange(a.bump)
 	}).Style(s.NoShrink(true))

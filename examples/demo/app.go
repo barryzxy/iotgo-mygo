@@ -75,6 +75,17 @@ type App struct {
 	texts    map[string]map[string][]string // 组件 -> 造出的文本 -> 填过的路径
 	attempts map[string]int                 // 同一件学几次就罢手，别反复重画
 
+	// filled 是「这一件的哪些字段不许留空」：Options 的字符串字段默认留零值，让件
+	// 用自己的文案模板（见 blankString）；件若因此炸，learnBlank 按报错点名的字段
+	// 把这些路径点亮，下一轮就填上词。
+	filled map[string]map[string]bool // 组件 -> 已点亮的参数路径
+	// blankPaths 记这一件最近一趟造参时留空过哪些路径（按造参顺序），learnBlank
+	// 只能回退这里点过名的路径，没留空过的字段与它无关。
+	blankPaths map[string][]string
+	// fixLast 记覆盖表写进指针参数的上一轮值（见 seedfix.go）：值还一样说明用户没动，
+	// 继续兜着写；不一样说明他已经点了别的选项，覆盖表就此收手。
+	fixLast map[string]string
+
 	pkgs  []string // 出现过的包名，按字母序
 	items []comp   // 能自动渲染的组件
 
@@ -90,7 +101,8 @@ func newApp() *App {
 	a := &App{
 		accent: -1, holds: map[string]any{}, broken: map[string]string{},
 		iconed: map[string]map[string]bool{}, texts: map[string]map[string][]string{},
-		attempts: map[string]int{}, cues: sound.Enabled(),
+		attempts: map[string]int{}, filled: map[string]map[string]bool{},
+		blankPaths: map[string][]string{}, fixLast: map[string]string{}, cues: sound.Enabled(),
 		volume: ui.NewSignal(sound.Volume()), rev: ui.NewSignal(0), notesRev: ui.NewSignal(0),
 		themeMode: -1,
 	}

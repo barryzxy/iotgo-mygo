@@ -115,6 +115,10 @@ type seeder struct {
 	// 交给卡片画一个「打开」按钮去翻它，别一加载就弹满屏遮罩把整页埋了。
 	openPtr *bool
 
+	// blankPaths 记这一趟留空过哪些 Options 文案字段（按造参顺序的路径）：留空过
+	// 才谈得上「因为留空而炸」，learnBlank 据此把报错点名的那几位点亮回去（见 seedblank.go）。
+	blankPaths []string
+
 	// pool 与 poolN 记住「刚才那串选项」：choice 包普遍要求选中项必须在列表里
 	// （slices.Contains），图表要求每个标签有一个值，各造一套必然对不上。
 	pool  []string
@@ -140,12 +144,16 @@ type seeder struct {
 //
 // 名字必须一路传下去：结构体字段名（Options 的 Icon、Column 的 Title）比外层
 // 参数名有用得多，早先只在顶层看名字，图标位填了标题、标题填了图标。
+//
+// word 标记「这一层往下都是文案」：Options 本体与它嵌套的结构体字段（ Units、
+// PostWords 这些文案袋）里的字符串留零值，件才走得到自己的默认模板（见 blankString）。
 type at struct {
 	hint string
 	n    int
 	el   int
 	dep  int
 	path string
+	word bool
 }
 
 // newSeeder 从注册表条目备好取参上下文。
@@ -386,7 +394,18 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 			if f.PkgPath != "" {
 				continue // 未导出字段留零值：Options 的可选性就在这里
 			}
-			v, ok := s.value(f.Type, child(a, f.Name, i))
+			fa := child(a, f.Name, i)
+			// 「文案袋」标记只在 Options 本体与它的嵌套结构体（geo.Units、
+			// marketing.PostWords 这类）之间往下传：那些字段同样是格式模板，件自
+			// 家有 fill()/def() 兜默认串，塞词就吐乱码。切片与指针不传——geo.Step.Text
+			// 那种是数据，留空等于没内容，卡片只会被 "needs text" 拦回占位。
+			if k := f.Type.Kind(); k == reflect.Struct || k == reflect.String {
+				fa.word = a.word || strings.HasSuffix(t.Name(), "Options")
+			}
+			if s.blankString(f, fa) {
+				continue // 文案模板留零值，让件里的 def() 兜它自己的默认串
+			}
+			v, ok := s.value(f.Type, fa)
 			if ok {
 				// 这是 reflect 的字段赋值，不是被 1.0 收走的那批 Element.Set。
 				sv.Field(i).Set(v)
@@ -415,4 +434,56 @@ func (s *seeder) held(t reflect.Type, a at, build func() any) reflect.Value {
 	v := reflect.ValueOf(build())
 	s.app.holds[key] = v.Interface()
 	return v
+}
+
+// iconishWords 是「这一位要的是图标名，不是文案」的字段名词元，与 str() 认的
+// 一套保持一致（seedtext.go）：图标名只能靠组件自己报（见 learn），留空会让它报
+// "no icon " 而报错里没有可回查的文本，那一件就永远学不会。
+//
+// mark、badge、avatar 这些别进来：库里它们大多是格式模板或计数文案
+// （data.MatrixOptions.Mark 默认 "%s / %s"、navigation.TabBarOptions.Badge 是角标
+// 文字），豁免留空反而让卡片吐 %!(EXTRA)。真需要图标名的位由 learn 现学。
+var iconishWords = map[string]bool{
+	"icon": true, "icons": true, "glyph": true, "lucide": true,
+}
+
+// blankString 报告「文案袋」里这一个字符串字段该不该留零值，并顺手把路径记进
+// s.blankPaths 备查。
+//
+// 库里把 Options 的文案字段当格式模板用（agent.CostMeter 的 Used 默认
+// "%.0f%% used"，画的时候 fmt.Sprintf(o.Used, share*100)）：反射塞进去的 "Gamma"
+// 一个动词都没有，多出来的实参就挂在尾巴上变成 Gamma%!(EXTRA float64=…)，满屏
+// 卡片看着像坏了。留零值让件走它自己的 def() 默认串，模板与实参个数天然对齐。
+//
+// 只认内置 string：`type BlurDirection string` 那类具名字符串是枚举档位，留零值
+// 等于档位无效，报错反而更难修。少数件的文案是必填的，留空就报 "needs a label"
+// 一类——learnBlank 会按路径把报错点名的那几位点亮回来（a.filled），其余继续留空。
+func (s *seeder) blankString(f reflect.StructField, a at) bool {
+	// PkgPath 才是「具名类型」的判据：内置 string 的 Name() 也是 "string"，
+	// 但它的 PkgPath 是空的；`type BlurDirection string` 两样都有。
+	if !a.word || f.Type.Kind() != reflect.String || f.Type.PkgPath() != "" {
+		return false
+	}
+	for _, p := range parts(f.Name) {
+		if iconishWords[p] {
+			return false // 图标名照旧现造，那是 learn 唯一认得出的参数。
+		}
+	}
+	if s.app.filled[s.key][a.path] {
+		return false // 这一件因为留空报过错，这一位下一轮得有值。
+	}
+	s.blankPaths = append(s.blankPaths, a.path)
+	return true
+}
+
+// lastSeg 取出参数路径里最末一段的字段名：2.Options.Label -> Label，
+// 1[0].Title -> Title（切片下标在上一层已经拼进路径，不影响这里的名字）。
+func lastSeg(path string) string {
+	if i := strings.LastIndexByte(path, '.'); i >= 0 {
+		path = path[i+1:]
+	}
+	if i := strings.IndexByte(path, '['); i >= 0 {
+		path = path[:i]
+	}
+	return path
 }
