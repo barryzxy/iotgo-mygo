@@ -367,8 +367,10 @@ func (f *Frame) side(g chrome, shown *ui.Memo[float32]) {
 				})
 				// SideToolbar 是构造时定下的字段，不是信号，这里的 if 只跑一轮也没关系。
 				if f.options.SideToolbar != nil {
+					// 内衬取装配轮那个值：这一栏画在 Show 的分支体里，问 chrome.space
+					// 会被 Untracked 守卫报成「读一次、不跟」。
 					ui.Toolbar(func() { f.options.SideToolbar() }).Style(
-						s.Width(s.Fill), s.NoShrink(true), s.Padding(g.space(2)))
+						s.Width(s.Fill), s.NoShrink(true), s.Padding(bodyTheme().Space(2)))
 				}
 			})
 		})

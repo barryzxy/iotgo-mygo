@@ -43,6 +43,18 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
+// quiet checks what 1.0 makes a view pay for: reads that never update and
+// effects that never run again.
+func quiet(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+}
+
 // 高危按钮第一次点击只武装自己，第二次才放行。
 func TestHoldDangerTwoPresses(t *testing.T) {
 	var armed time.Time
@@ -143,4 +155,17 @@ func TestSidebarRowsMakeTheirCue(t *testing.T) {
 	if !hit {
 		t.Error("the rows did not report their clicks")
 	}
+}
+
+// 回归：rail 行的字色与底色目标是装配轮算好的普通值，写成 AnimateColorTo
+// 会造一个读不到任何信号的 Watch，dev 日志里每次装配都报「first run read no
+// signal: it depends on nothing」。颜色已定，不该留一个永不重跑的效果。
+func TestSidebarRowsMakeNoWatchThatNeverRuns(t *testing.T) {
+	tt := ui.NewTester(func() {
+		RailItem("rail-1", "Alarms", "bell", true)
+		RailItemTip("rail-2", "Link", "Link up", "wifi", false)
+		NavItem("nav-1", "Trend", "trending-up", true, 0)
+		NavChildRow("child-1", "10.0.0.7", "Modbus", false)
+	}, 260, 240)
+	quiet(t, tt)
 }

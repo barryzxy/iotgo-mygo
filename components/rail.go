@@ -91,7 +91,11 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 	if selected {
 		fg = s.Palette.Accent
 	}
-	b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
+	// 目标是这一轮算好的一个色，不是信号：用 NewAnimatedColor 而不是
+	// AnimateColorTo。后者会为一个跟着闭包的 Watch 建效果，而闭包读不到任何信号，
+	// 1.0 会把它报成「首轮没读到信号的 Watch，从此不会再跑」——这里也没有可跟的
+	// 东西，色已经定下来了。
+	b.Style(s.TextColor(ui.NewAnimatedColor(fg, ui.Snappy).Get))
 	b.Children(func() {
 		face := func() {
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center))
@@ -109,12 +113,12 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 			})
 		}
 		if groupID == 0 {
-			// 无滑动胶囊：底色走颜色动画。
+			// 无滑动胶囊：底色走颜色动画，同理不经 AnimateColorTo（见上）。
 			bg := s.Palette.SurfaceHover.Alpha(0)
 			if selected {
 				bg = s.Palette.Accent.Alpha(0.12)
 			}
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get))
+			b.Style(s.Background(ui.NewAnimatedColor(bg, ui.Snappy).Get))
 			face()
 			return
 		}

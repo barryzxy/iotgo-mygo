@@ -76,7 +76,9 @@ func (g chrome) trail() float32 {
 	return right
 }
 
-// space 是主题间距，写成绑定好让字号变化时一起挪。
+// space 是主题间距，写成绑定好让字号变化时一起挪：只给 memo/绑定用（如 header
+// 的 gap）。装配期的样式链上别问它——那里的读不会跟，1.0 会报成 untracked；
+// 一次性读数走 bodyTheme()。
 func (g chrome) space(n float32) float32 { return g.c.Theme().Space(n) }
 
 // headerRow 把头部那一行画出来：绝对定位浮在两栏之上，兼作拖窗区。
@@ -107,7 +109,7 @@ func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
 				return
 			}
 			if f.options.Side == nil {
-				f.plainHead(g)
+				f.plainHead()
 				return
 			}
 			f.sideHead(g, room, gap)
@@ -125,7 +127,7 @@ func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
 }
 
 // plainHead is a plain window's header: its own leading, or the window title.
-func (f *Frame) plainHead(g chrome) {
+func (f *Frame) plainHead() {
 	// leading/actions 是构造时定下的字段，不是信号，这里的 if 只跑一轮也没关系。
 	if f.leading != nil {
 		ui.Row().Key("head-leading").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Align(s.Center), s.Overflow(s.Clip)).
@@ -134,7 +136,9 @@ func (f *Frame) plainHead(g chrome) {
 		f.windowTitle()
 	}
 	if f.actions != nil {
-		ui.Row().Key("head-actions").Style(s.NoShrink(true), s.Gap(g.space(1))).Children(func() { f.actions() })
+		// 这一行画在 DynamicOn 体内，间距得取装配轮那个值（bodyTheme），
+		// 问 chrome.space 会被 Untracked 守卫报成「读一次、不跟」。
+		ui.Row().Key("head-actions").Style(s.NoShrink(true), s.Gap(bodyTheme().Space(1))).Children(func() { f.actions() })
 	}
 }
 
