@@ -134,11 +134,31 @@ func WhenMoved[V comparable](get func() V, fn func(v, was V)) {
 	})
 }
 
+// EveryTick runs fn now and about every 16 ms until the component unmounts.
+//
+// 给「宿主写了 *T 却不通知」的兼容桥用：视图只装配一轮，外写指针要有人定期 Peek。
+// 新代码应优先信号；必须轮询时走这里，并 OnCleanup 停掉，避免每装一次就多一条链。
+func EveryTick(fn func()) {
+	c := ui.Current()
+	var cancel func()
+	var tick func()
+	tick = func() {
+		fn()
+		cancel = c.After(16*time.Millisecond, tick)
+	}
+	cancel = c.After(0, tick)
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+}
+
 // Card returns the shared card surface.
 //
 // 只给表面，不给内衬：满幅内容的卡（代码块、文件卡、商品卡）故意贴着边框排布，
 // 在这里装默认 Padding 会把它们撑开。要留白由调用方取档位
-// theme.InsetCard.Pad(c)，这样同一个角色在各包里仍是一个数。
+// theme.InsetCard.Pad()，这样同一个角色在各包里仍是一个数。
 func Card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
