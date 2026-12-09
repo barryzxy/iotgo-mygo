@@ -75,7 +75,8 @@ func pullHostOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
 
 // bindOpen keeps openSig, *open, and root's OnChange aligned.
 func bindOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
-	root.Style(s.Width(s.Fill), s.Height(s.Fill))
+	// 与 dialog() 同理：root 只是状态锚，撑成 Fill 会在宿主容器里白占一格。
+	root.Style(s.Position(s.Absolute), s.Width(0), s.Height(0))
 	pullHostOpen(root, open, openSig)
 }
 

@@ -116,7 +116,10 @@ func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts,
 	}
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	root.Style(s.Width(s.Fill), s.Height(s.Fill))
+	// root 只是宿主的状态锚（SetChanged/OnChange 住在它上面），可见层是
+	// DialogBase 的窗口 layer，不靠它的尺寸——留在流里却撑成 Fill，
+	// 会在页面容器的 Column 里与主内容对半分掉窗口高度。
+	root.Style(s.Position(s.Absolute), s.Width(0), s.Height(0))
 	answered := ui.NewSignal(false)
 	ui.DialogBase(open, func(backdrop, panel ui.Element) {
 		// 1.0 的浮层只在按在层外时自己收起，而对话框的背板铺满窗口，按在背板上
