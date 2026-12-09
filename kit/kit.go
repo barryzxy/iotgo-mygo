@@ -168,8 +168,9 @@ func Slide[V IntValue](key V, content func()) {
 	read := ReadInt(key)
 	// 「往哪边滑」要拿这一页和上一页比，而比的对象得跨帧记住：0.11 放在 ui.Local 里，
 	// 1.0 就收在闭包的这个变量上（每次装配只有一个 Slide，闭包即身份）。首帧没有上一页，
-	// 按前进算。
-	prev := read()
+	// 按前进算。这一份是起手的快照，取它走 Untrack：key 是宿主的信号，装配体里直接读
+	// 会被 1.0 记成「读一次就再也不跟」，而真正跟着 key 的是下面那条 DynamicOn。
+	prev := ui.Untrack(read)
 	box.Children(func() {
 		ui.DynamicOn(read, func(k int) {
 			d := shift

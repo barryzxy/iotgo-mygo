@@ -115,9 +115,11 @@ func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, 
 // branch is a tree row: indent, arrow, content. decorate gets the row
 // itself before its content is built, to mark it as a drag source or
 // a drop target; nil leaves the row as it is. open is the host's set
-// of the paths it folded out.
+// of the paths it folded out. onFolded reports an arrow's turn: a host
+// that hands over the rows lazily must re-flatten on the fold, and a
+// view assembled once never learns of the set's change by itself.
 func branch(root ui.Element, component, expand, path string, depth int, kids bool, open *ui.Set[string],
-	decorate func(ui.Element), content func()) {
+	decorate func(ui.Element), onFolded func(path string, open bool), content func()) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(0, t.Space(1), 0, t.Space(1)+t.Space(4)*float32(depth)))
@@ -139,6 +141,9 @@ func branch(root ui.Element, component, expand, path string, depth int, kids boo
 				root.SetChanged()
 				sound.Play(sound.Toggle)
 				kit.Log(component, "toggled", "depth", depth, "open", !was)
+				if onFolded != nil {
+					onFolded(path, !was)
+				}
 			})
 		}
 		content()
@@ -257,8 +262,11 @@ func triBox(label string, on *ui.Signal[bool], mixed func() bool) ui.Element {
 // set's membership, a row's count — as the signal the box writes. get
 // reads again as what it reads changes, so a click in the box and a
 // change outside it meet in one place.
+//
+// 起手那份是装配时抄下的快照，取它走 Untrack：get 闭着的往往是宿主的信号，装配体里
+// 直接 Get 会被 1.0 记成「读一次就再也不跟」，而这里跟着 get 的是下面那条 Watch。
 func mirror(get func() bool) *ui.Signal[bool] {
-	sig := ui.NewSignal(get())
+	sig := ui.NewSignal(ui.Untrack(get))
 	ui.Watch(get, func(v, _ bool) { sig.Set(v) })
 	return sig
 }

@@ -91,11 +91,14 @@ func growBy(g *ui.Animated, v float32) func() float32 {
 var spring = ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true})
 
 // springs eases each value to its target.
+//
+// 起手值取 Peek：这是造补间时抄下的当前值，不是订阅——装配体里 Get 会被 1.0 记成
+// 「读一次就再也不跟」，而跟着目标走的是 AnimateTo 自己挂的那条 Watch。
 func springs(_ string, vs []float64) []float64 {
 	out := make([]float64, len(vs))
 	for i := range vs {
 		idx := i
-		out[i] = float64(ui.AnimateTo(func() float32 { return float32(vs[idx]) }, ui.Snappy).Get())
+		out[i] = float64(ui.AnimateTo(func() float32 { return float32(vs[idx]) }, ui.Snappy).Peek())
 	}
 	return out
 }
@@ -105,7 +108,7 @@ func eased(_ string, fs []float32) []float32 {
 	out := make([]float32, len(fs))
 	for i := range fs {
 		idx := i
-		out[i] = ui.AnimateTo(func() float32 { return fs[idx] }, ui.Snappy).Get()
+		out[i] = ui.AnimateTo(func() float32 { return fs[idx] }, ui.Snappy).Peek()
 	}
 	return out
 }
