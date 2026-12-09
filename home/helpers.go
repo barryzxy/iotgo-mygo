@@ -25,15 +25,11 @@ func ptr[T comparable](p *T) *ui.Signal[T] {
 	// signal→host: propagate component writes back to the pointer immediately.
 	ui.Watch(sig.Get, func(v, _ T) { *p = v })
 	// host→signal: poll the pointer every 16 ms (one frame at 60 fps).
-	c := ui.Current()
-	var tick func()
-	tick = func() {
+	kit.EveryTick(func() {
 		if v := *p; v != sig.Peek() {
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, tick)
-	}
-	c.After(16*time.Millisecond, tick)
+	})
 	return sig
 }
 
@@ -48,15 +44,11 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 // When the value changes the signal fires, waking ui.DynamicOn to rebuild the subtree.
 func hostKey[T comparable](read func() T) *ui.Signal[T] {
 	k := ui.NewSignal(read())
-	c := ui.Current()
-	var tick func()
-	tick = func() {
+	kit.EveryTick(func() {
 		if v := read(); v != k.Peek() {
 			k.Set(v)
 		}
-		c.After(16*time.Millisecond, tick)
-	}
-	c.After(16*time.Millisecond, tick)
+	})
 	return k
 }
 

@@ -166,21 +166,17 @@ func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("desktop: nil state")
 	}
-	c := ui.Current()
 	sig := ui.NewSignal(*p)
 	last, alive := *p, true
 	ui.OnCleanup(func() { alive = false })
 	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !alive {
 			return
 		}
 		if v := *p; v != last && v != sig.Peek() {
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }

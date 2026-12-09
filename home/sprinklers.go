@@ -57,8 +57,7 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 	ui.Watch(runningSig.Get, func(v, _ string) { *running = v })
 	// left is the running zone's remaining whole seconds, refreshed by the poll.
 	left := ui.NewSignal(int64(0))
-	var tick func()
-	tick = func() {
+	kit.EveryTick(func() {
 		if v := *running; v != runningSig.Peek() {
 			runningSig.Set(v)
 			if v == "" {
@@ -83,9 +82,7 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 				kit.Log("Sprinklers", "finished", "zone", slices.Index(names, *running))
 			}
 		}
-		c.After(16*time.Millisecond, tick)
-	}
-	c.After(16*time.Millisecond, tick)
+	})
 	root.Children(func() {
 		kit.CardHead("sprout", o.Title, nil)
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5), 0))

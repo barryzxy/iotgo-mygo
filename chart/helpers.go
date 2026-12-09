@@ -134,17 +134,13 @@ func chosen(component, label string, at *int, n int) {
 // Watch mirrors writes back onto the pointer the host reads. The poll lets the
 // host change the choice from outside without a remount.
 func sel(at *int) *ui.Signal[int] {
-	c := ui.Current()
 	sig := ui.NewSignal(*at)
 	ui.Watch(sig.Get, func(v, _ int) { *at = v })
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if v := *at; v != sig.Peek() {
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
 
@@ -164,19 +160,15 @@ func choose(root ui.Element, picked *ui.Signal[int], i int, component string) {
 // the host flips without telling the component. Writes from the component land
 // on the host at the same step, so no Watch mirrors back.
 func bools(p *[]bool) *ui.Signal[[]bool] {
-	c := ui.Current()
 	// The signal holds a copy: the host's flags live in the array it handed
 	// over, so without a copy an in-place flip would compare equal to the
 	// value the signal already carries and wake nothing.
 	sig := ui.NewSignalFunc(append([]bool(nil), *p...), func(a, b []bool) bool { return slices.Equal(a, b) })
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !slices.Equal(*p, sig.Peek()) {
 			sig.Set(append([]bool(nil), *p...))
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
 

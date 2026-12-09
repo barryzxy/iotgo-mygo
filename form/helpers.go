@@ -96,24 +96,20 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("form: nil " + what + " state")
 	}
-	c := ui.Current()
 	sig := ui.NewSignal(*ptr)
 	last, alive := *ptr, true
 	ui.OnCleanup(func() { alive = false })
 	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
 	// The poll is the way back: nothing else carries the app's own write into
 	// a view already made, and it stops when the form goes.
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !alive {
 			return
 		}
 		if v := *ptr; v != last && v != sig.Peek() {
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
 
@@ -127,13 +123,11 @@ func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
 	if ptr == nil {
 		panic("form: nil list state")
 	}
-	c := ui.Current()
 	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal)
 	last, alive := slices.Clone(*ptr), true
 	ui.OnCleanup(func() { alive = false })
 	ui.WatchFunc(sig.Get, func(v, _ []T) { last, *ptr = slices.Clone(v), slices.Clone(v) }, slices.Equal)
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !alive {
 			return
 		}
@@ -141,9 +135,7 @@ func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
 			last = v
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
 

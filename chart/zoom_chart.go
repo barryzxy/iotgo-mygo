@@ -3,7 +3,6 @@ package chart
 import (
 	"fmt"
 	"math"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -43,17 +42,14 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 	// the labels, which is why a range change drops it.
 	at := -1
 	seenFrom, seenTo := *from, *to
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if *from != seenFrom || *to != seenTo {
 			seenFrom, seenTo = *from, *to
 			at = -1
 			anchor.Set(-1)
 			range_.Set([2]int{*from, *to})
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	set := func(a, b int) {
 		if a == *from && b == *to {
 			return

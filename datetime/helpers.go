@@ -62,22 +62,18 @@ func hostState[T comparable](p *T, same func(a, b T) bool) *ui.Signal[T] {
 	if same == nil {
 		same = func(a, b T) bool { return a == b }
 	}
-	c := ui.Current()
 	sig := ui.NewSignal(*p)
 	last, alive := *p, true
 	ui.OnCleanup(func() { alive = false })
 	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !alive {
 			return
 		}
 		if v := *p; !same(v, last) && !same(v, sig.Peek()) {
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
 

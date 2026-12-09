@@ -45,17 +45,14 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	k := ui.NewSignal(0)
 	last := ui.NewSignal(vs[len(vs)-1])
 	shift := ui.NewAnimated(0, ui.Animation{Duration: 300 * time.Millisecond, Ease: ui.EaseOut})
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if v := vs[len(vs)-1]; v != last.Peek() {
 			last.Set(v)
 			k.Set(min(k.Peek()+1, o.Window-1))
 			shift.Set(float32(k.Peek()))
 			kit.Log("Streaming", "arrived", "count", 1)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	// The window's values ride on k; the extent springs with them, and the
 	// axes below re-tick as those animated bounds move.
 	seen := func() []float64 {

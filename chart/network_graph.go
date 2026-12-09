@@ -3,7 +3,6 @@ package chart
 import (
 	"fmt"
 	"math"
-	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -48,15 +47,12 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 	// own offset pose instead, so they never rebuild anything.
 	version := ui.NewSignal(0)
 	last := n
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if n != last {
 			last = n
 			version.Set(last)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	// landed notes a node coming to rest: the ink and edge draws read their
 	// signals themselves, so nothing must be rebuilt here. Moving a node is the
 	// user editing the graph, so the root reports a change even though no

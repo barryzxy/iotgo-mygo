@@ -575,13 +575,11 @@ func track[T comparable](p *[]T) *ui.Signal[[]T] {
 	if p == nil {
 		panic("data: nil rows")
 	}
-	c := ui.Current()
 	sig := ui.NewSignalFunc(slices.Clone(*p), slices.Equal)
 	last, alive := slices.Clone(*p), true
 	ui.OnCleanup(func() { alive = false })
 	ui.WatchFunc(sig.Get, func(v, _ []T) { last = slices.Clone(v); *p = slices.Clone(v) }, slices.Equal)
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !alive {
 			return
 		}
@@ -589,9 +587,7 @@ func track[T comparable](p *[]T) *ui.Signal[[]T] {
 			last = v
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
 
@@ -680,21 +676,17 @@ func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("data: nil state")
 	}
-	c := ui.Current()
 	sig := ui.NewSignal(*p)
 	last, alive := *p, true
 	ui.OnCleanup(func() { alive = false })
 	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	var poll func()
-	poll = func() {
+	kit.EveryTick(func() {
 		if !alive {
 			return
 		}
 		if v := *p; v != last && v != sig.Peek() {
 			sig.Set(v)
 		}
-		c.After(16*time.Millisecond, poll)
-	}
-	c.After(16*time.Millisecond, poll)
+	})
 	return sig
 }
