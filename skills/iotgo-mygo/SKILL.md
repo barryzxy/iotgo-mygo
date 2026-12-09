@@ -52,6 +52,10 @@ ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 - 主题由宿主根视图每帧 `theme.Apply(c, theme.Options{…})` 安装；**视图内部与组件绝不调用
   `SetTheme`**。颜色、圆角、间距一律读 `c.Theme()` / `theme.Palette()`，不要硬编码 hex。
 - 构建同步跑在 UI 线程每帧；**构建里不启动后台/I/O/解析**。重活放别处算好，回主线程再请求帧。
+- **一次性反馈只写在 `kit.WhenMoved(get, fn)` 里**（音效、写日志、回调宿主）：`ui.Watch` 在登记那一趟
+  就跑一次 apply，且交给回调的 prev 是零值，宿主整页重装配时会把「本来就是这个值」当成刚发生的一次
+  动作——页面自己出声、宿主回调被白调。要每趟对齐宿主指针的镜像回写仍用 `ui.Watch`。
+  守卫：`internal/archtest` 的 cueWatch（禁止 `sound.Play` 出现在 `ui.Watch` 回调直接体内）。
 
 ## 图标与文案
 
