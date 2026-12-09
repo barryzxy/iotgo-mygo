@@ -111,6 +111,29 @@ func Change(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 	})
 }
 
+// WhenMoved runs fn when get's value really moved, and stays silent on the pass
+// that assembled the component. was is the value the last pass read, not the
+// zero value.
+//
+// ui.Watch 自己不能替这里做判断：文档写明「The first apply's prev is the zero
+// value」，它既在装配那一趟就跑一次，又把起始值当成「从空处变来」。视图只装配一轮
+// 时这没差别，可宿主一旦重装配（一次点击推一格 rev、连着端口时每半秒一轮），每个
+// Watch 都重新登记一遍，本来就开着的那声 open、没人碰过的那声 tick 于是跟着重响，
+// 听着像界面在自己点自己。所以凡是「值动了才响/才记一笔」的地方都比上一趟，而不比
+// 零值。起手那一份走 Untrack 取快照：装配体里直接读宿主的信号会被 1.0 记成读一次就
+// 不再跟，真正跟着值走的是下面那条 Watch。
+func WhenMoved[V comparable](get func() V, fn func(v, was V)) {
+	last := ui.Untrack(get)
+	ui.Watch(get, func(v, _ V) {
+		if v == last {
+			return
+		}
+		was := last
+		last = v
+		fn(v, was)
+	})
+}
+
 // Card returns the shared card surface.
 //
 // 只给表面，不给内衬：满幅内容的卡（代码块、文件卡、商品卡）故意贴着边框排布，

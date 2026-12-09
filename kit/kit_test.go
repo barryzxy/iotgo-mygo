@@ -154,6 +154,31 @@ func TestChangePlaysOnce(t *testing.T) {
 	}
 }
 
+// WhenMoved 滤掉 ui.Watch 的「装配那一趟也算从空处变来」：值真的换了才交给你，
+// 重装配多少轮都不交。回归的是宿主整页重装配时弹层与滑条自己响出声。
+func TestWhenMovedSkipsTheAssemblyPass(t *testing.T) {
+	var got [][2]bool
+	seen := ui.NewSignal(true)
+	rev := ui.NewSignal(0)
+	tt := ui.NewTester(func() {
+		ui.DynamicOn(rev.Get, func(int) {
+			WhenMoved(seen.Get, func(v, was bool) { got = append(got, [2]bool{v, was}) })
+		})
+	}, 200, 100)
+	for i := 1; i <= 3; i++ {
+		rev.Set(i)
+		tt.Frame()
+		if len(got) != 0 {
+			t.Fatalf("rebuilding the branch reported %v as a move", got)
+		}
+	}
+	seen.Set(false)
+	tt.Frame()
+	if len(got) != 1 || got[0] != [2]bool{false, true} {
+		t.Errorf("the move reads %v, want one [false true]", got)
+	}
+}
+
 func TestCardSurface(t *testing.T) {
 	var th ui.Theme
 	img := ui.Render(func() {
