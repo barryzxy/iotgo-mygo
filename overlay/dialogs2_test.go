@@ -89,7 +89,7 @@ func TestSessionTimeout(t *testing.T) {
 	// 1.0 的 Tester 从纪元起步走表，deadline 只能按窗口的钟落点，不能拿
 	// time.Now() 去和 c.Now() 比：开门那刻取一次窗口时间，两次落点都从它算。
 	var start time.Time
-	deadline, open, stays, changed := time.Time{}, true, 0, 0
+	deadline, open, stays, changed := time.Time{}, false, 0, 0
 	before := baseline()
 	tt := ui.NewTester(func() {
 		start = ui.Current().Now()
@@ -99,6 +99,11 @@ func TestSessionTimeout(t *testing.T) {
 		root, _, _ := SessionTimeout(&deadline, &open, SessionTimeoutOptions{OnStay: func() { stays++ }})
 		root.OnChange(func() { changed++ })
 	}, 600, 400)
+	// 面板从关上被翻开才响那声 warning：装配时它就该是关着的。反过来（一装配就开着）
+	// 不许响，那是宿主整页重装配的样子，一响就是每轮一声、听着像界面在自己点自己。
+	open = true
+	tt.Advance(20 * time.Millisecond)
+	tt.Frame()
 	if !tt.HasText("You will be signed out in 5 s.") {
 		t.Fatalf("start %q", tt.Texts())
 	}

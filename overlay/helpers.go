@@ -18,39 +18,42 @@ import (
 
 // wireMoved plays default open/close cues when openSig changes.
 func wireMoved(openSig *ui.Signal[bool], component string) {
-	ui.Watch(openSig.Get, func(v, was bool) {
-		switch {
-		case v && !was:
+	kit.WhenMoved(openSig.Get, func(v, _ bool) {
+		if v {
 			sound.Play(sound.Open)
 			kit.Log(component, "open", true)
-		case was && !v:
+		} else {
 			sound.Play(sound.Close)
 			kit.Log(component, "open", false)
 		}
 	})
 }
 
-// moved cues each way openSig moves and logs it, the 1.0 shape of the old
-// per-frame moved(root, *open, …) comparison. A nil cue stays silent: some
-// overlays only ever sound their opening. The first pass counts as a move from
-// closed, which is what the old ui.Local seed of false did.
+// moved cues each way openSig moves and logs it. A nil cue stays silent: some
+// overlays only ever sound their opening.
+//
+// 「装配那一趟也算从关上翻开」是 0.11 的口径（那时比的是 ui.Local 里种下的 false），
+// 1.0 里它害多于利：ui.Watch 的第一次 apply 带着零值的 prev，宿主每重装配一轮，这条
+// Watch 就重新登记一次，本来就开着的弹层于是每轮再响一声 open——史密斯图那个钉住读数
+// 的浮层连着端口时 half 秒一声，听着像界面在自己点自己。改成只认真正的翻动：值从上一
+// 趟的样子换了才 cue。代价是「宿主先把标记翻开再重装配整页」那一次不会有开门声，而那
+// 一下本来就有按钮自己的 Tap，不亏。
 func moved(openSig *ui.Signal[bool], component string, onOpen, onClose func()) {
 	if openSig == nil {
 		return
 	}
-	ui.Watch(openSig.Get, func(v, was bool) {
-		switch {
-		case v && !was:
+	kit.WhenMoved(openSig.Get, func(v, _ bool) {
+		if v {
 			if onOpen != nil {
 				onOpen()
 			}
 			kit.Log(component, "open", true)
-		case was && !v:
-			if onClose != nil {
-				onClose()
-			}
-			kit.Log(component, "open", false)
+			return
 		}
+		if onClose != nil {
+			onClose()
+		}
+		kit.Log(component, "open", false)
 	})
 }
 

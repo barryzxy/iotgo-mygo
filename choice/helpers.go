@@ -83,22 +83,30 @@ func wirePointerHeld(e ui.Element) *ui.Signal[bool] {
 }
 
 // wireSliderRelease ticks and logs after a drag or key change settles.
+//
+// 两条 watch 都拿 kit.WhenMoved 而不是 ui.Watch：Watch 的第一次 apply 把 prev 给成
+// 零值，于是滑条一装配好就被当成「从 0 跳到自己的读数」，人手还没碰它就响一声。宿主
+// 整页重装配（一次点击、一次 redraw，连着端口时每半秒一轮）会把这条 watch 再登记一
+// 次，响声也就跟着每轮一次——这里记的两声就是它。
 func wireSliderRelease(s ui.Element, state *ui.Signal[float64], component string) {
-	moved := ui.NewSignal(false)
 	held := wirePointerHeld(s)
-	ui.Watch(state.Get, func(_, _ float64) { moved.Set(true) })
-	ui.Watch(held.Get, func(h, _ bool) {
-		if moved.Get() && !h {
-			moved.Set(false)
-			sound.Play(sound.Tick)
-			kit.Log(component, "changed", "value", state.Get())
-		}
-	})
-	ui.Watch(state.Get, func(v, prev float64) {
-		if v == prev || held.Get() {
+	// 手上按着时不动声，攒到松手再响那一声，拖动一格一响太吵。
+	touched := false
+	kit.WhenMoved(state.Get, func(_ float64, _ float64) {
+		if held.Peek() {
+			touched = true
 			return
 		}
 		sound.Play(sound.Tick)
+		kit.Log(component, "changed", "value", state.Get())
+	})
+	kit.WhenMoved(held.Get, func(h, was bool) {
+		if !was || h || !touched {
+			return
+		}
+		touched = false
+		sound.Play(sound.Tick)
+		kit.Log(component, "changed", "value", state.Get())
 	})
 }
 

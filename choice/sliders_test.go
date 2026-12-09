@@ -47,6 +47,41 @@ func TestValueSliderTicksOnRelease(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 滑条只在人真的动了它的时候响。回归的是史密斯图右栏那颗缩放：宿主连着端口时每半秒
+// 推一格 rev 整页重来，ui.Watch 的第一趟 apply 把 prev 给成零值，读数 40 于是每轮都
+// 被当成「从 0 跳过来」，两条 watch 各响一声，没人碰它 tick 却个不停。
+func TestValueSliderStaysQuietOnRebuild(t *testing.T) {
+	v := 40.0
+	rev := ui.NewSignal(0)
+	before := baseline()
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(40)).Children(func() {
+			ui.DynamicOn(rev.Get, func(int) {
+				ValueSlider("Zoom", &v, 0, 100, ValueSliderOptions{}).Key("zoom").Style(style.Width(220))
+			})
+		})
+	}, 320, 140)
+	tt.Frame()
+	cues(t, before)
+	for i := 1; i <= 3; i++ {
+		rev.Set(i)
+		tt.Frame()
+	}
+	cues(t, before)
+	if !tt.HasText("40") {
+		t.Errorf("rebuilding dropped the reading: %q", tt.Texts())
+	}
+	// 手真的拖动一格，那一声还得照响。
+	r := find(t, tt, "Zoom")
+	pressAt(tt, r.X+r.W*0.2, r.Y+r.H/2)
+	moveAt(tt, r.X+r.W*0.7, r.Y+r.H/2)
+	cues(t, before)
+	releaseAt(tt, r.X+r.W*0.7, r.Y+r.H/2)
+	cues(t, before, sound.Tick)
+	settles(t, tt, "ValueSlider bubble")
+	quiet(t, tt)
+}
+
 func TestSliderArgs(t *testing.T) {
 	v, w, half, fifth := 0.0, 1.0, 0.5, 0.2
 	seven, four := 0.7, 0.4

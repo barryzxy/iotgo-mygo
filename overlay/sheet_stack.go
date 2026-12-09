@@ -69,16 +69,15 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 			})
 		})
 	})
-	// A push opens a sheet and a pop closes one, so each way cues:
-	// the old per-frame comparison did the same.
-	ui.Watch(depthSig.Get, func(v, was int) {
-		switch {
-		case v > was:
+	// A push opens a sheet and a pop closes one, so each way cues.
+	//
+	// 比的是上一趟的层数而不是零值：ui.Watch 装配那一趟把 prev 给成 0，一个已经压了
+	// 两张 sheet 的栈在宿主重装配页面时会被当成「刚 push 上来」，没人动它也跟着响。
+	kit.WhenMoved(depthSig.Get, func(v, was int) {
+		if v > was {
 			sound.Play(sound.Open)
-		case v < was:
+		} else {
 			sound.Play(sound.Close)
-		default:
-			return
 		}
 		kit.Log("SheetStack", "depth", "count", v)
 	})
