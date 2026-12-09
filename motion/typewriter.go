@@ -5,6 +5,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -35,7 +36,10 @@ func Typewriter(read func() string, o TypewriterOptions) ui.Element {
 			runes := []rune(text)
 			prog := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: time.Duration(len(runes)) * o.Every, Value: float32(len(runes)), Ease: ui.Linear}})
 			typed := ui.NewSignal(0)
-			ui.Watch(prog.Get, func(v, prev float32) {
+			// 键程是逐帧推进的动画，装配那一趟也要跑一次 apply。这里不出声靠的是 prev
+			// 恰好等于 0，而不是靠判断；换成比上一趟，宿主重装配整页时就不必再赌种子的
+			// 起始值。
+			kit.WhenMoved(prog.Get, func(v, prev float32) {
 				n := int(v)
 				pn := int(prev)
 				if n <= pn {

@@ -19,10 +19,10 @@ type popupCue struct{}
 func trigger(b ui.Element, open *ui.Signal[bool], width float32, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	ui.Watch(open.Get, func(now, prev bool) {
-		if now == prev {
-			return
-		}
+	// open 可能是宿主自己的信号（SelectOptions.Open），装配那一趟它就已经是开着的：
+	// 拿 ui.Watch 的零值 prev 比，宿主每重装配一轮就再响一声 Open。比上一趟才只认真正
+	// 的翻动，代价与 overlay 的弹层一致——宿主先翻开再重装配那一次不出声。
+	kit.WhenMoved(open.Get, func(now, _ bool) {
 		if now {
 			sound.Play(sound.Open)
 		} else {

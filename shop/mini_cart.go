@@ -44,8 +44,10 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 	// 开合住信号：ptrBool 写回宿主 *open，PopoverBase 靠它显隐并处理外部关闭（Esc/点击外部）。
 	openSig := ptrBool(open)
 	// 无论从按钮还是外部关闭，落回 false 时都补一声 Close，与旧 Dismissed 行为一致。
-	ui.Watch(openSig.Get, func(v, prev bool) {
-		if prev && !v {
+	// 走 kit.WhenMoved 而不是 ui.Watch：openSig 是宿主指针的镜像，装配那一趟它可能已经
+	// 开着，比零值等于把「本来就开着」当成刚发生的一次翻动。
+	kit.WhenMoved(openSig.Get, func(v, _ bool) {
+		if !v {
 			sound.Play(sound.Close)
 			kit.Log("MiniCart", "dismissed")
 		}

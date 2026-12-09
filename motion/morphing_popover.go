@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -49,12 +50,10 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 		})
 	})
 
-	was := ui.NewSignal(shown.Peek())
-	ui.Watch(shown.Get, func(v, prev bool) {
-		if v == prev {
-			return
-		}
-		was.Set(v)
+	// 同 MorphingDialog：shown 带着宿主的开合状态装配，比零值会把「本来开着」当成刚翻开
+	// 一次；只写不读的 was 一并删掉。上面那条把值镜像回 *open 的 Watch 留在原处，它要的
+	// 就是每趟都对齐宿主指针。
+	kit.WhenMoved(shown.Get, func(v, _ bool) {
 		if v {
 			sound.Play(sound.Open)
 		} else {

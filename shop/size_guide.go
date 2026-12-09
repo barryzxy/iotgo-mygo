@@ -38,8 +38,10 @@ func SizeGuide(rows []SizeRow, open *bool, o SizeGuideOptions) ui.Element {
 	t := ui.Untrack(c.Theme)
 	// 开合住信号并写回宿主 *open；外部（Esc/点击别处）关闭时补一声 Close。
 	openSig := ptrBool(open)
-	ui.Watch(openSig.Get, func(v, prev bool) {
-		if prev && !v {
+	// 同 MiniCart：开合归宿主，比上一趟而不是比零值，免得整页重装配把「本来开着」听成
+	// 刚关掉了一次。
+	kit.WhenMoved(openSig.Get, func(v, _ bool) {
+		if !v {
 			sound.Play(sound.Close)
 			kit.Log("SizeGuide", "dismissed")
 		}

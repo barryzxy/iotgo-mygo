@@ -21,8 +21,10 @@ func DrawCheck(label string, run *ui.Signal[uint64]) ui.Element {
 	d, w := t.Space(12), t.Space(1)
 	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label)
 	progress := awaitFrames(run, redraw)
-	ui.Watch(run.Get, func(v, prev uint64) {
-		if v != prev && v > 0 {
+	// run 是宿主递进来的信号，装配那一趟它可能已经数过几次：拿 ui.Watch 的零值 prev 比，
+	// 宿主每重装配一轮就再响一声 Success。比上一趟只认真正又画了一遍。
+	kit.WhenMoved(run.Get, func(v, _ uint64) {
+		if v > 0 {
 			sound.Play(sound.Success)
 			kit.Log("DrawCheck", "drawn", "run", v)
 		}

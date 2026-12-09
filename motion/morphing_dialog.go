@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -71,12 +72,10 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 		})
 	})
 
-	was := ui.NewSignal(shown.Peek())
-	ui.Watch(shown.Get, func(v, prev bool) {
-		if v == prev {
-			return
-		}
-		was.Set(v)
+	// shown 是宿主 *open 的镜像，装配那一趟它就可能已经开着：ui.Watch 的 prev 是零值，
+	// 于是宿主每重装配一轮都再响一声 Open。比上一趟只认真正的翻动；顺带删掉那个只写
+	// 不读的 was——它是旧版逐帧比较留下的记账，1.0 里没人在看。
+	kit.WhenMoved(shown.Get, func(v, _ bool) {
 		if v {
 			sound.Play(sound.Open)
 		} else {

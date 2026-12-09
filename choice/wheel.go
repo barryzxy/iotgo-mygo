@@ -68,7 +68,9 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 			},
 		})
 		shownY := func() float32 { return shown.Get().Y }
-		ui.Watch(shown.Get, func(_, _ ui.Point) {
+		// shown 与 tick 都按 *selected 播种，装配那一趟量不出差别；比上一趟是为了宿主
+		// 重装配整页时，不把同一次落格再报成刚跨过一格。
+		kit.WhenMoved(shown.Get, func(_, _ ui.Point) {
 			if dragging.Get() {
 				user.Set(true)
 			}
