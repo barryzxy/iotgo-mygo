@@ -57,6 +57,11 @@ type TreeOptions struct {
 	// 无法监视传入的 chosen 指针；从树打开文件需此钩子，
 	// 非 frame 边界。文件夹行走 Tap。
 	Picked func(key string)
+	// Submitted 报告回车或双击的叶子行，交其 key：
+	// 选中把光标放好，提交才是「就这一份」。文件夹行不当提交
+	// （它没有内容可载入），两击的展开收起仍归箭头与 Tap。
+	// 与 Table、GridTable 的 Submitted 同义。
+	Submitted func(key string)
 	// Folded 报告箭头开合：集合已变；宿主若列出
 	// 无内装的关闭文件夹，须重新扁平化以显示展开行。
 	// 数据自带全部子节点时可不设——树自行遍历。
@@ -291,6 +296,18 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 					it := rows[i].item
 					sel.Set(it.Key)
 					kit.Log("Tree", "chose", "key", it.Key, "depth", rows[i].depth)
+				},
+				// 提交只在叶子上说话：文件夹双击该发生的是开合，
+				// 不是载入一份不存在的内容。下标按本构建的行取，
+				// 重建后已移走的行须挡住。
+				Submitted: func(i int) {
+					if o.Submitted == nil || !valid(i, len(rows)) {
+						return
+					}
+					if it := rows[i].item; !it.Folder {
+						kit.Log("Tree", "submitted", "key", it.Key)
+						o.Submitted(it.Key)
+					}
 				},
 			})
 			list.Style(s.Grow(1), s.MinHeight(0))

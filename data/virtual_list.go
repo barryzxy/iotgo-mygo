@@ -29,6 +29,12 @@ type VirtualListOptions struct {
 	// Picked 报告用户选中行，为本帧下标；
 	// 宿主应存 key/id 等含义，而非过滤后的位置。
 	Picked func(row int)
+	// Submitted 报告回车或双击选中行，为本帧下标；
+	// 与 Table、GridTable 同名同义：选中只是把光标放好，
+	// 提交才是「就它了」。双击不计第二次 Picked，
+	// 内核把两击合成一次激活。含义归宿主：选择器就此载入，
+	// 文件树打开文件。
+	Submitted func(row int)
 }
 
 // VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
@@ -65,6 +71,11 @@ func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r 
 		}
 		if o.DragRows != nil {
 			l.DragRows(o.DragRows)
+		}
+		// 激活（回车、双击）与选中分开接线：内核已把两击
+		// 合成一次激活，故此处不再补 Picked。
+		if o.Submitted != nil {
+			l.OnActivate(o.Submitted)
 		}
 		l.OnChange(func() {
 			root.SetChanged()
