@@ -6,67 +6,67 @@
 
 ### `Aurora(content func()) ui.Element`
 
-Aurora moves soft bands of theme colors behind content.
+“极光”会在内容后方显示柔和的主题色带。
 
 ### `Beam(from ui.Point; to ui.Point; content func()) ui.Element`
 
-Beam runs light between two box-fraction anchors behind content.
+光束在内容后方的两个方框式锚点之间穿行。
 
 ### `Blob(content func()) ui.Element`
 
-Blob morphs a soft shape behind content.
+Blob 在内容后面变形为柔和的形状。
 
 ### `BorderBeam(content func()) ui.Element`
 
-BorderBeam runs a light segment around content's border.
+BorderBeam 在内容边框周围显示一条光带。
 
 ### `Bubbles(content func()) ui.Element`
 
-Bubbles rises circles behind content, fading near the top.
+气泡在内容后方升起形成圆圈，并在接近顶部时淡出。
 
 ### `Caret() ui.Element`
 
-Caret is a blinking text caret one line tall.
+插入符号是一个闪烁的文本插入符号，高一行。
 
 ### `ClickBurst(content func()) ui.Element`
 
-ClickBurst bursts particles from each click over content.
+ClickBurst 会在每次点击内容时爆出粒子。
 
 ### `Confetti(run *ui.Signal[uint64]; content func()) ui.Element`
 
-Confetti bursts falling, spinning pieces over content when run changes.
+彩纸屑爆裂落下，在运行变化时在内容上方旋转。
 
 ### `ConicBorder(content func()) ui.Element`
 
-ConicBorder rings content with a turning conic gradient.
+ConicBorder 用旋转的锥形渐变环绕内容。
 
 ### `ConicSpin(content func()) ui.Element`
 
-ConicSpin turns a soft conic gradient behind content.
+ConicSpin 在内容后面显示一个柔和的锥形渐变。
 
 ### `DotBackdrop(content func()) ui.Element`
 
-DotBackdrop draws a dot grid drifting behind content.
+DotBackdrop 绘制一个漂浮在内容后面的点阵。
 
 ### `DotGlobe(content func()) ui.Element`
 
-DotGlobe turns a sphere of dots behind content.
+DotGlobe 在内容后面呈现一个由点组成的球体。
 
 ### `Fireworks(run *ui.Signal[uint64]; content func()) ui.Element`
 
-Fireworks rises shells that open into sparks when run changes.
+烟花升空后，在运行变化时绽放出火花。
 
 ### `Flicker(text string) ui.Element`
 
-Flicker shows text dimming in bursts like a failing sign.
+闪烁效果显示文本像故障的标志一样间歇性变暗。
 
 ### `FlowingText(text string) ui.Element`
 
-FlowingText fills text with gradient stops that keep moving.
+FlowingText 用不断移动的渐变色填充文本。
 
 ### `Frosted(content func()) ui.Element`
 
-Frosted is a panel that blurs what lies behind it.
+磨砂是一种使位于其后的内容模糊的面板。
 
 ### `GlowEffect(o GlowEffectOptions; content func()) ui.Element`
 
@@ -74,119 +74,119 @@ GlowEffect 给内容包一圈多色流动的柔和光晕。
 
 ### `GradientBackdrop(content func()) ui.Element`
 
-GradientBackdrop fills behind content from accent to surface, turning slowly.
+渐变背景从强调色到表面色填充在内容后面，缓慢变化。
 
 ### `GradientText(text string) ui.Element`
 
-GradientText fills text from accent to success; it rises in.
+GradientText 将文本从强调色填充为成功色；文本逐渐显现。
 
 ### `Grain(content func()) ui.Element`
 
-Grain flickers faint dither dots over content.
+颗粒效果会在内容上呈现出微弱的抖动点。
 
 ### `GridBackdrop(content func()) ui.Element`
 
-GridBackdrop draws faint grid lines drifting behind content.
+GridBackdrop 绘制漂浮在内容背后的浅色网格线。
 
 ### `Halftone(content func()) ui.Element`
 
-Halftone sizes grid dots by a turning gradient behind content.
+半色调通过内容背后的旋转渐变来调整网格点的尺寸。
 
 ### `LightRays(content func()) ui.Element`
 
-LightRays fans swaying rays from the top left behind content.
+光线：从左上方照射的光线在内容后方摇曳。
 
 ### `MagicCard(content func()) ui.Element`
 
-MagicCard is a card whose glow follows the pointer.
+MagicCard 是一张会随着指针移动而发光的卡片。
 
 ### `MatrixRain(content func()) ui.Element`
 
-MatrixRain drops columns of changing glyphs behind content.
+MatrixRain 在内容后面显示一列列不断变化的符号。
 
 ### `Mesh(content func()) ui.Element`
 
-Mesh shifts a four-corner color mesh behind content.
+网格将四角彩色网格移至内容后面。
 
 ### `Meteors(content func()) ui.Element`
 
-Meteors crosses streaks diagonally behind content.
+流星以对角线方向划过内容后方。
 
 ### `OrbitRings(content func()) ui.Element`
 
-OrbitRings turns dots on concentric rings behind content.
+OrbitRings 会在内容后方的同心圆环上显示圆点。
 
 ### `Particles(content func()) ui.Element`
 
-Particles drifts dots behind content, wrapping at the edges.
+粒子漂移的点状效果出现在内容后面，并在边缘处环绕。
 
 ### `Pattern(o PatternOptions; content func()) ui.Element`
 
-Pattern drifts stripes or checks in theme tints behind content.
+图案漂移：条纹或格纹在内容后方以主题色调显示。
 
 ### `Plasma(content func()) ui.Element`
 
-Plasma colors cells by moving sine fields behind content.
+等离子体通过将正弦场移至内容后面来为单元格着色。
 
 ### `Rainfall(content func()) ui.Element`
 
-Rainfall drops slanted streaks behind content.
+雨滴在内容后面留下倾斜的条纹。
 
 ### `RetroGrid(content func()) ui.Element`
 
-RetroGrid scrolls a perspective grid toward the viewer behind content.
+RetroGrid 将透视网格滚动至内容后方的观看者方向。
 
 ### `RippleBackdrop(content func()) ui.Element`
 
-RippleBackdrop expands rings from the center behind content.
+RippleBackdrop 从内容背后的中心向外扩展圆环。
 
 ### `Scanlines(content func()) ui.Element`
 
-Scanlines rolls faint lines and a band down over content.
+“扫描线”会在内容上滚动显示淡淡的线条和一条带状阴影。
 
 ### `ShimmerSurface(content func()) ui.Element`
 
-ShimmerSurface passes a slow sheen over a surface behind content.
+ShimmerSurface 在内容背后的表面上呈现出缓慢的光泽。
 
 ### `ShineBorder(content func()) ui.Element`
 
-ShineBorder passes a sheen along content's border.
+ShineBorder 在内容的边框上添加光泽。
 
 ### `ShinyText(text string) ui.Element`
 
-ShinyText passes a sheen over muted text in a loop.
+ShinyText 会以循环方式在柔和的文本上添加光泽。
 
 ### `Snowfall(content func()) ui.Element`
 
-Snowfall drops swaying flakes behind content.
+雪花飘落，雪片在内容后面摇曳。
 
 ### `Sparkles(content func()) ui.Element`
 
-Sparkles blinks small stars around content.
+闪光效果会在内容周围闪烁小星星。
 
 ### `Spotlight(content func()) ui.Element`
 
-Spotlight casts a soft light following the pointer.
+聚光灯会随着指针投射出柔和的光线。
 
 ### `Starfield(content func()) ui.Element`
 
-Starfield sends points outward from the center behind content.
+星空效果从内容背后的中心向外发射点。
 
 ### `Trail(content func()) ui.Element`
 
-Trail leaves dots fading behind the pointer over content.
+当指针在内容上移动时，轨迹会留下逐渐消失的点。
 
 ### `Vignette(content func()) ui.Element`
 
-Vignette darkens content's edges toward the corners, breathing.
+晕影效果使内容边缘向四角变暗，呈现呼吸感。
 
 ### `WaterRipple(content func()) ui.Element`
 
-WaterRipple expands a ring from each click over content.
+WaterRipple 会在每次点击内容时扩展一个圆环。
 
 ### `Waves(content func()) ui.Element`
 
-Waves moves layered sine lines behind content.
+波浪使分层的正弦曲线在内容后方移动。
 
 ## 类型
 

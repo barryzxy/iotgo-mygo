@@ -8,19 +8,19 @@
 
 ### `View(svg *ui.SVG) ui.Element`
 
-View draws an SVG the caller already holds, e.g. a brand mark.
+View 绘制调用方已有的 SVG，例如品牌标记。
 
 ## 函数
 
 ### `Filled(name string) *ui.SVG`
 
-Filled returns a filled Lucide icon by name.
+Filled 按 name 返回填充版 Lucide 图标。
 
 ### `Must(name string) *ui.SVG`
 
-Must returns the icon named name; it panics when missing.
+Must 按 name 返回图标；缺失时 panic。
 
 ### `Names() []string`
 
-Names lists every icon name in order.
+Names 按顺序列出全部图标名。
 

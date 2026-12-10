@@ -6,7 +6,7 @@
 
 ### `Abbr(abbr string; full string) ui.Element`
 
-Abbr is dotted text with a full-term tooltip.
+Abbr 是dotted text with a full-term tooltip。
 
 ### `AnchorHeading(text string; anchor string) ui.Element`
 
@@ -14,7 +14,7 @@ AnchorHeading adds a hover anchor that copies its fragment.
 
 ### `Blockquote(quote string) ui.Element`
 
-Blockquote is a quote beside a growing accent bar.
+Blockquote 是a quote beside a growing accent bar。
 
 ### `BulletList(items []string) ui.Element`
 
@@ -30,23 +30,23 @@ DefinitionList fades term and description rows in.
 
 ### `Display(text string) ui.Element`
 
-Display is hero text fading up on arrival.
+Display 是hero text fading up on arrival。
 
 ### `ExternalLink(label string; url string) ui.Element`
 
-ExternalLink is a link with an arrow nudging on hover.
+ExternalLink 是a link with an arrow nudging on hover。
 
 ### `Eyebrow(text string) ui.Element`
 
-Eyebrow is an accent label sliding in.
+Eyebrow 是an accent label sliding in。
 
 ### `Footnote(number int; note string; open *ui.Signal[bool]) ui.Element`
 
-Footnote is a superscript number with a popover note.
+Footnote 是a superscript number with a popover note。
 
 ### `Heading(text string; level int) ui.Element`
 
-Heading is a leveled heading fading in.
+Heading 是a leveled heading fading in。
 
 ### `Highlight(text string) ui.Element`
 
@@ -54,7 +54,7 @@ Highlight sweeps a marker behind its text.
 
 ### `Kbd(label string; pressed *ui.Signal[bool]) ui.Element`
 
-Kbd is a key cap pressing while its caller says it is down.
+Kbd 是a key cap pressing while its caller says it is down。
 
 ### `KeyCombo(labels []string; matched *ui.Signal[bool]) ui.Element`
 
@@ -62,7 +62,7 @@ KeyCombo presses its caps in sequence while its caller says they matched.
 
 ### `Lead(text string) ui.Element`
 
-Lead is large introductory text fading in.
+Lead 是large introductory text fading in。
 
 ### `LoadingDots(label string) ui.Element`
 
@@ -74,7 +74,7 @@ Mark fades in a search-match highlight.
 
 ### `Monogram(name string) ui.Element`
 
-Monogram is a colored circle of name initials.
+Monogram 是a colored circle of name initials。
 
 ### `NumberedList(items []string) ui.Element`
 
@@ -86,7 +86,7 @@ Prose spaces long-form paragraphs and fades in.
 
 ### `PullQuote(quote string; attribution string) ui.Element`
 
-PullQuote is large centered quoted text fading up.
+PullQuote 是large centered quoted text fading up。
 
 ### `ReadMore(text string; lines int; open *ui.Signal[bool]; o ReadMoreOptions) ui.Element`
 
@@ -98,15 +98,15 @@ Ruby places a fading annotation over base text.
 
 ### `Text(text string; o TextOptions) ui.Element`
 
-Text draws text in a type role, scaled by the theme.
+Text 绘制 text in a type role, scaled by the theme.。
 
 ### `TextLink(label string; url string) ui.Element`
 
-TextLink is a link whose underline grows on hover.
+TextLink 是a link whose underline grows on hover。
 
 ### `Truncate(text string) ui.Element`
 
-Truncate is one ellipsized line with a tooltip.
+Truncate 是one ellipsized line with a tooltip。
 
 ## 类型
 

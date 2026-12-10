@@ -62,7 +62,7 @@ type TreeOptions struct {
 	// （它没有内容可载入），两击的展开收起仍归箭头与 Tap。
 	// 与 Table、GridTable 的 Submitted 同义。
 	Submitted func(key string)
-	// Folded 报告箭头开合：集合已变；宿主若列出
+	// Folded 报告箭头与左右键的开合：集合已变；宿主若列出
 	// 无内装的关闭文件夹，须重新扁平化以显示展开行。
 	// 数据自带全部子节点时可不设——树自行遍历。
 	Folded func(key string, open bool)
@@ -176,6 +176,35 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 				return
 			}
 			idx = ui.NewSignal(rowAt(rows, sel.Peek()))
+			// 键盘折叠：原生 ui.Tree 的左右按在目录行上开合，本件建在
+			// VirtualList 上，列表只认上下、不知道层级，所以这一半得树自己接。
+			// 只接「还没成」的那一下：Right 摊开关着的、Left 折上开着的，
+			// 已是要的样子就让键回列表（回父行、进子行是光标的事，不是折叠的事）。
+			foldKeys := func(k ui.KeyEvent) bool {
+				if k.Mods != 0 || k.Key != ui.KeyLeft && k.Key != ui.KeyRight {
+					return false
+				}
+				i := idx.Peek()
+				if i < 0 || i >= len(rows) {
+					return false
+				}
+				it := rows[i].item
+				if !it.Folder || !it.foldable() {
+					return false
+				}
+				want := k.Key == ui.KeyRight
+				if open.PeekHas(it.Key) == want {
+					return false
+				}
+				toggle(open, it.Key)
+				if o.Folded != nil {
+					o.Folded(it.Key, want)
+				}
+				root.SetChanged()
+				sound.Play(sound.Toggle)
+				kit.Log("Tree", "folded", "key", it.Key, "open", want)
+				return true
+			}
 			// 行是拖放目标：内核把拖值给最内层索要类型的元素，
 			// DragOver 与 Drop 每帧都读。拖源不在此：
 			// 经 DragRows 挂在列表行上，行内可拖元素会抢走 press，
@@ -286,6 +315,7 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 				RowPadding: o.RowPadding,
 				KeepAccent: o.KeepAccent,
 				DragRows:   dragRows,
+				Keys:       foldKeys,
 				// 列表报告用户选中行；宿主存 key，
 				// 过滤重建后光标仍对齐同一 key。
 				// 列表只做选中；key 含义由行点击（上）承担。

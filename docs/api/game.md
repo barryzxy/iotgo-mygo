@@ -6,51 +6,51 @@
 
 ### `Achievements(list []Achievement; o AchievementsOptions) ui.Element`
 
-Achievements lists locked and unlocked achievements.
+Achievements 列出locked and unlocked achievements。
 
 ### `Character(h Hero; o CharacterOptions) ui.Element`
 
-Character is a character card with level, points and stats.
+Character 是a character card with level, points and stats。
 
 ### `ChessClock(left *[2]time.Duration; turn *int; o ChessClockOptions) ui.Element`
 
-ChessClock runs one side's clock; turn -1 pauses; cue Tick.
+ChessClock 运行one side's clock; turn -1 pauses；cue Tick。
 
 ### `Coin(heads *bool; o CoinOptions) ui.Element`
 
-Coin flips a coin edge over edge; cue Pop.
+Coin 翻转a coin edge over edge；cue Pop。
 
 ### `Combo(count *int; o ComboOptions) ui.Element`
 
-Combo shows a bouncing count; losing it shows a note.
+Combo 显示a bouncing count；losing it shows a note.。
 
 ### `DailyReward(rewards []Reward; claimed *int; o DailyRewardOptions) ui.Element`
 
-DailyReward shows days of rewards; claiming today's plays Success.
+DailyReward 显示days of rewards；claiming today's plays Success.。
 
 ### `Dice(faces *[]int; o DiceOptions) ui.Element`
 
-Dice rolls one to six dice that tumble; cue Drop.
+Dice 投掷one to six dice that tumble；cue Drop。
 
 ### `Hand(cards []Card; picked *int; o HandOptions) ui.Element`
 
-Hand fans cards; hover lifts; clicks pick one; cue Swipe.
+Hand 扇形展开cards; hover lifts; clicks pick one；cue Swipe。
 
 ### `HealthBar(hp *int; most int; o HealthBarOptions) ui.Element`
 
-HealthBar shows hit points; damage leaves a trail that drains.
+HealthBar 显示hit points；damage leaves a trail that drains.。
 
 ### `Hearts(lives int; most int; o HeartsOptions) ui.Element`
 
-Hearts shows lives; a lost heart breaks apart.
+Hearts 显示lives；a lost heart breaks apart.。
 
 ### `Inventory(slots *[]Item; o InventoryOptions) ui.Element`
 
-Inventory is a slot grid; dragging swaps slots; cue Drop.
+Inventory 是a slot grid; dragging swaps slots; cue Drop。
 
 ### `ItemTip(it ItemDetail; o ItemTipOptions) ui.Element`
 
-ItemTip is an item card with its stats.
+ItemTip 是an item card with its stats。
 
 ### `Joystick(x *float32; y *float32; o JoystickOptions) ui.Element`
 
@@ -62,15 +62,15 @@ Leaderboard ranks players by score with movement arrows.
 
 ### `LevelPick(levels []Level; picked *int; o LevelPickOptions) ui.Element`
 
-LevelPick is a grid of starred levels; cue Select.
+LevelPick 是a grid of starred levels; cue Select。
 
 ### `Lobby(players []Seat; seats int; o LobbyOptions) ui.Element`
 
-Lobby lists players with ready marks and empty seats.
+Lobby 列出players with ready marks and empty seats。
 
 ### `Loot(items []Item; opened *bool; o LootOptions) ui.Element`
 
-Loot is a chest that opens to items; cue Pop.
+Loot 是a chest that opens to items; cue Pop。
 
 ### `Memory(faces []string; matched *[]bool; o MemoryOptions) ui.Element`
 
@@ -78,11 +78,11 @@ Memory turns cards to find pairs; cues Swipe, Success.
 
 ### `PlayingCard(k Card; up *bool; o PlayingCardOptions) ui.Element`
 
-PlayingCard flips over on a click; cue Swipe.
+PlayingCard 翻转over on a click；cue Swipe。
 
 ### `Quests(quests []Quest; tracked *string; o QuestsOptions) ui.Element`
 
-Quests is a quest log; tracking plays Select.
+Quests 是a quest log; tracking plays Select。
 
 ### `ReadyCheck(others []Seat; ready *bool; o ReadyCheckOptions) ui.Element`
 
@@ -90,7 +90,7 @@ ReadyCheck toggles your ready mark beside the others'; cue Select.
 
 ### `Scoreboard(teams *[2]Team; o ScoreboardOptions) ui.Element`
 
-Scoreboard shows two scores that roll and bump; cue Pop.
+Scoreboard 显示two scores that roll and bump；cue Pop。
 
 ### `SkillTree(skills []Skill; learned *[]string; points *int; o SkillTreeOptions) ui.Element`
 
@@ -114,7 +114,7 @@ StatPoints spends points, never below start values; cue Tick.
 
 ### `TicTacToe(board *[9]Mark; o TicTacToeOptions) ui.Element`
 
-TicTacToe draws its win line; cues Pop, Success.
+TicTacToe 绘制 its win line; cues Pop, Success.。
 
 ### `TurnTimer(player string; deadline time.Time; total time.Duration; o TurnTimerOptions) ui.Element`
 
@@ -122,7 +122,7 @@ TurnTimer drains a ring; nearing deadline plays Warning once.
 
 ### `XPBar(level *int; xp *int64; need int64; o XPBarOptions) ui.Element`
 
-XPBar shows level progress; a new level plays Success.
+XPBar 显示level progress；a new level plays Success.。
 
 ## 类型
 

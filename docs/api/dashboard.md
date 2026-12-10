@@ -6,7 +6,7 @@
 
 ### `ActivityFeed(events []Activity; o ActivityFeedOptions) ui.Element`
 
-ActivityFeed lists recent events; new rows slide in.
+ActivityFeed 列出recent events; new rows slide in。
 
 ### `Anomaly(points []Point; flags []int; o AnomalyOptions) ui.Element`
 
@@ -14,7 +14,7 @@ Anomaly charts a series with flagged points pulsing and listed.
 
 ### `Churn(rate float64; points []Point; o ChurnOptions) ui.Element`
 
-Churn shows the rate and trend; a rise reads red.
+Churn 显示the rate and trend；a rise reads red.。
 
 ### `Cohort(rows []CohortRow; o CohortOptions) ui.Element`
 
@@ -34,7 +34,7 @@ ErrorRate shows errors per minute against a limit line.
 
 ### `GoalProgress(goals []Goal; o GoalProgressOptions) ui.Element`
 
-GoalProgress shows goal bars by quarter; met goals turn green.
+GoalProgress 显示goal bars by quarter；met goals turn green.。
 
 ### `HealthRing(score int; o HealthRingOptions) ui.Element`
 
@@ -46,11 +46,11 @@ Incident shows an incident, its status and timeline.
 
 ### `Insights(cards []Insight; o InsightsOptions) ui.Element`
 
-Insights lists generated insight cards, staggered in.
+Insights 列出generated insight cards, staggered in。
 
 ### `KPIGrid(tiles []KPI) ui.Element`
 
-KPIGrid shows KPI tiles in two columns; values roll.
+KPIGrid 显示KPI tiles in two columns；values roll.。
 
 ### `Latency(p50 float64; p95 float64; p99 float64; o LatencyOptions) ui.Element`
 
@@ -82,7 +82,7 @@ RangeBar steps a range by its length; cue Select.
 
 ### `Realtime(count int; o RealtimeOptions) ui.Element`
 
-Realtime shows a live count; digits tick, the dot pulses.
+Realtime 显示a live count；digits tick, the dot pulses.。
 
 ### `Regions(regions []RegionValue; o RegionsOptions) ui.Element`
 
@@ -90,7 +90,7 @@ Regions ranks regions with value bars and shares.
 
 ### `ReportExport(format *string; formats []string; exported *bool; o ReportExportOptions) ui.Element`
 
-ReportExport picks a format and exports; cue Success.
+ReportExport 选择a format and exports；cue Success。
 
 ### `Revenue(points []Point; currency string; period *string; periods []string; o RevenueOptions) ui.Element`
 
@@ -102,7 +102,7 @@ SLA shows met percent against target and error budget.
 
 ### `Scorecard(goals []ScoreGoal; o ScorecardOptions) ui.Element`
 
-Scorecard lists goals with progress and a status per row.
+Scorecard 列出goals with progress and a status per row。
 
 ### `ServerLoad(cpu float64; memory float64; o ServerLoadOptions) ui.Element`
 
@@ -126,7 +126,7 @@ Traffic shows sources as one split bar and ranked rows.
 
 ### `Uptime(days []UptimeDay; o UptimeOptions) ui.Element`
 
-Uptime shows day bars by status; hover names a day.
+Uptime 显示day bars by status；hover names a day.。
 
 ### `Users(points []Point; o UsersOptions) ui.Element`
 

@@ -6,19 +6,19 @@
 
 ### `AccountCard(bank string; last4 string; o AccountCardOptions) ui.Element`
 
-AccountCard is a bank card face with a masked number.
+AccountCard 是a bank card face with a masked number。
 
 ### `Allocation(label string; parts []AllocationPart) ui.Element`
 
-Allocation shows shares as a donut; hover lifts a class.
+Allocation 显示shares as a donut；hover lifts a class.。
 
 ### `Balance(amount float64; currency string; hidden *bool; o BalanceOptions) ui.Element`
 
-Balance shows rolling digits with a hide toggle; cue Toggle.
+Balance 显示rolling digits with a hide toggle；cue Toggle。
 
 ### `Bills(bills []Bill; paid *[]bool; currency string; o BillsOptions) ui.Element`
 
-Bills lists due bills under their unpaid total; cue Success.
+Bills 列出due bills under their unpaid total; cue Success。
 
 ### `Budget(rows []BudgetItem; currency string; o BudgetOptions) ui.Element`
 
@@ -26,7 +26,7 @@ Budget shows category budgets with bars warming as they fill.
 
 ### `CardControls(frozen *bool; online *bool; limit *float64; currency string; o CardControlsOptions) ui.Element`
 
-CardControls switches freeze and online, sets a limit; cue Toggle.
+CardControls 切换freeze and online, sets a limit；cue Toggle。
 
 ### `CashFlow(months []FlowMonth; currency string; o CashFlowOptions) ui.Element`
 
@@ -34,7 +34,7 @@ CashFlow charts monthly in and out; hover shows a month.
 
 ### `Categorize(transaction Transaction; categories []string; selected *int; currency string; o CategorizeOptions) ui.Element`
 
-Categorize picks a transaction's category from chips; cue Select.
+Categorize 选择a transaction's category from chips；cue Select。
 
 ### `Converter(amount *string; rate float64; from string; to string; o ConverterOptions) ui.Element`
 
@@ -50,7 +50,7 @@ Depth charts cumulative bids and asks as meeting steps.
 
 ### `Dividends(payments []Dividend; currency string; o DividendsOptions) ui.Element`
 
-Dividends lists payments by date under their total.
+Dividends 列出payments by date under their total。
 
 ### `ExchangeRate(pair string; rate float64; change float64; o ExchangeRateOptions) ui.Element`
 
@@ -58,7 +58,7 @@ ExchangeRate shows a pair "BASE/QUOTE" with rate, change and trend.
 
 ### `Holdings(positions []Holding; currency string; o HoldingsOptions) ui.Element`
 
-Holdings lists positions with value and change under a total.
+Holdings 列出positions with value and change under a total。
 
 ### `Invoice(number string; status string; lines []Charge; tax float64; currency string; o InvoiceOptions) ui.Element`
 
@@ -66,7 +66,7 @@ Invoice shows lines, subtotal, tax, total and a status chip.
 
 ### `LoanCalc(principal float64; annualRate float64; years int; currency string; o LoanCalcOptions) ui.Element`
 
-LoanCalc shows the monthly payment and cost split; rolls.
+LoanCalc 显示the monthly payment and cost split；rolls.。
 
 ### `MarketStatus(open bool; next time.Time; o MarketStatusOptions) ui.Element`
 
@@ -82,7 +82,7 @@ NetWorth charts assets minus debts over time.
 
 ### `OrderBook(bids []BookLevel; asks []BookLevel; currency string; o OrderBookOptions) ui.Element`
 
-OrderBook shows asks over bids with depth; changed rows flash.
+OrderBook 显示asks over bids with depth；changed rows flash.。
 
 ### `OrderTicket(quantity *int; price float64; currency string; o OrderTicketOptions) ui.Element`
 
@@ -94,11 +94,11 @@ Payees filters saved payees and picks one; cue Select.
 
 ### `PaymentRequest(amount float64; payer string; currency string; paid *bool; o PaymentRequestOptions) ui.Element`
 
-PaymentRequest shows who asks for how much; cue Success.
+PaymentRequest 显示who asks for how much；cue Success。
 
 ### `PnL(value float64; currency string; o PnLOptions) ui.Element`
 
-PnL shows profit and loss in sign color; rolls.
+PnL 显示profit and loss in sign color；rolls.。
 
 ### `PriceAlert(direction AlertDirection; target float64; current float64; currency string; active *bool; o PriceAlertOptions) ui.Element`
 
@@ -106,7 +106,7 @@ PriceAlert rings its bell when a price crosses; cue Notify.
 
 ### `Receipts(receipts []Receipt; currency string; o ReceiptsOptions) ui.Element`
 
-Receipts lists scanned receipts and their total.
+Receipts 列出scanned receipts and their total。
 
 ### `RiskMeter(level int; o RiskMeterOptions) ui.Element`
 
@@ -130,7 +130,7 @@ Statement shows a month's rows, money in and out, net.
 
 ### `Subscriptions(rows []Subscription; currency string; o SubscriptionsOptions) ui.Element`
 
-Subscriptions lists recurring charges with their next renewal.
+Subscriptions 列出recurring charges with their next renewal。
 
 ### `TaxSummary(income float64; deductions float64; rate float64; currency string; o TaxSummaryOptions) ui.Element`
 
@@ -146,11 +146,11 @@ TickerTape scrolls a dark strip of quotes in a loop.
 
 ### `TransactionRow(row Transaction; currency string) ui.Element`
 
-TransactionRow shows one transaction; it fades in.
+TransactionRow 显示one transaction；it fades in.。
 
 ### `Transactions(rows []Transaction; currency string; o TransactionsOptions) ui.Element`
 
-Transactions lists rows under day headings, income in green.
+Transactions 列出rows under day headings, income in green。
 
 ### `Transfer(from string; to string; amount *string; currency string; confirmed *bool; o TransferOptions) ui.Element`
 
@@ -158,11 +158,11 @@ Transfer moves an amount between accounts on confirm; cue Send.
 
 ### `Wallet(coins []Coin; currency string; sent *int; o WalletOptions) ui.Element`
 
-Wallet shows coin balances under their total; cue Send.
+Wallet 显示coin balances under their total；cue Send。
 
 ### `Watchlist(items []WatchItem; currency string; selected *int; o WatchlistOptions) ui.Element`
 
-Watchlist lists symbols with sparklines and change; cue Select.
+Watchlist 列出symbols with sparklines and change; cue Select。
 
 ## 类型
 

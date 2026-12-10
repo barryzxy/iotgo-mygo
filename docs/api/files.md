@@ -6,7 +6,7 @@
 
 ### `ColumnBrowser(label string; columns [][]string; selected *[]int) ui.Element`
 
-ColumnBrowser shows Finder-style folder columns that slide in; cue Select.
+ColumnBrowser 显示Finder-style folder columns that slide in；cue Select。
 
 ### `Compress(label string; before int64; after int64; o CompressOptions) ui.Element`
 
@@ -18,7 +18,7 @@ Conflict compares two copies, keeping one or both; cue Select.
 
 ### `DownloadRow(item FileItem; progress float64; speed int64; opened *bool; o DownloadRowOptions) ui.Element`
 
-DownloadRow shows progress, speed and time left; cue Success.
+DownloadRow 显示progress, speed and time left；cue Success。
 
 ### `Dropzone(label string; paths *[]string; o DropzoneOptions) ui.Element`
 
@@ -26,23 +26,23 @@ Dropzone takes dropped file paths; its border wakes; cue Drop.
 
 ### `FileCard(item FileItem; action *FileAction; o FileCardOptions) ui.Element`
 
-FileCard shows a preview band, details and menu; it lifts.
+FileCard 显示a preview band, details and menu；it lifts.。
 
 ### `FileCrumbs(label string; parts []string; at *int; o FileCrumbsOptions) ui.Element`
 
-FileCrumbs shows path crumbs with folder menus; cue Open.
+FileCrumbs 显示path crumbs with folder menus；cue Open。
 
 ### `FileGrid(label string; list []FileItem; selected *int; o FileGridOptions) ui.Element`
 
-FileGrid shows files as selectable icon tiles; cue Select.
+FileGrid 显示files as selectable icon tiles；cue Select。
 
 ### `FileIcon(name string; o FileIconOptions) ui.Element`
 
-FileIcon is a tile picked by extension; it swaps.
+FileIcon 是a tile picked by extension; it swaps。
 
 ### `FileList(label string; list []FileItem; selected *int; sort *FileSort; o FileListOptions) ui.Element`
 
-FileList shows file rows that sort by column; cue Select.
+FileList 显示file rows that sort by column；cue Select。
 
 ### `FilePreview(label string; item FileItem; content string; img *ui.Bitmap; o FilePreviewOptions) ui.Element`
 
@@ -66,7 +66,7 @@ FolderCard opens a folder showing its item count; cue Open.
 
 ### `ImageFiles(label string; images []ImageFile; selected *int) ui.Element`
 
-ImageFiles shows selectable thumbnails with names; cue Select.
+ImageFiles 显示selectable thumbnails with names；cue Select。
 
 ### `MoveDialog(label string; folders []string; target *int; o MoveDialogOptions) ui.Element`
 
@@ -78,11 +78,11 @@ NewFolder names and submits a new folder; cue Pop.
 
 ### `PathBar(label string; parts []string; at *int) ui.Element`
 
-PathBar shows the folders of a path; cue Tap.
+PathBar 显示the folders of a path；cue Tap。
 
 ### `Permissions(label string; role *PermissionRole; o PermissionsOptions) ui.Element`
 
-Permissions picks owner, editor or viewer; cue Select.
+Permissions 选择owner, editor or viewer；cue Select。
 
 ### `Properties(item FileItem; path string; kind string; created time.Time; o PropertiesOptions) ui.Element`
 
@@ -90,11 +90,11 @@ Properties shows a file's size, type, dates and path.
 
 ### `QuotaWarning(used int64; total int64; upgraded *bool; o QuotaWarningOptions) ui.Element`
 
-QuotaWarning is a near-full storage banner with Upgrade; cue Warning.
+QuotaWarning 是a near-full storage banner with Upgrade; cue Warning。
 
 ### `RecentFiles(label string; list []FileItem; opened *int; o RecentFilesOptions) ui.Element`
 
-RecentFiles lists files by when they were opened; cue Tap.
+RecentFiles 列出files by when they were opened; cue Tap。
 
 ### `RenameRow(name *string) ui.Element`
 
@@ -102,7 +102,7 @@ RenameRow edits a name in place and glows; cue Success.
 
 ### `SelectBar(count int; action *SelectAction; o SelectBarOptions) ui.Element`
 
-SelectBar is a selection count with actions; cue Tap.
+SelectBar 是a selection count with actions; cue Tap。
 
 ### `ShareDialog(label string; people []SharePerson; link string; o ShareDialogOptions) ui.Element`
 
@@ -110,7 +110,7 @@ ShareDialog shows people with their roles and a copyable link.
 
 ### `Starred(label string; list []FileItem; starred *[]bool; o StarredOptions) ui.Element`
 
-Starred lists files with popping star toggles; cue Toggle.
+Starred 列出files with popping star toggles; cue Toggle。
 
 ### `Storage(label string; parts []StoragePart; total int64; o StorageOptions) ui.Element`
 
@@ -122,27 +122,27 @@ SyncRow shows a file's sync state, spinning while syncing.
 
 ### `Thumbs(label string; list []FileItem; zoom *float64; selected *int; o ThumbsOptions) ui.Element`
 
-Thumbs shows tiles sized by a zoom slider; cue Tick.
+Thumbs 显示tiles sized by a zoom slider；cue Tick。
 
 ### `Trash(label string; items []FileItem; restored *int; o TrashOptions) ui.Element`
 
-Trash lists deleted items to restore; cue Success.
+Trash 列出deleted items to restore; cue Success。
 
 ### `UploadButtonRow(action *UploadAction; o UploadButtonRowOptions) ui.Element`
 
-UploadButtonRow is Upload and a New menu; cue Open.
+UploadButtonRow 是Upload and a New menu; cue Open。
 
 ### `UploadList(label string; uploads *[]UploadItem; o UploadListOptions) ui.Element`
 
-UploadList shows upload bars with cancel; cue Close.
+UploadList 显示upload bars with cancel；cue Close。
 
 ### `Versions(label string; versions []VersionItem; restored *int; o VersionsOptions) ui.Element`
 
-Versions shows file versions on a rail; cue Success.
+Versions 显示file versions on a rail；cue Success。
 
 ### `ZipList(label string; entries []ZipEntry; opened *int; o ZipListOptions) ui.Element`
 
-ZipList lists archive entries; one opens its sizes; cue Toggle.
+ZipList 列出archive entries; one opens its sizes; cue Toggle。
 
 ## 类型
 
@@ -164,9 +164,9 @@ ZipList lists archive entries; one opens its sizes; cue Toggle.
 
 ### `type FileGridOptions { Folder string }`
 
-### `type FileIconOptions { Size float32 (Size is the tile's side; zero gives the default.) }`
+### `type FileIconOptions { Size float32 (Size 是the tile's side; zero gives the default。) }`
 
-### `type FileItem { Name string; Size int64; Modified time.Time; Dir bool; Path string (Path is the folder holding it, when shown.) }`
+### `type FileItem { Name string; Size int64; Modified time.Time; Dir bool; Path string (Path 是the folder holding it, when shown。) }`
 
 ### `type FileListOptions { Name, Size, Date string; FormatDate func(t time.Time) string }`
 

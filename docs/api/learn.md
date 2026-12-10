@@ -18,7 +18,7 @@ FillBlank checks a typed missing word; cues Success, Error.
 
 ### `Flashcard(front string; back string; flipped *bool; o FlashcardOptions) ui.Element`
 
-Flashcard flips between question and answer; cue Swipe.
+Flashcard 翻转between question and answer；cue Swipe。
 
 ### `Grade(score float64; o GradeOptions) ui.Element`
 
@@ -30,7 +30,7 @@ HintReveal keeps a hint hidden until asked; cue Open.
 
 ### `Instructor(k Teacher; followed *bool; o InstructorOptions) ui.Element`
 
-Instructor shows a teacher, stats and follow; cue Toggle.
+Instructor 显示a teacher, stats and follow；cue Toggle。
 
 ### `LessonPath(lessons []Lesson; picked *int; o LessonPathOptions) ui.Element`
 
@@ -42,7 +42,7 @@ MatchPairs links left to right; lines draw; cue Success.
 
 ### `Notes(items []Highlight; o NotesOptions) ui.Element`
 
-Notes lists highlights, each with its note.
+Notes 列出highlights, each with its note。
 
 ### `OrderSteps(steps *[]string; correct []string; o OrderStepsOptions) ui.Element`
 
@@ -62,7 +62,7 @@ QuizResult shows a score ring and each answer reviewed.
 
 ### `Recall(due [4]string; grade *int; o RecallOptions) ui.Element`
 
-Recall grades how well a card was remembered; cue Select.
+Recall 评定 how well a card was remembered; cue Select。
 
 ### `StudyStreak(days []StudyDay; streak int; o StudyStreakOptions) ui.Element`
 
@@ -70,7 +70,7 @@ StudyStreak shows a week of study days against a goal.
 
 ### `StudyTimer(sessions *int; o StudyTimerOptions) ui.Element`
 
-StudyTimer runs focus and break, counting sessions; cue Notify.
+StudyTimer 运行focus and break, counting sessions；cue Notify。
 
 ### `Syllabus(weeks []Week; open *int; o SyllabusOptions) ui.Element`
 
@@ -82,7 +82,7 @@ TrueFalse answers a statement once; cues Success, Error.
 
 ### `Vocabulary(words []Word; open *int; o VocabularyOptions) ui.Element`
 
-Vocabulary lists words; a row opens its example; cue Tap.
+Vocabulary 列出words; a row opens its example; cue Tap。
 
 ## 类型
 

@@ -6,11 +6,11 @@
 
 ### `About(app string; o AboutOptions) ui.Element`
 
-About is an app's about window.
+About 是an app's about window。
 
 ### `BatteryItem(level float32; o BatteryItemOptions) ui.Element`
 
-BatteryItem is a menu bar battery with its charge.
+BatteryItem 是a menu bar battery with its charge。
 
 ### `BrightnessHUD(level *ui.Signal[float32]; o BrightnessHUDOptions) ui.Element`
 
@@ -18,7 +18,7 @@ BrightnessHUD shows brightness, fading after a change. level is a signal: the
 
 ### `ClockItem(o ClockItemOptions) ui.Element`
 
-ClockItem is a menu bar clock; it turns each minute.
+ClockItem 是a menu bar clock; it turns each minute。
 
 ### `ControlCenter(s *Controls; o ControlCenterOptions) ui.Element`
 
@@ -34,11 +34,11 @@ Dock magnifies under the pointer; clicks report; cue Tap.
 
 ### `InspectorPane(sections []InspectorSection) ui.Element`
 
-InspectorPane is folding sections of values; folds report; cue Toggle.
+InspectorPane 是folding sections of values; folds report; cue Toggle。
 
 ### `Launcher(apps []LaunchApp; query *string; picked *string; o LauncherOptions) ui.Element`
 
-Launcher is an app grid filtered by query; cue Select.
+Launcher 是an app grid filtered by query; cue Select。
 
 ### `LockScreen(user string; password *string; check func( string) bool; unlocked *bool; o LockScreenOptions) ui.Element`
 
@@ -46,11 +46,11 @@ LockScreen unlocks when check passes; cue Success.
 
 ### `MenuBar(app string; menus []Menu; chosen *string) ui.Element`
 
-MenuBar is an app menu bar; opening reports; cue Open.
+MenuBar 是an app menu bar; opening reports; cue Open。
 
 ### `NotificationCenter(notes []DesktopNote; o NotificationCenterOptions) ui.Element`
 
-NotificationCenter lists notifications by app; clear cues Delete.
+NotificationCenter 列出notifications by app; clear cues Delete。
 
 ### `PermissionPrompt(app string; resource string; access *Access; o PermissionPromptOptions) ui.Element`
 
@@ -58,19 +58,19 @@ PermissionPrompt asks to allow access; cue Tap.
 
 ### `Preferences(tabs []PrefTab; picked *int; body func()) ui.Element`
 
-Preferences is a window of icon tabs; cue Select.
+Preferences 是a window of icon tabs; cue Select。
 
 ### `ProgressWindow(title string; done int; total int; o ProgressWindowOptions) ui.Element`
 
-ProgressWindow shows a task's progress with a cancel; cue Tap.
+ProgressWindow 显示a task's progress with a cancel；cue Tap。
 
 ### `SnapLayouts(picked *Snap; o SnapLayoutsOptions) ui.Element`
 
-SnapLayouts picks an area of a window layout; cue Select.
+SnapLayouts 选择an area of a window layout；cue Select。
 
 ### `SourceList(groups []SourceGroup; current *string) ui.Element`
 
-SourceList is a grouped sidebar list; cue Select.
+SourceList 是a grouped sidebar list; cue Select。
 
 ### `Spaces(names []string; current *int) ui.Element`
 
@@ -78,15 +78,15 @@ Spaces are workspace dots; the current one widens; cue Select.
 
 ### `StatusBar(left []StatusItem; right []StatusItem) ui.Element`
 
-StatusBar is a window's status bar, items left and right.
+StatusBar 是a window's status bar, items left and right。
 
 ### `TaskManager(procs []Process; o TaskManagerOptions) ui.Element`
 
-TaskManager lists processes busiest first, with CPU and memory.
+TaskManager 列出processes busiest first, with CPU and memory。
 
 ### `TerminalWindow(title string; lines []string; o TerminalWindowOptions) ui.Element`
 
-TerminalWindow is a terminal window with a blinking caret.
+TerminalWindow 是a terminal window with a blinking caret。
 
 ### `TitleTabs(tabs []string; picked *int; o TitleTabsOptions) ui.Element`
 
@@ -98,7 +98,7 @@ TrafficLights close, minimize and zoom; cue Tap.
 
 ### `TrayMenu(items []TrayItem; chosen *string; o TrayMenuOptions) ui.Element`
 
-TrayMenu is a tray command menu; opening reports; cue Open.
+TrayMenu 是a tray command menu; opening reports; cue Open。
 
 ### `UnifiedToolbar(title string; query *string; o UnifiedToolbarOptions) ui.Element`
 
@@ -114,15 +114,15 @@ VolumeHUD shows the volume, fading after a change. level is a signal: the
 
 ### `WifiItem(networks []Network; current *string; o WifiItemOptions) ui.Element`
 
-WifiItem is a Wi-Fi menu; opening reports; cue Select.
+WifiItem 是a Wi-Fi menu; opening reports; cue Select。
 
 ### `WindowFrame(title string; o WindowFrameOptions; body func()) ui.Element`
 
-WindowFrame is a window with a title bar around body.
+WindowFrame 是a window with a title bar around body。
 
 ### `WindowSwitcher(windows []SwitchWindow; current *int; o WindowSwitcherOptions) ui.Element`
 
-WindowSwitcher is an alt-tab strip; next cycles; cue Tick.
+WindowSwitcher 是an alt-tab strip; next cycles; cue Tick。
 
 ## 类型
 

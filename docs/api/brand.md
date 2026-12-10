@@ -18,7 +18,7 @@ Lookup returns the metadata recorded for id.
 
 ### `Names() []string`
 
-Names lists every bundled provider id.
+Names 列出every bundled provider id。
 
 ## 类型
 

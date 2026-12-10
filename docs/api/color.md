@@ -18,15 +18,15 @@ ColorBlind shows colors as color-blind eyes see them.
 
 ### `ColorName(value s.Color; names []NamedColor) ui.Element`
 
-ColorName shows the nearest of names for value; it cross-fades.
+ColorName 显示the nearest of names for value；it cross-fades.。
 
 ### `ColorPicker(label string; value *s.Color) ui.Element`
 
-ColorPicker is a color field opening MyGo's picker.
+ColorPicker 是a color field opening MyGo's picker。
 
 ### `ColorWell(label string; value *s.Color) ui.Element`
 
-ColorWell is a swatch button that opens MyGo's picker.
+ColorWell 是a swatch button that opens MyGo's picker。
 
 ### `Contrast(fg style.Color; bg style.Color; o ContrastOptions) ui.Element`
 
@@ -62,7 +62,7 @@ OklchFields edits lightness, chroma and hue, noting sRGB's edge.
 
 ### `Palette(base s.Color; o PaletteOptions) ui.Element`
 
-Palette shows shades of base's hue; the series grows in as it appears.
+Palette 显示shades of base's hue；the series grows in as it appears.。
 
 ### `RGBFields(label string; value *s.Color; o RGBFieldsOptions) ui.Element`
 
@@ -70,7 +70,7 @@ RGBFields edits red, green and blue; the swatch follows.
 
 ### `RecentColors(label string; colors []s.Color; value *s.Color; o RecentColorsOptions) ui.Element`
 
-RecentColors shows colors newest first; the strip slides in as it appears.
+RecentColors 显示colors newest first；the strip slides in as it appears.。
 
 ### `ShadePad(label string; value *style.Color) ui.Element`
 
@@ -82,7 +82,7 @@ SwatchGrid picks one of its colors; the chosen one rings.
 
 ### `ThemePreview(label string; th *ui.Theme) ui.Element`
 
-ThemePreview draws a small window in th; colors animate.
+ThemePreview 绘制 a small window in th; colors animate.。
 
 ## 类型
 
@@ -90,7 +90,7 @@ ThemePreview draws a small window in th; colors animate.
 
 ### `type ColorBlindOptions { Names [4]string (Names title the normal, protan, deutan and tritan rows.) }`
 
-### `type ContrastOptions { Sample, AA, AAA string (Sample is shown text; AA and AAA name marks.); Pass, Fail string (Pass and Fail tell assistive technology each result.) }`
+### `type ContrastOptions { Sample, AA, AAA string (Sample 是shown text; AA and AAA name marks。); Pass, Fail string (Pass and Fail tell assistive technology each result.) }`
 
 ### `type GradientEditorOptions { Stop string (Stop names each handle; it formats the stop's percent.) }`
 

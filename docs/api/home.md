@@ -6,83 +6,83 @@
 
 ### `AirQuality(aqi int; o AirQualityOptions) ui.Element`
 
-AirQuality shows the air quality index on a ring.
+“空气质量”在圆环上显示空气质量指数。
 
 ### `Automation(r Rule; on *bool; o AutomationOptions) ui.Element`
 
-Automation shows a when-then rule with a switch; cue Toggle.
+自动化显示了一个带有开关的“当……则……”规则；提示“切换”。
 
 ### `Blinds(name string; open *float64; o BlindsOptions) ui.Element`
 
-Blinds slides blinds open and shut; cue Tick.
+百叶窗滑开和滑上；提示音“滴”。
 
 ### `Camera(name string; frame *ui.Bitmap; at time.Time; o CameraOptions) ui.Element`
 
-Camera shows a live frame; nil frame is offline.
+摄像头显示实时画面；无画面表示离线。
 
 ### `Device(name string; mark string; on *bool; o DeviceOptions) ui.Element`
 
-Device is a tile that switches one device; cue Toggle.
+“设备”是一个切换一个设备的图块；提示“切换”。
 
 ### `Energy(use []float64; o EnergyOptions) ui.Element`
 
-Energy charts energy use per period; hover reads a bar.
+能耗图表显示每个周期的能耗；将鼠标悬停在图表上即可读取条形图。
 
 ### `Fan(name string; speed *int; o FanOptions) ui.Element`
 
-Fan sets speed; its blades spin to match; cue Tick.
+风扇设定速度；扇叶随之旋转；提示音“滴”。
 
 ### `Garage(name string; open *bool; o GarageOptions) ui.Element`
 
-Garage opens and closes a garage door; cue Toggle.
+车库打开和关闭车库门；提示“切换”。
 
 ### `HomeSummary(s HomeStatus; o HomeSummaryOptions) ui.Element`
 
-HomeSummary is an overview of the home's state. The status arrives by value, so
+HomeSummary 总览家居状态。status 按值传入，故
 
 ### `Humidity(percent float64; o HumidityOptions) ui.Element`
 
-Humidity gauges relative humidity against a comfort band.
+Humidity 用舒适带衡量相对湿度。
 
 ### `Light(name string; on *bool; level *float64; tone *int; o LightOptions) ui.Element`
 
-Light switches a lamp, dims and tints it; cue Toggle.
+Light 开关灯、调光调色；cue Toggle。
 
 ### `Lock(name string; locked *bool; o LockOptions) ui.Element`
 
-Lock locks and unlocks after a held press; cue Success.
+Lock 按住后上锁/解锁；cue Success。
 
 ### `Plug(name string; on *bool; watts float64; o PlugOptions) ui.Element`
 
-Plug switches an outlet, showing its draw; cue Toggle.
+Plug 开关插座并显示功率；cue Toggle。
 
 ### `Rooms(rooms []Room; picked *string; o RoomsOptions) ui.Element`
 
-Rooms picks a room from a tab strip; cue Select.
+Rooms 从标签条选房间；cue Select。
 
 ### `Scene(scenes []SceneItem; active *string; o SceneOptions) ui.Element`
 
-Scene runs one of the home's scenes; cue Tap.
+Scene 运行家居场景之一；cue Tap。
 
 ### `Sensors(sensors []Sensor; o SensorsOptions) ui.Element`
 
-Sensors lists door and window sensors with their state.
+Sensors 列出门窗传感器及状态。
 
 ### `Speaker(name string; tr Track; playing *bool; volume *float64; o SpeakerOptions) ui.Element`
 
-Speaker plays a track and sets volume; cue Tick.
+Speaker 播放曲目并调音量；cue Tick。
 
 ### `Sprinklers(zones []Zone; running *string; o SprinklersOptions) ui.Element`
 
-Sprinklers runs one zone with a countdown; cue Toggle.
+Sprinklers 带倒计时运行一区；cue Toggle。
 
 ### `Thermostat(name string; target *float64; current float64; o ThermostatOptions) ui.Element`
 
-Thermostat dials a target temperature; cue Tick.
+Thermostat 拨目标温度；cue Tick。
 
 ### `Vacuum(name string; state *VacuumState; battery float64; o VacuumOptions) ui.Element`
 
-Vacuum starts and docks a robot vacuum; cue Tap.
+Vacuum 启动并回充扫地机；cue Tap。
 
 ## 类型
 

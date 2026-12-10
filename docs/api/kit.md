@@ -6,89 +6,89 @@
 
 ### `Arrive(e ui.Element; from style.Transform; delay time.Duration) ui.Element`
 
-// Arrive eases from a pose to rest as the element appears, fading in
+// Arrive 在元素出现时从姿态缓动到静止，并淡入
 
 ### `ArriveFade(e ui.Element; from style.Transform; fade float32; delay time.Duration) ui.Element`
 
-ArriveFade is Arrive with a partial fade: the element starts at 1-fade opaque.
+ArriveFade 是 Arrive 的局部淡入：元素从 1-fade 不透明起步。
 
 ### `Card() ui.Element`
 
-Card returns the shared card surface.
+Card 返回共用卡片面。
 
 ### `Change(e ui.Element; cue sound.Cue; fn func()) ui.Element`
 
-Change plays cue and runs fn when e's value changed.
+Change 在 e 的值变化时播放 cue 并执行 fn。
 
 ### `Click(e ui.Element; cue sound.Cue; fn func()) ui.Element`
 
-Click plays cue and runs fn when e is clicked.
+Click 在 e 被点击时播放 cue 并执行 fn。
 
 ### `Lift(e ui.Element) ui.Element`
 
-Lift raises e 2 DIP while it is hovered.
+Lift 在悬停时把 e 抬高 2 DIP。
 
 ### `Press(e ui.Element) ui.Element`
 
-Press shrinks e while it is pressed.
+Press 在按下时缩小 e。
 
 ### `Stagger(list ui.Element; row ui.Element; i int) ui.Element`
 
-Stagger arrives a row, staggered by its index.
+Stagger 让一行按索引错开入场。
 
 ## 函数
 
 ### `CardHead(glyph string; title string; trailing func()) `
 
-CardHead is a card's title row: icon, title, then trailing.
+CardHead 是卡片标题行：图标、标题、尾部。
 
 ### `Cycle(period time.Duration) func(p *ui.Painter) float32`
 
-// Cycle returns a looping phase for a Draw callback: 0 to 1 every
+// Cycle 给 Draw 回调循环相位：每
 
 ### `EveryTick(fn func()) `
 
-EveryTick runs fn now and about every 16 ms until the component unmounts.
+EveryTick 立即并以约 16 ms 间隔运行 fn，直到组件卸载。
 
 ### `Hover(el ui.Element) *ui.Signal[bool]`
 
-Hover reports whether the pointer is over el, as a signal a view can bind.
+Hover 以 signal 报告指针是否在 el 上，供视图绑定。
 
 ### `IndexFold(s string; q string) int, int`
 
-IndexFold finds q in s ignoring case, as byte bounds.
+IndexFold 在 s 中忽略大小写找 q，返回字节界。
 
 ### `Inside(radius float32; fn func(p *ui.Painter, r ui.Rect)) func(p *ui.Painter, r ui.Rect)`
 
-Inside clips fn to its box rounded by radius.
+Inside 按 radius 圆角裁剪 fn 到其盒子。
 
 ### `Log(component string; event string; args ...any) `
 
-Log records a component state change at debug level.
+Log 在 debug 级别记录组件状态变化。
 
 ### `Marked(t *ui.Theme; s string; lo int; hi int) []ui.Span`
 
-Marked spans s with lo..hi bold in the accent.
+Marked 用 accent 把 s 的 lo..hi 加粗。
 
 ### `Pressed(el ui.Element) *ui.Signal[bool]`
 
-Pressed is Hover for the press state, for a style that leans in while held.
+Pressed 是按压版的 Hover，供按住时内收样式用。
 
 ### `Ramp(d time.Duration; ease ui.Easing) func(p *ui.Painter) float32`
 
-Ramp returns a one-shot entrance progress for a Draw callback: 0 at build, 1
+Ramp 给 Draw 回调一次性入场进度：构建时 0，
 
 ### `Resting(e ui.Element) bool`
 
-Resting reports e still and no longer moving.
+Resting 报告 e 已静止不再运动。
 
 ### `Settle(e ui.Element; used []float32; read func() []float32) `
 
-Settle asks for another paint when e's laid-out read differs from used.
+Settle 在 e 的布局读数与所用值不同时再要一帧。
 
 ### `Shade(a float32) style.Color`
 
-Shade is black at alpha a, for shadows.
+Shade 为 alpha a 的黑色，用于阴影。
 
 ## 类型
 

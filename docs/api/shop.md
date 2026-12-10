@@ -10,11 +10,11 @@ AddToCart adds with a flying dot and check; cue Pop.
 
 ### `Bundle(items []Product; selected *[]bool; currency string; o BundleOptions) ui.Element`
 
-Bundle picks items for a bundle price; cue Toggle.
+Bundle 选择items for a bundle price；cue Toggle。
 
 ### `CartDrawer(items []CartItem; currency string; checkout *bool; o CartDrawerOptions) ui.Element`
 
-CartDrawer shows cart items, the subtotal and checkout; cue Open.
+CartDrawer 显示cart items, the subtotal and checkout；cue Open。
 
 ### `CartIcon(count *int; o CartIconOptions) ui.Element`
 
@@ -26,7 +26,7 @@ CartRow edits a line's quantity or collapses out; cue Delete.
 
 ### `Categories(categories []Category; selected *int; o CategoriesOptions) ui.Element`
 
-Categories shows image tiles that zoom on hover; cue Tap.
+Categories 显示image tiles that zoom on hover；cue Tap。
 
 ### `CheckoutSteps(current *CheckoutStep; o CheckoutStepsOptions) ui.Element`
 
@@ -34,7 +34,7 @@ CheckoutSteps steps through checkout, done stages checked; cue Tick.
 
 ### `Compare(products []Product; specs []CompareSpec; currency string) ui.Element`
 
-Compare shows products side by side; differing specs are bold.
+Compare 显示products side by side；differing specs are bold.。
 
 ### `Coupon(code *string; codes []string; applied *string; o CouponOptions) ui.Element`
 
@@ -42,11 +42,11 @@ Coupon applies a valid code or shakes; cue Success, Error.
 
 ### `Delivery(label string; choices []DeliveryOption; currency string; selected *int; o DeliveryOptions) ui.Element`
 
-Delivery picks a speed from priced radio cards; cue Select.
+Delivery 选择a speed from priced radio cards；cue Select。
 
 ### `FlashSale(title string; ends time.Time; o FlashSaleOptions) ui.Element`
 
-FlashSale is a sale banner counting down in rolling tiles.
+FlashSale 是a sale banner counting down in rolling tiles。
 
 ### `FreeShipping(amount float64; threshold float64; currency string; o FreeShippingOptions) ui.Element`
 
@@ -54,7 +54,7 @@ FreeShipping fills a bar toward free shipping, green when reached.
 
 ### `GiftCard(amount float64; currency string; message string; o GiftCardOptions) ui.Element`
 
-GiftCard is a card face: amount, message, sender, code.
+GiftCard 是a card face: amount, message, sender, code。
 
 ### `Loyalty(points int; tier string; next int; o LoyaltyOptions) ui.Element`
 
@@ -62,11 +62,11 @@ Loyalty shows points, the tier and progress to the next.
 
 ### `MiniCart(items []CartItem; currency string; open *bool; o MiniCartOptions) ui.Element`
 
-MiniCart is a counted bag opening the cart; cue Open.
+MiniCart 是a counted bag opening the cart; cue Open。
 
 ### `OrderCard(number string; when time.Time; total float64; currency string; status OrderStage; opened *bool; o OrderCardOptions) ui.Element`
 
-OrderCard shows number, date, total and status; cue Tap.
+OrderCard 显示number, date, total and status；cue Tap。
 
 ### `OrderStatus(current OrderStage; o OrderStatusOptions) ui.Element`
 
@@ -78,11 +78,11 @@ OrderSummary shows lines, green discounts and a rolling total.
 
 ### `ProductCard(p Product; currency string; added *bool; o ProductCardOptions) ui.Element`
 
-ProductCard shows image, price, rating and add; cue Pop.
+ProductCard 显示image, price, rating and add；cue Pop。
 
 ### `ProductGallery(images []*ui.Bitmap; selected *int; o ProductGalleryOptions) ui.Element`
 
-ProductGallery shows a main image over thumbnails; cue Select.
+ProductGallery 显示a main image over thumbnails；cue Select。
 
 ### `ProductPrice(current float64; old float64; currency string; o ProductPriceOptions) ui.Element`
 
@@ -90,23 +90,23 @@ ProductPrice shows a price, the struck old price, the saving.
 
 ### `QandA(questions *[]Question; draft *string; o QandAOptions) ui.Element`
 
-QandA lists answered questions and asks new ones; cue Send.
+QandA 列出answered questions and asks new ones; cue Send。
 
 ### `Receipt(number string; items []CartItem; currency string; o ReceiptOptions) ui.Element`
 
-Receipt is an itemized slip with dashed rules and total.
+Receipt 是an itemized slip with dashed rules and total。
 
 ### `Recently(label string; products []Product; currency string) ui.Element`
 
-Recently is a scrolling strip of recently viewed products.
+Recently 是a scrolling strip of recently viewed products。
 
 ### `Returns(items []Product; currency string; reasons []string; selected *int; reason *string; o ReturnsOptions) ui.Element`
 
-Returns picks an item and a reason chip; cue Select.
+Returns 选择an item and a reason chip；cue Select。
 
 ### `ReviewCard(review Review; helpful *bool; o ReviewCardOptions) ui.Element`
 
-ReviewCard shows a review and a helpful vote; cue Pop.
+ReviewCard 显示a review and a helpful vote；cue Pop。
 
 ### `Reviews(reviews []Review; o ReviewsOptions) ui.Element`
 
@@ -114,11 +114,11 @@ Reviews shows the average, bars per star and the reviews.
 
 ### `SaleBadge(percent int; o SaleBadgeOptions) ui.Element`
 
-SaleBadge is a tagged discount badge that wobbles in.
+SaleBadge 是a tagged discount badge that wobbles in。
 
 ### `Seller(name string; rating float64; followed *bool; o SellerOptions) ui.Element`
 
-Seller shows avatar, rating and a follow pill; cue Toggle.
+Seller 显示avatar, rating and a follow pill；cue Toggle。
 
 ### `ShopFilters(low *float64; high *float64; brands []string; chosen *[]bool; rating *int; o ShopFiltersOptions) ui.Element`
 
@@ -130,7 +130,7 @@ SizeGuide opens a striped size table popover; cue Open.
 
 ### `SortBar(count int; sort *string; choices []string; o SortBarOptions) ui.Element`
 
-SortBar shows the count and a sort menu; cue Select.
+SortBar 显示the count and a sort menu；cue Select。
 
 ### `Specs(groups []SpecGroup) ui.Element`
 
@@ -138,7 +138,7 @@ Specs shows specification rows under group headings.
 
 ### `Stock(count int; o StockOptions) ui.Element`
 
-Stock is a colored pill: in stock, low or out.
+Stock 是a colored pill: in stock, low or out。
 
 ### `StoreHours(now time.Time; hours []DayHours; o StoreHoursOptions) ui.Element`
 
@@ -154,15 +154,15 @@ Tracking shows carrier events on a rail, latest done ringed.
 
 ### `Upsell(label string; products []Product; currency string; added *[]bool; o UpsellOptions) ui.Element`
 
-Upsell is a row of related products; cue Pop.
+Upsell 是a row of related products; cue Pop。
 
 ### `Variants(colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions) ui.Element`
 
-Variants picks a swatch and size, sold-out struck; cue Select.
+Variants 选择a swatch and size, sold-out struck；cue Select。
 
 ### `Wishlist(p Product; currency string; saved *bool; o WishlistOptions) ui.Element`
 
-Wishlist is a product row with a heart; cue Toggle.
+Wishlist 是a product row with a heart; cue Toggle。
 
 ## 类型
 
@@ -214,7 +214,7 @@ Wishlist is a product row with a heart; cue Toggle.
 
 ### `type OrderSummaryOptions { Title, Total string }`
 
-### `type Product { Name, Brand string; Price float64; OldPrice float64 (OldPrice is the price before a sale, 0 without one.); Stock int; Image *ui.Bitmap; Rating float64 (Rating is the mean of Reviews ratings, 0 with none.); Reviews int }`
+### `type Product { Name, Brand string; Price float64; OldPrice float64 (OldPrice 是the price before a sale, 0 without one。); Stock int; Image *ui.Bitmap; Rating float64 (Rating 是the mean of Reviews ratings, 0 with none。); Reviews int }`
 
 ### `type ProductCardOptions { Add, Added, SoldOut string; Sale string (Sale words the badge, "%d" taking the percent off.) }`
 

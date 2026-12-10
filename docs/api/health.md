@@ -14,7 +14,7 @@ BMI places body mass index on a 15–40 band scale.
 
 ### `BodyMap(region *int; o BodyMapOptions) ui.Element`
 
-BodyMap picks a region on a front-facing figure; cue Select.
+BodyMap 选择a region on a front-facing figure；cue Select。
 
 ### `Breathe(running *bool; o BreatheOptions) ui.Element`
 
@@ -42,15 +42,15 @@ Meal shows a meal with its photo, energy and nutrients.
 
 ### `Medication(doses *[]Dose; o MedicationOptions) ui.Element`
 
-Medication lists doses with taken marks; cue Toggle.
+Medication 列出doses with taken marks; cue Toggle。
 
 ### `Mood(week []MoodDay; mood *int; o MoodOptions) ui.Element`
 
-Mood picks today's mood below a week; cue Select.
+Mood 选择today's mood below a week；cue Select。
 
 ### `Sleep(spans []SleepSpan; o SleepOptions) ui.Element`
 
-Sleep draws the night's stages as stepped bars.
+Sleep 绘制 the night's stages as stepped bars.。
 
 ### `Vitals(vitals []Vital; o VitalsOptions) ui.Element`
 
@@ -62,7 +62,7 @@ Water fills glasses toward a goal; cue Pop.
 
 ### `Weight(points []WeightPoint; o WeightOptions) ui.Element`
 
-Weight draws a weight trend with its change and goal.
+Weight 绘制 a weight trend with its change and goal.。
 
 ### `Workout(s Session; o WorkoutOptions) ui.Element`
 

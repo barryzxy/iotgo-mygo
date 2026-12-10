@@ -54,6 +54,10 @@
   再点载入」两步。`Tree` 只在叶子行说话：文件夹的两击该发生的是开合，不是载入一份
   不存在的内容。双击会把 `Picked` 报两次（第一击把光标放好、第二击才交出去），宿主
   须拿它当幂等的选中，只在 `Submitted` 里做一次性动作。
+- **`data.VirtualList`/`data.Tree` 增加 `Keys` 钩子与左右键折叠**：`VirtualListOptions.Keys`
+  让宿主在列表动光标之前接键盘，返回 true 即这键归宿主；`Tree` 用它接住目录行上的
+  Left/Right——Right 摊开关着的、Left 折上开着的，与点箭头报同一个 `Folded`，已是要的
+  样子就把键还给列表（回父行、进子行仍是光标的事）。滚到深处收放目录不必再摸箭头。
 - **`docs/api` 可选带一段示例**：件写 `Usage:` 加 tab 缩进代码，`demogen -api` 把它
   抽成 `go` 代码围栏。示例住在源码注释里，`go doc` 与生成页看到的是同一段，不再养副本；
   已给 `button.Button`/`input.TextInput`/`overlay.AnchorMenu`/`layout.ScrollArea`/

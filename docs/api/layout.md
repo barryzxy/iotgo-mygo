@@ -154,11 +154,11 @@ ScrollArea scrolls content; edge shadows fade with the offset.
 
 ```go
 var st ui.ScrollState // held by the host, so the offset survives a route swap
-layout.ScrollArea(c, layout.ScrollAreaOptions{State: &st}, func() {
+layout.ScrollArea(layout.ScrollAreaOptions{State: st, Pad: s.Pad(8)}, func() {
 	for _, row := range a.rows {
-		ui.Text(c, row.Name)
+		ui.Text(row.Name)
 	}
-}).FillWidth().Grow(1).MinHeight(0)
+}).Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
 ```
 
 ### `ScrollBoth(o ScrollBothOptions; content func()) ui.Element`
@@ -244,6 +244,10 @@ Tiles lays square tiles in a wrapping grid; tiles lift.
 
 Toolbar is the design system's action row for the controls fn builds, the styled
 
+### `TriPane(o TriPaneOptions) ui.Element`
+
+TriPane lays out three columns side by side - aside, page and tool column -
+
 ### `VDivider() ui.Element`
 
 VDivider is a vertical hairline. Like Divider it does not grow in;
@@ -270,7 +274,7 @@ Well is a sunken box; its content fades in.
 
 ### `type RailItem { Icon, Label string }`
 
-### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes.); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as) }`
+### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); Pad s.Edges (Pad insets the scrolled content inside the view. Prefer this over); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes.); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as) }`
 
 ### `type ScrollBothOptions { Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes.) }`
 
@@ -283,6 +287,8 @@ Well is a sunken box; its content fades in.
 ### `type ShelfOptions { Action string (Action labels the link; "See all" when empty.) }`
 
 ### `type SpoilerOptions { Expanded *bool; MaxHeight float32; ShowLabel, HideLabel string }`
+
+### `type TriPaneOptions { Left, Center, Right func() (Left, Center and Right are the three panes' bodies. Left is drawn only); LeftRail, RightRail func() (LeftRail and RightRail are icon strips pinned to the window's edges,); RailWidth float32 (RailWidth is a strip's width in DIPs; 0 reads as 40.); LeftSize, CenterSize *float32 (LeftSize is the left pane's width in DIPs, written back by its handle.); LeftOpen, RightOpen bool (LeftOpen and RightOpen say whether the two side panes show. Folding the); RightDefault float32 (RightDefault is the right column's wanted width when CenterSize has); LeftMin, CenterMin, RightMin float32 (LeftMin, CenterMin and RightMin are the floors a drag cannot cross, in); OnChange func() (OnChange runs after either handle moved, once per moving - the place to) }`
 
 ## 常量
 

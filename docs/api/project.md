@@ -30,11 +30,11 @@ Checklist edits a checklist; cue Toggle, Pop.
 
 ### `Comments(comments *[]Comment; draft *string; o CommentsOptions) ui.Element`
 
-Comments shows a thread with composer; cue Send.
+Comments 显示a thread with composer；cue Send。
 
 ### `Dependencies(blockedBy []Link; blocks []Link; opened *string; o DependenciesOptions) ui.Element`
 
-Dependencies shows blocked-by and blocks links; cue Open.
+Dependencies 显示blocked-by and blocks links；cue Open。
 
 ### `DocCard(title string; lastEdit string; o DocCardOptions) ui.Element`
 
@@ -66,7 +66,7 @@ Milestone shows a diamond with date and progress.
 
 ### `MindMap(center string; branches []string; added *int; o MindMapOptions) ui.Element`
 
-MindMap shows nodes branching from a center; cue Pop.
+MindMap 显示nodes branching from a center；cue Pop。
 
 ### `OKR(objective string; results []KeyResult; o OKROptions) ui.Element`
 
@@ -82,7 +82,7 @@ ProjectCard shows name, members, and progress.
 
 ### `ProjectHeader(name string; tab *string; tabs []string; o ProjectHeaderOptions) ui.Element`
 
-ProjectHeader shows icon, name, and tabs; cue Select.
+ProjectHeader 显示icon, name, and tabs；cue Select。
 
 ### `QuickAdd(title *string; due *time.Time; created *bool; o QuickAddOptions) ui.Element`
 
@@ -90,11 +90,11 @@ QuickAdd enters a task with parsed due; cue Pop.
 
 ### `Release(version string; items []ReleaseItem; shipped *bool; o ReleaseOptions) ui.Element`
 
-Release shows version notes and ship; cue Success.
+Release 显示version notes and ship；cue Success。
 
 ### `Retro(columns *[]RetroColumn; o RetroOptions) ui.Element`
 
-Retro shows went-well, improve, and actions columns; cue Pop.
+Retro 显示went-well, improve, and actions columns；cue Pop。
 
 ### `Risks(risks []Risk; o RisksOptions) ui.Element`
 
@@ -118,11 +118,11 @@ Status selects status with colored dots; cue Select.
 
 ### `Subtasks(items *[]Subtask; o SubtasksOptions) ui.Element`
 
-Subtasks shows a checklist with done count bar; cue Toggle.
+Subtasks 显示a checklist with done count bar；cue Toggle。
 
 ### `TaskCard(task Task) ui.Element`
 
-TaskCard shows title, labels, assignee, and due; it lifts.
+TaskCard 显示title, labels, assignee, and due；it lifts.。
 
 ### `TaskRow(task Task; done *bool) ui.Element`
 
@@ -134,7 +134,7 @@ TeamLoad shows weeks by person shaded.
 
 ### `Templates(templates []Template; selected *int) ui.Element`
 
-Templates shows template cards; cue Select.
+Templates 显示template cards；cue Select。
 
 ### `TimeTracker(running *bool; total *time.Duration; o TimeTrackerOptions) ui.Element`
 
@@ -142,7 +142,7 @@ TimeTracker starts and stops with total; cue Toggle.
 
 ### `Timeline(tasks *[]TimelineTask; o TimelineOptions) ui.Element`
 
-Timeline shows Gantt bars by task; drag resizes; cue Tick.
+Timeline 显示Gantt bars by task; drag resizes；cue Tick。
 
 ### `Velocity(sprints []Sprint; o VelocityOptions) ui.Element`
 
