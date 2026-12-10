@@ -12,6 +12,10 @@ type ScrollAreaOptions struct {
 	Horizontal bool
 	// Gap spaces content out along the axis that scrolls.
 	Gap float32
+	// Pad insets the scrolled content inside the view. Prefer this over
+	// Style(Padding) on the returned area: padding the root shrinks the
+	// ScrollView and leaves the scrollbar floating inward over the fields.
+	Pad s.Edges
 	// KeepBars leaves the scrollbar on screen.
 	KeepBars bool
 	// State keeps the offset outside the frame, e.g. across routes.
@@ -26,14 +30,16 @@ type ScrollAreaOptions struct {
 // Usage:
 //
 //	var st ui.ScrollState // held by the host, so the offset survives a route swap
-//	layout.ScrollArea(c, layout.ScrollAreaOptions{State: &st}, func() {
+//	layout.ScrollArea(layout.ScrollAreaOptions{State: st, Pad: s.Pad(8)}, func() {
 //		for _, row := range a.rows {
-//			ui.Text(c, row.Name)
+//			ui.Text(row.Name)
 //		}
-//	}).FillWidth().Grow(1).MinHeight(0)
+//	}).Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
 //
 // The chained Grow(1).MinHeight(0) is not decoration. Inside a column that hands
 // out no bounded height, the area grows to fit its content and never scrolls.
+// Do not Style(Padding) on the area itself — use Options.Pad so the bar stays
+// flush with the pane edge.
 func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -61,7 +67,13 @@ func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 		if o.KeepBars {
 			view = view.KeepScrollbars(true)
 		}
-		view.Children(content)
+		view.Children(func() {
+			if o.Pad.IsSet() {
+				ui.Column().Style(s.Width(s.Fill), s.Padding(o.Pad)).Children(content)
+				return
+			}
+			content()
+		})
 		edge := t.Space(3)
 		if o.Horizontal {
 			left := ui.Box().Key("left").PassThrough(true).Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Width(edge), s.Left(0))

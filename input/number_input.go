@@ -66,11 +66,13 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 	t := ui.Untrack(c.Theme)
 	format := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	root := numberBase()
-	border := style.Palette.Border
-	if root.FocusWithin() {
-		border = style.Palette.Accent
-	}
-	root.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return border }, ui.Snappy).Get))
+	// FocusWithin 放进 Animate 的取值函数里：装配期抄死 border 会让 Watch 读不到任何信号。
+	root.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+		if root.FocusWithin() {
+			return style.Palette.Accent
+		}
+		return style.Palette.Border
+	}, ui.Snappy).Get))
 	text := ui.NewSignal(format(value.Peek()))
 	// carried is the number 字段's own text last stood for, so a value the。
 	// app sets replaces a draft while 字段's own writing does not。

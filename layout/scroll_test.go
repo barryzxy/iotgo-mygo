@@ -121,6 +121,24 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 	quiet(t, tt)
 }
 
+// Pad 垫内容、不垫根：滚动条贴在区域右缘，正文仍有内边距。
+func TestScrollAreaPadInsetsContent(t *testing.T) {
+	tt := ui.NewTester(func() {
+		ScrollArea(ScrollAreaOptions{Pad: s.Pad(12)}, lines(60)).Style(s.Width(300), s.Height(200))
+	}, 300, 200)
+	tt.Advance(time2s)
+	got := find(t, tt, "Line 0")
+	if got.X < 12 {
+		t.Fatalf("content left edge at %v, want pad ≥ 12", got.X)
+	}
+	tt.Scroll(ui.Point{X: 150, Y: 100}, 0, 200)
+	tt.Advance(time2s)
+	if find(t, tt, "Line 0").Y >= got.Y {
+		t.Fatal("pad wrapper blocked scrolling")
+	}
+	quiet(t, tt)
+}
+
 // State lets a host keep the offset between frames, e.g. across routes.
 func TestScrollAreaExternalState(t *testing.T) {
 	st := ui.NewScrollState()

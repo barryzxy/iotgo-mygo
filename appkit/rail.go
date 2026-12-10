@@ -31,11 +31,13 @@ func RailItem(key, label, iconName string, selected bool) ui.Element {
 func RailItemTip(key, label, tip, iconName string, selected bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
+	// Selected() 默认铺满 Accent 并把字色换成 AccentText。rail 行的图标自己写死
+	// Accent，蓝底上等于隐身——必须用 Checked(...) 盖掉那套默认，不能只设一层
+	// 普通 Background（Selected 态下普通底色赢不过 Checked）。
 	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(railItemSize), s.Height(railItemSize)).
-		Style(s.Radius(t.Radius), s.Justify(s.Center), s.Background(s.Transparent), s.TextColor(s.Palette.Text)).Selected(selected)
-	if selected {
-		b.Style(s.Background(s.Palette.Text.Alpha(.1)))
-	}
+		Style(s.Radius(t.Radius), s.Justify(s.Center), s.Background(s.Transparent), s.TextColor(s.Palette.Text),
+			s.Checked(s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))).
+		Selected(selected)
 	if tip == "" {
 		tip = label
 	}
@@ -157,11 +159,8 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 	if note == label {
 		note = ""
 	}
-	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(s.Fill), s.MinWidth(0), s.Justify(s.Start), s.Padding(t.Space(1.75), t.Space(2), t.Space(1.75), navChildIndent(t)), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Transparent), s.TextColor(s.Palette.
-		Text)).Selected(selected)
-	if selected {
-		b.Style(s.Background(s.Palette.Text.Alpha(.1)))
-	}
+	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(s.Fill), s.MinWidth(0), s.Justify(s.Start), s.Padding(t.Space(1.75), t.Space(2), t.Space(1.75), navChildIndent(t)), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Transparent), s.TextColor(s.Palette.Text),
+		s.Checked(s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))).Selected(selected)
 	b.Children(func() {
 		text := ui.Text(label).Style(s.SingleLine(true))
 		if note != "" {

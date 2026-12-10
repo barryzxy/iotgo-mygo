@@ -169,3 +169,20 @@ func TestSidebarRowsMakeNoWatchThatNeverRuns(t *testing.T) {
 	}, 260, 240)
 	quiet(t, tt)
 }
+
+// 回归：Selected() 默认铺满 Accent；rail 图标也是 Accent，若不用 Checked 盖掉
+// 默认底，选中后整块实心蓝、图标隐身——看起来像「点了没刷新」。
+func TestRailItemSelectedKeepsTheIconVisible(t *testing.T) {
+	tt := ui.NewTester(func() {
+		RailItem("rail-on", "Decoder", "calculator", true)
+		RailItem("rail-off", "Exchange", "arrow-left-right", false)
+	}, 80, 80)
+	tt.Frame()
+	if !tt.Checked("Decoder") {
+		t.Fatal("the selected rail row is not marked checked")
+	}
+	if tt.Checked("Exchange") {
+		t.Fatal("the idle rail row was marked checked")
+	}
+	quiet(t, tt)
+}

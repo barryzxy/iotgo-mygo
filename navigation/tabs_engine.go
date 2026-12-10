@@ -90,6 +90,8 @@ type tabsConfig struct {
 	closable    bool
 	addable     bool
 	addDisabled bool
+	addMenu     func(*ui.Menu)
+	moreExtra   func(*ui.Menu)
 	noSlide     bool
 	tabStyle    func(tab ui.Element, index int, selected bool)
 	layout      func(root ui.Element)
@@ -114,22 +116,15 @@ type tabsResult struct {
 	root, list ui.Element
 }
 
-// tabsState 跨框架持久存在，而不是元素。影子指数和
-// menu open flag are signals so the 原生控件 bind to them; the scroll。
-// is a
-// shared or internal ui.ScrollState; the rest are 上一轮缓存 for the。
-// 揭示所选趟。
+// tabsState 跨帧持久存在，而不是元素。影子下标是信号，原生控件绑它；
+// scroll 是共享或内部的 ui.ScrollState；其余是上一轮缓存，供揭示所选那一趟用。
 type tabsState struct {
 	shadow       *ui.Signal[int]
-	menuOpen     *ui.Signal[bool]
 	scroll       *ui.ScrollState
 	lastSelected int
 	lastCount    int
 	lastContent  ui.Rect
 	lastAxis     tabAxis
-	lastWidth    float32
-	lastHeight   float32
-	warm         bool
 }
 
 // drawTabs 运行TabsBase through a shadow index。
@@ -150,7 +145,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	if cfg.layout != nil {
 		cfg.layout(root)
 	}
-	s := &tabsState{shadow: ui.NewSignal(*selected), menuOpen: ui.NewSignal(false), lastSelected: -1, lastCount: -1}
+	s := &tabsState{shadow: ui.NewSignal(*selected), lastSelected: -1, lastCount: -1}
 	if cfg.scroll != nil {
 		s.scroll = cfg.scroll
 	} else {
@@ -208,6 +203,9 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 				for i, item := range items {
 					tab := parts.Tab().Label(item.Label).Disabled(item.Disabled).Key(i)
 					tabs[i] = tab
+					// OnHover 只有一个槽位：悬停信号在这里接一次，抬色与关闭叉叉
+					// 共用；各接各的会把先接的那份顶掉。
+					hot := wireHover(tab)
 					tabConfigureItem(tab, i, cfg)
 					if cfg.menu != nil {
 						tab.ContextMenu(cfg.menu(i))
@@ -225,6 +223,15 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 						// RoleTab 是leaf; the button stays a sibling。
 						button := ui.ButtonBase().Key(fmt.Sprintf("close-%d", i)).Disabled(item.Disabled)
 						tabOperation(button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
+						// 叉叉只在指针落在标签或按钮上（或键盘聚焦）时浮现：槽位常驻，
+						// 标签宽度不随悬停跳动；透明不挡点击，无障碍名字也一直在。
+						btnHot := wireHover(button)
+						button.Style(style.Opacity(func() float32 {
+							if hot.Get() || btnHot.Get() {
+								return 1
+							}
+							return 0
+						}), style.Focused(style.Opacity(1)), ui.Animate(&ui.Transition{Opacity: true, Animation: ui.Snappy}))
 						tabPlaceClose(button, closeSlot, res.list, s.scroll)
 						button.OnClick(func() {
 							if cfg.onClosed != nil {
@@ -237,7 +244,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 							}
 						})
 					}
-					tabPaintItem(tab, i, s, cfg)
+					tabPaintItem(tab, i, s, cfg, hot)
 				}
 			})
 			tabReserveOverflow(res.list, tabs, cfg)
@@ -248,13 +255,18 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 		if cfg.addable {
 			button := ui.ButtonBase().Key("add").Disabled(cfg.addDisabled)
 			tabOperation(button, tabAddSym, cfg.words.Add, cfg)
-			button.OnClick(func() {
-				if cfg.onAdded != nil {
-					cfg.onAdded()
-				}
-			})
+			if cfg.addMenu != nil {
+				// 宿主给了菜单，「+」就是菜单触发器（RoleMenuButton），不再直加。
+				button.PopoverMenuButton(cfg.addMenu)
+			} else {
+				button.OnClick(func() {
+					if cfg.onAdded != nil {
+						cfg.onAdded()
+					}
+				})
+			}
 		}
-		if cfg.flow == flowScroll && tabOverflowing(s, cfg) {
+		if cfg.flow == flowScroll {
 			tabBuildMore(s, items, cfg)
 		}
 		if cfg.compactAdd() && cfg.suffix != nil {
@@ -379,37 +391,33 @@ func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	}
 }
 
-// tabBuildMore 保持native menu keyboard semantics. The check on each entry。
-// 跟随 shadow signal, and picking one moves the shadow, so the reveal,。
-// the sound and 宿主 callback all run through the same Watch in drawTabs。
+// tabBuildMore 列出全部标签供溢出时跳转，宿主还能在末尾追加自己的条目。
+// 视图只装配一轮，挂载那趟还没有布局、MaxX 是 0：按钮必须始终建出来，
+// 显隐交给读滚动范围的反应式 Hidden，窗口拉窄的那一帧它才真的出现。
+// 条目跟着影子信号打勾，选中走 drawTabs 里同一条 Watch，揭示、提示音与
+// 宿主回调因此都不用在这里再记一遍。
 func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
-	c := ui.Current()
-	m := ui.MenuBase(s.menuOpen)
-	tabOperation(m.Trigger.Key("more"), tabMoreSym, cfg.words.More, cfg)
-	m.Popup(func(panel ui.Element) {
-		t := ui.Untrack(c.Theme)
-		panel.Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Surface)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
-		ui.ScrollView().Key("menu-scroll").Style(style.MaxHeight(320), style.MinWidth(160)).Children(func() {
-			for i, item := range items {
-				checked := ui.NewSignal(s.shadow.Peek() == i)
-				ui.Watch(func() bool { return s.shadow.Get() == i }, func(v, _ bool) { checked.Set(v) })
-				entry := m.CheckItem(checked).Disabled(item.Disabled).
-					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).Style(style.Padding(t.Space(1.5), t.Space(2))).Style(style.Radius(t.Radius)).Key(i)
-				entry.Children(func() {
-					ui.Text("✓").Style(style.Width(t.Space(4)), style.NoShrink(true), style.Opacity(func() float32 {
-						if s.shadow.Get() == i {
-							return 1
-						}
-						return 0
-					}))
-					ui.Text(item.Label).Style(style.SingleLine(true))
-				})
-				entry.OnClick(func() {
-					if !item.Disabled {
-						s.shadow.Set(i)
-					}
-				})
-			}
-		})
+	button := ui.ButtonBase().Key("more")
+	tabOperation(button, tabMoreSym, cfg.words.More, cfg)
+	button.PopoverMenuButton(func(m *ui.Menu) {
+		at := s.shadow.Get()
+		for i, item := range items {
+			m.Item(item.Label).Checked(at == i).Disabled(item.Disabled).OnClick(func() {
+				if !item.Disabled {
+					s.shadow.Set(i)
+				}
+			})
+		}
+		if cfg.moreExtra != nil {
+			m.Separator()
+			cfg.moreExtra(m)
+		}
+	})
+	track := tabScrollState(s, cfg)
+	button.Hidden(func() bool {
+		if cfg.axis.vertical() {
+			return track.MaxY() <= .5
+		}
+		return track.MaxX() <= .5
 	})
 }

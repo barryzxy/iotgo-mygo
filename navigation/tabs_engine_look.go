@@ -1,9 +1,9 @@
 package navigation
 
 import (
-	"math"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/icon"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,10 +22,10 @@ func (cfg tabsConfig) scale() float32 {
 
 // tabPaintItem 样式化one tab. The mark, colour and card border all read the。
 // shadow signal, so the look follows a selection without 标签条 rebuilding。
-func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig) {
+// hot 由 drawTabs 接好传进来：OnHover 只有一个槽位，关闭叉叉的显隐也读它。
+func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig, hot *ui.Signal[bool]) {
 	t := ui.Untrack(ui.Current().Theme)
 	on := func() bool { return st.shadow.Get() == i }
-	hot := wireHover(tab)
 	color := func() s.Color {
 		if on() {
 			if cfg.look == lookLine || cfg.look == lookBar {
@@ -92,6 +92,9 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	}
 	a := ui.Animation{Duration: 180 * time.Millisecond, Ease: ui.EaseOut}
 	xa, ya, wa, ha := ui.NewAnimated(0, a), ui.NewAnimated(0, a), ui.NewAnimated(0, a), ui.NewAnimated(0, a)
+	// 首帧有布局后 Jump 到位：标量从 0 起再 Set 会从左上角飞进选中项，
+	// 页签条被 DynamicOn 拆掉重装时尤其明显（宿主换传输/换页 bump 就会撞上）。
+	seeded := false
 	t := ui.Untrack(c.Theme)
 	ink, radius := s.Palette.Text.Alpha(.08), t.Radius
 	if cfg.look == lookSegment {
@@ -118,6 +121,20 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 		}
 		return ui.Rect{X: ar.X - lr.X, Y: ar.Y - lr.Y, W: ar.W, H: ar.H}, true
 	}
+	chase := func(tr ui.Rect) {
+		if !seeded {
+			xa.Jump(tr.X)
+			ya.Jump(tr.Y)
+			wa.Jump(tr.W)
+			ha.Jump(tr.H)
+			seeded = true
+			return
+		}
+		xa.Set(tr.X)
+		ya.Set(tr.Y)
+		wa.Set(tr.W)
+		ha.Set(tr.H)
+	}
 	// 标签条 eases on four animated scalars, and a Draw does not follow。
 	// what it 读取: this effect 读取 the 所选 标签 and the 标量 and。
 	// 说明：asks for the repaint that paints the box where they have it。
@@ -135,10 +152,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 			if !ok {
 				return
 			}
-			xa.Set(tr.X)
-			ya.Set(tr.Y)
-			wa.Set(tr.W)
-			ha.Set(tr.H)
+			chase(tr)
 			p.Fill(ui.Rect{X: r.X + xa.Peek(), Y: r.Y + ya.Peek(), W: wa.Peek(), H: ha.Peek()}, ink, radius)
 		})
 		return
@@ -148,10 +162,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 		if !ok {
 			return
 		}
-		xa.Set(tr.X)
-		ya.Set(tr.Y)
-		wa.Set(tr.W)
-		ha.Set(tr.H)
+		chase(tr)
 		bar := tabEdge(ui.Rect{X: r.X + xa.Peek(), Y: r.Y + ya.Peek(), W: wa.Peek(), H: ha.Peek()}, cfg.axis, thickness)
 		if cfg.axis == axisLeft || cfg.axis == axisRight {
 			bar.Y += inset
@@ -208,7 +219,7 @@ func tabPlaceClose(button, slot, list ui.Element, scroll *ui.ScrollState) {
 	})
 }
 
-// tabSymbol 选择a self-drawn operation glyph。
+// tabSymbol 选择a operation glyph。
 type tabSymbol uint8
 
 const (
@@ -217,37 +228,36 @@ const (
 	tabMoreSym
 )
 
+// icon 是字形对应的 lucide kebab 名，与设计系统其余按钮同源。
+func (sym tabSymbol) icon() string {
+	switch sym {
+	case tabAddSym:
+		return "plus"
+	case tabMoreSym:
+		return "ellipsis"
+	default:
+		return "x"
+	}
+}
+
 // tabOperationSize 是a scaled square hit target。
 func tabOperationSize(cfg tabsConfig) float32 {
 	c := ui.Current()
 	return ui.Untrack(c.Theme).Space(6) * cfg.scale()
 }
 
-// tabOperation 保持native button behavior and glyphs。
+// tabOperation 保持native button behavior；字形交给 lucide 图标，自绘十字
+// 的笔画随尺寸缩放不稳，图标库的 x/plus/ellipsis 观感与其余按钮一致。
+// 墨色走按钮的 TextColor，图标随悬停态一起抬亮。
 func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	size, ink := tabOperationSize(cfg), s.Palette.TextMuted
-	button.Style(s.Width(size), s.Height(size), s.Shrink(0), s.Radius(t.Radius), s.Hover(s.Background(s.Palette.Text.Alpha(.08)))).Label(label).Tooltip(label)
-	button.Draw(func(p *ui.Painter, r ui.Rect) {
-		x, y := r.X+r.W/2, r.Y+r.H/2
-		d, stroke := min(r.W, r.H)*.25, max(1, size/16)
-		switch sym {
-		case tabCloseSym:
-			// 说明：The rotated cross needs sqrt2 to match the plus。
-			d = d*math.Sqrt2 - stroke/2
-			// Line 绘制axial segments, so rotate 45 degrees。
-			p.Transform(ui.Rotation(45).Around(x, y), func() {
-				p.Line(x-d, y, x+d, y, stroke, ink)
-				p.Line(x, y-d, x, y+d, stroke, ink)
-			})
-		case tabAddSym:
-			p.Line(x-d, y, x+d, y, stroke, ink)
-			p.Line(x, y-d, x, y+d, stroke, ink)
-		case tabMoreSym:
-			for i := -1; i <= 1; i++ {
-				p.Fill(ui.Rect{X: x + float32(i)*d - stroke/2, Y: y - stroke/2, W: stroke, H: stroke}, ink, stroke/2)
-			}
-		}
+	size := tabOperationSize(cfg)
+	button.Style(s.Width(size), s.Height(size), s.Shrink(0), s.Radius(t.Radius),
+		s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.TextMuted),
+		s.Hover(s.Background(s.Palette.Text.Alpha(.08)), s.TextColor(s.Palette.Text))).Label(label).Tooltip(label)
+	glyph := size * .55
+	button.Children(func() {
+		ui.Icon(icon.Must(sym.icon())).Style(s.Width(glyph), s.Height(glyph))
 	})
 }

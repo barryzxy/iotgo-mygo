@@ -104,6 +104,10 @@ type TabBarOptions struct {
 	Closed func(i int)
 	// Added 在按下添加按钮时运行。
 	Added func()
+	// AddMenu 非空时把添加按钮变成菜单触发器：点击弹出宿主填的菜单，不再触发 Added。
+	AddMenu func(m *ui.Menu)
+	// MoreExtra 在溢出菜单列完全部标签后追加宿主条目（自带分隔线），仅 Overflow 为 TabOverflowScroll 时生效。
+	MoreExtra func(m *ui.Menu)
 	// Close、Add 与 More 是 operation buttons 的文案。
 	Close, Add, More string
 }
@@ -141,5 +145,6 @@ func barConfig(o TabBarOptions) tabsConfig {
 		prefix: o.Prefix, suffix: o.Suffix, leading: o.Leading, trailing: o.Trailing,
 		menu: o.Menu, beforeLeave: o.BeforeLeave, words: tabWords{Close: o.Close, Add: o.Add, More: o.More},
 		onChanged: o.Changed, onClosed: o.Closed, onAdded: o.Added,
+		addMenu: o.AddMenu, moreExtra: o.MoreExtra,
 	}
 }

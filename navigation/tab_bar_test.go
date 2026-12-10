@@ -172,3 +172,50 @@ func abs(v float32) float32 {
 	}
 	return v
 }
+
+// 指示器标量若从 0 再 Set，首帧（以及 DynamicOn 拆掉重装那一帧）会从左上角
+// 飞进选中项。首帧应 Jump 到位：底线立刻落在当前页签下，而不是从角落刷过来。
+func TestTabBarIndicatorSeedsUnderSelectedOnMount(t *testing.T) {
+	accentAt := func(tt *ui.Tester, tab string) bool {
+		t.Helper()
+		r, ok := tt.AccessByRole(ui.RoleTab, tab)
+		if !ok {
+			t.Fatalf("missing tab %q", tab)
+		}
+		img, accent := tt.Image(), ui.LightTheme().Accent
+		x := int(r.Bounds.X + r.Bounds.W/2)
+		for y := int(r.Bounds.Y+r.Bounds.H) - 4; y < int(r.Bounds.Y+r.Bounds.H)+4; y++ {
+			if y < 0 {
+				continue
+			}
+			p := img.RGBAAt(x, y)
+			if p.R == accent.R && p.G == accent.G && p.B == accent.B {
+				return true
+			}
+		}
+		return false
+	}
+
+	selected := 1
+	rev := ui.NewSignal(0)
+	tt := ui.NewTester(func() {
+		ui.DynamicOn(rev.Get, func(int) {
+			TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+				Look: TabLookBar, Overflow: TabOverflowNone, Justify: TabJustifyEvenly,
+			})
+		})
+	}, 400, 80)
+	tt.Frame()
+	if !accentAt(tt, "Two") {
+		t.Fatal("after mount the bar indicator is not under the selected tab")
+	}
+	if accentAt(tt, "One") {
+		t.Fatal("after mount the bar indicator still lit under the first tab (flew from the origin)")
+	}
+
+	rev.Set(1)
+	tt.Frame()
+	if !accentAt(tt, "Two") {
+		t.Fatal("after remount the bar indicator left the selected tab")
+	}
+}

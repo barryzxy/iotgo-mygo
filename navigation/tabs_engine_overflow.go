@@ -109,17 +109,6 @@ func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	}
 }
 
-// tabOverflowing 检查the current main axis. The extent is a layout reading,。
-// so it is taken untracked: the 标签 are made once, and the arrows that matter。
-// follow the 视口 below 而非 than this build-time guess。
-func tabOverflowing(s *tabsState, cfg tabsConfig) bool {
-	track := tabScrollState(s, cfg)
-	if cfg.axis.vertical() {
-		return ui.Untrack(track.MaxY) > .5
-	}
-	return ui.Untrack(track.MaxX) > .5
-}
-
 // tabSizeChanged 忽略rounding in scroll coords。
 func tabSizeChanged(a, b ui.Rect) bool {
 	return math.Abs(float64(a.W-b.W)) > .01 || math.Abs(float64(a.H-b.H)) > .01
@@ -160,7 +149,7 @@ func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, c
 	}
 	// Reveal 仅 when it may help: the 选中 移动 is the case a 宿主 cares。
 	// about, and reading the shadow signal fires it without a 逐帧轮询。
-	ui.Watch(s.shadow.Get, func(at, _ int) {
+	reveal := func(at int) {
 		if at < 0 || at >= len(tabs) {
 			return
 		}
@@ -178,6 +167,14 @@ func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, c
 			} else {
 				track.ScrollTo(want, 0, ui.Smooth)
 			}
+		}
+	}
+	ui.Watch(s.shadow.Get, func(at, _ int) { reveal(at) })
+	// 挂载那一趟还没有布局，上面的 Watch 量到的是空盒；视口第一次有尺寸
+	// （以及之后改尺寸）时补一次揭示，选中项在远端才不会停在看不见的地方。
+	ui.Watch(view.Size().Get, func(sz, _ ui.Size) {
+		if sz.Width > 0 && sz.Height > 0 {
+			reveal(s.shadow.Peek())
 		}
 	})
 	vertical, color, fade := cfg.axis.vertical(), style.Palette.Background, ui.Untrack(c.Theme).Space(3)

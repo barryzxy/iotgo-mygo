@@ -23,7 +23,9 @@ func Collapsible(title string, open *bool, content func()) ui.Element {
 		// The signal goes to the attribute itself: whether the header is open
 		// is asked again as it changes, which a read of it here would answer
 		// once and for all.
-		head := ui.ButtonBase().Style(s.Width(s.Fill), s.Justify(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetRow.Pad()),
+		// 头是 disclosure：辅助技术与测试按 RoleDisclosure 认它，光 Expanded
+		// 不够——ButtonBase 默认仍是按钮角色。
+		head := ui.ButtonBase().Role(ui.RoleDisclosure).Label(title).Style(s.Width(s.Fill), s.Justify(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetRow.Pad()),
 			s.Background(s.Palette.Background), s.Hover(s.Background(s.Palette.SurfaceHover))).Expanded(show)
 		head.Children(func() {
 			chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

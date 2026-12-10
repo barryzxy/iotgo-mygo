@@ -29,9 +29,11 @@ type Bindings struct {
 }
 
 // NewBindings 按给定顺序建表。同 ID 重复出现时后写的覆盖前写的。
+// 初建不 bump：宿主常在视图体里 NewBindings+Dispatch，装配期写 rev 会触发
+// 「body 里写信号」告警；真正改表仍走 Set / SetKeys 等会 bump 的口。
 func NewBindings(actions ...Action) *Bindings {
 	b := &Bindings{index: make(map[string]int, len(actions)), overrides: map[string]string{}}
-	b.Set(actions...)
+	b.replace(actions...)
 	return b
 }
 
@@ -54,6 +56,12 @@ func (b *Bindings) Revision() int { return b.revision().Get() }
 
 // Set 重建动作表，保留已录的键位覆盖。宿主动态增删动作后调它。
 func (b *Bindings) Set(actions ...Action) {
+	b.replace(actions...)
+	b.bump()
+}
+
+// replace 只改内存里的动作表，不推 rev。NewBindings 初建走这一条。
+func (b *Bindings) replace(actions ...Action) {
 	if b.index == nil {
 		b.index = map[string]int{}
 	}
@@ -61,6 +69,7 @@ func (b *Bindings) Set(actions ...Action) {
 		b.overrides = map[string]string{}
 	}
 	b.order = b.order[:0]
+	clear(b.index)
 	for i, a := range actions {
 		if a.ID == "" {
 			continue
@@ -72,7 +81,6 @@ func (b *Bindings) Set(actions ...Action) {
 		b.index[a.ID] = len(b.order)
 		b.order = append(b.order, actions[i])
 	}
-	b.bump()
 }
 
 // Actions 按注册顺序返回动作表，给清单与设置页遍历。

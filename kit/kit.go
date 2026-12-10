@@ -102,9 +102,14 @@ func Click(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 }
 
 // Change 在 e 的值变化时播放 cue 并执行 fn。
+//
+// 先 Flush：choice 的 ptrBool 等是经 ui.Watch 把信号写回宿主 *T 的，那一步排在
+// 刷写里、排在这次 OnChange 之后。不先刷出来，fn 和叠在后面的 OnChange 读到的
+// 仍是旧指针；宿主若据此武装计时器或 keep 设置，就会漏掉这一击。
 func Change(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 	return e.OnChange(func() {
 		sound.Play(cue)
+		ui.Flush()
 		if fn != nil {
 			fn()
 		}
