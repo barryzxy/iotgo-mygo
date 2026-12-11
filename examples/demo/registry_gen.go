@@ -47,6 +47,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/media"
 	"github.com/barryzxy/iotgo-mygo/motion"
 	"github.com/barryzxy/iotgo-mygo/navigation"
+	"github.com/barryzxy/iotgo-mygo/notebook"
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/barryzxy/iotgo-mygo/overlay"
 	"github.com/barryzxy/iotgo-mygo/packager"
@@ -1485,6 +1486,7 @@ var comps = []comp{
 	{"navigation", "WizardNav", "label string; step *int; n int; o WizardNavOptions", "WizardNav 是back, step dots and next or finish。", navigation.WizardNav},
 	{"navigation", "WorkspaceSwitcher", "label string; spaces []string; picked *int; open *bool", "WorkspaceSwitcher 选择a workspace from a list with avatars。", navigation.WorkspaceSwitcher},
 	{"navigation", "ZoomControl", "label string; zoom *float64; o ZoomControlOptions", "ZoomControl 是minus, a rolling percent, plus and fit。", navigation.ZoomControl},
+	{"notebook", "New", "o Options", "New 建一本笔记。Options 里那几个函数被复制进 Book，之后宿主改自己那份不影响已建的", notebook.New},
 	{"notes", "AddColumnAfter", "body string; offset int", "AddColumnAfter 在光标那一列右边添一列空列，光标落在表头那一格：新列先有名字再有数，", notes.AddColumnAfter},
 	{"notes", "AddRowAfter", "body string; offset int", "AddRowAfter 在光标那一行下面添一行空格子，光标落在新行的第一格——接着 Tab 就能一路填", notes.AddRowAfter},
 	{"notes", "AppSources", "l Library", "AppSources 列出库里出现过的来源，按名字排序（筛选条上那一串不能每次重画换一个顺序）。", notes.AppSources},

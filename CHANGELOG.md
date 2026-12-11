@@ -35,6 +35,21 @@
 
 ### 新增
 
+- **`notebook` 笔记本窗口与编辑层包**：接着 `notes` 往上收的那一层——把住在
+  `tmai-iotgo-modbus/internal/app` 的笔记本界面（那一扇窗口、块级编辑器、格式工具条与
+  斜杠菜单、表格与图片、双链替身、大纲树、拖放、导出、更新说明种子）整包上收，六个宿主仓
+  共用一份而不再各抄一遍。公开面为 `New(Options) *Book` 与 `(*Book).ShowNotebook()`，外加
+  `View`/`KV`/`Level`/`RefHooks` 与三把存储键 `KeyGlobalNote`/`KeyLegacyLibrary`/
+  `KeySeededRelease`（字面串与旧版逐字相同，老配置读回还是同一条记录）。库不建词条表：
+  文案走 `Options.Text/Textf/Count/Ago`，本地存储走 `Options.KV`，日志走 `Options.Log`，
+  域内那两式链接走 `Options.Refs` 的四个钩子（Resolve/CodeLink/Open/Preview）——话怎么说、
+  跳到哪一页仍归宿主，本包只管画与记账；连视图偏好也交给 `Options.LoadView/SaveView`，
+  因为「怎么看」是宿主 settings 里那一条。定在第 7 层（shell 之下、examples 之上）：
+  它要开窗、要表格与弹层，而 `registry_gen.go` 会把每个有导出件的包 import 进
+  examples/demo，demo 因此升到第 8 层。正文按「契约、视图、状态、草稿、库操作、编辑、树、
+  窗口」分文件守每文件 < 500 行的规矩；窗口内容包在 `ui.DynamicOn(Options.Rev.Get, …)`
+  里，宿主必须传应用级那个重装配信号，否则切换主题推不动正文。
+
 - **`notes` 笔记本真本与算式包**：把原本六个宿主仓各存一份、靠 `notes.sum` 与
   `drift_test.go` 手工对账的 `internal/notes` 上收到库。公开面照旧：`Library`/`Note`/
   `Folder` 与 `Store` 的读写合并、`Blocks`/`Outline`/`ConvertBlock` 的块级算式、
@@ -45,7 +60,7 @@
   别人的笔记」的风险。源文件按本仓「每文件 < 500 行」的规矩从 13 个拆成 29 个
   （测试 15 拆 18），函数与字段一名不改；`drift_test.go` 是仓内对账用的，不随包上收。
   宿主接线后可删掉自己的 `internal/notes`、`notes.sum` 与 `make notes-check`/`sync-notes`
-  那条通道；界面层（窗口、编辑器、渲染）另有一个 `notebook` 包在拆。
+  那条通道；界面层（窗口、编辑器、渲染）见上面的 `notebook` 包。
 
 - **`software` 软件分享货架包**：把原本住在 `tmai-iotgo-modbus` 里的「平台软件
   展示 + 下载 + 安装」整页上收到库，六个宿主仓共用一份。公开面为

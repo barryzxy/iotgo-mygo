@@ -38,17 +38,26 @@ var ours = map[string]bool{".": true, "theme": true,
 	// software 同例：它是一屏货架而不是一族件——公开面是 New/Shelf/Page/Take 与
 	// ParseApps 这样的纯函数，正文按「数据、取包、页面、文案」分文件，一文件一导出件
 	// 与签名规矩对它没有意义；分层（第 5 层，向下够不到 shell 开窗）照样守。
-	"software": true}
+	"software": true,
+	// notebook 同例，而且更极端：它公开的是 New/Book/Window 与 Window.Open，一个
+	// 状态机加一扇窗口，两百来个顶层声明绝大多数是 (b *Book)/(w *Window) 上的方法，
+	// 「一文件一导出件」与「导出函数必返 ui.Element」在这里都是假命题。正文按
+	// 「契约、视图、状态、草稿、库操作、编辑、树、窗口」分文件；分层照样守（见下）。
+	"notebook": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0,
 		// appkit 是宿主聚合层：它要把 choice.Select、navigation.TabBar、
 		// overlay.Modal 这些类目件组合成应用顺手的样子，所以必须在它们之下。
-		// examples 是演示宿主：它要能调库内任何一层（包括 shell），所以站在 7。
-		"appkit": 5, "examples": 7, "examples/demo": 7, "tools": 6, "tools/demogen": 6, "tools/genshots": 6,
+		// examples 是演示宿主：它要能调库内任何一层（包括 shell 与 notebook），所以站在 8。
+		"appkit": 5, "examples": 8, "examples/demo": 8, "tools": 6, "tools/demogen": 6, "tools/genshots": 6,
 		// shell 是一扇窗口的壳：它要装主题、摆 header、画窗口按钮、放 toast，
 		// 所以站在类目包之上，向下 import 任何类目包；examples 宿主在它之上。
-		"shell": 6} {
+		"shell": 6,
+		// notebook 是一扇笔记本窗口：它要开窗（shell）、要表格与弹层（data/overlay），
+		// 所以在 shell 之下、examples 之上。registry_gen.go 会把每个有导出件的包
+		// import 进 examples/demo，demo 因此必须比 notebook 更高一层。
+		"notebook": 7} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{

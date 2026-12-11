@@ -19,7 +19,7 @@ LIB ?= github.com/barryzxy/iotgo-mygo
 GODIRS := account agent ansi brand button chart chat choice code color components \
 	content dashboard data datetime desktop devtools diagram display feedback files \
 	finance flag flow form formula fuzzy fx game geo health home hotkey icon input \
-	kit layout learn mail marketing mdstream media motion navigation notes overlay packager \
+	kit layout learn mail marketing mdstream media motion navigation notebook notes overlay packager \
 	project schedule series shell shop social software sound theme tileproj tonal typography \
 	examples icons internal tools
 
