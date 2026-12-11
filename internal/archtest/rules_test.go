@@ -13,7 +13,10 @@ import (
 
 const module = "github.com/barryzxy/iotgo-mygo"
 
-var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "hotkey": 1, "packager": 1}
+var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "hotkey": 1, "packager": 1,
+	// notes 是笔记本的真本与算式（库形状、存储合并、树、标签），不碰 UI：它没有
+	// 组件面，所以与 mdstream、packager 同层，notebook 与宿主都从下面够它。
+	"notes": 1}
 
 // ours 是本仓自研目录：theme 是强调色引擎。
 // 图标只留 icon，函数表那一份已撤。examples 是 demo 宿主，tools/demogen 是给它生成

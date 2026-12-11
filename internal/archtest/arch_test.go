@@ -82,8 +82,21 @@ var lengthDebt = map[string]bool{"smithchart/chart.go": true, "smithchart/draw.g
 	"smithchart/match.go": true, "examples/demo/seedtext.go": true,
 }
 
+// generatedDirs 是「整个目录都是工具输出」的位置。docs/api 的每包一份 markdown 由
+// tools/demogen 按导出件逐件写出（文件头就印着「请勿手改」），长度只随公开面增长：
+// notes 有 162 个导出件，第一份越过 500 行的生成物就是它。行数规则在这里既拦不住
+// 坏写法也护不住任何东西，重跑 make gen 就是唯一正确的「改法」。
+// 记目录前缀而不是把 notes.md 塞进 exempt 或 lengthDebt：前者按基名放行会顺手放过将来
+// 别处同名的手写文档，后者是一笔挂账的债——生成物超长不是债。
+var generatedDirs = []string{"docs/api/"}
+
 func TestFileLength(t *testing.T) {
 	walk(t, func(rel string, src []byte) {
+		for _, dir := range generatedDirs {
+			if strings.HasPrefix(rel, dir) {
+				return
+			}
+		}
 		if lengthDebt[rel] || !isSource(rel) || exempt[filepath.Base(rel)] || !utf8.Valid(src) || bytes.IndexByte(src, 0) >= 0 {
 			return
 		}

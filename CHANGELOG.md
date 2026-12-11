@@ -35,6 +35,18 @@
 
 ### 新增
 
+- **`notes` 笔记本真本与算式包**：把原本六个宿主仓各存一份、靠 `notes.sum` 与
+  `drift_test.go` 手工对账的 `internal/notes` 上收到库。公开面照旧：`Library`/`Note`/
+  `Folder` 与 `Store` 的读写合并、`Blocks`/`Outline`/`ConvertBlock` 的块级算式、
+  `Flatten`/`MoveNote` 那棵摊平的树、`ParseWikiRefs`/`Backlinks` 的双链、
+  `EncodeHostTag` 一族结构标签、`LibraryZip` 导出与 `SaveDraft` 草稿。
+  定在第 1 层，只依赖标准库（外加 `golang.org/x/image` 的 webp 解码）而不碰 `theme`
+  与任何控件：磁盘上那份库是各 app 共用的，多一个依赖就多一处「宿主装不上就读不了
+  别人的笔记」的风险。源文件按本仓「每文件 < 500 行」的规矩从 13 个拆成 29 个
+  （测试 15 拆 18），函数与字段一名不改；`drift_test.go` 是仓内对账用的，不随包上收。
+  宿主接线后可删掉自己的 `internal/notes`、`notes.sum` 与 `make notes-check`/`sync-notes`
+  那条通道；界面层（窗口、编辑器、渲染）另有一个 `notebook` 包在拆。
+
 - **`software` 软件分享货架包**：把原本住在 `tmai-iotgo-modbus` 里的「平台软件
   展示 + 下载 + 安装」整页上收到库，六个宿主仓共用一份。公开面为
   `New(Options) *Shelf` / `(*Shelf).Page()` / `(*Shelf).Take()`，外加
