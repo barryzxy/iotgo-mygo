@@ -20,7 +20,7 @@ GODIRS := account agent ansi brand button chart chat choice code color component
 	content dashboard data datetime desktop devtools diagram display feedback files \
 	finance flag flow form formula fuzzy fx game geo health home hotkey icon input \
 	kit layout learn mail marketing mdstream media motion navigation overlay packager \
-	project schedule series shell shop social sound theme tileproj tonal typography \
+	project schedule series shell shop social software sound theme tileproj tonal typography \
 	examples icons internal tools
 
 # .PHONY 里写 pattern 本身，不要展开成 mcheck-button 这些具体名字：名字一进 .PHONY，

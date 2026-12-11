@@ -53,6 +53,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | [appkit](appkit/) | 宿主聚合面：`qrcode`、`hotkey`、`Choose*`、`Tabs`、`Rail`、高危确认 | MyGo（qrcode 另用 rsc.io/qr） |
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
 | [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏、四套印刷/投影配色方案与线型双重编码 | MyGo |
+| [software](software/) | 软件分享货架整页：`New(Options)` 建状态、`Page()` 交给宿主开窗绘制，`Take` 下载/安装；发布服务的会话与三次往返走 `Cloud` 接口由宿主注入，线程跳转 `Post`、落包目录 `PackagesDir`、取字节来源 `Service`、文案 `Words` 同样注入 | MyGo + theme + 各控件包 |
 | 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
 
 ## 组件边界口径

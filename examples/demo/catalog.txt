@@ -1701,6 +1701,18 @@ F	smithchart	ZFromForwardReflectDBm	pFwdDBm float64; pRefDBm float64; phaseRad f
 F	smithchart	ZFromForwardReflectWatts	pFwd float64; pRef float64; phaseRad float64; z0 float64; → Z, bool	ZFromForwardReflectWatts 由正向/反射功率、反射相位（弧度）与参考 z0（欧姆）	Z, bool
 F	smithchart	ZFromReflectCoeff	mag float64; phaseRad float64; → Z	ZFromReflectCoeff 由 |Γ| 与相位（弧度，自 +Re 逆时针）映射到 Z。	Z
 F	smithchart	ZFromVSWRPhase	vswr float64; phaseRad float64; → Z, bool	ZFromVSWRPhase 在仪器只报告幅度时，由 VSWR 与反射相位构造 Z。	Z, bool
+F	software	ArtifactsFor	rel Release; → []Artifact	ArtifactsFor returns the files of a release worth offering, in the order the	[]Artifact
+F	software	Fetch	rawURL string; dst string; onProgress func(done total int64); → error	Fetch writes the file at rawURL to dst, saying how far it has got. The whole	error
+F	software	FormatBytes	n int64; → string	FormatBytes says a package's size the way a person reads one off a download	string
+F	software	Installable	kind string; name string; → bool	Installable answers whether an artifact is a package the operating system can	bool
+F	software	LocalTarget	→ string	LocalTarget is this machine the way the release service names it, which is	string
+F	software	New	o Options; → *Shelf	New takes the shelf's world in. It is not a ui.Element factory, so it does not	*Shelf
+F	software	NotesOverflow	notes string; lines int; runes int; → bool	NotesOverflow says whether release notes need more room than the block the	bool
+F	software	ParseApps	raw json.RawMessage; → []App, int64, error	ParseApps reads the service's answer about which applications it hosts, and	[]App, int64, error
+F	software	ParseCatalog	raw json.RawMessage; → Catalog, error	ParseCatalog reads one page of releases.	Catalog, error
+F	software	SafeName	name string; → string	SafeName is an artifact's name as a file this app is willing to write: the	string
+F	software	TargetsFor	apps []App; appCode string; → []string	TargetsFor is the platform list one filter drop-down should hold: the	[]string
+F	software	VerifySHA256	path string; want string; → error	VerifySHA256 checks a downloaded file against the digest the service	error
 F	sound	Cues	→ []Cue	Cues 列出every cue in order。	[]Cue
 F	sound	Enabled	→ bool	Enabled reports whether cues play.	bool
 F	sound	Pieces	→ []Piece	Pieces 列出every drum piece in order。	[]Piece
@@ -2180,6 +2192,12 @@ K	smithchart	StyleDotted		StyleDotted 为仅由点构成的最淡线型，约四
 K	smithchart	StyleLongDash		StyleLongDash 为加长实线段的断续，印刷图用于希望后读的曲线。	
 K	smithchart	StyleSolid		StyleSolid 为整线：网格及叠在其上的扫描线。	
 K	smithchart	StyleUnset	Style	StyleUnset 表示未指定线型，采用该角色的默认 Style。	
+K	software	KindArchive			
+K	software	KindDelta			
+K	software	KindInstaller			
+K	software	KindManifest			
+K	software	KindScript			
+K	software	KindSums			
 K	sound	Clap			
 K	sound	Close			
 K	sound	Delete			
@@ -4020,6 +4038,14 @@ T	social	User	ID, Name, Handle, Bio string; Avatar, Cover ui.ImageSource
 T	social	VerifiedOptions	Tooltip string		
 T	social	VoteArrowsOptions	Up, Down string		
 T	social	WhoToFollowOptions	Title, Follow, Following, Label string		
+T	software	App	Name string; IsDefault bool; Gated bool (Gated is the service's own say-so about whether its packages need a); Targets []string; DownloadTotal int64 (DownloadTotal spans every version and platform of this application, so); TargetTotals map[string]int64		
+T	software	Artifact	ID uint; Kind string; Name string; Size int64; SHA256 string; FromVersion string; URL string (URL is empty for an artifact the service guards, which is how the shelf); Gated bool		
+T	software	Catalog	Releases []Release; Total int64; Page int; PageSize int		
+T	software	Cloud	interface{}		
+T	software	Options	Cloud Cloud (Cloud may be nil - a shelf built before the host has a session is allowed); Service string (Service is the release service's own origin, "https://host" and nothing); PackagesDir func() string (PackagesDir is where a taken package is written. It is the host's because); Post func(fn func()) (Post runs fn on the main thread. Every write to the shelf's fields happens); Words Words (Words are the page's strings; unset ones fall back to English.); FormatCount func( int64) string (FormatCount renders a download figure. Left nil, the shelf prints the); Logf func(format string, args ...any) (Logf routes the reads that cost part of the page but not the page - a); Launch func(path string) error (Launch hands a landed package to the operating system, which is what runs); Reveal func(path string)		
+T	software	Release	ID uint; App string; Target string; Version string; Notes string; Channel string; BuiltAt string; IsCurrent bool; DownloadCount int64; Artifacts []Artifact		
+T	software	Shelf	o Options; w Words; rev *ui.Signal[int] (rev is the rebuild signal: every field below is read while the page is); open *ui.Signal[bool] (open keeps the platform picker's popup open across a rebuild. It lives here); apps []App; releases []Release; siteTotal int64; total int64; partial bool; loading bool; busy uint (busy is the artifact id being taken, zero when nothing is: one package at a); done, size int64; err, msg string (err and msg are the last thing worth saying about the last round trip; the); app, target string (app and target are the two filters, held as the service spells them or as); notes map[uint]bool (notes remembers which release notes were opened; files, which packages this); files map[uint]string; aside float32 (aside is the application column's width, read and written by the split.); listScroll, detailScroll *ui.ScrollState (The two scroll positions, so re-reading the stream does not throw the)		
+T	software	Words	WindowTitle string (WindowTitle names the shelf window; the host reads it for); PlatformSoftware string (The column headings and the two filter words.); AllApplications string; AllPlatforms string; ThisMachine string; ThisMachineAt string; Loading string (What the page says while it has nothing to show, and why.); EmptyTitle string; EmptyFilter string; EmptyNone string; PartialRead string (The counts are the service's, so the page states them with its own words); InAll string; DownloadsN string; DownloadsOf string; Built string; ShowNote string (The notes fold: two presses, two words, so a screen reader hears what the); CollapseNote string; SignInHint string (Sign-in, said twice: once as a hint in the toolbar, once as the refusal a); NeedsSignIn string; SignInFirst string; Download string (The two presses and where they leave the file.); Install string; Refresh string; PackageFolder string; ShowInFolder string; SavedTo string; ProgressOf string; Started string; NothingTaken string; NotTakeable string; NotReady string; Current string (The current release and this machine's platform, as badges.); ThisMachineBadge string; KindInstaller string (The kinds, spelled out because the service's kinds are its own words and); KindArchive string; KindDelta string; KindSums string; KindScript string; KindManifest string; KindFile string		
 T	sound	Cue	uint8		
 T	sound	Piece	uint8		
 T	theme	Colors	Background style.Color; Foreground style.Color; Surface style.Color (Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；); SurfaceFg style.Color; Card style.Color; CardFg style.Color; Popover style.Color; PopoverFg style.Color; Muted style.Color (Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。); MutedForeground style.Color; Subtle style.Color (Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；); SubtleHover style.Color; SubtlePress style.Color; Selected style.Color; SurfaceHover style.Color; SurfacePressed style.Color; Border style.Color; BorderStrong style.Color; Input style.Color; Primary style.Color; PrimaryFg style.Color; PrimaryHover style.Color; PrimaryPress style.Color (PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，); Secondary style.Color; SecondaryFg style.Color; Accent style.Color (Accent 与 Primary 同源：本库把主题的强调色当作主色用，); AccentFg style.Color; Success style.Color; SuccessFg style.Color; Warning style.Color; WarningFg style.Color; Danger style.Color; DangerFg style.Color; Info style.Color (Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。); InfoFg style.Color; Ring style.Color; Selection style.Color; Backdrop style.Color (Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。); BackdropMedia style.Color; Scrollbar style.Color; Inverse style.Color; InverseFg style.Color; Link style.Color		

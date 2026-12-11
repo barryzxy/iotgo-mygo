@@ -31,7 +31,11 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 
 var ours = map[string]bool{".": true, "theme": true,
 	"internal": true, "internal/archtest": true, "appkit": true, "examples": true,
 	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true,
-	"shell": true, "smithchart": true, "flow": true}
+	"shell": true, "smithchart": true, "flow": true,
+	// software 同例：它是一屏货架而不是一族件——公开面是 New/Shelf/Page/Take 与
+	// ParseApps 这样的纯函数，正文按「数据、取包、页面、文案」分文件，一文件一导出件
+	// 与签名规矩对它没有意义；分层（第 5 层，向下够不到 shell 开窗）照样守。
+	"software": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0,
@@ -49,7 +53,7 @@ func init() {
 		3: "input choice feedback motion fx",
 		4: "form datetime color navigation overlay data chart media diagram smithchart flow",
 		5: "chat agent code files shop finance dashboard schedule project mail social account devtools game " +
-			"learn health home marketing content desktop geo",
+			"learn health home marketing content desktop geo software",
 	} {
 		for _, p := range strings.Fields(pkgs) {
 			tiers[p] = t

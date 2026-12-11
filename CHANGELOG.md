@@ -35,6 +35,19 @@
 
 ### 新增
 
+- **`software` 软件分享货架包**：把原本住在 `tmai-iotgo-modbus` 里的「平台软件
+  展示 + 下载 + 安装」整页上收到库，六个宿主仓共用一份。公开面为
+  `New(Options) *Shelf` / `(*Shelf).Page()` / `(*Shelf).Take()`，外加
+  `ParseApps`/`ParseCatalog`/`SafeName`/`Fetch`/`VerifySHA256` 等纯函数。库不做
+  的事一律注入：发布服务的会话与三次 HTTP 往返走 `Cloud` 接口，工作线程回主
+  线程走 `Post`，落包目录走 `PackagesDir`（库不引 xdg 依赖），取字节的唯一可信
+  地址走 `Service`，界面文案走 `Words`（默认英文，宿主传 `T()` 覆盖），日志走
+  `Logf`，把包交给系统运行与在文件夹里显示走 `Launch`/`Reveal`（不传则退到
+  `mygo.Shell`，宿主测试可递一个假的进去）。开窗、标题、主题与 toast 仍归宿主：
+  本包定在第 5 层，够不到 `shell`。
+  货架为左右分栏（左软件列表、右版本流），发布说明默认折叠三行可展开，本机
+  平台高亮描边；Download 只落包，Install 落包后交给系统运行。
+
 - **控件统一度量源**（`theme/control.go`）：`ControlPadY`/`ControlPadX`/
   `ControlMinHeight`/`ControlGap` 四档，把按钮、输入框、下拉触发框的内衬、最小高
   与竖排间距收拢到一处，默认即等高、成列有距。`button`/`input`/`choice` 已接入。

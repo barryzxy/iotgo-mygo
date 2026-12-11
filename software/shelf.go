@@ -1,0 +1,427 @@
+package software
+
+// This file is the shelf's state and its reads: what is on screen, and the
+// round trips that put it there. Nothing here draws, and nothing here touches
+// the operating system - the page is shelf_view.go, the bytes are take.go.
+//
+// The shape is deliberate. Every read goes out on a goroutine and lands through
+// the host's Post, exactly as the host's own pages do, and the fields it writes
+// back are ordinary struct fields behind one rebuild signal. A shelf is a
+// catalogue of a few dozen cards: re-assembling the whole page when a download
+// lands is cheaper than keeping a signal per figure in step with the others.
+
+import (
+	"encoding/json"
+	"net/url"
+	"time"
+
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+)
+
+// Cloud is the slice of the release service a shelf uses. The host implements it
+// over its own session, for two reasons: the library does not hold credentials,
+// and a test has to be able to stand a shelf with two releases on it without a
+// signed-in platform behind it.
+//
+// The reads answer with the service's own JSON rather than with these types
+// because that keeps the parsing in one place - ParseApps and ParseCatalog - and
+// a mirror of each wire struct in the host would be two lists of fields to keep
+// in step.
+type Cloud interface {
+	// IsLoggedIn says whether there is a session to offer for a package the
+	// service guards. The reads work either way; a download does not.
+	IsLoggedIn() bool
+	// Apps is the applications the service hosts and their platforms.
+	Apps() (json.RawMessage, error)
+	// Catalog is one page of the release stream under the filters given.
+	Catalog(app, target string, page, pageSize int) (json.RawMessage, error)
+	// Ticket is a guarded package's address, bought with the session. Such a
+	// package's catalogued address comes back empty, so this is the only way to it.
+	Ticket(app string, id uint) (string, error)
+}
+
+// Options says where the shelf's world is: the service to read, the folder to
+// write into, the thread to land results on, and the words to say in.
+type Options struct {
+	// Cloud may be nil - a shelf built before the host has a session is allowed
+	// to stand up and to say so in words - but then Reload reports Words.NotReady
+	// rather than panicking, because the window was opened on purpose.
+	Cloud Cloud
+
+	// Service is the release service's own origin, "https://host" and nothing
+	// more. A package is fetched only when its address points there; see take.go.
+	// An empty Service makes every take fail with the reason spelled out.
+	Service string
+
+	// PackagesDir is where a taken package is written. It is the host's because
+	// the library has no opinion about where an application keeps its files, and
+	// the folder is this app's own data directory rather than Downloads.
+	PackagesDir func() string
+
+	// Post runs fn on the main thread. Every write to the shelf's fields happens
+	// inside it, so the maps and slices need no lock.
+	Post func(fn func())
+
+	// Words are the page's strings; unset ones fall back to English.
+	Words Words
+
+	// FormatCount renders a download figure. Left nil, the shelf prints the
+	// number bare; a host passes its translator's grouping so "12000" reads as
+	// "12,000" or "1.2万" the way the rest of its pages do.
+	FormatCount func(int64) string
+
+	// Logf routes the reads that cost part of the page but not the page - a
+	// failing application list, say - where the host keeps its logs. Left nil,
+	// those are dropped: the shelf has no log of its own, and a library that
+	// wrote to the standard logger would be deciding for the host.
+	Logf func(format string, args ...any)
+
+	// Launch hands a landed package to the operating system, which is what runs
+	// an installer; Reveal shows a path in the file manager. Both go to the shell
+	// rather than to exec because the shell is what knows that an .exe, a .deb and
+	// a .pkg each mean something different, and because an installer that wants to
+	// elevate asks the desktop and not this process. Left nil they are filled with
+	// the shell calls in New; a host passes its own when it wants to press Install
+	// in a test without a setup program starting on the machine it runs on.
+	Launch func(path string) error
+	Reveal func(path string)
+}
+
+// allFilter is the picker's "no filter" choice. It is a value rather than the
+// empty string because pickers drop an option with nothing to say and rewrite a
+// bound value that has no words - so an unset filter has to be a word of its own.
+// filterCode turns it back into nothing before the service is asked.
+const allFilter = "*"
+
+// progressEvery is how often a download in flight may wake the page. The bytes
+// arrive far faster than a person reads a number, and a redraw per chunk would
+// spend the frame budget rebuilding the shelf for a figure that moved by a few
+// hundred kilobytes.
+const progressEvery = 150 * time.Millisecond
+
+// batch and batches are how the shelf reads a stream it does not page. The
+// service answers with at most a hundred releases at a time - a larger pageSize
+// is not honoured - so "show all of this application's releases" is a loop. The
+// bound is there so a service that keeps answering with a full batch cannot hold
+// the goroutine reading forever; past it the page says it stopped short.
+const (
+	batch   = 100
+	batches = 10
+)
+
+// asideDefault is where the application column starts: the width a name like
+// "iotgo-mqttbroker" fits without an ellipsis. The divider is there to be dragged.
+const asideDefault = 196
+
+// Shelf is one shelf window's worth of state. Build it with New on the main
+// thread, hand Page to a window, and call Reload when the window opens.
+type Shelf struct {
+	o Options
+	w Words
+
+	// rev is the rebuild signal: every field below is read while the page is
+	// assembled, so one Set re-assembles the whole of it.
+	rev *ui.Signal[int]
+
+	// open keeps the platform picker's popup open across a rebuild. It lives here
+	// rather than being made per build so a press is not undone by the frame that
+	// follows it.
+	open *ui.Signal[bool]
+
+	apps      []App
+	releases  []Release
+	siteTotal int64
+	total     int64
+	partial   bool
+	loading   bool
+
+	// busy is the artifact id being taken, zero when nothing is: one package at a
+	// time, because two downloads in flight would be two half-written files with
+	// the same names and one progress line that cannot say which moved.
+	busy       uint
+	done, size int64
+
+	// err and msg are the last thing worth saying about the last round trip; the
+	// page colours them danger and success respectively.
+	err, msg string
+
+	// app and target are the two filters, held as the service spells them or as
+	// allFilter.
+	app, target string
+
+	// notes remembers which release notes were opened; files, which packages this
+	// run landed. Both are memory only, for the reasons given at their methods.
+	notes map[uint]bool
+	files map[uint]string
+
+	// aside is the application column's width, read and written by the split.
+	aside float32
+
+	// The two scroll positions, so re-reading the stream does not throw the
+	// operator back to the top of a page they had been reading down.
+	listScroll, detailScroll *ui.ScrollState
+}
+
+// New takes the shelf's world in. It is not a ui.Element factory, so it does not
+// follow the library's component signature rules - see the package comment for
+// why it lives among them anyway.
+func New(o Options) *Shelf {
+	if o.Post == nil {
+		panic("software: New needs Options.Post to land its reads on")
+	}
+	if o.PackagesDir == nil {
+		panic("software: New needs Options.PackagesDir to write packages into")
+	}
+	if o.Launch == nil {
+		o.Launch = func(path string) error { return mygo.Shell.OpenPath(path) }
+	}
+	if o.Reveal == nil {
+		o.Reveal = func(path string) { mygo.Shell.ShowItemInFolder(path) }
+	}
+	sw := &Shelf{
+		o:      o,
+		w:      o.Words.withDefaults(),
+		rev:    ui.NewSignal(0),
+		open:   ui.NewSignal(false),
+		app:    allFilter,
+		target: allFilter,
+		aside:  asideDefault,
+		// The two scroll states are made with NewScrollState rather than taken as
+		// zero values: a ScrollState carries reactive signals inside it, and a bare
+		// &ui.ScrollState{} panics the first time a view tracks it.
+		listScroll:   ui.NewScrollState(),
+		detailScroll: ui.NewScrollState(),
+	}
+	return sw
+}
+
+// Reload asks the service for what the shelf shows. withApps is whether the
+// application list has to come along: the left column is that list, so a picked
+// platform only needs the releases, and asking each time would cost a round trip
+// for something that has not moved.
+//
+// The filters are read once, before the goroutine: a page whose filters changed
+// while the call was out would otherwise answer a question it no longer looks
+// like it asked, and the figures on screen would be the old filters'.
+func (sw *Shelf) Reload(withApps bool) {
+	if sw.o.Cloud == nil {
+		sw.set(func() { sw.err = sw.w.NotReady })
+		return
+	}
+	if sw.loading {
+		return
+	}
+	appCode, target := filterCode(sw.app), filterCode(sw.target)
+	sw.set(func() { sw.loading, sw.err, sw.msg = true, "", "" })
+
+	cloud := sw.o.Cloud
+	go func() {
+		var apps []App
+		var site int64
+		if withApps {
+			// A failing application list costs the left column, not the page: the
+			// releases are what came to be read, and the column keeps whatever it
+			// was last given.
+			raw, err := cloud.Apps()
+			if err == nil {
+				apps, site, err = ParseApps(raw)
+			}
+			if err != nil {
+				sw.logf("software shelf: reading the applications: %v", err)
+			}
+		}
+		// The stream is read to its end rather than one page at a time, because
+		// the page has no pager to turn. Each round asks for the next hundred
+		// under the same filters, and the service's own total says when to stop.
+		var (
+			all     []Release
+			total   int64
+			partial bool
+			err     error
+		)
+		for round := 1; round <= batches; round++ {
+			var raw json.RawMessage
+			raw, err = cloud.Catalog(appCode, target, round, batch)
+			if err != nil {
+				break
+			}
+			var cat Catalog
+			cat, err = ParseCatalog(raw)
+			if err != nil {
+				break
+			}
+			all = append(all, cat.Releases...)
+			total = cat.Total
+			if len(cat.Releases) == 0 || int64(len(all)) >= cat.Total {
+				break
+			}
+			if round == batches {
+				partial = true
+			}
+		}
+		sw.set(func() {
+			sw.loading = false
+			if withApps {
+				sw.apps, sw.siteTotal = apps, site
+			}
+			if err != nil {
+				sw.err = err.Error()
+				return
+			}
+			sw.releases, sw.total, sw.partial = all, total, partial
+		})
+	}()
+}
+
+// Loading says a read is in flight. The page draws this itself, so a host rarely
+// needs it - but a window that wants to grey out its own refresh press, or a test
+// that has to know the stream landed before it looks at the frame, can ask instead
+// of guessing from a signal it cannot see.
+func (sw *Shelf) Loading() bool { return sw.loading }
+
+// Releases is the stream on screen, as the service last answered it. Hosts read it
+// for the same reason they read Loading: to check what a round trip put there
+// without reaching into fields that may be re-shaped between builds. The slice is
+// the shelf's own - treat it as read-only.
+func (sw *Shelf) Releases() []Release { return sw.releases }
+
+// PickApp narrows the shelf to one application, which is what pressing a name in
+// the left column does. The platform filter is reset rather than kept: an
+// application may not ship for the platform that was selected, and a page that
+// answers with nothing while the filter reads a plausible word is the kind of
+// empty that gets blamed on the network.
+func (sw *Shelf) PickApp(name string) {
+	if sw.app == name {
+		return
+	}
+	sw.app = name
+	sw.target = allFilter
+	sw.Reload(false)
+}
+
+// PickTarget narrows the stream to one platform. The picker calls it after it has
+// written the new value into sw.target.
+func (sw *Shelf) PickTarget() { sw.Reload(false) }
+
+// targets is the platform list the filter offers for the picked application. It is
+// read off what the service answered, so the shelf can never offer a filter for a
+// platform it does not ship the picked application for.
+//
+// The current choice is kept in the list even when the service no longer reports
+// it: the picker is given a bound value it must contain, and silently widening or
+// resetting the filter here would make the answer come back for a question the
+// operator did not ask.
+func (sw *Shelf) targets() []string {
+	list := append([]string{allFilter}, TargetsFor(sw.apps, filterCode(sw.app))...)
+	if !contains(list, sw.target) {
+		list = append(list, sw.target)
+	}
+	return list
+}
+
+// downloads is the figure the shelf's head carries: the selected application's own
+// total, and the platform's total only while the column reads "all applications",
+// so the number never claims to be about a narrower set of releases than it is.
+//
+// A platform filter moves it too - the service publishes one figure per
+// application-platform pair, and a page that has hidden every other platform
+// cannot keep quoting the number that covers them. An application the list does
+// not carry reports nothing rather than the site total, because inventing a figure
+// is the one thing this page must not do.
+func (sw *Shelf) downloads() int64 {
+	code := filterCode(sw.app)
+	if code == "" {
+		return sw.siteTotal
+	}
+	target := filterCode(sw.target)
+	for _, one := range sw.apps {
+		if one.Name != code {
+			continue
+		}
+		if target != "" {
+			if n, ok := one.TargetTotals[target]; ok {
+				return n
+			}
+		}
+		return one.DownloadTotal
+	}
+	return 0
+}
+
+// ToggleNotes folds or opens one release's notes. The choice is kept by release id
+// rather than by version string because a stream can carry the same version twice
+// across a channel, and the id is what the row was drawn from. It is memory only:
+// the shelf is a window someone opens to look, and a fold they left open last run
+// is not a promise this run can keep about text it has not read yet.
+func (sw *Shelf) ToggleNotes(id uint) {
+	if sw.notes == nil {
+		sw.notes = make(map[uint]bool)
+	}
+	sw.notes[id] = !sw.notes[id]
+	sw.bump()
+}
+
+// notesOpen says whether one release's notes are unfolded.
+func (sw *Shelf) notesOpen(id uint) bool { return sw.notes[id] }
+
+// emptyWords is why the page is empty, in as many words as the shelf knows. The
+// two cases read the same on screen and are not the same thing: nothing published
+// is the service's answer, while a filtered shelf with nothing under it is this
+// page's own doing and says which filter to loosen.
+func (sw *Shelf) emptyWords() string {
+	if filterCode(sw.app) != "" || filterCode(sw.target) != "" {
+		return sw.w.EmptyFilter
+	}
+	return sw.w.EmptyNone
+}
+
+// filterCode is a filter choice as the service wants it: allFilter means "ask for
+// everything", which the service reads as an omitted query value.
+func filterCode(v string) string {
+	if v == allFilter {
+		return ""
+	}
+	return v
+}
+
+// contains is membership for the handful of strings a filter list holds.
+func contains(list []string, want string) bool {
+	for _, one := range list {
+		if one == want {
+			return true
+		}
+	}
+	return false
+}
+
+// origin cuts a service address down to the "scheme://host" a package must have
+// come from. An address that is not one is returned empty, which the shelf reads
+// as "nowhere to take bytes from" and says in words.
+func origin(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host
+}
+
+// set runs a change on the main thread and rebuilds the page afterwards. Every
+// write to the shelf's fields goes through it, so the view never sees a value
+// half-updated by a goroutine.
+func (sw *Shelf) set(fn func()) {
+	sw.o.Post(func() { fn(); sw.bump() })
+}
+
+// bump pushes the rebuild signal. Setting it is what asks for a frame, so the
+// shelf window redraws without the host having to walk its windows.
+func (sw *Shelf) bump() { sw.rev.Set(sw.rev.Peek() + 1) }
+
+// logf hands a line to the host's logger when it brought one. The shelf never
+// shows these: an application list that failed costs the left column, and saying
+// so in the page would read as a failure of the releases that did come through.
+func (sw *Shelf) logf(format string, args ...any) {
+	if sw.o.Logf != nil {
+		sw.o.Logf(format, args...)
+	}
+}

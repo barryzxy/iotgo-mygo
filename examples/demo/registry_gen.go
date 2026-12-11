@@ -56,6 +56,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/shop"
 	"github.com/barryzxy/iotgo-mygo/smithchart"
 	"github.com/barryzxy/iotgo-mygo/social"
+	"github.com/barryzxy/iotgo-mygo/software"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/tileproj"
@@ -1741,6 +1742,18 @@ var comps = []comp{
 	{"social", "Verified", "label string; o VerifiedOptions", "Verified shows a check badge with tooltip.", social.Verified},
 	{"social", "VoteArrows", "score *int; vote *int; o VoteArrowsOptions", "VoteArrows changes scores; cue Tick.", social.VoteArrows},
 	{"social", "WhoToFollow", "users []User; following *map[string]bool; o WhoToFollowOptions", "WhoToFollow follows suggested people; cue Toggle.", social.WhoToFollow},
+	{"software", "ArtifactsFor", "rel Release", "ArtifactsFor returns the files of a release worth offering, in the order the", software.ArtifactsFor},
+	{"software", "Fetch", "rawURL string; dst string; onProgress func(done total int64)", "Fetch writes the file at rawURL to dst, saying how far it has got. The whole", software.Fetch},
+	{"software", "FormatBytes", "n int64", "FormatBytes says a package's size the way a person reads one off a download", software.FormatBytes},
+	{"software", "Installable", "kind string; name string", "Installable answers whether an artifact is a package the operating system can", software.Installable},
+	{"software", "LocalTarget", "", "LocalTarget is this machine the way the release service names it, which is", software.LocalTarget},
+	{"software", "New", "o Options", "New takes the shelf's world in. It is not a ui.Element factory, so it does not", software.New},
+	{"software", "NotesOverflow", "notes string; lines int; runes int", "NotesOverflow says whether release notes need more room than the block the", software.NotesOverflow},
+	{"software", "ParseApps", "raw json.RawMessage", "ParseApps reads the service's answer about which applications it hosts, and", software.ParseApps},
+	{"software", "ParseCatalog", "raw json.RawMessage", "ParseCatalog reads one page of releases.", software.ParseCatalog},
+	{"software", "SafeName", "name string", "SafeName is an artifact's name as a file this app is willing to write: the", software.SafeName},
+	{"software", "TargetsFor", "apps []App; appCode string", "TargetsFor is the platform list one filter drop-down should hold: the", software.TargetsFor},
+	{"software", "VerifySHA256", "path string; want string", "VerifySHA256 checks a downloaded file against the digest the service", software.VerifySHA256},
 	{"sound", "Cues", "", "Cues 列出every cue in order。", sound.Cues},
 	{"sound", "Enabled", "", "Enabled reports whether cues play.", sound.Enabled},
 	{"sound", "Pieces", "", "Pieces 列出every drum piece in order。", sound.Pieces},
