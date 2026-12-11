@@ -22,7 +22,11 @@ type TriPaneOptions struct {
 	// middle and the right column; the right column takes what is left, so it
 	// is the pane that follows the window's own resizing. A CenterSize that
 	// starts at 0 or less is seeded on assembly: the room the window offers,
-	// less the strips, the open left pane and RightDefault.
+	// less the strips, the open left pane and RightDefault. While the right
+	// panel is folded and a RightRail is given, the middle instead takes what
+	// the strip leaves - a strip is a fixed-width column, so it cannot absorb
+	// the room a handle moved, and pinning the middle to a DIP number would
+	// only leave it stale behind the next drag.
 	LeftSize, CenterSize *float32
 	// LeftOpen and RightOpen say whether the two side panes show. Folding the
 	// left pane takes its handle with it; the right one, while a RightRail is
@@ -129,28 +133,28 @@ func TriPane(o TriPaneOptions) ui.Element {
 				})
 			}
 			if o.RightRail != nil && !o.RightOpen {
-				// 合上：第二格只有工具条，手柄用 Limits 钉死在这一档——条宽即
-				// 第二格的下限也是上限，拖不动，视觉上仍是原来那条 1 DIP 的线。
-				if width := c.Size().Peek().Width; width > 0 {
-					room := width - railW
-					if o.LeftRail != nil {
-						room -= railW
-					}
-					if o.LeftOpen {
-						room -= *o.LeftSize
-					}
-					if room < centerMin {
-						room = centerMin
-					}
-					*o.CenterSize = room
-				}
 				secondMin = railW
 				second = func() { strip(o.RightRail) }
 			}
-			split := SplitPane(o.CenterSize, o.Center, second)
+			// 面板合着时手柄量的必须是工具条那一格（Second），而不是中栏。中栏的宽
+			// 是装配那一刻按窗口宽扣掉左栏钉下的一个 DIP 数，左柄一拖它就过期：中栏
+			// 抱着旧宽度不动，多出来（或不够）的那一段全落进第二格，而工具条是定宽、
+			// NoShrink 的件，只贴在那一格的头里——于是条和窗口缘之间空出一条带，操作
+			// 员看到的就是「拖左栏，工具条不跟着走」。量第二格则中栏拿剩余：左柄拖到
+			// 哪一步，条都贴住窗口缘，页面自己变宽变窄。
+			size, railOnly := o.CenterSize, railW
+			folded := o.RightRail != nil && !o.RightOpen
+			if folded {
+				size = &railOnly
+			}
+			split := SplitPane(size, o.Center, second)
 			limits := ui.SplitLimits{FirstMin: centerMin, SecondMin: secondMin}
-			if o.RightRail != nil && !o.RightOpen {
-				limits.FirstMin = *o.CenterSize
+			if folded {
+				// 内核会把 limits 跟着 Second 换轴（它按「尺寸量那一格」排 First），所以
+				// 这里按物理位置写：条那一格钉死在 railW（下限等于上限，拖不动），中栏
+				// 的地板交给 centerMin。视觉上仍是原来那条 1 DIP 的线。
+				limits = ui.SplitLimits{FirstMin: centerMin, SecondMin: railW, SecondMax: railW}
+				split.Second()
 			}
 			split.Limits(limits).Key("tripane-center-split")
 			split.Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill))

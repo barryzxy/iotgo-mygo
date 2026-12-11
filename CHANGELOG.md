@@ -99,6 +99,20 @@
   绑到那个键上的动作既不听键也不画键帽。宿主的录制器把这些键都提供给用户，`Format`
   现在也拼得回同一个名字。
 
+### 修复
+
+- **`layout.TriPane` 在右面板合着时不再让右侧工具条脱离窗口缘**：旧实现于装配那一刻把中栏
+  钉成「窗口宽 − 条宽 − 左栏宽」的 DIP 数，并把这个数同时当成 `FirstMin`。MyGo 的
+  `SplitLimits.fit` 里「a minimum wins over the room」，于是拖过左栏手柄之后那个数就成了陈值：
+  中栏抱着旧宽不放，多出来（或不够）的一段全落进第二格，而工具条是定宽、`NoShrink` 的一列，
+  只贴在那一格的头里——条与窗口缘之间因此空出一条带，看到的就是「拖左栏，工具条不跟着走」。
+  拖动只改布局不重装配，所以任何装配期算出的定值拖完都是陈值。现改为合着时手柄量的是工具条
+  那一格（`SplitElement.Second()`，内核正是为「贴在窗口末端的面板」准备这个模式）：条钉在
+  `RailWidth`（下限等于上限，仍拖不动，视觉上还是那条 1 DIP 的线），中栏拿剩余，地板交给
+  `CenterMin`。右面板打开、以及没有 `RightRail` 的两条分支未动，导出签名也不变。
+  `TriPaneOptions.CenterSize` 的文档补写了这一条例外。宿主侧「面板合着时不要按剩余反推面板宽」
+  仍要自己守卫——那是各 app 仓 `OnChange` 里的事，库不替它记账。
+
 ### 优化
 
 - **工具条「脸等高」立成契约**（`components/faces_test.go`）：无边框按钮补回
@@ -114,6 +128,8 @@
 
 ### 测试与守卫
 
+- `layout.TestTriPaneFoldedRailStaysAtTheEdge` 锁住「右栏合着时拖左柄，工具条仍贴住窗口缘、
+  让出宽度的是中栏」：断言的是条的 X 与中栏右缘这两个几何量，不依赖任何文案。
 - `layout.ControlStack` 锁定竖排默认间距等于 `theme.ControlGap`，防默认档被抹平。
 - `internal/archtest` 新增图标尺寸守卫：非测试的图标行不得再写裸 `.Size(16, 16)`/`.Size(14, 14)`，须取 `theme` token。
 - `components` 的脸等高契约按密度档参数化：文字脸（`TextBox`/`ChooseFixed`/`Button`）

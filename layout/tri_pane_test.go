@@ -47,6 +47,46 @@ func TestTriPaneDragsBothHandles(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 右栏合着时拖左柄：工具条得贴住窗口缘，让出宽度的是中栏。
+//
+// 中栏一度按装配那一刻的窗口宽钉成一个 DIP 数，左柄一拖它就过期：中栏抱着
+// 旧宽度不动，多出来（或不够）的那一段全落进工具条那一格，而定宽的条只贴在
+// 那一格的头里，于是条和窗口缘之间空出一条带，看着就是「拖左栏，工具条不跟着走」。
+func TestTriPaneFoldedRailStaysAtTheEdge(t *testing.T) {
+	left, center := float32(200), float32(0)
+	tt := ui.NewTester(func() {
+		TriPane(TriPaneOptions{
+			Left:       func() { ui.Text("Left") },
+			Center:     func() { ui.Text("Center") },
+			Right:      func() { ui.Text("Right") },
+			RightRail:  func() { ui.Text("Rail") },
+			RailWidth:  40,
+			LeftSize:   &left,
+			CenterSize: &center,
+			LeftOpen:   true,
+			RightOpen:  false,
+		}).Style(s.Width(s.Fill), s.Height(s.Fill))
+	}, 900, 200)
+	if x := find(t, tt, "Rail").X; x != 860 {
+		t.Fatalf("rail before the drag at %v, want it flush with the window edge", x)
+	}
+	movePtr(tt, 200, 100)
+	pressPtr(tt, 200, 100)
+	movePtr(tt, 300, 100)
+	releasePtr(tt, 300, 100)
+	if left != 300 {
+		t.Fatalf("left pane %v, want 300", left)
+	}
+	trail := find(t, tt, "Rail")
+	if trail.X != 860 {
+		t.Errorf("rail after the drag at %v, want it still flush with the window edge", trail.X)
+	}
+	if mid := find(t, tt, "Center"); mid.X+mid.W > trail.X {
+		t.Errorf("middle runs to %v past the rail at %v", mid.X+mid.W, trail.X)
+	}
+	quiet(t, tt)
+}
+
 // 右栏合上后第二只手柄跟着消失，中栏直通到右缘；误传的输入当场 panic。
 func TestTriPaneFoldedRightHasNoHandle(t *testing.T) {
 	center := float32(0)
