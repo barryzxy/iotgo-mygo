@@ -67,6 +67,12 @@ func (b *Book) noteDraftOf(id string) *noteDraft {
 		// 基线给零值：它是「上一帧见过什么」，与落盘无关，建草稿时对齐一次就够。
 		seen: buf.Version(),
 	}
+	// 行距宿主挑了才写：内核默认那一款（1.5）配 13 DIP 等宽字并不错，只是各支侧栏
+	// 标签自己的字号更小，同一倍数摆在一起就显得正文松。只在建草稿时给一次而不是
+	// 每帧覆盖：State 是那一格的长期状态，重复写等于假装它会变。
+	if b.o.EditorLineHeight > 0 {
+		d.state.LineHeight = b.o.EditorLineHeight
+	}
 	d.links = noteRefSet(n.Body)
 	// 上一次退出时留在这里的那一版未存正文。从名单里拿掉再挂到草稿上：一份恢复只能
 	// 被回答一次（接回或丢弃），重开这一篇不该再看一次同一个提问。

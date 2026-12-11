@@ -101,17 +101,22 @@ type Options struct {
 	// 字不一样，所以正文留在宿主自己 embed；本包只管「种过没有」那一格 flag 与按正文
 	// 哈希查重（库里已经有同一篇就不再种第二份）。留空就是不种。标题不给宿主挑：种的
 	// 永远是同一件事，那一句话走 tr("Release Notes")，由宿主的词条表决定它怎么说。
-	SeedBody      string
-	LoadView      func() (View, bool)
-	SaveView      func(View) error
-	Redraw        func()
-	Bump          func()
-	Theme         func() *ui.Theme
-	Rev           *ui.Signal[int]
-	Place         func(win *mygo.Window)
-	Dock          func()
-	HasMainWindow func() bool
-	WindowBG      func() string
+	SeedBody string
+	// EditorLineHeight 是正文那一格的行高倍数。留 0 就用内核默认的 1.5：正文
+	// 是 13 DIP 等宽字，而各支侧栏标签与工具条文字自己的字号不一样，同一
+	// 个倍数在两支里看上去并不相同。本包不替宿主决定这件事，只把口子留着；
+	// 字号仍走 View.FontDelta（那是用户自己调的，不是宿主口径）。
+	EditorLineHeight float32
+	LoadView         func() (View, bool)
+	SaveView         func(View) error
+	Redraw           func()
+	Bump             func()
+	Theme            func() *ui.Theme
+	Rev              *ui.Signal[int]
+	Place            func(win *mygo.Window)
+	Dock             func()
+	HasMainWindow    func() bool
+	WindowBG         func() string
 }
 
 // New 建一本笔记。Options 里那几个函数被复制进 Book，之后宿主改自己那份不影响已建的
