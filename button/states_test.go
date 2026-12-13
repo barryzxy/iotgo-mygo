@@ -12,7 +12,7 @@ import (
 func TestButtonGroup(t *testing.T) {
 	selected := 0
 	tt := ui.NewTester(func() {
-		ButtonGroup([]string{"A", "B"}, &selected)
+		ButtonGroup([]string{"A", "B"}, &selected, ButtonGroupOptions{})
 	}, 300, 200)
 	taps := baseline()
 	if err := tt.Click("B"); err != nil {
@@ -21,7 +21,50 @@ func TestButtonGroup(t *testing.T) {
 	if selected != 1 || !appended(taps, sound.Tap) {
 		t.Errorf("selected %d, cues %v", selected, sound.Recent())
 	}
-	panics(t, "ButtonGroup items", func() { ui.Render(func() { ButtonGroup(nil, new(int)) }, 10, 10, 1) })
+	panics(t, "ButtonGroup items", func() {
+		ui.Render(func() { ButtonGroup(nil, new(int), ButtonGroupOptions{}) }, 10, 10, 1)
+	})
+	quiet(t, tt)
+}
+
+// TestButtonGroupTellsItsHost checks the pick reaches the host, and the tip reaches
+// the button it belongs to.
+//
+// 脸只是一串数字时，宿主听不到这一击就换不了页：1.0 的视图只装配一轮，裸 *int 被写掉
+// 惊不动任何东西，高亮改了而组外那片内容还停在上一页。
+func TestButtonGroupTellsItsHost(t *testing.T) {
+	selected := 0
+	var picked []int
+	tt := ui.NewTester(func() {
+		ButtonGroup([]string{"1", "2", "3"}, &selected, ButtonGroupOptions{
+			Tips:    []string{"box one, none done", "box two, seven done"},
+			Changed: func(i int) { picked = append(picked, i) },
+		})
+	}, 300, 200)
+	if err := tt.Click("2"); err != nil {
+		t.Fatal(err)
+	}
+	if selected != 1 || len(picked) != 1 || picked[0] != 1 {
+		t.Fatalf("selected %d, the host heard %v", selected, picked)
+	}
+	if info, ok := tt.AccessNamed("2"); !ok || info.Description != "box two, seven done" {
+		t.Errorf("button 2 describes itself as %q, want the tip it was given", info.Description)
+	}
+	// Pressing the one already chosen tells no one: the host would save and rebuild a
+	// page nothing moved.
+	if err := tt.Click("2"); err != nil {
+		t.Fatal(err)
+	}
+	if len(picked) != 1 {
+		t.Errorf("the button already chosen reached the host %d times, want it to stay quiet", len(picked))
+	}
+	// Fewer tips than buttons only means the last one has nothing to say.
+	if err := tt.Click("3"); err != nil {
+		t.Fatal(err)
+	}
+	if info, ok := tt.AccessNamed("3"); ok && info.Description != "" {
+		t.Errorf("button 3 borrowed a tip: %q", info.Description)
+	}
 	quiet(t, tt)
 }
 

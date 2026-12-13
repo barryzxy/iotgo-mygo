@@ -20,7 +20,7 @@ if save.Clicked() {
 button.Button(c, "Cancel", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
 ```
 
-### `ButtonGroup(items []string; selected *int) ui.Element`
+### `ButtonGroup(items []string; selected *int; o ButtonGroupOptions) ui.Element`
 
 ButtonGroup joins buttons and selects one with a tap cue.
 
@@ -213,6 +213,8 @@ UploadButton accepts a dropped path and shows progress.
 VoiceButton toggles recording and pulses rings while on.
 
 ## 类型
+
+### `type ButtonGroupOptions { Tips []string (Tips 逐颗说这一颗是什么，与 items 同序，可以短：多出来的那颗没有悬停文字。); Changed func(i int) (Changed runs with the new index when a different button is picked.) }`
 
 ### `type ButtonOptions { Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy any (Busy spins, swallows clicks and eases its width.); Disabled any (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.); Keys any (Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；); Tip string (Tip 是键串之外的补充说明，排在「动作名 (F1)」之后；没绑键时它就是全部。) }`
 
