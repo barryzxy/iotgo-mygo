@@ -19,7 +19,9 @@ func PercentField(label string, value *float64) ui.Element {
 	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	text := ui.NewSignal(strconv.FormatFloat(*value, 'f', -1, 64))
+	// 敲到 100 以上或干脆删空的那几个字得活着跨过宿主的重装配，否则这一格「删不动」（见 keepDraft）。
+	keep := keepDraft(value, func() string { return strconv.FormatFloat(*value, 'f', -1, 64) })
+	text := keep.text
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		row := ui.Row()
@@ -36,6 +38,7 @@ func PercentField(label string, value *float64) ui.Element {
 				}
 				*value = next
 				text.Set(strconv.FormatFloat(*value, 'f', -1, 64))
+				keep.note()
 				root.SetChanged()
 				sound.Play(sound.Tick)
 			}
@@ -60,6 +63,7 @@ func PercentField(label string, value *float64) ui.Element {
 						sound.Play(sound.Tick)
 					}
 				}
+				keep.note()
 			})
 			in.OnFocus(func(on bool) {
 				if on {
@@ -69,6 +73,7 @@ func PercentField(label string, value *float64) ui.Element {
 				if text.Peek() != formatted {
 					text.Set(formatted)
 				}
+				keep.note()
 			})
 			kit.Muted("%").Style(s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 		})

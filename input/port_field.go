@@ -29,7 +29,9 @@ func PortField(label string, value *int, o PortFieldOptions) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	text := ui.NewSignal(strconv.Itoa(*value))
+	// 删空或敲到 65535 以上的那几个字得活着跨过宿主的重装配，否则这一格「删不动」（见 keepDraft）。
+	keep := keepDraft(value, func() string { return strconv.Itoa(*value) })
+	text := keep.text
 	return root.Children(func() {
 		ui.Text(o.Label).Style(s.FontWeight(500))
 		sig_text := text
@@ -43,10 +45,12 @@ func PortField(label string, value *int, o PortFieldOptions) ui.Element {
 				root.SetChanged()
 				sound.Play(sound.Tick)
 			}
+			keep.note()
 		})
 		in.OnFocus(func(on bool) {
 			if !on {
 				text.Set(strconv.Itoa(*value))
+				keep.note()
 			}
 		})
 		// 说明：The warning follows what is typed, so it is a。

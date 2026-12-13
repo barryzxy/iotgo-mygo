@@ -73,7 +73,9 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		}
 		return style.Palette.Border
 	}, ui.Snappy).Get))
-	text := ui.NewSignal(format(value.Peek()))
+	// 删空或敲到边界外的那几个字得活着跨过宿主的重装配，否则这一格「删不动」（见 keepDraft）。
+	keep := keepDraft(value, func() string { return format(value.Peek()) })
+	text := keep.text
 	// carried is the number 字段's own text last stood for, so a value the。
 	// app sets replaces a draft while 字段's own writing does not。
 	carried := ui.NewSignal(value.Peek())
@@ -83,6 +85,7 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		}
 		carried.Set(v)
 		text.Set(format(v))
+		keep.note()
 	})
 	set := func(v float64) {
 		v = min(o.Max, max(o.Min, v))
@@ -104,6 +107,7 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		}
 		set(v)
 		text.Set(format(value.Peek()))
+		keep.note()
 	}
 	root.Children(func() {
 		arrow := func(word, glyph string, delta float64, atBound func() bool) {
@@ -134,16 +138,20 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 			if v, err := strconv.ParseFloat(strings.TrimSpace(text.Get()), 64); err == nil && finite(v) && v >= o.Min && v <= o.Max {
 				set(v)
 			}
+			// 落定之后立即记账：宿主在 OnChange 里推整页的 key 的话，重装的效果就排在本
+			// 回调返场之后，晚一步这一格的草稿就随旧树一起没了。
+			keep.note()
 		})
 		// The arrows are 字段's own keys, so they ride its shortcuts。
 		field.OnShortcut(0, ui.KeyUp, func() { advance(o.Step) })
 		field.OnShortcut(0, ui.KeyDown, func() { advance(-o.Step) })
 		// The draft is replaced by the value it settled on when 字段 lets go。
 		// of the 焦点 or 提交, which were polled 每 帧 before。
-		field.OnSubmit(func() { text.Set(format(value.Peek())) })
+		field.OnSubmit(func() { text.Set(format(value.Peek())); keep.note() })
 		field.OnFocus(func(on bool) {
 			if !on {
 				text.Set(format(value.Peek()))
+				keep.note()
 			}
 		})
 		if o.Suffix != "" {

@@ -5,50 +5,114 @@ import (
 	"strings"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// ptrString 用 signal 镜像宿主 *string，绑定控件保持响应。
+// ptrValue 用 signal 镜像宿主 *T，绑定控件保持响应。
 // 组件持有 signal：宿主指针只是其视图，符合 1.0（控件读 signal 而非裸地址）。
-func ptrString(ptr *string) *ui.Signal[string] {
+//
+// 这座桥是双向的：编辑落回指针，应用从外部写的值也要进视图——1.0 的视图只装配
+// 一轮，指针被别处改了（取色器写好一串色号、重置按钮清空草稿）而这一格没有重装,
+// 少了回写通道它就会一直显示装配那一刻的旧值。轮询与 form.ptrValue、data.host 同
+// 一座桥，组件卸载即停；`v != last` 保证自己刚写回的那次不会反过来顶掉用户正在打的字。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("input: nil string state")
+		panic("input: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
 
-// ptrBool 用 signal 镜像宿主 *bool。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
-	if ptr == nil {
-		panic("input: nil bool state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	return sig
+// ptrString 镜像宿主 *string。
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrBool 镜像宿主 *bool。
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
+
+// ptrInt 镜像宿主 *int。
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
+
+// ptrFloat64 镜像宿主 *float64。
+func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
+
+// draftEntry 是一格还没落回字段的文本，连同它当时对应的字段值。epoch 认的是
+// 「这一条是哪一趟登记的」：重装配先建新后拆旧（与 kit.TrackOpen 同一个手法），
+// 旧那一趟的收尾与新这一趟的接手撞在一起时，靠它才分得清页面真走掉了还是同一格又画了一遍。
+type draftEntry struct {
+	text  string
+	seed  string
+	epoch int
 }
 
-// ptrInt 用 signal 镜像宿主 *int。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("input: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
+// drafts 按绑定的那个地址记着没落回的文本。键不是 label：文案可以重名也可以改，字段
+// 地址才是这一格的身份，而把它当键也就保着对象不被回收、地址不会被复用。条目只在草稿
+// 活着的那一会儿存在——文本与字段对上、失焦回读、或件真的走掉了都销掉它；留着长命的
+// 缓存就会反过来在装配时拿旧值顶掉刚敲的草稿（本仓 intBox 的注释里撤掉的就是这一层）。
+var (
+	drafts   = map[any]draftEntry{}
+	draftSeq int
+)
+
+// draftKeeper 是一格数字的文本信号与它的草稿登记：装配时先还上一趟没落回的草稿，没有
+// 才按字段当时的值播种。框里的字可以长得不等于字段值（删空的、越界的）的那些件用它。
+//
+// 为什么不用 ui.Watch 盯着信号写登记：MyGo 的事件回调是 batched 的，一个键下去把「文本变了」
+// 与「宿主推了整页的 key」都记上，到返场才一起跑；而 key 那个效果比件里的 Watch 先跑（它在
+// 件之前登记），草稿就随旧树一起没了。所以登记得跟在写文本同一个回调里跑完。
+type draftKeeper struct {
+	bound any
+	epoch int
+	text  *ui.Signal[string]
+	seed  func() string
 }
 
-// ptrFloat64 用 signal 镜像宿主 *float64。
-func ptrFloat64(ptr *float64) *ui.Signal[float64] {
-	if ptr == nil {
-		panic("input: nil float64 state")
+// keepDraft 接住这一格的文本。草稿只在字段没动过时才还：e.seed 与 seed() 对不上，说明这一
+// 一会儿宿主从别处写了新值，那一句得盖过上一个人敲坏了一半的草稿。必须在装配体里调用（要 OnCleanup）。
+func keepDraft(bound any, seed func() string) *draftKeeper {
+	draftSeq++
+	k := &draftKeeper{bound: bound, epoch: draftSeq, seed: seed}
+	settled := seed()
+	if e, ok := drafts[bound]; ok && e.seed == settled {
+		settled = e.text // 字段没动过：上一趟敲的那几个字还归这一格
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
-	return sig
+	k.text = ui.NewSignal(settled)
+	// 当场把登记接过来：认了新趟的号，旧那一趟的失焦回读与清理就都碰不着它了。
+	k.note()
+	ui.OnCleanup(func() {
+		if e, ok := drafts[bound]; ok && e.epoch == k.epoch {
+			delete(drafts, bound)
+		}
+	})
+	return k
+}
+
+// note 在文本落定之后叫一声：与字段对得上就没有草稿要留，对不上就把这几个字按绑定的地址
+// 登记一拍。读文本用 Peek 而不是 Get：装配那一趟里 Get 会把这根信号订到宿主的动态上，每敲
+// 一键整页就重跑一遍，而这里要的只是「此刻框里是什么」。
+func (k *draftKeeper) note() {
+	v, settled := k.text.Peek(), k.seed()
+	if e, ok := drafts[k.bound]; ok && e.epoch > k.epoch {
+		return // 已有更新的一趟接手，旧一趟别再动它
+	}
+	if v == settled {
+		delete(drafts, k.bound)
+		return
+	}
+	drafts[k.bound] = draftEntry{text: v, seed: settled, epoch: k.epoch}
 }
 
 // finite 报告 v 是否有限。
