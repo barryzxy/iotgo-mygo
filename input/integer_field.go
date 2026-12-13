@@ -21,6 +21,10 @@ type IntegerFieldOptions struct {
 	NoLabel bool
 	// Help and Error 是调用方文案。
 	Help, Error string
+	// OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。
+	// 越界只把框边与这一行染成 Danger，不动值：件先通知宿主、后把文本写回指针那一套不变，
+	// 但人得看得见是哪一位多打了，否则看上去就是敲不进去。
+	OutOfRange string
 }
 
 // IntegerField 输入a whole number and nudges it by step。
@@ -30,6 +34,9 @@ type IntegerFieldOptions struct {
 // 框里还没落回字段的那几个字（删空的、越界的）在这一件被重装配时留着：宿主把整页包
 // 在 DynamicOn 里、每敲一键推一次 key 是常见写法，件假设了「重装即重置」的话，那个人人
 // 都会做的「全删了重打」就变成了「删不动」。
+//
+// 越界的那几个字要说话：光把它们留在框里、值一动不动，人的读法是「这个数不让设」，
+// 而实情是它超出了区间。所以框边与下面那一行跟着框里的字变，失焦回读旧值之前先把原因摆出来。
 func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -41,12 +48,26 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 	if o.Step == 0 {
 		o.Step = 1
 	}
+	if o.OutOfRange == "" {
+		o.OutOfRange = "Use a number from " + strconv.Itoa(o.Min) + " through " + strconv.Itoa(o.Max) + "."
+	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// 不是 ui.NewSignal：那一格的新信号只认字段当时的值，跨不过宿主的那一轮重装（见 keepDraft）。
 	keep := keepDraft(value, func() string { return strconv.Itoa(*value) })
 	text := keep.text
 	focused := ui.NewSignal[bool](false)
+	// over 读的是框里那几个字，不是字段：越界的草稿本来就不落回字段（见 wireChanged），
+	// 只有框能说明哪一位多打了。删空不报：刚点进来就吃一句红字没人看得懂（PortField 同口径）。
+	over := func() bool {
+		if text.Get() == "" {
+			return false
+		}
+		n, err := strconv.Atoi(text.Get())
+		return err != nil || n < o.Min || n > o.Max
+	}
+	// bad 是「这一格现在得变红」：调用方给的错优先，其次才是越界。
+	bad := func() bool { return o.Error != "" || over() }
 	return root.Children(func() {
 		if !o.NoLabel {
 			ui.Text(label).Style(s.FontWeight(500))
@@ -102,7 +123,7 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 		})
 		field.Style(s.Width(s.Fill))
 		field.Style(s.BorderWidth(1), s.BorderColor(func() s.Color {
-			if o.Error != "" {
+			if bad() {
 				return s.Palette.Danger
 			}
 			if focused.Get() {
@@ -110,10 +131,17 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 			}
 			return s.Palette.Border
 		}))
-		if o.Error != "" {
-			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
-		} else if o.Help != "" {
+		// 底下那一行随框里的字变，所以是分支而不是装配期定死的一次判断（PortField 同一份
+		// 写法）：调用方的错永远在，越界的说法只在多打那几位时冒出来，都没有才是 Help。
+		ui.Show(bad, func() {
+			line := o.OutOfRange
+			if o.Error != "" {
+				line = o.Error
+			}
+			kit.Arrive(ui.Text(line).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
+		})
+		ui.Show(func() bool { return !bad() && o.Help != "" }, func() {
 			kit.Muted(o.Help).Style(s.FontSize(t.Rem(0.85)))
-		}
+		})
 	})
 }

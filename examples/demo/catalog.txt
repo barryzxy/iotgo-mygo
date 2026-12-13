@@ -3587,7 +3587,7 @@ T	input	FindBarOptions	Placeholder string (Placeholder 是the query field's empt
 T	input	FloatingLabelOptions	Placeholder string (Placeholder 是used while the value is empty。)		
 T	input	IBANFieldOptions	Label, Error string (Label and Error 是调用方文案。)		
 T	input	IPFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。)		
-T	input	IntegerFieldOptions	Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。)		
+T	input	IntegerFieldOptions	Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。); OutOfRange string (OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。)		
 T	input	JSONFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。)		
 T	input	KeyValueFieldOptions	Add, Key, Value string (Add, Key and Value 是调用方文案。)		
 T	input	KeyValueRow	Key, Value string		

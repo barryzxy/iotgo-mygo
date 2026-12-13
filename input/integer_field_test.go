@@ -91,6 +91,38 @@ func TestIntegerFieldTyping(t *testing.T) {
 	}
 }
 
+// 越界的那几位得说一句：光把它们留在框里、值一动不动，人的读法是「这个数不让设」，
+// 于是反复重打那一位。回到界内后那一行还得撤掉，否则明明改对了还在报红。
+func TestIntegerFieldWarnsOutOfRange(t *testing.T) {
+	slave := 1
+	tt := ui.NewTester(func() {
+		IntegerField("Slave", &slave, IntegerFieldOptions{Min: 1, Max: 247})
+	}, 300, 240)
+	if err := tt.Click("Slave"); err != nil {
+		t.Fatal(err)
+	}
+	const warn = "Use a number from 1 through 247."
+	// 全选后重打：光标落在哪一头都不影响这里要量的那件事。
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("91")
+	if slave != 91 || tt.HasText(warn) {
+		t.Fatalf("界内就报了越界：slave %d, texts %q", slave, tt.Texts())
+	}
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("911")
+	if slave != 91 {
+		t.Fatalf("越界的文本落回了字段：%d", slave)
+	}
+	if !tt.HasText(warn) {
+		t.Errorf("越界没有提示：texts %q", tt.Texts())
+	}
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("91")
+	if slave != 91 || tt.HasText(warn) {
+		t.Fatalf("回到界内那一行没撤：slave %d, texts %q", slave, tt.Texts())
+	}
+}
+
 // 方向键也得能调这个数：只在箭头上听点击的件在表单里用键盘改不了，而 step 不是 1 时
 // 一格该走 step 那么多，不能走满到界外。
 func TestIntegerFieldArrowKeys(t *testing.T) {
