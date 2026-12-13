@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -206,6 +207,54 @@ func TestFrameThemeFollowsWhatItReads(t *testing.T) {
 	tt.Frame()
 	if installed != 2 {
 		t.Fatalf("an idle frame re-ran the theme %d times", installed)
+	}
+	quiet(t, tt)
+}
+
+// TestFrameThemeRepaintsAssembledColors checks a host that worked its colours out
+// while building still changes face on a theme switch: theme.Palette reads the
+// theme untracked and hands back plain colours, so only re-asking for the page
+// carries the new theme through — c.SetTheme alone leaves that box the old surface.
+//
+// 重画次数也是断言的一部分：1.0 的视图只装配一轮，换主题重跑一次就够了，
+// 每帧重跑既浪费又会被 quiet 之外的帧报出来（旧写法靠数 Invalidate 证明）。
+func TestFrameThemeRepaintsAssembledColors(t *testing.T) {
+	dark := ui.NewSignal(false)
+	built, titled := 0, 0
+	f, _ := fixture(SidebarOptions{
+		Theme: func() *ui.Theme { return theme.Base(dark.Get()) },
+		Content: func() {
+			built++
+			p := theme.Palette()
+			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(p.Card))
+		},
+		// 头部那一块浮在两栏之上，只能断言它重跑了：像素被内容盖住。
+		ContentTitle: func() { titled++; ui.Text("Document") },
+	})
+	tt := ui.NewTester(f.view, 820, 600)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	if built != 1 || titled != 1 {
+		t.Fatalf("one frame assembled the page %d times and the header %d times", built, titled)
+	}
+	surface := theme.Base(false).Surface
+	if got := tt.Image().RGBAAt(500, 300); got.A != 255 || got.R != surface.R || got.G != surface.G || got.B != surface.B {
+		t.Fatalf("the page built with the light surface %v, got %v", surface, got)
+	}
+	dark.Set(true)
+	tt.Frame()
+	want := theme.Base(true).Surface
+	if got := tt.Image().RGBAAt(500, 300); got.A != 255 || got.R != want.R || got.G != want.G || got.B != want.B {
+		t.Fatalf("the page kept the colour it assembled with: %v, want the dark surface %v", got, want)
+	}
+	if built != 2 || titled != 2 {
+		t.Fatalf("a theme switch re-assembled the page %d times, the header %d times", built, titled)
+	}
+	// 主题没再变就不该接着重装：侧栏折叠动画与滚动位置都活在这一棵上。
+	tt.Frame()
+	still(tt)
+	if built != 2 || titled != 2 {
+		t.Fatalf("idle frames re-assembled the page %d times, the header %d times", built, titled)
 	}
 	quiet(t, tt)
 }

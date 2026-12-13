@@ -27,6 +27,10 @@ func Header() float32 {
 // 这种「读了不会跟」的窗口值报成 untracked；包一层 Untrack 是明说「我只要现在这个
 // 值」，Header、CaptionRoom 与 toast 的内衬都这么问。要跟着主题变的写法是把它放进
 // 绑定或 memo，见 chrome.space。
+//
+// 它跟的是「装配轮」而不是主题信号：在 shell 的页面与头部里用它没问题，那两块在
+// 换主题时会被重画一轮（见 Frame.themeGen）；画在那之外的宿主内容要自己把换主题
+// 记成一个代号，否则这一读就永远停在开窗那一份。
 func bodyTheme() *ui.Theme { return ui.Untrack(func() *ui.Theme { return ui.Current().Theme() }) }
 
 // Gutter is the shell's one left inset: the room a page leaves between itself
@@ -103,8 +107,9 @@ func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
 		s.Height(height), s.Align(s.Center), s.Gap(gap),
 		s.Padding(6), s.PaddingLeft(left), s.PaddingRight(g.trail),
 	).DragWindow().Children(func() {
-		// 换页要重画头部，但头部读的那些尺寸不该连带重画它，所以跟代号而非跟值。
-		ui.DynamicOn(f.pageGen.Get, func(int) {
+		// 换页与换主题要重画头部（宿主在这一带里也是装配时算颜色），但头部读的那些
+		// 尺寸不该连带重画它，所以跟代号而非跟值。
+		ui.DynamicOn(f.repaintKey, func(repaint) {
 			if f.pageFn != nil {
 				return
 			}

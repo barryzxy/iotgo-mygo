@@ -30,7 +30,7 @@ type WindowOptions struct {
 	Toasts feedback.ToasterOptions
 	// Theme returns this frame's theme. It is asked for before anything is built,
 	// and again whenever what it reads changes, so views need no SetTheme call of
-	// their own.
+	// their own. 换主题会把内容与头部的宿主部分重画一轮，装配时算好的颜色也跟得上。
 	Theme func() *ui.Theme
 }
 

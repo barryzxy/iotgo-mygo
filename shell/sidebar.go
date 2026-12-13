@@ -51,6 +51,11 @@ type SidebarOptions struct {
 	// Theme returns this frame's theme. It is asked for before anything is
 	// built, and again whenever what it reads changes, so views need no
 	// SetTheme call of their own.
+	//
+	// 换主题会把页面（含侧栏、覆盖页与头部的宿主内容）重画一轮，所以装配时算好的
+	// theme.Palette() 颜色与 bodyTheme() 间距也跟得上。代价是那一块的节点从头搭：
+	// Enter 姿态会重走，滚动位置也回到顶部——想把位置留下来，就把
+	// ui.NewScrollState() 建在宿主手里交给 layout.ScrollArea 的 State。见 Frame.themeGen。
 	Theme func() *ui.Theme
 }
 
@@ -77,6 +82,21 @@ type Frame struct {
 	width     *ui.Signal[float32]
 	title     *ui.Signal[string]
 	toastGen  *ui.Signal[int]
+	// themeGen 是「换了一份主题」的代号。库件在装配时就把颜色算成了常量——
+	// theme.Palette() 用 ui.Untrack 读主题，明说不订阅，bodyTheme() 同理——只调
+	// c.SetTheme 换不掉已经写进样式的那批值，得把子树重来一轮。走 s.Palette 的
+	// token 不在此列：MyGo 在绘制时解它，换主题自己就跟上了。
+	themeGen *ui.Signal[int]
+}
+
+// repaint 是「这一块该重来一轮」的代号：换页与换主题都要重装配。两个信号合成一个
+// 可比较的键交给 DynamicOn，比套两层 DynamicOn 少一个动态区域，也不会让换页顺带
+// 把整棵子树装两遍。
+type repaint struct{ page, theme int }
+
+// repaintKey 读那两个代号。只在 DynamicOn 的键里调，体里别读——体内不跟踪。
+func (f *Frame) repaintKey() repaint {
+	return repaint{page: f.pageGen.Get(), theme: f.themeGen.Get()}
 }
 
 // host 是the part of a MyGo window a Frame drives; tests supply a fake。
@@ -136,6 +156,7 @@ func newFrame(o SidebarOptions) *Frame {
 		width:     ui.NewSignal(float32(o.SideWidth)),
 		title:     ui.NewSignal(o.Title),
 		toastGen:  ui.NewSignal(0),
+		themeGen:  ui.NewSignal(0),
 	}
 }
 
@@ -232,15 +253,24 @@ func clampSide(o SidebarOptions, width float32) float32 {
 
 const sidebarDuration = 220 * time.Millisecond
 
-// installTheme 把宿主给的主题装到窗口上，并在它变化时装第二次。主题的来源先做成
-// memo：宿主可能返回一个常量主题，直接 ui.Watch 它就会被判成「首轮没读到信号、
-// 再也不会跑第二次」的静态 effect，而 memo 节点本身就是一个可订阅的来源。
+// installTheme 把宿主给的主题装到窗口上，并在它变化时装第二次、把页面重画一轮。
+// 主题的来源先做成 memo：宿主可能返回一个常量主题，直接 ui.Watch 它就会被判成「首轮
+// 没读到信号、再也不会跑第二次」的静态 effect，而 memo 节点本身就是一个可订阅的来源。
+//
+// 推进代号要在 SetTheme 之后：重画体里那些 theme.Palette() 读的就是刚装上的这一份。
+// 首轮不推——view 接下来才装配这一棵，主题已经就位，再推只会白装一遍；之后只在
+// 主题内容真变了才推（逐字段比，与 theme.Apply 同一个口径），因为宿主每跑一轮 memo
+// 很可能交回一个等值但新的主题对象，跟着指针推会让整棵子树白重装配。
 func (f *Frame) installTheme() {
 	c := ui.Current()
 	theme := ui.NewMemo(f.options.Theme)
-	ui.Watch(theme.Get, func(t, _ *ui.Theme) {
-		if t != nil {
-			c.SetTheme(t)
+	ui.Watch(theme.Get, func(t, prev *ui.Theme) {
+		if t == nil {
+			return
+		}
+		c.SetTheme(t)
+		if prev != nil && *prev != *t {
+			f.themeGen.Set(f.themeGen.Peek() + 1)
 		}
 	})
 }
@@ -276,8 +306,8 @@ func (f *Frame) build(g chrome) {
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
 	root.Children(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip)).Children(func() {
-			// 换页要重建整块，但页面读到的窗口尺寸不该连带重建它，所以跟代号。
-			ui.DynamicOn(f.pageGen.Get, func(int) {
+			// 换页与换主题要重建整块，但页面读到的窗口尺寸不该连带重建它，所以跟代号。
+			ui.DynamicOn(f.repaintKey, func(repaint) {
 				if f.pageFn != nil {
 					f.pageBody()
 					return

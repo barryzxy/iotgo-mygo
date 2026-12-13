@@ -78,6 +78,10 @@ type Colors struct {
 // Palette 从 c.Theme() 派生语义色。基色能直接映射的就映射，缺的
 // （Subtle、BorderStrong、软底一族）用现有色相按 alpha 合成出来，
 // 不引入与主题脱节的固定值。
+//
+// 它读的是装配轮那一份主题，不订阅：拿到的颜色是普通值，写进样式后就固定了，
+// 宿主装了新主题要把这一块重画一轮才会重新问（shell 的 Theme 钩子已经代劳）。
+// 不想重画的子树走 s.Palette.*：那是 token，MyGo 在绘制时解，自己跟主题。
 func Palette() Colors {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

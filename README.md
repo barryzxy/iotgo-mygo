@@ -20,7 +20,8 @@ replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo
 ```
 
 导入所需的包。主题由宿主安装：接 `shell` 的窗口把 `theme.For` 交给它的 `Theme` 钩子，
-视图里不写安装（`Content`、`Theme` 都是 `func()`，不接 `*ui.Context`）：
+视图里不写安装（`Content`、`Theme` 都是 `func()`，不接 `*ui.Context`）；钩子交回的主题
+与上一份逐字段不等时，外壳会把页面与头部的宿主内容重画一轮，装配时算好的颜色于是跟得上：
 
 ```go
 import (
@@ -41,9 +42,9 @@ shell.NewWindow(shell.WindowOptions{
 ```
 
 自己开窗的宿主在根视图装一次主题（`Apply` 装同一份主题是空操作）；主题档位会变的，
-把重装放在会重画的那一块里（`examples/demo` 就是根视图装一次、主区的
-`ui.DynamicOn` 里再装）。两条路径都由 `internal/archtest` 的 `checkThemeInstall` 守
-——见「生命周期约定」。
+要自己把重装与重画放在同一块里（`examples/demo` 就是根视图装一次、主区的
+`ui.DynamicOn` 里再装）——只 `SetTheme` 换不掉组件在装配时算成常量的 `theme.Palette()`
+颜色。两条路径都由 `internal/archtest` 的 `checkThemeInstall` 守——见「生命周期约定」。
 
 ## 包概览
 
@@ -253,7 +254,11 @@ go run ./examples/demo -stats # 只报三份数据的条数然后退出
   再问），自己开窗的在根视图 `theme.Apply`。视图内部与组件都不调用 `SetTheme`——组件
   装一次会把用户选的强调色与明暗盖掉，下一轮又被宿主改回来，症状是「偶发的颜色不对」。
   由 `checkThemeInstall` 守。视图体里直接读 `c.Theme()` 会被 `mygo vet` 拦下，要包在
-  `ui.Untrack` / `ui.NewMemo` 里——`theme` 的取数入口已经这么做。
+  `ui.Untrack` / `ui.NewMemo` 里——`theme` 的取数入口已经这么做。代价是那些值在装配时
+  就算成了常量，所以换主题必须重画一轮：shell 的 `Theme` 钩子已经代劳（重画页面与
+  头部的宿主内容），自己开窗的宿主要把「换了一份主题」记成自己的代号；被重画的子树
+  会把节点状态从头开始，要把滚动位置留下来就让宿主握着 `ui.NewScrollState()` 交给
+  `layout.ScrollArea` 的 `State`。
 
 ## 错误与 panic 契约
 

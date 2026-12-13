@@ -21,8 +21,9 @@ require github.com/barryzxy/iotgo-mygo v0.0.0
 replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo
 ```
 
-根视图 `theme.Apply` 一次（1.0 视图只跑一次，换主题档位要重画子树）；接 shell 的窗口把
-`theme.For` 交给它的 `Theme` 钩子。图标只走 `icon.Must("kebab")`。
+根视图 `theme.Apply` 一次（1.0 视图只跑一次，换主题档位要自己把子树重画一轮）；接 shell
+的窗口把 `theme.For` 交给它的 `Theme` 钩子，换主题时外壳代劳重画页面与头部。
+图标只走 `icon.Must("kebab")`。
 
 ## Workflow
 
