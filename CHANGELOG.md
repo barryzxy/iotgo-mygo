@@ -287,3 +287,9 @@
 - `notes/mdhtml.go`、`notes/mdpdf.go`、`feedback/veil_test.go` 三处超限注释按 15 词档重排；
   `form.SettingsSections` 从 `settings_page.go` 拆到自己的文件，满足「一文件一导出件」；
   `notes/mdpdf.go` 挂进行数债（PDF 写出器一族拆开只会把同一段协议写在两处）。
+- `internal/archtest` 新增 `TestGoFormat`：整仓每个 `.go` 都要过 gofmt。它盯的是 CRLF——
+  `migrate-ui` 那类机改在 Windows 上写出 CRLF，编译照过、`go vet` 照绿，只有 gofmt 认，
+  而后果是整文件换行重写把真改动埋进假 diff。走 `go/format` 而不 exec gofmt，宿主侧
+  没有 make 也跑得到。`make check` 里相应接了 `fmt-check`；`make fmt` 也修好了（GODIRS
+  里的 `components` 早已不存在，gofmt 点不到目录就退 2，它一直在报错退出），并补进
+  `appkit` 与 `smithchart`。

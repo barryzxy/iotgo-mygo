@@ -3,6 +3,7 @@ package archtest
 import (
 	"bytes"
 	"go/ast"
+	"go/format"
 	"go/parser"
 	"go/token"
 	"io/fs"
@@ -109,6 +110,31 @@ func TestFileLength(t *testing.T) {
 		}
 		if n >= 500 {
 			t.Errorf("%s: %d lines, want under 500", rel, n)
+		}
+	})
+}
+
+// TestGoFormat 守「仓里每个 .go 都过 gofmt」。它不是凑数：一批工具写成 CRLF 的文件
+// 在 Windows 上编译照过、go vet 照绿，只有 gofmt 认，而它恰好是 diff 里最脏的那种
+// 改动（整文件换行重写，把真实修改埋在几百行假 diff 里）。上一轮 migrate-ui 机改就留了
+// 四十多个这样的文件，另加三个丢了末尾换行、一个注释里缺了个空格，当时无人拦住。
+//
+// 走 go/format 而不是 exec gofmt：测试要在任何平台、有没有 make 都能跑，不该绑一个
+// 外部可执行文件。用 walk 而不是 Makefile 的 GODIRS：后者漏一个目录就静默不查
+// （它就漏过 appkit 与 smithchart，还留着早已不存在的 components），而 walk 连未
+// 提交的新文件一起看。
+func TestGoFormat(t *testing.T) {
+	walk(t, func(rel string, src []byte) {
+		if filepath.Ext(rel) != ".go" {
+			return
+		}
+		out, err := format.Source(src)
+		if err != nil {
+			// 解析不过的文件编译器已经报红了，不在这里重复一句。
+			return
+		}
+		if !bytes.Equal(out, src) {
+			t.Errorf("%s: not gofmt'd, run make fmt", rel)
 		}
 	})
 }

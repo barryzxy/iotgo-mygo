@@ -101,11 +101,11 @@ type Window struct {
 	openFolderName string
 
 	// PDF 导出页式对话框。
-	pdfAsk        bool
-	pdfPaper      string
-	pdfLandscape  bool
-	pdfMarginMM   float64
-	pdfFontSize   float64
+	pdfAsk       bool
+	pdfPaper     string
+	pdfLandscape bool
+	pdfMarginMM  float64
+	pdfFontSize  float64
 
 	// mindMapOpen 是思维导图浮层。
 	mindMapOpen bool

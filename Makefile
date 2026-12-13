@@ -16,17 +16,17 @@ LIB ?= github.com/barryzxy/iotgo-mygo
 # 一次性扫描件与库副本，同样不该被格式化。`go list ./...` 也不能当目录来源——它会把
 # tmp/iconsize_sweep 这类草稿当成包拖进来。于是只能显式列目录：新增顶层包时把目录名
 # 补进 GODIRS，漏了不会静默出错，只是那一个目录不被 `make fmt` 看到。
-GODIRS := account agent ansi brand button chart chat choice code color components \
+GODIRS := account agent ansi appkit brand button chart chat choice code color \
 	content dashboard data datetime desktop devtools diagram display feedback files \
 	finance flag flow form formula fuzzy fx game geo health home hotkey icon input \
 	kit layout learn mail marketing mdstream media motion navigation notebook notes overlay packager \
-	project schedule series shell shop social software sound theme tileproj tonal typography \
+	project schedule series shell shop smithchart social software sound theme tileproj tonal typography \
 	examples icons internal tools
 
 # .PHONY 里写 pattern 本身，不要展开成 mcheck-button 这些具体名字：名字一进 .PHONY，
 # make 就给它记下一条「无配方」的显式目标，反过来压制 mcheck-% 那条 pattern，
 # 整条 migrate-check 只会回一句 Nothing to be done。
-.PHONY: help build test vet fmt demo gen gen-check migrate-check migrate-apply \
+.PHONY: help build test vet fmt fmt-check demo gen gen-check migrate-check migrate-apply \
 	upgrade-mygo upgrade check version mcheck-% mapply-%
 
 help:
@@ -34,13 +34,14 @@ help:
 	@echo make test               go test ./... includes internal/archtest rules
 	@echo make vet                $(MYGO) vet ., which also runs go vet ./... see vet above
 	@echo make fmt                gofmt -w over the listed package dirs
+	@echo make fmt-check          fail if any .go in the tree is not gofmt'd
 	@echo make demo               go run ./examples/demo
 	@echo make gen                regenerate catalog, registry and docs/api
 	@echo make gen-check          fail if those generated files drifted from the source
 	@echo make migrate-check      list files affected by the pinned mygo, write nothing
 	@echo make migrate-apply      the same with -write, after you read the migration notes
 	@echo make upgrade-mygo       go get $(MYGO_MOD)@latest + tidy, library only
-	@echo make check              build + test + gen-check + vet, the gate before a commit
+	@echo make check              build + test + fmt-check + gen-check + vet, the gate before a commit
 	@echo make upgrade            upgrade-mygo + check; migrate steps are manual, see above
 	@echo make version            show which $(MYGO_MOD) this module resolves to
 
@@ -58,8 +59,19 @@ vet:
 # filepath.Walk 都跳过点开头目录，archtest 的 walk 也跳），不要写进 tmp/——那里躺着
 # 提交说明草稿与冒烟 exe，没带 go.mod 的 .go 草稿会被 ./... 当成包吞进编译范围，闸门
 # 红得与库无关。这一轮就栽在 tmp/dgchk2/registry_gen.go 的 undefined: comp 上。
+# 补上两条曾经算错过的账：`components` 早就不存在了，gofmt 遇到点不到的目录会退 2，
+# 于是 `make fmt` 一直在报错退出——只因为没人把它接进 check，所以红了也没人看见；
+# `appkit` 与 `smithchart` 则根本没列进来，漏了不会静默出错，但确实一直没人格式化它们。
+# 新写一个顶层包就把目录名补进 GODIRS；格式本身的守卫现在由 fmt-check 兑现，
+# 它跑的是 internal/archtest 的 TestGoFormat——那个按目录全扫，不依赖这张表。
 fmt:
 	gofmt -w $(GODIRS)
+
+# 只读的格式守卫。不在这里 exec gofmt -l 再判输出是否为空，而是走测试：
+# 同一条命令在 cmd.exe 下与 sh 下写法不同（本仓的 make 到底用哪个 shell 取决于 PATH
+# 里有没有 sh.exe），写成 Go 测试就没有这个分叉，宿主侧没有 make 也跑得到。
+fmt-check:
+	go test ./internal/archtest/ -run TestGoFormat -count=1
 
 demo:
 	go run ./examples/demo
@@ -110,7 +122,7 @@ upgrade-mygo:
 # 的迁移一并消失（TabsResult 不再背着元素的字段），不用再想办法让工具认。
 #
 # 和 gen-check 一样按目录全扫，别人在飞未提交的包也会被带进来；红了先认是不是自己那份。
-check: build test gen-check vet
+check: build test fmt-check gen-check vet
 
 # 版本漂移的最后一步。app 与库的 go.mod 各自 require $(MYGO_MOD)，宿主又直接 import ui，
 # 所以 MVS 取高者：只升一侧不会报错，会静默按高版本编库、按低版本的期望编宿主。
