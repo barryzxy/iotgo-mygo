@@ -28,9 +28,17 @@ LocalTarget is this machine the way the release service names it, which is
 
 New takes the shelf's world in. It is not a ui.Element factory, so it does not
 
+### `NewPortal(o PortalOptions) *Portal`
+
+NewPortal wraps a host's session as the shelf's reader. A Portal built without
+
 ### `NotesOverflow(notes string; lines int; runes int) bool`
 
 NotesOverflow says whether release notes need more room than the block the
+
+### `Origin(raw string) string`
+
+Origin is the "https://host" part of an address, and "" for anything that is
 
 ### `ParseApps(raw json.RawMessage) []App, int64, error`
 
@@ -63,6 +71,10 @@ VerifySHA256 checks a downloaded file against the digest the service
 ### `type Cloud { interface{} }`
 
 ### `type Options { Cloud Cloud (Cloud may be nil - a shelf built before the host has a session is allowed); Service string (Service is the release service's own origin, "https://host" and nothing); PackagesDir func() string (PackagesDir is where a taken package is written. It is the host's because); Post func(fn func()) (Post runs fn on the main thread. Every write to the shelf's fields happens); Words Words (Words are the page's strings; unset ones fall back to English.); FormatCount func( int64) string (FormatCount renders a download figure. Left nil, the shelf prints the); Logf func(format string, args ...any) (Logf routes the reads that cost part of the page but not the page - a); Launch func(path string) error (Launch hands a landed package to the operating system, which is what runs); Reveal func(path string) }`
+
+### `type Portal { o PortalOptions }`
+
+### `type PortalOptions { BaseURL func() string (BaseURL answers with the release service's own origin, "https://host" and); LoggedIn func() bool (LoggedIn says whether there is a session to send. The shelf needs the truth); Token func() string (Token returns the current bearer token, or "" when there is none.); HTTP *http.Client (HTTP is the client the calls go out on. Unset gets a thirty second one:) }`
 
 ### `type Release { ID uint; App string; Target string; Version string; Notes string; Channel string; BuiltAt string; IsCurrent bool; DownloadCount int64; Artifacts []Artifact }`
 

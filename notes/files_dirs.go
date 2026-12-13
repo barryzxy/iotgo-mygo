@@ -39,6 +39,9 @@ func SetPartition(l Library, id, part string, now time.Time) (Library, bool) {
 		return l, false
 	}
 	n := &out.Notes[at]
+	if n.Origin != "" {
+		return l, false // mounted notes stay outside the library partition tree
+	}
 	chain, ok := FolderPath(out, n.Folder)
 	if !ok {
 		chain = ""
@@ -178,7 +181,7 @@ func pruneFolderDirs(root, app string, l Library) int {
 // 恢复副本或别人的图。
 func hiddenTrail(rel string) bool {
 	for _, seg := range strings.Split(rel, "/") {
-		if strings.HasPrefix(seg, ".") || strings.HasSuffix(seg, AssetsSuffix) {
+		if strings.HasPrefix(seg, ".") || skipAssetDir(seg) {
 			return true
 		}
 	}
@@ -195,7 +198,13 @@ func dirIsEmpty(abs string) bool {
 // 对已存在的目标是覆盖，而直接 WriteFile 会在半路断电时留下半篇——一个只有前一半字的
 // .md 比保存失败更难解释，人会在下一次打开时以为丢了后半篇。
 func writeFileAtomic(root, rel string, data []byte) error {
-	target := absUnder(root, rel)
+	return writeFileAtomicAt(absUnder(root, rel), data)
+}
+
+// writeFileAtomicAt 是同一条「同目录临时文件 + rename」写法，只是目标已经是一个绝对路径。
+// 挂载那一篇的正文在库外，它的附件夹也得跟着落在旁边：那一条路径不归库根管，拿
+// writeFileAtomic 递过去会被 absUnder 拼到库里去。
+func writeFileAtomicAt(target string, data []byte) error {
 	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		return err
 	}

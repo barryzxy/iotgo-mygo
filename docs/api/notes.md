@@ -22,7 +22,7 @@ AppTagOf 取一篇的来源。没有来源是常态（人从文件管理器里�
 
 ### `AssetsDirRel(l Layout; title string; id string) string`
 
-AssetsDirRel 是一篇的附件夹在库根下的相对路径。与上一式同一个 DirRel：图和文
+AssetsDirRel 是一篇附件夹在库根下的相对路径。与 .md 同名平级（foo.md → foo_assets/），
 
 ### `Backlinks(l Library; id string) []Backlink`
 
@@ -68,6 +68,14 @@ CollapseOutline 去掉被折叠的那些节的子孙。折叠的那一节自己�
 
 ConvertBlock 把第 b 那一块变成 kind（标题时 level 是几级），返回新正文与挪好的光标。
 
+### `CopyFolderInto(l Library; root string; app string; sourceDir string; docs []FolderDoc; truncated bool; now time.Time) Library, ImportFolderResult, error`
+
+CopyFolderInto copies docs into the shared library under a new top-level folder
+
+### `CopyNoteAssetsBeside(libRoot string; noteExternal string; sourceMD string) error`
+
+CopyNoteAssetsBeside copies a source note's pictures next to the library
+
 ### `Decode(raw []byte) Library, error`
 
 Decode 读一条 JSON。坏数据在这里就报出去，绝不当「空库」吞掉：一个人有 200 篇
@@ -75,6 +83,10 @@ Decode 读一条 JSON。坏数据在这里就报出去，绝不当「空库」�
 ### `DecodeMissingTitle(text string) string, bool`
 
 DecodeMissingTitle 解回来；解不动（链接不是我们写的那一版）返回 false。
+
+### `DefaultPDFFormat() PDFFormat`
+
+DefaultPDFFormat returns A4 portrait with 18 mm margins and 11 pt type.
 
 ### `DeleteBlock(blocks []Block; body string; b Block) BlockEdit, bool`
 
@@ -160,6 +172,10 @@ GroupChain 把一条主机所在路径摊成它自己与每一级祖先："机�
 
 GroupWithin 判断 path 落在 prefix 之下（含自身）。主机组是斜杠路径，所以「在
 
+### `HTMLPage(title string; bodyHTML string) string`
+
+HTMLPage wraps a note body as a standalone HTML document (light/dark aware).
+
 ### `HasAppTag(tags []string) bool`
 
 HasAppTag 报告一组标签里是不是已经有一个来源。新建那一路要据此不覆盖已经写上的
@@ -190,7 +206,7 @@ ImageExts 给那份清单的一份拷贝——导出的得是值，否则谁都�
 
 ### `ImageRef(l Layout; title string; id string; data []byte; ext string) string`
 
-ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md 所在的那
+ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md：
 
 ### `InsertWikiRef(body string; at int; title string) string`
 
@@ -216,6 +232,10 @@ LibraryZip 把整本压成 notes.zip 的那一份字节。层级与去重都在 
 
 LoadDrafts 读出库根下那些没存下来的编辑（键是笔记 ID），并报告读坏了或超上限而丢掉
 
+### `MarkdownHTML(md string) string`
+
+MarkdownHTML turns CommonMark-ish Markdown into an HTML fragment (no page shell).
+
 ### `Matches(query string; title string; body string; tags []string) bool`
 
 Matches 判断一篇在不在查询结果里。形状照 motty 的 noteMatchesSearch，不是「标题
@@ -231,6 +251,10 @@ MigrateGlobalNote 把 global_note 那一条原文变成第一篇笔记。跑过�
 ### `MigrateProfileNotes(l Library; in []LegacyProfileNote; now time.Time) Library, int`
 
 MigrateProfileNotes 把每主机那一篇旧笔记变成一篇挂了 host 的笔记。空正文的不迁：
+
+### `MountFolderInto(l Library; app string; sourceDir string; docs []FolderDoc; truncated bool; now time.Time) Library, ImportFolderResult, error`
+
+MountFolderInto indexes docs as Origin-backed notes (no copy of .md bytes into
 
 ### `MoveBlock(blocks []Block; body string; b Block; up bool) BlockEdit, bool`
 
@@ -268,13 +292,29 @@ NormalizeTags 把一组标签写成规范形：每条先 TrimSpace；普通标�
 
 NoteContent 是「只导这一篇」要写出去的那一份字节：正文优先从盘上的 External 读，
 
+### `NoteDOCX(title string; md string) []byte, error`
+
+NoteDOCX builds an OOXML .docx for a note. Keeps headings, paragraphs, lists,
+
 ### `NoteFileName(title string; id string) string`
 
 NoteFileName 是一篇该占的文件名：洗过的标题 + ID 的短后缀 + .md。后缀让「两个同名
 
+### `NoteHTML(title string; md string) string`
+
+NoteHTML renders a note to a full HTML page. md is the export body (usually NoteContent).
+
 ### `NoteMarkdown(title string; body string) string`
 
 NoteMarkdown 是一篇该写出去的字节。标题是单独一格（标题框里那一句），正文里通常没有
+
+### `NotePDF(title string; md string) []byte, error`
+
+NotePDF builds a PDF with DefaultPDFFormat.
+
+### `NotePDFWith(title string; md string; format PDFFormat) []byte, error`
+
+NotePDFWith builds a multi-page PDF using the given page format.
 
 ### `Outline(body string) []OutlineItem`
 
@@ -283,6 +323,14 @@ Outline 列出正文里的标题。跳过围栏之内的 #——代码块里那�
 ### `OutlineTree(items []OutlineItem) []OutlineBranch`
 
 OutlineTree 把摊平的大纲折成树。返回的行序仍是文档顺序（跳行要按 Line 二分），只是
+
+### `PDFPaperLabel(paper string) string`
+
+PDFPaperLabel is a stable English key for UI / i18n.
+
+### `PDFPapers() []string`
+
+PDFPapers lists selectable paper keys.
 
 ### `ParseAppTag(tag string) string, bool`
 
@@ -354,7 +402,11 @@ SaveDraft 写一份草稿。同目录临时文件 + rename，与索引同一条�
 
 ### `SaveImage(root string; lib Library; currentApp string; title string; id string; data []byte) string, error`
 
-SaveImage 落一张图并返回该插进正文的那一句引用。上限与尺寸在 SniffImage 里判，
+SaveImage 落一张图到这篇旁边的 文件名_assets/，并返回该插进正文的那一句引用。
+
+### `ScanFolderDocs(root string) []FolderDoc, bool, error`
+
+ScanFolderDocs walks root for .md / .markdown files (skips dot dirs and node_modules).
 
 ### `ScrollMoved(edBefore float64; edNow float64; pvBefore float64; pvNow float64) ScrollSide`
 
@@ -452,7 +504,11 @@ WithDrafts 把编辑器里那几份现值顶到库的快照上，返回一份只
 
 ### `type Folder { ID string; Name string; Parent string; Order int }`
 
+### `type FolderDoc { AbsPath string; RelPath string; Title string; Body string; Raw string (Raw 是盘上那一版原文，与 Title/Body 同一批字节读出来。挂载靠它算 Baseline：) }`
+
 ### `type HostRef { ID string; Address string; User string; Label string }`
+
+### `type ImportFolderResult { FolderID string; NoteIDs []string; Truncated bool; Count int }`
 
 ### `type Layout { App string (App 是本 app 的分区段（iotgo-modbus、tmai-iotgo）；空着就不落分区。); Folder string (Folder 是左栏那几层的名字链（"服务器/机房"）；空着是根。) }`
 
@@ -464,11 +520,13 @@ WithDrafts 把编辑器里那几份现值顶到库的快照上，返回一份只
 
 ### `type Migration { GlobalTitle string; GlobalBody string; Profiles []LegacyProfileNote; App string (App 是本 app 的名字：迁出来的那几篇要打上来源标签，否则共享库里看不出这句话) }`
 
-### `type Note { ID string; Revision string; Title string; Body string; Folder string; Tags []string; Pinned bool; Order int; Created string; Updated string; External string; Baseline string }`
+### `type Note { ID string; Revision string; Title string; Body string; Folder string; Tags []string; Pinned bool; Order int; Created string; Updated string; External string; Origin string; Baseline string }`
 
 ### `type OutlineBranch { Item OutlineItem; Depth int; Path string; Branch bool }`
 
 ### `type OutlineItem { Level int; Text string; Line int; Slug string }`
+
+### `type PDFFormat { Paper string; Landscape bool; MarginMM float64; FontSize float64 }`
 
 ### `type Row { ID string; Label string; Folder bool; Pinned bool; Depth int; Key string (Key 是这一行在树上的身份。不开分区那一档时它就是 ID；开了以后同一层目录会在); Partition string (Partition 是这一行站在 notes/ 下面那一段分区名，取的就是磁盘上那一段（LayoutOf：); Kids bool (Kids 说这一行下面此刻真有没有东西（同一个分区里）。没展开的文件夹这一帧不带子); Source string (Source 是这一篇来路的那个 app 名（{@App:...} 标签解出来的），空是认不出。); Updated string (Updated 是那一篇最后一次落盘的时间戳原样（UTC RFC3339Nano），空是没写过时间。) }`
 
@@ -492,7 +550,7 @@ WithDrafts 把编辑器里那几份现值顶到库的快照上，返回一份只
 
 ### `AssetsSuffix `
 
-AssetsSuffix 是附件夹跟在文件名后面的那一段（liubai 的 文稿名.assets/ 同款）。
+AssetsSuffix 是一篇附件夹跟在文件基名后面的那一段：foo.md → foo_assets/。
 
 ### `BlockCode `
 
@@ -520,9 +578,15 @@ DraftsDirName 收「上次没存下来的那一版正文」。它在库根不在
 
 IndexName 是库根的索引文件名：只存形状（版本、文件夹、笔记挂接），不存正文。
 
+### `LegacyAssetsSuffix `
+
+LegacyAssetsSuffix 是更早一版 liubai 同款（foo.assets/）；仍认、仍跟着改名/回收。
+
 ### `MaxBacklinks `
 
 ### `MaxExportBase `
+
+### `MaxFolderImport `
 
 ### `MaxImageBytes `
 
@@ -544,6 +608,12 @@ NoteLinkScheme 指向库里那一篇（后面是 ID，十六进制，不需要�
 
 NotesDirName 是正文目录的段名，也是 External 的第一段（checkExternalPath 认它）。
 
+### `PDFPaperA4 `
+
+### `PDFPaperA5 `
+
+### `PDFPaperLetter `
+
 ### `SameFolder `
 
 ### `ScrollSideEditor `
@@ -551,6 +621,10 @@ NotesDirName 是正文目录的段名，也是 External 的第一段（checkExte
 ### `ScrollSideNone ScrollSide`
 
 ### `ScrollSidePreview `
+
+### `SharedAssetsDirName `
+
+SharedAssetsDirName 是短暂用过的同层共享夹名（assets/）；扫描跳过，搬家时按引用拷。
 
 ### `TrashDirName `
 

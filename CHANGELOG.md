@@ -35,22 +35,24 @@
 
 ### 新增
 
-- **`notebook` 笔记本窗口与编辑层包**：接着 `notes` 往上收的那一层——把住在
-  `tmai-iotgo-modbus/internal/app` 的笔记本界面（那一扇窗口、块级编辑器、格式工具条与
-  斜杠菜单、表格与图片、双链替身、大纲树、拖放、导出、更新说明种子）整包上收，六个宿主仓
-  共用一份而不再各抄一遍。公开面为 `New(Options) *Book` 与 `(*Book).ShowNotebook()`，外加
-  `View`/`KV`/`Level`/`RefHooks` 与三把存储键 `KeyGlobalNote`/`KeyLegacyLibrary`/
-  `KeySeededRelease`（字面串与旧版逐字相同，老配置读回还是同一条记录）。库不建词条表：
-  文案走 `Options.Text/Textf/Count/Ago`，本地存储走 `Options.KV`，日志走 `Options.Log`，
-  域内那两式链接走 `Options.Refs` 的四个钩子（Resolve/CodeLink/Open/Preview）——话怎么说、
-  跳到哪一页仍归宿主，本包只管画与记账；连视图偏好也交给 `Options.LoadView/SaveView`，
-  因为「怎么看」是宿主 settings 里那一条。定在第 7 层（shell 之下、examples 之上）：
-  它要开窗、要表格与弹层，而 `registry_gen.go` 会把每个有导出件的包 import 进
-  examples/demo，demo 因此升到第 8 层。正文按「契约、视图、状态、草稿、库操作、编辑、树、
-  窗口」分文件守每文件 < 500 行的规矩；窗口内容包在 `ui.DynamicOn(Options.Rev.Get, …)`
-  里，宿主必须传应用级那个重装配信号，否则切换主题推不动正文。正文行距另留一格
-  `Options.EditorLineHeight`（留 0 即用内核默认的 1.5）：各支侧栏标签自己的字号不同，
-  同一个倍数摆出来的松紧不是一回事，本包不替宿主拿这个主意。
+- **`kit.Hold` / `kit.TrackOpen` / `kit.Busy`（`appkit.Hold` 门面）**：宿主把整页包在
+  `ui.DynamicOn(rev)` 里、通信口又在推 rev 时，下拉/菜单弹层会随旧作用域拆掉再建，
+  看着就是「点开不停闪烁」。`Ident` 只保住开合状态，挡不住层的拆建。现在
+  `choice.Select`（含 Dropdown / TreeDropdown / GroupedDropdown / MultiDropdown）、
+  `overlay.hostOpen`（菜单/对话框/浮层共用）、侧栏 `side`、以及 `button.DropdownButton`、
+  `navigation` 弹层、`feedback.Beacon`、`geo.RegionSelect`、`data` 行菜单、
+  `form.HelpPopover`、`datetime.DateRangePicker`、`color.ColorPicker`/`ColorWell`、
+  `input.MentionInput`、`account`/`desktop`/`shop`/`media`/`motion`/`marketing`/
+  `social`/`typography.Footnote`/`content.VersionSelect` 等在造出 open 时 `TrackOpen`；
+  宿主把 key 写成 `ui.DynamicOn(kit.Hold(rev.Get), …)`：弹层开着时 Memo 认为 key
+  没变，整页不重装；合上后再把挡着期间积下的那一格补上。不改 MyGo，也不改 Select
+  的导出签名。`notebook` 块菜单（`MenuBase`）与 `button.PopoverMenuButton` 等拿不到
+  可与装配同步的 open、或开合在装配体外置位的，不登记 TrackOpen，避免 Hold 冻住后
+  菜单仍按旧状态装配。
+- **`data.GridTableOptions.Columns`**：把内核的 `Columns(*ui.Signal[ui.TableLayout])` 透出给宿主。
+  内核每轮装配都重建 tableCore，拖出来的列序与列宽只有存在这份 signal 里才跨帧活下来；不传的表
+  松手那一帧就回到声明值，看着像「拖了没反应」。宿主想落盘就在自己的 Effect 里读它（内核按列 ID
+  记录，只在用户松手那一回写一次）。不传仍照旧工作，调用点无需改动。
 
 - **`notes` 笔记本真本与算式包**：把原本六个宿主仓各存一份、靠 `notes.sum` 与
   `drift_test.go` 手工对账的 `internal/notes` 上收到库。公开面照旧：`Library`/`Note`/
@@ -62,20 +64,27 @@
   别人的笔记」的风险。源文件按本仓「每文件 < 500 行」的规矩从 13 个拆成 29 个
   （测试 15 拆 18），函数与字段一名不改；`drift_test.go` 是仓内对账用的，不随包上收。
   宿主接线后可删掉自己的 `internal/notes`、`notes.sum` 与 `make notes-check`/`sync-notes`
-  那条通道；界面层（窗口、编辑器、渲染）见上面的 `notebook` 包。
+  那条通道；界面层（窗口、编辑器、渲染）另有一个 `notebook` 包在拆。
 
 - **`software` 软件分享货架包**：把原本住在 `tmai-iotgo-modbus` 里的「平台软件
   展示 + 下载 + 安装」整页上收到库，六个宿主仓共用一份。公开面为
   `New(Options) *Shelf` / `(*Shelf).Page()` / `(*Shelf).Take()`，外加
-  `ParseApps`/`ParseCatalog`/`SafeName`/`Fetch`/`VerifySHA256` 等纯函数。库不做
-  的事一律注入：发布服务的会话与三次 HTTP 往返走 `Cloud` 接口，工作线程回主
-  线程走 `Post`，落包目录走 `PackagesDir`（库不引 xdg 依赖），取字节的唯一可信
+  `ParseApps`/`ParseCatalog`/`SafeName`/`Fetch`/`VerifySHA256` 等纯函数，与只读访问器
+  `Loading()`/`Releases()`/`Held()`（宿主的帧测试与接线测试要用，不必猜内部状态）。
+  库不做
+  的事一律注入：发布服务的会话与三次 HTTP 往返走 `Cloud` 接口——本包同时给出
+  `NewPortal(PortalOptions)`，它就是把 `Cloud` 那四个问题直接打到平台 upgrade 服务上
+  的实现，会话以 `Token func() string` 在发出的那一刻取用、库自身不持有凭据，六桌共用
+  这一份而不再各写一遍；`Origin(raw)` 把更新端点截成服务自己的源，与取字节时的同源比对
+  同一套截法。工作线程回主线程走 `Post`，落包目录走 `PackagesDir`（库不引 xdg 依赖），取字节的唯一可信
   地址走 `Service`，界面文案走 `Words`（默认英文，宿主传 `T()` 覆盖），日志走
   `Logf`，把包交给系统运行与在文件夹里显示走 `Launch`/`Reveal`（不传则退到
   `mygo.Shell`，宿主测试可递一个假的进去）。开窗、标题、主题与 toast 仍归宿主：
   本包定在第 5 层，够不到 `shell`。
   货架为左右分栏（左软件列表、右版本流），发布说明默认折叠三行可展开，本机
-  平台高亮描边；Download 只落包，Install 落包后交给系统运行。
+  平台高亮描边；Download 只落包，Install 落包后交给系统运行。两栏的滚动位置由
+  `ui.NewScrollState()` 造而不是取零值——零值的 `ScrollState` 里那两个响应式 signal
+  是 nil，第二帧一 `TrackScroll` 就崩。
 
 - **控件统一度量源**（`theme/control.go`）：`ControlPadY`/`ControlPadX`/
   `ControlMinHeight`/`ControlGap` 四档，把按钮、输入框、下拉触发框的内衬、最小高
@@ -140,8 +149,37 @@
   `bracketright`/`backslash`）：表里缺一个名字不报错，只是 `Binding` 解析不出来，于是
   绑到那个键上的动作既不听键也不画键帽。宿主的录制器把这些键都提供给用户，`Format`
   现在也拼得回同一个名字。
+- **`data.GridTableOptions.KeepBars`**：让网格的横竖滚动条常驻。内核默认只在指针悬停
+  在滚动容器上时才显形，于是「这张表还能横向滚」这件事根本看不见——被裁掉的最后一列
+  读起来就像表只有这么宽。宿主想要条一直留着的，传这一个开关即可，不必再摸 frame 里面
+  那件 list（`GridTable` 返回的是 frame root，内层够不着）。默认零值不变，仍旧悬停显形。
+- **`input.IntegerFieldOptions.NoLabel`**：不画框上方那一行字段名。`label` 仍然是件与
+  两颗箭头的无障碍名，只是不再占一行——工具条那种一行摆完的格子靠它上到同一条脸高
+  （原先无论宿主多挤，字段名都要再画一行，整条被撑成两行）。默认零值不变，照旧显示。
 
 ### 修复
+
+- **`input` 的四件数字格在宿主重装配之间保住「还没落回字段的那几个字」**：`IntegerField`、
+  `PortField`、`PercentField`、`NumberInput` 旧版在装配体里用 `ui.NewSignal` 按字段当时的值播种框内
+  文本，于是宿主把整页包在 `ui.DynamicOn(rev)` 里、每敲一键推一次 key 时，刚删空的那一格会在下一帧
+  长回旧数字——那个人人都会的「全删了重打」就变成了「删不动」（宿主侧只能拿「存盘但不推 rev」绕开）。
+  现在四件把文本交给包内的 `keepDraft`：按**绑定的那个地址**（`*int`/`*float64`/`*ui.Signal[float64]`，
+  不是能重名也能改的 label）记一格未提交的草稿，只在字段没动过时才还回去（宿主从别处写了新值，那一句
+  得盖过上一个人敲坏了一半的草稿），文本与字段对上、失焦回读、或件真的走掉都销掉条目，不留长命缓存。
+  登记必须跟在写文本的那个回调里线性跑完，不能用 `ui.Watch` 盯着信号记：MyGo 的事件回调是 batched 的，
+  一个键下去「文本变了」与「宿主推了 key」都只记上、返场才一起跑，而 key 那个效果排在件之前（它比件更早
+  登记），草稿就随旧树一起没了。跨装配先建新后拆旧，靠 epoch 分得清「同一格又画了一遍」还是「页面真走掉
+  了」，与 `kit.TrackOpen` 同一手法。焦点本就跨得过重装（实测 `TextInputActive` 仍为真），库只补文本这一层；
+  `NumberField`/`QuantityInput` 不可键入、`TextField` 一族文本恒等于值，都没有这一病，未动。导出签名不变。
+
+- **`input` 绑定宿主指针的控件不再只听单向**：`input.TextInput(&s, …)`、`input.Switch(&b, …)`
+  这一族把宿主字段绑上去的控件，旧桥只有「编辑落回 `*T`」那一半——应用从外部写那根指针
+  （取色器写回一串色号、重置按钮清空草稿、宿主自己改状态）时控件读不到。MyGo 1.0 的视图
+  只装配一轮，那一格没有重装就一直停在装配时刻的旧值，看着像「选了颜色没返回到显示区」。
+  现把 `ptrString`/`ptrBool`/`ptrInt`/`ptrFloat64` 收成同一个带反向轮询的 `ptrValue[T comparable]`，
+  与 `form.ptrValue`、`data.host` 早就有的那座桥同一条：`kit.EveryTick` 把指针上的外写搬进信号,
+  `last` 守卫保证自己刚写回的那次不会反过来顶掉用户正在打的字，`alive` 加 `OnCleanup` 让组件
+  卸载即停轮询。导出签名不变，包内五十余处调用点一字不改即受益。
 
 - **`layout.TriPane` 在右面板合着时不再让右侧工具条脱离窗口缘**：旧实现于装配那一刻把中栏
   钉成「窗口宽 − 条宽 − 左栏宽」的 DIP 数，并把这个数同时当成 `FirstMin`。MyGo 的
@@ -155,8 +193,23 @@
   `TriPaneOptions.CenterSize` 的文档补写了这一条例外。宿主侧「面板合着时不要按剩余反推面板宽」
   仍要自己守卫——那是各 app 仓 `OnChange` 里的事，库不替它记账。
 
+- **认得自己的下拉不再「点开一闪就关」**：宿主把整页包在 `ui.DynamicOn` 里重装配时（串口那台
+  机器连着端口每半秒推一格 rev），`choice.Select` 自己造的 `open` 随旧作用域一起没了，下一趟
+  新建的是根关着的信号，操作员还没点选项弹层就合上；带过滤框的那一档还把已敲的字洗成空的。
+  现加 `SelectOptions.Ident`：给了身份的下拉把开合与过滤词记在窗口上（`choice/keep.go`），每趟
+  装配领一个号作凭据——MyGo 重装配先建新、后拆旧（`ui/flow.go` 的 `dynamic.run`），新趟已把号接走，
+  旧趟的清理就不清记忆；页面真走掉（换页、关窗）没人接手，回来时弹层不自己张开。信号仍旧每趟
+  新建而不是复用上一趟那根，因为 MyGo 关层时会往它拿到那根写 `false`（`ui/bases_popup.go` 的
+  `newPopup`），这一笔比新层建起更晚，共用一根会把刚睁开的弹层合掉。`appkit.Choose*` 四个门面把
+  本来就收到的 `key` 直接当身份传下去，宿主调用点一字不改；`ChooseOptions.Open`/`SelectOptions.Open`
+  语义不变（宿主拿着自己那份时库就不再另记），只构建一次的视图不传 `Ident` 也照旧。
+
 ### 优化
 
+- **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
+  箭头上听点击，表单里用键盘调不动数；现与 `QuantityInput` 走同一份 `wireStepper` 接线，
+  并按 `Step` 走而不是走一格（`step` 不只有 1）。纵向内衬同时由手写的 `Space(2)` 改取
+  `theme.ControlPadY()`，于是 `NoLabel` 的那张脸与同一排的按钮、下拉落在同一条上下线上。
 - **工具条「脸等高」立成契约**（`components/faces_test.go`）：无边框按钮补回
   1 DIP 边框槽，使 `Button`/`TextInput`/`ChooseFixed`/`IconButton` 落在同一行高。
 - `shell` 侧栏品牌图标与文字间加间距；`components.NavItem` 加滑动胶囊动画并移除
@@ -178,6 +231,9 @@
   在 `Spacing` 4/6/8 下仍同行等高、dense 仍更矮，锁住「走 `theme.ControlPadY` 才能随密度整排收放」。
   经此发现 `button.IconButton` 的方格是定长 `Space(8)`（仅在默认密度与文字线对齐，非由线盒导出），
   故不随密度同速收放——属已知设计取舍，跨密度对齐只在默认档断言。
+- `appkit/faces_test.go` 把 `input.IntegerField`（`NoLabel`）加进那一排脸：同一行摆完的
+  整数框与按钮/输入框/下拉同高，且随 `Spacing` 4/6/8 一起缩放——谁把字段名那一行画回来、
+  或把手写的内衬换成档值，这里就先红。
 - `internal/archtest` 新增 face 内衬守卫，双向夹住「脸必须走单一源」：
   正向按文件守——`button`/`input`/`choice` 三个已知触发脸文件必须引用 `theme.ControlPadY`，
   谁换回裸 `t.Space` 即失败；负向 AST 扫——纯控件包（`button`/`input`/`components`，只住脸不住

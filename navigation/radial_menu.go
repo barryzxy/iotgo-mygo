@@ -64,6 +64,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 	size := 2*o.Radius + radialMenuTool
 	holder := ui.Box().Style(style.Width(size), style.Height(size)).Role(ui.RoleGroup).Label("Tool fan")
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	selected := ui.NewSignal(-1)
 	cx, cy := size/2, size/2
 	n := len(items)

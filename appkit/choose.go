@@ -39,9 +39,10 @@ func ChooseSearchFixed[T comparable](key, label string, width float32, selected 
 // ChooseOptions 是宿主带进来、跨一次重装配仍然有效的东西。
 //
 // Open 让宿主持有弹层的开合：1.0 的视图重建一次，库件自己造的 open 就跟着旧树
-// 一起没了，操作员还没选，弹层已经合上；改成宿主给的信号，重建之后还是开着，
-// 宿主也因此看得见「有没有弹层开着」。留 nil 则库自己造一个，只构建一次的画面
-// 用不着它。
+// 一起没了，操作员还没选，弹层已经合上；宿主给了信号，重建之后还是开着，也因此
+// 看得见「有没有弹层开着」。不给也行——门面本来就把 key 交给了库，库会拿它当身份
+// 自己记住开合（见 choice.SelectOptions.Ident），两种记法都留着是因为宿主往往真的
+// 需要那个可见的状态。
 //
 // Words 是过滤弹层里那两句可以换掉的话，只有 ChooseSearch* 画它们。
 type ChooseOptions struct {
@@ -62,6 +63,11 @@ type ChooseWords struct {
 //
 // 宽度为 0 时交还给 Select 的自适应；过滤、占位与空态文案都由 Select 处理，
 // 宿主层不再自己画一套 popup，避免出现两种下拉外观。
+//
+// key 同时交给 Select 做身份（Ident）：宿主把整页包在 ui.DynamicOn 里重装配时，
+// 每半秒一格 rev 就把刚点开的弹层连同它自己的信号一起拆掉，操作员看到的是
+// 「点开一闪就关」。key 在同一个父容器里必须唯一是 MyGo 的规矩，这里再要求它
+// 在同一扇窗口里唯一——两个同 key 的下拉同时挂着会共用一个弹层。
 func chooseBox[T comparable](key, label string, width float32, search bool, selected *T, values []T, text func(T) string, onChange func(T), o ChooseOptions) ui.Element {
 	return choice.Select(label, choice.SelectOptions[T]{
 		Items:       values,
@@ -72,6 +78,7 @@ func chooseBox[T comparable](key, label string, width float32, search bool, sele
 		Placeholder: o.Words.Placeholder,
 		Empty:       o.Words.Empty,
 		Open:        o.Open,
+		Ident:       key,
 		Changed: func(v T) {
 			if onChange != nil {
 				onChange(v)

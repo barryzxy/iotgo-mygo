@@ -47,6 +47,7 @@ func OrgSwitcher(orgs []Org, current *string, o OrgSwitcherOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	// current 镜像成信号：选新组织后 trigger 的 logo 与名字跟着换。
 	cur := ptrString(current)
 	root.Children(func() {

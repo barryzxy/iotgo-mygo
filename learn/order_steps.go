@@ -75,9 +75,11 @@ func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Eleme
 						}
 						move(d.from, i)
 					})
-					ink := style.Palette.Border
+					// 从主题读而不是 style.Palette：下面要把这一色混向强调色，而
+					// Color.Mix 把 palette 符号色当黑色参与混合。
+					ink := t.Border
 					if good {
-						ink = style.Palette.Success
+						ink = t.Success
 					}
 					row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
 						return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get())).Mix(t.Accent.Alpha(0.12), unit(over.Get()))

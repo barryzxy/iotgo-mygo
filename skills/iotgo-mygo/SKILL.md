@@ -46,7 +46,7 @@ replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo
 - [brand](../../docs/api/brand.md) — 彩色服务商 logo。`Has` / `Get` / `Lookup` / `Names`。svg 默认为空，缺了就回退到线标。
 - [flag](../../docs/api/flag.md) — 国旗与国家元数据。`Get` / `Lookup` / `CodeByName` / `Countries`。
 - [sound](../../docs/api/sound.md) — 提示音。`Play` 按 cue 播放，`SetEnabled` / `SetVolume` 由宿主控制。
-- [kit](../../docs/api/kit.md) — 跨包小件。`Click` / `WhenMoved` 管一次性反馈，`Press` / `Lift` / `Arrive` 管姿态，`Muted` 管次要文字。
+- [kit](../../docs/api/kit.md) — 跨包小件。`Click` / `WhenMoved` 管一次性反馈，`Press` / `Lift` / `Arrive` 管姿态，`Muted` 管次要文字。整页 `DynamicOn(rev)` 且通信在推 rev 时用 `Hold(rev.Get)` 挡弹层闪烁。
 - [hotkey](../../docs/api/hotkey.md) — 键串解析与键帽。`Binding` / `Format` / `Caps` / `Tip`。窗口级登记用 `Bindings`，根视图只 `Dispatch` 一次。
 
 ### 版式与文字

@@ -51,6 +51,7 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 	t := ui.Untrack(ui.Current().Theme)
 	state := ptrString(selected)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	sel := ui.SelectBaseOpen(state, open)
 	root := trigger(sel.Trigger.Label(label), open, 0, func() {
 		ui.Text(state).Style(s.SingleLine(true))

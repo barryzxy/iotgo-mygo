@@ -36,8 +36,12 @@ const (
 	// notes/ 里点开头的文件（恢复副本不该变成新的一篇），以及它在文件管理器里
 	// 排在正经笔记后面，不会混进「我写过的东西」。
 	recoveryPrefix = ".recovery-"
-	// AssetsSuffix 是附件夹跟在文件名后面的那一段（liubai 的 文稿名.assets/ 同款）。
-	AssetsSuffix = ".assets"
+	// AssetsSuffix 是一篇附件夹跟在文件基名后面的那一段：foo.md → foo_assets/。
+	AssetsSuffix = "_assets"
+	// LegacyAssetsSuffix 是更早一版 liubai 同款（foo.assets/）；仍认、仍跟着改名/回收。
+	LegacyAssetsSuffix = ".assets"
+	// SharedAssetsDirName 是短暂用过的同层共享夹名（assets/）；扫描跳过，搬家时按引用拷。
+	SharedAssetsDirName = "assets"
 	// DraftsDirName 收「上次没存下来的那一版正文」。它在库根不在 notes/，而且点开头的
 	// 目录孤儿扫描根本不钻（见 skipScanDir），所以草稿不会被误收成一整篇新笔记。
 	DraftsDirName = ".drafts"
@@ -150,17 +154,22 @@ func ExternalRel(l Layout, title, id string) string {
 	return l.DirRel() + "/" + NoteFileName(title, id)
 }
 
-// AssetsDirRel 是一篇的附件夹在库根下的相对路径。与上一式同一个 DirRel：图和文
-// 永远平级同名，这是 rewriteAssetRefs 敢只换基名的前提。
+// AssetsDirRel 是一篇附件夹在库根下的相对路径。与 .md 同名平级（foo.md → foo_assets/），
+// 改标题时夹跟着改名，正文里的引用前缀一并换（见 rewriteAssetRefs）。
 func AssetsDirRel(l Layout, title, id string) string {
 	return l.DirRel() + "/" + assetsBase(NoteFileName(title, id))
 }
 
-// assetsBase 是附件夹的基名：与 .md 同名去尾。同源派生是那条「改标题重命名 .md 时
-// 附件夹跟着改名，而正文里的引用串一个字都不动」的前提——两个名字必须永远只差一个
-// 后缀，测试盯住这条。
+// assetsBase 是附件夹的基名：与 .md 同名去尾再加 AssetsSuffix。
 func assetsBase(name string) string {
 	return strings.TrimSuffix(name, ".md") + AssetsSuffix
+}
+
+// skipAssetDir 认 notes/ 下面不该当正文层钻的附件目录：*_assets、旧 *.assets、共享 assets/。
+func skipAssetDir(name string) bool {
+	return name == SharedAssetsDirName ||
+		strings.HasSuffix(name, AssetsSuffix) ||
+		strings.HasSuffix(name, LegacyAssetsSuffix)
 }
 
 // partitionOf 取一篇站在 notes/ 下面那个分区名。
@@ -200,8 +209,8 @@ func partitionOf(external, chain, tagged, current string) string {
 //
 // 只认「洗不动」的名字（segSafe 原样往返）：分区名两头都走 segSafe（写出去是
 // Layout.DirRel，读回来是 partitionOf），名字带非法字符的目录是外来手笔，两头都
-// 对不上号，画进树里只会多出一档永远挂不上篇的空位。点开头与 *.assets 照扫描那套
-// 跳过（skipScanDir）：那不是分区，是恢复副本与附件夹的地盘。
+// 对不上号，画进树里只会多出一档永远挂不上篇的空位。点开头与附件夹照扫描那套跳过
+// （skipScanDir）：那不是分区，是恢复副本与 *_assets / *.assets / assets/ 的地盘。
 func DiskPartitions(root string) []string {
 	if root == "" {
 		return nil

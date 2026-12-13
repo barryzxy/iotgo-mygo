@@ -66,6 +66,9 @@ func (nw *Window) blockMenu(st *editor.State, blocks []notes.Block) {
 		has = false
 	}
 	open := nw.blockOpenSig()
+	// 不 TrackOpen：行号槽在装配体外 Set(true) 再 redraw，若登记进 Busy，
+	// Hold 会冻住这一格，菜单仍按旧 blockLine 装配，上移首块就成空操作。
+	// 笔记本推 rev 远没有通信口密，MenuBase 闪一下可接受。
 	if !has && open.Peek() {
 		// 没有可操作的块就把菜单关掉：从行号槽那一弹到画这一帧之间人可能已经按了
 		// Escape，而留一个空菜单只会让他以为这里还有块。写信号约到下一轮：装配体里
@@ -119,23 +122,46 @@ func (nw *Window) blockItems(m *ui.MenuParts, panel ui.Element, st *editor.State
 		})
 		return el
 	}
-	// 四项各自算好自己的区间再交给 OnClick：notes 那三个函数返回 (区间, 能不能做)，而 Go 不允许
-	// 把一个多值调用夹在别的实参后面。算不出来的那一个返回零值区间，blockApply 里「零区间
-	// 不动手」那一道判断正好接住——已经在最上一块还想上移，不该留下一笔空的撤销。
+	// 点击时再认块、再算区间：行号槽改 blockLine 后若 Hold 冻住了装配，闭包里的 b
+	// 仍是旧块（首块上移空操作）。blockOf 读的是此刻的 blockLine。
 	//
 	// 不再「谁改了正文就少画后面的」：1.0 里菜单一次装配完所有行，真按下去时菜单本就随之
 	// 收掉，那道顺序判断只会凭空抽掉后面的行。
 	body := st.Buffer.String()
-	upEdit, _ := notes.MoveBlock(nw.blocks, body, b, true)
-	row(m.Item(), "Move Block Up", "move-up").OnClick(func() { nw.blockApply(st, upEdit) })
-	downEdit, _ := notes.MoveBlock(nw.blocks, body, b, false)
-	row(m.Item(), "Move Block Down", "move-down").OnClick(func() { nw.blockApply(st, downEdit) })
-	dupEdit, _ := notes.DuplicateBlock(nw.blocks, body, b)
-	row(m.Item(), "Duplicate Block", "copy").OnClick(func() { nw.blockApply(st, dupEdit) })
-	delEdit, _ := notes.DeleteBlock(nw.blocks, body, b)
+	row(m.Item(), "Move Block Up", "move-up").OnClick(func() {
+		cur, ok := nw.blockOf(st, nw.blocks)
+		if !ok {
+			return
+		}
+		edit, _ := notes.MoveBlock(nw.blocks, st.Buffer.String(), cur, true)
+		nw.blockApply(st, edit)
+	})
+	row(m.Item(), "Move Block Down", "move-down").OnClick(func() {
+		cur, ok := nw.blockOf(st, nw.blocks)
+		if !ok {
+			return
+		}
+		edit, _ := notes.MoveBlock(nw.blocks, st.Buffer.String(), cur, false)
+		nw.blockApply(st, edit)
+	})
+	row(m.Item(), "Duplicate Block", "copy").OnClick(func() {
+		cur, ok := nw.blockOf(st, nw.blocks)
+		if !ok {
+			return
+		}
+		edit, _ := notes.DuplicateBlock(nw.blocks, st.Buffer.String(), cur)
+		nw.blockApply(st, edit)
+	})
 	del := row(m.Item(), "Delete Block", "trash")
 	del.Style(style.Background(style.Palette.Danger.Alpha(0.10)), style.TextColor(style.Palette.Danger))
-	del.OnClick(func() { nw.blockApply(st, delEdit) })
+	del.OnClick(func() {
+		cur, ok := nw.blockOf(st, nw.blocks)
+		if !ok {
+			return
+		}
+		edit, _ := notes.DeleteBlock(nw.blocks, st.Buffer.String(), cur)
+		nw.blockApply(st, edit)
+	})
 	// 两条分隔线各带自己的 key：Divider 在内侧以同一个名字画线，同屏两次不给 key 就撞在
 	// 同一个身份上。
 	layout.Divider(layout.DividerOptions{}).Key("block-sep-act").Style(style.Margin(4, 0))

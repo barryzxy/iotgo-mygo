@@ -187,6 +187,7 @@ func primary(label string, tone, ink s.Color) ui.Element {
 func side(root ui.Element, open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func(), onDismiss func()) *leaving {
 	openSig := ptrBool(open)
 	bindOpen(root, open, openSig)
+	kit.TrackOpen(openSig)
 	answered := ui.NewSignal(false)
 	dismiss := func() { openSig.Set(false) }
 	ui.Show(openSig, func() {

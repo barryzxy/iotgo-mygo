@@ -39,6 +39,7 @@ func AccountMenu(name, email string, items []MenuItem, chosen *string, o Account
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Role(ui.RoleGroup)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	root.Children(func() {
 		trigger := kit.Press(ui.ButtonBase().Label(o.Label).Style(s.Padding(t.Space(0.75)), s.Radius(999)).Expanded(open))
 		triggerHot := wireHover(trigger)

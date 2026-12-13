@@ -28,6 +28,11 @@ import (
 // because that keeps the parsing in one place - ParseApps and ParseCatalog - and
 // a mirror of each wire struct in the host would be two lists of fields to keep
 // in step.
+//
+// A host whose service is this platform's upgrade server does not have to write
+// the four methods: NewPortal answers Cloud against a base address, a logged-in
+// check and a token it is handed at the moment of sending. The interface stays the
+// seam so a host with another kind of service - or a test - can still bring its own.
 type Cloud interface {
 	// IsLoggedIn says whether there is a session to offer for a package the
 	// service guards. The reads work either way; a download does not.

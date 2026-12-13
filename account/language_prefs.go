@@ -53,6 +53,7 @@ func picker(caption, mark string, choices []string, value *ui.Signal[string], ch
 	t := ui.Untrack(c.Theme)
 	col := ui.Column().Style(s.Width(s.Fill))
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	col.Children(func() {
 		var trigger ui.Element
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {

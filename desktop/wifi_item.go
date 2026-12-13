@@ -45,6 +45,7 @@ func WifiItem(networks []Network, current *string, o WifiItemOptions) ui.Element
 	root := ui.Column().Style(s.Align(s.Start)).Role(ui.RoleGroup)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	root.Children(func() {
 		trigger := kit.Press(ui.ButtonBase().Label(o.Label).Role(ui.RoleMenuButton).Expanded(open.Get).Style(s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)))
 		triggerHot := kit.

@@ -1,6 +1,7 @@
 package notes
 
 import (
+	"errors"
 	"os"
 	"path"
 	"path/filepath"
@@ -14,9 +15,11 @@ import (
 	_ "golang.org/x/image/webp"
 )
 
-// renameNoteFile 改标题时把 .md 与其附件夹一起挪过去。目标已经存在时不当失败：
-// 那只能是一轮崩溃留下的同名文件，覆盖它与我们要写的这一版不一致，由恢复副本兼。
-func renameNoteFile(root, fromRel, toRel string) error {
+// renameNoteFile 改标题时把 .md 与其 *_assets（及旧 *.assets）附件夹一起挪过去；换目录时
+// 再把正文里仍指向共享 assets/ 的图按引用拷过去。body 用内存里这一版——改名发生在写盘
+// 之前，盘上那份往往还没带上刚插的图引用。目标已经存在时不当失败：那只能是一轮崩溃
+// 留下的同名文件，覆盖它与我们要写的这一版不一致，由恢复副本兼。
+func renameNoteFile(root, fromRel, toRel, body string) error {
 	src, dst := absUnder(root, fromRel), absUnder(root, toRel)
 	if _, err := os.Stat(src); err != nil {
 		return nil // 本来就不在（盘上被删了）：写新路径时会一并建出来
@@ -27,28 +30,85 @@ func renameNoteFile(root, fromRel, toRel string) error {
 	if err := os.Rename(src, dst); err != nil {
 		return err
 	}
-	fromAssets := strings.TrimSuffix(src, ".md") + AssetsSuffix
-	toAssets := strings.TrimSuffix(dst, ".md") + AssetsSuffix
-	if _, err := os.Stat(fromAssets); err == nil {
-		if err := os.Rename(fromAssets, toAssets); err != nil {
-			return err
+	for _, suf := range []string{AssetsSuffix, LegacyAssetsSuffix} {
+		fromAssets := strings.TrimSuffix(src, ".md") + suf
+		toAssets := strings.TrimSuffix(dst, ".md") + suf
+		if _, err := os.Stat(fromAssets); err == nil {
+			if err := os.Rename(fromAssets, toAssets); err != nil {
+				return err
+			}
 		}
+	}
+	if filepath.Dir(src) != filepath.Dir(dst) {
+		copySharedAssetsBeside(src, dst, body)
 	}
 	return nil
 }
 
-// rewriteAssetRefs 把正文里那一段附件目录前缀换成新的。
+// copySharedAssetsBeside 把旧位置共享 assets/ 里这篇正文还指着的图拷到新位置（短暂用过
+// 的同层夹）。源夹留下——同层别的篇可能还在用。
+func copySharedAssetsBeside(srcMD, dstMD, body string) {
+	if body == "" {
+		raw, err := os.ReadFile(dstMD)
+		if err != nil {
+			return
+		}
+		body = string(raw)
+	}
+	fromDir, toDir := filepath.Dir(srcMD), filepath.Dir(dstMD)
+	for _, ref := range sharedAssetRefs(body) {
+		from := filepath.Join(fromDir, filepath.FromSlash(ref))
+		to := filepath.Join(toDir, filepath.FromSlash(ref))
+		if _, err := os.Stat(from); err != nil {
+			continue
+		}
+		_ = copyFile(from, to)
+	}
+}
+
+// sharedAssetRefs 抽出正文里指向共享 assets/ 的相对路径（去重、保序）。
+func sharedAssetRefs(body string) []string {
+	prefix := SharedAssetsDirName + "/"
+	var out []string
+	seen := map[string]bool{}
+	rest := body
+	for {
+		i := strings.Index(rest, prefix)
+		if i < 0 {
+			return out
+		}
+		if i == 0 || rest[i-1] != '(' {
+			rest = rest[i+len(prefix):]
+			continue
+		}
+		end := strings.IndexAny(rest[i:], ")\n \t\"'")
+		if end < 0 {
+			return out
+		}
+		ref := rest[i : i+end]
+		if !seen[ref] {
+			seen[ref] = true
+			out = append(out, ref)
+		}
+		rest = rest[i+end:]
+	}
+}
+
+// rewriteAssetRefs 把正文里那一段附件目录前缀换成新的（*_assets 与旧 *.assets）。
 //
-// 为什么需要这一步：附件夹与 .md 同名平级（liubai 的布局），所以上面那次 os.Rename
-// 之后，正文里每一张图的引用都指向一个已经不存在的目录名。不重写就是改一次标题、
-// 全篇图片碎掉——「目录名与文件基名同源派生」买来的那份自包含，代价就是改名要一起动。
+// 附件夹与 .md 同名平级，os.Rename 之后引用必然指向旧目录名；不重写就是改一次标题、
+// 全篇图片碎掉。
 func rewriteAssetRefs(body, fromRel, toRel string) string {
-	old := strings.TrimSuffix(path.Base(fromRel), ".md") + AssetsSuffix
-	fresh := strings.TrimSuffix(path.Base(toRel), ".md") + AssetsSuffix
-	if old == "" || fresh == "" || old == fresh {
+	baseFrom := strings.TrimSuffix(path.Base(fromRel), ".md")
+	baseTo := strings.TrimSuffix(path.Base(toRel), ".md")
+	if baseFrom == "" || baseTo == "" || baseFrom == baseTo {
 		return body
 	}
-	return strings.ReplaceAll(body, old+"/", fresh+"/")
+	for _, suf := range []string{AssetsSuffix, LegacyAssetsSuffix} {
+		old, fresh := baseFrom+suf, baseTo+suf
+		body = strings.ReplaceAll(body, old+"/", fresh+"/")
+	}
+	return body
 }
 
 // fileStamp 是恢复副本名字里的时间：紧凑到没有分隔符的那一版。RFC3339 带冒号，
@@ -84,6 +144,9 @@ func relocateMoved(root string, base, next Library) (Library, []string, error) {
 	var readOnly []string
 	for i := range out.Notes {
 		n := &out.Notes[i]
+		if n.Origin != "" {
+			continue // mounted notes stay at their absolute Origin
+		}
 		old, had := base.NoteByID(n.ID)
 		if !had || n.External == "" || old.External == "" || old.External == n.External {
 			continue
@@ -95,7 +158,7 @@ func relocateMoved(root string, base, next Library) (Library, []string, error) {
 		}
 		// 老位置本来就没文件（人在盘上删了它）：renameNoteFile 直接回 nil，等新路径上
 		// 写出去，与 persistFiles 对缺文件的处理一致。
-		if err := renameNoteFile(root, old.External, n.External); err != nil {
+		if err := renameNoteFile(root, old.External, n.External, n.Body); err != nil {
 			return out, readOnly, err
 		}
 	}
@@ -110,6 +173,9 @@ func relocateMoved(root string, base, next Library) (Library, []string, error) {
 // 启动都白跑一趟全量提交，而那趟提交永远不会让这一问变成否。
 func needsRelocate(root string, l Library, app string) bool {
 	for _, n := range l.Notes {
+		if n.Origin != "" {
+			continue
+		}
 		want := ExternalRel(LayoutOf(l, app, n), n.Title, n.ID)
 		if n.External == want || fileIsReadOnly(root, n.External) {
 			continue
@@ -140,6 +206,50 @@ func persistFiles(root string, base Library, next Library, app string) (Library,
 	for i := range out.Notes {
 		n := &out.Notes[i]
 		old, had := base.NoteByID(n.ID)
+		if n.Origin != "" {
+			content := NoteMarkdown(n.Title, n.Body)
+			got, err := readOrigin(n.Origin)
+			if err != nil {
+				return out, conflicts, readOnly, err
+			}
+			if got.present && got.content == content {
+				n.Baseline = got.sum
+				continue
+			}
+			// 盘上那一份重新解析出来就是我们手上这一版：这一侧一个字没敲，外部也没动过，
+			// 那就别把文件重写成 NoteMarkdown 的规范形。「打开一个目录看看」不该变成「我的
+			// .md 被补了个 H1、行尾被换掉了」。挂载后的第一次保存尤其需要这一条——那时这一篇
+			// 还不在 base 里（had 为 false），下面那道冲突闸门根本轮不到它说话。
+			//
+			// 按解析结果而不是按字节比：外部编辑器换了标题行的井号间距、加了行尾空白，内容其实
+			// 没变，这种时候采纳盘上那一份（把 Baseline 挪过去）比坚持写回规范形诚实。
+			if got.present {
+				gotTitle, gotBody := parseNoteFile(got.content, n.Title)
+				if gotBody == n.Body && (gotTitle == "" || gotTitle == n.Title) {
+					n.Baseline = got.sum
+					continue
+				}
+			}
+			if had && old.Baseline != "" && !got.present && n.Body == "" {
+				continue
+			}
+			if originIsReadOnly(n.Origin) {
+				readOnly = append(readOnly, n.Origin)
+				continue
+			}
+			if had && got.present && got.sum != old.Baseline {
+				if err := writeOriginRecovery(n.Origin, got.content); err != nil {
+					return out, conflicts, readOnly, err
+				}
+				conflicts++
+			}
+			if err := os.WriteFile(n.Origin, []byte(content), 0o644); err != nil {
+				return out, conflicts, readOnly, err
+			}
+			n.Baseline = Hash(content)
+			n.External = ""
+			continue
+		}
 		want := ExternalRel(LayoutOf(next, app, *n), n.Title, n.ID)
 		if n.External == "" {
 			n.External = want
@@ -151,7 +261,7 @@ func persistFiles(root string, base Library, next Library, app string) (Library,
 				readOnly = append(readOnly, n.External)
 				continue
 			}
-			if err := renameNoteFile(root, n.External, want); err != nil {
+			if err := renameNoteFile(root, n.External, want, n.Body); err != nil {
 				return out, conflicts, readOnly, err
 			}
 			n.Body = rewriteAssetRefs(n.Body, n.External, want)
@@ -192,6 +302,33 @@ func persistFiles(root string, base Library, next Library, app string) (Library,
 	return out, conflicts, readOnly, nil
 }
 
+func readOrigin(abs string) (onDisk, error) {
+	raw, err := os.ReadFile(abs)
+	if errors.Is(err, os.ErrNotExist) {
+		return onDisk{}, nil
+	}
+	if err != nil {
+		return onDisk{}, err
+	}
+	content := string(raw)
+	return onDisk{content: content, sum: Hash(content), present: true}, nil
+}
+
+func originIsReadOnly(abs string) bool {
+	info, err := os.Stat(abs)
+	if err != nil {
+		return false
+	}
+	return info.Mode().Perm()&0200 == 0
+}
+
+func writeOriginRecovery(abs, content string) error {
+	dir := filepath.Dir(abs)
+	base := strings.TrimSuffix(filepath.Base(abs), filepath.Ext(abs))
+	name := recoveryPrefix + base + "-external-edit-" + fileStamp(time.Now()) + ".md"
+	return os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644)
+}
+
 // trashRemoved 把「基准里有、写出去的这份没了」的篇挑进 .trash/，返回挪不动的文件。
 //
 // 为什么按基准而不是一扫 notes/ 里的孤儿：孤儿扫描会把任何没被引用的 .md 当「用户新
@@ -208,6 +345,10 @@ func trashRemoved(root string, base Library, next Library, app string) []string 
 	var stuck []string
 	for _, n := range base.Notes {
 		if kept[n.ID] {
+			continue
+		}
+		if n.Origin != "" {
+			// Mounted notes: dropping from the index must not delete the user's file.
 			continue
 		}
 		rel := n.External

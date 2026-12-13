@@ -54,7 +54,7 @@ func TestNoteFileNameIsStable(t *testing.T) {
 	if got := titleFromName(odd); got != "同一句题" {
 		t.Errorf("尾巴砍不回标题：%q → %q", odd, got)
 	}
-	// 附件夹与 .md 只差一个后缀：改名那一步靠这一点把两边一起挪走。
+	// 旧附件夹与 .md 只差一个后缀：改名那一步靠这一点把两边一起挪走。
 	if got := assetsBase(name); got != "端口_清单-aabbccdd"+AssetsSuffix {
 		t.Errorf("附件夹基名与 .md 不同源：%q", got)
 	}
@@ -118,7 +118,7 @@ func TestTitleFromName(t *testing.T) {
 // TestCheckExternalPath 钉那条「不许走出库根」。这一段与 Validate 里那一条是同一件事，
 // 单独立一个用例是因为它挡的是磁盘动作（读、改名、进回收站），出错就是删邻居。
 func TestCheckExternalPath(t *testing.T) {
-	ok := []string{"", "notes/a.md", "notes/a-12345678.md", "notes/sub/a.md", "notes/a-12345678.assets/img.png"}
+	ok := []string{"", "notes/a.md", "notes/a-12345678.md", "notes/sub/a.md", "notes/a-12345678_assets/img.png"}
 	for _, rel := range ok {
 		if err := checkExternalPath(rel); err != nil {
 			t.Errorf("checkExternalPath(%q) 报错了：%v", rel, err)
@@ -218,7 +218,7 @@ func TestSaveImageContentAddressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(ref, "![](端口清单-aabbccdd.assets/img-") || !strings.HasSuffix(ref, ".png)") {
+	if !strings.HasPrefix(ref, "![](端口清单-aabbccdd"+AssetsSuffix+"/img-") || !strings.HasSuffix(ref, ".png)") {
 		t.Fatalf("引用串不对：%q", ref)
 	}
 	again, err := SaveImage(root, Library{}, "", "端口清单", "aabbccddeeff", data)
@@ -241,18 +241,36 @@ func TestSaveImageContentAddressed(t *testing.T) {
 	}
 }
 
-// TestRewriteAssetRefs 钉改名时正文那一段前缀跟着换。附件夹与 .md 同名平级，所以
-// os.Rename 之后引用必然指向一个不存在的目录名——不重写就是改一次标题、全篇图碎。
+// TestRewriteAssetRefs 钉改名时附件目录前缀跟着换（*_assets 与旧 *.assets）。
 func TestRewriteAssetRefs(t *testing.T) {
-	body := "看图：![a](端口清单-aabbccdd.assets/img-11223344.png)\n再来一张 ![b](别的-11223344.assets/img-99887766.png)"
+	body := "看图：![a](端口清单-aabbccdd" + AssetsSuffix + "/img-11223344.png)\n再来一张 ![b](别的-11223344" + AssetsSuffix + "/img-99887766.png)"
 	got := rewriteAssetRefs(body, "notes/端口清单-aabbccdd.md", "notes/机房清单-aabbccdd.md")
-	want := "看图：![a](机房清单-aabbccdd.assets/img-11223344.png)\n再来一张 ![b](别的-11223344.assets/img-99887766.png)"
+	want := "看图：![a](机房清单-aabbccdd" + AssetsSuffix + "/img-11223344.png)\n再来一张 ![b](别的-11223344" + AssetsSuffix + "/img-99887766.png)"
 	if got != want {
 		t.Fatalf("只该换这一篇自己的目录：\n got %q\nwant %q", got, want)
 	}
-	// 名字没变（只改了正文）时原样返回：不该因为一次 ReplaceAll 把正文里的字改了。
 	if same := rewriteAssetRefs(want, "notes/机房清单-aabbccdd.md", "notes/机房清单-aabbccdd.md"); same != want {
 		t.Fatalf("同名时不该动：%q", same)
+	}
+	legacy := "看图：![a](端口清单-aabbccdd" + LegacyAssetsSuffix + "/img-1.png)"
+	gotLegacy := rewriteAssetRefs(legacy, "notes/端口清单-aabbccdd.md", "notes/机房清单-aabbccdd.md")
+	wantLegacy := "看图：![a](机房清单-aabbccdd" + LegacyAssetsSuffix + "/img-1.png)"
+	if gotLegacy != wantLegacy {
+		t.Fatalf("旧 *.assets 也该跟着换：\n got %q\nwant %q", gotLegacy, wantLegacy)
+	}
+	shared := "看图：![a](assets/img-11223344.png)"
+	if got := rewriteAssetRefs(shared, "notes/a.md", "notes/b.md"); got != shared {
+		t.Fatalf("共享 assets/ 引用不该被改写：%q", got)
+	}
+}
+
+// TestSharedAssetRefs 钉正文里共享 assets/ 链接目标的抽取：只认括号里的，去重保序。
+func TestSharedAssetRefs(t *testing.T) {
+	body := "口说 assets/skip.png\n![a](assets/img-1.png) 再 ![b](assets/img-1.png) 与 ![c](assets/img-2.jpg)"
+	got := sharedAssetRefs(body)
+	want := []string{"assets/img-1.png", "assets/img-2.jpg"}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Fatalf("sharedAssetRefs = %v, want %v", got, want)
 	}
 }
 

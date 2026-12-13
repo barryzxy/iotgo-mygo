@@ -94,6 +94,32 @@ func TestChooseReportsChange(t *testing.T) {
 	}
 }
 
+// 门面把 key 一并交给库当身份，宿主整页重装配时刚点开的下拉才不会跟着旧树散架。
+// 回归的是串口那台机器：连着端口时每半秒推一格 rev 重来一遍工具条，操作员看到的是
+// 「点开一闪就关」。
+func TestChoosePopupStaysOpenOnRebuild(t *testing.T) {
+	sel := "one"
+	rev := ui.NewSignal(0)
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			ui.DynamicOn(rev.Get, func(int) {
+				ChooseFixed("port", "port", 120, &sel, []string{"one", "two", "three"}, nil, func(string) {}, ChooseOptions{})
+			})
+		})
+	}, 260, 260)
+	tt.Frame()
+	click(t, tt, "port")
+	if !tt.HasText("three") {
+		t.Fatalf("the popup never opened: %q", tt.Texts())
+	}
+	rev.Set(1)
+	tt.Frame()
+	if !tt.HasText("three") {
+		t.Errorf("the rebuild closed the popup: %q", tt.Texts())
+	}
+	quiet(t, tt)
+}
+
 // 页签门面把回调事件直通宿主：1.0 里返回的结构体在回调发生前就交出去了。
 func TestTabsResult(t *testing.T) {
 	selected, changed, closed, added := 0, false, -1, false

@@ -21,6 +21,7 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 	t := ui.Untrack(c.Theme)
 	root := ui.ButtonBase().Label(label)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	rev := ui.NewSignal(0)
 	root.OnClick(func() {
 		open.Set(!open.Get())

@@ -59,9 +59,11 @@ func Timesheet(hours []float64, o TimesheetOptions) ui.Element {
 		chart.Children(func() {
 			for i, value := range hours {
 				over := value > o.Target
-				ink := s.Palette.Accent
+				// 从主题读：下面要把这一色混向文本色，而 Color.Mix 把 palette
+				// 符号色当黑色参与混合，数字会黑成一片。
+				ink := t.Accent
 				if over {
-					ink = s.Palette.Warning
+					ink = t.Warning
 				}
 				ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Align(s.Center), s.Gap(t.Space(1))).Children(func() {
 					kit.Numeric(fmt.Sprintf("%.1f", value)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Height(t.Space(4)), s.TextColor(ink.Mix(t.Text, 0.4)))

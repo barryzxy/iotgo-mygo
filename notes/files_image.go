@@ -73,18 +73,19 @@ func bytesReader(data []byte) *strings.Reader {
 	return strings.NewReader(string(data)) // 只读头部，字符串拷贝在 20MB 上限内付得起
 }
 
-// ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md 所在的那
-// 一层目录，所以不管站多深都不用改写），dest 是库根下的完整相对路径。名字带内容哈希：
-// 同一张图在写一篇笔记时贴两遍只会落一份，而引用同名文件天然是「同一张」。
+// ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md：
+// 文件名_assets/img-….png），dest 是库根下的完整相对路径。名字带内容哈希：同一张图
+// 贴两遍只会落一份。
 func ImageRef(l Layout, title, id string, data []byte, ext string) (ref, dest string) {
 	name := NoteFileName(title, id)
 	sum := shortHash(string(data))
 	file := "img-" + sum[:8] + "." + ext
-	return assetsBase(name) + "/" + file, l.DirRel() + "/" + assetsBase(name) + "/" + file
+	dir := assetsBase(name)
+	return dir + "/" + file, l.DirRel() + "/" + dir + "/" + file
 }
 
-// SaveImage 落一张图并返回该插进正文的那一句引用。上限与尺寸在 SniffImage 里判，
-// 这里只负责写：内容寻址的名字意味着同一张图重复插入只多一次同内容写入，不多一份文件。
+// SaveImage 落一张图到这篇旁边的 文件名_assets/，并返回该插进正文的那一句引用。
+// 上限与尺寸在 SniffImage 里判；内容寻址的名字意味着同一张图重复插入只多一次同内容写入。
 //
 // 布局从库里那一篇推导（title 例外：它可能是草稿里刚改过、还没写回库的那一句），因为
 // 「图落在哪一层」必须与它的 .md 同一个目录，而 app 层只知道自己打开的是哪个 app——
@@ -100,8 +101,12 @@ func SaveImage(root string, lib Library, currentApp, title, id string, data []by
 	if err != nil {
 		return "", err
 	}
+	n, known := lib.NoteByID(id)
+	if known && n.Origin != "" {
+		return saveOriginImage(n.Origin, data, ext)
+	}
 	l := Layout{App: currentApp}
-	if n, ok := lib.NoteByID(id); ok {
+	if known {
 		l = LayoutOf(lib, currentApp, n)
 	}
 	// 只读的一篇不收新图：正文写不进去，那句引用就成了指向一个没人认领的文件的死链，
@@ -114,6 +119,26 @@ func SaveImage(root string, lib Library, currentApp, title, id string, data []by
 		return "", err
 	}
 	return "![](" + ref + ")", nil
+}
+
+// saveOriginImage 给挂载的那一篇把图落在它自己的 .md 旁边。正文里那一句引用是相对
+// .md 解析的（库内那一篇也是），而挂载的那一篇的 .md 在库外：图写进库里就等于插了一个
+// 死链，顺便在库里留一张再没人认领的图。夹子名用源文件自己的基名（mounted.md →
+// mounted_assets/），与它旁边本来就在的那一个合流，而不是另外开一个以标题命名的。
+//
+// 只读的一篇不收新图，与库内那一条同一个道理：正文写不回去，那句引用就是死链。
+func saveOriginImage(originMD string, data []byte, ext string) (string, error) {
+	if originIsReadOnly(originMD) {
+		return "", fmt.Errorf("%w: %s", ErrReadOnly, originMD)
+	}
+	sum := shortHash(string(data))
+	stem := strings.TrimSuffix(filepath.Base(originMD), filepath.Ext(originMD))
+	dir := stem + AssetsSuffix
+	file := "img-" + sum[:8] + "." + ext
+	if err := writeFileAtomicAt(filepath.Join(filepath.Dir(originMD), dir, file), data); err != nil {
+		return "", err
+	}
+	return "![](" + dir + "/" + file + ")", nil
 }
 
 // ------------------------------------------------------------------ 库与盘的对照

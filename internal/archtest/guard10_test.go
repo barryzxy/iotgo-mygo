@@ -157,12 +157,57 @@ func playsCue(body *ast.BlockStmt) bool {
 	return found
 }
 
+// paletteExpr 说这个表达式取的是不是 s.Palette 上的符号色。背在后面的 .Alpha/.Mix
+// 不改这件事——palette 引用一直留到绘制才解析。
+func paletteExpr(e ast.Expr) bool {
+	switch t := e.(type) {
+	case *ast.CallExpr:
+		return paletteExpr(t.Fun)
+	case *ast.SelectorExpr:
+		if name, ok := selPath(t); ok {
+			return strings.Contains(name, ".Palette.")
+		}
+		return paletteExpr(t.X)
+	}
+	return false
+}
+
 // checkSilent 守的是「能编译、但画面悄悄错了」的三类：style.Color 字面量（未导出
 // 的 set 标志为假，属性被忽略，画不出东西）、对 s.Palette 符号色做 Mix/Over（通道
 // 全零，混出来是黑的）、以及零值 ui.Matrix（把平面塌掉，老 ui.Transform 的零值却
 // 是单位变换）。外加 p.Stroke → p.Border 这次半径与宽度换了位置。
 func checkSilent(fset *token.FileSet, f *ast.File) []string {
 	var bad []string
+	// 中转变量：`ink := s.Palette.Border` 之后写 `ink.Mix(...)`，语法树上已经看不见
+	// Palette，混出来却同样是黑的——input 那两个只读框的黑底就是从这条缝漏出去的。
+	// 按词法顺序记下每个变量每一次被赋成什么，混的时候查它当时手里拿的是哪份。
+	type wrote struct {
+		pos     token.Pos
+		palette bool
+	}
+	assigned := map[string][]wrote{}
+	ast.Inspect(f, func(n ast.Node) bool {
+		as, ok := n.(*ast.AssignStmt)
+		// 左右个数对不上（f, err := ...）就配不出谁是谁，宁漏不误报。
+		if !ok || len(as.Rhs) != len(as.Lhs) {
+			return true
+		}
+		for i, lhs := range as.Lhs {
+			if id, ok := lhs.(*ast.Ident); ok {
+				assigned[id.Name] = append(assigned[id.Name], wrote{as.Pos(), paletteExpr(as.Rhs[i])})
+			}
+		}
+		return true
+	})
+	heldPalette := func(name string, at token.Pos) bool {
+		want := false
+		for _, w := range assigned[name] {
+			if w.pos < at {
+				want = w.palette
+			}
+		}
+		return want
+	}
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch t := n.(type) {
 		case *ast.CompositeLit:
@@ -184,6 +229,18 @@ func checkSilent(fset *token.FileSet, f *ast.File) []string {
 					(last == "Mix" || last == "MixOklab" || last == "Over") {
 					bad = append(bad, fmt.Sprintf("%s: blending a s.Palette token blends against black, resolve it first",
 						fset.Position(t.Pos())))
+				}
+				// 同一个错，只是换了一只变量手里拿。
+				if sel, ok := t.Fun.(*ast.SelectorExpr); ok {
+					if id, ok := sel.X.(*ast.Ident); ok {
+						switch sel.Sel.Name {
+						case "Mix", "MixOklab", "Over":
+							if heldPalette(id.Name, t.Pos()) {
+								bad = append(bad, fmt.Sprintf("%s: %s holds a s.Palette token, blending it blends against black - read the color off the theme",
+									fset.Position(t.Pos()), id.Name))
+							}
+						}
+					}
 				}
 				if last == "Stroke" && len(t.Args) == 4 {
 					bad = append(bad, fmt.Sprintf("%s: p.Stroke(r,color,radius,width) is p.Border(r,color,width,radius) in 1.0",

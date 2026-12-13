@@ -248,7 +248,7 @@ UploadProgress is file rows with bars that come and go.
 
 ### `type LiveDotOptions { Text string (Text follows the dot; "LIVE" when empty.) }`
 
-### `type LoadingVeilOptions { Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.) }`
+### `type LoadingVeilOptions { Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.); Fill bool (Fill lets the skeleton's and the content's own box take the height the veil) }`
 
 ### `type MaintenanceOptions { Title, Text string }`
 

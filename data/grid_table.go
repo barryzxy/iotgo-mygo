@@ -15,8 +15,15 @@ type GridTableOptions struct {
 	Empty string
 	// Fill 吃满父布局高度，让行有可滚动盒子。
 	Fill bool
+	// KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，
+	// 于是「表还能横向滚」这件事根本看不见，条留着才有人知道拖。
+	KeepBars bool
 	// Sort 是表头点击写入的排序，宿主也可自行设置。
 	Sort *ui.SortOrder
+	// Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。
+	// 必传不可省：内核每轮装配都重建 tableCore，没有这里给的 signal，
+	// 拖完松手那一帧宽度与列位就回到了声明值——看着像「拖了没反应」。
+	Columns *ui.Signal[ui.TableLayout]
 	// Chosen 是当前行，-1 表示没有。
 	Chosen *int
 	// Picked 在用户选行后回调。
@@ -68,6 +75,15 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 		list := ui.Table(index(n), func(i int) int { return i }, cols, func(i int, col int) { cell(i, col) })
 		if filled {
 			list.Style(style.Grow(1), style.MinHeight(0))
+		}
+		if o.KeepBars {
+			// 条挂在行容器上，不是 frame root：root 自己没溢出可滚。
+			list.KeepScrollbars(true)
+		}
+		if o.Columns != nil {
+			// 内核在 signal 里存住形状，并只在用户松手那一回写一次；
+			// 宿主想落盘就在自己的 Effect 里读它。
+			list.Columns(o.Columns)
 		}
 		if sort != nil {
 			list.Sort(sort)

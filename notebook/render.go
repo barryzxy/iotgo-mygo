@@ -149,6 +149,14 @@ func (nw *Window) viewChanged() {
 	a.redraw()
 }
 
+// viewBodyChanged 只让正文与弹窗那一层重装，左边那一棵不动。换篇是它的主客：
+// 树的选中靠 treeChosen / host 那一格票，不必把整列 List 拆掉再建。
+func (nw *Window) viewBodyChanged() {
+	a := nw.a
+	a.saveView(nw.view)
+	a.redrawBody()
+}
+
 // ---------------------------------------------------------------- 正文那一格的画法
 
 // applyView 把 settings 里那一挡「怎么看」写给编辑器，顺手挂上块手柄、斜杠菜单与就地
@@ -197,6 +205,10 @@ func (nw *Window) applyView(d *noteDraft) {
 	// 弹菜单留到下一帧——事件那一趟正文里还没有那个斜杠，而判据看的就是「这一行开头是不是
 	// 一个斜杠加上过滤串」。
 	st.OnInput = func(ev editor.InputEvent) bool {
+		// 粘贴板上是图时先落 assets/（ArcMD 同款），别让编辑器只贴空文字。
+		if nw.notePasteImage(ev) {
+			return true
+		}
 		if ev.Kind == editor.InputText && ev.Text == "/" {
 			nw.slashAsk = true
 			// 1.0 的视图不重装配：不推一格的话 applyView 不会再来一遍，slashAsk 就一直

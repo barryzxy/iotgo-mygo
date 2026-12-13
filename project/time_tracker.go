@@ -104,9 +104,11 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 			Hover(b)
 
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-			fill := s.Palette.Accent
+			// 从主题读：这一色接着要混向文本色，而 Color.Mix 把 palette
+			// 符号色当黑色参与混合，混出来就不是「hover 亮一格」而是闪黑块。
+			fill := t.Accent
 			if runningSig.Get() {
-				fill = s.Palette.Danger
+				fill = t.Danger
 			}
 			return fill.Mix(t.Text, 0.12*unit(bHot.Get()))
 		}, ui.Snappy).Get))

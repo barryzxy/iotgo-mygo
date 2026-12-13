@@ -31,22 +31,22 @@ type SelectOptions[T comparable] struct {
 	Placeholder string
 	// Empty shows when nothing matches; "No results" when empty.
 	Empty string
-	// Open is where the popup's open state lives. Left nil the select makes
-	// its own, which is all a view built once needs; a host that builds its
-	// views again hands in a signal of its own, so a popup the operator has
-	// just opened is still open after the next build.
+	// Open is where the popup's open state lives. Left nil the select keeps
+	// its own, and Ident below is what carries it across a rebuild; a host
+	// that holds the state hands in a signal of its own and the select stops
+	// remembering anything for itself.
 	Open *ui.Signal[bool]
+	// Ident names the select to its window. With one, a popup the operator
+	// opened is still open after the view holding it is built again, and the
+	// words typed into a Search filter survive the same rebuild. Left empty
+	// the select is forgotten both as soon as the view is built again, which
+	// is what a view built once wants. It has to be unique among the selects
+	// mounted in the window at one time: two that share it share a popup,
+	// which is why the appkit facades pass the element key rather than a
+	// label the whole form seems to use.
+	Ident string
 	// Changed runs after a new choice.
 	Changed func(T)
-}
-
-// popupSignal is where the popup's open state lives: the caller's when it
-// brought one, this build's otherwise.
-func popupSignal(open *ui.Signal[bool]) *ui.Signal[bool] {
-	if open != nil {
-		return open
-	}
-	return ui.NewSignal(false)
 }
 
 // Select picks one item of any comparable value.
@@ -80,7 +80,7 @@ func Select[T comparable](label string, o SelectOptions[T]) ui.Element {
 
 // listedSelect is a Select whose popup lists every option.
 func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) string, state *ui.Signal[T]) ui.Element {
-	open := popupSignal(o.Open)
+	open := popupSignal(o.Open, keepPopup(o.Ident, o.Open))
 	sel := ui.SelectBaseOpen(state, open)
 	shown := func() string { return text(state.Get()) }
 	root := trigger(sel.Trigger.Label(label), open, o.Width, func() { ui.Text(shown).Style(s.SingleLine(true)) })
@@ -105,8 +105,9 @@ func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) s
 func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) string, state *ui.Signal[T]) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	open := popupSignal(o.Open)
-	query := ui.NewSignal("")
+	keep := keepPopup(o.Ident, o.Open)
+	open := popupSignal(o.Open, keep)
+	query := keep.querySignal()
 	root := ui.ButtonBase().Label(label)
 	root.OnClick(func() {
 		open.Set(!open.Get())

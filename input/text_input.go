@@ -51,7 +51,8 @@ func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	if o.Password {
 		in.Password(true)
 	}
-	background, border := s.Palette.Background, s.Palette.Border
+	// 同上（text_area.go）：要参与 Mix 的底色必须从主题读，palette 引用会被当黑色混合。
+	background, border := t.Background, t.Border
 	if o.ReadOnly {
 		// 说明：A field you cannot type in stays quiet: no accent, no hover lift。
 		background = background.Mix(t.Text, 0.04)

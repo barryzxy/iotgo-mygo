@@ -16,7 +16,7 @@ func (b *Book) noteMissingFile(id string) bool {
 		return false
 	}
 	n, ok := b.noteLib.NoteByID(id)
-	if !ok || n.External == "" {
+	if !ok || (n.External == "" && n.Origin == "") {
 		return false
 	}
 	return !b.noteStore.HasFile(id)

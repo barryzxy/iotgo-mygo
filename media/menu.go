@@ -33,6 +33,7 @@ func opener(name string, text func() string, open *ui.Signal[bool]) ui.Element {
 func menu(trigger ui.Element, component, label string, names []string, sel *ui.Signal[int], shown *ui.Signal[bool]) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
+	kit.TrackOpen(shown)
 	trigger.OnClick(func() {
 		shown.Set(!shown.Get())
 		trigger.SetChanged()

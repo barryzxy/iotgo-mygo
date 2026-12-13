@@ -39,6 +39,9 @@ type Book struct {
 	// rev 是从 Options 抄下来的一格重绘计数。窗口那一整块内容包在 ui.DynamicOn(rev.Get,…)
 	// 里：1.0 的视图只装配一轮，不推这一格，换篇、折列、开弹窗就永远上不了屏。
 	rev *ui.Signal[int]
+	// treeRev 只推左边那一棵。换篇若连树一起 DynamicOn 重装，List 会回到顶上——人刚滑到
+	// 下面点一篇，整列又弹回开头。点选只推 rev（正文），树的开合/搜索/增删才推这一格。
+	treeRev *ui.Signal[int]
 	// menus 与 scrolls 是按 key 存的两本账。库件要的是指针，而本包的键都是窗口里写死的
 	// 少数几个（三颗下拉、一列大纲），量不会涨；跨进程留着没意义，所以跟着 Book 走。
 	menus   map[string]*overlay.MenuState
@@ -51,10 +54,30 @@ type Book struct {
 // 而不是在每一处都摊开「先判 nil 再调」的那三层。契约的形状在 Options 上说清了，
 // 这里只是本包内部顺手的读法。
 
+// redraw 推正文与左边那一棵。搜索、钉住、增删这些会改树上能看见的东西，走这一条。
+// 换篇只改选中时走 redrawBody，免得 List 被拆掉滑回顶上。
 func (b *Book) redraw() {
+	if b.treeRev != nil {
+		b.treeRev.Set(b.treeRev.Peek() + 1)
+	}
 	if b.o.Redraw != nil {
 		b.o.Redraw()
 	}
+}
+
+// redrawBody 只推正文与弹窗那一层（rev），不拆左边的 List。
+func (b *Book) redrawBody() {
+	if b.o.Redraw != nil {
+		b.o.Redraw()
+	}
+}
+
+// redrawTree 只让左边那一棵重装。窗口要脏一次才会画到新的 treeRev。
+func (b *Book) redrawTree() {
+	if b.treeRev != nil {
+		b.treeRev.Set(b.treeRev.Peek() + 1)
+	}
+	b.InvalidateWindow()
 }
 
 // bumpLater 是「下一帧再说」：窗口关掉那一类事件发生在这一帧的绘制之后，当场重绘

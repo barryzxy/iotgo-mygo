@@ -46,6 +46,7 @@ func RegionSelect(countries []Country, country, region *ui.Signal[string], o Reg
 	t := ui.Untrack(c.Theme)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	return root.Children(func() {
 		kit.Muted(o.Country).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {

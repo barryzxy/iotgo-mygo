@@ -19,6 +19,7 @@ func HelpPopover(label, help string) ui.Element {
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 	bHot := kit.Hover(b)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	// The button reads the two signals, so it lights as it opens and as the
 	// pointer crosses it, without the form drawing it again.
 	ink := func() s.Color {

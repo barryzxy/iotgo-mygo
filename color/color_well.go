@@ -19,6 +19,7 @@ func ColorWell(label string, value *s.Color) ui.Element {
 		s.Background(s.Palette.Background)))
 	hot := kit.Hover(b)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	// 颜色住进信号：弹层里改的是它，外面这块色块跟着变。
 	col := ui.NewSignal(*value)
 	// 边框在悬停或展开时亮起，用动画色免得一帧跳过去。

@@ -5,9 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/editor"
 )
 
 // noteImageDir 是那一篇正文所在的目录，预览读图（markdown.FileImages）的基目录就得是它：
@@ -24,6 +27,46 @@ func (b *Book) noteImageDir(id string) string {
 // 更没有一张现成的图），真机上走 mygo.Clipboard。返回空表示剪贴板上没有图。
 var noteClipboardImage = func() []byte {
 	return mygo.Clipboard.ReadImage()
+}
+
+// noteClipboardText 是取剪贴板文字那一步的缝：Ctrl+V 有图又有字时把字让给编辑器
+// （办公软件常把表格快照也塞进剪贴板），测试里可一起替掉。
+var noteClipboardText = func() string {
+	return mygo.Clipboard.ReadText()
+}
+
+// noteIsPasteEvent 认编辑器这一下是不是「粘贴」：快捷键 Ctrl/Cmd+V、Shift+Insert，
+// 以及菜单栏的 paste / pasteAndMatchStyle（它们先进 OnInput）。
+func noteIsPasteEvent(ev editor.InputEvent) bool {
+	switch ev.Kind {
+	case editor.InputCommand:
+		return ev.Text == "paste" || ev.Text == "pasteAndMatchStyle"
+	case editor.InputKeyDown:
+		switch {
+		case ev.Key == ui.KeyV && ev.Mods&(ui.Ctrl|ui.Cmd) != 0 && ev.Mods&(ui.Alt|ui.Shift) == 0:
+			return true
+		case ev.Key == ui.KeyInsert && ev.Mods&ui.Shift != 0 && ev.Mods&(ui.Ctrl|ui.Cmd|ui.Alt) == 0:
+			return true
+		}
+	}
+	return false
+}
+
+// notePasteImage 在粘贴时若剪贴板是一张图（且没有可贴的文字），落进 文件名_assets/ 并吞掉
+// 事件——否则编辑器只会贴空串或把办公软件的位图快照当「没字」放过。
+func (nw *Window) notePasteImage(ev editor.InputEvent) bool {
+	if !noteIsPasteEvent(ev) {
+		return false
+	}
+	data := noteClipboardImage()
+	if len(data) == 0 {
+		return false
+	}
+	if strings.TrimSpace(noteClipboardText()) != "" {
+		return false
+	}
+	nw.noteInsertImage(data)
+	return true
 }
 
 // notePickImage 是「选一个文件」那一步的缝，与导出那两条 (pickNoteExportFile) 同一个

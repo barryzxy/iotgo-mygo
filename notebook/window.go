@@ -95,6 +95,25 @@ type Window struct {
 	askOpen      bool
 	noteEditOpen bool
 	askNoteOpen  bool
+	// openFolderAsk 是「打开本地文件夹」后问要不要复制到库根的那一扇。
+	openFolderAsk  bool
+	openFolderPath string
+	openFolderName string
+
+	// PDF 导出页式对话框。
+	pdfAsk        bool
+	pdfPaper      string
+	pdfLandscape  bool
+	pdfMarginMM   float64
+	pdfFontSize   float64
+
+	// mindMapOpen 是思维导图浮层。
+	mindMapOpen bool
+
+	// quickNote 随手记面板窗口。
+	quickWin   *mygo.Window
+	quickText  string
+	quickToast string
 	// copyLink 是在菜单里点了「复制为双链」的那一篇。菜单那一格的签名只有 *ui.Menu，拿不到
 	// 这一帧的上下文（写剪贴板要 c），而跨帧抓住 c 是红线，所以只记一个 ID，下一帧在视图里补写。
 	copyLink string
@@ -264,6 +283,20 @@ func (b *Book) RecolorWindow() {
 		return
 	}
 	_ = b.noteWin.win.SetBackgroundColor(b.windowBG())
+}
+
+// Update 把 fn 丢到笔记本那一扇窗口所属的 UI 线程上，丢成了返回 true。
+//
+// 宿主留着它只为一件事：那一串「随便挑一个还开着的窗口当跳板」——后台线程（模拟引擎、
+// 串口热插拔、SSH 读流）都得先回到 UI 线程才动 app 上的状态，而只开着笔记本时这一扇是唯一
+// 还在的窗口。窗口没开就返回 false，让宿主自己去数它别的窗口：库不知道宿主一共有几扇，也
+// 不该把 win 交出去让宿主替它保管（见 InvalidateWindow 同样的道理）。
+func (b *Book) Update(fn func()) bool {
+	if b.noteWin == nil || b.noteWin.win == nil {
+		return false
+	}
+	b.noteWin.win.Update(fn)
+	return true
 }
 
 // close 是这扇窗口关掉的最后一步：先把正在打的那一篇落盘，再把视图写回 settings。

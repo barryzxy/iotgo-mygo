@@ -247,6 +247,12 @@ func TestRulesCatch(t *testing.T) {
 		{"silent color zero ok", "", styleHead + "func A(o style.Color) bool { return o == style.Color{} }\n", silent, 0},
 		{"silent rgb ok", "", styleHead + "func A() style.Attr { return style.Background(style.Hex(\"#fff\")) }\n", silent, 0},
 		{"silent palette mix", "", styleHead + "func A() style.Color { return style.Palette.Accent.Mix(style.Palette.Surface, 0.2) }\n", silent, 1},
+		// 同一个错换一只手拿：先赋给变量再去混，语法树上看不见 Palette 了，混出来依旧黑。
+		{"silent palette mix via var", "", styleHead + "func A() style.Color { c := style.Palette.Accent; return c.Mix(style.Palette.Surface, 0.2) }\n", silent, 1},
+		{"silent palette mix after alpha", "", styleHead + "func A(t *ui.Theme) style.Color { c := style.Palette.Border.Alpha(0.5); return c.Mix(t.Text, 0.3) }\n", silent, 1},
+		{"silent theme mix ok", "", styleHead + "func A(t *ui.Theme) style.Color { c := t.Background; return c.Mix(t.Text, 0.04) }\n", silent, 0},
+		// 中途改拿主题色就不算了，别把 tone(t, i) 这类写法一并抓走。
+		{"silent palette mix reassigned", "", styleHead + "func A(t *ui.Theme) style.Color { c := style.Palette.Accent; c = t.Text; return c.Mix(t.Surface, 0.2) }\n", silent, 0},
 		{"silent palette alpha", "", styleHead + "func A() style.Color { return style.Palette.Accent.Alpha(0.2) }\n", silent, 0},
 		{"silent matrix", "", head + "func A() ui.Matrix { return ui.Matrix{} }\n", silent, 1},
 		{"silent stroke", "", head + "func A(p ui.Painter) { p.Stroke(ui.Rect{}, ui.Black, 4, 1) }\n", silent, 1},

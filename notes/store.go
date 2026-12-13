@@ -58,7 +58,7 @@ func (s *Store) Root() string { return s.root }
 // App 是本 app 的名，也就是新建的正文将落进的那个分区。
 func (s *Store) App() string { return s.app }
 
-// NotesDir 是正文那一层（分区、目录链、.md 与 *.assets/ 都在它下面）。没有库根时给空
+// NotesDir 是正文那一层（分区、目录链、.md 与 *_assets/ 都在它下面）。没有库根时给空
 // 串，调用方那一步直接跳过而不是指向工作目录。
 //
 // 读某一篇的图不要用这一层，用 NoteDir：正文按「分区 + 目录链」落子目录以后，拿 notes/
@@ -83,7 +83,13 @@ func (s *Store) NoteDir(id string) string {
 	}
 	top := filepath.Join(s.root, NotesDirName)
 	n, ok := s.lib.NoteByID(id)
-	if !ok || n.External == "" {
+	if !ok {
+		return top
+	}
+	if n.Origin != "" {
+		return filepath.Dir(n.Origin)
+	}
+	if n.External == "" {
 		return top
 	}
 	// External 本身就是从库根数起的（"notes/<分区>/<链>/x.md"），再拼一层 notes/ 就变成
@@ -118,7 +124,14 @@ func (s *Store) HasFile(id string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	n, ok := s.lib.NoteByID(id)
-	if !ok || n.External == "" {
+	if !ok {
+		return false
+	}
+	if n.Origin != "" {
+		_, err := os.Stat(n.Origin)
+		return err == nil
+	}
+	if n.External == "" {
 		return false
 	}
 	_, err := os.Stat(absUnder(s.root, n.External))

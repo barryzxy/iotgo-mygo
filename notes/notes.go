@@ -17,6 +17,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"time"
 )
@@ -51,6 +52,9 @@ type Folder struct {
 // External 与 Baseline 是磁盘那一档的正式字段：.md 相对库根的路径，以及两边最后一次
 // 一致时的 sha256。正文的唯一真本是那个文件：索引里 Body 落盘前会被剥掉（omitempty），
 // 内存快照里它始终带着从文件读回的那一份（store.go）。
+//
+// Origin 是「打开本地文件夹且选择不复制」时记下的绝对路径：正文读写走 Origin，
+// External 保持为空，persist/orphan 逻辑不会把原文件搬进 notes/ 或改名。
 type Note struct {
 	ID       string   `json:"id"`
 	Revision string   `json:"revision,omitempty"`
@@ -63,6 +67,7 @@ type Note struct {
 	Created  string   `json:"created,omitempty"`
 	Updated  string   `json:"updated,omitempty"`
 	External string   `json:"external,omitempty"`
+	Origin   string   `json:"origin,omitempty"`
 	Baseline string   `json:"baseline,omitempty"`
 }
 
@@ -365,7 +370,14 @@ func Validate(l Library) error {
 		if n.ID == "" {
 			return errors.New("notes: note without an id")
 		}
-		if err := checkExternalPath(n.External); err != nil {
+		if n.Origin != "" {
+			if !filepath.IsAbs(n.Origin) {
+				return fmt.Errorf("notes: note %q origin must be absolute", n.ID)
+			}
+			if n.External != "" {
+				return fmt.Errorf("notes: note %q cannot have both origin and external", n.ID)
+			}
+		} else if err := checkExternalPath(n.External); err != nil {
 			return fmt.Errorf("notes: note %q: %w", n.ID, err)
 		}
 		if n.Folder != "" {

@@ -80,6 +80,7 @@ func toggled(b ui.Element, open *ui.Signal[bool]) {
 // 与以前一样，面板已设计好样式，主体也嵌套在其中。
 func popup(trigger ui.Element, open *ui.Signal[bool], body func()) {
 	t := ui.Untrack(ui.Current().Theme)
+	kit.TrackOpen(open)
 	toggled(trigger, open)
 	ui.Popover(trigger, open, func(panel ui.Element) {
 		kit.Arrive(ui.Column().Style(style.Gap(t.Space(0.5)), style.Padding(t.Space(1))), style.Transform{Scale: 0.96}, 0).Children(body)

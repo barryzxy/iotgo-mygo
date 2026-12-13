@@ -38,6 +38,10 @@ Stagger 让一行按索引错开入场。
 
 ## 函数
 
+### `Busy() bool`
+
+Busy 报告是否还有经 TrackOpen 登记的弹层开着。在 Hold 的 key 里读它，
+
 ### `CardHead(glyph string; title string; trailing func()) `
 
 CardHead 是卡片标题行：图标、标题、尾部。
@@ -70,6 +74,10 @@ Log 在 debug 级别记录组件状态变化。
 
 Marked 用 accent 把 s 的 lo..hi 加粗。
 
+### `PeekBusy() bool`
+
+PeekBusy 是 Busy 的不订阅版，给 redraw / 日志这种不在装配体里的调用。
+
 ### `Pressed(el ui.Element) *ui.Signal[bool]`
 
 Pressed 是按压版的 Hover，供按住时内收样式用。
@@ -89,6 +97,10 @@ Settle 在 e 的布局读数与所用值不同时再要一帧。
 ### `Shade(a float32) style.Color`
 
 Shade 为 alpha a 的黑色，用于阴影。
+
+### `TrackOpen(open *ui.Signal[bool]) `
+
+TrackOpen 把一根开合信号算进 Busy。choice.Select、overlay 菜单在造出 open
 
 ## 类型
 

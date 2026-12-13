@@ -21,7 +21,13 @@ type TextAreaOptions struct {
 }
 
 // 说明：TextArea grows with its lines and transitions height。
-func TextArea(value *string, o TextAreaOptions) ui.Element {
+//
+// 交回的是 *ui.TextAreaElement 这张元素面，与 TextInput 同一口径：
+// TrackLines（读滚动位与行位）、TextRanges（放查找高亮）、SetTextSelection
+// （把视图带到某一行）只长在这上面，收进 ui.Element 就把它们锁在了库里。
+// Element 是内嵌字段，所以既有调用点链在后面的 Style/Key/Label/TrackScroll
+// 一环不少，返回值照旧是 ui.Element，签名变更不打断它们。
+func TextArea(value *string, o TextAreaOptions) *ui.TextAreaElement {
 	c := ui.Current()
 	if value == nil && o.Buffer == nil || value != nil && o.Buffer != nil {
 		panic("input: TextArea needs exactly one of a value and a Buffer")
@@ -39,7 +45,11 @@ func TextArea(value *string, o TextAreaOptions) ui.Element {
 	} else {
 		raw = ui.TextArea(ptrString(value))
 	}
-	background := s.Palette.Background
+	// 底色取主题读出来的那份，不取 s.Palette.Background：Color.Mix 把 palette 引用
+	// 当黑色参与混合（文档写明「a color of Palette mixes as black: resolve it
+	// first」），于是只读框的底色混成了纯黑，浅色主题下也黑——而样式自己会解析
+	// palette，所以不走 Mix 的非只读分支看不出问题。
+	background := t.Background
 	if o.ReadOnly {
 		// 不能输入的格子保持安静：底色压一格，与 TextInput 同一口径。
 		background = background.Mix(t.Text, 0.04)
@@ -55,5 +65,5 @@ func TextArea(value *string, o TextAreaOptions) ui.Element {
 	raw.OnChange(func() {
 		sound.Play(sound.Tick)
 	})
-	return raw.Element
+	return raw
 }

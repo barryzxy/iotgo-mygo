@@ -42,6 +42,7 @@ func VersionSelect(versions []DocVersion, current *string, o VersionSelectOption
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// 视图只装配一次：版本、开合都是信号，触发器上的名字与最新标读信号换装。
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	cur := ptrString(current)
 	tag := func(v DocVersion) {
 		if v.Latest {

@@ -24,6 +24,7 @@ func Repost(action *string, o RepostOptions) ui.Element {
 	// ui.Local is gone: the menu's open flag and the picked action are signals made
 	// with the component, and ptrString keeps the caller's string in step.
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	act := ptrString(action)
 	done := func() bool { return act.Get() != "" }
 	root := ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Start)).Role(ui.RoleGroup)

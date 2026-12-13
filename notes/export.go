@@ -152,6 +152,16 @@ func exportTrail(path string) string {
 // 库写不进去时人更要能把自己写的字拿走，这时候拿盘上那份旧的导出就是丢稿。
 func noteContent(root string, n Note) string {
 	fromMemory := NoteMarkdown(n.Title, n.Body)
+	if n.Origin != "" {
+		raw, err := os.ReadFile(n.Origin)
+		if err != nil {
+			return fromMemory
+		}
+		if n.Baseline != "" && Hash(string(raw)) != n.Baseline {
+			return string(raw)
+		}
+		return fromMemory
+	}
 	if root == "" || n.External == "" {
 		return fromMemory
 	}
@@ -165,22 +175,28 @@ func noteContent(root string, n Note) string {
 	return fromMemory
 }
 
-// assetExports 把一篇的附件夹摊成导出条目：路径挂在与 .md 同名平级的那一层下面，
-// 这样解压出来正文里的 ![](xxx.assets/img.png) 仍然指得着。
-//
-// 读不动的那一支直接跳过：导出少一张图比整个导出失败强——人已经拿到那篇的字了。
+// assetExports 把一篇的附件摊成导出条目：*_assets（及旧 *.assets）整夹带上，导出名跟着
+// .md 洗过的基名走；共享 assets/ 只带正文里引用到的那几张。读不动的跳过。
 func assetExports(root string, n Note, mdPath string) []ExportFile {
 	if root == "" || n.External == "" {
 		return nil
 	}
-	dirRel := path.Dir(n.External) + "/" + assetsBase(path.Base(n.External))
+	var out []ExportFile
+	out = append(out, sidecarAssetExports(root, n, mdPath, AssetsSuffix)...)
+	out = append(out, sidecarAssetExports(root, n, mdPath, LegacyAssetsSuffix)...)
+	out = append(out, sharedAssetExports(root, n, mdPath)...)
+	return out
+}
+
+func sidecarAssetExports(root string, n Note, mdPath, suffix string) []ExportFile {
+	stem := strings.TrimSuffix(path.Base(n.External), ".md")
+	dirRel := path.Dir(n.External) + "/" + stem + suffix
 	abs := absUnder(root, dirRel)
 	if info, err := os.Stat(abs); err != nil || !info.IsDir() {
 		return nil
 	}
-	base := strings.TrimSuffix(mdPath, ".md") + AssetsSuffix
+	base := strings.TrimSuffix(mdPath, ".md") + suffix
 	var out []ExportFile
-	// 闭包已经把逐条的错吞成跳过，外层错只剩「附件目录整个读不动」：那就当没图可带。
 	_ = filepath.WalkDir(abs, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -199,9 +215,36 @@ func assetExports(root string, n Note, mdPath string) []ExportFile {
 	return out
 }
 
+func sharedAssetExports(root string, n Note, mdPath string) []ExportFile {
+	content := noteContent(root, n)
+	noteDir := absUnder(root, path.Dir(n.External))
+	exportDir := path.Dir(mdPath)
+	if exportDir == "." {
+		exportDir = ""
+	}
+	var out []ExportFile
+	seen := map[string]bool{}
+	for _, ref := range sharedAssetRefs(content) {
+		if seen[ref] {
+			continue
+		}
+		seen[ref] = true
+		raw, err := os.ReadFile(filepath.Join(noteDir, filepath.FromSlash(ref)))
+		if err != nil {
+			continue
+		}
+		entry := ref
+		if exportDir != "" {
+			entry = exportDir + "/" + ref
+		}
+		out = append(out, ExportFile{Path: entry, Body: string(raw)})
+	}
+	return out
+}
+
 // exportedContent 是一篇该写出去的正文，附带上把附件目录前缀换成导出里那一个名字。
 //
-// 库里的附件夹叫 <标题>-<id8>.assets/，而导出给人看的是人类名字（不带 ID 尾巴，重名才补
+// 库里的附件夹叫 <标题>-<id8>_assets/，而导出给人看的是人类名字（不带 ID 尾巴，重名才补
 // " (2)"）：不跟着换那一句前缀，解出来就是一堆打不开的图。
 func exportedContent(root string, n Note, name string) string {
 	content := noteContent(root, n)

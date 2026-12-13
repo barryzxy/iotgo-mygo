@@ -53,9 +53,8 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | [appkit](appkit/) | 宿主聚合面：`qrcode`、`hotkey`、`Choose*`、`Tabs`、`Rail`、高危确认 | MyGo（qrcode 另用 rsc.io/qr） |
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
 | [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏、四套印刷/投影配色方案与线型双重编码 | MyGo |
-| [notebook](notebook/) | 笔记本那一扇窗口与编辑层：`New(Options) *Book` 建一本，`ShowNotebook()` 开窗；块级编辑器、格式工具条与斜杠菜单、大纲树与拖放、双链替身、导出与更新说明种子都在库里，而词条（`Text/Textf/Count/Ago`）、本地存储（`KV`）、日志（`Log`）与域内链接（`Refs`）一律由宿主注入 | MyGo + theme + 各控件包 + notes |
 | [notes](notes/) | 笔记本的真本与算式：`Library`/`Store` 的形状与读写合并、块级编辑、摊平的树、搜索、双链、结构标签、导出；不画界面 | 标准库 + x/image（webp） |
-| [software](software/) | 软件分享货架整页：`New(Options)` 建状态、`Page()` 交给宿主开窗绘制，`Take` 下载/安装；发布服务的会话与三次往返走 `Cloud` 接口由宿主注入，线程跳转 `Post`、落包目录 `PackagesDir`、取字节来源 `Service`、文案 `Words` 同样注入 | MyGo + theme + 各控件包 |
+| [software](software/) | 软件分享货架整页：`New(Options)` 建状态、`Page()` 交给宿主开窗绘制，`Take` 下载/安装；发布服务的会话与三次往返走 `Cloud` 接口由宿主注入（平台的 upgrade 服务可直接用库自带的 `NewPortal(PortalOptions)`），线程跳转 `Post`、落包目录 `PackagesDir`、取字节来源 `Service`、文案 `Words` 同样注入 | MyGo + theme + 各控件包 + 标准库 `net/http` |
 | 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
 
 ## 组件边界口径

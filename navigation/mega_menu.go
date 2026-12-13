@@ -40,6 +40,7 @@ func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Eleme
 	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(s.AlignSelf(s.Start))
 	sig := ptrBool(open)
+	kit.TrackOpen(sig)
 	b.Children(func() {
 		trigger := opener(label, sig, false)
 		toggled(trigger, sig)

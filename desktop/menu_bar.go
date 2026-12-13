@@ -48,6 +48,7 @@ func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 	opens := make([]*ui.Signal[bool], len(menus))
 	for i := range opens {
 		opens[i] = ui.NewSignal(false)
+		kit.TrackOpen(opens[i])
 	}
 	root.Children(func() {
 		ui.Text(app).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(2)), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))

@@ -233,7 +233,7 @@ input.SlugField(title.Get, &slug, &锁定, input.SlugFieldOptions{})。
 
 TemplateField 插入variable tokens from a menu。
 
-### `TextArea(value *string; o TextAreaOptions) ui.Element`
+### `TextArea(value *string; o TextAreaOptions) *ui.TextAreaElement`
 
 说明：TextArea grows with its lines and transitions height。
 
@@ -317,7 +317,7 @@ VerifyField has a send 按钮 with a 倒计时。
 
 ### `type IPFieldOptions { Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。) }`
 
-### `type IntegerFieldOptions { Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); Help, Error string (Help and Error 是调用方文案。) }`
+### `type IntegerFieldOptions { Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。) }`
 
 ### `type JSONFieldOptions { Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。) }`
 

@@ -28,6 +28,7 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 		open = &local
 	}
 	shown := ui.NewSignal(*open)
+	kit.TrackOpen(shown)
 	ui.Watch(shown.Get, func(v, _ bool) { *open = v })
 
 	trigger := ui.Box().Style(s.Padding(7, 14), s.Radius(8), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorPointer), s.Hover(s.Background(s.Palette.SurfaceHover)))

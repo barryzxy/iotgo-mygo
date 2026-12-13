@@ -147,6 +147,7 @@ func New(o Options) *Book {
 			outer()
 		}
 	}
+	b.treeRev = ui.NewSignal(0)
 	return b
 }
 

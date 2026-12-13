@@ -54,6 +54,24 @@ func adoptFiles(root string, l Library, app string) (Library, int, []string) {
 	var missing []string
 	for i := range out.Notes {
 		n := &out.Notes[i]
+		if n.Origin != "" {
+			got, err := readOrigin(n.Origin)
+			if err != nil || !got.present {
+				n.Body = ""
+				missing = append(missing, n.ID)
+				continue
+			}
+			if got.sum != n.Baseline {
+				adopted++
+				n.Baseline = got.sum
+			}
+			title, body := parseNoteFile(got.content, n.Title)
+			n.Body = body
+			if title != "" {
+				n.Title = title
+			}
+			continue
+		}
 		if n.External == "" {
 			// 还没落过盘的一篇（刚新建的、或旧 KV 库里迁进来的）：正文还在内存里，
 			// 路径先算好，等 persistFiles 写出去。
@@ -84,6 +102,9 @@ func adoptFiles(root string, l Library, app string) (Library, int, []string) {
 // 「一个我们手上的新 ID 但同路径的文件」会被当成用户新建的一篇再收一遍（换个 ID，内容
 // 照旧），而 trashRemoved 会把那个路径当成没人引用而误删。
 func wantedExternal(l Library, app string, n Note) string {
+	if n.Origin != "" {
+		return "origin:" + n.Origin // not a library-relative path; keeps orphans from colliding
+	}
 	if n.External != "" {
 		return n.External
 	}
@@ -199,9 +220,9 @@ func scanNoteFiles(root string) ([]string, error) {
 }
 
 // skipScanDir 认 notes/ 下面不该往里钻的目录：点开头的（恢复副本那一路）与附件夹
-// （*.assets，里面的图属于旁边那一支 .md，不是另一篇正文）。
+// （*_assets / 旧 *.assets / 共享 assets/，里面的图属于旁边的 .md，不是另一篇正文）。
 func skipScanDir(name string) bool {
-	return strings.HasPrefix(name, ".") || strings.HasSuffix(name, AssetsSuffix)
+	return strings.HasPrefix(name, ".") || skipAssetDir(name)
 }
 
 // orphanDirSegs 是一条 External 在 notes/ 下面、文件名以外的那几段目录。

@@ -8,6 +8,8 @@ package software
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/egoist/mygo/ui"
 )
 
 // testCloud is a release service that answers with what the test put in it. The
@@ -219,6 +221,43 @@ func TestReloadWithoutACloudSaysSo(t *testing.T) {
 	}
 	if sw.loading {
 		t.Error("a read that never started is marked as running")
+	}
+}
+
+// The page has to keep drawing on the second frame and on the one after an answer
+// landed, because that is when the shelf's own state gets read back: it keeps a
+// scroll place per column, and a place that was only built for the first pass
+// shows up as a crash once a download starts posting. That is exactly what a
+// ScrollState taken as a zero value did - its reactive signals are nil until
+// NewScrollState makes them - and no single-frame test could see it.
+func TestPageKeepsDrawingAcrossFrames(t *testing.T) {
+	draw := func(releases []Release) {
+		sw := newTestShelf(&testCloud{}, "https://u.test", func() string { return t.TempDir() })
+		sw.apps = []App{{Name: "iotgo-serial", Targets: []string{LocalTarget()}}}
+		sw.app, sw.target = "iotgo-serial", LocalTarget()
+		sw.releases = releases
+		tt := ui.NewTester(sw.Page, 900, 620)
+		tt.Frame()
+		tt.Frame()
+		// One card becoming two goes through the same door an answer lands by: the
+		// folded notes and the space between rows are re-laid out, not rebuilt from
+		// scratch.
+		sw.set(func() { sw.releases = append(sw.releases, releaseWithFile(5, "1.5.0")) })
+		tt.Frame()
+	}
+	draw([]Release{releaseWithFile(4, "1.4.0")})
+	draw(nil)
+}
+
+// releaseWithFile is the shortest release the page can be asked to lay out: a
+// version with one installer under it, which is what every branch of the detail
+// pane is written around.
+func releaseWithFile(id uint, version string) Release {
+	return Release{
+		ID: id, App: "iotgo-serial", Target: LocalTarget(), Version: version, IsCurrent: true,
+		Notes: "a line the operator may want to read",
+		Artifacts: []Artifact{{ID: id*10 + 1, Kind: KindInstaller, Name: "setup.exe",
+			Size: 1024, URL: "https://u.test/setup.exe"}},
 	}
 }
 

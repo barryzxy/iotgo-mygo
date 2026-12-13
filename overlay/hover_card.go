@@ -20,6 +20,7 @@ func HoverCard(label string, anchor ui.Element, content func()) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	root := ui.Box()
 	shown := ui.NewSignal(false)
+	kit.TrackOpen(shown)
 	hideAt := ui.NewSignal(time.Time{})
 	anchorHot := ui.NewSignal(false)
 	focused := ui.NewSignal(false)

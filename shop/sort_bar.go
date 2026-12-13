@@ -38,6 +38,7 @@ func SortBar(count int, sort *string, choices []string, o SortBarOptions) ui.Ele
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// 开合与当前排序都住信号：排序写回宿主 *sort，展开态驱动箭头与勾选。
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	sortSig := ptrString(sort)
 	root.Children(func() {
 		kit.Numeric(fmt.Sprintf(o.Count, count)).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).

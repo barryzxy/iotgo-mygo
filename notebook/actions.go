@@ -41,7 +41,9 @@ func (nw *Window) openNote(id string) {
 	}
 	nw.view.Selected = id
 	nw.missing = ""
-	nw.viewChanged()
+	// 光标先写到树上那一格：左边不重装，靠 host(chosen) 的票把强调色挪过来。
+	nw.treeChosen = nw.treeKeys[id]
+	nw.viewBodyChanged()
 }
 
 // enterFolder 点了一层：选中它，并把开合翻过去。这一层同时是新建的落点，所以点一下

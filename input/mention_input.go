@@ -18,6 +18,7 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	dismissed := ui.NewSignal[string]("")
 	// mentionToken is the trigger token under the 光标, "" when the 插入符 is。
 	// 说明：not writing one。

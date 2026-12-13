@@ -37,6 +37,7 @@ func DateRangePicker(label string, start, end *time.Time, o DateRangePickerOptio
 		Hover(field)
 
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	field.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
 		if open.Get() || fieldHot.Get() {
 			return s.Palette.Accent

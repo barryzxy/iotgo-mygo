@@ -257,10 +257,9 @@ func TestRenameFolderMovesTheFilesOnDisk(t *testing.T) {
 	if _, err := os.Stat(absUnder(root, oldRel)); !os.IsNotExist(err) {
 		t.Error("老位置还留着一份，改一次名字盘上就多一篇")
 	}
-	// 附件夹跟着挪，且正文里那句引用还能解出文件（引用只写基名，不写路径）。
+	// 附件夹跟着挪，且正文里那句引用还能解出文件。
 	assets := strings.TrimSuffix(n.External, ".md") + AssetsSuffix
-	dir, name := filepath.Split(filepath.FromSlash(assets))
-	if _, err := os.Stat(filepath.Join(root, dir, name)); err != nil {
+	if _, err := os.Stat(absUnder(root, assets)); err != nil {
 		t.Fatalf("附件夹没跟着目录挪：%v", err)
 	}
 	body, err := os.ReadFile(absUnder(root, n.External))

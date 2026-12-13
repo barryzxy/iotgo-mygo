@@ -12,6 +12,61 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// 滑到下面再点一篇，树不得弹回顶上。换篇若连左边一起 DynamicOn 重装，List 会丢滚动。
+func TestNoteTreeKeepsScrollWhenSelecting(t *testing.T) {
+	now := time.Now()
+	a := newTestApp(t)
+	lib := notes.Library{Version: notes.Version}
+	ids := make([]string, 0, 40)
+	for i := 0; i < 40; i++ {
+		var n notes.Note
+		lib, n = notes.NewNote(lib, "", now)
+		lib = notes.SetTitle(lib, n.ID, fmt.Sprintf("笔记 %02d", i), now)
+		ids = append(ids, n.ID)
+	}
+	openNoteStore(t, a, lib)
+
+	nw := newNoteWindow(a, View{Selected: ids[0]})
+	tt := ui.NewTester(nw.notesView, 900, 600)
+	tt.Frame()
+
+	first, ok := tt.AccessNamed("笔记 00")
+	if !ok {
+		t.Fatal("first note missing")
+	}
+	for range 25 {
+		tt.Scroll(ui.Point{X: first.Bounds.X + 40, Y: 320}, 0, 60)
+	}
+	tt.Frame()
+
+	const target = "笔记 35"
+	before, ok := tt.AccessNamed(target)
+	if !ok || before.Offscreen {
+		t.Fatalf("after scrolling, %q should show: ok=%v offscreen=%v", target, ok, before.Offscreen)
+	}
+	yBefore := before.Bounds.Y
+
+	if err := tt.Click(target); err != nil {
+		t.Fatalf("click %q: %v", target, err)
+	}
+	tt.Frame()
+
+	if nw.view.Selected != ids[35] {
+		t.Fatalf("selected %q, want %q", nw.view.Selected, ids[35])
+	}
+	after, ok := tt.AccessNamed(target)
+	if !ok {
+		t.Fatal("target vanished after click")
+	}
+	if after.Offscreen {
+		t.Fatal("target went offscreen after click — list jumped")
+	}
+	// 若整列重装回到顶，这一行会跑到 aside 顶附近（通常 < 150）。
+	if yBefore > 220 && after.Bounds.Y < 150 {
+		t.Errorf("tree jumped to top after select: Y was %.0f, now %.0f", yBefore, after.Bounds.Y)
+	}
+}
+
 // 库中只有一篇笔记、view.Selected 为空时，树上的光标必须落在「无」那一格。若它落在
 // 第一行（ chosen 为空串时按零值算下标就是这个下场），列表认为索引没变、不报变更，
 // 用户第一次点击就打不开。这一条在换用 data.Tree 之后仍然成立：库按 key 找那一行，

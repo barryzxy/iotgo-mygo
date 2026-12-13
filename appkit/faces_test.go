@@ -14,6 +14,7 @@ import (
 // facesRow 绘制 the toolbar faces in one line and returns a tester after the。
 // layout settles, so both height tests read the same tree.
 func facesRow(spacing float32, s, sel *string) *ui.Tester {
+	num := 1
 	view := func() {
 		c := ui.Current()
 		if spacing > 0 {
@@ -24,6 +25,8 @@ func facesRow(spacing float32, s, sel *string) *ui.Tester {
 		}
 		ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
 			input.TextInput(s, input.TextInputOptions{}).Key("face-field").Label("face-field")
+			// 整数框不画字段名那一行，为的就是上到这一条线上（工具条那种一行摆完的格子）。
+			input.IntegerField("face-int", &num, input.IntegerFieldOptions{Min: 0, Max: 99, NoLabel: true}).Label("face-int")
 			ChooseFixed[string]("face-list", "face-list", 120, sel, []string{"cloud"},
 				func(v string) string { return v }, nil, ChooseOptions{})
 			button.Button("face-go", button.ButtonOptions{}).Label("face-go")
@@ -63,7 +66,7 @@ func TestToolbarFacesShareOneHeight(t *testing.T) {
 	want := faceHeight(t, tt, "face-go")
 	// A DIP is the slack the icon square's round number and the text line box's
 	// fraction leave between them; anything past that is a face on its own line.
-	for _, name := range []string{"face-field", "face-list", "face-icon"} {
+	for _, name := range []string{"face-field", "face-list", "face-icon", "face-int"} {
 		if got := faceHeight(t, tt, name); got < want-1 || got > want+1 {
 			t.Errorf("%s is %v tall beside %v", name, got, want)
 		}
@@ -90,7 +93,7 @@ func TestTextFacesScaleTogetherAcrossDensity(t *testing.T) {
 			s, sel := "abc", "cloud"
 			tt := facesRow(spacing, &s, &sel)
 			want := faceHeight(t, tt, "face-go")
-			for _, name := range []string{"face-field", "face-list"} {
+			for _, name := range []string{"face-field", "face-list", "face-int"} {
 				if got := faceHeight(t, tt, name); got < want-1 || got > want+1 {
 					t.Errorf("spacing %v: %s is %v tall beside %v", spacing, name, got, want)
 				}

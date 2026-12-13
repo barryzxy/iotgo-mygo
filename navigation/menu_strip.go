@@ -24,6 +24,7 @@ func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.
 	sigs := make([]*ui.Signal[bool], len(menus))
 	for g := range menus {
 		sigs[g] = ui.NewSignal(*opened == g)
+		kit.TrackOpen(sigs[g])
 	}
 	openOne := func(g int, on bool) {
 		for j := range sigs {

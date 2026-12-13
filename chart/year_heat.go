@@ -64,9 +64,12 @@ func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHe
 					if float32(k/7) >= g*float32(cols) {
 						continue
 					}
-					ink := s.Palette.Border.Alpha(0.5)
+					// 两色都从主题读：下面命中那一格要把它们混向文本色，而
+					// Color.Mix 把 s.Palette 符号色当黑色参与混合，混出来就不是「命
+					// 中的格子」而是两块黑斑。
+					ink := t.Border.Alpha(0.5)
 					if top > 0 && v > 0 {
-						ink = s.Palette.Accent.Alpha(0.2 + 0.8*float32(v/top))
+						ink = t.Accent.Alpha(0.2 + 0.8*float32(v/top))
 					}
 					if *at == i || i == hot {
 						ink = ink.Mix(t.Text, 0.3)

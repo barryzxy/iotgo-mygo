@@ -63,6 +63,7 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 	// The menu and the picked link are signals: the view is assembled once,
 	// so only what binds to them can move when they do.
 	menuOpen := ui.NewSignal(false)
+	kit.TrackOpen(menuOpen)
 	sel := ptrString(active)
 	pick := func(i int, l string) {
 		menuOpen.Set(false)

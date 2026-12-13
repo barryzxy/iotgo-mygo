@@ -83,6 +83,8 @@ func hostOpen(root ui.Element, open *bool) *ui.Signal[bool] {
 	}
 	openSig := ptrBool(open)
 	pullHostOpen(root, open, openSig)
+	// 弹层开合进 Busy：宿主用 kit.Hold 包 DynamicOn 时，开着就不会整页重装闪烁。
+	kit.TrackOpen(openSig)
 	return openSig
 }
 

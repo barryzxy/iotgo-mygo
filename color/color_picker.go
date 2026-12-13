@@ -20,6 +20,7 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 		s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.Background)))
 	hot := kit.Hover(b)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	// 颜色住进信号：弹层里改的是它，外面这块色块与十六进制跟着变。
 	col := ui.NewSignal(*value)
 	edge := ui.AnimateColorTo(func() s.Color {

@@ -55,7 +55,9 @@ func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions
 			draw: func(p *ui.Painter, r ui.Rect, hot int, g float32) {
 				for k, i := range owner {
 					box := ui.Rect{X: r.X + float32(k%10)*(cell+gap), Y: r.Y + float32(k/10)*(cell+gap), W: cell, H: cell}
-					ink := s.Palette.Border.Alpha(0.5)
+					// 空格子的灰也从主题读：命中那一格要把它混向文本色，而
+					// Color.Mix 把 s.Palette 符号色当黑色混合（year_heat.go 同形）。
+					ink := t.Border.Alpha(0.5)
 					if filled(k, g) {
 						ink = tone(t, i)
 						if picked.Get() >= 0 && picked.Get() != i {

@@ -1,13 +1,13 @@
 # API 文档
 
-> 共 4262 个导出件，按包分文件。生成命令见各页顶部。
+> 共 4295 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
 - [ansi](ansi.md) · 5 个导出件
-- [appkit](appkit.md) · 34 个导出件
+- [appkit](appkit.md) · 36 个导出件
 - [brand](brand.md) · 5 个导出件
-- [button](button.md) · 86 个导出件
+- [button](button.md) · 87 个导出件
 - [chart](chart.md) · 135 个导出件
 - [chat](chat.md) · 92 个导出件
 - [choice](choice.md) · 88 个导出件
@@ -26,7 +26,7 @@
 - [finance](finance.md) · 97 个导出件
 - [flag](flag.md) · 7 个导出件
 - [flow](flow.md) · 139 个导出件
-- [form](form.md) · 101 个导出件
+- [form](form.md) · 102 个导出件
 - [formula](formula.md) · 2 个导出件
 - [fuzzy](fuzzy.md) · 6 个导出件
 - [fx](fx.md) · 58 个导出件
@@ -37,7 +37,7 @@
 - [hotkey](hotkey.md) · 29 个导出件
 - [icon](icon.md) · 5 个导出件
 - [input](input.md) · 111 个导出件
-- [kit](kit.md) · 25 个导出件
+- [kit](kit.md) · 28 个导出件
 - [layout](layout.md) · 90 个导出件
 - [learn](learn.md) · 55 个导出件
 - [mail](mail.md) · 68 个导出件
@@ -47,7 +47,7 @@
 - [motion](motion.md) · 119 个导出件
 - [navigation](navigation.md) · 120 个导出件
 - [notebook](notebook.md) · 14 个导出件
-- [notes](notes.md) · 162 个导出件
+- [notes](notes.md) · 184 个导出件
 - [overlay](overlay.md) · 100 个导出件
 - [packager](packager.md) · 4 个导出件
 - [project](project.md) · 113 个导出件
@@ -57,7 +57,7 @@
 - [shop](shop.md) · 101 个导出件
 - [smithchart](smithchart.md) · 102 个导出件
 - [social](social.md) · 81 个导出件
-- [software](software.md) · 26 个导出件
+- [software](software.md) · 30 个导出件
 - [sound](sound.md) · 35 个导出件
 - [theme](theme.md) · 148 个导出件
 - [tileproj](tileproj.md) · 6 个导出件

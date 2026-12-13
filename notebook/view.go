@@ -11,6 +11,8 @@ package notebook
 import (
 	"slices"
 	"time"
+
+	"github.com/barryzxy/iotgo-mygo/notes"
 )
 
 const (
@@ -69,6 +71,27 @@ type View struct {
 	// Width 是行宽（多少个字符），0 是不限：长行在一扇宽窗口里读不住行，而把它限死
 	// 会让人在小窗口里横向滚动——所以是一挡可调而不是一条规矩。
 	Width int `json:"width,omitempty"`
+	// PDF 导出页式：纸张、横竖、页边距（毫米）、字号（磅）。空/零走 notes.DefaultPDFFormat。
+	PDFPaper     string  `json:"pdfPaper,omitempty"`
+	PDFLandscape bool    `json:"pdfLandscape,omitempty"`
+	PDFMarginMM  float64 `json:"pdfMarginMm,omitempty"`
+	PDFFontSize  float64 `json:"pdfFontSize,omitempty"`
+}
+
+// pdfFormat 把 View 里记住的页式收成 notes.PDFFormat。
+func (v View) pdfFormat() notes.PDFFormat {
+	f := notes.DefaultPDFFormat()
+	if v.PDFPaper != "" {
+		f.Paper = v.PDFPaper
+	}
+	f.Landscape = v.PDFLandscape
+	if v.PDFMarginMM > 0 {
+		f.MarginMM = v.PDFMarginMM
+	}
+	if v.PDFFontSize > 0 {
+		f.FontSize = v.PDFFontSize
+	}
+	return f
 }
 
 // outline 说这一列大纲要不要画。

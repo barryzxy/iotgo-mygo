@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -74,6 +75,40 @@ func TestTextAreaBuffer(t *testing.T) {
 	}
 	if grown := find(t, tt, "Notes box").H; grown <= initial {
 		t.Errorf("height %v, initial %v", grown, initial)
+	}
+}
+
+// 只读格子的底色是「主题背景压暗一格」。混的时候必须拿主题读出来的那份：
+// style.Color.Mix 把 s.Palette 符号色当黑色参与混合（文档写明要先 Resolve），所以背色
+// 一旦取自 Palette，浅色主题下也能混出一整块纯黑——串口与网络那两页的接收区黑底
+// 就是这么来的。这里既量「没被混黑」，也量「压暗一格」确实还在。
+func TestReadOnlyFieldKeepsTheThemePaper(t *testing.T) {
+	value := ""
+	var paper s.Color
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		c.SetTheme(ui.LightTheme())
+		th := ui.Untrack(c.Theme)
+		paper = th.Resolve(th.Background)
+		ui.Column().Style(s.Padding(20)).Children(func() {
+			TextArea(&value, TextAreaOptions{ReadOnly: true, MinLines: 3, MaxLines: 3,
+				Placeholder: "Notes"}).Label("Notes box")
+			TextInput(&value, TextInputOptions{ReadOnly: true}).Label("Name box")
+		})
+	}, 400, 300)
+	tt.Frame()
+	img := tt.Image()
+	for _, name := range []string{"Notes box", "Name box"} {
+		box := find(t, tt, name)
+		// 取框内右下角：提示词只占左上几行，那里必定是干净的底色。
+		p := img.RGBAAt(int(box.X+box.W)-8, int(box.Y+box.H)-8)
+		if p.R < 128 || p.G < 128 || p.B < 128 {
+			t.Errorf("%s 在浅色主题下的底色是 %v/%v/%v，被混成了黑", name, p.R, p.G, p.B)
+			continue
+		}
+		if got, want := int(p.R)+int(p.G)+int(p.B), int(paper.R)+int(paper.G)+int(paper.B); got >= want {
+			t.Errorf("%s 的只读底色没比可输入的暗一格：got %v, paper %v", name, got, want)
+		}
 	}
 }
 

@@ -17,6 +17,7 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 	}
 	t := ui.Untrack(c.Theme)
 	openSig := ui.NewSignal(*open)
+	kit.TrackOpen(openSig)
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Expanded(openSig)
 	root.OnClick(func() {

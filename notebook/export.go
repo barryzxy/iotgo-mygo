@@ -2,6 +2,7 @@ package notebook
 
 import (
 	"os"
+	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/barryzxy/iotgo-mygo/overlay"
@@ -75,6 +76,53 @@ func (nw *Window) exportNoteID(id string) {
 	nw.noteWriteFile(path, []byte(notes.NoteContent(a.noteStoreRoot(), n)), 1)
 }
 
+func (nw *Window) exportNoteHTML() {
+	nw.exportNoteHTMLID(nw.view.Selected)
+}
+
+func (nw *Window) exportNoteHTMLID(id string) {
+	a := nw.a
+	n, ok := a.noteScreenLibrary().NoteByID(id)
+	if !ok {
+		return
+	}
+	base := notes.ExportFilename(n.Title)
+	base = strings.TrimSuffix(base, ".md") + ".html"
+	path, err := a.saveDialog(a.tr("Export HTML"), base, a.tr("HTML File"), ".html")
+	if err != nil || path == "" {
+		return
+	}
+	md := notes.NoteContent(a.noteStoreRoot(), n)
+	nw.noteWriteFile(path, []byte(notes.NoteHTML(n.Title, md)), 1)
+}
+
+// exportNotePDF 见 pdf_dialog.go：先问页式再落盘。
+
+func (nw *Window) exportNoteDOCX() {
+	nw.exportNoteDOCXID(nw.view.Selected)
+}
+
+func (nw *Window) exportNoteDOCXID(id string) {
+	a := nw.a
+	n, ok := a.noteScreenLibrary().NoteByID(id)
+	if !ok {
+		return
+	}
+	base := notes.ExportFilename(n.Title)
+	base = strings.TrimSuffix(base, ".md") + ".docx"
+	path, err := a.saveDialog(a.tr("Export Word"), base, a.tr("Word Document"), ".docx")
+	if err != nil || path == "" {
+		return
+	}
+	md := notes.NoteContent(a.noteStoreRoot(), n)
+	data, err := notes.NoteDOCX(n.Title, md)
+	if err != nil {
+		nw.say(err.Error())
+		return
+	}
+	nw.noteWriteFile(path, data, 1)
+}
+
 // exportNotebookZip 把整本导成 notes.zip：文件夹层级进路径，同一目录里重名的篇补号。
 //
 // 空库不开对话框：拿回来一个 22 字节的压缩包只会让人以为里面有什么，而那句「还没写过
@@ -137,9 +185,12 @@ func (nw *Window) exportMenu() {
 	// 所以「按下去做什么」按下标存在另一张里，两张同一顺序铺开。
 	list := []overlay.MenuItem{
 		{Label: a.tr("Export This Note"), Disabled: !hasSel},
+		{Label: a.tr("Export HTML"), Disabled: !hasSel},
+		{Label: a.tr("Export PDF"), Disabled: !hasSel},
+		{Label: a.tr("Export Word"), Disabled: !hasSel},
 		{Label: a.tr("Export the Whole Notebook"), Disabled: len(a.noteLib.Notes) == 0},
 	}
-	acts := []func(){nw.exportNoteFile, nw.exportNotebookZip}
+	acts := []func(){nw.exportNoteFile, nw.exportNoteHTML, nw.exportNotePDF, nw.exportNoteDOCX, nw.exportNotebookZip}
 	a.appMenu("note-export-menu", iconBtn("file-output", a.tr("Export"), iconPlain), a.tr("Export"), list, -1, func(i int) {
 		if i >= 0 && i < len(acts) {
 			acts[i]()

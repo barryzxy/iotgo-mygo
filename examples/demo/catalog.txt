@@ -89,7 +89,7 @@ C	appkit	RailItem	key string; label string; iconName string; selected bool	RailI
 C	appkit	RailItemTip	key string; label string; tip string; iconName string; selected bool	RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。	string
 C	button	ArrowButton	label string	ArrowButton slides its arrow right on hover.	string
 C	button	Button	label string; o ButtonOptions	Button is the text button every variant delegates to.	string
-C	button	ButtonGroup	items []string; selected *int	ButtonGroup joins buttons and selects one with a tap cue.	[]string
+C	button	ButtonGroup	items []string; selected *int; o ButtonGroupOptions	ButtonGroup joins buttons and selects one with a tap cue.	[]string
 C	button	ChipButton	label string; on *bool	ChipButton is a pill toggle with an animated fill.	string
 C	button	CloseButton	label string	CloseButton turns its cross ninety degrees on hover.	string
 C	button	ConfirmButton	label string; o ConfirmButtonOptions	ConfirmButton arms once, then confirms within three seconds.	string
@@ -825,6 +825,7 @@ C	form	ReviewStep	sections []ReviewSection; edit *int; o ReviewStepOptions	Revie
 C	form	ScheduleField	label string; at *time.Time; o ScheduleFieldOptions	ScheduleField edits the date and the time of one moment.	string
 C	form	SettingsForm	groups []SettingGroup	SettingsForm lays out grouped switch and select rows.	[]SettingGroup
 C	form	SettingsPage	category *string; cats []SettingsCategory; o SettingsPageOptions	SettingsPage is a category rail over searchable rows.	*string
+C	form	SettingsSections	cat SettingsCategory	SettingsSections draws one category's sections on their own: the rows and the	SettingsCategory
 C	form	ShippingForm	value *Shipping; speeds []Speed; o ShippingFormOptions	ShippingForm edits an address and picks a delivery speed card.	*Shipping
 C	form	StepHeader	steps []string; current int	StepHeader numbers steps; connectors fill and the current step pops.	[]string
 C	form	Survey	questions []Question; answers *[]int; o SurveyOptions	Survey asks one question at a time; -1 means unanswered.	[]Question
@@ -1571,11 +1572,13 @@ C	typography	TextLink	label string; url string	TextLink 是a link whose underlin
 C	typography	Truncate	text string	Truncate 是one ellipsized line with a tooltip。	string
 F	ansi	Default	→ Palette	Default returns the standard xterm 256-color palette.	Palette
 F	ansi	Parse	s string; pal Palette; → []Run	Parse turns one stream of ANSI text into styled runs.	[]Run
+F	appkit	Busy	→ bool	Busy 报告是否还有库件登记的弹层开着。见 kit.Busy。	bool
 F	appkit	FormatHotkey	mods ui.Modifiers; key ui.Key; platform HotkeyPlatform; → string, bool	FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。	string, bool
 F	appkit	HoldDanger	key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string; onConfirm func(); → 	HoldDanger 是需要两段式确认的高危按钮，确认那一次调 onConfirm。	
 F	appkit	HotkeyBinding	keys string; platform HotkeyPlatform; → ui.Modifiers, ui.Key, bool	HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。	ui.Modifiers, ui.Key, bool
 F	appkit	NavMarkBox	el ui.Element; marked bool; → 	NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。	
 F	appkit	NavMarkRow	el ui.Element; marked bool; → 	NavMarkRow 给被路由选中的行加上侧栏同款底色。	
+F	appkit	PeekBusy	→ bool	PeekBusy 是 Busy 的不订阅版。见 kit.PeekBusy。	bool
 F	appkit	Tabs	selected *int; items []TabItem; o TabsOptions; → TabsResult	Tabs 画一页页签，事件直通宿主给的回调。	TabsResult
 F	brand	Get	id string; → *ui.SVG	Get parses the logo for id, or nil when absent.	*ui.SVG
 F	brand	Has	id string; → bool	Has reports whether a logo is bundled for id.	bool
@@ -1622,6 +1625,7 @@ F	hotkey	Tip	label string; keys string; platform Platform; → string	Tip 把动
 F	icon	Filled	name string; → *ui.SVG	Filled 按 name 返回填充版 Lucide 图标。	*ui.SVG
 F	icon	Must	name string; → *ui.SVG	Must 按 name 返回图标；缺失时 panic。	*ui.SVG
 F	icon	Names	→ []string	Names 按顺序列出全部图标名。	[]string
+F	kit	Busy	→ bool	Busy 报告是否还有经 TrackOpen 登记的弹层开着。在 Hold 的 key 里读它，	bool
 F	kit	CardHead	glyph string; title string; trailing func(); → 	CardHead 是卡片标题行：图标、标题、尾部。	
 F	kit	Cycle	period time.Duration; → func(p *ui.Painter) float32	// Cycle 给 Draw 回调循环相位：每	func(p *ui.Painter) float32
 F	kit	EveryTick	fn func(); → 	EveryTick 立即并以约 16 ms 间隔运行 fn，直到组件卸载。	
@@ -1630,11 +1634,13 @@ F	kit	IndexFold	s string; q string; → int, int	IndexFold 在 s 中忽略大小
 F	kit	Inside	radius float32; fn func(p *ui.Painter, r ui.Rect); → func(p *ui.Painter, r ui.Rect)	Inside 按 radius 圆角裁剪 fn 到其盒子。	func(p *ui.Painter, r ui.Rect)
 F	kit	Log	component string; event string; args ...any; → 	Log 在 debug 级别记录组件状态变化。	
 F	kit	Marked	t *ui.Theme; s string; lo int; hi int; → []ui.Span	Marked 用 accent 把 s 的 lo..hi 加粗。	[]ui.Span
+F	kit	PeekBusy	→ bool	PeekBusy 是 Busy 的不订阅版，给 redraw / 日志这种不在装配体里的调用。	bool
 F	kit	Pressed	el ui.Element; → *ui.Signal[bool]	Pressed 是按压版的 Hover，供按住时内收样式用。	*ui.Signal[bool]
 F	kit	Ramp	d time.Duration; ease ui.Easing; → func(p *ui.Painter) float32	Ramp 给 Draw 回调一次性入场进度：构建时 0，	func(p *ui.Painter) float32
 F	kit	Resting	e ui.Element; → bool	Resting 报告 e 已静止不再运动。	bool
 F	kit	Settle	e ui.Element; used []float32; read func() []float32; → 	Settle 在 e 的布局读数与所用值不同时再要一帧。	
 F	kit	Shade	a float32; → style.Color	Shade 为 alpha a 的黑色，用于阴影。	style.Color
+F	kit	TrackOpen	open *ui.Signal[bool]; → 	TrackOpen 把一根开合信号算进 Busy。choice.Select、overlay 菜单在造出 open	
 F	mdstream	New	→ *Stream	New returns an empty streaming buffer.	*Stream
 F	mdstream	Segment	text string; → []Block	Segment splits text at blank lines and keeps fences whole.	[]Block
 F	notebook	New	o Options; → *Book	New 建一本笔记。Options 里那几个函数被复制进 Book，之后宿主改自己那份不影响已建的	*Book
@@ -1642,7 +1648,7 @@ F	notes	AddColumnAfter	body string; offset int; → BlockEdit, bool	AddColumnAft
 F	notes	AddRowAfter	body string; offset int; → BlockEdit, bool	AddRowAfter 在光标那一行下面添一行空格子，光标落在新行的第一格——接着 Tab 就能一路填	BlockEdit, bool
 F	notes	AppSources	l Library; → []string	AppSources 列出库里出现过的来源，按名字排序（筛选条上那一串不能每次重画换一个顺序）。	[]string
 F	notes	AppTagOf	tags []string; → string	AppTagOf 取一篇的来源。没有来源是常态（人从文件管理器里丢进来的那一篇没有 app	string
-F	notes	AssetsDirRel	l Layout; title string; id string; → string	AssetsDirRel 是一篇的附件夹在库根下的相对路径。与上一式同一个 DirRel：图和文	string
+F	notes	AssetsDirRel	l Layout; title string; id string; → string	AssetsDirRel 是一篇附件夹在库根下的相对路径。与 .md 同名平级（foo.md → foo_assets/），	string
 F	notes	Backlinks	l Library; id string; → []Backlink	Backlinks 扫全库，列出引用了 id 那一篇的那些篇。	[]Backlink
 F	notes	BlockAt	blocks []Block; line int; → Block, bool	BlockAt 找包含第 line 行的那一块。找不到（空行上）返回 false：手柄该不出，而不是	Block, bool
 F	notes	BlockSpan	body string; b Block; → int	BlockSpan 返回那一块的字节区间，end 不含行尾换行。给 editor 的 Select：块菜单里	int
@@ -1654,8 +1660,11 @@ F	notes	CellAfter	body string; offset int; dir int; → TableCell, bool	CellAfte
 F	notes	Cells	body string; first int; last int; → []TableCell	Cells 把那张表切成格子，供 Tab 在格间跳。对齐那一行不算格子；表里夹着的一行不像表格的	[]TableCell
 F	notes	CollapseOutline	list []OutlineBranch; collapsed map[string]bool; → []OutlineBranch	CollapseOutline 去掉被折叠的那些节的子孙。折叠的那一节自己留下——三角画在它那一行，	[]OutlineBranch
 F	notes	ConvertBlock	body string; b Block; kind BlockKind; level int; caret int; → string, int	ConvertBlock 把第 b 那一块变成 kind（标题时 level 是几级），返回新正文与挪好的光标。	string, int
+F	notes	CopyFolderInto	l Library; root string; app string; sourceDir string; docs []FolderDoc; truncated bool; now time.Time; → Library, ImportFolderResult, error	CopyFolderInto copies docs into the shared library under a new top-level folder	Library, ImportFolderResult, error
+F	notes	CopyNoteAssetsBeside	libRoot string; noteExternal string; sourceMD string; → error	CopyNoteAssetsBeside copies a source note's pictures next to the library	error
 F	notes	Decode	raw []byte; → Library, error	Decode 读一条 JSON。坏数据在这里就报出去，绝不当「空库」吞掉：一个人有 200 篇	Library, error
 F	notes	DecodeMissingTitle	text string; → string, bool	DecodeMissingTitle 解回来；解不动（链接不是我们写的那一版）返回 false。	string, bool
+F	notes	DefaultPDFFormat	→ PDFFormat	DefaultPDFFormat returns A4 portrait with 18 mm margins and 11 pt type.	PDFFormat
 F	notes	DeleteBlock	blocks []Block; body string; b Block; → BlockEdit, bool	DeleteBlock 去掉这一块，连带它那一个空行分隔：只删文字会把两个空行留在那里，删几次	BlockEdit, bool
 F	notes	DeleteNotes	l Library; ids []string; → Library	DeleteNotes 摘掉点名的那几篇，不动文件夹。换层与重排一律走 tree.go 的 MoveNote：	Library
 F	notes	DescendantFolders	l Library; id string; → []string	DescendantFolders 是一个文件夹的全部子孙 ID（不含自身），带防环。	[]string
@@ -1677,6 +1686,7 @@ F	notes	FolderPath	l Library; id string; → string, bool	FolderPath 是一个�
 F	notes	FolderWithin	l Library; id string; ancestor string; → bool	FolderWithin 判断 id 是不是 ancestor 的子孙（含自身）。空 ancestor 是根，任何	bool
 F	notes	GroupChain	path string; → []string	GroupChain 把一条主机所在路径摊成它自己与每一级祖先："机房/A/3 柜" 出	[]string
 F	notes	GroupWithin	path string; prefix string; → bool	GroupWithin 判断 path 落在 prefix 之下（含自身）。主机组是斜杠路径，所以「在	bool
+F	notes	HTMLPage	title string; bodyHTML string; → string	HTMLPage wraps a note body as a standalone HTML document (light/dark aware).	string
 F	notes	HasAppTag	tags []string; → bool	HasAppTag 报告一组标签里是不是已经有一个来源。新建那一路要据此不覆盖已经写上的	bool
 F	notes	HasHostLinked	l Library; → bool	HasHostLinked 报告库里有没有任何一篇挂着某台机器。它是「只看这台机器」那一挡该不该	bool
 F	notes	HasImageExt	name string; → bool	HasImageExt 说一个文件名字面上像不像那几种图。到底收不收仍以内容为准（SniffImage 读	bool
@@ -1684,17 +1694,19 @@ F	notes	Hash	text string; → string	Hash 是外部能用的那一层文本指�
 F	notes	HitLines	query string; body string; → []int	HitLines 列出正文里命中查询的那些行，**0 起**。	[]int
 F	notes	HostsInGroup	hosts []HostRef; groupPaths func( HostRef) string; prefix string; → []HostRef	HostsInGroup 从机器名单里挑出落在某个分组（含子孙分组）之下的那几台。给「只看	[]HostRef
 F	notes	ImageExts	→ []string	ImageExts 给那份清单的一份拷贝——导出的得是值，否则谁都能往里加一项或抹掉一项。	[]string
-F	notes	ImageRef	l Layout; title string; id string; data []byte; ext string; → string	ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md 所在的那	string
+F	notes	ImageRef	l Layout; title string; id string; data []byte; ext string; → string	ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md：	string
 F	notes	InsertWikiRef	body string; at int; title string; → string	InsertWikiRef 在 at 处插入一条 [[title]] 引用。给斜杠菜单与反向链接面板用：它们要	string
 F	notes	IsStructuralTag	tag string; → bool	IsStructuralTag 认一条是不是我们编出来的挂接串。只认前缀不算：`{@` 开头的普通	bool
 F	notes	LayoutOf	lib Library; currentApp string; n Note; → Layout	LayoutOf 算一篇现在站在（以及下一步该站在）哪一段布局上。凡是派生路径的入口都从	Layout
 F	notes	LibraryFiles	root string; l Library; → []ExportFile	LibraryFiles 把整本摊成一组带层级路径的文件，顺序与树里看见的一样：同层文件夹在前、	[]ExportFile
 F	notes	LibraryZip	root string; l Library; → []byte, error	LibraryZip 把整本压成 notes.zip 的那一份字节。层级与去重都在 LibraryFiles 里算，	[]byte, error
 F	notes	LoadDrafts	root string; → map[string]DraftRecord, []string	LoadDrafts 读出库根下那些没存下来的编辑（键是笔记 ID），并报告读坏了或超上限而丢掉	map[string]DraftRecord, []string
+F	notes	MarkdownHTML	md string; → string	MarkdownHTML turns CommonMark-ish Markdown into an HTML fragment (no page shell).	string
 F	notes	Matches	query string; title string; body string; tags []string; → bool	Matches 判断一篇在不在查询结果里。形状照 motty 的 noteMatchesSearch，不是「标题	bool
 F	notes	Merge	base Library; ours Library; theirs Library; → Library	Merge 把 ours 相对 base 的改动并到 theirs 上。	Library
 F	notes	MigrateGlobalNote	l Library; title string; raw string; now time.Time; → Library, bool	MigrateGlobalNote 把 global_note 那一条原文变成第一篇笔记。跑过的凭据是	Library, bool
 F	notes	MigrateProfileNotes	l Library; in []LegacyProfileNote; now time.Time; → Library, int	MigrateProfileNotes 把每主机那一篇旧笔记变成一篇挂了 host 的笔记。空正文的不迁：	Library, int
+F	notes	MountFolderInto	l Library; app string; sourceDir string; docs []FolderDoc; truncated bool; now time.Time; → Library, ImportFolderResult, error	MountFolderInto indexes docs as Origin-backed notes (no copy of .md bytes into	Library, ImportFolderResult, error
 F	notes	MoveBlock	blocks []Block; body string; b Block; up bool; → BlockEdit, bool	MoveBlock 把第 b 那一块与紧挨着它的上（下）一块调换位置，没有那一块时返回 false。	BlockEdit, bool
 F	notes	MoveFolder	l Library; id string; parent string; beforeID string; filtered bool; → Library, bool	MoveFolder 是同一个插入排序给文件夹那一层走一遍。规则与 MoveNote 一致，只多一条：	Library, bool
 F	notes	MoveNote	l Library; id string; folder string; beforeID string; filtered bool; → Library, bool	MoveNote 把一篇挪进 folder 那一层（SameFolder 是留在原层），落在 beforeID 那一条	Library, bool
@@ -1704,10 +1716,16 @@ F	notes	NewNote	l Library; folder string; now time.Time; → Library, Note	NewNo
 F	notes	NewStore	root string; app string; → *Store	NewStore 给一个指向某个共享库目录的空壳。root 为空保持「没有库」那一条静默语义	*Store
 F	notes	NormalizeTags	tags []string; → []string	NormalizeTags 把一组标签写成规范形：每条先 TrimSpace；普通标签空的与重的丢掉；	[]string
 F	notes	NoteContent	root string; n Note; → string	NoteContent 是「只导这一篇」要写出去的那一份字节：正文优先从盘上的 External 读，	string
+F	notes	NoteDOCX	title string; md string; → []byte, error	NoteDOCX builds an OOXML .docx for a note. Keeps headings, paragraphs, lists,	[]byte, error
 F	notes	NoteFileName	title string; id string; → string	NoteFileName 是一篇该占的文件名：洗过的标题 + ID 的短后缀 + .md。后缀让「两个同名	string
+F	notes	NoteHTML	title string; md string; → string	NoteHTML renders a note to a full HTML page. md is the export body (usually NoteContent).	string
 F	notes	NoteMarkdown	title string; body string; → string	NoteMarkdown 是一篇该写出去的字节。标题是单独一格（标题框里那一句），正文里通常没有	string
+F	notes	NotePDF	title string; md string; → []byte, error	NotePDF builds a PDF with DefaultPDFFormat.	[]byte, error
+F	notes	NotePDFWith	title string; md string; format PDFFormat; → []byte, error	NotePDFWith builds a multi-page PDF using the given page format.	[]byte, error
 F	notes	Outline	body string; → []OutlineItem	Outline 列出正文里的标题。跳过围栏之内的 #——代码块里那行 `# comment` 是脚本注释，	[]OutlineItem
 F	notes	OutlineTree	items []OutlineItem; → []OutlineBranch	OutlineTree 把摊平的大纲折成树。返回的行序仍是文档顺序（跳行要按 Line 二分），只是	[]OutlineBranch
+F	notes	PDFPaperLabel	paper string; → string	PDFPaperLabel is a stable English key for UI / i18n.	string
+F	notes	PDFPapers	→ []string	PDFPapers lists selectable paper keys.	[]string
 F	notes	ParseAppTag	tag string; → string, bool	ParseAppTag 读回一个来源 app 的名字。空名字认不出：那不是来源，是一段垃圾。	string, bool
 F	notes	ParseGroupTag	tag string; → string, bool	ParseGroupTag 读回一条主机组路径。空路径认不出：根不是一个可以挂接的分组。	string, bool
 F	notes	ParseHostTag	tag string; → HostRef, bool	ParseHostTag 读回一台机器。ID 为空的串认不出：那已经不是一台机器，是一段垃圾。	HostRef, bool
@@ -1725,7 +1743,8 @@ F	notes	RevisionOf	n Note; → string	RevisionOf 取一篇的版本号。为什�
 F	notes	RewriteLinksForRename	l Library; changedID string; oldTitle string; newTitle string; now time.Time; → Library, int	RewriteLinksForRename 把全库指向 oldTitle 的引用改成 newTitle，返回改了多少篇。	Library, int
 F	notes	RowKey	part string; id string; → string	RowKey 是一行的树身份，摊树与「谁在树上被点开」的两头都用它（展开名单里存的也就是	string
 F	notes	SaveDraft	root string; id string; d DraftRecord; → error	SaveDraft 写一份草稿。同目录临时文件 + rename，与索引同一条原子写法：读到半截的	error
-F	notes	SaveImage	root string; lib Library; currentApp string; title string; id string; data []byte; → string, error	SaveImage 落一张图并返回该插进正文的那一句引用。上限与尺寸在 SniffImage 里判，	string, error
+F	notes	SaveImage	root string; lib Library; currentApp string; title string; id string; data []byte; → string, error	SaveImage 落一张图到这篇旁边的 文件名_assets/，并返回该插进正文的那一句引用。	string, error
+F	notes	ScanFolderDocs	root string; → []FolderDoc, bool, error	ScanFolderDocs walks root for .md / .markdown files (skips dot dirs and node_modules).	[]FolderDoc, bool, error
 F	notes	ScrollMoved	edBefore float64; edNow float64; pvBefore float64; pvNow float64; → ScrollSide	ScrollMoved 比两半这一帧相对上一帧各动了多少，动过的那一半就是这一帧的驱动者；	ScrollSide
 F	notes	SetAppSource	l Library; id string; app string; now time.Time; → Library	SetAppSource 给一篇写上来源标签。已经有来源的一句都不改：编辑别人的笔记不把自己	Library
 F	notes	SetBody	l Library; id string; body string; now time.Time; → Library	SetBody 换正文，并按 motty 的规矩重发版本号：正文一变就是一个新的 Revision。	Library
@@ -1815,7 +1834,9 @@ F	software	FormatBytes	n int64; → string	FormatBytes says a package's size the
 F	software	Installable	kind string; name string; → bool	Installable answers whether an artifact is a package the operating system can	bool
 F	software	LocalTarget	→ string	LocalTarget is this machine the way the release service names it, which is	string
 F	software	New	o Options; → *Shelf	New takes the shelf's world in. It is not a ui.Element factory, so it does not	*Shelf
+F	software	NewPortal	o PortalOptions; → *Portal	NewPortal wraps a host's session as the shelf's reader. A Portal built without	*Portal
 F	software	NotesOverflow	notes string; lines int; runes int; → bool	NotesOverflow says whether release notes need more room than the block the	bool
+F	software	Origin	raw string; → string	Origin is the "https://host" part of an address, and "" for anything that is	string
 F	software	ParseApps	raw json.RawMessage; → []App, int64, error	ParseApps reads the service's answer about which applications it hosts, and	[]App, int64, error
 F	software	ParseCatalog	raw json.RawMessage; → Catalog, error	ParseCatalog reads one page of releases.	Catalog, error
 F	software	SafeName	name string; → string	SafeName is an artifact's name as a file this app is willing to write: the	string
@@ -2254,7 +2275,7 @@ K	notebook	KeySeededRelease
 K	notebook	LogDebug	Level		
 K	notebook	LogInfo			
 K	notebook	LogWarn			
-K	notes	AssetsSuffix		AssetsSuffix 是附件夹跟在文件名后面的那一段（liubai 的 文稿名.assets/ 同款）。	
+K	notes	AssetsSuffix		AssetsSuffix 是一篇附件夹跟在文件基名后面的那一段：foo.md → foo_assets/。	
 K	notes	BlockCode			
 K	notes	BlockDivider			
 K	notes	BlockHeading			
@@ -2266,18 +2287,24 @@ K	notes	BlockTable
 K	notes	BlockTask			
 K	notes	DraftsDirName		DraftsDirName 收「上次没存下来的那一版正文」。它在库根不在 notes/，而且点开头的	
 K	notes	IndexName		IndexName 是库根的索引文件名：只存形状（版本、文件夹、笔记挂接），不存正文。	
+K	notes	LegacyAssetsSuffix		LegacyAssetsSuffix 是更早一版 liubai 同款（foo.assets/）；仍认、仍跟着改名/回收。	
 K	notes	MaxBacklinks			
 K	notes	MaxExportBase			
+K	notes	MaxFolderImport			
 K	notes	MaxImageBytes			
 K	notes	MaxNotePayload		MaxNotePayload 是单篇正文的上限。额度从「KV 单条记录包装后的字节」改成「单个	
 K	notes	MaxSnippetTitle			
 K	notes	MissingLinkScheme		MissingLinkScheme 指向一个找不到目标的名字，后面是 base64（RawURL）编码的标题。	
 K	notes	NoteLinkScheme		NoteLinkScheme 指向库里那一篇（后面是 ID，十六进制，不需要转义）。	
 K	notes	NotesDirName		NotesDirName 是正文目录的段名，也是 External 的第一段（checkExternalPath 认它）。	
+K	notes	PDFPaperA4			
+K	notes	PDFPaperA5			
+K	notes	PDFPaperLetter			
 K	notes	SameFolder			
 K	notes	ScrollSideEditor			
 K	notes	ScrollSideNone	ScrollSide		
 K	notes	ScrollSidePreview			
+K	notes	SharedAssetsDirName		SharedAssetsDirName 是短暂用过的同层共享夹名（assets/）；扫描跳过，搬家时按引用拷。	
 K	notes	TrashDirName		TrashDirName 收应用内删除的 .md 与其附件夹：文件是用户的，删除只断引用，	
 K	notes	TrashRetention		TrashRetention 是 .trash/ 里那份副本留多久（与 liubai 同为 30 天）。留短了是删	
 K	notes	UntitledLabel			
@@ -2572,6 +2599,7 @@ T	appkit	TabWords	Close string; Add string; More string
 T	appkit	TabsOptions	 navigation.TabBarOptions; Words TabWords		
 T	appkit	TabsResult	Root ui.Element; List ui.Element		
 T	brand	Brand	ID, Name, Docs string		
+T	button	ButtonGroupOptions	Tips []string (Tips 逐颗说这一颗是什么，与 items 同序，可以短：多出来的那颗没有悬停文字。); Changed func(i int) (Changed runs with the new index when a different button is picked.)		
 T	button	ButtonOptions	Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy any (Busy spins, swallows clicks and eases its width.); Disabled any (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.); Keys any (Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；); Tip string (Tip 是键串之外的补充说明，排在「动作名 (F1)」之后；没绑键时它就是全部。)		
 T	button	ButtonVariant	uint8		
 T	button	ConfirmButtonOptions	Prompt string (Prompt labels the armed state.)		
@@ -2721,7 +2749,7 @@ T	choice	RangeSliderOptions	Format string (Format writes both values; "%.0f" whe
 T	choice	RatingOptions	StarRatingOptions		
 T	choice	SearchDropdownOptions	Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.)		
 T	choice	SegmentItem	Label, Icon string		
-T	choice	SelectOptions	Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Open *ui.Signal[bool] (Open is where the popup's open state lives. Left nil the select makes); Changed func( T) (Changed runs after a new choice.)		
+T	choice	SelectOptions	Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Open *ui.Signal[bool] (Open is where the popup's open state lives. Left nil the select keeps); Ident string (Ident names the select to its window. With one, a popup the operator); Changed func( T) (Changed runs after a new choice.)		
 T	choice	SliderOptions	ValueSliderOptions		
 T	choice	StarRatingOptions	Max int (Max is the number of stars; 5 when zero.)		
 T	choice	StepSliderOptions	Labels []string (Labels name each tick; the values when empty.)		
@@ -2920,7 +2948,7 @@ T	data	Facet	Title string; Options []FacetOption
 T	data	FacetOption	Label string; Count int		
 T	data	Feature	Name string; Has []bool		
 T	data	FilterBuilderOptions	Add string; Field, Op, Value, Remove string (Rule part names; each takes the rule number.)		
-T	data	GridTableOptions	Empty string (Empty 无行时表头下的文案。); Fill bool (Fill 吃满父布局高度，让行有可滚动盒子。); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。); Chosen *int (Chosen 是当前行，-1 表示没有。); Picked func(row int) (Picked 在用户选行后回调。); Sorted func() (Sorted 在排序变化后回调。); Submitted func(row int) (Submitted 在 Enter 或双击选中行时回调。)		
+T	data	GridTableOptions	Empty string (Empty 无行时表头下的文案。); Fill bool (Fill 吃满父布局高度，让行有可滚动盒子。); KeepBars bool (KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。); Chosen *int (Chosen 是当前行，-1 表示没有。); Picked func(row int) (Picked 在用户选行后回调。); Sorted func() (Sorted 在排序变化后回调。); Submitted func(row int) (Submitted 在 Enter 或双击选中行时回调。)		
 T	data	GridViewOptions	Height float32 (Height 为列表高度；零则用默认。)		
 T	data	Group	Title string; Items []string		
 T	data	GroupedListOptions	Height float32 (Height 为列表高度；零则用默认。)		
@@ -3154,7 +3182,7 @@ T	feedback	ErrorStateOptions	Title string (Title heads it; "Something went wrong
 T	feedback	FormError	Message string; Field ui.Element		
 T	feedback	GaugeOptions	Format string (Format writes the value; "%.0f" when empty.)		
 T	feedback	LiveDotOptions	Text string (Text follows the dot; "LIVE" when empty.)		
-T	feedback	LoadingVeilOptions	Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.)		
+T	feedback	LoadingVeilOptions	Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.); Fill bool (Fill lets the skeleton's and the content's own box take the height the veil)		
 T	feedback	MaintenanceOptions	Title, Text string		
 T	feedback	MeterOptions	Warning float64 (Warning is the value from which the bar reads caution; zero leaves it unused.); Critical float64 (Critical is the value from which the bar reads danger; zero leaves it unused.)		
 T	feedback	NotFoundOptions	Code, Title, Text, Home string (Code, Title, Text and Home default to English 404 copy.)		
@@ -3559,7 +3587,7 @@ T	input	FindBarOptions	Placeholder string (Placeholder 是the query field's empt
 T	input	FloatingLabelOptions	Placeholder string (Placeholder 是used while the value is empty。)		
 T	input	IBANFieldOptions	Label, Error string (Label and Error 是调用方文案。)		
 T	input	IPFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。)		
-T	input	IntegerFieldOptions	Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); Help, Error string (Help and Error 是调用方文案。)		
+T	input	IntegerFieldOptions	Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。)		
 T	input	JSONFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。)		
 T	input	KeyValueFieldOptions	Add, Key, Value string (Add, Key and Value 是调用方文案。)		
 T	input	KeyValueRow	Key, Value string		
@@ -3897,13 +3925,13 @@ T	navigation	VerticalTabsOptions	Placement TabPlacement; Justify TabJustify; NoS
 T	navigation	ViewSwitchOptions	List, Grid, Board string		
 T	navigation	WizardNavOptions	Back, Next, Finish string		
 T	navigation	ZoomControlOptions	Min, Max, Step, FitTo float64; Out, In, Fit string		
-T	notebook	Book	o Options; noteStore *notes.Store; noteLib notes.Library; noteDrafts map[string]*noteDraft; noteReady bool; noteWarn string; noteSavedAt time.Time; noteWin *Window; noteParts []string; noteLinks notes.LinkIndex; noteBroken []notes.BrokenLink; noteGen uint64; noteRestores map[string]notes.DraftRecord; rev *ui.Signal[int] (rev 是从 Options 抄下来的一格重绘计数。窗口那一整块内容包在 ui.DynamicOn(rev.Get,…)); menus map[string]*overlay.MenuState (menus 与 scrolls 是按 key 存的两本账。库件要的是指针，而本包的键都是窗口里写死的); scrolls map[string]*ui.ScrollState		
+T	notebook	Book	o Options; noteStore *notes.Store; noteLib notes.Library; noteDrafts map[string]*noteDraft; noteReady bool; noteWarn string; noteSavedAt time.Time; noteWin *Window; noteParts []string; noteLinks notes.LinkIndex; noteBroken []notes.BrokenLink; noteGen uint64; noteRestores map[string]notes.DraftRecord; rev *ui.Signal[int] (rev 是从 Options 抄下来的一格重绘计数。窗口那一整块内容包在 ui.DynamicOn(rev.Get,…)); treeRev *ui.Signal[int] (treeRev 只推左边那一棵。换篇若连树一起 DynamicOn 重装，List 会回到顶上——人刚滑到); menus map[string]*overlay.MenuState (menus 与 scrolls 是按 key 存的两本账。库件要的是指针，而本包的键都是窗口里写死的); scrolls map[string]*ui.ScrollState		
 T	notebook	KV	interface{}		
 T	notebook	Level	uint8		
 T	notebook	Options	App string (App 是本应用的名字，写进笔记的来源标签（notes 包那一路 {@App:名@}）。); Dir func() string (Dir 是共享库那个目录。每次现问而不是 New 时读一次：宿主可能还没解析出数据); Text func( string) string (Text/Textf 是文案。本包不自带词条表：宿主的 i18n 认得自己那些键，而新增一个); Textf func( string,  ...any) string; Count func( int) string (Count/Ago 是「怎么把一个数、一段时间说成人话」。中文里五位数折成「1.2 万」、); Ago func(t now time.Time) string; Log func(level Level, msg string, kv ...any); KV KV; Refs RefHooks; SeedBody string (SeedBody 是第一次绑定库时要种进去的那一篇「更新说明」的正文。各支应用要种的); EditorLineHeight float32 (EditorLineHeight 是正文那一格的行高倍数。留 0 就用内核默认的 1.5：正文); LoadView func() (View, bool); SaveView func( View) error; Redraw func(); Bump func(); Theme func() *ui.Theme; Rev *ui.Signal[int]; Place func(win *mygo.Window); Dock func(); HasMainWindow func() bool; WindowBG func() string		
 T	notebook	RefHooks	Resolve func(inline parser.Inline) (string, bool) (Resolve 接 markdown 的 Resolve：一个 @提及或 #引用，问它算不算一个可跳的去处。); CodeLink func(code string) (string, bool) (CodeLink 接 markdown 的 CodeLink：`4x40001` 带着区号前缀才算地址，裸一串数字); Open func(dest string) (bool, string) (Open 是那一次点击：handled 表示这一串归这里管，本包不再往下试别的 scheme。); Preview func(dest string) func(tip ui.Element) (Preview 是鼠标停在那种链接上时的小卡。返回 nil 表示这一串不归它管。)		
-T	notebook	View	Percent float32; Expanded []string; Parts []string (Parts 是「已经见过的哪几档分区」。分区那一档的开合与目录同一讲究，认的就是); Query string; Scope string; Folder string (Source（「只看哪个 app 写的」）随左栏那个下拉一起撤了：分区那一层把「谁写的」); Selected string; Mode int; NoOutline bool (NoOutline 是「不要右边那一列大纲」。存反了一格是故意的：大纲默认开，而老数据); NoTree bool (NoTree 是「不要左边那一列目录」，与上面那一条同一个讲究：默认看得见。折掉它是为了); Focus bool (Focus 是专注模式：只把光标所在那一块照常画，其余压暗。默认关——它改变的是); FontDelta int (FontDelta 是正文比默认字号大几档（-2..4，一档 1 DIP）：存增量而不是存绝对值，); Width int (Width 是行宽（多少个字符），0 是不限：长行在一扇宽窗口里读不住行，而把它限死)		
-T	notebook	Window	a *Book; win *mygo.Window; view View; treeOpen *ui.Set[string] (treeOpen 是此刻张着的那几层。库的 Tree 要的就是这一格集合（1.0 的 ui.Set[string]，); treeChosen string (treeChosen 是树上此刻停着的那一行，目录与笔记都算。view.Selected 回答的是「在); treeRows map[string]notes.Row (treeRows 与 treeKeys 是这一帧那两本对账的簿子：键查回行、库 ID 查回键。摊一次); treeKeys map[string]string; md markdown.Options; mdAnchor *ui.Signal[string] (mdAnchor 是预览要滚到的那一锚。markdown.Options.Anchor 从 1.0 起只收取值函数，); mdScroll *ui.ScrollState (双栏那一态的同步滚动：预览那一半的位置由容器读写（ui.ScrollState 那一套），编辑那一半); toolsScroll *ui.ScrollState (toolsScroll 是正文上面那一排自己的位置：格式与命令合成一串之后，窄窗口里那一串比); dropHots map[string]*ui.Signal[bool] (dropHots 是「图片正悬在哪一列」那几格开关（键是那一列的 key）：旧版直接问元素自己); mdFor string; mdEdY float64; mdPvY float64; edit string; editParent string (editParent 只在「新建那一格」里有意义：右键某一层说「在这一层下面新建」时落点就是它，); name string; askNote string (askNote 与 askFolder 是等答句的那两行：一篇、一层。以前删一篇的答句是标题底下那一行); askFolder string; noteEdit string (noteEdit 与 noteName 是改标题那一格：不借用 edit / name，因为树上右键来的篇常常不是); noteName string; editOpen bool (editOpen / askOpen / noteEditOpen / askNoteOpen 是那四扇弹窗开没开。目标与文字仍寄在); askOpen bool; noteEditOpen bool; askNoteOpen bool; copyLink string (copyLink 是在菜单里点了「复制为双链」的那一篇。菜单那一格的签名只有 *ui.Menu，拿不到); toast string; missing string (missing 是刚被按下、但库里没有对应笔记的那条双链的标题：点击只能说到「没有」为止，); sizing bool (sizing 是「字号与行宽」那一挡开没开。它是这一次手势而不是怎么看，所以不进 settings：); outlineCollapsed map[string]bool (outlineCollapsed 是大纲树上被收起来的那些节（键是 notes.OutlineBranch.Path），); outlineFor string; outlineChosen string (outlineChosen 记人最后点中的是哪一条（同样是 Path）。编辑那一态的高亮跟着光标走，); blockLine int (块手柄那一排菜单是这一次手势，不进 settings：blockLine 是刚被点的那一行（-1 为没有，); blockOpen *ui.Signal[bool]; slashAsk bool (slashAsk 是「这一帧之前刚打了一个斜杠」那一句话：OnInput 拿到事件时字还没进 buffer，); jumpLine int (jumpLine 是从搜索那一排点了「第 N 行」之后要跳过去的那一行（-1 是没有）：编辑器要); linksSeen uint64 (linksSeen 是上一回挂双链替身时的版本号。每帧重挂一次会拿全文做一次扫描，一篇写了); linksGen uint64 (linksGen 是上一回挂替身时那一本索引的第几版（app.noteGen）。只比版本号会漏掉); blocks []notes.Block (blocks 是这一帧切出来的那些块（applyView 里算一次，块手柄与专注模式都读它）。它)		
+T	notebook	View	Percent float32; Expanded []string; Parts []string (Parts 是「已经见过的哪几档分区」。分区那一档的开合与目录同一讲究，认的就是); Query string; Scope string; Folder string (Source（「只看哪个 app 写的」）随左栏那个下拉一起撤了：分区那一层把「谁写的」); Selected string; Mode int; NoOutline bool (NoOutline 是「不要右边那一列大纲」。存反了一格是故意的：大纲默认开，而老数据); NoTree bool (NoTree 是「不要左边那一列目录」，与上面那一条同一个讲究：默认看得见。折掉它是为了); Focus bool (Focus 是专注模式：只把光标所在那一块照常画，其余压暗。默认关——它改变的是); FontDelta int (FontDelta 是正文比默认字号大几档（-2..4，一档 1 DIP）：存增量而不是存绝对值，); Width int (Width 是行宽（多少个字符），0 是不限：长行在一扇宽窗口里读不住行，而把它限死); PDFPaper string (PDF 导出页式：纸张、横竖、页边距（毫米）、字号（磅）。空/零走 notes.DefaultPDFFormat。); PDFLandscape bool; PDFMarginMM float64; PDFFontSize float64		
+T	notebook	Window	a *Book; win *mygo.Window; view View; treeOpen *ui.Set[string] (treeOpen 是此刻张着的那几层。库的 Tree 要的就是这一格集合（1.0 的 ui.Set[string]，); treeChosen string (treeChosen 是树上此刻停着的那一行，目录与笔记都算。view.Selected 回答的是「在); treeRows map[string]notes.Row (treeRows 与 treeKeys 是这一帧那两本对账的簿子：键查回行、库 ID 查回键。摊一次); treeKeys map[string]string; md markdown.Options; mdAnchor *ui.Signal[string] (mdAnchor 是预览要滚到的那一锚。markdown.Options.Anchor 从 1.0 起只收取值函数，); mdScroll *ui.ScrollState (双栏那一态的同步滚动：预览那一半的位置由容器读写（ui.ScrollState 那一套），编辑那一半); toolsScroll *ui.ScrollState (toolsScroll 是正文上面那一排自己的位置：格式与命令合成一串之后，窄窗口里那一串比); dropHots map[string]*ui.Signal[bool] (dropHots 是「图片正悬在哪一列」那几格开关（键是那一列的 key）：旧版直接问元素自己); mdFor string; mdEdY float64; mdPvY float64; edit string; editParent string (editParent 只在「新建那一格」里有意义：右键某一层说「在这一层下面新建」时落点就是它，); name string; askNote string (askNote 与 askFolder 是等答句的那两行：一篇、一层。以前删一篇的答句是标题底下那一行); askFolder string; noteEdit string (noteEdit 与 noteName 是改标题那一格：不借用 edit / name，因为树上右键来的篇常常不是); noteName string; editOpen bool (editOpen / askOpen / noteEditOpen / askNoteOpen 是那四扇弹窗开没开。目标与文字仍寄在); askOpen bool; noteEditOpen bool; askNoteOpen bool; openFolderAsk bool (openFolderAsk 是「打开本地文件夹」后问要不要复制到库根的那一扇。); openFolderPath string; openFolderName string; pdfAsk bool (PDF 导出页式对话框。); pdfPaper string; pdfLandscape bool; pdfMarginMM float64; pdfFontSize float64; mindMapOpen bool (mindMapOpen 是思维导图浮层。); quickWin *mygo.Window (quickNote 随手记面板窗口。); quickText string; quickToast string; copyLink string (copyLink 是在菜单里点了「复制为双链」的那一篇。菜单那一格的签名只有 *ui.Menu，拿不到); toast string; missing string (missing 是刚被按下、但库里没有对应笔记的那条双链的标题：点击只能说到「没有」为止，); sizing bool (sizing 是「字号与行宽」那一挡开没开。它是这一次手势而不是怎么看，所以不进 settings：); outlineCollapsed map[string]bool (outlineCollapsed 是大纲树上被收起来的那些节（键是 notes.OutlineBranch.Path），); outlineFor string; outlineChosen string (outlineChosen 记人最后点中的是哪一条（同样是 Path）。编辑那一态的高亮跟着光标走，); blockLine int (块手柄那一排菜单是这一次手势，不进 settings：blockLine 是刚被点的那一行（-1 为没有，); blockOpen *ui.Signal[bool]; slashAsk bool (slashAsk 是「这一帧之前刚打了一个斜杠」那一句话：OnInput 拿到事件时字还没进 buffer，); jumpLine int (jumpLine 是从搜索那一排点了「第 N 行」之后要跳过去的那一行（-1 是没有）：编辑器要); linksSeen uint64 (linksSeen 是上一回挂双链替身时的版本号。每帧重挂一次会拿全文做一次扫描，一篇写了); linksGen uint64 (linksGen 是上一回挂替身时那一本索引的第几版（app.noteGen）。只比版本号会漏掉); blocks []notes.Block (blocks 是这一帧切出来的那些块（applyView 里算一次，块手柄与专注模式都读它）。它)		
 T	notes	Backlink	FromID string; FromTitle string; Snippet string; Line int		
 T	notes	Block	Kind BlockKind; First, Last int; HeadingLevel int		
 T	notes	BlockEdit	Start, End int; Text string; Caret int		
@@ -3913,15 +3941,18 @@ T	notes	DraftRecord	Text string; UpdatedAt time.Time; Window string
 T	notes	Events	Adopted int; Imported int; Conflicts int; Pruned int; Drafts int; ReadOnly []string; Missing []string; Skipped []string; Stuck []string		
 T	notes	ExportFile	Path string; Body string		
 T	notes	Folder	ID string; Name string; Parent string; Order int		
+T	notes	FolderDoc	AbsPath string; RelPath string; Title string; Body string; Raw string (Raw 是盘上那一版原文，与 Title/Body 同一批字节读出来。挂载靠它算 Baseline：)		
 T	notes	HostRef	ID string; Address string; User string; Label string		
+T	notes	ImportFolderResult	FolderID string; NoteIDs []string; Truncated bool; Count int		
 T	notes	Layout	App string (App 是本 app 的分区段（iotgo-modbus、tmai-iotgo）；空着就不落分区。); Folder string (Folder 是左栏那几层的名字链（"服务器/机房"）；空着是根。)		
 T	notes	LegacyProfileNote	Host HostRef; Body string		
 T	notes	Library	Version int; Folders []Folder; Notes []Note		
 T	notes	LinkIndex	map[string][]string		
 T	notes	Migration	GlobalTitle string; GlobalBody string; Profiles []LegacyProfileNote; App string (App 是本 app 的名字：迁出来的那几篇要打上来源标签，否则共享库里看不出这句话)		
-T	notes	Note	ID string; Revision string; Title string; Body string; Folder string; Tags []string; Pinned bool; Order int; Created string; Updated string; External string; Baseline string		
+T	notes	Note	ID string; Revision string; Title string; Body string; Folder string; Tags []string; Pinned bool; Order int; Created string; Updated string; External string; Origin string; Baseline string		
 T	notes	OutlineBranch	Item OutlineItem; Depth int; Path string; Branch bool		
 T	notes	OutlineItem	Level int; Text string; Line int; Slug string		
+T	notes	PDFFormat	Paper string; Landscape bool; MarginMM float64; FontSize float64		
 T	notes	Row	ID string; Label string; Folder bool; Pinned bool; Depth int; Key string (Key 是这一行在树上的身份。不开分区那一档时它就是 ID；开了以后同一层目录会在); Partition string (Partition 是这一行站在 notes/ 下面那一段分区名，取的就是磁盘上那一段（LayoutOf：); Kids bool (Kids 说这一行下面此刻真有没有东西（同一个分区里）。没展开的文件夹这一帧不带子); Source string (Source 是这一篇来路的那个 app 名（{@App:...} 标签解出来的），空是认不出。); Updated string (Updated 是那一篇最后一次落盘的时间戳原样（UTC RFC3339Nano），空是没写过时间。)		
 T	notes	ScrollSide	uint8		
 T	notes	SnippetLabels	Time string; Place string; Profile string; Note string		
@@ -4219,6 +4250,8 @@ T	software	Artifact	ID uint; Kind string; Name string; Size int64; SHA256 string
 T	software	Catalog	Releases []Release; Total int64; Page int; PageSize int		
 T	software	Cloud	interface{}		
 T	software	Options	Cloud Cloud (Cloud may be nil - a shelf built before the host has a session is allowed); Service string (Service is the release service's own origin, "https://host" and nothing); PackagesDir func() string (PackagesDir is where a taken package is written. It is the host's because); Post func(fn func()) (Post runs fn on the main thread. Every write to the shelf's fields happens); Words Words (Words are the page's strings; unset ones fall back to English.); FormatCount func( int64) string (FormatCount renders a download figure. Left nil, the shelf prints the); Logf func(format string, args ...any) (Logf routes the reads that cost part of the page but not the page - a); Launch func(path string) error (Launch hands a landed package to the operating system, which is what runs); Reveal func(path string)		
+T	software	Portal	o PortalOptions		
+T	software	PortalOptions	BaseURL func() string (BaseURL answers with the release service's own origin, "https://host" and); LoggedIn func() bool (LoggedIn says whether there is a session to send. The shelf needs the truth); Token func() string (Token returns the current bearer token, or "" when there is none.); HTTP *http.Client (HTTP is the client the calls go out on. Unset gets a thirty second one:)		
 T	software	Release	ID uint; App string; Target string; Version string; Notes string; Channel string; BuiltAt string; IsCurrent bool; DownloadCount int64; Artifacts []Artifact		
 T	software	Shelf	o Options; w Words; rev *ui.Signal[int] (rev is the rebuild signal: every field below is read while the page is); open *ui.Signal[bool] (open keeps the platform picker's popup open across a rebuild. It lives here); apps []App; releases []Release; siteTotal int64; total int64; partial bool; loading bool; busy uint (busy is the artifact id being taken, zero when nothing is: one package at a); done, size int64; err, msg string (err and msg are the last thing worth saying about the last round trip; the); app, target string (app and target are the two filters, held as the service spells them or as); notes map[uint]bool (notes remembers which release notes were opened; files, which packages this); files map[uint]string; aside float32 (aside is the application column's width, read and written by the split.); listScroll, detailScroll *ui.ScrollState (The two scroll positions, so re-reading the stream does not throw the)		
 T	software	Words	WindowTitle string (WindowTitle names the shelf window; the host reads it for); PlatformSoftware string (The column headings and the two filter words.); AllApplications string; AllPlatforms string; ThisMachine string; ThisMachineAt string; Loading string (What the page says while it has nothing to show, and why.); EmptyTitle string; EmptyFilter string; EmptyNone string; PartialRead string (The counts are the service's, so the page states them with its own words); InAll string; DownloadsN string; DownloadsOf string; Built string; ShowNote string (The notes fold: two presses, two words, so a screen reader hears what the); CollapseNote string; SignInHint string (Sign-in, said twice: once as a hint in the toolbar, once as the refusal a); NeedsSignIn string; SignInFirst string; Download string (The two presses and where they leave the file.); Install string; Refresh string; PackageFolder string; ShowInFolder string; SavedTo string; ProgressOf string; Started string; NothingTaken string; NotTakeable string; NotReady string; Current string (The current release and this machine's platform, as badges.); ThisMachineBadge string; KindInstaller string (The kinds, spelled out because the service's kinds are its own words and); KindArchive string; KindDelta string; KindSums string; KindScript string; KindManifest string; KindFile string		

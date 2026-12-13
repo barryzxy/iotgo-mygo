@@ -2,6 +2,7 @@ package notebook
 
 import (
 	"github.com/barryzxy/iotgo-mygo/input"
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/barryzxy/iotgo-mygo/overlay"
@@ -17,59 +18,51 @@ import (
 // notesView 是这一扇窗口的内容：左边那一列目录（顶上那一排 + 树）、右边正文，以及
 // 写不进库时那一句。
 //
-// 整块包进 ui.DynamicOn(a.rev.Get, …)，与主窗口的 content 槽、commView 同一个办法：
-// 这一页不在外壳那几个槽的分支里（它是另一扇窗口自己的 view），而它要反映的都是
-// Window 上的普通字段——view.Selected、aside 折没折、弹窗的 edit、搜索那一串。
-// 1.0 的视图只装配一轮，不推那一格，换篇、折列、开弹窗、新建这些手势改的就永远
-// 上不了屏；a.redraw 推的正是这一格。
+// 正文与弹窗跟 a.rev；左边那一棵跟 a.treeRev。换篇只推 rev——若整页共一格，List 每次
+// 被拆掉都会滑回顶上。开合、搜索、增删才推 treeRev，让树真有结构变化时再重装。
 func (nw *Window) notesView() {
 	a := nw.a
-	ui.DynamicOn(a.rev.Get, func(int) { nw.notesViewOnce() })
+	p := nw.ink()
+	ui.Column().Style(style.Padding(theme.InsetRow.Pad()), style.MinHeight(0), style.Grow(1), style.Gap(8)).Children(func() {
+		ui.DynamicOn(kit.Hold(a.rev.Get), func(int) {
+			nw.notesChromeOnce()
+		})
+		ui.Row().Style(style.MinHeight(0), style.Grow(1), style.Gap(8)).Children(func() {
+			ui.DynamicOn(kit.Hold(a.treeRev.Get), func(int) {
+				if nw.view.aside() {
+					nw.asideColumn()
+					ui.Box().Style(style.Background(p.hairline), style.NoShrink(true), style.Height(style.Fill), style.Width(1))
+				}
+			})
+			ui.DynamicOn(kit.Hold(a.rev.Get), func(int) {
+				d := a.noteDraftOf(nw.view.Selected)
+				nw.applyView(d)
+				nw.noteBody(d)
+			})
+		})
+		ui.DynamicOn(kit.Hold(a.rev.Get), func(int) {
+			nw.rowDialogs()
+			nw.openFolderDialog()
+			nw.pdfExportDialog()
+			nw.mindMapDialog()
+			nw.takeCopiedLink()
+		})
+	})
 }
 
-func (nw *Window) notesViewOnce() {
-	p := nw.ink()
-	c := ui.Current(
-	// 窗口自己那一句话在画任何东西之前抽走：与连接窗口同一个理由（那一句是上一帧攒下来
-	// 的，再晚就来不及在这一帧说），而 a.toast 那边只有 sshView 抽，拿过来用就会留成堆。
-	)
+// notesChromeOnce 是换篇也会跑的那一截：toast、自动存、读库、警告条与快捷键。
+// 不画树、不画正文——那两半各跟自己的代数。
+func (nw *Window) notesChromeOnce() {
+	c := ui.Current()
 	a := nw.a
-
+	nw.registerNotebookShortcuts()
 	if nw.toast != "" {
 		c.Toast(nw.toast)
 		nw.toast = ""
 	}
 	a.noteAutosave(c.Now())
-	// 拿快照顺便把「读不回」那句话挂上警告条：树与正文都直接读 a.noteLib，而没绑定
-	// 成功时那一份是上一次留下的（或空的），窗口要能继续画。
 	a.noteLibrary()
-	// 草稿与块在这一处取一次、算一次：正文那一排工具条要看「光标所在那一块是什么」，而
-	// 那一列块是 applyView 算的——把 applyView 提到画任何东西之前，两半读的就是同一帧的
-	// 数。它只写编辑器的状态，不造元素，早一帧晚一帧都一样。
-	d := a.noteDraftOf(nw.view.Selected)
-	nw.applyView(d)
-	ui.Column().Style(style.Padding(theme.InsetRow.Pad()), style.MinHeight(0), style.Grow(1), style.Gap(8)).Children(func() {
-		// 顶上不再接这一排：那几颗说的全是「在这一棵里看哪一篇」，它们只跟着那一列走——
-		// 折起来就整列一起收起，包括搜索与新建。窗口顶上摆一条全宽的带子，正文就被压掉两行，
-		// 而那一列本来就在左边，同样的按钮摆两处只会让人先去找哪一份是真的。唯一得活过折起的
-		// 是「把目录叫回来」那一种，它挪到标题那一行的最左边（见 asideToggle）。
-		warnLine(a.noteWarn)
-		ui.Row().Style(style.MinHeight(0), style.Grow(1), style.Gap(8)).Children(func() {
-			// 折起来时那一列与它的分割线一起撤掉：留一条看不见名字的空列比没有更让人
-			// 以为坏了，而那 280 DIP 正是正文那一排按钮要拿回去的宽度。
-			if nw.view.aside() {
-				nw.asideColumn()
-				ui.Box().Style(style.Background(p.hairline), style.NoShrink(true), style.Height(style.Fill), style.Width(1))
-			}
-			nw.noteBody(d)
-		})
-		// 四扇弹窗画在这一列之外：它们是整扇窗口的那一层蒙层，塞进 280 DIP 的左列只会被
-		// 那一列自己的宽度与裁剪憋住。
-		nw.rowDialogs()
-		// 菜单里点的「复制为双链」在这一处才真写剪贴板：那一格的回调只有 *ui.Menu，摸不到
-		// 上下文，只能把意图攒到下一帧。
-		nw.takeCopiedLink()
-	})
+	warnLine(a.noteWarn)
 }
 
 // asideColumn 是左边那一整列：顶上那两排（整本的动作、搜索与全部展开/折回），下面一棵树。
@@ -141,7 +134,10 @@ func (nw *Window) asideHead() {
 			// 摆在行上才对得上点的到底是哪一层。以前那两颗只在选中某层时才画出来，而选中会被
 			// 上下键与另一扇窗口顶掉，按下去改的常常不是眼睛看着的那一层。
 			ui.Box().Style(style.Grow(1))
-			// 去看盘上那一本，贴在导出左边：两颗都管「盘上那份」。
+			// 随手记 / 思维导图 / 打开本地文件夹 / 揭开库根 / 导出：整本的事都在这一排右端。
+			nw.quickNoteButton()
+			nw.mindMapButton()
+			nw.openLocalFolderButton()
 			nw.storeFolderButton()
 			// 导出贴在这一排右端：它管的是「把写的字带走」，与左边的新建与目录同属整本的事，
 			// 而不属于正文那一格——那里已经有三态与保存，再挤就摸不到了。
@@ -229,7 +225,7 @@ func (nw *Window) noteBody(d *noteDraft) {
 	// 解析器默认那一份收的是 $$ 与 \( 两式，单 dollar 的 $P = UI$ 要 ExtDollarMath 才算公式
 	//（它认得出「$5 与 $10」那种金额写法，不会把价钱读成式子），所以这里补上那一位。
 	nw.md.Extensions = parser.Default | parser.ExtDollarMath
-	// 正文里那些 ![](xxx.assets/img.png) 按**这一篇所在的那一层**解析：图与 .md 平级，
+	// 正文里那些 ![](文件名_assets/img.png) 按**这一篇所在的那一层**解析：图与 .md 平级，
 	// 而 .md 如今站在 notes/<分区>/<目录链>/ 下面，拿 notes/ 当基目录就等于每张图都指到
 	// 空气里（越界路径 FileImages 自己拦）。没有库根（纯单测）就不挂，那一路本来也没有
 	// 盘上的图可读。

@@ -55,7 +55,8 @@ func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r 
 		panic(fmt.Sprintf("data: VirtualList %q needs a row count, rows and a choice in range", label))
 	}
 	t := ui.Untrack(c.Theme)
-	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
+	// Key 住这一列：宿主换篇推 rev 时外层可能重装，没有名字的列表会被拆掉，滚动回到顶上。
+	root := ui.Column().Key(label).Style(s.Width(s.Fill), s.Height(height(o.Height)))
 	root.Children(func() {
 		l := ui.List(index(n), func(i int) int { return i }, func(i int, listRow ui.ListRow) {
 			pad := o.RowPadding
@@ -73,6 +74,8 @@ func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r 
 		if o.KeepAccent {
 			l.KeepAccent()
 		}
+		// 行数变了仍钉住视口位置，别跟着顶行那一项跑。
+		l.KeepOffset(true)
 		if o.DragRows != nil {
 			l.DragRows(o.DragRows)
 		}
@@ -101,6 +104,8 @@ func VirtualList(label string, n int, chosen *ui.Signal[int], row func(i int, r 
 				kit.Log("VirtualList", "moved")
 			}
 		})
+		// Key 必须在链式配置之后挂：Key 返回的是 Element，不再带 List 的方法。
+		l.Key("rows")
 	})
 	return root
 }

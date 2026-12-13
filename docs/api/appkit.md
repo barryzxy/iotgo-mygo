@@ -49,6 +49,10 @@ RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字�
 
 ## 函数
 
+### `Busy() bool`
+
+Busy 报告是否还有库件登记的弹层开着。见 kit.Busy。
+
 ### `FormatHotkey(mods ui.Modifiers; key ui.Key; platform HotkeyPlatform) string, bool`
 
 FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。
@@ -68,6 +72,10 @@ NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一
 ### `NavMarkRow(el ui.Element; marked bool) `
 
 NavMarkRow 给被路由选中的行加上侧栏同款底色。
+
+### `PeekBusy() bool`
+
+PeekBusy 是 Busy 的不订阅版。见 kit.PeekBusy。
 
 ### `Tabs(selected *int; items []TabItem; o TabsOptions) TabsResult`
 

@@ -88,11 +88,13 @@ func moveToTrash(root, rel string) error {
 	if err := os.Rename(src, dst); err != nil {
 		return err
 	}
-	// 附件夹与 .md 同名平级，跟着一起走（liubai 的引用关系：图和文不分居）。
-	assets := strings.TrimSuffix(src, ".md") + AssetsSuffix
-	if _, err := os.Stat(assets); err == nil {
-		adst := filepath.Join(root, TrashDirName, fmt.Sprintf("%d-%s", time.Now().UnixNano()+1, filepath.Base(assets)))
-		_ = os.Rename(assets, adst) // 附件夹挪不动不影响正文进回收站：宁可分居也不留残骸在 notes/
+	// 附件夹与 .md 同名平级（*_assets / 旧 *.assets），跟着一起走。
+	for i, suf := range []string{AssetsSuffix, LegacyAssetsSuffix} {
+		assets := strings.TrimSuffix(src, ".md") + suf
+		if _, err := os.Stat(assets); err == nil {
+			adst := filepath.Join(root, TrashDirName, fmt.Sprintf("%d-%s", time.Now().UnixNano()+int64(i)+1, filepath.Base(assets)))
+			_ = os.Rename(assets, adst) // 挪不动不影响正文进回收站
+		}
 	}
 	return nil
 }

@@ -33,6 +33,7 @@ func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.
 	t := ui.Untrack(c.Theme)
 	state := ptrString(selected)
 	open := ui.NewSignal(false)
+	kit.TrackOpen(open)
 	sel := ui.SelectBaseOpen(state, open)
 	root := trigger(sel.Trigger.Label(label), open, 0, func() { ui.Text(state).Style(s.SingleLine(true)) })
 	sel.Popup(func(p ui.Element) {

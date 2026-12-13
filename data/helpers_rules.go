@@ -180,6 +180,7 @@ func menu(root, b ui.Element, component, label string, actions []Action, open *b
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	shown := host(open)
+	kit.TrackOpen(shown)
 	ui.Watch(shown.Get, func(v, was bool) {
 		if was && !v {
 			root.SetChanged()

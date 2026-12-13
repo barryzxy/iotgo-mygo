@@ -10,6 +10,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/editor"
 )
 
 // 剪贴板上有一张图：按下去要落进那一篇的附件夹，正文里插上裸相对路径，而且过闸门写
@@ -43,7 +44,7 @@ func TestNoteInsertImageFromClipboard(t *testing.T) {
 		t.Fatal("the note has no draft to write the reference into")
 	}
 	text := d.state.Buffer.String()
-	if !strings.Contains(text, "![](") || !strings.Contains(text, ".assets/img-") {
+	if !strings.Contains(text, "![](") || !strings.Contains(text, notes.AssetsSuffix+"/img-") {
 		t.Fatalf("the buffer holds no asset reference: %q", text)
 	}
 	start := strings.Index(text, "](") + 2
@@ -53,7 +54,7 @@ func TestNoteInsertImageFromClipboard(t *testing.T) {
 	}
 	// 正文落到了库与盘上：闸门不走完，重开窗口就看不见这一句。
 	saved, ok := a.noteLib.NoteByID(one.ID)
-	if !ok || !strings.Contains(saved.Body, ".assets/img-") {
+	if !ok || !strings.Contains(saved.Body, notes.AssetsSuffix+"/img-") {
 		t.Errorf("the saved note carries no reference: %+v", saved)
 	}
 	// 盘上那一条按索引说的位置读：正文按分区与目录链落子目录，硬编码 notes/ 顶层测的就
@@ -62,7 +63,7 @@ func TestNoteInsertImageFromClipboard(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read the note file back: %v", err)
 	}
-	if !strings.Contains(string(raw), ".assets/img-") {
+	if !strings.Contains(string(raw), notes.AssetsSuffix+"/img-") {
 		t.Errorf("the .md on disk has no reference: %q", raw)
 	}
 }
@@ -130,7 +131,7 @@ func TestNoteDropImagesIntoTheNote(t *testing.T) {
 
 	d := a.noteDrafts[one.ID]
 	text := d.state.Buffer.String()
-	if !strings.Contains(text, ".assets/img-") {
+	if !strings.Contains(text, notes.AssetsSuffix+"/img-") {
 		t.Fatalf("the dropped picture left no reference: %q", text)
 	}
 	ref := text[strings.Index(text, "](")+2:]
@@ -141,7 +142,7 @@ func TestNoteDropImagesIntoTheNote(t *testing.T) {
 		t.Errorf("the dropped picture is not on disk under %q: %v", ref, err)
 	}
 	saved, ok := a.noteLib.NoteByID(one.ID)
-	if !ok || !strings.Contains(saved.Body, ".assets/img-") {
+	if !ok || !strings.Contains(saved.Body, notes.AssetsSuffix+"/img-") {
 		t.Errorf("the dropped reference never reached the library: %+v", saved)
 	}
 	// 左边那一棵不收：拖到树上是换个地方看，不是往一篇笔记里添东西。一收就变成“我刚才是
@@ -167,7 +168,47 @@ func TestNoteDropImagesIntoTheNote(t *testing.T) {
 	if want := "Those files are not pictures this notebook can keep."; !tt.HasExactText(want) {
 		t.Errorf("a drop of nothing but non-pictures did not say so: %q", tt.Texts())
 	}
-	if got := d.state.Buffer.String(); strings.Count(got, ".assets/img-") != 2 {
+	if got := d.state.Buffer.String(); strings.Count(got, notes.AssetsSuffix+"/img-") != 2 {
 		t.Errorf("the rejected drop still wrote into the body: %q", got)
+	}
+}
+
+// Ctrl+V（经 OnInput 的粘贴事件）在剪贴板只有图时落进 文件名_assets/：菜单那条路已经测过，
+// 这里钉的是快捷键那一条——编辑器默认 Paste 只读文字，不拦就会贴空串。
+func TestNotePasteImageWithCtrlV(t *testing.T) {
+	now := time.Now()
+	a := newTestApp(t)
+	lib, one := notes.NewNote(notes.Library{Version: notes.Version}, "", now)
+	lib = notes.SetTitle(lib, one.ID, "粘贴图", now)
+	openNoteStore(t, a, lib)
+
+	oldImg, oldText := noteClipboardImage, noteClipboardText
+	noteClipboardImage = func() []byte { return noteTestImage(t) }
+	noteClipboardText = func() string { return "" }
+	t.Cleanup(func() {
+		noteClipboardImage = oldImg
+		noteClipboardText = oldText
+	})
+
+	nw := newNoteWindow(a, View{Selected: one.ID})
+	tt := ui.NewTester(nw.notesView, 900, 600)
+	tt.Frame() // 装草稿与编辑器状态
+	if !nw.notePasteImage(editor.InputEvent{Kind: editor.InputKeyDown, Key: ui.KeyV, Mods: ui.Ctrl}) {
+		t.Fatal("paste with an image on the clipboard was not taken")
+	}
+	tt.Frame()
+
+	d := a.noteDrafts[one.ID]
+	if d == nil || d.state == nil {
+		t.Fatal("the note has no draft")
+	}
+	text := d.state.Buffer.String()
+	if !strings.Contains(text, notes.AssetsSuffix+"/img-") {
+		t.Fatalf("Ctrl+V did not insert an assets reference: %q", text)
+	}
+	start := strings.Index(text, "](") + 2
+	ref := text[start : start+strings.Index(text[start:], ")")]
+	if _, err := os.Stat(filepath.Join(a.noteImageDir(one.ID), filepath.FromSlash(ref))); err != nil {
+		t.Errorf("pasted picture missing on disk under %q: %v", ref, err)
 	}
 }

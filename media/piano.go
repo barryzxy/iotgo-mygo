@@ -77,9 +77,11 @@ func Piano(label string, note *int, o PianoOptions) ui.Element {
 		down := ui.AnimateTo(func() float32 { return unit(pressed.Get()) }, ui.Snappy)
 		fl := flash(run)
 		depth := func() float32 { return max(down.Get(), fl.Get()) }
-		face := s.Palette.Background
+		// 从主题读：下面要把琴键脸混向强调色，而 Color.Mix 把 palette 符号色
+		// 当黑色参与混合，黑键会直接混成一片死黑。
+		face := t.Background
 		if !white(m) {
-			face = s.Palette.Text
+			face = t.Text
 		}
 		onStrike(e, func() {
 			run.Set(run.Peek() + 1)

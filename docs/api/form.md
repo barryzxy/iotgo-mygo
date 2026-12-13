@@ -158,6 +158,10 @@ root, panel := form.SettingsPage(c, &a.category, a.categories, form.SettingsPage
 // A wide control sets Stacked so it drops under the title across the row.
 ```
 
+### `SettingsSections(cat SettingsCategory) ui.Element`
+
+SettingsSections draws one category's sections on their own: the rows and the
+
 ### `ShippingForm(value *Shipping; speeds []Speed; o ShippingFormOptions) ui.Element`
 
 ShippingForm edits an address and picks a delivery speed card.
