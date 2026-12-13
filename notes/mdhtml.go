@@ -52,7 +52,7 @@ ul.task li { padding-left: 1.4em; }
 	return b.String()
 }
 
-// NoteHTML renders a note to a full HTML page. md is the export body (usually NoteContent).
+// NoteHTML renders a note to a whole HTML page; md is usually NoteContent.
 func NoteHTML(title, md string) string {
 	return HTMLPage(title, MarkdownHTML(md))
 }

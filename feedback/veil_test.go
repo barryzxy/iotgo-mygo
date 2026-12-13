@@ -27,8 +27,8 @@ func TestLoadingVeilSkeleton(t *testing.T) {
 
 // Fill is the difference between a table under the veil being able to scroll and
 // not: the caller stretches the veil itself, but the content rides in a box the
-// veil made, and unless that box is stretched too, a row inside it that asks for
-// the leftover height is measured against nothing and gets none.
+// veil made, and unless that box is stretched too, a row inside it that asks
+// for the leftover height is measured against nothing and gets none.
 func TestLoadingVeilFillHandsDownHeight(t *testing.T) {
 	draw := func(fill bool) func() {
 		loading := ui.NewSignal(false)

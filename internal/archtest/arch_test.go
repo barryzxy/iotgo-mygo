@@ -80,6 +80,9 @@ func isSource(rel string) bool {
 // 欠的每一笔都要能被 grep 到、还完就能删一行。
 var lengthDebt = map[string]bool{"smithchart/chart.go": true, "smithchart/draw.go": true,
 	"smithchart/match.go": true, "examples/demo/seedtext.go": true,
+	// mdpdf 是一个 PDF 写出器的完整正文：页面对象、字体、内容流都挤在一族里，
+	// 拆开会为了「文件短」而把一段协议写在两个地方。超长与 1.0 迁移无关。
+	"notes/mdpdf.go": true,
 }
 
 // generatedDirs 是「整个目录都是工具输出」的位置。docs/api 的每包一份 markdown 由
@@ -239,6 +242,11 @@ func TestRulesCatch(t *testing.T) {
 		{"gone grid ctx", "", head + "func A(c *ui.Context) ui.Element { return ui.Grid(c) }\n", gone, 1},
 		{"gone scroll ctx", "", head + "func A(c *ui.Context) ui.Element { return ui.ScrollHorizontal(c) }\n", gone, 1},
 		{"gone invalidate", "", head + "func A(c *ui.Context) { c.Invalidate() }\n", gone, 1},
+		// 窗口上的 Invalidate 在 1.0 还在，它是宿主「换了主题请整扇窗口重画」的唯一入口，
+		// 所以按接收者名字放行；下面那条是钉住「只比后缀」—— drawing 里虽然含着 win，却不是一张窗口。
+		{"window invalidate ok", "", head + "func (b Book) A() { b.noteWin.win.Invalidate() }\n", gone, 0},
+		{"quick win invalidate ok", "", head + "func A(w Win) { w.quickWin.Invalidate() }\n", gone, 0},
+		{"measure on drawing", "", head + "func A(d D) { d.drawing.MeasureText(\"x\") }\n", gone, 1},
 		{"gone drop", "", head + "func A(h ui.Handler[[]string]) { ui.Drop[[]string](h) }\n", gone, 1},
 		{"grid without ctx", "", head + "func A() ui.Element { return ui.Grid() }\n", gone, 0},
 		{"handle type ok", "", head + "func A(e ui.Element) bool { return e.Valid() }\n", gone, 0},

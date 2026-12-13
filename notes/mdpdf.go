@@ -565,7 +565,7 @@ func pdfEscape(s string) string {
 }
 
 // pdfUTF16Hex encodes s as UTF-16BE hex for UniGB-UCS2-H.
-// No BOM: a leading FEFF was showing up as an extra wide gap at each CJK run.
+// No BOM: a leading FEFF showed up as a wide gap at each CJK run.
 func pdfUTF16Hex(s string) string {
 	u := utf16.Encode([]rune(s))
 	var b strings.Builder

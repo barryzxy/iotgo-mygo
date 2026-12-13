@@ -204,6 +204,23 @@
   本来就收到的 `key` 直接当身份传下去，宿主调用点一字不改；`ChooseOptions.Open`/`SelectOptions.Open`
   语义不变（宿主拿着自己那份时库就不再另记），只构建一次的视图不传 `Ident` 也照旧。
 
+- **挂载外部目录不再重写用户的 .md，也不再报「外部改动」**：`MountFolderInto` 原先把
+  `Baseline` 记成 `Hash(NoteMarkdown(title, body))`——那是库重组出来的那一版，不是盘上那一份，
+  与 `files_scan.go` 采快照时用的 `Hash(content)` 对不上。后果是每篇挂载进来的笔记都被
+  `adoptFiles` 数成一次外部改动，导出时又被 `noteContent` 判成「盘上那一份才是新的」，
+  第一次保存还会把用户的文件重写成库的规范形。现在 `FolderDoc` 带着同源读出的 `Raw`，
+  `Baseline` 取 `Hash(Raw)`；`persistFiles` 的 Origin 分支加一道闸门：盘上那一份重新解析
+  出来就是我们手上这一版，则一个字节都不写。**导出签名不变**，宿主无需改调用点。
+- **`CopyFolderInto` 会重写正文里的附件引用**：它把附件夹一起复制过去，却不改正文的相对
+  前缀，而导入后落盘的文件名带 ID 短后缀、必然与源文件名不同——于是导进来的笔记图全碎。
+  现在复制完按落点重写引用（`rewriteAssetRefs` 按 path 取基名，Windows 的绝对路径先
+  `filepath.ToSlash` 再传）。
+- **给挂载来的笔记插图不再写进库内**：`SaveImage` 原先对 Origin 那一篇也按库内布局落到
+  `notes/` 下，插一张图就是一个死链（那一篇的正文是以它自己的 .md 为基址解析的）。现在
+  落到源文件旁边，附件夹与源文件同名合流；只读的源仍返回 `ErrReadOnly`。`notebook` 那一头
+  复制附件失败也不再吞掉，改为写一行 warn 日志——界面不加新句是因为 notebook 的词条表
+  在十一个宿主仓里，开一键就得跟着改十一处。
+
 ### 优化
 
 - **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
@@ -258,3 +275,15 @@
 - `components/action_button_test.go` 守住表驱动的四条承诺：点击跑 `Run`、按键与点击跑
   同一个 `Run`（一屏只有一处动作实现）、`Enabled` 为假时按钮真的点不动、改键后按钮念出的
   键位跟着换；未注册的 ID 当场 panic，而不是让界面上凭空少一个按钮。
+- `internal/archtest` 的 `checkImports` 放过外部测试包（`package x_test`）：它的身份是 x 的一个
+  消费者，import 谁都不进生产构建，拿分层卡它只会逼人少测一样东西（`kit` 的挂起件要真下拉
+  就得 import `choice`）。包内的测试（`package x`）照旧要守，audio 那一条也不跟着豁免——
+  它管的是用法而不是依赖方向。
+- `checkGoneAPIs` 对 `win.Invalidate()` 放行：1.0 删的是元素与上下文上的那一个，
+  `(*mygo.Window).Invalidate` 还在，而且是宿主「换了主题请整扇窗口重画」的唯一入口。放行按
+  接收者名字的后缀认（`win`/`window`），只比后缀不比包含；元素上写错仍旧编译不过，所以这条
+  词法判断就算漏也不放坏。补了三条 `TestRulesCatch` 用例夹住这条边界。
+- `notes`、`notebook`、`software` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。
+- `notes/mdhtml.go`、`notes/mdpdf.go`、`feedback/veil_test.go` 三处超限注释按 15 词档重排；
+  `form.SettingsSections` 从 `settings_page.go` 拆到自己的文件，满足「一文件一导出件」；
+  `notes/mdpdf.go` 挂进行数债（PDF 写出器一族拆开只会把同一段协议写在两处）。

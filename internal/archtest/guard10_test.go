@@ -88,7 +88,12 @@ func checkGoneAPIs(fset *token.FileSet, f *ast.File) []string {
 		}
 		// c.Invalidate() / c.MeasureText()：只在带接收者的调用形态上报，
 		// 本包里自研的同名普通函数不算。
-		if strings.HasSuffix(name, ".Invalidate") || strings.HasSuffix(name, ".MeasureText") {
+		// 但窗口那一头的 Invalidate 要放行：1.0 删的是元素与上下文上的那一个，
+		// (*mygo.Window).Invalidate 还在，宿主「换了主题请整扇窗口重画」只能走它。
+		// 认法还是纯词法的（看接收者的名字），因为编译器已经替这条守卫兜了底：元素上
+		// 早没这两个方法，写错的人拿到的是一行编译错误，而不是一个溜过的红灯。
+		if (strings.HasSuffix(name, ".Invalidate") || strings.HasSuffix(name, ".MeasureText")) &&
+			!readsLikeWindow(name) {
 			bad = append(bad, fmt.Sprintf("%s: %s is gone in 1.0, read signals and let the frame redraw", at, name))
 		}
 		// ui.X(c, ...) 是把窗口上下文当第一个实参递进去的立即模式形状。
@@ -101,6 +106,18 @@ func checkGoneAPIs(fset *token.FileSet, f *ast.File) []string {
 }
 
 func isCtxIdent(e ast.Expr) bool { id, ok := e.(*ast.Ident); return ok && id.Name == "c" }
+
+// readsLikeWindow 看 a.b.win.Invalidate 这一段里紧贴方法名的那个标识符，判断被调的
+// 是不是窗口而不是元素：按 1.0 的命名习惯，窗口字段与变量都叫 win / window /
+// noteWindow。只比后缀，不比包含，免得 drawing 这种词被当成窗口放过。
+func readsLikeWindow(name string) bool {
+	parts := strings.Split(name, ".")
+	if len(parts) < 2 {
+		return false
+	}
+	rcv := strings.ToLower(parts[len(parts)-2])
+	return strings.HasSuffix(rcv, "win") || strings.HasSuffix(rcv, "window")
+}
 
 // cueCalls 是「当场出声」的调用名。音效是一次性反馈，属于动作而不属于装配，
 // 所以它出现在下面这条守卫盯的位置就是 bug。

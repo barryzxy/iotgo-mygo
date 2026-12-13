@@ -168,6 +168,14 @@ var migrated1_0 = map[string]bool{
 	// 表单件：主题与装配期读数走 Untrack/Peek，宿主指针经 ptr* 镜像成信号；
 	// 底部条改读脏标记摆姿势（ActionBar 与 DirtyBar 收 func() bool），音效经 kit.Click 接一次。
 	"form": true,
+	// 笔记本的真本与算式：没有组件面，但同样吃过旧轮询读法与被删的 API，
+	// 四条守卫零命中后纳进来，免得改了存储合并那一层没人拦。
+	"notes": true,
+	// 笔记本窗口：四条守卫零命中。它在 ours 里免掉签名与「一文件一导出件」，
+	// 但「不得用已删 API」对它是真命题（win.Invalidate 那一条见 guard10_test.go 的说明）。
+	"notebook": true,
+	// 货架页：同 notebook，免的是签名规矩，四条守卫本来就该绿。
+	"software": true,
 }
 
 // checkImports enforces downward imports between module packages.
@@ -177,6 +185,12 @@ func checkImports(dir string, f *ast.File) []string {
 		return []string{fmt.Sprintf("%s: package not in a tier", dir)}
 	}
 	var bad []string
+	// 外部测试包（package x_test）是 x 的一个消费者，身份与宿主应用相同：它 import 谁
+	// 都不会把依赖带进生产构建，也解不出环。拿分层去卡它，只会把测试逼成少测一样东西
+	// （kit 的挂起件要真下拉就得 import choice）。包内的测试文件（package x）照旧要守：
+	// 它编译进同一个包，与库本身共用那张依赖图。
+	// audio 那一条不跟着豁免：它管的不是依赖方向，而是“声音要从 sound 走”这个用法。
+	consumer := strings.HasSuffix(f.Name.Name, "_test")
 	for _, im := range f.Imports {
 		p, _ := strconv.Unquote(im.Path.Value)
 		if p == "github.com/egoist/mygo/audio" && dir != "sound" {
@@ -187,7 +201,7 @@ func checkImports(dir string, f *ast.File) []string {
 			continue
 		}
 		to, known := tiers[rel]
-		if !known || to >= from {
+		if !consumer && (!known || to >= from) {
 			bad = append(bad, fmt.Sprintf("%s (tier %d) imports %s", dir, from, rel))
 		}
 	}

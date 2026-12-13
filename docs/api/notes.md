@@ -302,7 +302,7 @@ NoteFileName 是一篇该占的文件名：洗过的标题 + ID 的短后缀 + .
 
 ### `NoteHTML(title string; md string) string`
 
-NoteHTML renders a note to a full HTML page. md is the export body (usually NoteContent).
+NoteHTML renders a note to a whole HTML page; md is usually NoteContent.
 
 ### `NoteMarkdown(title string; body string) string`
 

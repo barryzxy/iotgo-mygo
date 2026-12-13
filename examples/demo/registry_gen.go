@@ -1567,7 +1567,7 @@ var comps = []comp{
 	{"notes", "NoteContent", "root string; n Note", "NoteContent 是「只导这一篇」要写出去的那一份字节：正文优先从盘上的 External 读，", notes.NoteContent},
 	{"notes", "NoteDOCX", "title string; md string", "NoteDOCX builds an OOXML .docx for a note. Keeps headings, paragraphs, lists,", notes.NoteDOCX},
 	{"notes", "NoteFileName", "title string; id string", "NoteFileName 是一篇该占的文件名：洗过的标题 + ID 的短后缀 + .md。后缀让「两个同名", notes.NoteFileName},
-	{"notes", "NoteHTML", "title string; md string", "NoteHTML renders a note to a full HTML page. md is the export body (usually NoteContent).", notes.NoteHTML},
+	{"notes", "NoteHTML", "title string; md string", "NoteHTML renders a note to a whole HTML page; md is usually NoteContent.", notes.NoteHTML},
 	{"notes", "NoteMarkdown", "title string; body string", "NoteMarkdown 是一篇该写出去的字节。标题是单独一格（标题框里那一句），正文里通常没有", notes.NoteMarkdown},
 	{"notes", "NotePDF", "title string; md string", "NotePDF builds a PDF with DefaultPDFFormat.", notes.NotePDF},
 	{"notes", "NotePDFWith", "title string; md string; format PDFFormat", "NotePDFWith builds a multi-page PDF using the given page format.", notes.NotePDFWith},
