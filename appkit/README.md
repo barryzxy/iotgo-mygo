@@ -8,6 +8,7 @@
 | 入口 | 说明 |
 |---|---|
 | `Choose` / `ChooseFixed` / `ChooseSearch` / `ChooseSearchFixed` | 泛型值绑定下拉，底座是 `choice.Select[T]` |
+| `Hold` / `Busy` / `PeekBusy` | 弹层开着时挡住整页重装（`kit` 的门面，只算本窗口） |
 | `HoldDanger` | 两次点击 + 武装过期的高危确认 |
 | `Tabs` | 把 `navigation.TabBar` 与回调包成宿主习惯结构 |
 | `RailItem` / `RailItemTip` | 侧栏折成图标条时的一行 |

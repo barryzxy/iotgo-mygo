@@ -51,7 +51,7 @@ RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字�
 
 ### `Busy() bool`
 
-Busy 报告是否还有库件登记的弹层开着。见 kit.Busy。
+Busy 报告本窗口是否还有库件登记的弹层开着（另一扇窗口的不算）。见 kit.Busy。
 
 ### `FormatHotkey(mods ui.Modifiers; key ui.Key; platform HotkeyPlatform) string, bool`
 
@@ -75,7 +75,7 @@ NavMarkRow 给被路由选中的行加上侧栏同款底色。
 
 ### `PeekBusy() bool`
 
-PeekBusy 是 Busy 的不订阅版。见 kit.PeekBusy。
+PeekBusy 是 Busy 的不订阅版：在窗口里问就答那扇窗口，问在窗口外退回「任一窗口忙」。
 
 ### `Tabs(selected *int; items []TabItem; o TabsOptions) TabsResult`
 

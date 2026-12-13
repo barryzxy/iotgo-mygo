@@ -1572,13 +1572,13 @@ C	typography	TextLink	label string; url string	TextLink 是a link whose underlin
 C	typography	Truncate	text string	Truncate 是one ellipsized line with a tooltip。	string
 F	ansi	Default	→ Palette	Default returns the standard xterm 256-color palette.	Palette
 F	ansi	Parse	s string; pal Palette; → []Run	Parse turns one stream of ANSI text into styled runs.	[]Run
-F	appkit	Busy	→ bool	Busy 报告是否还有库件登记的弹层开着。见 kit.Busy。	bool
+F	appkit	Busy	→ bool	Busy 报告本窗口是否还有库件登记的弹层开着（另一扇窗口的不算）。见 kit.Busy。	bool
 F	appkit	FormatHotkey	mods ui.Modifiers; key ui.Key; platform HotkeyPlatform; → string, bool	FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。	string, bool
 F	appkit	HoldDanger	key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string; onConfirm func(); → 	HoldDanger 是需要两段式确认的高危按钮，确认那一次调 onConfirm。	
 F	appkit	HotkeyBinding	keys string; platform HotkeyPlatform; → ui.Modifiers, ui.Key, bool	HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。	ui.Modifiers, ui.Key, bool
 F	appkit	NavMarkBox	el ui.Element; marked bool; → 	NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。	
 F	appkit	NavMarkRow	el ui.Element; marked bool; → 	NavMarkRow 给被路由选中的行加上侧栏同款底色。	
-F	appkit	PeekBusy	→ bool	PeekBusy 是 Busy 的不订阅版。见 kit.PeekBusy。	bool
+F	appkit	PeekBusy	→ bool	PeekBusy 是 Busy 的不订阅版：在窗口里问就答那扇窗口，问在窗口外退回「任一窗口忙」。	bool
 F	appkit	Tabs	selected *int; items []TabItem; o TabsOptions; → TabsResult	Tabs 画一页页签，事件直通宿主给的回调。	TabsResult
 F	brand	Get	id string; → *ui.SVG	Get parses the logo for id, or nil when absent.	*ui.SVG
 F	brand	Has	id string; → bool	Has reports whether a logo is bundled for id.	bool
@@ -1625,7 +1625,7 @@ F	hotkey	Tip	label string; keys string; platform Platform; → string	Tip 把动
 F	icon	Filled	name string; → *ui.SVG	Filled 按 name 返回填充版 Lucide 图标。	*ui.SVG
 F	icon	Must	name string; → *ui.SVG	Must 按 name 返回图标；缺失时 panic。	*ui.SVG
 F	icon	Names	→ []string	Names 按顺序列出全部图标名。	[]string
-F	kit	Busy	→ bool	Busy 报告是否还有经 TrackOpen 登记的弹层开着。在 Hold 的 key 里读它，	bool
+F	kit	Busy	→ bool	Busy 报告本窗口是否还有经 TrackOpen 登记的弹层开着。在 Hold 的 key 里读它，	bool
 F	kit	CardHead	glyph string; title string; trailing func(); → 	CardHead 是卡片标题行：图标、标题、尾部。	
 F	kit	Cycle	period time.Duration; → func(p *ui.Painter) float32	// Cycle 给 Draw 回调循环相位：每	func(p *ui.Painter) float32
 F	kit	EveryTick	fn func(); → 	EveryTick 立即并以约 16 ms 间隔运行 fn，直到组件卸载。	
@@ -1640,7 +1640,7 @@ F	kit	Ramp	d time.Duration; ease ui.Easing; → func(p *ui.Painter) float32	Ramp
 F	kit	Resting	e ui.Element; → bool	Resting 报告 e 已静止不再运动。	bool
 F	kit	Settle	e ui.Element; used []float32; read func() []float32; → 	Settle 在 e 的布局读数与所用值不同时再要一帧。	
 F	kit	Shade	a float32; → style.Color	Shade 为 alpha a 的黑色，用于阴影。	style.Color
-F	kit	TrackOpen	open *ui.Signal[bool]; → 	TrackOpen 把一根开合信号算进 Busy。choice.Select、overlay 菜单在造出 open	
+F	kit	TrackOpen	open *ui.Signal[bool]; → 	TrackOpen 把一根开合信号算进本窗口的 Busy。choice.Select、overlay 菜单在造出 open	
 F	mdstream	New	→ *Stream	New returns an empty streaming buffer.	*Stream
 F	mdstream	Segment	text string; → []Block	Segment splits text at blank lines and keeps fences whole.	[]Block
 F	notebook	New	o Options; → *Book	New 建一本笔记。Options 里那几个函数被复制进 Book，之后宿主改自己那份不影响已建的	*Book

@@ -25,7 +25,7 @@ ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
 
 - 样式用 `.Style(s.…)`。悬停/按下用 `s.Hover` / `s.Pressed`，不要轮询 `.Hovered()`。
 - 变化中的分支用 `ui.Show` / `ui.For` / `ui.Dynamic` / `ui.DynamicOn`。不要在视图主体里用依赖可变状态的普通 `if`/`for`。
-- 整页包在 `ui.DynamicOn(rev)`、又有通信/轮询在推 rev 时，用 `ui.DynamicOn(kit.Hold(rev.Get), …)`（或 `appkit.Hold`）。库件弹层已 `TrackOpen`；Hold 在弹层开着时挡住重装，避免拆层再建闪烁。不要在宿主再给每个下拉另闸 redraw。
+- 整页包在 `ui.DynamicOn(rev)`、又有通信/轮询在推 rev 时，用 `ui.DynamicOn(kit.Hold(rev.Get), …)`（或 `appkit.Hold`）。库件弹层已 `TrackOpen`；Hold 在**本窗口**的弹层开着时挡住重装（另一扇窗口的下拉不关这里的事），避免拆层再建闪烁。Hold 要在它服务的那扇窗口里建，即写在 `ui.DynamicOn(...)` 的入参处，不要提前存到字段里跨窗用。不要在宿主再给每个下拉另闸 redraw。
 - 状态优先 `ui.NewSignal` / `ui.NewMemo`。许多公开 API 仍接受宿主 `*bool`/`*string`/`*int`，内部镜像成信号。
 - 事件用 `OnClick` / `OnChange` / `OnSubmit` / `OnHover`。
 - `Children` 接收 `func()`，不要把 `pkg.XXX(...)` 的返回值当子元素列表塞进去。

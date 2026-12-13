@@ -169,6 +169,24 @@
 
 ### 修复
 
+- **`kit.Hold` 只冻住自己那扇窗口**（`appkit.Hold` 同步）：`TrackOpen` 的登记原先挂在
+  进程级的 `tracks` 上，任一窗口开着下拉，别窗口的 `Hold` 键就一起住手——多窗口应用里
+  表现为「在副窗口点了个菜单，主窗口不再刷新」，测试里表现为前一个用例留下的弹层把后一个
+  冻住。现在 `trackEntry` 带上登记时的 `ui.Context`（layer / popup / dialog 同属一个 Context，
+  所以弹窗算在自己那扇），`Hold` 建闭包时当场记下窗口，`Busy()` 只算本窗；`busyTick` 仍只有一条
+  负责唤醒——按窗口建一本再随手删会让 `Hold` 订上作废的信号，攒下的那一格永不补装。
+  `PeekBusy()` 保留图外的旧行为（问不到「本窗」就答「任一窗口忙」），签名不变。
+  **调用点约束**：`Hold` 要在它服务的那扇窗口里建（与 `ui.DynamicOn` 同处，现有的 70 余处调用
+  都在装配体里，无需改），`Busy()` 在窗口外调会 `ui.Current` panic；原先两者图外可调。
+- **`shell.Frame` 换主题时把页面与头部重画一轮**：库件在装配时就把颜色算成了常量
+  （`theme.Palette()` 与 `bodyTheme()` 用 `ui.Untrack` 读主题，明说不订阅），只调 `c.SetTheme`
+  换不掉已经写进样式的那批值——运行时切亮暗只动了外壳 chrome，页面还是旧配色。`Frame` 现在
+  记一个主题代号（`SidebarOptions.Theme` / `WindowOptions.Theme` 的返回值内容变了才 +1），和换页
+  代号合成一个键交给 `ui.DynamicOn`，把宿主内容与头部重装配一轮。走 `s.Palette` token 的颜色
+  本就跟主题，不在此列。代价写进了 README 与 `theme/README.md`：重画的那一棵 Enter 姿态重走、
+  滚动位置回顶（要保住就把 `ui.NewScrollState()` 握在宿主自己手里交给 `layout.ScrollArea`）；
+  不用 `shell` 的宿主需自己把换主题记成一个代号。
+
 - **`input` 的四件数字格在宿主重装配之间保住「还没落回字段的那几个字」**：`IntegerField`、
   `PortField`、`PercentField`、`NumberInput` 旧版在装配体里用 `ui.NewSignal` 按字段当时的值播种框内
   文本，于是宿主把整页包在 `ui.DynamicOn(rev)` 里、每敲一键推一次 key 时，刚删空的那一格会在下一帧

@@ -40,7 +40,7 @@ Stagger 让一行按索引错开入场。
 
 ### `Busy() bool`
 
-Busy 报告是否还有经 TrackOpen 登记的弹层开着。在 Hold 的 key 里读它，
+Busy 报告本窗口是否还有经 TrackOpen 登记的弹层开着。在 Hold 的 key 里读它，
 
 ### `CardHead(glyph string; title string; trailing func()) `
 
@@ -100,7 +100,7 @@ Shade 为 alpha a 的黑色，用于阴影。
 
 ### `TrackOpen(open *ui.Signal[bool]) `
 
-TrackOpen 把一根开合信号算进 Busy。choice.Select、overlay 菜单在造出 open
+TrackOpen 把一根开合信号算进本窗口的 Busy。choice.Select、overlay 菜单在造出 open
 
 ## 类型
 
