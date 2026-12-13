@@ -123,6 +123,26 @@ func TestIntegerFieldWarnsOutOfRange(t *testing.T) {
 	}
 }
 
+// 与别的控件站在同一条脸高上的格子不能因为多打一位就长出第二行：那种格子只染框边，
+// 越界的说法得由宿主自己安排（或不安排）。压掉的只是那一行，越界的值仍旧落不回字段。
+func TestIntegerFieldNoRangeWarn(t *testing.T) {
+	offset := 0
+	tt := ui.NewTester(func() {
+		IntegerField("Offset", &offset, IntegerFieldOptions{Min: 0, Max: 65535, NoLabel: true, NoRangeWarn: true})
+	}, 300, 120)
+	if err := tt.Click("Offset"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("655360")
+	if offset != 0 {
+		t.Fatalf("越界的文本落回了字段：%d", offset)
+	}
+	if tt.HasText("Use a number from 0 through 65535.") {
+		t.Errorf("压掉了还是要那一行：texts %q", tt.Texts())
+	}
+}
+
 // 方向键也得能调这个数：只在箭头上听点击的件在表单里用键盘改不了，而 step 不是 1 时
 // 一格该走 step 那么多，不能走满到界外。
 func TestIntegerFieldArrowKeys(t *testing.T) {

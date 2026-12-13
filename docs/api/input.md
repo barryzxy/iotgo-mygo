@@ -317,7 +317,7 @@ VerifyField has a send 按钮 with a 倒计时。
 
 ### `type IPFieldOptions { Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。) }`
 
-### `type IntegerFieldOptions { Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。); OutOfRange string (OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。) }`
+### `type IntegerFieldOptions { Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。); OutOfRange string (OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。); NoRangeWarn bool (NoRangeWarn 连越界那句默认话也不拼：格子只染框边，底下不多长一行。) }`
 
 ### `type JSONFieldOptions { Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。) }`
 

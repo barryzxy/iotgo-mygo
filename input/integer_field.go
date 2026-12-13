@@ -25,6 +25,9 @@ type IntegerFieldOptions struct {
 	// 越界只把框边与这一行染成 Danger，不动值：件先通知宿主、后把文本写回指针那一套不变，
 	// 但人得看得见是哪一位多打了，否则看上去就是敲不进去。
 	OutOfRange string
+	// NoRangeWarn 连越界那句默认话也不拼：格子只染框边，底下不多长一行。
+	// 与别的控件排在同一条脸高上的件（配合 NoLabel）长第二行就会把整条撑高，那一格本来也没地方摆一句说明。
+	NoRangeWarn bool
 }
 
 // IntegerField 输入a whole number and nudges it by step。
@@ -48,7 +51,9 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 	if o.Step == 0 {
 		o.Step = 1
 	}
-	if o.OutOfRange == "" {
+	// 越界的说法在这里定死：留空由件拼一句，NoRangeWarn 则是根本不要那一行。
+	// 底下只问「有没有这句话」，不必在框边与那一行两处重复判断。
+	if o.OutOfRange == "" && !o.NoRangeWarn {
 		o.OutOfRange = "Use a number from " + strconv.Itoa(o.Min) + " through " + strconv.Itoa(o.Max) + "."
 	}
 	t := ui.Untrack(c.Theme)
@@ -66,8 +71,11 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 		n, err := strconv.Atoi(text.Get())
 		return err != nil || n < o.Min || n > o.Max
 	}
-	// bad 是「这一格现在得变红」：调用方给的错优先，其次才是越界。
-	bad := func() bool { return o.Error != "" || over() }
+	// red 是「这一格现在得变红」：调用方给的错优先，其次才是越界。染框边不占高度，
+	// 所以 NoRangeWarn 管不着它——挤成一排的格子至少还红得起来。
+	red := func() bool { return o.Error != "" || over() }
+	// bottom 是「底下那一行归谁」：调用方的错永远在，越界的说法在被压掉时让位，都没有才是 Help。
+	bottom := func() bool { return o.Error != "" || (o.OutOfRange != "" && over()) }
 	return root.Children(func() {
 		if !o.NoLabel {
 			ui.Text(label).Style(s.FontWeight(500))
@@ -123,7 +131,7 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 		})
 		field.Style(s.Width(s.Fill))
 		field.Style(s.BorderWidth(1), s.BorderColor(func() s.Color {
-			if bad() {
+			if red() {
 				return s.Palette.Danger
 			}
 			if focused.Get() {
@@ -133,14 +141,14 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 		}))
 		// 底下那一行随框里的字变，所以是分支而不是装配期定死的一次判断（PortField 同一份
 		// 写法）：调用方的错永远在，越界的说法只在多打那几位时冒出来，都没有才是 Help。
-		ui.Show(bad, func() {
+		ui.Show(bottom, func() {
 			line := o.OutOfRange
 			if o.Error != "" {
 				line = o.Error
 			}
 			kit.Arrive(ui.Text(line).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		})
-		ui.Show(func() bool { return !bad() && o.Help != "" }, func() {
+		ui.Show(func() bool { return !bottom() && o.Help != "" }, func() {
 			kit.Muted(o.Help).Style(s.FontSize(t.Rem(0.85)))
 		})
 	})
