@@ -12,7 +12,7 @@
 //
 // # 包边界
 //
-// theme         token 层，本库自研：颜色每帧从 c.Theme() 派生，度量、字阶、动效、
+// theme         token 层，本库自研：颜色按窗口从 c.Theme() 派生，度量、字阶、动效、
 // 效果与投影作为「设计语言」在启动时用 Use 发布一次，组件只读不写。
 // icon          唯一的图标入口：按 kebab 名取内嵌 Lucide（Must/Filled/Names）。
 // appkit        宿主聚合面：qrcode、hotkey、Choose*、Tabs、Rail、高危确认等。
@@ -34,12 +34,16 @@
 //	require github.com/barryzxy/iotgo-mygo v0.0.0  // 版本占位
 //	replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo  // 本地路径
 //
-// 按上面的包名导入所需即可，主题由宿主每帧安装：
+// 按上面的包名导入所需即可。主题由宿主安装：接 shell 的窗口把 theme.For 交给
+// 它的 Theme 钩子（两个都是 func()，不接 *ui.Context）：
 //
-//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {  // 窗口示例
-//		theme.Apply(c, theme.Options{Accent: &accent})  // 每帧装主题
-//		// ... 绘制
-//	})})
+//	shell.NewWindow(shell.WindowOptions{ // 窗口示例
+//		Theme:   func() *ui.Theme { return theme.For(theme.Options{Accent: &accent}) },
+//		Content: func() { /* ... 绘制 ... */ },
+//	})
+//
+// 自己开窗的宿主在根视图 theme.Apply 一次（装同一份主题是空操作）；1.0 的视图每个
+// 窗口只跑一次，所以主题档位会变时要把重装放在会重画的那一块里（参考 examples/demo）。
 //
 // # 示例
 //
@@ -50,10 +54,12 @@
 //
 // # 生命周期与本地化
 //
-// ui.Element 只在当前构建轮有效，不可保存到应用模型。状态保存在业务字段、
-// ui.Handle 或 ui.Local；每个有状态控件使用稳定 c.Key。主题由宿主根视图（或
-// shell）每帧安装；视图内部与组件都不调用 SetTheme。所有文案由宿主先翻译后
-// 传入；库不调用应用 T/Tf，不建立全局翻译器。组件不发起后台任务。
+// ui.Element 只在当前构建轮有效，不可保存到应用模型。跨帧状态存在业务字段或
+// 视图外建好的 ui.Signal 里，结构交 ui.Show / ui.Dynamic / ui.For；有状态控件的
+// 身份在元素建好之后用 .Key(...) 链上去（c.Key 在 1.0 已删）。主题由宿主安装
+// （shell 的 Theme 钩子或根视图的 theme.Apply）；视图内部与组件都不调用
+// SetTheme。所有文案由宿主先翻译后传入；库不调用应用 T/Tf，不建立全局翻译器。
+// 组件不发起后台任务。
 //
 // # 来源与许可
 //

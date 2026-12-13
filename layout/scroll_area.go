@@ -18,7 +18,8 @@ type ScrollAreaOptions struct {
 	Pad s.Edges
 	// KeepBars leaves the scrollbar on screen.
 	KeepBars bool
-	// State keeps the offset outside the frame, e.g. across routes.
+	// State keeps the offset outside the frame, e.g. across routes. Build it with
+	// ui.NewScrollState: the zero value holds nil signals and panics when bound.
 	State *ui.ScrollState
 	// BarTop and BarBottom shorten the scroll bars, clear of overlays such as
 	// a header or a floating composer.
@@ -29,17 +30,17 @@ type ScrollAreaOptions struct {
 //
 // Usage:
 //
-//	var st ui.ScrollState // held by the host, so the offset survives a route swap
+//	st := ui.NewScrollState() // held by the host, so the offset survives a route swap
 //	layout.ScrollArea(layout.ScrollAreaOptions{State: st, Pad: s.Pad(8)}, func() {
 //		for _, row := range a.rows {
 //			ui.Text(row.Name)
 //		}
 //	}).Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
 //
-// The chained Grow(1).MinHeight(0) is not decoration. Inside a column that hands
-// out no bounded height, the area grows to fit its content and never scrolls.
-// Do not Style(Padding) on the area itself — use Options.Pad so the bar stays
-// flush with the pane edge.
+// The s.Grow(1) and s.MinHeight(0) in that Style are not decoration. Inside a
+// column that hands out no bounded height, the area grows to fit its content and
+// never scrolls. Do not Style(Padding) on the area itself — use Options.Pad so the
+// bar stays flush with the pane edge.
 func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

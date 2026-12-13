@@ -84,7 +84,7 @@ FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题�
 
 ### `For(o Options) *ui.Theme`
 
-For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
+For 返回一份独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
 
 ### `HeadingFont() string`
 

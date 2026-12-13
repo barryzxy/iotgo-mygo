@@ -153,7 +153,7 @@ SettingsForm lays out grouped switch and select rows.
 SettingsPage is a category rail over searchable rows.
 
 ```go
-root, panel := form.SettingsPage(c, &a.category, a.categories, form.SettingsPageOptions{Title: "Device"})
+root, panel := form.SettingsPage(&a.category, a.categories, form.SettingsPageOptions{Title: "Device"})
 // The item carries its own control: Toggle for a bare switch, otherwise Build.
 // A wide control sets Stacked so it drops under the title across the row.
 ```

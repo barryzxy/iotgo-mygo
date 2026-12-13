@@ -11,7 +11,8 @@ type ScrollBothOptions struct {
 	Gap float32
 	// KeepBars leaves both scroll bars on screen.
 	KeepBars bool
-	// State keeps the offsets outside the frame, e.g. across routes.
+	// State keeps the offsets outside the frame, e.g. across routes. Build it with
+	// ui.NewScrollState: the zero value holds nil signals and panics when bound.
 	State *ui.ScrollState
 }
 
@@ -19,13 +20,13 @@ type ScrollBothOptions struct {
 //
 // Usage:
 //
-//	var st ui.ScrollState // held by the host, so both offsets survive a route swap
-//	layout.ScrollBoth(c, layout.ScrollBothOptions{State: &st}, func() {
-//		canvas(c)
-//	}).FillWidth().Grow(1).MinHeight(0)
+//	st := ui.NewScrollState() // held by the host, so both offsets survive a route swap
+//	layout.ScrollBoth(layout.ScrollBothOptions{State: st}, func() {
+//		canvas()
+//	}).Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
 //
-// As with ScrollArea, the chained Grow(1).MinHeight(0) gives the box a bounded
-// height; without one the content is laid out at full size and nothing scrolls.
+// As with ScrollArea, the grown box needs a bounded height: without s.Grow(1) and
+// s.MinHeight(0) the content is laid out at full size and nothing scrolls.
 func ScrollBoth(o ScrollBothOptions, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

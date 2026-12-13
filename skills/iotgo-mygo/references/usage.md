@@ -73,4 +73,6 @@ ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
 
 ## 接入宿主
 
-宿主 `go.mod` 加 `replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo`。根视图每帧 `theme.Apply`。
+宿主 `go.mod` 加 `replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo`。主题在根视图
+`theme.Apply` 一次（1.0 的视图只跑一次，主题档位变了要把子树重画），接 shell 的窗口把
+`theme.For` 交给它的 `Theme` 钩子。

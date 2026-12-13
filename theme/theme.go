@@ -2,10 +2,19 @@
 // 度量、字阶、动效、效果与投影作为一套「设计语言」在启动时发布一次。
 // 组件只读这些 token，不散写硬编码的色值、毫秒数与像素。
 //
-// 主题仍由宿主（窗口根视图 / shell）每帧安装，视图内部不调用 SetTheme：
+// 主题仍由宿主安装，视图内部不调用 SetTheme。接 shell 的窗口把 `For` 交给
+// `Theme` 钩子，外壳在装配前问一次、读到变化再问，视图里不必写安装：
 //
-//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {  // 窗口示例
-//		theme.Apply(c, theme.Options{Accent: &accent})  // 每帧装主题
+//	shell.NewWindow(shell.WindowOptions{ // 窗口示例
+//		Theme:   func() *ui.Theme { return theme.For(theme.Options{Accent: &accent}) },
+//		Content: func() { /* ... 绘制 ... */ },
+//	})
+//
+// 自己开窗的宿主在根视图装一次（`Apply` 装同一份主题是空操作）；1.0 的视图每个窗口
+// 只跑一次，主题档位会变时把重装放在会重画的那一块里：
+//
+//	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func() {
+//		theme.Apply(theme.Options{Accent: &accent})
 //		// ... 绘制
 //	})})
 //
@@ -22,7 +31,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Options 控制这一帧装出去的主题。零字段继承 c.Theme() 与发布中的设计语言，
+// Options 控制装出去的主题。零字段继承 c.Theme() 与发布中的设计语言，
 // 因此常见的「只改强调色」不必管字号、圆角与滚动条。
 // 自定义强调色应当不透明；A 为 0 时保留基色主题的强调色（与系统没给强调色
 // 时的处理一致）。
@@ -44,7 +53,7 @@ type Options struct {
 	ThinScrollbars bool
 }
 
-// For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
+// For 返回一份独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
 // 从 c.Theme() 派生，因此跟随系统明暗、字号与高对比度；不缓存 Context，
 // 也不写回全局主题。
 func For(o Options) *ui.Theme {
@@ -82,7 +91,7 @@ func For(o Options) *ui.Theme {
 		t.ScrollbarStyle.Active = t.Scrollbar.Mix(t.Text, .4)
 	}
 	// 密度只在被启用时改写 Spacing，且从绝对参考重算（不读回 t.Spacing），
-	// 所以宿主每帧 Apply 也不会累加。字号保持系统值，仅作为缩放因子参与。
+	// 所以宿主重复 Apply 也不会累加。字号保持系统值，仅作为缩放因子参与。
 	if d := Metrics().Density; d != DensityDefault {
 		base := cmp.Or(Metrics().SpacingBase, float32(4))
 		ts := float32(1)
@@ -95,7 +104,7 @@ func For(o Options) *ui.Theme {
 }
 
 // Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
-// 所以视图根可以每帧调用它而不额外分配主题、也不重设根样式。
+// 所以视图根与重画那一块里重复调用它都不会额外分配主题、也不会重设根样式。
 func Apply(o Options) {
 	c := ui.Current()
 	want := For(o)

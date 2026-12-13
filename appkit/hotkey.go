@@ -1,14 +1,3 @@
-// package appkit 提供纯 MyGo 原生实现的通用组件，不依赖 Onevra、Lobe 或任何业务库。
-//
-// 所有函数接收 *ui.Context 作为首参，在每帧 build pass 里调用，返回 ui.Element。
-// 返回元素只在当前构建轮有效，禁止跨帧保存。持久状态放调用方的模型字段、ui.Handle
-// 或 ui.Local，本包不维护任何全局状态。
-//
-// 主题：颜色、圆角、间距一律读 c.Theme()（ui.Theme）。本包不调用 SetTheme，不硬编码
-// hex 色值。图标通过 *ui.SVG 参数注入，不捆绑图标库。
-//
-// 无障碍：所有交互控件必须携带可访问名称（Label/Tooltip）。Hotkey 组件使用文字键名，
-// 不依赖图标库，确保跨平台可读。
 package appkit
 
 import (
@@ -20,6 +9,7 @@ import (
 // 这里只保留历史公开的名字，委托到 hotkey，不复制逻辑。
 //
 // HotkeyInput 也复用这些门面，所以本文件必须与 hotkey_input.go 同在 appkit 包。
+// 键帽显示的是文字键名而不是图标，跨平台都读得出来（包级约定见 helpers.go）。
 
 // HotkeyVariant 是 hotkey.Variant 的别名，键帽显示风格。
 type HotkeyVariant = hotkey.Variant

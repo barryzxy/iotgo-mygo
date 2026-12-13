@@ -225,10 +225,10 @@ func newChart(props Props) *chart {
 
 // Chart 以原生组件展示 Smith 图：在应用视图中调用一次，填满布局所给区域。
 //
-//	smithchart.Chart(c, smithchart.Props{
+//	smithchart.Chart(smithchart.Props{
 //		Points: []smithchart.Point{{Z: a.feeder, VSWR: true}},
 //		Labels: smithchart.Labels{Rings: true, Resistance: true, Reactance: true},
-//	示例：	View:   &a.smithView, Label: "Smith Chart", OnPick: a.noteSmith,
+//		View:   &a.smithView, Label: "Smith Chart", OnPick: a.noteSmith,
 //	})
 //
 // 返回 Element，应用不可长期持有：仅 props、view 与句柄可跨 build。

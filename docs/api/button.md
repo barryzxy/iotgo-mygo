@@ -13,11 +13,9 @@ ArrowButton slides its arrow right on hover.
 Button is the text button every variant delegates to.
 
 ```go
-save := button.Button(c, "Save", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"})
-if save.Clicked() {
-	a.save()
-}
-button.Button(c, "Cancel", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
+button.Button("Save", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).
+	OnClick(func() { a.save() })
+button.Button("Cancel", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
 ```
 
 ### `ButtonGroup(items []string; selected *int; o ButtonGroupOptions) ui.Element`

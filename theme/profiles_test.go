@@ -33,7 +33,7 @@ func TestProfilesCopy(t *testing.T) {
 	}
 }
 
-// Options 携带非空强调色与圆角，供每帧 Apply 直接使用。
+// Options 携带非空强调色与圆角，供 Apply 直接使用。
 func TestProfileOptions(t *testing.T) {
 	p, _ := ProfileByName("rounded")
 	o := p.Options()

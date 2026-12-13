@@ -16,9 +16,9 @@
 本库测试一律不弹窗。每个包自带 `helpers_test.go`，提供固定小工具：
 
 ```go
-func render(view func(c *ui.Context))            // ui.Render(view, 500, 400, 1)，跑一帧不截图
-func padded(view func(c *ui.Context)) func(c *ui.Context)  // 包一层 Column 供多件同屏
-tt := ui.NewTester(padded(func(c *ui.Context){ … }), 500, 400)
+func render(view func())                         // ui.Render(view, 500, 400, 1)，跑一帧不截图
+func padded(view func()) func()                  // 包一层 Column 供多件同屏
+tt := ui.NewTester(padded(func(){ … }), 500, 400)
 find/click(t, tt, "无障碍label")                 // 按 label 找元素、点击、补一帧
 settles(t, tt, "what")                            // Advance 2s 后断言 FramePending 已停
 ```

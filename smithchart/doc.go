@@ -4,11 +4,11 @@
 // 此处不识协议、文件或应用文案。阻抗由调用方提供，已按其参考归一化；
 // 图表在显示它的视图中一次调用即可：
 //
-//	smithchart.Chart(c, smithchart.Props{
+//	smithchart.Chart(smithchart.Props{
 //		Points: []smithchart.Point{{Z: smithchart.Z{R: 2.4, X: -0.2}, VSWR: true}},
 //		Labels: smithchart.Labels{Rings: true, Resistance: true, Reactance: true},
 //		View:   &a.smithView,
-//	示例：	Label:  "Feeder impedance",
+//		Label:  "Feeder impedance",
 //		OnPick: a.noteSmith,
 //	})
 //

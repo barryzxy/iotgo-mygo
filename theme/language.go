@@ -1,8 +1,8 @@
 // language.go 定义设计语言：字阶、度量、动效、效果与高程。
 //
-// 颜色与明暗属于窗口（For/Palette 每帧从 c.Theme() 现取，跟随系统强调色、
+// 颜色与明暗属于窗口（For/Palette 在装配时从当前窗口的主题现取，跟随系统强调色、
 // 字号与高对比度），而这几类是整站一致的节奏：把它们做成一份进程级快照，
-// 宿主在启动时用 Use 发布一次，组件每帧只读快照，不在构建路径上重算派生值。
+// 宿主在启动时用 Use 发布一次，组件只读快照，不在构建路径上重算派生值。
 // 参考实现见 mygoui（MIT）的 theme/theme.go、language.go。
 package theme
 
@@ -404,7 +404,7 @@ func init() {
 // Current 返回发布中的设计语言副本，调用方可以改动后再 Use。
 func Current() Language { return language.Load().clone() }
 
-// snap 是发布中的语言：只读，不复制（每帧都走这条路）。
+// snap 是发布中的语言：只读，不复制（每次读都走这条路）。
 func snap() *Language { return language.Load() }
 
 // Motion 返回发布中的动效 token（时长已按 instant 归一）。

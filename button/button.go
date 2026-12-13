@@ -47,9 +47,9 @@ type ButtonOptions struct {
 	// Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；
 	// 组合键只并进 tooltip，按住揭示键时浮到脸外。
 	//
-	// 本件只听鼠标，不轮询键盘：c.Shortcut 是消费式的，控件各自听同一个键时
-	// 后画的永远拿不到。听键要么集中在 hotkey.Bindings.Dispatch，要么留给宿主
-	// 的 OnWindowShortcut，不能两处各听一半。
+	// 本件只听鼠标，不轮询键盘：一个键只会被一处吃掉（ui.Shortcut 让焦点元素优先，
+	// 控件各自 OnShortcut 则后注册的那处听不到），所以听键要么集中在
+	// hotkey.Bindings.Dispatch，要么由宿主在窗口上注册 ui.Shortcut，不能两处各听一半。
 	//
 	// 可以给 string，也可以给 func() string：闭包在绑定里求值，键位表一改，
 	// tooltip 与键帽自己就换，不必等宿主重建按钮。
@@ -62,15 +62,12 @@ type ButtonOptions struct {
 //
 // Usage:
 //
-//	save := button.Button(c, "Save", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"})
-//	if save.Clicked() {
-//		a.save()
-//	}
-//	button.Button(c, "Cancel", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
+//	button.Button("Save", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).
+//		OnClick(func() { a.save() })
+//	button.Button("Cancel", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
 //
-// The click is polled where the button is drawn, so the handler belongs in the
-// same pass. Dense is the toolbar face; a host that trims padding by hand instead
-// breaks the row's equal-height contract.
+// The handler goes in OnClick on the returned element. Dense is the toolbar face;
+// a host that trims padding by hand instead breaks the row's equal-height contract.
 func Button(label string, o ButtonOptions) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

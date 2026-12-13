@@ -279,8 +279,8 @@ func checkAxes(fset *token.FileSet, f *ast.File) []string {
 }
 
 // checkThemeInstall 守住「视图不装主题」：类目包里不许调 SetTheme。装主题是宿主
-// （shell 的窗口框 / 应用根视图）每帧开头干的事，组件调一次就会把用户选的强调色与
-// 明暗盖掉，而且盖得很安静：画面照常出，下一帧又被 shell 改回来，症状是「偶发的颜色不对」。
+// （shell 的窗口框 / 应用根视图）在装配一开始干的事，组件调一次就会把用户选的强调色与
+// 明暗盖掉，而且盖得很安静：画面照常出，下一轮又被宿主改回来，症状是「偶发的颜色不对」。
 func checkThemeInstall(fset *token.FileSet, f *ast.File) []string {
 	var bad []string
 	ast.Inspect(f, func(n ast.Node) bool {

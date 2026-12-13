@@ -39,7 +39,7 @@ func ProfileByName(name string) (Profile, bool) {
 	return Profile{}, false
 }
 
-// Options 返回该档对应的每帧主题选项（强调色、圆角、字号、滚动条）。
+// Options 返回该档对应的主题选项（强调色、圆角、字号、滚动条），可直接交给 Apply。
 func (p Profile) Options() Options {
 	accent := p.Accent
 	return Options{

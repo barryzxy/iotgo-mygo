@@ -13,7 +13,9 @@
 //		Link("osc", flow.SideRight, "buf", flow.SideLeft).Flow(flow.FlowForward). // 正向管
 //		MustDoc() // 完成构建
 //
-//	flow.Diagram(c, flow.DiagramProps{Doc: doc, Resolver: values.Value}) // 显示
+//	flow.Diagram(flow.DiagramProps{ // 显示：值仍由应用接上
+//		Doc: doc, Resolver: readTag, // readTag 是 func(tag string) (flow.Value, bool)
+//	})
 //
 // 位置是画面自身单位，如图纸上所示；视图放置元素与构建路径时按 zoom 缩放，
 // 故任意窗口中比例不变。此处不读文件、不知协议：值来自 props.Resolver，

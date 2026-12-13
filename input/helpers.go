@@ -180,7 +180,7 @@ func wireStepper[N int | float64](root ui.Element, decrease, increase ui.Element
 // every 每 d 重复 tick，直至返回 false 或分支结束。
 // c.After 启动定时器并返回 cancel，倒计时可从上一次内部再启动：
 //
-//	每(c, time.Second, func() bool { left.Set(left.Peek() - 1); return left.Peek() > 0 })。
+//	every(time.Second, func() bool { left.Set(left.Peek() - 1); return left.Peek() > 0 })
 //
 // 在构建分支时调用，以便 cleanup 能取消定时器。
 func every(d time.Duration, tick func() bool) {

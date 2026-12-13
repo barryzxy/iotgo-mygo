@@ -4,32 +4,51 @@
 
 分两层，取用方式不同：
 
-- **颜色**属于窗口：`Palette(c)` 每帧从 `c.Theme()` 现算，因此明暗、系统强调色、
-  高对比度变化即时生效，多窗口互不污染。
+- **颜色**属于窗口：`Palette()` 在装配时从当前窗口那一份主题现算（离屏或先拿着
+  一份主题时用 `PaletteOf(t)`），因此一个窗口浅色、另一个深色互不干扰。
+  它用 `ui.Untrack` 读主题，**不订阅**主题变化：宿主装了新主题，
+  要把受影响的子树重画一轮（`examples/demo` 把主题档位记在一条 `rev` 信号上，
+  由 `ui.DynamicOn` 重画主区），拿到的才是新色。
 - **设计语言**（度量、字阶、动效、效果、投影）是进程级快照：宿主启动时
-  `Use` 发布一次，组件每帧只读快照，不在构建路径上重算派生值。
+  `Use` 发布一次，组件只读快照，不在构建路径上重算派生值。
 
 ## 安装主题
 
-主题由宿主根视图（或 shell 的 `Theme` 钩子）每帧安装，视图内部不调用 `SetTheme`：
+主题由宿主安装，视图内部不调用 `SetTheme`。接 shell 的窗口把 `For` 交给 `Theme` 钩子：
+外壳在装配前问一次，读到变化（明暗、强调色、密度）再问，视图里不写安装——
+宿主自己的窗口就是这个做法（`Content` 与 `Theme` 都是 `func()`，不接 `*ui.Context`）：
 
 ```go
-mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
-    theme.Apply(c, theme.Options{Accent: &accent})
+shell.NewWindow(shell.WindowOptions{
+    Title:   "示例",
+    Theme:   func() *ui.Theme { return theme.For(theme.Options{Accent: &accent}) },
+    Content: func() { /* ... 绘制 ... */ },
+})
+```
+
+自己开窗的宿主在根视图装一次：
+
+```go
+mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func() {
+    theme.Apply(theme.Options{Accent: &accent})
     // ... 绘制
 })})
 ```
 
 `Apply` 装同一份主题是空操作（`For` 的结果与当前主题逐字段相等时不 `SetTheme`），
-所以可以每帧调用而不额外分配主题。只想拿到主题对象自己交给 shell 时用 `For`。
+所以重复调用不会额外分配主题。只想拿到主题对象自己交给 shell 时用 `For`。
+
+1.0 的视图每个窗口只跑一次，没有「下一帧自然重算」这回事：主题档位由宿主管，
+装了新主题就要把跟着换脸的子树重画（见上面那条 `rev` 的做法）。
 
 ### Options
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `Accent` | `*ui.Color` | 覆盖主色，并重算 `AccentHover/Pressed`、`Selection`、`Focus`、`AccentText`；`A == 0` 时保留基色 |
+| `Base` | `*ui.Theme` | 显式起点（如强制明暗的 `theme.Base(dark)`）；留空从 `c.Theme()` 派生，给了仍按 `c.Preferences()` 跟随桌面 |
+| `Accent` | `*s.Color` | 覆盖主色，并重算 `AccentHover/Pressed`、`Selection`、`Focus`、`AccentText`；`A == 0` 时保留基色 |
 | `FontSize` | `float32` | 绝对 DIP，设了就不再随系统文字缩放；0 跟随 `c.Theme()` |
-| `Radius` | `float32` | 圆角基准，同上 |
+| `Radius` | `float32` | 圆角基准，同上（0 时再看设计语言的 `Metrics().Radius`） |
 | `Font` | `string` | 字体栈，逗号分隔；MyGo 认识 `system-ui`、`monospace` 这类通用名 |
 | `ThinScrollbars` | `bool` | 缩细视觉滑块，轨道宽度不变 |
 
@@ -39,7 +58,8 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 ## 颜色
 
 ```go
-col := theme.Palette(c)          // 语义色集合
+col := theme.Palette()            // 语义色集合
+col := theme.PaletteOf(t)         // 手上已有一份 ui.Theme 时（测试、离屏）
 bg, fg := col.StatusColors(theme.StatusWarning) // 软底 + 可读前景
 solid, ink := col.Solid(theme.StatusDanger)     // 实底 + 实底上的文字
 tintBg, tintFg := col.Tint(someColor)           // 任意色压成软底
@@ -74,25 +94,53 @@ if err := theme.Use(lang); err != nil { /* 负时长会被拒绝，且不发布 
 
 | 访问器 | 用途 |
 | --- | --- |
-| `Height(c, ShapeButton, SizeMD)` | 各族各档控件高度 |
-| `Icon(c, SizeSM)` | 图标边长 |
-| `Edge(c)` | 分隔线宽度 |
-| `RadiiOf(c)` / `Radius(c, RadiusLg)` | 圆角刻度，按**偏移**派生，基准变大时小圆角不被顶大 |
-| `Style(c, RoleH2).Apply(el)` | 字阶：字号、字重、行高、字距、字体栈 |
-| `Scale(c, 24)` / `TextScale(c)` | 把参考 DIP 换算成当前 DIP |
+| `Height(ShapeButton, SizeMD)` | 各族各档控件高度 |
+| `Icon(SizeSM)` | 图标边长 |
+| `Edge()` | 分隔线宽度 |
+| `RadiiOf()` / `Radius(RadiusLg)` | 圆角刻度，按**偏移**派生，基准变大时小圆角不被顶大 |
+| `Style(RoleH2).Apply(el)` | 字阶：字号、字重、行高、字距、字体栈 |
+| `Scale(24)` / `TextScale()` | 把参考 DIP 换算成当前 DIP |
 | `SansFont()` / `HeadingFont()` / `MonoFont()` | 字体栈 |
+| `Space(2.5)` / `FontSize(0.85)` | 间距与字号（em 倍数），直接交给 `s.Padding` 等 |
+
+它们都不收参数：密度与字号从当前窗口这一帧的 `c.Theme()` 里读，所以只能在绘制轮
+（视图、绑定、处理器）里调，不能拿 `const` 存起来。
 
 ## 动效
 
+1.0 的动画值是 `*ui.Animated`：给它一个「该到哪」的函数与一条 `ui.Animation`，
+把它挂在样式上，窗口只在它移动的那些帧要重画。档位从本库取，毫秒与曲线不在组件里散写：
+
 ```go
-el.AnimateTo("x", target, theme.Anim(theme.MotionPopup))     // 位移/尺寸等空间变化
-el.AnimateTo("fade", 1, theme.Fade(theme.MotionState))       // 只改透明度或颜色
-el.AnimateTo("x", 0, theme.Out(theme.MotionPopup))           // 离开：更短、落在毫秒、EaseExit
-el.AnimateTo("x", v, theme.Instant())                        // 不做动画的一帧到位
+// 位移/尺寸这类几何变化：交给 LivePose，它跟着画，不每帧重建一个样式
+slide := ui.AnimateTo(func() float32 {
+    if opened() {
+        return 8 // DIP
+    }
+    return 0
+}, theme.Anim(theme.MotionPopup))
+el.Style(ui.LivePose(ui.AnimatedPose{Y: slide}))
+
+// 只改透明度：theme.Fade 带 NonMotion，要求减少动效时仍然淡入淡出
+fade := ui.AnimateTo(func() float32 {
+    if show() {
+        return 1
+    }
+    return 0
+}, theme.Fade(theme.MotionState))
+el.Style(s.Opacity(fade.Get))
+
+// 离开：更短、落在毫秒、EaseExit
+out := ui.AnimateTo(func() float32 { return 0 }, theme.Out(theme.MotionPopup))
+
+// 不做动画的一帧到位（降级路径）
+now := ui.AnimateTo(func() float32 { return target }, theme.Instant())
 ```
 
-`Jump(key, value)` 也能直接落值；`Instant()` 是给那些仍然走 `AnimateTo`
-的降级路径用的——传 0 时长会让 MyGo 改用默认的 500ms 弹簧。
+已经握在一个变量里的动画值还能 `Set(target)`（用建它时的动画走）与
+`Animate(target, anim)`（换一条曲线），而 `Jump(v)` 直接落值、不动画；
+`Instant()` 是给那些仍然走动画值的降级路径用的——传 0 时长会让 MyGo 改用默认的
+500ms 弹簧。颜色用 `ui.AnimateColorTo(func() s.Color { … }, theme.Fade(kind))`。
 
 档位：`MotionState`（原地换态）、`MotionReveal`（展开收起）、`MotionShift`（让位）、
 `MotionRoll`（数字翻滚）、`MotionPage`（翻页）、`MotionPopup`（锚定浮层）、
@@ -102,8 +150,8 @@ el.AnimateTo("x", v, theme.Instant())                        // 不做动画的�
 ## 投影
 
 ```go
-theme.Paint(ui.Box(c), c, theme.LayerOverlay)  // 装上该层的投影
-theme.ShadowsOf(c, theme.LayerTooltip)         // 只要投影列表（返回值是副本）
+theme.Paint(ui.Box(), theme.LayerOverlay)  // 装上该层的投影
+theme.ShadowsOf(theme.LayerTooltip)        // 只要投影列表（返回值是副本）
 ```
 
 层次：`LayerCard`（静态面）、`LayerField`（描边控件）、`LayerOverlay`（浮层）、

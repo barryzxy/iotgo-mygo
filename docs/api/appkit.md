@@ -12,7 +12,7 @@ ActionButton 画一个表驱动的动作按钮：标签、键串、禁用态、�
 btn := appkit.ActionButton(a.bindings, "comm.toggle", appkit.ActionButtonOptions{
 	Variant: button.ButtonSolid, Icon: "plug",
 })
-btn.Grow(1)
+btn.Style(s.Grow(1))
 ```
 
 ### `Hotkey(keys string; p HotkeyOptions) ui.Element`

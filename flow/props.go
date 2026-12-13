@@ -100,7 +100,7 @@ type DiagramProps struct {
 
 // Diagram 以原生组件显示画面：应用视图中一次调用，填满布局所给空间。
 //
-//	flow.Diagram(c, flow.DiagramProps{ // 调用示例
+//	flow.Diagram(flow.DiagramProps{ // 调用示例
 //		Doc: a.transmitter, Resolver: a.tags.Value, View: &a.diagramView, // 数据与视图
 //		Options: flow.ViewOptions{EnableZoom: true, EnablePan: true}, // 允许缩放平移
 //	})

@@ -41,7 +41,7 @@ func TestDensityScalesHeight(t *testing.T) {
 	}
 }
 
-// For 从绝对参考重算 Spacing：把结果装回去再算一次不变，宿主每帧 Apply 也不会累加。
+// For 从绝对参考重算 Spacing：把结果装回去再算一次不变，宿主重复 Apply 也不会累加。
 func TestDensitySpacingIdempotent(t *testing.T) {
 	defer Use(Default())
 	if err := Use(Language{Metrics: MetricTokens{Density: DensityCompact}}); err != nil {

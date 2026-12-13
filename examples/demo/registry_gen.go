@@ -1914,7 +1914,7 @@ var comps = []comp{
 	{"theme", "Fade", "kind MotionKind", "Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色、模糊）：", theme.Fade},
 	{"theme", "FadeOut", "kind MotionKind", "FadeOut 是 Out 的非移动版本，与 Fade 同理。", theme.FadeOut},
 	{"theme", "FontSize", "rem float32", "FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。", theme.FontSize},
-	{"theme", "For", "o Options", "For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。", theme.For},
+	{"theme", "For", "o Options", "For 返回一份独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。", theme.For},
 	{"theme", "HeadingFont", "", "HeadingFont 返回标题字体栈，没有单独配置时与正文同族。", theme.HeadingFont},
 	{"theme", "Height", "shape Shape; size Size", "Height 返回某族某档控件的高度（DIP，已按字号缩放）。", theme.Height},
 	{"theme", "Icon", "size Size", "Icon 返回某档图标的边长（DIP，已按字号缩放）。", theme.Icon},

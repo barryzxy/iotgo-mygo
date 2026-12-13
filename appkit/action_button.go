@@ -49,7 +49,7 @@ type ActionButtonOptions struct {
 //	btn := appkit.ActionButton(a.bindings, "comm.toggle", appkit.ActionButtonOptions{
 //		Variant: button.ButtonSolid, Icon: "plug",
 //	})
-//	btn.Grow(1)
+//	btn.Style(s.Grow(1))
 func ActionButton(b *hotkey.Bindings, id string, o ActionButtonOptions) ui.Element {
 	if b == nil {
 		panic("appkit: ActionButton needs a *hotkey.Bindings to read the action from")

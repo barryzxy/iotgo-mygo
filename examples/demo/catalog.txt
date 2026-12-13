@@ -1871,7 +1871,7 @@ F	theme	ExportTokens	t *ui.Theme; → Tokens	ExportTokens 从发布中的设计�
 F	theme	Fade	kind MotionKind; → ui.Animation	Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色、模糊）：	ui.Animation
 F	theme	FadeOut	kind MotionKind; → ui.Animation	FadeOut 是 Out 的非移动版本，与 Fade 同理。	ui.Animation
 F	theme	FontSize	rem float32; → float32	FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。	float32
-F	theme	For	o Options; → *ui.Theme	For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。	*ui.Theme
+F	theme	For	o Options; → *ui.Theme	For 返回一份独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。	*ui.Theme
 F	theme	HeadingFont	→ string	HeadingFont 返回标题字体栈，没有单独配置时与正文同族。	string
 F	theme	Height	shape Shape; size Size; → float32	Height 返回某族某档控件的高度（DIP，已按字号缩放）。	float32
 F	theme	Icon	size Size; → float32	Icon 返回某档图标的边长（DIP，已按字号缩放）。	float32
@@ -3629,8 +3629,8 @@ T	layout	DockSide	int
 T	layout	HolyGrailSlots	Header, Nav, Main, Aside, Footer func()		
 T	layout	PageHeaderOptions	Subtitle string (Subtitle shows under the title when set.); Actions func() (Actions fill the header's end when set.)		
 T	layout	RailItem	Icon, Label string		
-T	layout	ScrollAreaOptions	Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); Pad s.Edges (Pad insets the scrolled content inside the view. Prefer this over); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes.); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as)		
-T	layout	ScrollBothOptions	Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes.)		
+T	layout	ScrollAreaOptions	Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); Pad s.Edges (Pad insets the scrolled content inside the view. Prefer this over); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes. Build it with); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as)		
+T	layout	ScrollBothOptions	Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes. Build it with)		
 T	layout	ScrollEdgeBarOptions	Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color s.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background s.Color (Background is what content scrolls over; unset, the theme's.)		
 T	layout	ScrollEdgeOptions	Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background s.Color (Background is what content scrolls over; unset, the theme's.); Color s.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.)		
 T	layout	ScrollEdgeStyle	int		
