@@ -206,6 +206,14 @@
 
 ### 修复
 
+- **`chart` 去掉了每帧现造的恒目标补间**：`springs` / `eased` 原先给每个数据点新建一个
+  `ui.AnimateTo` 再 `Peek` 它——`AnimateTo` 一建好就等于目标值（随后那条 `Watch` 才负责
+  补间），`Peek` 抄到的就是终值，图上一个数也没缓动；而绘图闭包每帧都走一遍，于是每帧
+  多出一批 `Animated` 和一批首轮读不到信号、再不跑的 `Watch`（demo 一轮巡检 3981 次命中即此）。
+  现改为 `slices.Clone` 直接把值交回去，入场仍归 `growth` 与 `rampOf`。`Threshold` 超限点的
+  底色、`ChartCard` 徽标的底色、`Funnel` 每段占首行的比例同属此类：目标由数据一次性定下，
+  没有要跟的信号，直接涂值。对外签名不变；换值要真想缓动，`Animated` 得活在绘图闭包外并在
+  绘制期采样，不能在这类一次性读数里新建。
 - **`data` / `home` / `agent` 把四颗件的宿主状态接进了信号**：`CardList` 把 `*chosen` 经本包的
   `host` 镜像成信号再读（原先 `shown := *chosen` 是装配那一眼的快照，`Checked` 与边框补间一起
   冻住——点了不亮、宿主从外面回填选中也不灭，点击还改成写镜像而不是写指针，值顺着 `Watch` 落回
@@ -358,6 +366,13 @@
   建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
+
+- **修好 `chart/helpers_test.go` 的空转 `near`**：`a-b < 24 || b-a < 24` 走的是 uint8 减法，
+  回绕之后任何两个颜色都算「近似」，`inked` 那整片像素比对形同空转。改成整数相减后
+  `TestChartCard` 立刻报红——它拿 `style.Palette.Danger`（token，画进像素时才被主题填成
+  具体色）当像素色比，这处旧错此前也被恒真的 `near` 掩盖着，一并改成读解析后的主题色。
+  另按文件加 `quietIn(t, tt, file)` 与 `TestFunnelWidthIsQuiet`，把刚去掉恒目标补间的四处钉住
+  ——本包还有好些件没把宿主状态接进信号，整包 `quiet` 一铺就红成噪音。
 
 - **`home` 补上按文件守的 `quietIn(t, tt, file)`**，`data` 沿用已有的那一个。四条行为
   测试（`TestCardListSelectionFollows`、`TestVersionListWashFollows`、`TestThermostatInkFollowsTarget`、

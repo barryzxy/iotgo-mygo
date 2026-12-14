@@ -39,7 +39,9 @@ func Threshold(label string, labels []string, vs []float64, limit float64, at *i
 					ink = s.Palette.Danger
 				}
 				d := mc.Point(xs[i], aims[0][i], t.Space(2.5), t.Space(2.5)).Style(s.Radius(999))
-				d.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
+				// 直接涂 ink：这里的目标读数一个信号也没读到，套一层补间只是每帧多
+				// 造一个 Animated，值从建好起就是 ink。
+				d.Style(s.Background(ink))
 			}
 		}})
 }

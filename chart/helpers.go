@@ -76,28 +76,18 @@ func growBy(g *ui.Animated, v float32) func() float32 {
 // spring 让标记补间到新值。
 var spring = ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true})
 
-// springs 把每个值缓动到目标。
+// springs 交回每个目标值本身。
 //
-// 起手值取 Peek：这是造补间时抄下的当前值，不是订阅——装配体里 Get 会被 1.0 记成
-// 「读一次就再也不跟」，而跟着目标走的是 AnimateTo 自己挂的那条 Watch。
-func springs(_ string, vs []float64) []float64 {
-	out := make([]float64, len(vs))
-	for i := range vs {
-		idx := i
-		out[i] = float64(ui.AnimateTo(func() float32 { return float32(vs[idx]) }, ui.Snappy).Peek())
-	}
-	return out
-}
+// 这里原先给每个值现造一个 AnimateTo 再 Peek 它：AnimateTo 一建好就等于目标
+// （随后的那条 Watch 才负责补间），Peek 抄到的就是终值，图上一个数也没缓动；
+// 而绘图闭包每帧都走一遍，于是每帧多出一批 Animated，和一批首轮读不到信号、
+// 再不跑第二次的 Watch。入场交给 growth 与 rampOf；换值要真想缓动，Animated
+// 得建在只装配一轮的那一趟里（件或宿主的字段），绘图闭包只读它，不能
+// 在每帧都走的绘图读数里现造。
+func springs(_ string, vs []float64) []float64 { return slices.Clone(vs) }
 
-// eased 把绘图分数缓动为标记的布局弹簧。
-func eased(_ string, fs []float32) []float32 {
-	out := make([]float32, len(fs))
-	for i := range fs {
-		idx := i
-		out[i] = ui.AnimateTo(func() float32 { return fs[idx] }, ui.Snappy).Peek()
-	}
-	return out
-}
+// eased 同 springs，取的是绘图分数。
+func eased(_ string, fs []float32) []float32 { return slices.Clone(fs) }
 
 // finite 遇到 NaN 或无穷则 panic。
 func finite(component, label string, vs ...float64) {

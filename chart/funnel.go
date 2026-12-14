@@ -57,10 +57,12 @@ func Funnel(label string, names []string, vs []float64, at *int, o FunnelOptions
 						}
 						return out
 					}, ui.Snappy).Get))
-					w := ui.AnimateTo(func() float32 { return float32(v / vs[0]) }, ui.Snappy)
+					// 本阶段占首行的比例由数据定下，不会中途变：存成补间只会
+					// 每帧多造一个读不到信号的 Watch，入场那个长高由 g 负责。
+					rate := float32(v / vs[0])
 					// The width is a percentage, so the binding returns a Length: a
 					// func() float32 would be read as DIPs.
-					b.Style(s.Width(func() s.Length { return s.Percent(100 * g.Get() * w.Get()) })).Children(func() {
+					b.Style(s.Width(func() s.Length { return s.Percent(100 * g.Get() * rate) })).Children(func() {
 						ui.Text(names[i]).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.NoWrap(true))
 					})
 					b.OnClick(func() {

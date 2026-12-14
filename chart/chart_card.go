@@ -41,7 +41,9 @@ func ChartCard(title, value string, delta float64, o ChartCardOptions, content f
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2))).Children(func() {
 			kit.Muted(title).Style(s.Grow(1), s.FontSize(t.Rem(0.85)))
 			badge := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999))
-			badge.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12) }, ui.Snappy).Get)).Children(func() {
+			// ink 由 delta 一次性定下，没有要跟的信号，底色就直接涂它：
+			// 套一层补间只会每帧多造一个初值即终值的 Animated。
+			badge.Style(s.Background(ink.Alpha(0.12))).Children(func() {
 				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(ink)).ContentTransition(ui.ContentTransition{})
 				kit.Numeric(fmt.Sprintf(o.Delta, delta)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(ink)).
 					ContentTransition(ui.ContentTransition{Numeric: true})

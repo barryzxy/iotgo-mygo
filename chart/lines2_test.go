@@ -91,7 +91,7 @@ func TestThresholdTurnsDanger(t *testing.T) {
 	// holds more danger than the same series carrying one. The chart keeps the
 	// values it was handed, so the two are built apart; a second 9 holds the
 	// axis still while Feb drops.
-	count := func(t *testing.T, vs []float64) int {
+	count := func(t *testing.T, vs []float64) (int, *ui.Tester) {
 		t.Helper()
 		var danger style.Color
 		tt := ui.NewTester(func() {
@@ -102,12 +102,15 @@ func TestThresholdTurnsDanger(t *testing.T) {
 		}, 500, 340)
 		settles(t, tt, "chart")
 		find(t, tt, "Limit 6")
-		return inked(tt, ui.Rect{W: 500, H: 340}, danger)
+		return inked(tt, ui.Rect{W: 500, H: 340}, danger), tt
 	}
-	past, under := count(t, []float64{3, 9, 2, 9}), count(t, []float64{3, 4, 2, 9})
+	past, _ := count(t, []float64{3, 9, 2, 9})
+	under, tt := count(t, []float64{3, 4, 2, 9})
 	if past-under < 10 {
 		t.Errorf("danger pixels %d past, %d under", past, under)
 	}
+	// 超限点的底色由 ink 一次性定下，没有要跟的信号，不该再套一层补间。
+	quietIn(t, tt, "chart/threshold.go")
 }
 
 func TestToggleLegendHides(t *testing.T) {
@@ -240,7 +243,8 @@ func TestNetworkGraphDrags(t *testing.T) {
 func TestChartCard(t *testing.T) {
 	var danger style.Color
 	tt := ui.NewTester(func() {
-		danger = style.Palette.Danger
+		// s.Palette.Danger 是 token，画进像素时已被主题填成具体色。
+		danger = ui.Untrack(ui.Current().Theme).Danger
 		ChartCard("Revenue", "$12k", -3.5, ChartCardOptions{}, func() {
 			Sparkline("Trend", []float64{1, 3, 2}, SparklineOptions{})
 		})
@@ -257,6 +261,20 @@ func TestChartCard(t *testing.T) {
 	if inked(tt, ui.Rect{W: 400, H: 300}, danger) == 0 {
 		t.Error("a fall is not danger")
 	}
+	quietIn(t, tt, "chart/chart_card.go")
+}
+
+// 每一阶段占首行的比例是数据定下的数，不是要跟的值：把它存成补间，每帧只是
+// 多造一个初值即终值的 Animated 和一条首轮读不到信号的 Watch。
+func TestFunnelWidthIsQuiet(t *testing.T) {
+	tt := ui.NewTester(func() {
+		Funnel("x", []string{"Visit", "Cart", "Buy"}, []float64{100, 40, 10}, new(-1), FunnelOptions{})
+	}, 600, 400)
+	settles(t, tt, "funnel")
+	if r := find(t, tt, "Buy: 10"); r.W <= 0 {
+		t.Errorf("末段宽度不画: %v", r.W)
+	}
+	quietIn(t, tt, "chart/funnel.go")
 }
 
 func TestComboLinePicks(t *testing.T) {
@@ -309,11 +327,9 @@ func TestMarimekkoThinColumn(t *testing.T) {
 }
 
 // TestC31GrowIn checks these charts rise as they show and then go quiet. New
-// values cannot be sprung through a chart any more - the view runs once, and
-// a
-// host reassigning its slice hands the old one to no one - so what is
-// left to
-// break is the grow-in and the idle that follows it.
+// values cannot be sprung through a chart any more: the view runs once, and a
+// host reassigning its slice hands the old one to no one. What is left to
+// break is the grow-in, and the idle that follows it.
 func TestC31GrowIn(t *testing.T) {
 	cases := []struct {
 		name string
@@ -334,6 +350,9 @@ func TestC31GrowIn(t *testing.T) {
 				t.Error("nothing grows in")
 			}
 			settles(t, tt, "chart")
+			// 长完就该静：springs/eased 每帧现造一批补间时，那些首轮读不到信号的
+			// Watch 会把这一句报满。
+			quietIn(t, tt, "chart/helpers.go")
 		})
 	}
 }
