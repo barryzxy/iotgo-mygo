@@ -206,6 +206,15 @@
 
 ### 修复
 
+- **`data` / `home` / `agent` 把四颗件的宿主状态接进了信号**：`CardList` 把 `*chosen` 经本包的
+  `host` 镜像成信号再读（原先 `shown := *chosen` 是装配那一眼的快照，`Checked` 与边框补间一起
+  冻住——点了不亮、宿主从外面回填选中也不灭，点击还改成写镜像而不是写指针，值顺着 `Watch` 落回
+  宿主的 `*chosen`）；`VersionList` 的行底色读数由 `cur.Peek()` 换成 `cur.Get()`（`Peek` 不建依赖，
+  那条 `Watch` 首轮读不到信号就再不跑，恢复版本后 chip 跟上了、行底色停在旧行）；`Thermostat` 的
+  弧色同样由 `k.Peek()` 换成 `k.Get()`（`k` 自己在跟 `targetSig`，但混色这一路没挂上依赖，调温之后
+  弧长了颜色仍停在旧档位）；`AgentWelcome` 给 `*chosen` 起了 `extGen` 代号并把 `on` 包成读数（顺带
+  把悬停先取成局部再判选中——`on() || bHot.Get()` 会在选中那颗上短路，悬停这一路从此不再参与）。
+  对外签名不变。
 - **`project` / `mail` / `data` 把四处的宿主指针镜像成了信号**：`TaskRow` 的勾选态、
   `Notification` 的已读态、`ExportMenu` 与 `RowActions` 的开合态，原先都直接在样式读数里
   写 `*done` / `*opened` / `*open`——视图只装配一轮，读数里一个信号都没有，于是勾了不亮、
@@ -349,6 +358,11 @@
   建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
+
+- **`home` 补上按文件守的 `quietIn(t, tt, file)`**，`data` 沿用已有的那一个。四条行为
+  测试（`TestCardListSelectionFollows`、`TestVersionListWashFollows`、`TestThermostatInkFollowsTarget`、
+  `TestAgentWelcomeChoiceFollows`）都是摘掉镜像即红：前两条数主题色像素与行底单色，后两条比
+  `Checked` 与弧上的 Danger 像素；四处修复都拿 `git stash` 摘一遍复现红，确认守卫不是只在纸面上生效。
 
 - **`project` / `mail` / `data` 各加一条按文件守的 `quietIn(t, tt, file)`**：这三个包里还有若干件
   没把宿主状态接进信号，整包的 `quiet` 一铺就会红成噪音，所以先只钉刚修好的那一处文件。

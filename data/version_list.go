@@ -43,7 +43,9 @@ func VersionList(label string, versions []Version, current *int, o VersionListOp
 		for i, v := range versions {
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Key(v.Name)
 
-			row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.08 * unit(i == cur.Peek())) }, ui.Snappy).Get))
+			// 底色跟的是 cur，就得在补间的读数里 Get：Peek 不建依赖，这一路的
+			// Watch 首轮读不到信号，恢复版本后 chip 跟着走了，行底色却停在旧行。
+			row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.08 * unit(i == cur.Get())) }, ui.Snappy).Get))
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
 					ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

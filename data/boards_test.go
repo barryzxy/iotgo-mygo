@@ -1,6 +1,7 @@
 package data
 
 import (
+	"image/color"
 	"math"
 	"slices"
 	"testing"
@@ -238,4 +239,32 @@ func TestVersionList(t *testing.T) {
 	panics(t, "range", func() {
 		render(func() { n := 2; VersionList("x", versions, &n, VersionListOptions{}) })
 	})
+}
+
+// 恢复版本后那一层选中底色要跟着换行。行底色是一路补间，读数里用的是
+// cur.Peek()：不建依赖，这一路的 Watch 首轮读不到信号，于是右侧的 chip 跟着
+// 走了，底色却留在旧行上。
+func TestVersionListWashFollows(t *testing.T) {
+	current := 1
+	versions := []Version{{"v1", "May 1", "First draft"}, {"v2", "May 3", ""}}
+	tt := ui.NewTester(func() { VersionList("History", versions, &current, VersionListOptions{}) }, 500, 300)
+	settles(t, tt, "versions")
+	// 取行左内衬里的一点：那里只有行底色，没有字。
+	px := func(name string) color.RGBA {
+		r := find(t, tt, name)
+		return tt.Image().RGBAAt(int(r.X)-6, int(r.Y+r.H/2))
+	}
+	first, second := px("v1"), px("v2")
+	if first == second {
+		t.Fatalf("当前那一行没有选中底色: %v", first)
+	}
+	click(t, tt, "Restore v1")
+	settles(t, tt, "restore")
+	if got := px("v1"); got == first {
+		t.Errorf("恢复 v1 后这一行的底色仍是旧值 %v", got)
+	}
+	if got, want := px("v1"), second; got != want {
+		t.Errorf("恢复后的选中底色没换过来: got %v, want %v", got, want)
+	}
+	quietIn(t, tt, "version_list.go")
 }

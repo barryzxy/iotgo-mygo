@@ -156,6 +156,46 @@ func TestCardList(t *testing.T) {
 	cues(t, before, sound.Tap)
 }
 
+// 选中那一张要真的亮起来。件原先把 *chosen 抄成 shown：Checked 是个定死的 bool，
+// 边框补间的目标里一个信号也没读到，于是点了不亮、宿主从外面换选（回填草稿）
+// 也不灭，两张卡全冻在装配那一眼。
+func TestCardListSelectionFollows(t *testing.T) {
+	cards := []Card{{"Free", "For one", "user"}, {"Team", "For five", "users"}}
+	chosen := -1
+	tt := ui.NewTester(func() { CardList("Plans", cards, &chosen) }, 400, 400)
+	settles(t, tt, "cards")
+	if tt.Checked("Free") || tt.Checked("Team") {
+		t.Fatal("没选就报了选中")
+	}
+	th := ui.LightTheme()
+	// 数卡片顶边那几行里的 Accent：边框补间跟涨到 1 才涂得上，没跟住就一直是 0。
+	rim := func(name string) int {
+		r := find(t, tt, name)
+		return band(tt, r.Y, r.Y+3, th.Accent)
+	}
+	if rim("Free")+rim("Team") != 0 {
+		t.Fatalf("未选中就有了选中色的边框: Free %d, Team %d", rim("Free"), rim("Team"))
+	}
+	click(t, tt, "Team")
+	settles(t, tt, "chose")
+	if !tt.Checked("Team") || tt.Checked("Free") {
+		t.Errorf("点了 Team 之后: team=%v free=%v", tt.Checked("Team"), tt.Checked("Free"))
+	}
+	if rim("Team") == 0 {
+		t.Error("点了 Team，边框补间仍停在 Border")
+	}
+	// 宿主绕过点击换选，选中要跟着挪回去，不然这一张永远亮着。
+	chosen = 0
+	tt.Advance(time.Second)
+	if !tt.Checked("Free") || tt.Checked("Team") {
+		t.Errorf("宿主换选之后: free=%v team=%v", tt.Checked("Free"), tt.Checked("Team"))
+	}
+	if rim("Free") == 0 || rim("Team") != 0 {
+		t.Errorf("宿主换选之后边框没挪: Free %d, Team %d", rim("Free"), rim("Team"))
+	}
+	quietIn(t, tt, "card_list.go")
+}
+
 func TestGridView(t *testing.T) {
 	tiles := []Tile{{"Photos", "image"}, {"Music", "music"}, {"Docs", "file-text"}}
 	chosen := -1

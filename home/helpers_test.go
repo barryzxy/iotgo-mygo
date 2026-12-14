@@ -106,3 +106,22 @@ func inside(t *testing.T, name string, r ui.Rect, left, right float32) {
 		t.Errorf("%s spans %.1f..%.1f, outside %.1f..%.1f", name, r.X, r.X+r.W, left, right)
 	}
 }
+
+// quietIn 只盯一个文件的巡检报告。本包还有好些件没把宿主状态接进信号，
+// 整包的 quiet 会红成噪音；先把刚修好的这一处钉住。
+func quietIn(t *testing.T, tt *ui.Tester, file string) {
+	t.Helper()
+	for _, got := range [][]string{tt.Untracked(), tt.StaticEffects(), tt.OwnedWrites()} {
+		for _, at := range got {
+			if strings.Contains(at, file) {
+				t.Errorf("%s 仍有巡检报告：%s", file, at)
+			}
+		}
+	}
+}
+
+// near 容得下反锯齿与补间带来的几档误差。
+func near(a, b uint8) bool {
+	d := int(a) - int(b)
+	return d < 24 && d > -24
+}

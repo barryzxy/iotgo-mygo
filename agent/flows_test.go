@@ -210,3 +210,33 @@ func TestAgentWelcome(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 }
+
+// 选中哪一条得跟着宿主的 *chosen 走。件原先在装配那一眼把 on 抄成 bool：
+// Checked 定死为假，两路补间的目标里一个信号也没读到——点了不亮，
+// 宿主绕过点击回填选也一样。
+func TestAgentWelcomeChoiceFollows(t *testing.T) {
+	chosen := 0
+	prompts := []Suggestion{{Text: "Draft the deck", Icon: "presentation"}, {Text: "Plan a trip", Icon: "map"}}
+	tt := ui.NewTester(padded(func() {
+		AgentWelcome("Good morning, Ana", prompts, nil, &chosen, AgentWelcomeOptions{})
+	}), 700, 500)
+	sync(tt)
+	settles(t, tt, "welcome")
+	if !tt.Checked("Draft the deck") || tt.Checked("Plan a trip") {
+		t.Fatal("没照装配时的 *chosen 报选中")
+	}
+	click(t, tt, "Plan a trip")
+	sync(tt)
+	settles(t, tt, "chose")
+	if !tt.Checked("Plan a trip") || tt.Checked("Draft the deck") {
+		t.Errorf("点了另一条: trip=%v deck=%v", tt.Checked("Plan a trip"), tt.Checked("Draft the deck"))
+	}
+	// 宿主在外部回填选择，亮的那一条得跟着换回去。
+	chosen = 0
+	sync(tt)
+	settles(t, tt, "host")
+	if !tt.Checked("Draft the deck") || tt.Checked("Plan a trip") {
+		t.Errorf("宿主回填之后: deck=%v trip=%v", tt.Checked("Draft the deck"), tt.Checked("Plan a trip"))
+	}
+	quiet(t, tt)
+}

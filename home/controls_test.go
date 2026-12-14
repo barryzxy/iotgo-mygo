@@ -72,6 +72,40 @@ func TestThermostatSteps(t *testing.T) {
 	panics(t, "finite range", func() { v := 20.0; Thermostat("Hall", &v, 20, ThermostatOptions{Min: 30, Max: 10}) })
 }
 
+// 弧的混色得跟着进度走。那一路补间的读数里用的是 k.Peek()：k 自己在跟 targetSig，
+// 但 Peek 不建依赖，于是这一路 Watch 首轮读不到信号——调温之后弧长了、
+// 颜色却停在装配那一眼的档位上。
+func TestThermostatInkFollowsTarget(t *testing.T) {
+	target, current := 21.5, 20.0
+	tt := ui.NewTester(padded(func() { Thermostat("Living room", &target, current, ThermostatOptions{}) }), 420, 500)
+	settles(t, tt)
+	th := ui.LightTheme()
+	// 只数 chip 以下：Heating 的字色就是 Danger，而表盘里没有第二处 Danger。
+	under := rectOf(t, tt, "Heating")
+	ing := func() int {
+		img := tt.Image()
+		n := 0
+		for y := int(under.Y+under.H) + 2; y < img.Bounds().Dy(); y++ {
+			for x := img.Bounds().Min.X; x < img.Bounds().Dx(); x++ {
+				if p := img.RGBAAt(x, y); near(p.R, th.Danger.R) && near(p.G, th.Danger.G) && near(p.B, th.Danger.B) {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if n := ing(); n != 0 {
+		t.Fatalf("进度才过半就有一段 Danger 色的弧: %d", n)
+	}
+	// 从外面把目标拉满（不经按钮）：进度到 1，混色该整支回到 Danger。
+	target = 30
+	settles(t, tt)
+	if n := ing(); n == 0 {
+		t.Error("拉满之后弧色仍停在旧档位，没跟上涨到 Danger")
+	}
+	quietIn(t, tt, "thermostat.go")
+}
+
 func hold(tt *ui.Tester, r ui.Rect, d time.Duration) {
 	p := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
 	tt.Press(p, 0)

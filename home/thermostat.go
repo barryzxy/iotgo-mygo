@@ -76,7 +76,9 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 			{At: 0, Value: 0},
 			{At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
 		})
-		col := ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.Danger, k.Peek()) }, ui.Snappy)
+		// 颜色混的是进度 k，读数里就得 Get：k 自己在跟 targetSig，但 Peek 不建依赖，
+		// 这一路补间首轮读不到信号，调温之后弧长了、颜色却停在装配那一眼的档位。
+		col := ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.Danger, k.Get()) }, ui.Snappy)
 		dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := t.Space(3)
 			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
