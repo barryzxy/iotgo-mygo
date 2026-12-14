@@ -179,6 +179,43 @@ func TestWhenMovedSkipsTheAssemblyPass(t *testing.T) {
 	}
 }
 
+// 宿主只往普通字段里写、不通知任何人时，MirrorPtr 要在下一个 tick 把那一笔带进信号，
+// 反向也得写回指针；没变的那几帧不能把读数的人叫醒——那就是对话框里 Save 一直灰着的
+// 反面：一面是刷新丢了，一面是空转把整扇窗重画一遍。
+func TestMirrorCarriesBothWays(t *testing.T) {
+	count, woken := 3, 0
+	var seen []int
+	var num *ui.Signal[int]
+	tt := ui.NewTester(func() {
+		num = MirrorPtr(&count)
+		ui.Effect(func() {
+			woken++
+			seen = append(seen, num.Get())
+		})
+	}, 200, 100)
+	if woken != 1 || len(seen) != 1 || seen[0] != 3 {
+		t.Fatalf("the assembly pass read %d times %v, want once [3]", woken, seen)
+	}
+	for i := 1; i <= 3; i++ {
+		tt.Advance(60 * time.Millisecond)
+		tt.Frame()
+		if woken != 1 {
+			t.Fatalf("frame %d woke the reader %d times with nothing changed", i, woken)
+		}
+	}
+	count = 7
+	tt.Advance(20 * time.Millisecond)
+	tt.Frame()
+	if woken != 2 || seen[1] != 7 {
+		t.Fatalf("the host said 7, the reader saw %d times %v", woken, seen)
+	}
+	num.Set(9)
+	tt.Frame()
+	if count != 9 {
+		t.Errorf("writing 9 left the host at %d", count)
+	}
+}
+
 func TestCardSurface(t *testing.T) {
 	var th ui.Theme
 	img := ui.Render(func() {

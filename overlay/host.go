@@ -16,14 +16,9 @@ func hostValue[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("overlay: nil state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	kit.EveryTick(func() {
-		if sig.Peek() != *ptr {
-			sig.Set(*ptr)
-		}
-	})
-	return sig
+	// 轮询与写回本是一套固定搭配（镜像、每 tick 现问、变了写回指针），各件里抄一遍
+	// 就会抄出不带轮询的那一半——宿主随后清空的草稿便再也传不进面板。收进 kit。
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString 镜像 宿主 *string in a signal so 限制 widgets stay reactive。
@@ -81,8 +76,9 @@ func hostOpen(root ui.Element, open *bool) *ui.Signal[bool] {
 	if open == nil {
 		panic("overlay: nil open state")
 	}
-	openSig := ptrBool(open)
-	pullHostOpen(root, open, openSig)
+	// 镜像是双向的（宿主翻转 → 信号，信号关层 → 宿主的标志也跟着落下），轮询由
+	// MirrorPtr 带上，因此不必再 ptrBool + pullHostOpen 两趟。
+	openSig := kit.MirrorPtr(open)
 	// 弹层开合进 Busy：宿主用 kit.Hold 包 DynamicOn 时，开着就不会整页重装闪烁。
 	kit.TrackOpen(openSig)
 	return openSig
@@ -94,14 +90,7 @@ func hostInt(root ui.Element, count *int) *ui.Signal[int] {
 	if count == nil {
 		panic("overlay: nil count state")
 	}
-	sig := ui.NewSignal(*count)
-	ui.Watch(sig.Get, func(v, _ int) { *count = v })
-	kit.EveryTick(func() {
-		if sig.Peek() != *count {
-			sig.Set(*count)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(count)
 }
 
 // hostTime 镜像 a 宿主 *time.Time the way hostOpen 镜像 a 标志: the signal。
@@ -111,27 +100,14 @@ func hostTime(root ui.Element, at *time.Time) *ui.Signal[time.Time] {
 	if at == nil {
 		panic("overlay: nil time state")
 	}
-	sig := ui.NewSignal(*at)
-	ui.Watch(sig.Get, func(v, _ time.Time) { *at = v })
-	kit.EveryTick(func() {
-		if sig.Peek() != *at {
-			sig.Set(*at)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(at)
 }
 
 // followHost 监视 what a 视图 used to re-读取 每 帧: a 宿主。
 // 指针, a box's size once 布局 settles. It runs 应用 when that 移动。
 // Writing a signal from here is allowed, unlike in a body that 只跑一趟。
 func followHost[T comparable](get func() T, apply func(v, was T)) {
-	seen := ui.NewSignal(get())
-	kit.EveryTick(func() {
-		if v := get(); v != seen.Peek() {
-			seen.Set(v)
-		}
-	})
-	ui.Watch(seen.Get, apply)
+	ui.Watch(kit.Mirror(get).Get, apply)
 }
 
 // wireHostChange 通知 root when openSig 过渡 (用户 or 宿主)。

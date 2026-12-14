@@ -159,6 +159,37 @@ func EveryTick(fn func()) {
 	})
 }
 
+// Mirror 把一只能现问的读接成信号：装配时取一次，之后每 tick 再问，变了才 Set。
+//
+// 视图只装配一轮，所以住在普通字段里的状态——校验现在过了没、草稿被别处清空了、
+// 后台把计数改了——不会自己惊动任何件：对话框里的 Save 会一直灰着，正是「写了话但
+// 页面不认」。状态本来该直接住进信号（新代码那么写），改不动时用这里接一手，比在
+// 调用点各写一遍 EveryTick + Peek 稳：轮询与卸载后的收尾都在这条链上，少写一次就少
+// 漏一次。不必自己比一下再 Set：comparable 的信号在 Set 那里就按 == 比过了，值没变
+// 不会唤醒读数的人。只在装配体里调（要 EveryTick 的 OnCleanup）；Set 由这里在 tick
+// 上写，宿主自己别去写返回的信号，那是这条链的读数。
+func Mirror[T comparable](get func() T) *ui.Signal[T] {
+	if get == nil {
+		panic("kit: Mirror needs a getter")
+	}
+	seen := ui.NewSignal(get())
+	EveryTick(func() {
+		seen.Set(get())
+	})
+	return seen
+}
+
+// MirrorPtr 是 Mirror 对着宿主指针的样子：轮询把宿主的写接进信号，信号变了写回
+// 指针，两边因此始终是同一个数。要单向就 Mirror(func() T { return *ptr })。
+func MirrorPtr[T comparable](ptr *T) *ui.Signal[T] {
+	if ptr == nil {
+		panic("kit: MirrorPtr needs a pointer")
+	}
+	sig := Mirror(func() T { return *ptr })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	return sig
+}
+
 // Card 返回共用卡片面。
 //
 // 只给表面，不给内衬：满幅内容的卡（代码块、文件卡、商品卡）故意贴着边框排布，
