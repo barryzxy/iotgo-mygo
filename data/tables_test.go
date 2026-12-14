@@ -252,7 +252,9 @@ func TestCompareTable(t *testing.T) {
 	}
 }
 
-func near(a, b uint8) bool { return a+8 >= b && b+8 >= a }
+// near 容得下反锯齿带来的几档误差。走整数相减：uint8 加过 8 会回绕，
+// 255 与 255 反倒不算近似，凡是比白像素的断言一律数出 0。
+func near(a, b uint8) bool { d := int(a) - int(b); return d <= 8 && d >= -8 }
 
 func TestDiffTable(t *testing.T) {
 	cols := []Column{{Title: "Key"}, {Title: "Value"}}

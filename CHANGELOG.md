@@ -358,6 +358,12 @@
 
 ### 优化
 
+- **`data/helpers_host.go` 的说明注释改回中文**：`checkbox` / `triBox` / `mirror` /
+  `mark` / `track` / `bind` / `host` 几段早先批量翻译时只动了头几个词，正文还是
+  「X 是a English phrase。」这种中英拼盘，读不出「为什么这么做」。现在按函数实
+  在的行为重写（bind 只管件往宿主这一回，双向得用 host），不改一行代码。同一形
+  态的残句全库还有约 660 行 / 365 个文件，待按包清理。
+
 - **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
   箭头上听点击，表单里用键盘调不动数；现与 `QuantityInput` 走同一份 `wireStepper` 接线，
   并按 `Step` 走而不是走一格（`step` 不只有 1）。纵向内衬同时由手写的 `Space(2)` 改取
@@ -374,6 +380,11 @@
   建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
+
+- **修好 `data/tables_test.go` 的回绕 `near`**：`a+8 >= b && b+8 >= a` 走 uint8 加法，
+  通道值到 248 以上就绕回小数，于是 `near(255, 255)` 反而为假——凡是比白像素的断言
+  一律数出 0（与 `chart` 那把恒真的 `near` 同病，只是方向相反）。改成整数相减后
+  本包测试全绿，没有一个断言是靠这个缺陷才过的。“近似”从此真的近似。
 
 - **`navigation` / `data` 各补一条「摘掉镜像即红」的行为测试**：`TestSitemapPickFollowsHost`
   先点 Deploy，再让宿主绕过点击换页，断言无障碍树的 `Checked` 跟着走（旧写法连点击之后都报

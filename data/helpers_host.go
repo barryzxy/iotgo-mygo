@@ -9,10 +9,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// checkbox 是一个盒子 whose mark pops in. mixed 表示盒子站立
-// 对于neither全进或全出的集合：mark是
-// minus，以及 assistive technology hears third state
-// 比 plain off.
+// checkbox 是一个方框，勾在装配之后才弹进来。mixed 说的是这个框代表一组
+// 并非全进或全出的集合：画减号，让辅助技术听到「三态」而不是「没勾」。
 func checkbox(label string, on *bool, mixed bool) ui.Element {
 	if mixed {
 		return triBox(label, bind(on), func() bool { return true })
@@ -20,11 +18,9 @@ func checkbox(label string, on *bool, mixed bool) ui.Element {
 	return triBox(label, bind(on), nil)
 }
 
-// triBox 是 state 上的 check 框，component 保持 elsewhere：开启
-// 是盒子写入的信号，mixed，当given时，盒子说
-// 代表 set. 的 part 两者都再次读作 mark 颜料，因为
-// 视图在 1.0 中构建一次，构建时的 mark frozen 将
-// 永远不要显示它周围的行 did.
+// triBox 是跟着 state 画的勾选框，状态住在件外：开合是盒子自己写入的信号，
+// 给了 mixed 则盒子替整组说话。墨色与标记都再读一次信号，因为视图只装配
+// 一轮，装配那一刻冻住的快照永远显不出它周围那一行后来的样子。
 func triBox(label string, on *ui.Signal[bool], mixed func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -53,8 +49,8 @@ func triBox(label string, on *ui.Signal[bool], mixed func() bool) ui.Element {
 				return style.Of(style.BorderColor(edge))
 			}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 		mark.Children(func() {
-			// glyph 现在是 icon 自己的值，因此 mark swaps 来自 a
-			// check 到 dash 而不是 keeping 构建chose.
+			// 标记现在是 icon 自己的读数，所以勾与减号随集合换形，
+			// 而不是停在装配时挑中的那一个。
 			ui.Icon(func() *ui.SVG {
 				if any() {
 					return icon.Must("minus")
@@ -67,10 +63,8 @@ func triBox(label string, on *ui.Signal[bool], mixed func() bool) ui.Element {
 	return b
 }
 
-// mirror follows state 来自 elsewhere 的 component works — a
-// 设置 membership，一行的计数 — 作为框 writes. 得到的信号
-// 再次读取为 changes，因此单击该框并单击
-// change 外 meet 合一 place.
+// mirror 跟上那些从别处而来的改动——改一组成员、改一行计数——而框自己也在
+// 写。得到的信号再被读回去，于是点框与在外面改值两条路合到一处。
 //
 // 起手那份是装配时抄下的快照，取它走 Untrack：get 闭着的往往是宿主的信号，装配体里
 // 直接 Get 会被 1.0 记成「读一次就再也不跟」，而这里跟着 get 的是下面那条 Watch。
@@ -80,9 +74,8 @@ func mirror(get func() bool) *ui.Signal[bool] {
 	return sig
 }
 
-// mark puts 一个盒子的新值进入该盒子代表的集合：
-// box 在报告 change 之前设置其信号，因此信号
-// 已经拥有了用户刚刚的did.
+// mark 把盒子刚报出的新值放进它所代表的那一组：盒子在报告 change 之前
+// 先设自己的信号，所以信号里已经是用户刚刚点出来的那个值。
 func mark[T comparable](set *ui.Set[T], k T, sig *ui.Signal[bool]) {
 	if sig.Get() {
 		set.Add(k)
@@ -91,14 +84,13 @@ func mark[T comparable](set *ui.Set[T], k T, sig *ui.Signal[bool]) {
 	}
 }
 
-// toggle flips k 于 s.
+// toggle 翻掉 s 里的 k。
 func toggle[K comparable](s *ui.Set[K], k K) {
 	s.Toggle(k)
 }
 
-// track mirrors slice 应用程序和 component rewrite：1.0 列表
-// 从信号中获取 items，因此行移动或 added 位于 component 之外
-// reaches 列表为 items 的 change，carried 这里为 tick.
+// track 镜像应用与件都会改写的那截切片：1.0 的列表从信号取行，所以行在件外
+// 面被挪动或新增时，靠这里的 tick 把改动带进 items 的变更里。
 func track[T comparable](p *[]T) *ui.Signal[[]T] {
 	if p == nil {
 		panic("data: nil rows")
@@ -119,10 +111,9 @@ func track[T comparable](p *[]T) *ui.Signal[[]T] {
 	return sig
 }
 
-// bind mirrors widget 写入component 读取的指针，如下
-// a check box or a list sets the signal it was given: 1.0 的绑定只认信号，
-// 组件自己的字段要跟着走，才读得到用户刚做的改动。A field the app writes
-// 从外部需要主机，其中follows既ways.
+// bind 把件写进宿主指针的那一手接成信号：勾选框、列表这类件设的是自己拿到的
+// 那颗信号，1.0 的绑定只认信号，件自己的字段得跟着走，才读得到用户刚做的改动。
+// 它只管件往宿主这一回；宿主从外面写的字段得用 host，那边两边都跟。
 func bind[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("data: nil state")
@@ -132,10 +123,8 @@ func bind[T comparable](p *T) *ui.Signal[T] {
 	return sig
 }
 
-// 主机mirrors一个字段eitherside写入，因此binding和主机agree：
-// widget 的 change 落在指针中，并且应用程序从
-// 在 reaches 视图之外 tick later. 视图在 1.0 中出现一次 assembled，所以
-// 别无它处再承载这次写入。
+// host 双向镜像宿主的一个字段，让绑定与宿主合为一个值：件改动落在指针里，
+// 应用从视图外面隔一会儿写的也进得来。视图只装配一轮，没别人再扛这次写入。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("data: nil state")
