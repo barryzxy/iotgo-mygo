@@ -11,7 +11,7 @@ import (
 func TestTourKeepsFocusInside(t *testing.T) {
 	step, open, hits := 0, true, 0
 	steps := []TourStep{{"Name it", ""}, {"Save it", ""}}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.Column().Style(s.Padding(40), s.Gap(200)).Children(func() {
 			a := ui.ButtonBase().Label("Name field").Style(s.Width(120), s.Height(32))
 			a.OnClick(func() {
@@ -32,7 +32,7 @@ func TestTourKeepsFocusInside(t *testing.T) {
 
 func TestPromptDialogTakesValueOnOpen(t *testing.T) {
 	value, open := "old", false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		PromptDialog("Rename", &value, &open, PromptDialogOptions{})
 	}, 600, 400)
 	value, open = "new", true
@@ -47,7 +47,7 @@ func TestPromptDialogTakesValueOnOpen(t *testing.T) {
 func TestContextMenuStaysInWindow(t *testing.T) {
 	list := []MenuItem{{"Rename", "", "", "", false}, {"Delete", "", "", "", false}}
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		target := ui.ButtonBase().Label("Canvas").Style(s.Width(600), s.Height(400))
 		ContextMenu("Canvas actions", target, list, &chosen, &open)
 	}, 600, 400)
@@ -75,7 +75,7 @@ func TestSearchReachesEveryMatch(t *testing.T) {
 	}
 	commands = append(commands, MenuItem{Label: "Open"})
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	tt.Key(ui.Cmd, ui.KeyK)
@@ -105,7 +105,7 @@ func TestSearchRevealsAfterFilter(t *testing.T) {
 		commands = append(commands, MenuItem{Label: fmt.Sprint(name, i)})
 	}
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	tt.Key(ui.Cmd, ui.KeyK)
@@ -128,7 +128,7 @@ func TestSearchRevealsAfterFilter(t *testing.T) {
 func TestPaletteForgetsHighlight(t *testing.T) {
 	commands := []MenuItem{{"Open file", "", "", "", false}, {"Save file", "", "", "", false}}
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	tt.Key(ui.Cmd, ui.KeyK)

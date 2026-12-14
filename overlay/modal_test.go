@@ -12,7 +12,7 @@ import (
 func dialogWith(t *testing.T, o ModalOptions) ui.Rect {
 	t.Helper()
 	open := true
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Modal("Settings", &open, o, func() { ui.Text("Body") })
 	}, 700, 500)
 	tt.Advance(time.Second)
@@ -32,7 +32,7 @@ func TestModalWidth(t *testing.T) {
 
 func TestModalConfirm(t *testing.T) {
 	open, done, changed := false, 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Modal("Profile", &open, ModalOptions{Confirm: "Save", Confirmed: func() { done++ }}, func() {
 			ui.Text("Body")
 		}).OnChange(func() { changed++ })
@@ -53,7 +53,7 @@ func TestModalConfirm(t *testing.T) {
 
 func TestModalDangerCue(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Modal("Profile", &open, ModalOptions{Confirm: "Erase", Danger: true}, func() { ui.Text("Body") })
 	}, 600, 400)
 	before := baseline()
@@ -69,7 +69,7 @@ func TestModalDangerCue(t *testing.T) {
 
 func TestModalFooter(t *testing.T) {
 	open := true
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Modal("Profile", &open, ModalOptions{Confirm: "Save", Footer: func() { ui.Text("Custom") }}, func() {
 			ui.Text("Body")
 		})
@@ -84,7 +84,7 @@ func TestModalFooter(t *testing.T) {
 // 外部 it: KeepOpen holds it up, and the Close 按钮 stays the way out。
 func TestModalKeepOpen(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Modal("Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text("Body") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()

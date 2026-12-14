@@ -10,7 +10,7 @@ import (
 
 func TestDrawer(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }).OnChange(func() { changed++ })
 	}, 800, 500)
 	before := baseline()
@@ -31,7 +31,7 @@ func TestDrawer(t *testing.T) {
 	cues(t, before, sound.Open, sound.Close)
 
 	open = true
-	tr := ui.NewTester(func() { Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }) }, 800, 500)
+	tr := newView(t, func() { Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }) }, 800, 500)
 	tr.SetDirection(ui.RightToLeft)
 	settles(t, tr, "right to left")
 	if r := find(t, tr, "Filters"); r.X > 400 {
@@ -41,7 +41,7 @@ func TestDrawer(t *testing.T) {
 
 func TestBottomSheet(t *testing.T) {
 	open, snap, changed := true, 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		BottomSheet("Details", &open, &snap, BottomSheetOptions{}, func() { ui.Text("Notes") }).OnChange(func() { changed++ })
 	}, 600, 700)
 	settles(t, tt, "BottomSheet")
@@ -86,7 +86,7 @@ func TestBottomSheet(t *testing.T) {
 
 func TestTopSheet(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func() { TopSheet("Search", &open, TopSheetOptions{}, func() { ui.Text("Query") }) }, 600, 500)
+	tt := newView(t, func() { TopSheet("Search", &open, TopSheetOptions{}, func() { ui.Text("Query") }) }, 600, 500)
 	before := baseline()
 	open = true
 	tt.Frame()
@@ -108,7 +108,7 @@ func TestTopSheet(t *testing.T) {
 func TestInspector(t *testing.T) {
 	open, changed := false, 0
 	props := []Prop{{"Width", "320"}, {"Height", "240"}}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.Text("Canvas")
 		Inspector("Layer", props, &open, InspectorOptions{}).OnChange(func() { changed++ })
 	}, 800, 500)

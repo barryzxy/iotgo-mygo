@@ -20,7 +20,7 @@ func lit(t *testing.T, tt *ui.Tester, label string) bool {
 func TestTour(t *testing.T) {
 	step, open, changed := 0, true, 0
 	steps := []TourStep{{"Name it", "Type a name."}, {"Save it", "Keep your work."}}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.Column().Style(style.Padding(40), style.Gap(200)).Children(func() {
 			a := ui.ButtonBase().Label("Name field").Style(style.Width(120), style.Height(32))
 			b := ui.ButtonBase().Label("Save button").Style(style.Width(120), style.Height(32))
@@ -52,7 +52,7 @@ func TestTour(t *testing.T) {
 
 func TestPreviewPane(t *testing.T) {
 	key := -1
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		PreviewPane("Preview", &key, PreviewPaneOptions{}, func() { ui.Text(fmt.Sprint("Item ", key)) })
 	}, 400, 300)
 	if !tt.HasText("Select an item to preview") {

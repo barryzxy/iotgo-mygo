@@ -86,7 +86,9 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 					for i, n := range grp.Notices {
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetBar.Pad()), s.Align(s.Start), s.Radius(t.Radius)).Children(func() {
 							dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Margin(t.Space(1.5), 0, 0, 0), s.NoShrink(true), s.Radius(999))
-							dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(n.Unread)) }, ui.Snappy).Get))
+							// Unread 是随 groups 传进来的快照：名单换了宿主得重建整件，这里没有要跟的信号。
+							// 包一层 AnimateColorTo 只会把一次性的着色记成「跑过一轮就再不跑」的巡检。
+							dot.Style(s.Background(s.Palette.Accent.Alpha(unit(n.Unread))))
 							ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
 								ui.Text(n.Title).Style(s.FontWeight(s.Bold))
 								kit.Muted(n.Text).Style(s.FontSize(t.Rem(0.85)))

@@ -11,7 +11,7 @@ import (
 func TestCommandPalette(t *testing.T) {
 	commands := []MenuItem{{"Open file", "", "Ctrl O", "", false}, {"Save file", "", "", "", false}, {"Save all", "", "", "", false}}
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.Text("Editor")
 		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
@@ -51,7 +51,7 @@ func TestCommandPalette(t *testing.T) {
 func TestSpotlightSearch(t *testing.T) {
 	groups := []ResultGroup{{"Files", []string{"main.go", "notes.md"}}, {"People", []string{"Ada", "Alan"}}}
 	chosen, open, changed := [2]int{-1, -1}, true, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		SpotlightSearch("Search", groups, &chosen, &open, SpotlightSearchOptions{}).OnChange(func() { changed++ })
 	}, 800, 600)
 	if !tt.HasText("Files") || !tt.HasText("People") {
@@ -78,7 +78,7 @@ func TestSpotlightSearch(t *testing.T) {
 func TestLightbox(t *testing.T) {
 	imgs := []*ui.Bitmap{ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 8))), ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 8)))}
 	at, open, changed := 0, true, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Lightbox("Photos", imgs, []string{"Beach", "Hills"}, &at, &open, LightboxOptions{}).OnChange(func() { changed++ })
 	}, 800, 600)
 	before := baseline()

@@ -221,6 +221,10 @@
   三只指针各经 `kit.MirrorPtr` 接成信号（点击写镜像，值顺着 `Watch` 落回指针），跨度与步长
   改为随信号现算（原先是装配期定死的 `span` / `step` 常量），Compare 的图标改用
   `ui.Icon(func() *ui.SVG{…})` 绑定，两个名字仍先过 `icon.Must`，缺图照样当场 panic。对外签名不变。
+- **`overlay` 仅剩的两笔巡检报告改成了本该的写法**：`NotificationPanel` 行首小红点的底色原先包在
+  `AnimateColorTo` 里，可 `n.Unread` 是随 `groups` 传进来的快照、根本没有要跟的信号，补间只会把它
+  记成「跑过一轮就再不跑」的效应；`WhatsNew` 取正文页码由 `at.Get()` 改成 `at.Peek()`——跟上翻页的
+  是 `kit.Slide` 的 key（正文随 key 重挂），在重挂之外 `Get` 就是绑定外的裸读。对外行为不变。
 - **`overlay` 四件把宿主状态接进了信号**：`BottomSheet` 的档位改由 `hostInt` 镜像（原先
   `ui.Watch` 直读宿主的 `*snap`，读数里没信号，门关着时在外面改档位、下次开门仍停在旧档；
   顺带删掉那个只写不读的 `lastSnap`）；`Suggest` 把宿主交来的 `query` 先经 `kit.Mirror` 再接进
@@ -355,6 +359,11 @@
 - **`dashboard` 加了同口径的 `quietIn`**：`TestRangeBarReadsFollowTheRange` 数的是可见的日期
   文本与 chip 的单复数，再比 `AccessByRole` 里的 `Checked` 与宿主指针的落回。摘掉 `range_bar.go`
   的三只镜像，这条测试即红，巡检也会把 `.Checked(*compare)` 那一行报成装配期裸读。
+- **`overlay` 的巡检守卫落在建窗那一步**：`helpers_test.go` 新增 `newView(t, view, w, h)`，在
+  `t.Cleanup` 里替该窗交一份 `quietView`（本包已有一件叫 `quiet`，守卫因此换个名字），十五个测试文件
+  里的 68 处 `ui.NewTester` 全部改走它——逐条测试手写 `quiet` 很容易漏，一漏那扇窗就没人看。为了让
+  守卫能上，顺带清掉本包仅剩的四笔：两件见上面的「修复」，两条测试里交去轮询的 `query` 闭包从
+  `Get` 改成 `Peek`（`kit.Mirror` 每 tick 现问，问的那一眼本就在绑定外）。
 - **修好 `examples/demo/TestAutoRenderIsQuiet` 的空转守卫**：`ours` 原先拿模块路径
   `github.com/barryzxy/iotgo-mygo/` 当前缀比，而 Tester 报的是编译期的绝对源文件路径
   （`Z:/…/iotgo-mygo/overlay/x.go:47`），两边永不相交，「装配体里读到不跟的信号」与

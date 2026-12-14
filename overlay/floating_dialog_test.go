@@ -10,7 +10,7 @@ import (
 
 func TestFloatingDialogDrag(t *testing.T) {
 	open, at, changed := true, ui.Point{X: 40, Y: 40}, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		FloatingDialog("Match", &open, &at, FloatingDialogOptions{Width: 200, MaxHeight: 240}, func() {
 			ui.Text("Body")
 		}).OnChange(func() { changed++ })
@@ -34,7 +34,7 @@ func TestFloatingDialogCuesOncePerOpening(t *testing.T) {
 	at := ui.Point{X: 40, Y: 40}
 	rev := ui.NewSignal(0)
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.DynamicOn(rev.Get, func(int) {
 			FloatingDialog("Match", &open, &at, FloatingDialogOptions{Width: 200, MaxHeight: 240}, func() {
 				ui.Text("Body")

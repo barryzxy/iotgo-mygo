@@ -18,7 +18,7 @@ func pressable(label string, hits *int) {
 
 func TestBusyVeil(t *testing.T) {
 	busy, hits := ui.NewSignal(false), 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		BusyVeil(busy, "Saving", func() { pressable("Edit", &hits) })
 	}, 400, 300)
 	click(t, tt, "Edit")
@@ -54,7 +54,7 @@ func TestDropOverlay(t *testing.T) {
 	var files []string
 	changed := 0
 	center := ui.Point{X: 200, Y: 150}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		DropOverlay(&files, DropOverlayOptions{}, func() { ui.Text("Inbox") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	if tt.HasText("Drop files here") {
@@ -83,7 +83,7 @@ func TestDropOverlay(t *testing.T) {
 
 func TestLockOverlay(t *testing.T) {
 	locked, hits, changed := true, 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		LockOverlay("Vault", &locked, LockOverlayOptions{Text: "Unlock to see notes."}, func() { pressable("Edit", &hits) }).OnChange(func() { changed++ })
 	}, 400, 400)
 	settles(t, tt, "locked")
@@ -114,7 +114,7 @@ func TestLockOverlay(t *testing.T) {
 
 func TestPaywall(t *testing.T) {
 	hits, upgrades := 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Paywall("Go Pro", "Charts need Pro.", PaywallOptions{OnUpgrade: func() { upgrades++ }}, func() { pressable("Chart", &hits) })
 	}, 400, 400)
 	settles(t, tt, "paywall")
@@ -138,7 +138,7 @@ func TestEmojiPicker(t *testing.T) {
 		{"Animals", []Emoji{{"🐶", "dog"}, {"🐱", "cat"}}},
 	}
 	chosen, changed := "", 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		EmojiPicker("Emoji", groups, &chosen, EmojiPickerOptions{}).OnChange(func() { changed++ })
 	}, 400, 400)
 	before := baseline()

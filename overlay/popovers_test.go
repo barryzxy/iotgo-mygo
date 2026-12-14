@@ -13,7 +13,7 @@ import (
 func TestCalloutPopover(t *testing.T) {
 	th := ui.LightTheme()
 	open, changed := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		a := ui.ButtonBase().Label("Tip").Style(s.Width(80), s.Height(32))
 		a.OnClick(func() {
 			open = !open
@@ -46,7 +46,7 @@ func TestCalloutPopover(t *testing.T) {
 
 func TestInfoPopover(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func() { InfoPopover("About tax", "Prices include VAT.", &open) }, 500, 400)
+	tt := newView(t, func() { InfoPopover("About tax", "Prices include VAT.", &open) }, 500, 400)
 	before := baseline()
 	click(t, tt, "About tax")
 	if !open || !tt.HasText("Prices include VAT.") {
@@ -62,7 +62,7 @@ func TestInfoPopover(t *testing.T) {
 
 func TestConfirmPopover(t *testing.T) {
 	open, yes := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		a := ui.ButtonBase().Label("Delete file").Style(s.Width(120), s.Height(32))
 		a.OnClick(func() {
 			open = !open
@@ -90,7 +90,7 @@ func TestConfirmPopover(t *testing.T) {
 
 func TestSelectMenu(t *testing.T) {
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		SelectMenu("Color", []string{"Red", "Green", "Blue"}, &chosen, &open, SelectMenuOptions{})
 	}, 500, 400)
 	if !tt.HasText("Select") {
@@ -115,15 +115,16 @@ func TestSelectMenu(t *testing.T) {
 func TestMentionMenu(t *testing.T) {
 	textSig := ui.NewSignal("")
 	chosen, open := -1, false
-	// 菜单 reads query as a 绑定, so typing moves its list。
+	// 菜单 reads query as a 绑定, so typing moves its list。Mirror 每 tick 现问一次，
+	// 问的那一眼本来就在绑定外，所以读 Peek。
 	query := func() string {
-		text := textSig.Get()
+		text := textSig.Peek()
 		if i := strings.LastIndex(text, "@"); i >= 0 {
 			return text[i+1:]
 		}
 		return ""
 	}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		field := ui.TextInputBase(textSig).Label("Message").Style(s.Width(300))
 		field.OnChange(func() {
 			if strings.HasSuffix(textSig.Get(), "@") {
@@ -164,14 +165,14 @@ func TestSlashMenu(t *testing.T) {
 	textSig := ui.NewSignal("")
 	chosen, open := -1, false
 	commands := []MenuItem{{"Heading", "heading", "", "", false}, {"Image", "image", "", "", false}, {"Table", "table", "", "", false}}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		field := ui.TextInputBase(textSig).Label("Note").Style(s.Width(300))
 		field.OnChange(func() {
 			if strings.HasPrefix(textSig.Get(), "/") {
 				open = true
 			}
 		})
-		SlashMenu("Blocks", field, func() string { return strings.TrimPrefix(textSig.Get(), "/") }, commands, &chosen, &open, SlashMenuOptions{})
+		SlashMenu("Blocks", field, func() string { return strings.TrimPrefix(textSig.Peek(), "/") }, commands, &chosen, &open, SlashMenuOptions{})
 	}, 500, 400)
 	click(t, tt, "Note")
 	tt.Type("/ta")

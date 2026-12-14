@@ -38,6 +38,30 @@ func panics(t *testing.T, what string, fn func()) {
 
 func render(view func()) { ui.Render(view, 400, 600, 1) }
 
+// quietView 把整扇窗过一遍巡检：绑定外的裸读、跑一轮就再不跑的效应、在装配体里写
+// 别人的信号，任一有一笔就算测试红。本包的件里已有个 quiet(label)，故换个名字。
+func quietView(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("writes to signals not owned: %v", got)
+	}
+}
+
+// newView 建测试窗口，并在测试收尾时替它交一份巡检。守卫做在建窗这一步，
+// 是因为逐条测试手写 quiet 很容易漏，一漏那扇窗就没人看了。
+func newView(t *testing.T, view func(), w, h float32) *ui.Tester {
+	t.Helper()
+	tt := ui.NewTester(view, w, h)
+	t.Cleanup(func() { quietView(t, tt) })
+	return tt
+}
+
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	if !tt.FrameRequested() && !tt.Animating() {

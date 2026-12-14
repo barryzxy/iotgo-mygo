@@ -54,7 +54,9 @@ func WhatsNew(title string, features []Feature, page *int, open *bool, o WhatsNe
 	openSig = dialog(root, hostOpen(root, open), t.Space(110), dialogOpts{Label: title}, func() {
 		kit.Muted(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)))
 		kit.Slide(at, func() {
-			f := features[at.Get()]
+			// 正文随 key 重挂，取的就是重挂这一眼的页码；在装配体外 Get 会被巡检记成裸读，
+			// 这里要的正是 Peek：跟上翻页的是上面那道 Slide 的 key。
+			f := features[at.Peek()]
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2), 0)).Children(func() {
 				ui.Box().Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Children(func() {
 					ui.Icon(icon.Must(f.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))

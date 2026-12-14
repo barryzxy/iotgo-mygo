@@ -23,7 +23,7 @@ func pull(tt *ui.Tester, x, y, dx, dy float32, steps int) {
 func TestShareSheet(t *testing.T) {
 	targets := []ShareTarget{{"Mail", "mail"}, {"Messages", "message-circle"}}
 	chosen, open, changed := -1, true, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ShareSheet("Share", "https://iotgo-mygo.dev/a", targets, &chosen, &open, ShareSheetOptions{}).OnChange(func() { changed++ })
 	}, 500, 500)
 	settles(t, tt, "sheet")
@@ -50,7 +50,7 @@ func TestShareSheet(t *testing.T) {
 func TestActionSheet(t *testing.T) {
 	actions := []MenuItem{{"Archive", "archive", "", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open := -1, true
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ActionSheet("Message", actions, &chosen, &open, ActionSheetOptions{})
 	}, 500, 500)
 	settles(t, tt, "sheet")
@@ -72,7 +72,7 @@ func TestActionSheet(t *testing.T) {
 func TestMiniPlayer(t *testing.T) {
 	th := ui.LightTheme()
 	playing, progress, changed := false, float32(0.5), 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		MiniPlayer("Song", "Band", &playing, &progress, MiniPlayerOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	if !tt.FrameRequested() {
@@ -107,7 +107,7 @@ func TestMiniPlayer(t *testing.T) {
 func TestMiniPlayerProgressFollowsHost(t *testing.T) {
 	th := ui.LightTheme()
 	playing, progress := false, float32(0.1)
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		MiniPlayer("Song", "Band", &playing, &progress, MiniPlayerOptions{})
 	}, 400, 200)
 	settles(t, tt, "player")
@@ -132,7 +132,7 @@ func TestMiniPlayerProgressFollowsHost(t *testing.T) {
 
 func TestFloatingPanel(t *testing.T) {
 	at, changed := ui.Point{}, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		FloatingPanel("Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text("Brush") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	settles(t, tt, "panel")
@@ -153,7 +153,7 @@ func TestFloatingPanel(t *testing.T) {
 
 func TestPiPBox(t *testing.T) {
 	corner, changed := 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		PiPBox("Call", &corner, PiPBoxOptions{Height: 300}, func() { ui.Text("Ada") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	settles(t, tt, "box")
@@ -176,7 +176,7 @@ func TestPiPBox(t *testing.T) {
 func TestSheetStack(t *testing.T) {
 	titles := []string{"Settings", "Account", "Password"}
 	depth, changed := 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		SheetStack(titles, &depth, func(i int) {
 			ui.Text(titles[i] + " body")
 			btn := ui.ButtonBase().Label("Deeper "+titles[i]).Style(style.Width(120), style.Height(32))

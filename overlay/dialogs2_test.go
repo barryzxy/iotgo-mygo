@@ -13,7 +13,7 @@ import (
 func TestShortcutSheet(t *testing.T) {
 	groups := []ShortcutGroup{{"Edit", []Shortcut{{"Copy", []string{"Ctrl", "C"}}}}, {"View", []Shortcut{{"Zoom in", []string{"Ctrl", "+"}}}}}
 	open, changed := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ShortcutSheet("Shortcuts", groups, &open, ShortcutSheetOptions{}).OnChange(func() { changed++ })
 	}, 700, 500)
 	before := baseline()
@@ -38,7 +38,7 @@ func TestShortcutSheet(t *testing.T) {
 
 func TestStepDialog(t *testing.T) {
 	step, open, changed := 0, true, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		StepDialog("Checkout", []string{"Name", "Plan", "Pay"}, &step, &open, func(i int) { ui.Text(fmt.Sprint("Page ", i)) },
 			StepDialogOptions{Count: "Paso %d de %d"}).OnChange(func() { changed++ })
 	}, 600, 500)
@@ -64,7 +64,7 @@ func TestStepDialog(t *testing.T) {
 
 func TestRenameDialog(t *testing.T) {
 	name, open, changed := "report.pdf", false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		root, _ := RenameDialog("Rename file", &name, &open, RenameDialogOptions{})
 		root.OnChange(func() { changed++ })
 	}, 600, 400)
@@ -91,7 +91,7 @@ func TestSessionTimeout(t *testing.T) {
 	var start time.Time
 	deadline, open, stays, changed := time.Time{}, false, 0, 0
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		start = ui.Current().Now()
 		if deadline.IsZero() {
 			deadline = start.Add(5 * time.Second)
@@ -132,7 +132,7 @@ func TestSessionTimeout(t *testing.T) {
 
 func TestFeedbackWidget(t *testing.T) {
 	text, open, sent := "", false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Justify(s.End), s.Padding(16)).Children(func() {
 			FeedbackWidget(&text, &open, FeedbackWidgetOptions{OnSend: func(string) { sent++ }})
 		})
@@ -159,7 +159,7 @@ func TestFeedbackWidget(t *testing.T) {
 func TestAskReportsCloses(t *testing.T) {
 	for _, rename := range []bool{false, true} {
 		value, open, changed := "report.pdf", false, 0
-		tt := ui.NewTester(func() {
+		tt := newView(t, func() {
 			var root ui.Element
 			if rename {
 				root, _ = RenameDialog("Rename file", &value, &open, RenameDialogOptions{})

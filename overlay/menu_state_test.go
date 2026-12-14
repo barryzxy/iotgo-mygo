@@ -22,7 +22,7 @@ func TestMenuStateKeepsTheMenuOpenAcrossARebuild(t *testing.T) {
 	gen := ui.NewSignal(0)
 	var st MenuState
 	picked := -1
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		ui.DynamicOn(gen.Get, func(int) {
 			st.Menu(themedTrigger(), "Theme", list, 2, func(i int) { picked = i })
 		})
@@ -53,7 +53,7 @@ func TestMenuStateKeepsTheMenuOpenAcrossARebuild(t *testing.T) {
 // 菜单 ticks nothing 而非 than panicking on an 索引 the 列表 no longer has。
 func TestMenuStateSkipsStaleRows(t *testing.T) {
 	var st MenuState
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		st.Menu(themedTrigger(), "Theme", []MenuItem{{Label: "System"}}, 4, nil)
 	}, 400, 300)
 	click(t, tt, "Theme")

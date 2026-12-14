@@ -20,7 +20,7 @@ func anchor(label string, open *bool) ui.Element {
 
 func TestPopoverCardAndQuickView(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		a := anchor("Info", &open)
 		PopoverCard(a, &open, func() { ui.Text("Details") }).OnChange(func() { changed++ })
 	}, 600, 400)
@@ -38,7 +38,7 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 	cues(t, before, sound.Open)
 
 	open = false
-	tq := ui.NewTester(func() {
+	tq := newView(t, func() {
 		a := anchor("Row 1", &open)
 		QuickView(a, "Invoice", &open, QuickViewOptions{}, func() { ui.Text("Total") })
 	}, 600, 400)
@@ -55,7 +55,7 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 }
 
 func TestHoverCardAndRichTooltip(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		a := ui.Box().Label("Ada").Style(style.Width(100), style.Height(32)).Children(func() { ui.Text("Ada") })
 		HoverCard("Profile", a, func() { ui.Text("Mathematician") })
 	}, 600, 400)
@@ -88,7 +88,7 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Error("stayed after the pointer left")
 	}
 
-	tr := ui.NewTester(func() {
+	tr := newView(t, func() {
 		a := ui.ButtonBase().Label("Share").Style(style.Width(100), style.Height(32))
 		RichTooltip(a, "Share", "Send a link to others")
 	}, 600, 400)
@@ -104,7 +104,7 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 	}
 	panics(t, "no text", func() { render(func() { RichTooltip(ui.Box(), "x", "") }) })
 	// Most icon buttons have one line to say and no 标题 to put on it。
-	plain := ui.NewTester(func() {
+	plain := newView(t, func() {
 		a := ui.ButtonBase().Label("Fold").Style(style.Width(100), style.Height(32))
 		RichTooltip(a, "", "Fold the list away")
 	}, 600, 400)
@@ -123,7 +123,7 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 
 func TestCoachmark(t *testing.T) {
 	open, changed := true, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		a := ui.ButtonBase().Label("Export").Style(style.Width(100), style.Height(32))
 		Coachmark(a, "New: export", "Save as PDF here.", &open, CoachmarkOptions{}).OnChange(func() { changed++ })
 	}, 600, 400)
@@ -142,7 +142,7 @@ func TestNotificationPanel(t *testing.T) {
 	open := false
 	groups := []NoticeGroup{{"Today", []Notice{{"Build passed", "main is green", true}, {"New comment", "On PR 12", true}}},
 		{"Earlier", []Notice{{"Deployed", "v1.2", false}}}}
-	tt := ui.NewTester(func() { NotificationPanel("Notifications", groups, &open, NotificationPanelOptions{}) }, 600, 500)
+	tt := newView(t, func() { NotificationPanel("Notifications", groups, &open, NotificationPanelOptions{}) }, 600, 500)
 	if !tt.HasText("2") {
 		t.Fatalf("unread badge %q", tt.Texts())
 	}
@@ -153,7 +153,7 @@ func TestNotificationPanel(t *testing.T) {
 	}
 	cues(t, before, sound.Open)
 	none := false
-	shut := ui.NewTester(func() { NotificationPanel("Bell", nil, &none, NotificationPanelOptions{}) }, 400, 300)
+	shut := newView(t, func() { NotificationPanel("Bell", nil, &none, NotificationPanelOptions{}) }, 400, 300)
 	click(t, shut, "Bell")
 	if !shut.HasText("You're all caught up") {
 		t.Errorf("empty panel %q", shut.Texts())
@@ -163,7 +163,7 @@ func TestNotificationPanel(t *testing.T) {
 func TestMenuAndContextMenu(t *testing.T) {
 	list := []MenuItem{{"Rename", "pencil", "F2", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open, changed := -1, false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Menu("Actions", list, &chosen, &open).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
@@ -178,7 +178,7 @@ func TestMenuAndContextMenu(t *testing.T) {
 	cues(t, before, sound.Open, sound.Select)
 
 	chosen, open = -1, false
-	tc := ui.NewTester(func() {
+	tc := newView(t, func() {
 		target := ui.ButtonBase().Label("File").Style(style.Width(120), style.Height(40))
 		ContextMenu("File actions", target, list, &chosen, &open)
 	}, 600, 400)

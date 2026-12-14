@@ -23,7 +23,7 @@ func TestAnchorMenu(t *testing.T) {
 		{Label: "Export", Icon: "download", Group: "File"},
 	}
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		AnchorMenu(formatTrigger(), "Format", list, &chosen, &open)
 	}, 500, 400)
 	if tt.HasText("Bold") {

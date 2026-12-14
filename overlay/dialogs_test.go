@@ -9,7 +9,7 @@ import (
 
 func TestModal(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		Modal("Settings", &open, ModalOptions{}, func() { ui.Text("Body") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
@@ -36,7 +36,7 @@ func TestModal(t *testing.T) {
 
 func TestConfirmAndDangerDialogs(t *testing.T) {
 	open, yes, changed := true, 0, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		// 动作从选项进来：1.0 的 OnClick 只有一个槽位，宿主再往返回的按钮上挂
 		// 一个，组件自己那下收起就没了。
 		root, _ := ConfirmDialog("Publish?", "Everyone will see it.", &open, ConfirmDialogOptions{
@@ -69,7 +69,7 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 	cues(t, before, sound.Close)
 
 	open, yes = false, 0
-	td := ui.NewTester(func() {
+	td := newView(t, func() {
 		DangerDialog("Delete project?", "This cannot be undone.", &open, DangerDialogOptions{
 			Confirmed: func() { yes++ },
 		})
@@ -86,7 +86,7 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 
 func TestPromptDialog(t *testing.T) {
 	value, open, changed := "old", false, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		root, _ := PromptDialog("Rename", &value, &open, PromptDialogOptions{})
 		root.OnChange(func() { changed++ })
 	}, 600, 400)
@@ -123,7 +123,7 @@ func TestPromptDialog(t *testing.T) {
 
 func TestFullscreenModal(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		FullscreenModal("Editor", &open, FullscreenModalOptions{}, func() { ui.Text("Canvas") })
 	}, 600, 400)
 	before := baseline()
@@ -146,7 +146,7 @@ func TestFullscreenModal(t *testing.T) {
 func TestWhatsNew(t *testing.T) {
 	page, open, changed := 0, true, 0
 	fs := []Feature{{"sparkles", "Themes", "Pick a look."}, {"zap", "Speed", "Twice as fast."}, {"bell", "Alerts", "Hear about it."}}
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		WhatsNew("What's new", fs, &page, &open, WhatsNewOptions{}).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()

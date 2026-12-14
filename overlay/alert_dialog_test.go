@@ -4,12 +4,11 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 func TestAlertDialog(t *testing.T) {
 	open, chosen, changed := true, -1, 0
-	tt := ui.NewTester(func() {
+	tt := newView(t, func() {
 		root := AlertDialog("Keep this work?", "It is lost if you don't save.",
 			&open, AlertDialogOptions{Buttons: []string{"Discard", "Save"},
 				OnChosen: func(i int) { chosen = i }})
@@ -23,7 +22,7 @@ func TestAlertDialog(t *testing.T) {
 	cues(t, before, sound.Tap)
 
 	open, chosen = true, -1
-	td := ui.NewTester(func() {
+	td := newView(t, func() {
 		AlertDialog("Notice", "Just fine.", &open,
 			AlertDialogOptions{OnChosen: func(i int) { chosen = i }})
 	}, 600, 400)
