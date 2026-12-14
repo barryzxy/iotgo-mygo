@@ -7,6 +7,8 @@ package software
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -281,5 +283,49 @@ func TestWordsFallBackToEnglish(t *testing.T) {
 	host := Words{Download: "获取"}
 	if got := host.withDefaults().Download; got != "获取" {
 		t.Errorf("a host's word was overwritten with %q", got)
+	}
+}
+
+// Switching language is a host event the shelf window cannot see for itself, so it
+// hands a new set in. What must survive the swap is everything the operator was
+// doing - the picked filters, the applications already read, the package landed on
+// disk - and what must change is only the words: a page that keeps the previous
+// language's strings is a page that never got switched.
+func TestSetWordsReSaysThePageWithoutLosingIt(t *testing.T) {
+	dir := t.TempDir()
+	// Held reads the disk, so the remembered package has to be a file that is really
+	// there: a path to nothing reads back as "not landed yet".
+	landed := filepath.Join(dir, "a-setup.exe")
+	if err := os.WriteFile(landed, []byte("bytes"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sw := New(Options{
+		Post:        func(fn func()) { fn() },
+		PackagesDir: func() string { return dir },
+		Words:       Words{Download: "取", NotReady: "没接上"},
+	})
+	sw.apps = []App{{Name: "a", Targets: []string{LocalTarget()}}}
+	sw.app, sw.target = "a", LocalTarget()
+	sw.files = map[uint]string{7: landed}
+
+	before := sw.rev.Peek()
+	sw.SetWords(Words{Download: "下载"})
+
+	if sw.rev.Peek() != before+1 {
+		t.Error("new words did not ask the page to be made anew")
+	}
+	if sw.w.Download != "下载" {
+		t.Errorf("Download = %q, want the word just handed in", sw.w.Download)
+	}
+	// A word the second set leaves out goes back to English rather than staying in
+	// the language before it: the shelf cannot know which language that was.
+	if sw.w.NotReady != "Release service not ready" {
+		t.Errorf("NotReady = %q, want the English it falls back to", sw.w.NotReady)
+	}
+	if sw.app != "a" || sw.target != LocalTarget() || len(sw.apps) != 1 {
+		t.Errorf("the swap moved the filters or dropped the list: %q/%q/%d", sw.app, sw.target, len(sw.apps))
+	}
+	if held, ok := sw.Held(7); !ok || held != landed {
+		t.Errorf("Held(7) = %q (%v), want the package this run landed", held, ok)
 	}
 }

@@ -201,6 +201,19 @@ func New(o Options) *Shelf {
 	return sw
 }
 
+// SetWords says the page in another set of words. Options.Words is copied once by
+// New, so a host whose language changes while the shelf window is open has to hand
+// the new set back here: the filters, the scroll places and the packages already
+// landed stay where they are, and only what the page says changes. Words left empty
+// fall back to the English defaults exactly as they do in New, so one the host has
+// not translated reads as the English it is missing rather than as a leftover from
+// the language before. Call it from the main thread, as with every other write the
+// host makes.
+func (sw *Shelf) SetWords(w Words) {
+	sw.w = w.withDefaults()
+	sw.bump()
+}
+
 // Reload asks the service for what the shelf shows. withApps is whether the
 // application list has to come along: the left column is that list, so a picked
 // platform only needs the releases, and asking each time would cost a round trip
