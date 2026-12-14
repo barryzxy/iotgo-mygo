@@ -23,3 +23,37 @@ func TestHeaderAsksNoReadThatNeverFollows(t *testing.T) {
 	tt.Frame()
 	quiet(t, tt)
 }
+
+// 侧栏壳的顶栏尾部：宿主把「谁登录了」「再开一扇窗」那几颗交给 HeaderActions，它就得
+// 真的画在标题行之后——贴住头部右端而不是挤在标题左边，也不许压上自绘的那三颗标题
+// 栏按钮。普通窗口那条路已有用例盖着，这里是侧栏壳的另一条分支。
+func TestSidebarHeaderActionsSitAtTheHeaderEnd(t *testing.T) {
+	// CaptionRoom 要问 ui.Current，得在视图里读；非 Windows 上它报 0，
+	// 而头部仍要为原生按钮让出至少 8，所以取两个数的较大。
+	var room float32
+	f, _ := fixture(SidebarOptions{
+		ContentTitle:  func() { ui.Text("Title") },
+		HeaderActions: func() { ui.Text("SignIn") },
+	})
+	tt := ui.NewTester(func() {
+		room = max(CaptionRoom(), 8)
+		f.view()
+	}, 1180, 780)
+	tt.Frame()
+	still(tt)
+	title, ok := tt.Find("Title")
+	if !ok {
+		t.Fatalf("title missing: %q", tt.Texts())
+	}
+	trail, ok := tt.Find("SignIn")
+	if !ok {
+		t.Fatalf("the sidebar header draws no trailing actions: %q", tt.Texts())
+	}
+	if trail.X <= title.X {
+		t.Errorf("trailing x %v sits at or left of the title x %v", trail.X, title.X)
+	}
+	if gap := 1180 - (trail.X + trail.W); gap < room-1 || gap > room+1 {
+		t.Errorf("trailing row ends %v short of the edge, want it on the caption room %v", gap, room)
+	}
+	quiet(t, tt)
+}

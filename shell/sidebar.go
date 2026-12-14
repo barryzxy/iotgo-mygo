@@ -32,6 +32,11 @@ type SidebarOptions struct {
 	Content func()
 	// ContentTitle builds the header's leading area over Content.
 	ContentTitle func()
+	// HeaderActions builds trailing controls in the header, before the caption
+	// buttons, at the end of the row ContentTitle starts. It is the sidebar shell's
+	// same slot as WindowOptions.HeaderActions: whoever says who is signed in, or
+	// opens a window of its own, answers from the header rather than from a page.
+	HeaderActions func()
 	// ContentGutter is the left inset the pages pad their content by. The header
 	// lines its title up with it. Zero uses Gutter.
 	ContentGutter int
@@ -65,7 +70,8 @@ type Frame struct {
 	window  *mygo.Window
 	host    host
 	options SidebarOptions
-	// leading, actions and behind belong to a plain window's header.
+	// leading and behind belong to a plain window's header. actions is the header's
+	// trailing row, drawn the same way in both shells (see headActions).
 	leading func()
 	actions func()
 	behind  bool
@@ -149,6 +155,7 @@ func newFrame(o SidebarOptions) *Frame {
 	}
 	return &Frame{
 		options:   o,
+		actions:   o.HeaderActions,
 		pageGen:   ui.NewSignal(0),
 		pageOn:    ui.NewSignal(false),
 		open:      ui.NewSignal(true),

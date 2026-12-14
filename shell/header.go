@@ -124,6 +124,9 @@ func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
 					f.options.ContentTitle()
 				}
 			})
+			// 标题那行吃满剩下的宽度，所以尾部这一行天然落在它右端、自绘标题栏
+			// 按钮让出的那条边线之内——与普通窗口共用一个画法（见 headActions）。
+			f.headActions()
 		})
 	})
 	if runtime.GOOS == "windows" {
@@ -140,11 +143,18 @@ func (f *Frame) plainHead() {
 	} else {
 		f.windowTitle()
 	}
-	if f.actions != nil {
-		// 这一行画在 DynamicOn 体内，间距得取装配轮那个值（bodyTheme），
-		// 问 chrome.space 会被 Untracked 守卫报成「读一次、不跟」。
-		ui.Row().Key("head-actions").Style(s.NoShrink(true), s.Gap(bodyTheme().Space(1))).Children(func() { f.actions() })
+	f.headActions()
+}
+
+// headActions 是头部尾部那一行的唯一画法：两种窗口共用，免得普通窗口与带侧栏
+// 的窗口各写一份间距与收缩，改一档就分叉。
+func (f *Frame) headActions() {
+	if f.actions == nil {
+		return
 	}
+	// 这一行画在 DynamicOn 体内，间距得取装配轮那个值（bodyTheme），
+	// 问 chrome.space 会被 Untracked 守卫报成「读一次、不跟」。
+	ui.Row().Key("head-actions").Style(s.NoShrink(true), s.Gap(bodyTheme().Space(1))).Children(func() { f.actions() })
 }
 
 // windowTitle names the window, following a later Frame.SetTitle call.
