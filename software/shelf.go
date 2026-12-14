@@ -64,6 +64,15 @@ type Options struct {
 	// the folder is this app's own data directory rather than Downloads.
 	PackagesDir func() string
 
+	// CacheDir is where the shelf keeps the last answer it read, so the next run
+	// opens showing a shelf while the same answer is asked for again in the
+	// background - see cache.go. Left nil, the shelf remembers nothing: every open
+	// waits on the service, which is what a host gets until it says where a file
+	// may be written. The folder is the host's for the same reason PackagesDir is,
+	// and it is a separate one, because a cache should not turn the folder an
+	// operator opens to find their downloaded packages into a folder of JSON.
+	CacheDir func() string
+
 	// Post runs fn on the main thread. Every write to the shelf's fields happens
 	// inside it, so the maps and slices need no lock.
 	Post func(fn func())
@@ -92,12 +101,6 @@ type Options struct {
 	Launch func(path string) error
 	Reveal func(path string)
 }
-
-// allFilter is the picker's "no filter" choice. It is a value rather than the
-// empty string because pickers drop an option with nothing to say and rewrite a
-// bound value that has no words - so an unset filter has to be a word of its own.
-// filterCode turns it back into nothing before the service is asked.
-const allFilter = "*"
 
 // progressEvery is how often a download in flight may wake the page. The bytes
 // arrive far faster than a person reads a number, and a redraw per chunk would
@@ -150,6 +153,16 @@ type Shelf struct {
 	// err and msg are the last thing worth saying about the last round trip; the
 	// page colours them danger and success respectively.
 	err, msg string
+
+	// readAt is when what is on screen was read: the service's own answer when one
+	// landed, or the moment the remembered shelf was written when that is what the
+	// page is showing. The head line says it, because a shelf that opens instantly
+	// had better not look like a shelf that is current.
+	readAt time.Time
+
+	// cached is the file read off disk, kept for the window's life so turning the
+	// filters does not read it again. See recall.
+	cached *shelfCache
 
 	// app and target are the two filters, held as the service spells them or as
 	// allFilter.
@@ -219,6 +232,12 @@ func (sw *Shelf) SetWords(w Words) {
 // platform only needs the releases, and asking each time would cost a round trip
 // for something that has not moved.
 //
+// Nothing on the page is cleared first, and that is the whole trick: a shelf that
+// already has an answer - from the last run's file, or from the read before this one -
+// keeps showing it while the stream is read again, so a refresh costs a frame rather
+// than a blank window. The first visit to a shelf with no file behind it is the only
+// one that has to wait, and it says so in words.
+//
 // The filters are read once, before the goroutine: a page whose filters changed
 // while the call was out would otherwise answer a question it no longer looks
 // like it asked, and the figures on screen would be the old filters'.
@@ -235,6 +254,14 @@ func (sw *Shelf) Reload(withApps bool) {
 
 	cloud := sw.o.Cloud
 	go func() {
+		// The remembered shelf goes up before a single byte is asked for, so the
+		// window opens onto software rather than onto a spinner. It costs a disk read
+		// on this goroutine and nothing on the frame.
+		sw.restore(appCode, target, withApps)
+		// at is when this answer was read, taken before the calls rather than after:
+		// a shelf that took nine seconds to read was nine seconds fresher when the
+		// operator asked for it, and the line under the releases is about that moment.
+		at := time.Now()
 		var apps []App
 		var site int64
 		if withApps {
@@ -247,6 +274,11 @@ func (sw *Shelf) Reload(withApps bool) {
 			}
 			if err != nil {
 				sw.logf("software shelf: reading the applications: %v", err)
+			}
+			// Up as soon as it lands, since the stream underneath still has rounds
+			// to go: the column is what a person picks the next question from.
+			if len(apps) > 0 {
+				sw.set(func() { sw.apps, sw.siteTotal = apps, site })
 			}
 		}
 		// The stream is read to its end rather than one page at a time, because
@@ -277,17 +309,43 @@ func (sw *Shelf) Reload(withApps bool) {
 			if round == batches {
 				partial = true
 			}
+			// Each batch goes up as it arrives. The wait is several round trips and
+			// the first hundred releases are enough to start reading, so a page that
+			// held them until the last round would be spending the whole of it showing
+			// a shorter answer than it already has.
+			sw.set(func() {
+				sw.releases, sw.total = all, total
+				// What is on screen is short of the stream while the rounds are still
+				// turning, and the page says so once the reading is over - see the
+				// notice this feeds.
+				sw.partial = partial || int64(len(all)) < total
+			})
+		}
+		// The file goes in before the page settles, so the read's last act is the post
+		// that clears its spinner: a host whose window closes the moment the stream
+		// lands cannot leave a goroutine still writing into its data folder, and
+		// whoever waited for that post knows the memory is already on disk.
+		if err == nil && !partial && appCode == "" && target == "" {
+			sw.remember(at, apps, site, all, total)
 		}
 		sw.set(func() {
 			sw.loading = false
-			if withApps {
+			if withApps && len(apps) > 0 {
 				sw.apps, sw.siteTotal = apps, site
 			}
 			if err != nil {
 				sw.err = err.Error()
+				// Batches that did land stay on the page, but they are not the stream:
+				// short of it is exactly what they are, and saying so is what keeps a
+				// person from reading the first two pages as everything there is.
+				if len(all) > 0 {
+					sw.releases, sw.total, sw.partial = all, total, true
+					sw.readAt = at
+				}
 				return
 			}
 			sw.releases, sw.total, sw.partial = all, total, partial
+			sw.readAt = at
 		})
 	}()
 }
@@ -322,51 +380,6 @@ func (sw *Shelf) PickApp(name string) {
 // written the new value into sw.target.
 func (sw *Shelf) PickTarget() { sw.Reload(false) }
 
-// targets is the platform list the filter offers for the picked application. It is
-// read off what the service answered, so the shelf can never offer a filter for a
-// platform it does not ship the picked application for.
-//
-// The current choice is kept in the list even when the service no longer reports
-// it: the picker is given a bound value it must contain, and silently widening or
-// resetting the filter here would make the answer come back for a question the
-// operator did not ask.
-func (sw *Shelf) targets() []string {
-	list := append([]string{allFilter}, TargetsFor(sw.apps, filterCode(sw.app))...)
-	if !contains(list, sw.target) {
-		list = append(list, sw.target)
-	}
-	return list
-}
-
-// downloads is the figure the shelf's head carries: the selected application's own
-// total, and the platform's total only while the column reads "all applications",
-// so the number never claims to be about a narrower set of releases than it is.
-//
-// A platform filter moves it too - the service publishes one figure per
-// application-platform pair, and a page that has hidden every other platform
-// cannot keep quoting the number that covers them. An application the list does
-// not carry reports nothing rather than the site total, because inventing a figure
-// is the one thing this page must not do.
-func (sw *Shelf) downloads() int64 {
-	code := filterCode(sw.app)
-	if code == "" {
-		return sw.siteTotal
-	}
-	target := filterCode(sw.target)
-	for _, one := range sw.apps {
-		if one.Name != code {
-			continue
-		}
-		if target != "" {
-			if n, ok := one.TargetTotals[target]; ok {
-				return n
-			}
-		}
-		return one.DownloadTotal
-	}
-	return 0
-}
-
 // ToggleNotes folds or opens one release's notes. The choice is kept by release id
 // rather than by version string because a stream can carry the same version twice
 // across a channel, and the id is what the row was drawn from. It is memory only:
@@ -382,36 +395,6 @@ func (sw *Shelf) ToggleNotes(id uint) {
 
 // notesOpen says whether one release's notes are unfolded.
 func (sw *Shelf) notesOpen(id uint) bool { return sw.notes[id] }
-
-// emptyWords is why the page is empty, in as many words as the shelf knows. The
-// two cases read the same on screen and are not the same thing: nothing published
-// is the service's answer, while a filtered shelf with nothing under it is this
-// page's own doing and says which filter to loosen.
-func (sw *Shelf) emptyWords() string {
-	if filterCode(sw.app) != "" || filterCode(sw.target) != "" {
-		return sw.w.EmptyFilter
-	}
-	return sw.w.EmptyNone
-}
-
-// filterCode is a filter choice as the service wants it: allFilter means "ask for
-// everything", which the service reads as an omitted query value.
-func filterCode(v string) string {
-	if v == allFilter {
-		return ""
-	}
-	return v
-}
-
-// contains is membership for the handful of strings a filter list holds.
-func contains(list []string, want string) bool {
-	for _, one := range list {
-		if one == want {
-			return true
-		}
-	}
-	return false
-}
 
 // origin cuts a service address down to the "scheme://host" a package must have
 // come from. An address that is not one is returned empty, which the shelf reads

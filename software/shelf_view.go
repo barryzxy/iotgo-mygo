@@ -13,6 +13,8 @@ package software
 // no theme, no toast placement. A host passes Page as its window's Content.
 
 import (
+	"time"
+
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/display"
@@ -117,9 +119,12 @@ func (sw *Shelf) detailPane() {
 		sw.toolbar()
 		ui.Show(func() bool { return sw.err != "" }, func() { sw.notice(sw.err, s.Palette.Danger) })
 		ui.Show(func() bool { return sw.msg != "" }, func() { sw.notice(sw.msg, s.Palette.Success) })
-		ui.Show(func() bool { return sw.partial }, func() {
+		ui.Show(func() bool { return sw.partial && !sw.loading }, func() {
 			// The count read and the count published are two different numbers here, and
 			// the page says so rather than letting a short list pass for the whole stream.
+			// Not while the rounds are still turning: a stream being read is short of its
+			// total every frame until the last one, and a warning that flashes through the
+			// load says nothing the loading line does not already say.
 			sw.notice(say(sw.w.PartialRead, len(sw.releases), sw.total), s.Palette.Warning)
 		})
 		layout.ScrollArea(layout.ScrollAreaOptions{
@@ -209,6 +214,15 @@ func (sw *Shelf) toolbar() {
 			// operator who has never seen "windows-amd64" is not helped by a drop-down
 			// offering it, and this line is what makes that choice obvious.
 			line(say(sw.w.ThisMachineAt, LocalTarget()), 0.8, s.Palette.TextMuted, s.NoShrink(true))
+			// How old the shelf is, since it now opens from the last run's answer. It keeps
+			// being said while the stream is read again: the figures above are still the old
+			// ones until the answer lands, which is exactly when the age matters. The clock is
+			// read untracked, because a build that followed the frame clock would rebuild the
+			// toolbar every frame to move a number nobody watches.
+			ui.Show(func() bool { return !sw.readAt.IsZero() }, func() {
+				now := ui.Untrack(func() time.Time { return ui.Current().Now() })
+				line(say(sw.w.LastRead, stamp(now, sw.readAt)), 0.8, s.Palette.TextMuted, s.NoShrink(true))
+			})
 			ui.Show(func() bool { return !sw.signedIn() }, func() {
 				line(sw.w.SignInHint, 0.8, s.Palette.Warning)
 			})

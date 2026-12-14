@@ -27,6 +27,11 @@ type Words struct {
 	EmptyFilter string
 	EmptyNone   string
 
+	// LastRead is when the shelf on screen was read, which the page says because a
+	// remembered shelf opens instantly and an instant shelf looks a current one.
+	// "%s" is a time within today and a date after it.
+	LastRead string // "Last read %s"
+
 	// The counts are the service's, so the page states them with its own words
 	// around the service's numbers.
 	PartialRead string // "Only the first %d releases were read; the service lists %d."
@@ -89,6 +94,7 @@ func (w Words) withDefaults() Words {
 	def(&w.EmptyTitle, "No software to show")
 	def(&w.EmptyFilter, "No release matches these filters. Pick another application or platform.")
 	def(&w.EmptyNone, "The release service has nothing published yet. Refresh to ask again.")
+	def(&w.LastRead, "Last read %s")
 	def(&w.PartialRead, "Only the first %d releases were read; the service lists %d.")
 	def(&w.InAll, "%d in all")
 	def(&w.DownloadsN, "%d downloads")
