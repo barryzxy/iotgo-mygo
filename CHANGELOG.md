@@ -318,6 +318,13 @@
 
 ### 测试与守卫
 
+- **修好 `examples/demo/TestAutoRenderIsQuiet` 的空转守卫**：`ours` 原先拿模块路径
+  `github.com/barryzxy/iotgo-mygo/` 当前缀比，而 Tester 报的是编译期的绝对源文件路径
+  （`Z:/…/iotgo-mygo/overlay/x.go:47`），两边永不相交，「装配体里读到不跟的信号」与
+  「装配体里写信号」两条断言从写下起一次也没判过。现在从工作目录往上找 `go.mod` 取模块
+  根作前缀，并加一条 `runtime.Caller` 自检——前缀再判不中就直接报错，不许静默空转。这两条
+  今天才真正开始生效，本轮量到本库的 untracked 读数与越界写均为 0。
+
 - `layout.TestTriPaneFoldedRailStaysAtTheEdge` 锁住「右栏合着时拖左柄，工具条仍贴住窗口缘、
   让出宽度的是中栏」：断言的是条的 X 与中栏右缘这两个几何量，不依赖任何文案。
 - `layout.ControlStack` 锁定竖排默认间距等于 `theme.ControlGap`，防默认档被抹平。
