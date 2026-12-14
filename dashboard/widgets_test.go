@@ -66,6 +66,46 @@ func TestRangeBar(t *testing.T) {
 	cues(t, before, sound.Select, sound.Select)
 }
 
+// 翻页与勾选得看得见：日期文本、天数 chip 与 Compare 的勾选态原先读的都是装配那
+// 一眼的值——指针翻了页脸上仍是旧日期，宿主把区间收成一天 chip 也不回到单数。
+func TestRangeBarReadsFollowTheRange(t *testing.T) {
+	start := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 0, 7)
+	compare := false
+	tt := ui.NewTester(padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
+	settles(t, tt)
+	if !exact(tt, "Oct 1, 2026 – Oct 8, 2026") {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	click(t, tt, "Next")
+	settles(t, tt)
+	if !exact(tt, "Oct 8, 2026 – Oct 15, 2026") {
+		t.Errorf("翻了一页，日期仍是 %q", tt.Texts())
+	}
+	// 宿主在外面把区间改成一天，chip 要从复数回到单数。
+	start, end = time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 10, 2, 0, 0, 0, 0, time.UTC)
+	tt.Advance(2 * time.Second)
+	if !exact(tt, "1 day") {
+		t.Errorf("收成一天后 chip 仍是 %q", tt.Texts())
+	}
+	info, ok := tt.AccessByRole(ui.RoleButton, "Compare")
+	if !ok {
+		t.Fatal("没有 Compare 按钮")
+	}
+	if info.Checked {
+		t.Fatal("没勾就报了选中")
+	}
+	click(t, tt, "Compare")
+	settles(t, tt)
+	if info, _ := tt.AccessByRole(ui.RoleButton, "Compare"); !info.Checked {
+		t.Error("勾上之后仍报未选")
+	}
+	if !compare {
+		t.Error("镜像没把值写回宿主")
+	}
+	quietIn(t, tt, "range_bar.go")
+}
+
 func TestRangeBarDST(t *testing.T) {
 	zone, err := time.LoadLocation("America/New_York")
 	if err != nil {

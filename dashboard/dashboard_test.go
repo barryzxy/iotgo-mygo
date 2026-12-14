@@ -79,6 +79,19 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
+// quietIn 只盯一个文件的巡检报告。本包还有好些件没把宿主状态接进信号，
+// 整包的 quiet 会红成噪音；先把刚修好的这一处钉住。
+func quietIn(t *testing.T, tt *ui.Tester, file string) {
+	t.Helper()
+	for _, got := range [][]string{tt.Untracked(), tt.StaticEffects(), tt.OwnedWrites()} {
+		for _, at := range got {
+			if strings.Contains(at, file) {
+				t.Errorf("%s 仍有巡检报告：%s", file, at)
+			}
+		}
+	}
+}
+
 func TestKPIGrid(t *testing.T) {
 	tiles := []KPI{{Label: "Revenue", Value: "$12k", Delta: "+8%", Points: []float64{1, 2}}}
 	tt := ui.NewTester(padded(func() { KPIGrid(tiles) }), 500, 300)

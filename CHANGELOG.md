@@ -215,6 +215,12 @@
   两条路都是宿主在外面改指针也能跟上。`TaskRow` 的勾形从装配期的 `if` 改进了 `ui.DynamicOn`，
   删除线与 `Notification` 的字重则并进样式读数；`data.menu` 改为收调用方镜像好的那一路信号，
   没有在同件里再造第二份轮询。对外签名不变。
+- **`dashboard.RangeBar` 的读数跟上了区间与对比开关**：日期文本、天数 chip 的单复数、
+  Compare 的勾选态与图标读的都是装配那一眼的 `*start` / `*end` / `*compare`——翻一页屏上
+  仍是旧日期，宿主把区间收成一天 chip 不转单数，按下 Compare 图标不换、无障碍树也不报选中。
+  三只指针各经 `kit.MirrorPtr` 接成信号（点击写镜像，值顺着 `Watch` 落回指针），跨度与步长
+  改为随信号现算（原先是装配期定死的 `span` / `step` 常量），Compare 的图标改用
+  `ui.Icon(func() *ui.SVG{…})` 绑定，两个名字仍先过 `icon.Must`，缺图照样当场 panic。对外签名不变。
 - **`overlay` 四件把宿主状态接进了信号**：`BottomSheet` 的档位改由 `hostInt` 镜像（原先
   `ui.Watch` 直读宿主的 `*snap`，读数里没信号，门关着时在外面改档位、下次开门仍停在旧档；
   顺带删掉那个只写不读的 `lastSnap`）；`Suggest` 把宿主交来的 `query` 先经 `kit.Mirror` 再接进
@@ -346,6 +352,9 @@
   `TestExportMenuExpandedFollowsOpen`、`TestRowActionsExpandedFollowsOpen` 都是摘掉镜像就红的行为
   测试——前两条数主题色像素与字重，后两条比 `AccessByRole` 里的 `Expanded`（弹层开了而按钮仍报
   收起，正是旧代码的错）。`Checked()` 读不了 `.Expanded()`，只能走无障碍树。
+- **`dashboard` 加了同口径的 `quietIn`**：`TestRangeBarReadsFollowTheRange` 数的是可见的日期
+  文本与 chip 的单复数，再比 `AccessByRole` 里的 `Checked` 与宿主指针的落回。摘掉 `range_bar.go`
+  的三只镜像，这条测试即红，巡检也会把 `.Checked(*compare)` 那一行报成装配期裸读。
 - **修好 `examples/demo/TestAutoRenderIsQuiet` 的空转守卫**：`ours` 原先拿模块路径
   `github.com/barryzxy/iotgo-mygo/` 当前缀比，而 Tester 报的是编译期的绝对源文件路径
   （`Z:/…/iotgo-mygo/overlay/x.go:47`），两边永不相交，「装配体里读到不跟的信号」与
