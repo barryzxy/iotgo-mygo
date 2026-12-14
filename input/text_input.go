@@ -48,6 +48,8 @@ func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	t := ui.Untrack(c.Theme)
 	sig_value := ptrString(value)
 	in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder)
+	// 宿主的 OnChange 要读到刚敲的字，所以这一条落在它前面（见 flushPtr）。
+	flushPtr(in.Element, value, sig_value)
 	if o.Password {
 		in.Password(true)
 	}

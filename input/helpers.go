@@ -49,6 +49,22 @@ func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 // ptrFloat64 镜像宿主 *float64。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
+// flushPtr 把「用户一改就把信号里的值落回宿主指针」挂在件自己身上，排在宿主那条
+// OnChange 之前。
+//
+// ptrValue 的写回走 ui.Watch，而信号是「一次变更批次醒一回」：Set 当场只把读它的人标脏，
+// 回调要等这一批跑完才执行，OnChange 却是在输入事件里当场跑的。少了这条先落回，宿主在
+// 自己的 OnChange 里读绑定的字段就读到上一键的草稿——换算、校验、联动统统慢半拍（在框里
+// 把 2 改成 25，宿主算出来的还是 2 对应的那个数）。MyGo 写明同一件上两条 OnChange 都会跑、
+// 先挂的先跑，所以这条挂在宿主之前而不是替掉它；写在 Watch 之前跑过一次是幂等的，两套
+// 通道落的是同一个值。
+func flushPtr[T comparable](el ui.Element, ptr *T, sig *ui.Signal[T]) {
+	if ptr == nil || sig == nil {
+		return
+	}
+	el.OnChange(func() { *ptr = sig.Peek() })
+}
+
 // draftEntry 是一格还没落回字段的文本，连同它当时对应的字段值。epoch 认的是
 // 「这一条是哪一趟登记的」：重装配先建新后拆旧（与 kit.TrackOpen 同一个手法），
 // 旧那一趟的收尾与新这一趟的接手撞在一起时，靠它才分得清页面真走掉了还是同一格又画了一遍。

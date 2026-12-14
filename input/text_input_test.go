@@ -60,3 +60,29 @@ func TestTextInputLeadingIcon(t *testing.T) {
 		t.Errorf("field is %v wide, too narrow for an icon and text", info.Bounds.W)
 	}
 }
+
+// 宿主在自己的 OnChange 里读绑定的字段，读到的必须是刚敲下去的那一串：信号的写回挂在
+// ui.Watch 上，要等这一批变更跑完才执行，而 OnChange 是在输入事件里当场跑的——件不先把
+// 指针落回，换算与校验就永远慢一键（把 2 改成 25，宿主算的还是 2）。
+func TestTextInputOnChangeSeesTheTypedValue(t *testing.T) {
+	value, saw := "", "<没人读>"
+	tt := ui.NewTester(func() {
+		field := TextInput(&value, TextInputOptions{})
+		field.Label("Word")
+		field.OnChange(func() { saw = value })
+	}, 400, 240)
+	tt.Frame()
+	info, ok := tt.AccessNamed("Word")
+	if !ok {
+		t.Fatal("the field has no accessible name")
+	}
+	tt.ClickAt(ui.Point{X: info.Bounds.X + info.Bounds.W/2, Y: info.Bounds.Y + info.Bounds.H/2})
+	tt.Type("2")
+	tt.Type("5")
+	if saw != "25" {
+		t.Fatalf("OnChange 读到的是 %q，想要刚敲进去的 25", saw)
+	}
+	if value != "25" {
+		t.Fatalf("字段停在 %q，想要 25", value)
+	}
+}

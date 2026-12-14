@@ -43,7 +43,10 @@ func TextArea(value *string, o TextAreaOptions) *ui.TextAreaElement {
 	if o.Buffer != nil {
 		raw = ui.TextAreaBuffer(o.Buffer)
 	} else {
-		raw = ui.TextArea(ptrString(value))
+		sig_value := ptrString(value)
+		raw = ui.TextArea(sig_value)
+		// 与 TextInput 同一口径：宿主的 OnChange 要读到刚敲的字（见 flushPtr）。
+		flushPtr(raw.Element, value, sig_value)
 	}
 	// 底色取主题读出来的那份，不取 s.Palette.Background：Color.Mix 把 palette 引用
 	// 当黑色参与混合（文档写明「a color of Palette mixes as black: resolve it
