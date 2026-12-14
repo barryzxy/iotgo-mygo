@@ -82,6 +82,8 @@ Hint is muted help text with an info icon.
 
 ### `IndeterminateBar(label string) ui.Element`
 
+IndeterminateBar is a segment sliding along a track.
+
 ### `InlineMessage(tone Tone; text string) ui.Element`
 
 InlineMessage is tone icon and text fading in.
@@ -124,17 +126,23 @@ OfflineState is a pulsing offline icon, message and Retry.
 
 ### `OrbitLoader(label string) ui.Element`
 
+OrbitLoader is a dot orbiting a ring.
+
 ### `PixelLoader(label string) ui.Element`
 
 PixelLoader is a disc of tiny pixels rippling outward from the centre.
 
 ### `Progress(label string; value func() float64) ui.Element`
 
+Progress is a bar whose fill eases to the value.
+
 ### `ProgressRing(label string; value func() float64; o ProgressRingOptions) ui.Element`
 
 ProgressRing is a circle whose arc draws to the value.
 
 ### `PulseLoader(label string) ui.Element`
+
+PulseLoader is a circle sending rings outward.
 
 ### `QuotaBar(label string; used func() float64; limit float64; o QuotaBarOptions) ui.Element`
 
@@ -162,13 +170,19 @@ Signal is four rising bars, strength 0 to 4.
 
 ### `Skeleton() ui.Element`
 
+Skeleton is a placeholder block with a moving sheen.
+
 ### `SkeletonCard() ui.Element`
 
 SkeletonCard is a sheen image block, title and lines.
 
 ### `SkeletonList(rows int) ui.Element`
 
+SkeletonList is rows of a sheen avatar and two lines.
+
 ### `SkeletonText(lines int) ui.Element`
+
+SkeletonText is n sheen lines, the last one shorter.
 
 ### `Snackbar(message string; action string; open *ui.Signal[bool]) ui.Element`
 

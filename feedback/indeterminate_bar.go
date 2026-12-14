@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// IndeterminateBar is a segment sliding along a track.
 )
 
+// IndeterminateBar is a segment sliding along a track.
 func IndeterminateBar(label string) ui.Element {
 	c := ui.Current()
 	if label == "" {

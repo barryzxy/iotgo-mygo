@@ -90,6 +90,8 @@ IconView shows a Lucide icon with swapping content.
 
 ### `Indicator(color s.Color) ui.Element`
 
+Indicator 是一颗带颜色的圆点，颜色变化时补间过去。
+
 ### `InfoCard(title string; body string; footer func()) ui.Element`
 
 InfoCard 是a card with title, body and footer slots。

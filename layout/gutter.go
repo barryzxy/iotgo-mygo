@@ -5,9 +5,9 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Gutter reserves n theme units; size changes transition.
 )
 
+// Gutter reserves n theme units; size changes transition.
 func Gutter(n float32) ui.Element {
 	c := ui.Current()
 	if !finite(n) || n < 0 {

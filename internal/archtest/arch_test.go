@@ -160,6 +160,9 @@ func TestGoRules(t *testing.T) {
 		}
 		if dir != "internal/archtest" {
 			bad = append(bad, checkImports(dir, f)...)
+			// 掉进 import 块的说明既编得过又跑得对，但对宿主不可见，所以对全部目录生效
+			// （ours 也不例外：它同样在 docs/api 之外靠 godoc 讲自己）。
+			bad = append(bad, checkImportComments(fset, f)...)
 			// keying 在 1.0 已经翻规（元素建好之后再 .Key() 是正确写法），停用中。
 			bad = append(bad, checkKeying(fset, f)...)
 			if isCategory(dir) && !ours[dir] && !strings.HasSuffix(rel, "_test.go") {
@@ -306,6 +309,13 @@ func TestRulesCatch(t *testing.T) {
 		// 视图装主题：类目包里不许，下一帧 shell 会盖回来，症状是偶发的颜色不对。
 		{"view sets theme", "", head + "func A(c *ui.Context) { c.SetTheme(nil) }\n", themeInstall, 1},
 		{"view reads theme", "", head + "func A(c *ui.Context) ui.Element { return ui.Box(c).Background(c.Theme().Surface) }\n", themeInstall, 0},
+		// 说明掉进 import 块：godoc 收不到，docs/api 就是空白一段。
+		{"comment in import block", "", "package x\nimport (\n\t// Foo 是一件。\n\t\"fmt\"\n)\n", importComments, 1},
+		{"doc above import ok", "", "package x\n// Foo 是一件。\nimport (\n\t\"fmt\"\n)\nfunc Foo() {}\n", importComments, 0},
+		// 块后紧跟的 // 属于下一个声明，不算掉进 import 块。
+		{"comment after import ok", "", "package x\nimport (\n\t\"fmt\"\n)\n// Foo 是一件。\nfunc Foo() { _ = fmt.Sprint }\n", importComments, 0},
+		// 同行尾注是空导入的常规说明写法（notes 的图像解码器就靠它），不能抓。
+		{"suffix on import ok", "", "package x\nimport (\n\t_ \"image/png\" // 注册解码器\n)\n", importComments, 0},
 	}
 	for _, tc := range cases {
 		fset, f := parse(t, tc.src)
@@ -320,6 +330,10 @@ func imports(dir string) func(*token.FileSet, *ast.File, string) []string {
 }
 
 func comments(fset *token.FileSet, f *ast.File, _ string) []string { return checkComments(fset, f) }
+
+func importComments(fset *token.FileSet, f *ast.File, _ string) []string {
+	return checkImportComments(fset, f)
+}
 
 func components(_ *token.FileSet, f *ast.File, file string) []string { return checkComponents(file, f) }
 

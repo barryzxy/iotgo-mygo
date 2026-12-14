@@ -5,9 +5,9 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Cluster wraps items aligned Start, Center or End; items glide.
 )
 
+// Cluster wraps items aligned Start, Center or End; items glide.
 func Cluster(align s.Alignment, items []func()) ui.Element {
 	c := ui.Current()
 	if align != s.Start && align != s.Center && align != s.End {

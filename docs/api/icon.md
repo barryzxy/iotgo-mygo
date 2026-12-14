@@ -6,6 +6,8 @@
 
 ### `Gallery() ui.Element`
 
+Gallery 画一组内置 Lucide 图标，每个带图标名做无障碍名与 tooltip。
+
 ### `View(svg *ui.SVG) ui.Element`
 
 View 绘制调用方已有的 SVG，例如品牌标记。

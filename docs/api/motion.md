@@ -50,6 +50,8 @@ DrawCheck draws a check stroke each time run changes.
 
 ### `Expand(content func()) ui.Element`
 
+Expand animates its height to fit content as content changes.
+
 ### `FadeIn(run *ui.Signal[uint64]; content func()) ui.Element`
 
 FadeIn fades content in when built and when run changes.

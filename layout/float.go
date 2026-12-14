@@ -3,9 +3,9 @@ package layout
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Float offsets content over its parent; offset springs.
 )
 
+// Float offsets content over its parent; offset springs.
 func Float(x, y func() float32, content func()) ui.Element {
 	if x == nil || y == nil {
 		panic("layout: Float offset must be finite")

@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// SpinSize is a Spinner's size step.
 )
 
+// SpinSize is a Spinner's size step.
 type SpinSize uint8
 
 // The three Spinner sizes.

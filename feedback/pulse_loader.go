@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// PulseLoader is a circle sending rings outward.
 )
 
+// PulseLoader is a circle sending rings outward.
 func PulseLoader(label string) ui.Element {
 	c := ui.Current()
 	if label == "" {

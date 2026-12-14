@@ -5,9 +5,9 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// AspectBox holds width over height at ratio; it resizes smoothly.
 )
 
+// AspectBox holds width over height at ratio; it resizes smoothly.
 func AspectBox(ratio float32, content func()) ui.Element {
 	if !finite(ratio) || ratio <= 0 {
 		panic("layout: AspectBox ratio must be finite and positive")

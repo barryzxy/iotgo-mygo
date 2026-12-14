@@ -240,6 +240,35 @@ func checkComments(fset *token.FileSet, f *ast.File) []string {
 	return bad
 }
 
+// checkImportComments 守住「说明写在声明头上」：掉进 import 块里的整行 // 不是任何声明的
+// doc comment，godoc 与 tools/demogen 都收不到，宿主在 docs/api 里看见的就是空白一段。
+// 这种写法编得过、跑得好，只有守卫拦得住——它不是手写的：`dbee48bc` 跑 migrate-ui -write
+// 机械改写时一次把 21 个文件共 23 行说明挤进了块里，搬回后 make gen 净增 32 行文档。
+func checkImportComments(fset *token.FileSet, f *ast.File) []string {
+	var bad []string
+	for _, d := range f.Decls {
+		gen, ok := d.(*ast.GenDecl)
+		if !ok || gen.Tok != token.IMPORT {
+			continue
+		}
+		// 同行上的尾注是另一回事：`_ "image/png" // 注册解码器` 是本仓讲「为什么空导入」
+		// 的常规写法，它贴着那条 import，godoc 也会跟着包列出来，不算掉进了块里。
+		code := map[int]bool{}
+		for _, s := range gen.Specs {
+			for l := fset.Position(s.Pos()).Line; l <= fset.Position(s.End()).Line; l++ {
+				code[l] = true
+			}
+		}
+		for _, g := range f.Comments {
+			if g.Pos() < gen.Pos() || g.End() > gen.End() || code[fset.Position(g.Pos()).Line] {
+				continue
+			}
+			bad = append(bad, fmt.Sprintf("%s: comment inside the import block documents nothing; move it above the declaration", fset.Position(g.Pos())))
+		}
+	}
+	return bad
+}
+
 // checkKeying 在 1.0 里停用。旧的规矩是「key 在构造之前用 Context.Key 绑定」，
 // 1.0 把它整个翻了：元素建好之后再 .Key(...) 才是唯一正确写法，而 c.Key 已经不是
 // Context 的方法——写回旧样子直接编译失败，不需要 AST 再拦一遍。保留函数只为让

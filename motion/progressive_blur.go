@@ -3,9 +3,9 @@ package motion
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// BlurDirection names the edge a ProgressiveBlur scrim runs along.
 )
 
+// BlurDirection names the edge a ProgressiveBlur scrim runs along.
 type BlurDirection string
 
 // The four scrim edges.

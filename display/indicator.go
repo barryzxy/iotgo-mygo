@@ -3,9 +3,9 @@ package display
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Indicator 是a colored dot animating to new states。
 )
 
+// Indicator 是一颗带颜色的圆点，颜色变化时补间过去。
 func Indicator(color s.Color) ui.Element {
 	c := ui.Current()
 	dot := ui.Box().Style(s.AlignSelf(s.Start), s.Radius(999)).Style(s.Width(ui.Untrack(c.Theme).Space(2.5)), s.Height(ui.Untrack(c.Theme).Space(2.5)))

@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// SkeletonText is n sheen lines, the last one shorter.
 )
 
+// SkeletonText is n sheen lines, the last one shorter.
 func SkeletonText(lines int) ui.Element {
 	c := ui.Current()
 	if lines < 1 {

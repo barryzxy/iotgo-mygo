@@ -3,9 +3,9 @@ package motion
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Expand animates its height to fit content as content changes.
 )
 
+// Expand animates its height to fit content as content changes.
 func Expand(content func()) ui.Element {
 	if content == nil {
 		panic("motion: Expand needs content")

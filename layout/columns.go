@@ -5,9 +5,9 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Columns gives each item an equal column; widths animate.
 )
 
+// Columns gives each item an equal column; widths animate.
 func Columns(items []func()) ui.Element {
 	c := ui.Current()
 	if len(items) == 0 {

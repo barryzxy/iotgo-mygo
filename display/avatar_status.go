@@ -3,9 +3,9 @@ package display
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// PresenceStatus 是a person's availability。
 )
 
+// PresenceStatus 是一个人的在线状态。
 type PresenceStatus int
 
 // Presence states.

@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// OrbitLoader is a dot orbiting a ring.
 )
 
+// OrbitLoader is a dot orbiting a ring.
 func OrbitLoader(label string) ui.Element {
 	c := ui.Current()
 	if label == "" {

@@ -3,9 +3,9 @@ package motion
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// VerticalMarqueeOptions tune a VerticalMarquee.
 )
 
+// VerticalMarqueeOptions tune a VerticalMarquee.
 type VerticalMarqueeOptions struct {
 	// Height is the window shown; t.Space(40) when zero.
 	Height float32

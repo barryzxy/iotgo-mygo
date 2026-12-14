@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Skeleton is a placeholder block with a moving sheen.
 )
 
+// Skeleton is a placeholder block with a moving sheen.
 func Skeleton() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

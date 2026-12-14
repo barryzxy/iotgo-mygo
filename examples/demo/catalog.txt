@@ -612,7 +612,7 @@ C	display	Figure	image *ui.Bitmap; caption string	Figure 是an image with a capt
 C	display	IDCard	name string; image *ui.Bitmap; fields []KeyValuePair	IDCard pairs an avatar and name with field rows.	string
 C	display	IconBox	name string; o IconBoxOptions	IconBox 是an icon in a tinted rounded square。	string
 C	display	IconView	name string; o IconViewOptions	IconView shows a Lucide icon with swapping content.	string
-C	display	Indicator	color s.Color		s.Color
+C	display	Indicator	color s.Color	Indicator 是一颗带颜色的圆点，颜色变化时补间过去。	s.Color
 C	display	InfoCard	title string; body string; footer func()	InfoCard 是a card with title, body and footer slots。	string
 C	display	KPI	label string; value float64; delta float64	KPI pairs a big number with a sliding trend arrow.	string
 C	display	KeyValue	key string; value func() string	KeyValue 是one key and value pair; value cross-fades。	string
@@ -665,7 +665,7 @@ C	feedback	ErrorState	message string; o ErrorStateOptions	ErrorState is a shakin
 C	feedback	FieldError	message string	FieldError is error text that shakes in; empty shows nothing.	string
 C	feedback	Gauge	label string; value func() float64; lo float64; hi float64; o GaugeOptions	Gauge is a half circle whose needle springs.	string
 C	feedback	Hint	text string	Hint is muted help text with an info icon.	string
-C	feedback	IndeterminateBar	label string		string
+C	feedback	IndeterminateBar	label string	IndeterminateBar is a segment sliding along a track.	string
 C	feedback	InlineMessage	tone Tone; text string	InlineMessage is tone icon and text fading in.	Tone
 C	feedback	LevelMeter	label string; level func() float64	LevelMeter is audio-style level bars whose peak falls back.	string
 C	feedback	LiveDot	o LiveDotOptions	LiveDot is a pulsing red dot beside "LIVE".	LiveDotOptions
@@ -676,21 +676,21 @@ C	feedback	MorphLoader	label string	MorphLoader is a solid tile that turns while
 C	feedback	NotFound	o NotFoundOptions	NotFound is a code, message and home action rising in.	NotFoundOptions
 C	feedback	Notice	glyph string; title string; body string	Notice is a centered message that scales in.	string
 C	feedback	OfflineState	o OfflineStateOptions	OfflineState is a pulsing offline icon, message and Retry.	OfflineStateOptions
-C	feedback	OrbitLoader	label string		string
+C	feedback	OrbitLoader	label string	OrbitLoader is a dot orbiting a ring.	string
 C	feedback	PixelLoader	label string	PixelLoader is a disc of tiny pixels rippling outward from the centre.	string
-C	feedback	Progress	label string; value func() float64		string
+C	feedback	Progress	label string; value func() float64	Progress is a bar whose fill eases to the value.	string
 C	feedback	ProgressRing	label string; value func() float64; o ProgressRingOptions	ProgressRing is a circle whose arc draws to the value.	string
-C	feedback	PulseLoader	label string		string
+C	feedback	PulseLoader	label string	PulseLoader is a circle sending rings outward.	string
 C	feedback	QuotaBar	label string; used func() float64; limit float64; o QuotaBarOptions	QuotaBar is used of a limit; Warning past 80%.	string
 C	feedback	RetryIn	at time.Time; o RetryInOptions	RetryIn counts down whole seconds, then enables Retry.	time.Time
 C	feedback	SaveStatus	saving func() bool; o SaveStatusOptions	SaveStatus cross-fades a saving spinner to a saved check.	func() bool
 C	feedback	SegmentProgress	label string; n int; done func() int	SegmentProgress is n segments filling in order.	string
 C	feedback	ServiceStatus	services []Service; o ServiceStatusOptions	ServiceStatus is service rows with status dots and uptime.	[]Service
 C	feedback	Signal	label string; strength func() int	Signal is four rising bars, strength 0 to 4.	string
-C	feedback	Skeleton			
+C	feedback	Skeleton		Skeleton is a placeholder block with a moving sheen.	
 C	feedback	SkeletonCard		SkeletonCard is a sheen image block, title and lines.	
-C	feedback	SkeletonList	rows int		int
-C	feedback	SkeletonText	lines int		int
+C	feedback	SkeletonList	rows int	SkeletonList is rows of a sheen avatar and two lines.	int
+C	feedback	SkeletonText	lines int	SkeletonText is n sheen lines, the last one shorter.	int
 C	feedback	Snackbar	message string; action string; open *ui.Signal[bool]	Snackbar is a dark action bar that slides up.	string
 C	feedback	Spinner	label string; o SpinnerOptions	Spinner is an arc turning around a faint ring.	string
 C	feedback	StepCount	step func() int; total int; o StepCountOptions	StepCount is "Step 2 of 5" over a filling bar.	func() int
@@ -958,7 +958,7 @@ C	home	Sprinklers	zones []Zone; running *string; o SprinklersOptions	Sprinklers 
 C	home	Thermostat	name string; target *float64; current float64; o ThermostatOptions	Thermostat 拨目标温度；cue Tick。	string
 C	home	Vacuum	name string; state *VacuumState; battery float64; o VacuumOptions	Vacuum 启动并回充扫地机；cue Tap。	string
 C	hotkey	Caps	keys string; p Options	Caps 将以 "+" 连接的快捷键字符串渲染成键帽行，供组件与示例直接绘制。	string
-C	icon	Gallery			
+C	icon	Gallery		Gallery 画一组内置 Lucide 图标，每个带图标名做无障碍名与 tooltip。	
 C	icon	View	svg *ui.SVG	View 绘制调用方已有的 SVG，例如品牌标记。	*ui.SVG
 C	input	AddressField	value *Address; o AddressFieldOptions	AddressField 编辑街道、城市、地区与邮编四行。	*Address
 C	input	AdornedField	label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions	AdornedField 有前缀与后缀两个槽位，并随焦点着色。	string
@@ -1030,7 +1030,7 @@ C	kit	Stagger	list ui.Element; row ui.Element; i int	Stagger 让一行按索引�
 C	layout	Accordion	fn func()	Accordion stacks AccordionItems inside one bordered shell.	func()
 C	layout	AccordionItem	title string; open *bool; fn func()	AccordionItem is a section of an Accordion: a header that folds	string
 C	layout	AppFrame	top func(); content func(); status func()	AppFrame stacks top bar, content, status bar; bars slide.	func()
-C	layout	AspectBox	ratio float32; content func()		float32
+C	layout	AspectBox	ratio float32; content func()	AspectBox holds width over height at ratio; it resizes smoothly.	float32
 C	layout	AutoGrid	minWidth float32; items []func()	AutoGrid fits as many columns as minWidth allows.	float32
 C	layout	Bar	start func(); center func(); end func()	Bar rows start, center and end slots; nil stays empty.	func()
 C	layout	Bento	columns int; tiles []BentoTile	Bento is a grid of spanning tiles; tiles lift.	int
@@ -1039,19 +1039,19 @@ C	layout	Board	columns []func()	Board scrolls fixed-width columns sideways; colu
 C	layout	Breakpoint	compact func(); regular func(); wide func()	Breakpoint shows compact under 40 rem, regular under 64.	func()
 C	layout	Card	content func()	Card is the shared card surface; it lifts on hover.	func()
 C	layout	Centered	content func()	Centered centers content in its room; the content scales in.	func()
-C	layout	Cluster	align s.Alignment; items []func()		s.Alignment
+C	layout	Cluster	align s.Alignment; items []func()	Cluster wraps items aligned Start, Center or End; items glide.	s.Alignment
 C	layout	Collapse	open func() bool; content func()	Collapse shows content while open; its height springs.	func() bool
 C	layout	Collapsible	title string; open *bool; content func()	Collapsible folds content under a title; chevron turns.	string
-C	layout	Columns	items []func()		[]func()
+C	layout	Columns	items []func()	Columns gives each item an equal column; widths animate.	[]func()
 C	layout	Container	o ContainerOptions; content func()	Container is a centered, padded page column; its width animates.	ContainerOptions
 C	layout	ControlStack	content func()	ControlStack 竖排一组控件，间距取 theme 的统一控件档（ControlGap）——两个	func()
 C	layout	Corner	spot CornerSpot; content func()	Corner places content at a parent's corner; content pops in.	CornerSpot
 C	layout	Divider	o DividerOptions	Divider is a hairline, labeled or not. Like Section's rule it does not grow	DividerOptions
 C	layout	Dock	side DockSide; open func() bool; content func()	Dock slides an open panel from its parent's side.	DockSide
-C	layout	Float	x func() float32; y func() float32; content func()		func() float32
+C	layout	Float	x func() float32; y func() float32; content func()	Float offsets content over its parent; offset springs.	func() float32
 C	layout	Frame	content func()	Frame clips content to the theme radius; content fades in.	func()
 C	layout	Grouped	rows []func()	Grouped joins rows with separators; row changes spring.	[]func()
-C	layout	Gutter	n float32		float32
+C	layout	Gutter	n float32	Gutter reserves n theme units; size changes transition.	float32
 C	layout	HolyGrail	slots HolyGrailSlots	HolyGrail lays out header, nav, main, aside and footer.	HolyGrailSlots
 C	layout	Inline	gap float32; content func()	Inline is a wrapping row in theme gaps; size animates.	float32
 C	layout	Inset	content func()	Inset is a recessed surface whose color follows the theme.	func()
@@ -1063,7 +1063,7 @@ C	layout	PageFooter	content func()	PageFooter is a muted footer row; it fades in
 C	layout	PageHeader	title string; o PageHeaderOptions	PageHeader shows a title, subtitle and actions; title slides in.	string
 C	layout	Panel	content func()	Panel is a bordered surface box; its size animates.	func()
 C	layout	Rail	items []RailItem; active *int	Rail is an icon column; the indicator slides.	[]RailItem
-C	layout	Ratio	weights []float32; items []func()		[]float32
+C	layout	Ratio	weights []float32; items []func()	Ratio splits a row's width by weights; weights spring.	[]float32
 C	layout	Responsive	minWidth float32; items []func()	Responsive rows items at minWidth or wider, else stacks them.	float32
 C	layout	Reveal	content func()	Reveal rises and fades content in once it shows.	func()
 C	layout	ScrollArea	o ScrollAreaOptions; content func()	ScrollArea scrolls content; edge shadows fade with the offset.	ScrollAreaOptions
@@ -1236,7 +1236,7 @@ C	motion	CardStack	n int; top *ui.Signal[int]; card func(i int); o CardStackOpti
 C	motion	CrossFade	showB *ui.Signal[bool]; a func(); b func()	CrossFade shows a or b, fading one into the other.	*ui.Signal[bool]
 C	motion	CursorFollower	stage func(); badge func(); o CursorFollowerOptions	CursorFollower floats a badge over the pointer while hovered.	func()
 C	motion	DrawCheck	label string; run *ui.Signal[uint64]	DrawCheck draws a check stroke each time run changes.	string
-C	motion	Expand	content func()		func()
+C	motion	Expand	content func()	Expand animates its height to fit content as content changes.	func()
 C	motion	FadeIn	run *ui.Signal[uint64]; content func()	FadeIn fades content in when built and when run changes.	*ui.Signal[uint64]
 C	motion	FlipCard	label string; flipped *ui.Signal[bool]; front func(); back func()	FlipCard shows front or back; a click turns it over.	string
 C	motion	FlipIn	content func()	FlipIn turns content in about its top edge.	func()

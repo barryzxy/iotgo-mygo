@@ -4,9 +4,9 @@ package tonal
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Preset 是a named seed。
 )
 
+// Preset 是一个带名字的种子色。
 type Preset struct {
 	Name string
 	Seed s.Color

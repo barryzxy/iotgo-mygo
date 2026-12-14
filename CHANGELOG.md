@@ -358,21 +358,20 @@
 
 ### 优化
 
-- **`input` 包的说明注释改回中文**：那批批量翻译只替换了每段头几词，留下
-  「TextInput 是bordered input with nothing wrapped around it. It hands back。」
-  这类中英拼盘，并在行尾强加「。」、在段首强加「说明：」。现按 `9bad79e1` 之前的
-  英文原文重译了 60 个文件的注释，不改行为。`docs/api/*.md` 与 demo 的 catalog /
-  registry 都由这些注释生成，机翻残句是直接外泄给宿主的，所以一并修掉。顺手
-  把被翻译写坏的几处 Usage 示例恢复成可编译代码（`style.宽度(110)`、`&锁定`、
-  `查询, 历史 := …` 这类被翻成中文的标识符与调用），并把 `adorned_field.go` 等
-  五处掉进 import 块里的文档注释挪回声明上方——否则 godoc 根本拿不到它们。
-  同一形态的残句全库还有约 530 行 / 313 个文件，待按包清理。
+- **把掉进 import 块的文档注释挪回声明上方**（21 文件 / 23 行）：`dbee48bc` 跑
+  `mygo migrate-ui -write` 机械改写时，把 `display`/`feedback`/`icon`/`layout`/`motion`/`tonal`
+  里一族导出件的说明挤进了 `import ( … )` 块内——那种 `//` 不是 doc comment，godoc 不收，
+  `docs/api` 于是少了宿主本该看得见的说明（搬回后 `make gen` 净增 32 行即是证据）。顺带把
+  外泄进文档的三条残句改回中文（`PresenceStatus`/`Indicator`/`Preset`）。
 
-- **`data/helpers_host.go` 的说明注释改回中文**：`checkbox` / `triBox` / `mirror` /
-  `mark` / `track` / `bind` / `host` 几段早先批量翻译时只动了头几个词，正文还是
-  「X 是a English phrase。」这种中英拼盘，读不出「为什么这么做」。现在按函数实
-  在的行为重写（bind 只管件往宿主这一回，双向得用 host），不改一行代码。同一形
-  态的残句全库还有约 660 行 / 365 个文件，待按包清理。
+- **说明注释的机翻残句按包改回中文**（`data` → `input`，余下待清）：那批批量翻译只替换了每段
+  头几词，留下「TextInput 是bordered input with nothing wrapped around it. It hands back。」
+  这类中英拼盘，并在行尾强加「。」、在段首强加「说明：」。现按 `9bad79e1` 之前的英文原文重译
+  了 `input` 60 个文件与 `data/helpers_host.go` 的几段注释（`bind` 只管件往宿主这一回，双向得用
+  `host`），并把写坏的几处 Usage 示例恢复成可编译代码（`style.宽度(110)`、`&锁定`、
+  `查询, 历史 := …` 这类被翻成中文的标识符），不改行为。`docs/api/*.md` 与 demo 的 catalog /
+  registry 都由这些注释生成，残句是直接外泄给宿主的。同一形态的残句全库还有约 530 行 /
+  313 个文件，待按包清理。
 
 - **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
   箭头上听点击，表单里用键盘调不动数；现与 `QuantityInput` 走同一份 `wireStepper` 接线，
@@ -390,6 +389,10 @@
   建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
+
+- **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，
+  编得过却静默丢文档；同行尾注（`_ "image/png" // 注册解码器`）是本仓讲空导入理由的常规
+  写法，按行号放行。规则对全部目录生效，`ours` 也不例外。
 
 - **修好 `data/tables_test.go` 的回绕 `near`**：`a+8 >= b && b+8 >= a` 走 uint8 加法，
   通道值到 248 以上就绕回小数，于是 `near(255, 255)` 反而为假——凡是比白像素的断言

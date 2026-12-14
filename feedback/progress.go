@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Progress is a bar whose fill eases to the value.
 )
 
+// Progress is a bar whose fill eases to the value.
 func Progress(label string, value func() float64) ui.Element {
 	c := ui.Current()
 	if label == "" {

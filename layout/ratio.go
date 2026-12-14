@@ -3,9 +3,9 @@ package layout
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Ratio splits a row's width by weights; weights spring.
 )
 
+// Ratio splits a row's width by weights; weights spring.
 func Ratio(weights []float32, items []func()) ui.Element {
 	c := ui.Current()
 	if len(weights) == 0 || len(weights) != len(items) {

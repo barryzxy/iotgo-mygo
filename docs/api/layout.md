@@ -18,6 +18,8 @@ AppFrame stacks top bar, content, status bar; bars slide.
 
 ### `AspectBox(ratio float32; content func()) ui.Element`
 
+AspectBox holds width over height at ratio; it resizes smoothly.
+
 ### `AutoGrid(minWidth float32; items []func()) ui.Element`
 
 AutoGrid fits as many columns as minWidth allows.
@@ -52,6 +54,8 @@ Centered centers content in its room; the content scales in.
 
 ### `Cluster(align s.Alignment; items []func()) ui.Element`
 
+Cluster wraps items aligned Start, Center or End; items glide.
+
 ### `Collapse(open func() bool; content func()) ui.Element`
 
 Collapse shows content while open; its height springs.
@@ -61,6 +65,8 @@ Collapse shows content while open; its height springs.
 Collapsible folds content under a title; chevron turns.
 
 ### `Columns(items []func()) ui.Element`
+
+Columns gives each item an equal column; widths animate.
 
 ### `Container(o ContainerOptions; content func()) ui.Element`
 
@@ -84,6 +90,8 @@ Dock slides an open panel from its parent's side.
 
 ### `Float(x func() float32; y func() float32; content func()) ui.Element`
 
+Float offsets content over its parent; offset springs.
+
 ### `Frame(content func()) ui.Element`
 
 Frame clips content to the theme radius; content fades in.
@@ -93,6 +101,8 @@ Frame clips content to the theme radius; content fades in.
 Grouped joins rows with separators; row changes spring.
 
 ### `Gutter(n float32) ui.Element`
+
+Gutter reserves n theme units; size changes transition.
 
 ### `HolyGrail(slots HolyGrailSlots) ui.Element`
 
@@ -139,6 +149,8 @@ Panel is a bordered surface box; its size animates.
 Rail is an icon column; the indicator slides.
 
 ### `Ratio(weights []float32; items []func()) ui.Element`
+
+Ratio splits a row's width by weights; weights spring.
 
 ### `Responsive(minWidth float32; items []func()) ui.Element`
 

@@ -3,11 +3,11 @@ package icon
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// Gallery 画一组内置 Lucide 图标，每个带图标名做无障碍名与 tooltip。
-	//
-	// icon.Names 有近两千个，全画会把卡片撑爆；按固定步长抽样几十个才像示例。
 )
 
+// Gallery 画一组内置 Lucide 图标，每个带图标名做无障碍名与 tooltip。
+//
+// icon.Names 有近两千个，全画会把卡片撑爆；按固定步长抽样几十个才像示例。
 func Gallery() ui.Element {
 	names := Names()
 	step := 1

@@ -3,9 +3,9 @@ package feedback
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// SkeletonList is rows of a sheen avatar and two lines.
 )
 
+// SkeletonList is rows of a sheen avatar and two lines.
 func SkeletonList(rows int) ui.Element {
 	c := ui.Current()
 	if rows < 1 {
