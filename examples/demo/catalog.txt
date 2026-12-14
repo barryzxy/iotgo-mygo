@@ -1349,54 +1349,54 @@ C	navigation	ViewSwitch	label string; view *int; o ViewSwitchOptions	ViewSwitch 
 C	navigation	WizardNav	label string; step *int; n int; o WizardNavOptions	WizardNav 是back, step dots and next or finish。	string
 C	navigation	WorkspaceSwitcher	label string; spaces []string; picked *int; open *bool	WorkspaceSwitcher 选择a workspace from a list with avatars。	string
 C	navigation	ZoomControl	label string; zoom *float64; o ZoomControlOptions	ZoomControl 是minus, a rolling percent, plus and fit。	string
-C	overlay	ActionSheet	title string; actions []MenuItem; chosen *int; open *bool; o ActionSheetOptions	ActionSheet 是bottom list of actions with Cancel。	string
-C	overlay	AlertDialog	title string; message string; open *bool; o AlertDialogOptions	AlertDialog 显示a title and message over action buttons, like。	string
-C	overlay	AnchorMenu	trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool	AnchorMenu 打开a menu list under a trigger the caller built。	ui.Element
-C	overlay	BottomSheet	title string; open *bool; snap *int; o BottomSheetOptions; content func()	BottomSheet 是in-window panel dragged between snap heights, or down to。	string
-C	overlay	BusyVeil	busy *ui.Signal[bool]; message string; content func()	BusyVeil covers 内容 with a 转圈 and 消息 while 忙碌。	*ui.Signal[bool]
-C	overlay	CalloutPopover	anchor ui.Element; open *bool; tone feedback.Tone; title string; text string	CalloutPopover 是popover edged in a tone。	ui.Element
-C	overlay	Coachmark	anchor ui.Element; title string; text string; open *bool; o CoachmarkOptions	Coachmark 是one tip at a pulsing anchor。	ui.Element
-C	overlay	CommandPalette	label string; commands []MenuItem; chosen *int; open *bool; o CommandPaletteOptions	CommandPalette 打开on Cmd+K and filters commands as typed。	string
-C	overlay	ConfirmDialog	title string; text string; open *bool; o ConfirmDialogOptions	ConfirmDialog 请求with a title, text, Cancel and Confirm。	string
-C	overlay	ConfirmPopover	anchor ui.Element; open *bool; o ConfirmPopoverOptions	ConfirmPopover 请求to confirm; yes reports Yes。	ui.Element
-C	overlay	ContextMenu	label string; target ui.Element; list []MenuItem; chosen *int; open *bool	ContextMenu 打开a styled menu where target is right-clicked。	string
-C	overlay	DangerDialog	title string; text string; open *bool; o DangerDialogOptions	DangerDialog 确认a destructive action in the danger color。	string
-C	overlay	Drawer	title string; open *bool; o DrawerOptions; content func()	Drawer 是side panel sliding in from the end。	string
-C	overlay	DropOverlay	files *[]string; o DropOverlayOptions; content func()	DropOverlay 遮住content while files drag over it。	*[]string
-C	overlay	EmojiPicker	label string; groups []EmojiGroup; chosen *string; o EmojiPickerOptions	EmojiPicker 是searchable grid of emoji by group。	string
-C	overlay	FeedbackWidget	text *string; open *bool; o FeedbackWidgetOptions	FeedbackWidget 是round button opening a form。	*string
-C	overlay	FloatingDialog	title string; open *bool; at *ui.Point; o FloatingDialogOptions; content func()	FloatingDialog 是titled card the pointer can drag anywhere over the page。	string
-C	overlay	FloatingPanel	title string; at *ui.Point; o FloatingPanelOptions; content func()	FloatingPanel 拖动anywhere and springs back inside。	string
-C	overlay	FullscreenModal	title string; open *bool; o FullscreenModalOptions; content func()	FullscreenModal 填充the window and slides up。	string
-C	overlay	HoverCard	label string; anchor ui.Element; content func()	HoverCard 显示a card while anchor or card is hovered。	string
-C	overlay	InfoPopover	label string; text string; open *bool	InfoPopover 是"i" button opening a short text。	string
-C	overlay	Inspector	title string; props []Prop; open *bool; o InspectorOptions	Inspector 是right panel of properties; it slides in。	string
-C	overlay	Lightbox	label string; images []*ui.Bitmap; captions []string; at *int; open *bool; o LightboxOptions	Lightbox 显示images over a dark backdrop with arrows。	string
-C	overlay	LockOverlay	title string; locked *bool; o LockOverlayOptions; content func()	LockOverlay 模糊content under a locked panel until unlocked。	string
-C	overlay	MentionMenu	label string; field ui.Element; query func() string; people []string; chosen *int; open *bool; o MentionMenuOptions	MentionMenu 弹出people matching the query binding under the caller's field。	string
-C	overlay	Menu	label string; list []MenuItem; chosen *int; open *bool	Menu 是button opening a styled list of items。	string
-C	overlay	MiniPlayer	title string; artist string; playing *bool; progress *float32; o MiniPlayerOptions	MiniPlayer 是floating play bar with progress。	string
-C	overlay	Modal	title string; open *bool; o ModalOptions; content func()	Modal 是titled dialog scaling in over a dim。	string
-C	overlay	NotificationPanel	label string; groups []NoticeGroup; open *bool; o NotificationPanelOptions	NotificationPanel 是bell opening grouped notices。	string
-C	overlay	Paywall	title string; text string; o PaywallOptions; content func()	Paywall 模糊content under an upgrade card。	string
-C	overlay	PiPBox	label string; corner *int; o PiPBoxOptions; content func()	PiPBox 是thrown to a corner, 0 to 3。	string
-C	overlay	PopoverCard	anchor ui.Element; open *bool; content func()	PopoverCard 是arrowed card scaling from its anchor。	ui.Element
-C	overlay	PreviewPane	label string; key *int; o PreviewPaneOptions; content func()	PreviewPane 显示the selected item; content cross-fades by key。	string
-C	overlay	PromptDialog	title string; value *string; open *bool; o PromptDialogOptions	PromptDialog 请求for one line; value changes only on submit。	string
-C	overlay	QuickView	anchor ui.Element; title string; open *bool; o QuickViewOptions; content func()	QuickView 是preview card scaling up over its anchor。	ui.Element
-C	overlay	RenameDialog	title string; name *string; open *bool; o RenameDialogOptions	RenameDialog 编辑a name, its stem selected。	string
-C	overlay	RichTooltip	anchor ui.Element; title string; text string	RichTooltip 是fading tooltip with title and text。	ui.Element
-C	overlay	SelectMenu	label string; options []string; chosen *int; open *bool; o SelectMenuOptions	SelectMenu 是button opening a searchable list of choices。	string
-C	overlay	SessionTimeout	deadline *time.Time; open *bool; o SessionTimeoutOptions	SessionTimeout counts down to deadline; it closes itself at zero. 宿主。	*time.Time
-C	overlay	ShareSheet	title string; link string; targets []ShareTarget; chosen *int; open *bool; o ShareSheetOptions	ShareSheet 提供targets and a link to copy。	string
-C	overlay	SheetStack	titles []string; depth *int; page func(i int); o SheetStackOptions	SheetStack 堆叠depth sheets, lower ones scaled back。	[]string
-C	overlay	ShortcutSheet	title string; groups []ShortcutGroup; open *bool; o ShortcutSheetOptions	ShortcutSheet 列出shortcuts by group in a dialog。	string
-C	overlay	SlashMenu	label string; field ui.Element; query func() string; commands []MenuItem; chosen *int; open *bool; o SlashMenuOptions	SlashMenu 弹出icon commands under the caller's field。	string
-C	overlay	SpotlightSearch	label string; groups []ResultGroup; chosen *[2]int; open *bool; o SpotlightSearchOptions	SpotlightSearch 是large centered search with grouped results。	string
-C	overlay	StepDialog	title string; steps []string; step *int; open *bool; page func(i int); o StepDialogOptions	StepDialog 分页through steps; page builds step i。	string
-C	overlay	TopSheet	title string; open *bool; o TopSheetOptions; content func()	TopSheet 是panel dropping from the top。	string
-C	overlay	Tour	label string; anchors []ui.Element; steps []TourStep; step *int; open *bool; o TourOptions	说明：Tour spotlights anchors in turn, a card under each。	string
-C	overlay	WhatsNew	title string; features []Feature; page *int; open *bool; o WhatsNewOptions	WhatsNew 分页through new features in a modal。	string
+C	overlay	ActionSheet	title string; actions []MenuItem; chosen *int; open *bool; o ActionSheetOptions	ActionSheet 从底部拉起一页动作列表，末尾带 Cancel。	string
+C	overlay	AlertDialog	title string; message string; open *bool; o AlertDialogOptions	AlertDialog 把标题与消息显示在一排动作按钮之上，就像 AppKit 的告警。	string
+C	overlay	AnchorMenu	trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool	AnchorMenu 在调用方自己构建的那颗触发钮下面打开一份菜单列表。	ui.Element
+C	overlay	BottomSheet	title string; open *bool; snap *int; o BottomSheetOptions; content func()	BottomSheet 是一扇在窗口内的面板，能在几档吸附高度之间拖动，也能一路拖到关闭。	string
+C	overlay	BusyVeil	busy *ui.Signal[bool]; message string; content func()	BusyVeil 在忙碌期间用一颗转圈和一条消息盖住内容。	*ui.Signal[bool]
+C	overlay	CalloutPopover	anchor ui.Element; open *bool; tone feedback.Tone; title string; text string	CalloutPopover 是一顶描着语气色的弹出层。	ui.Element
+C	overlay	Coachmark	anchor ui.Element; title string; text string; open *bool; o CoachmarkOptions	Coachmark 在一颗脉动的锚点旁放一条提示。	ui.Element
+C	overlay	CommandPalette	label string; commands []MenuItem; chosen *int; open *bool; o CommandPaletteOptions	CommandPalette 由 Cmd+K 打开，并随敲入的字过滤命令。	string
+C	overlay	ConfirmDialog	title string; text string; open *bool; o ConfirmDialogOptions	ConfirmDialog 拿标题、正文、Cancel 与 Confirm 去请用户定夺。	string
+C	overlay	ConfirmPopover	anchor ui.Element; open *bool; o ConfirmPopoverOptions	ConfirmPopover 请用户确认；yes 报的就是那一下 Yes。	ui.Element
+C	overlay	ContextMenu	label string; target ui.Element; list []MenuItem; chosen *int; open *bool	ContextMenu 在 target 被右键处打开一份成样式菜单。	string
+C	overlay	DangerDialog	title string; text string; open *bool; o DangerDialogOptions	DangerDialog 用告警色去确认一个破坏性动作。	string
+C	overlay	Drawer	title string; open *bool; o DrawerOptions; content func()	Drawer 是一块从尾边滑进来的侧面板。	string
+C	overlay	DropOverlay	files *[]string; o DropOverlayOptions; content func()	DropOverlay 在文件拖到上面时遮住内容。	*[]string
+C	overlay	EmojiPicker	label string; groups []EmojiGroup; chosen *string; o EmojiPickerOptions	EmojiPicker 是一张按分组排布、可搜索的表情网格。	string
+C	overlay	FeedbackWidget	text *string; open *bool; o FeedbackWidgetOptions	FeedbackWidget 是一颗圆钮，点开一张表单。	*string
+C	overlay	FloatingDialog	title string; open *bool; at *ui.Point; o FloatingDialogOptions; content func()	FloatingDialog 是一张带标题的卡片，指针可以把它拖到整页的任何地方。	string
+C	overlay	FloatingPanel	title string; at *ui.Point; o FloatingPanelOptions; content func()	FloatingPanel 可以在任何地方拖动，并在界内弹回来。	string
+C	overlay	FullscreenModal	title string; open *bool; o FullscreenModalOptions; content func()	FullscreenModal 铺满整个窗口并往上滑入。	string
+C	overlay	HoverCard	label string; anchor ui.Element; content func()	HoverCard 在鼠标停在锚点或卡片上时显示一张卡片。	string
+C	overlay	InfoPopover	label string; text string; open *bool	InfoPopover 是一颗 "i" 按钮，点开一段短文本。	string
+C	overlay	Inspector	title string; props []Prop; open *bool; o InspectorOptions	Inspector 是一面属性面板，从右侧滑入。	string
+C	overlay	Lightbox	label string; images []*ui.Bitmap; captions []string; at *int; open *bool; o LightboxOptions	Lightbox 在深色背景上带着左右箭头显示图片。	string
+C	overlay	LockOverlay	title string; locked *bool; o LockOverlayOptions; content func()	LockOverlay 在解锁之前把内容蒙在一块锁定面板下并模糊掉。	string
+C	overlay	MentionMenu	label string; field ui.Element; query func() string; people []string; chosen *int; open *bool; o MentionMenuOptions	MentionMenu 在调用方那颗字段下面弹出与查询绑定匹配的人名。	string
+C	overlay	Menu	label string; list []MenuItem; chosen *int; open *bool	Menu 是一颗按钮，点开一份成样式的条目列表。	string
+C	overlay	MiniPlayer	title string; artist string; playing *bool; progress *float32; o MiniPlayerOptions	MiniPlayer 是一条带进度的悬浮播放条。	string
+C	overlay	Modal	title string; open *bool; o ModalOptions; content func()	Modal 是一顶带标题的对话框，压在蒙层上缩放着入场。	string
+C	overlay	NotificationPanel	label string; groups []NoticeGroup; open *bool; o NotificationPanelOptions	NotificationPanel 是一颗铃铛，点开按组分好的通知。	string
+C	overlay	Paywall	title string; text string; o PaywallOptions; content func()	Paywall 把内容蒙在一张升级卡片下并模糊掉。	string
+C	overlay	PiPBox	label string; corner *int; o PiPBoxOptions; content func()	PiPBox 会被甩进某个拐角，取 0 到 3。	string
+C	overlay	PopoverCard	anchor ui.Element; open *bool; content func()	PopoverCard 是一张带指示箭的卡片，从它的锚点缩放出来。	ui.Element
+C	overlay	PreviewPane	label string; key *int; o PreviewPaneOptions; content func()	PreviewPane 显示选中那一项；内容按号交叉淡入。	string
+C	overlay	PromptDialog	title string; value *string; open *bool; o PromptDialogOptions	PromptDialog 索要一行输入；value 只在提交时才变。	string
+C	overlay	QuickView	anchor ui.Element; title string; open *bool; o QuickViewOptions; content func()	QuickView 是一张预览卡片，从它的锚点往上放大。	ui.Element
+C	overlay	RenameDialog	title string; name *string; open *bool; o RenameDialogOptions	RenameDialog 编辑一个名字，选中它的词干。	string
+C	overlay	RichTooltip	anchor ui.Element; title string; text string	RichTooltip 是一条带标题与正文的淡入提示。	ui.Element
+C	overlay	SelectMenu	label string; options []string; chosen *int; open *bool; o SelectMenuOptions	SelectMenu 是一颗按钮，点开一份可搜索的选项列表。	string
+C	overlay	SessionTimeout	deadline *time.Time; open *bool; o SessionTimeoutOptions	SessionTimeout 往 deadline 倒计时，归零时自己收下来。期限由宿主拿着，而一次	*time.Time
+C	overlay	ShareSheet	title string; link string; targets []ShareTarget; chosen *int; open *bool; o ShareSheetOptions	ShareSheet 递上若干目标与一条可复制的链接。	string
+C	overlay	SheetStack	titles []string; depth *int; page func(i int); o SheetStackOptions	SheetStack 叠住 depth 张 sheet，靠下那些缩放往后退。	[]string
+C	overlay	ShortcutSheet	title string; groups []ShortcutGroup; open *bool; o ShortcutSheetOptions	ShortcutSheet 在一顶对话框里按分组列出快捷键。	string
+C	overlay	SlashMenu	label string; field ui.Element; query func() string; commands []MenuItem; chosen *int; open *bool; o SlashMenuOptions	SlashMenu 在调用方那颗字段下面弹出带图标的命令。	string
+C	overlay	SpotlightSearch	label string; groups []ResultGroup; chosen *[2]int; open *bool; o SpotlightSearchOptions	SpotlightSearch 是一个居中的大搜索框，结果按分组列出。	string
+C	overlay	StepDialog	title string; steps []string; step *int; open *bool; page func(i int); o StepDialogOptions	StepDialog 逐步翻页；page 构建第 i 步。	string
+C	overlay	TopSheet	title string; open *bool; o TopSheetOptions; content func()	TopSheet 是一块从顶部落下来的面板。	string
+C	overlay	Tour	label string; anchors []ui.Element; steps []TourStep; step *int; open *bool; o TourOptions	Tour 逐个把锚点打亮，每个锚点下面放一张卡片。	string
+C	overlay	WhatsNew	title string; features []Feature; page *int; open *bool; o WhatsNewOptions	WhatsNew 在一顶模态里逐页介绍新功能。	string
 C	project	Assignee	people []string; selected *int; o AssigneeOptions	Assignee selects a person with avatars; cue Select.	[]string
 C	project	Backlog	issues *[]Issue; o BacklogOptions	Backlog orders issues by drag; cue Drop.	*[]Issue
 C	project	Board	lanes *[]Lane; o BoardOptions	Board adds draggable Kanban cards; cue Drop.	*[]Lane
@@ -3963,54 +3963,54 @@ T	notes	TableCell	Row, Col int; Start, End int
 T	notes	TreeOptions	Expanded map[string]bool; Query string; App string (App 是本 app 的名。给了它才在最上面开一档分区（notes/ 下面那几层真目录，见); Parts []string (Parts 是盘上 notes/ 下面已有第一层目录的名单（DiskPartitions 扫出来的，调用方); Keep func( Note) bool (Keep 是范围筛选（「只看这台机器」），nil 是全都要。它不看 Query，两者各管一头。); Draft func(id string) (string, []string, bool) (Draft 返回一篇在编辑器里的那一份；没有草稿时 ok 为 false。)		
 T	notes	WikiRef	Title string; Label string; Line int; Start int; End int		
 T	overlay	ActionSheetOptions	Cancel string		
-T	overlay	AlertDialogOptions	Buttons []string (Buttons 列出the actions, left to right; "OK" when empty。); Destructive bool (Destructive 标记the last button in the danger color。); OnChosen func(index int) (OnChosen receives the 索引 点按, 0-based。)		
+T	overlay	AlertDialogOptions	Buttons []string (Buttons 从左到右列出这些动作；留空时就是一颗 "OK"。); Destructive bool (Destructive 把最后一颗按钮按告警色标出来。); OnChosen func(index int) (OnChosen 收到被点那一项的下标，从 0 数起。)		
 T	overlay	BottomSheetOptions	Heights []float32		
 T	overlay	CoachmarkOptions	GotIt string		
 T	overlay	CommandPaletteOptions	Empty string		
-T	overlay	ConfirmDialogOptions	Cancel, Confirm string; Confirmed func() (Confirmed runs as the confirm button is clicked, before 对话框。)		
-T	overlay	ConfirmPopoverOptions	Question, Yes, No string; OnYes func() (OnYes runs as the user confirms, before the panel closes. 1.0 的 OnClick)		
-T	overlay	DangerDialogOptions	Cancel, Confirm string; Confirmed func() (Confirmed runs as the confirm button is clicked, before 对话框。); Closed func() (Closed runs when 面板 came down, confirmed or not — the cleanup。)		
-T	overlay	DrawerOptions	Close string (Close 是 close button 的文案。)		
+T	overlay	ConfirmDialogOptions	Cancel, Confirm string; Confirmed func() (Confirmed 在用户点下确认那颗钮时运行，跑在对话框收下来之前。)		
+T	overlay	ConfirmPopoverOptions	Question, Yes, No string; OnYes func() (OnYes 在用户确认时运行，跑在面板收下来之前。1.0 的 OnClick)		
+T	overlay	DangerDialogOptions	Cancel, Confirm string; Confirmed func() (Confirmed 在用户点下确认那颗钮时运行，跑在对话框收下来之前。); Closed func() (Closed 在面板落下来时运行，确认与否都跑——它就是那个宿主的清理)		
+T	overlay	DrawerOptions	Close string (Close 是那颗关闭按钮的文案。)		
 T	overlay	DropOverlayOptions	Text string		
 T	overlay	Emoji	Char, Name string		
 T	overlay	EmojiGroup	Title string; Emoji []Emoji		
 T	overlay	EmojiPickerOptions	Empty string		
 T	overlay	Feature	Icon, Title, Text string		
-T	overlay	FeedbackWidgetOptions	Label, Title, Placeholder, Send string; OnSend func(text string) (OnSend runs as the user sends, with what 字段 holds, before the。)		
+T	overlay	FeedbackWidgetOptions	Label, Title, Placeholder, Send string; OnSend func(text string) (OnSend 在用户发送时运行，带上字段里存的内容，跑在面板收下来之前。)		
 T	overlay	FloatingDialogOptions	Close string; Width float32; MaxHeight float32		
 T	overlay	FloatingPanelOptions	Height float32		
-T	overlay	FullscreenModalOptions	Close string (Close 是 close button 的文案。)		
-T	overlay	InspectorOptions	Close string (Close 是 close button 的文案。)		
+T	overlay	FullscreenModalOptions	Close string (Close 是那颗关闭按钮的文案。)		
+T	overlay	InspectorOptions	Close string (Close 是那颗关闭按钮的文案。)		
 T	overlay	LightboxOptions	Back, Forth, Close string		
 T	overlay	LockOverlayOptions	Text, Unlock string		
-T	overlay	MentionMenuOptions	Empty string (Empty 显示when no one matches。)		
+T	overlay	MentionMenuOptions	Empty string (Empty 在无人匹配时显示。)		
 T	overlay	MenuItem	Label, Icon, Keys, Group string; Disabled bool		
 T	overlay	MenuState	open bool		
 T	overlay	MiniPlayerOptions	Play, Pause string		
-T	overlay	ModalOptions	Close string (Close 是 close button 的文案。); Width float32 (Width 是the panel's cap；the theme's when zero。); WidthOf func() float32 (WidthOf 把这一顶宽接成宿主的读数：面板样式跟着它读的信号走，所以拖角缩放); Confirm string (Confirm labels 对话框's action button。); Danger bool (Danger 绘制that button in the danger tone。); Confirmed func() (Confirmed 运行when that button closes the dialog。); Footer func() (Footer 替换the default button row。); KeepOpen bool (KeepOpen holds 对话框 up when a click on the dim would put it。); Closed func() (Closed runs when 面板 came down, by any of the ways down. A。)		
+T	overlay	ModalOptions	Close string (Close 是那颗关闭按钮的文案。); Width float32 (Width 是面板的顶宽；给零则按主题的顶宽算。); WidthOf func() float32 (WidthOf 把这一顶宽接成宿主的读数：面板样式跟着它读的信号走，所以拖角缩放); Confirm string (Confirm 给对话框那颗行动按钮标文案。); Danger bool (Danger 用告警色调画那颗按钮。); Confirmed func() (Confirmed 在那颗按钮关掉对话框时运行。); Footer func() (Footer 取代默认的那一排按钮。); KeepOpen bool (KeepOpen 在「点蒙层本该把对话框关掉」时把它留住，一份答案还在敲的表单就要); Closed func() (Closed 在面板落下来时运行，无论它是从哪条路落下来的。把目标与 open 标志并存着)		
 T	overlay	Notice	Title, Text string; Unread bool		
 T	overlay	NoticeGroup	Title string; Notices []Notice		
-T	overlay	NotificationPanelOptions	Empty string (Empty 显示when there are no notices。)		
-T	overlay	PaywallOptions	Upgrade string; OnUpgrade func() (OnUpgrade runs as the user takes the upgrade. 1.0 的 OnClick 是一个槽位，)		
+T	overlay	NotificationPanelOptions	Empty string (Empty 在一条通知也没有时显示。)		
+T	overlay	PaywallOptions	Upgrade string; OnUpgrade func() (OnUpgrade 在用户拿下升级时运行。1.0 的 OnClick 是一个槽位，)		
 T	overlay	PiPBoxOptions	Height float32		
 T	overlay	PreviewPaneOptions	Empty string		
-T	overlay	PromptDialogOptions	Label, Cancel, Submit string; Submitted func() (Submitted runs when the value landed in 宿主's pointer, on the。); Closed func() (Closed runs when 面板 came down, submitted or not — the same。)		
+T	overlay	PromptDialogOptions	Label, Cancel, Submit string; Submitted func() (Submitted 在值落进宿主的指针之后运行，只在提交那条路上——); Closed func() (Closed 在面板落下来时运行，提交与否都跑——它也是 RenameDialog 给那种)		
 T	overlay	Prop	Name, Value string		
-T	overlay	QuickViewOptions	Close string (Close 是 close button 的文案。)		
-T	overlay	RenameDialogOptions	Label, Cancel, Save string; Submitted func() (Submitted runs when the draft landed in 宿主's name, on the。); Closed func() (Closed runs when 面板 came down, submitted or not: a host that。)		
+T	overlay	QuickViewOptions	Close string (Close 是那颗关闭按钮的文案。)		
+T	overlay	RenameDialogOptions	Label, Cancel, Save string; Submitted func() (Submitted 在草稿落进宿主的 name 之后运行，只在提交那条路上：取消、Escape 与); Closed func() (Closed 在面板落下来时运行，提交与否都跑：把「对话框说的是哪一行」存着的宿主)		
 T	overlay	ResultGroup	Title string; Results []string		
 T	overlay	SelectMenuOptions	Placeholder, Search, Empty string		
-T	overlay	SessionTimeoutOptions	Title, Stay, Leave string; Text string (Text takes the 秒 left。); OnStay, OnLeave func() (OnStay runs as the user stays, OnLeave as they sign out, before 面板。)		
+T	overlay	SessionTimeoutOptions	Title, Stay, Leave string; Text string (Text 拿到还剩的秒数。); OnStay, OnLeave func() (OnStay 在用户留下时运行，OnLeave 在用户退出时运行，都跑在面板收下来之前。)		
 T	overlay	ShareSheetOptions	Copy, Copied string		
 T	overlay	ShareTarget	Label, Icon string		
 T	overlay	SheetStackOptions	Close string		
 T	overlay	Shortcut	Label string; Keys []string		
 T	overlay	ShortcutGroup	Title string; Shortcuts []Shortcut		
-T	overlay	ShortcutSheetOptions	Close string (Close 是 close button 的文案。)		
+T	overlay	ShortcutSheetOptions	Close string (Close 是那颗关闭按钮的文案。)		
 T	overlay	SlashMenuOptions	Empty string (Empty 在无命令匹配时显示。)		
 T	overlay	SpotlightSearchOptions	Empty string		
-T	overlay	StepDialogOptions	Back, Next, Done string; Count string (Count 格式化the step and total。)		
-T	overlay	TopSheetOptions	Close string (Close 是 close button 的文案。)		
+T	overlay	StepDialogOptions	Back, Next, Done string; Count string (Count 把当前步与总步数格式化出来。)		
+T	overlay	TopSheetOptions	Close string (Close 是那颗关闭按钮的文案。)		
 T	overlay	TourOptions	Back, Next, Done string		
 T	overlay	TourStep	Title, Text string		
 T	overlay	WhatsNewOptions	Back, Next, Done string		

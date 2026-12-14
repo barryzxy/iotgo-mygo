@@ -13,7 +13,7 @@ type LockOverlayOptions struct {
 	Text, Unlock string
 }
 
-// LockOverlay 模糊content under a locked panel until unlocked。
+// LockOverlay 在解锁之前把内容蒙在一块锁定面板下并模糊掉。
 func LockOverlay(title string, locked *bool, o LockOverlayOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || locked == nil || content == nil {

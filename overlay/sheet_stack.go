@@ -14,7 +14,7 @@ type SheetStackOptions struct {
 	Close string
 }
 
-// SheetStack 堆叠depth sheets, lower ones scaled back。
+// SheetStack 叠住 depth 张 sheet，靠下那些缩放往后退。
 func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptions) ui.Element {
 	if len(titles) == 0 || depth == nil || page == nil || *depth < 0 || *depth > len(titles) {
 		panic("overlay: SheetStack needs titles, a depth 0..len(titles) and a page")
@@ -44,8 +44,8 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 			back.OverlayShortcut(0, ui.KeyEscape, pop)
 			kit.Arrive(back.Style(style.Background(kit.Shade(0.3))), style.Transform{}, 0)
 			back.Children(func() {
-				// 说明：The stack lists the sheets that are open, so it is rebuilt from the。
-				// 深度 而非 than made once at the first 推入。
+				// 栈列出当前开着的那几层 sheet，所以它是按层数重建的，
+				// 而不是在第一次 push 时做一次就定了。
 				ui.DynamicOn(depthSig.Get, func(d int) {
 					for i := range d {
 						under := float32(d - 1 - i)
@@ -69,7 +69,7 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 			})
 		})
 	})
-	// 说明：A push opens a sheet and a pop closes one, so each way cues。
+	// push 开一张 sheet、pop 关一张，所以两个方向都播一声提示。
 	//
 	// 比的是上一趟的层数而不是零值：ui.Watch 装配那一趟把 prev 给成 0，一个已经压了
 	// 两张 sheet 的栈在宿主重装配页面时会被当成「刚 push 上来」，没人动它也跟着响。

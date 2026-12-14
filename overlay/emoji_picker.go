@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Emoji 是character and its searchable name。
+// Emoji 是一个字符连同它可搜索的名字。
 type Emoji struct{ Char, Name string }
 
-// EmojiGroup 是titled group of emoji。
+// EmojiGroup 是一组带标题的表情。
 type EmojiGroup struct {
 	Title string
 	Emoji []Emoji
@@ -24,7 +24,7 @@ type EmojiPickerOptions struct {
 	Empty string
 }
 
-// EmojiPicker 是searchable grid of emoji by group。
+// EmojiPicker 是一张按分组排布、可搜索的表情网格。
 func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPickerOptions) ui.Element {
 	if label == "" || len(groups) == 0 || chosen == nil {
 		panic(fmt.Sprintf("overlay: EmojiPicker %q needs groups and a choice", label))
@@ -47,8 +47,8 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 	query := ui.NewSignal("")
 	root := ui.Column().Style(style.Width(t.Space(80)), style.Gap(t.Space(2)))
 	shown := *chosen
-	// 说明：The grid lists the groups that match, so it is rebuilt from the query。
-	// 改为 of being laid out once at the first keystroke。
+	// 网格列出与查询匹配的那些分组，所以它是按查询重建的，
+	// 而不是在第一个按键时排定一次就不动了。
 	grid := func(q string) {
 		ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(64))).Children(func() {
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {

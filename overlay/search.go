@@ -16,9 +16,9 @@ type searchState struct {
 	hi *ui.Signal[int]
 }
 
-// newSearchState holds a 查询 and its 高亮. 查询, when Given, is what the。
-// 调用方's own 字段 holds at the first 显示: the state starts there 而非。
-// 说明：than being written to after it exists, since a view may not write signals。
+// newSearchState 持有一份查询与它的高亮。传了 query 时，它就是调用方自己的字段
+// 在首次显示那一刻拿着的值：状态从那里起步，而不是建好之后再写进去——视图不许
+// 写信号。
 func newSearchState(open *ui.Signal[bool], query func() string) *searchState {
 	seed := ""
 	if query != nil {
@@ -34,22 +34,21 @@ func newSearchState(open *ui.Signal[bool], query func() string) *searchState {
 			st.hi.Set(0)
 		}
 	})
-	// 说明：A new query starts at the top of its fresh list; results reads the。
-	// 高亮 to 颜色 行, so it must not ride along from the last one。
+	// 新查询要在它那份新列表的顶端起算；results 是靠高亮去给行着色的，所以高亮
+	// 不能从上一份列表一路带过来。
 	ui.Watch(st.q.Get, func(string, string) { st.hi.Set(0) })
 	return st
 }
 
-// searchText holds the 查询; closing 清除 it and 高亮。
+// searchText 持有查询；关闭时把查询与高亮一并清掉。
 func searchText(open *ui.Signal[bool]) *ui.Signal[string] {
 	return newSearchState(open, nil).q
 }
 
-// suggest pops results under a focused 调用方 字段. It hands back the open。
-// signal, which tracks 宿主's flag, so a caller that opens on typing cues。
-// from it: 面板 rides that signal instead of a per-frame check, as the。
-// view now 只跑一趟. query is a 绑定, so what the caller's field holds。
-// reaches the 列表 无需 the 调用方 rebuilding it。
+// suggest 在一颗聚焦的调用方字段下面弹出结果。它交回的是 open 信号，它跟着宿主的
+// 标志走，所以「靠敲字来开列表」的调用方从这支信号里取数：面板骑在它上面，而不是
+// 每帧查一次——视图现在只跑一趟。query 是一支绑定，所以调用方字段里的内容能直达
+// 列表，不需要调用方自己重建。
 func suggest(root, field ui.Element, label string, query func() string, n int, name, glyph func(i int) string, open *bool, choose func(i int), empty string) *ui.Signal[bool] {
 	if open == nil {
 		return nil
@@ -69,8 +68,8 @@ func suggest(root, field ui.Element, label string, query func() string, n int, n
 			}
 		})
 	}
-	// Escape belongs to the caller's field, which outlives 面板, so it is。
-	// wired once here 而非 than on 每 显示。
+	// Escape 挂在调用方的字段上，那字段比面板活得久，所以它在这里只接一次，
+	// 而不是每显示一次再接一遍。
 	field.OnShortcut(0, ui.KeyEscape, func() {
 		if !openSig.Peek() {
 			return
@@ -78,17 +77,16 @@ func suggest(root, field ui.Element, label string, query func() string, n int, n
 		openSig.Set(false)
 		root.SetChanged()
 	})
-	// The keys go to the caller's field too: 面板's rows take no focus,。
-	// 说明：and they only act while the list shows, so Enter still submits a message。
-	// with no one to 提及。
+	// 按键也交给调用方的字段：面板里的行自己不吃焦点，而且只在列表显示时才动作，
+	// 所以列表没开的时候回车仍旧去提交消息，而不是选中谁。
 	st.keys(field, openSig.Peek, func(q string) []int {
 		return hits(q, n, name, func(int) string { return "" }, nil)
 	}, choose)
 	ui.Show(openSig, func() {
 		ui.Overlay(func() {
 			ui.AttachTo(field, ui.Placement{Side: ui.SideBottom, Offset: t.Space(1)}, func(ui.Element) {
-				// KeepFocus: a press on a 行 选择 it and leaves the 插入符 in。
-				// 说明：the caller's field, which keeps typing after the list closes。
+				// KeepFocus：点一行会选中它，并把插入符留在调用方的字段里，
+				// 列表关掉之后还能接着敲。
 				panel := ui.Column().KeepFocus().Style(s.Width(t.Space(64)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Role(ui.RoleList).Label(label)
 				panel.OnPressOutside(func() {
 					openSig.Set(false)
@@ -106,8 +104,8 @@ func suggest(root, field ui.Element, label string, query func() string, n int, n
 	return openSig
 }
 
-// hits 筛选 n 文案 by q, in the order 模糊 排序 them. It walks the。
-// labels afresh each call, as a 绑定's text moves under it。
+// hits 按 q 从 n 条文案里筛，次序就是 fuzzy 排出来的次序。它每次调用都重新走一遍
+// 标签，因为绑定的文字会在它底下变。
 func hits(q string, n int, label, group func(i int) string, bonus func(i int) float64) []int {
 	items := make([]fuzzy.Item, n)
 	for i := range n {
@@ -125,17 +123,15 @@ func hits(q string, n int, label, group func(i int) string, bonus func(i int) fl
 	return matches
 }
 
-// keyField is what holds the 输入 while a 列表 shows: a plain element, or a。
-// 说明：text input, whose Element carries OnKey。
+// keyField 是「列表显示时承着输入的那样东西」：一颗普通元素，或一颗文本输入框——
+// 后者的 Element 自带 OnKey。
 type keyField interface {
 	OnKey(func(ui.KeyEvent) bool) ui.Element
 }
 
-// keys wires the list to 字段 that keeps the typing, as the rows。
-// 说明：take no focus of their own: Up and Down move the highlight, Enter picks。
-// it. live says whether the list shows, so while it does not 字段's。
-// own keys 趟 on. It 落定 once per 字段 而非 than per 显示:。
-// handlers 链, and a second 接线 would step 两次。
+// keys 把列表接到那颗承着输入的字段上，因为行自己不吃焦点：上/下挪高亮，回车选中。
+// live 说列表在不在显示，不在显示时字段自己的按键照旧走。它每颗字段只落定一次，
+// 而不是每显示一次再接一遍——处理器是成链的，接第二遍就会步进两次。
 func (st *searchState) keys(field keyField, live func() bool, find func(q string) []int, choose func(i int)) {
 	field.OnKey(func(k ui.KeyEvent) bool {
 		if k.Mods != 0 || live != nil && !live() {
@@ -159,12 +155,12 @@ func (st *searchState) keys(field keyField, live func() bool, find func(q string
 	})
 }
 
-// results 绘制the rows matching the query; the keys belong to the field。
+// results 画出与查询匹配的那些行；按键归字段管。
 func results(st *searchState, n int, label, group, glyph func(i int) string, choose func(i int), empty string, bonus func(i int) float64) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	// 仅 the 查询 选择 which 行 exist, so the 列表 跟随 it; the。
-	// highlight colours the rows it made through a 绑定。
+	// 只有查询决定哪些行存在，所以列表骑在查询上；高亮则通过一支绑定去给它
+	// 做出来的行着色。
 	ui.DynamicOn(st.q.Get, func(q string) {
 		matches := hits(q, n, label, group, bonus)
 		if len(matches) == 0 {

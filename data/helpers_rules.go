@@ -42,19 +42,19 @@ func move(items []string, rows []int, to int) []string {
 	return slices.Concat(rest[:k], picked, rest[k:])
 }
 
-// ruleCopy 命名rule 行的parts.
+// ruleCopy 给一行规则的各部分命名。
 type ruleCopy struct{ field, op, value, remove string }
 
-// ruleRowedits一个rule，tellingcaller什么happened：1.0的handlers
-// 运行caller的code，因此一行报告edit或removal而不是
-// answering 与 bool caller 在 fact. 之后读取
+// ruleRow 编辑一条规则，并把发生了什么告诉调用方：1.0 的 handler 就运行调用方
+// 的代码，所以一行报告的是「改了」或「删了」，而不是回一个 bool
+// 让调用方事后去读。
 func ruleRow(fields, ops []string, r *Rule, n int, say ruleCopy, edited, removed func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-		// 一个选择报告它所做的选择：它也写入土地的指针
-		// 在 handler 之后有 tick，因此该行写入的值为 told
-		// 在 telling caller rule changed. 之前
+		// 一处选择报告它做出的选择：它同时写入的那枚指针要过一个 tick 才落地，
+		// 所以这一行先把它被告知的新值写下去，
+		// 再告诉调用方规则变了。
 		pick := func(label string, options []string, into *string) {
 			choice.Select(label, choice.SelectOptions[string]{Items: options, Selected: into, Changed: func(v string) {
 				*into = v
@@ -65,8 +65,8 @@ func ruleRow(fields, ops []string, r *Rule, n int, say ruleCopy, edited, removed
 		pick(fmt.Sprintf(say.op, n), ops, &r.Op)
 		value := bind(&r.Value)
 		ui.TextInput(value).Label(fmt.Sprintf(say.value, n)).Style(style.Grow(1)).OnChange(func() {
-			// 场的信号已经保持了typed；指针它
-			// mirrors 着陆tick later.
+			// 字段的信号已经存着刚敲进去的内容；它镜像的那枚指针要过一个 tick
+			// 才落地。
 			r.Value = value.Get()
 			edited()
 		})
@@ -82,7 +82,7 @@ func ruleRow(fields, ops []string, r *Rule, n int, say ruleCopy, edited, removed
 	})
 }
 
-// rules checks rules 使用 offered 字段和 operators.
+// rules 校验规则用的是递过来的那些字段与运算符。
 func rules(component, label string, fields, ops []string, rs []Rule) {
 	if len(fields) == 0 || len(ops) == 0 {
 		panic(fmt.Sprintf("data: %s %q needs fields and operators", component, label))
@@ -96,7 +96,7 @@ func rules(component, label string, fields, ops []string, rs []Rule) {
 	}
 }
 
-// marked highlights s. 中的 query 的 words
+// marked 把 query 里的词在 s 中高亮出来。
 func marked(t *ui.Theme, s, query string) []ui.Span {
 	low := []rune(s)
 	for i, r := range low {
@@ -168,14 +168,14 @@ func actionsValid(component string, actions []Action) {
 	}
 }
 
-// settle 是glide reordered 行转换为新的place. 1.0 lists move
-// keyed 行 themselves (MoveAnimation)，因此 reorders 给出的列表
-// 到其自己的 MoveAnimation 而不是 moving 行 hand.
+// settle 是一行被重排后滑向新位置的那段滑行。1.0 的列表自己会挪动带 key 的行
+// （MoveAnimation），所以会重排的列表把这个交给自己那份 MoveAnimation，
+// 而不是手工去移行。
 var settle = ui.Snappy
 
-// triggerb.下actions的菜单toggles、panel打开是主持人的flag；
-// popover owns dismissals，因此从外部或从外部close
-// 通过相同信号，Escape heard button writes.
+// menu 在触发钮 b 下面开合一叠动作面板。open 是宿主的标志；
+// 弹层自己掌管退场，所以从外面点一下、或按 Escape 的关闭，
+// 都经由那颗按钮写的同一支信号传回来。
 //
 // shown 是调用方用 host(open) 镜像好的那一路信号，不在这里再造一份：件里的底色
 // 读数与 PopoverBase 必须读同一个源，否则弹层开了、按钮的亮态还跟着旧值。

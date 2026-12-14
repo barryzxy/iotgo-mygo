@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Shortcut 是action and the keys that run it。
+// Shortcut 是一个动作与触发它的那几个键。
 type Shortcut struct {
 	Label string
 	Keys  []string
 }
 
-// ShortcutGroup 是titled group of shortcuts。
+// ShortcutGroup 是一组带标题的快捷键。
 type ShortcutGroup struct {
 	Title     string
 	Shortcuts []Shortcut
@@ -25,11 +25,11 @@ type ShortcutGroup struct {
 
 // ShortcutSheetOptions 调整 ShortcutSheet。
 type ShortcutSheetOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
 }
 
-// ShortcutSheet 列出shortcuts by group in a dialog。
+// ShortcutSheet 在一顶对话框里按分组列出快捷键。
 func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutSheetOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || len(groups) == 0 || open == nil {

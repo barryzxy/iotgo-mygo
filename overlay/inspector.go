@@ -10,16 +10,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Prop 是one named value an Inspector lists。
+// Prop 是 Inspector 列出来的一项具名值。
 type Prop struct{ Name, Value string }
 
 // InspectorOptions 调整 Inspector。
 type InspectorOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
 }
 
-// Inspector 是right panel of properties; it slides in。
+// Inspector 是一面属性面板，从右侧滑入。
 func Inspector(title string, props []Prop, open *bool, o InspectorOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil {

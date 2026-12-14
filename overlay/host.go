@@ -8,10 +8,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// hostValue 镜像 a 宿主 指针 the way hostOpen 镜像 a 标志: the signal。
-// drives the widgets, and the ui-clock poll brings 宿主's own writes back。
-// 宿主 writes without telling anyone — it clears a draft, extends a。
-// deadline — and a view that 只跑一趟 would never hear it otherwise。
+// hostValue 镜像宿主的指针，就像 hostOpen 镜像一个标志：信号驱动着控件，
+// 而挂在 ui 时钟上的轮询把宿主自己的写回带来。宿主写的时候不告诉任何人——
+// 它清了一份草稿、推后了一个期限——而视图如今只跑一趟，没有轮询就永远听不到。
 func hostValue[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("overlay: nil state")
@@ -21,7 +20,7 @@ func hostValue[T comparable](ptr *T) *ui.Signal[T] {
 	return kit.MirrorPtr(ptr)
 }
 
-// ptrString 镜像 宿主 *string in a signal so 限制 widgets stay reactive。
+// ptrString 把宿主的 *string 镜像进一支信号，好让绑定的控件一直保持活性。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("overlay: nil string state")
@@ -29,7 +28,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return hostValue(ptr)
 }
 
-// ptrPoint 镜像 宿主 *ui.Point in a signal for 可拖 panels。
+// ptrPoint 把宿主的 *ui.Point 镜像进一支信号，给可拖动的面板用。
 func ptrPoint(ptr *ui.Point) *ui.Signal[ui.Point] {
 	if ptr == nil {
 		panic("overlay: nil point")
@@ -39,7 +38,7 @@ func ptrPoint(ptr *ui.Point) *ui.Signal[ui.Point] {
 	return sig
 }
 
-// ptrBool 镜像 宿主 *bool in a signal so 限制 widgets stay reactive。
+// ptrBool 把宿主的 *bool 镜像进一支信号，好让绑定的控件一直保持活性。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("overlay: nil bool state")
@@ -49,7 +48,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// pullHostOpen 镜像 *open into openSig on the ui clock; DrawOver 错过 空 roots。
+// pullHostOpen 在 ui 时钟上把 *open 镜像进 openSig；DrawOver 会错过空的 root。
 func pullHostOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
 	if open == nil || openSig == nil {
 		return
@@ -61,17 +60,16 @@ func pullHostOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
 	})
 }
 
-// bindOpen 保持openSig, *open, and root's OnChange aligned。
+// bindOpen 让 openSig、*open 与 root 的 OnChange 三者保持一致。
 func bindOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
 	// 与 dialog() 同理：root 只是状态锚，撑成 Fill 会在宿主容器里白占一格。
 	root.Style(s.Position(s.Absolute), s.Width(0), s.Height(0))
 	pullHostOpen(root, open, openSig)
 }
 
-// hostOpen mirrors a host flag 宿主 may well flip from its own handler: the。
-// signal drives the widgets, and the ui-clock poll brings 宿主's writes。
-// back. A view 只跑一趟 now, so without the poll an overlay would never hear。
-// the app 决定 to show it。
+// hostOpen 镜像一个宿主很可能从自己的回调里翻动的标志：信号驱动着控件，
+// 而挂在 ui 时钟上的轮询把宿主的写回带来。视图如今只跑一趟，所以没有这个
+// 轮询，弹层就永远听不到应用决定把它显示出来。
 func hostOpen(root ui.Element, open *bool) *ui.Signal[bool] {
 	if open == nil {
 		panic("overlay: nil open state")
@@ -84,8 +82,8 @@ func hostOpen(root ui.Element, open *bool) *ui.Signal[bool] {
 	return openSig
 }
 
-// hostInt 镜像 a 宿主 *int the way hostOpen 镜像 a 标志: the signal drives。
-// the widget, and the poll brings 宿主's own writes back in。
+// hostInt 镜像宿主的 *int，就像 hostOpen 镜像一个标志：信号驱动控件，
+// 轮询则把宿主自己的写带回来。
 func hostInt(root ui.Element, count *int) *ui.Signal[int] {
 	if count == nil {
 		panic("overlay: nil count state")
@@ -93,9 +91,8 @@ func hostInt(root ui.Element, count *int) *ui.Signal[int] {
 	return kit.MirrorPtr(count)
 }
 
-// hostTime 镜像 a 宿主 *time.Time the way hostOpen 镜像 a 标志: the signal。
-// drives the countdown, and the poll brings 宿主's own writes back in, so a。
-// session extended while 面板 is up reaches a view that 只跑一趟。
+// hostTime 镜像宿主的 *time.Time，就像 hostOpen 镜像一个标志：信号驱动那颗倒计时，
+// 轮询则把宿主自己的写带回来，所以面板开着的时候延长会话能送到只跑一趟的视图。
 func hostTime(root ui.Element, at *time.Time) *ui.Signal[time.Time] {
 	if at == nil {
 		panic("overlay: nil time state")
@@ -103,14 +100,14 @@ func hostTime(root ui.Element, at *time.Time) *ui.Signal[time.Time] {
 	return kit.MirrorPtr(at)
 }
 
-// followHost 监视 what a 视图 used to re-读取 每 帧: a 宿主。
-// 指针, a box's size once 布局 settles. It runs 应用 when that 移动。
-// Writing a signal from here is allowed, unlike in a body that 只跑一趟。
+// followHost 监视一件过去每帧都要重读的东西：一个宿主指针，或布局落定后
+// 一个盒子的尺寸。它跟着动就运行 apply。在这里写信号是允许的，不像在只跑一趟的
+// 视图体里。
 func followHost[T comparable](get func() T, apply func(v, was T)) {
 	ui.Watch(kit.Mirror(get).Get, apply)
 }
 
-// wireHostChange 通知 root when openSig 过渡 (用户 or 宿主)。
+// wireHostChange 在 openSig 发生迁移时（无论来自用户还是宿主）通知 root。
 //
 // 用 kit.WhenMoved 而不是 ui.Watch：后者装配那一趟就把零值当 prev，一个本来就开着的
 // 弹层在宿主重装配页面时会再「变开」一次，白白把 root 弄脏、再要一帧。

@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CalloutPopover 是popover edged in a tone。
+// CalloutPopover 是一顶描着语气色的弹出层。
 func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, text string) ui.Element {
 	c := ui.Current()
 	if open == nil || title == "" {

@@ -10,13 +10,13 @@ import (
 // ConfirmPopoverOptions 调整 ConfirmPopover。
 type ConfirmPopoverOptions struct {
 	Question, Yes, No string
-	// OnYes runs as the user confirms, before the panel closes. 1.0 的 OnClick
+	// OnYes 在用户确认时运行，跑在面板收下来之前。1.0 的 OnClick
 	// 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，所以动作从选项进来，
 	// 和 ConfirmDialog.Confirmed 一致。
 	OnYes func()
 }
 
-// ConfirmPopover 请求to confirm; yes reports Yes。
+// ConfirmPopover 请用户确认；yes 报的就是那一下 Yes。
 func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (root, yes ui.Element) {
 	c := ui.Current()
 	if open == nil {

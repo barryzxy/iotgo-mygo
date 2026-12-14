@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// lit 报告是否 label's center shows the page background。
+// lit 报告 label 的中心处露出来的是不是页面底色。
 func lit(t *testing.T, tt *ui.Tester, label string) bool {
 	t.Helper()
 	r, bg := find(t, tt, label), ui.LightTheme().Background
@@ -63,7 +63,7 @@ func TestPreviewPane(t *testing.T) {
 	settles(t, tt, "first item")
 	key = 2
 	tt.Frame()
-	// Texts leaves out the page 淡出 away。
+	// Texts 不把正在淡出的那一页算进来。
 	if !tt.HasText("Item 2") || !tt.FrameRequested() {
 		t.Fatalf("no cross-fade: %q", tt.Texts())
 	}

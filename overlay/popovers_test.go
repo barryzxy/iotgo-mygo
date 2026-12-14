@@ -115,7 +115,7 @@ func TestSelectMenu(t *testing.T) {
 func TestMentionMenu(t *testing.T) {
 	textSig := ui.NewSignal("")
 	chosen, open := -1, false
-	// 菜单 reads query as a 绑定, so typing moves its list。Mirror 每 tick 现问一次，
+	// 菜单把 query 当绑定来读，所以敲字就能挪动它的列表。Mirror 每 tick 现问一次，
 	// 问的那一眼本来就在绑定外，所以读 Peek。
 	query := func() string {
 		text := textSig.Peek()
@@ -178,7 +178,7 @@ func TestSlashMenu(t *testing.T) {
 	tt.Type("/ta")
 	tt.Frame()
 	r := find(t, tt, "Table")
-	// 说明：A press sliding off a row keeps typing here。
+	// 按下之后滑出了那一行，打字就还留在这里。
 	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y - 40})
 	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y - 40})

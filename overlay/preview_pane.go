@@ -20,7 +20,7 @@ var pageFade = s.Of(
 	ui.Animate(&ui.Transition{Opacity: true, Animation: ui.Snappy}),
 )
 
-// PreviewPane 显示the selected item; content cross-fades by key。
+// PreviewPane 显示选中那一项；内容按号交叉淡入。
 //
 // key 是指针而不是值：1.0 的视图只装配一轮，按值传进来的号一旦变了也没人知道，
 // 换项、交叉淡入就永远不会发生。拿指针，组件才跟得住宿主的选中项。

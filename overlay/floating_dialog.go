@@ -18,7 +18,7 @@ type FloatingDialogOptions struct {
 	MaxHeight float32
 }
 
-// FloatingDialog 是titled card the pointer can drag anywhere over the page。
+// FloatingDialog 是一张带标题的卡片，指针可以把它拖到整页的任何地方。
 func FloatingDialog(title string, open *bool, at *ui.Point, o FloatingDialogOptions, content func()) ui.Element {
 	if title == "" || open == nil || at == nil || content == nil || !finite(at.X) || !finite(at.Y) {
 		panic(fmt.Sprintf("overlay: FloatingDialog %q needs open, a finite place and content", title))

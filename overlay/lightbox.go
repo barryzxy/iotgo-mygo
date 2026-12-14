@@ -16,7 +16,7 @@ type LightboxOptions struct {
 	Back, Forth, Close string
 }
 
-// Lightbox 显示images over a dark backdrop with arrows。
+// Lightbox 在深色背景上带着左右箭头显示图片。
 func Lightbox(label string, images []*ui.Bitmap, captions []string, at *int, open *bool, o LightboxOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(images) == 0 || at == nil || open == nil || !valid(*at, len(images)) || (captions != nil && len(captions) != len(images)) {

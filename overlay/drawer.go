@@ -10,11 +10,11 @@ import (
 
 // DrawerOptions 调整 Drawer。
 type DrawerOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
 }
 
-// Drawer 是side panel sliding in from the end。
+// Drawer 是一块从尾边滑进来的侧面板。
 func Drawer(title string, open *bool, o DrawerOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

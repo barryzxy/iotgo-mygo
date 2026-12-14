@@ -14,7 +14,7 @@ type ActionSheetOptions struct {
 	Cancel string
 }
 
-// ActionSheet 是bottom list of actions with Cancel。
+// ActionSheet 从底部拉起一页动作列表，末尾带 Cancel。
 func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o ActionSheetOptions) ui.Element {
 	c := ui.Current()
 	items("ActionSheet", title, actions, chosen)

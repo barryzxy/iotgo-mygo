@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ShareTarget 是label and Lucide icon。
+// ShareTarget 是一条标签加一个 Lucide 图标。
 type ShareTarget struct{ Label, Icon string }
 
 // ShareSheetOptions 调整 ShareSheet。
@@ -20,7 +20,7 @@ type ShareSheetOptions struct {
 	Copy, Copied string
 }
 
-// ShareSheet 提供targets and a link to copy。
+// ShareSheet 递上若干目标与一条可复制的链接。
 func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bool, o ShareSheetOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || link == "" || len(targets) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(targets) {

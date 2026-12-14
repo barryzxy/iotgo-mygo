@@ -10,36 +10,32 @@ import (
 
 // ModalOptions 调整 Modal。
 type ModalOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
-	// Width 是the panel's cap；the theme's when zero。
+	// Width 是面板的顶宽；给零则按主题的顶宽算。
 	Width float32
 	// WidthOf 把这一顶宽接成宿主的读数：面板样式跟着它读的信号走，所以拖角缩放
 	// 面板这类要连着改宽度的不必把整扇拆了重装（拆了会重放入场动画）。给了它则
 	// Width 作废，零值照样按主题的顶宽算。
 	WidthOf func() float32
-	// Confirm labels 对话框's action button。
+	// Confirm 给对话框那颗行动按钮标文案。
 	Confirm string
-	// Danger 绘制that button in the danger tone。
+	// Danger 用告警色调画那颗按钮。
 	Danger bool
-	// Confirmed 运行when that button closes the dialog。
+	// Confirmed 在那颗按钮关掉对话框时运行。
 	Confirmed func()
-	// Footer 替换the default button row。
+	// Footer 取代默认的那一排按钮。
 	Footer func()
-	// KeepOpen holds 对话框 up when a click on the dim would put it。
-	// 说明：away, as a form whose answers are still being typed wants. The Escape。
-	// key, the Close 按钮 and the confirm 行 still work. Options are。
-	// 构建 每 帧, so a 对话框 that may be put away once it is 干净。
-	// 说明：says that here。
+	// KeepOpen 在「点蒙层本该把对话框关掉」时把它留住，一份答案还在敲的表单就要
+	// 这样。Escape 键、关闭按钮与确认那一排照旧能用。Options 是每帧构建的，所以一个
+	// 「填干净了就可以关掉」的对话框是在这里说明这件事的。
 	KeepOpen bool
-	// Closed runs when 面板 came down, by any of the ways down. A。
-	// 宿主 that 保持 a target 旁侧 the open 标志 清除 it here: the。
-	// 关闭 写入 the 标志, and a 视图 装配 once never re-读取。
-	// 说明：it to notice。
+	// Closed 在面板落下来时运行，无论它是从哪条路落下来的。把目标与 open 标志并存着
+	// 的宿主就在这里清掉它：关层那一步写的是标志，而装配一轮的视图再也不会重读它去察觉。
 	Closed func()
 }
 
-// Modal 是titled dialog scaling in over a dim。
+// Modal 是一顶带标题的对话框，压在蒙层上缩放着入场。
 func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

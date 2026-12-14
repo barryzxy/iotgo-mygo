@@ -14,13 +14,13 @@ import (
 // FeedbackWidgetOptions 调整 FeedbackWidget。
 type FeedbackWidgetOptions struct {
 	Label, Title, Placeholder, Send string
-	// OnSend runs as the user sends, with what 字段 holds, before the。
-	// panel closes. 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它
+	// OnSend 在用户发送时运行，带上字段里存的内容，跑在面板收下来之前。
+	// 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它
 	// 顶掉，所以动作从选项进来，和 ConfirmDialog.Confirmed 一致。
 	OnSend func(text string)
 }
 
-// FeedbackWidget 是round button opening a form。
+// FeedbackWidget 是一颗圆钮，点开一张表单。
 func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, send ui.Element) {
 	c := ui.Current()
 	if text == nil || open == nil {
@@ -39,8 +39,8 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 		bHot := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentText, 0.12*unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 			Children(func() {
-				// 说明：The button becomes a close affordance while the form shows,。
-				// so the 字形 is a 分支 on the open state。
+				// 表单显示时这颗按钮就变成收起的入口，
+				// 所以字形是开合状态上的一次分支。
 				glyph := func(name string) {
 					ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				}

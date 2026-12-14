@@ -11,33 +11,30 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// asking 是how a one-line dialog reads and sends。
+// asking 决定一行式对话框怎么读数、怎么发送。
 type asking struct {
 	component, title, label, cancel, submit string
 	rename                                  bool
-	// 提交 runs on the 提交 path 仅, after the 草稿 landed in the。
-	// host's value and 对话框 began to leave: a view assembled once。
-	// never re-读取 the pointers it passed in, so committing a 重命名 is。
-	// the 回调's job, not the next build's。
+	// submitted 只在提交那条路上跑，而且跑在草稿落进宿主的值、对话框开始退场之后：
+	// 装配一轮的视图再也不会重读它传进去的指针，所以提交一次重命名是回调的活，
+	// 不是下一轮构建的活。
 	submitted func()
-	// closed 只跑一趟 面板 came down, whichever way it came down. A。
-	// 宿主 that 保持 a target 旁侧 the open 标志 cleans it up on this。
-	// call: the 关闭 is the kernel's, and a 视图 装配 once would。
-	// never notice the 标志 翻转 on its own。
+	// closed 在面板落下来之后跑一次，无论它是从哪条路落下来的。把目标与 open 标志
+	// 并存着的宿主会在这次调用里把它清掉：关层是内核干的事，装配一轮的视图
+	// 自己永远注意不到那个标志翻了。
 	closed func()
 }
 
-// ask 是a one-line dialog submitting a draft。
+// ask 是一行式对话框，把一份草稿提交出去。
 func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	root = ui.Box()
 	draft := ui.NewSignal(*value)
 	submitOK := func() bool {
-		// Get 而非 than Peek: the check 跟随 on the send 按钮's 禁用。
-		// 说明：attribute, and an attribute re-evaluates only where it follows the。
-		// signals it 读取 — a Peeked 草稿 would 冻结 the 按钮 shut at。
-		// the value the draft had when 对话框 was built。
+		// 用 Get 而不是 Peek：这个判断挂在发送按钮的 Disabled 属性上，而属性只在它
+		// 跟着自己读到的信号重算的地方才重算——拿 Peek 读草稿，按钮就会冻结在
+		// 对话框建好那一刻草稿里的值上。
 		d := strings.TrimSpace(draft.Get())
 		return d != "" && (!a.rename || d != *value)
 	}
@@ -59,9 +56,8 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 		inp := ui.TextInputBase(draft)
 		inp.Label(a.label)
 		if a.rename {
-			// The selection marks the name being renamed, which is 宿主's。
-			// 值 the 草稿 starts from 而非 than whatever a 取消。
-			// 会话 left behind。
+			// 选区标出的是正在重命名的那个名字，也就是草稿起步时宿主的值，
+			// 而不是上一次被取消的会话余下的东西。
 			end := utf8.RuneCountInString(*value)
 			if dot := strings.LastIndex(*value, "."); dot > 0 {
 				end = utf8.RuneCountInString((*value)[:dot])
@@ -90,8 +86,8 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 			})
 		})
 	})
-	// Each opening starts from what 宿主 holds now: the draft is 对话框's。
-	// own, so a 取消 会话 never 泄漏 into the next one。
+	// 每次打开都从宿主此刻拿着的值起步：草稿是对话框自己的，所以一次被取消的
+	// 会话绝不会泄漏到下一次里。
 	ui.Watch(openSig.Get, func(v, _ bool) {
 		if v {
 			draft.Set(*value)

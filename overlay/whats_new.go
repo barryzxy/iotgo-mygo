@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Feature 是one page of a WhatsNew。
+// Feature 是 WhatsNew 的一页。
 type Feature struct{ Icon, Title, Text string }
 
 // WhatsNewOptions 调整 WhatsNew。
@@ -20,7 +20,7 @@ type WhatsNewOptions struct {
 	Back, Next, Done string
 }
 
-// WhatsNew 分页through new features in a modal。
+// WhatsNew 在一顶模态里逐页介绍新功能。
 func WhatsNew(title string, features []Feature, page *int, open *bool, o WhatsNewOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || len(features) == 0 || page == nil || open == nil || !valid(*page, len(features)) {

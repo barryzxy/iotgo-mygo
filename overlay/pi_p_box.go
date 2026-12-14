@@ -14,7 +14,7 @@ type PiPBoxOptions struct {
 	Height float32
 }
 
-// PiPBox 是thrown to a corner, 0 to 3。
+// PiPBox 会被甩进某个拐角，取 0 到 3。
 func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Element {
 	if label == "" || corner == nil || content == nil || !valid(*corner, 4) || !finite(o.Height) || o.Height < 0 {
 		panic(fmt.Sprintf("overlay: PiPBox %q needs a corner 0..3, a finite height and content", label))
@@ -76,9 +76,9 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 			land(to)
 		}
 	}
-	// 宿主's corner and the room's settled size are plain values, so。
-	// 说明：the box is parked on the ui clock rather than in a body that runs。
-	// once. A 拖动 in 拖动 is left alone: the 指针 owns the box then。
+	// 宿主的拐角与房间落定后的尺寸都是普通值，所以这只盒子停在 ui 时钟上，
+	// 而不是写在那只跑一趟的主体里。一次还没落定的拖动不去碰它：那时候指针
+	// 才是盒子的主人。
 	followHost(func() [3]float32 {
 		r := roomFn()
 		return [3]float32{float32(*corner), r.W, r.H}

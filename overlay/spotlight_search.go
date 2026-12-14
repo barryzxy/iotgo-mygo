@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ResultGroup 是titled group of search results。
+// ResultGroup 是一组带标题的搜索结果。
 type ResultGroup struct {
 	Title   string
 	Results []string
@@ -20,7 +20,7 @@ type SpotlightSearchOptions struct {
 	Empty string
 }
 
-// SpotlightSearch 是large centered search with grouped results。
+// SpotlightSearch 是一个居中的大搜索框，结果按分组列出。
 func SpotlightSearch(label string, groups []ResultGroup, chosen *[2]int, open *bool, o SpotlightSearchOptions) ui.Element {
 	if label == "" || len(groups) == 0 || chosen == nil || open == nil {
 		panic(fmt.Sprintf("overlay: SpotlightSearch %q needs groups, a choice and open", label))

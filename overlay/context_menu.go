@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ContextMenu 打开a styled menu where target is right-clicked。
+// ContextMenu 在 target 被右键处打开一份成样式菜单。
 //
 // 开与关都交给 1.0 的菜单底座：右键（Button 1，0.x 的 2 早不是次键了）、菜单键
 // 与 Shift+F10 都从它进来，开在按下处、把焦点交给第一行，Escape 与点外面关，关完

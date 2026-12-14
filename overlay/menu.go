@@ -9,16 +9,15 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MenuItem 是label, Lucide icon, shortcut text, group heading and whether it。
-// can be taken at all. 禁用 保持 the 行 可见: 隐藏。
-// rows 宿主 cannot run would make 菜单 change shape。
-// under the 光标. Such a 行 读取 as 墨迹 on 纸 and takes no click。
+// MenuItem 是一条标签、一个 Lucide 图标、一段快捷键文案、一个分组标题，以及它到底
+// 能不能被取用。禁用是把这一行留着：藏掉宿主跑不动的行，会让菜单在光标底下
+// 改变形状。那样的一行读起来就是纸上的一点墨，本来也不吃点击。
 type MenuItem struct {
 	Label, Icon, Keys, Group string
 	Disabled                 bool
 }
 
-// Menu 是button opening a styled list of items。
+// Menu 是一颗按钮，点开一份成样式的条目列表。
 func Menu(label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 	c := ui.Current()
 	items("Menu", label, list, chosen)

@@ -16,15 +16,15 @@ import (
 // DangerDialogOptions 调整 DangerDialog。
 type DangerDialogOptions struct {
 	Cancel, Confirm string
-	// Confirmed runs as the confirm button is clicked, before 对话框。
-	// closes. 同 ConfirmDialogOptions.Confirmed：OnClick 只有一个槽位。
+	// Confirmed 在用户点下确认那颗钮时运行，跑在对话框收下来之前。
+	// 同 ConfirmDialogOptions.Confirmed：OnClick 只有一个槽位。
 	Confirmed func()
-	// Closed runs when 面板 came down, confirmed or not — the cleanup。
-	// 钩子 for a 宿主 that 保持 a target 旁侧 the open 标志。
+	// Closed 在面板落下来时运行，确认与否都跑——它就是那个宿主的清理
+	// 钩子：它把目标存在了开合标志旁边。
 	Closed func()
 }
 
-// DangerDialog 确认a destructive action in the danger color。
+// DangerDialog 用告警色去确认一个破坏性动作。
 func DangerDialog(title, text string, open *bool, o DangerDialogOptions) (root, confirm ui.Element) {
 	c := ui.Current()
 	if title == "" || open == nil {

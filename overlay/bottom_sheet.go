@@ -16,14 +16,13 @@ type BottomSheetOptions struct {
 	Heights []float32
 }
 
-// BottomSheet 是in-window panel dragged between snap heights, or down to。
-// Close. It is the 桌面/库 path: same process, same window, theme and。
-// Tester stay in one 视图。
+// BottomSheet 是一扇在窗口内的面板，能在几档吸附高度之间拖动，也能一路拖到关闭。
+// 它是「桌面 / 库」这条路径：同一个进程、同一扇窗口，主题与
+// Tester 都留在一个视图里。
 //
-// On 手机, prefer mygo.PresentSheet (a child *mygo.Window with 原生。
-// 说明：detents). PresentSheet is window-level, not a ui.Element, so hosts that need。
-// 说明：a system sheet open a window and call PresentSheet themselves; this package。
-// 说明：does not wrap it。
+// 在手机上请优先用 mygo.PresentSheet（一扇带原生吸附档的子 *mygo.Window）。
+// PresentSheet 是窗口级的东西，不是一个 ui.Element，所以要系统级抽屉的宿主自己开一扇
+// 窗口、自己调 PresentSheet——本包不去封装它。
 func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, content func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

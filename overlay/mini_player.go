@@ -18,7 +18,7 @@ type MiniPlayerOptions struct {
 	Play, Pause string
 }
 
-// MiniPlayer 是floating play bar with progress。
+// MiniPlayer 是一条带进度的悬浮播放条。
 //
 // playing 与 progress 都是宿主的指针：视图只装配一轮，进度条要拿快照就永远停在
 // 首帧那个比例上，挂完后台推的进度就再也上不了屏。

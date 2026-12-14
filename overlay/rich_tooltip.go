@@ -9,11 +9,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RichTooltip 是fading tooltip with title and text。
+// RichTooltip 是一条带标题与正文的淡入提示。
 //
-// 说明：The title may be empty, leaving a one-line tip: what an icon button's。
-// 说明 usually is, with no 标题 repeating the label. Text must。
-// not be 缺失; an 空 tip is a 缺陷 at the call site。
+// 标题可以留空，那就只剩一行提示：icon 按钮的说明通常就是这样，
+// 不必再拿一个标题去重复它的标签。正文不能缺失：一条空提示是调用点
+// 上的缺陷。
 func RichTooltip(anchor ui.Element, title, text string) ui.Element {
 	c := ui.Current()
 	if text == "" {
@@ -32,8 +32,8 @@ func RichTooltip(anchor ui.Element, title, text string) ui.Element {
 	ui.TooltipBase(anchor, tipLabel, func(tip ui.Element) {
 		tip.Style(s.Margin(0, 0, t.Space(1.5), 0)).Style(s.Padding(theme.InsetRow.Pad())).Style(s.Radius(t.Radius)).Style(s.Background(ink)).Style(s.TextColor(paper))
 		if title == "" {
-			// One line takes the room its words need; a 标题 gets a 列。
-			// wide enough for the 说明 to 读取 as one。
+			// 一行提示只占它的字需要的宽度；带标题就开一列，
+			// 宽到足以让说明读成一行。
 			tip.Style(s.MaxWidth(t.Space(80)))
 		} else {
 			tip.Style(s.Width(t.Space(60)))

@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Notice 是one notification。
+// Notice 是一条通知。
 type Notice struct {
 	Title, Text string
 	Unread      bool
 }
 
-// NoticeGroup 是titled group of notices。
+// NoticeGroup 是一组带标题的通知。
 type NoticeGroup struct {
 	Title   string
 	Notices []Notice
@@ -26,11 +26,11 @@ type NoticeGroup struct {
 
 // NotificationPanelOptions 调整 NotificationPanel。
 type NotificationPanelOptions struct {
-	// Empty 显示when there are no notices。
+	// Empty 在一条通知也没有时显示。
 	Empty string
 }
 
-// NotificationPanel 是bell opening grouped notices。
+// NotificationPanel 是一颗铃铛，点开按组分好的通知。
 func NotificationPanel(label string, groups []NoticeGroup, open *bool, o NotificationPanelOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || open == nil {

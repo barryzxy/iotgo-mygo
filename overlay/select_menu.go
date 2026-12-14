@@ -16,7 +16,7 @@ type SelectMenuOptions struct {
 	Placeholder, Search, Empty string
 }
 
-// SelectMenu 是button opening a searchable list of choices。
+// SelectMenu 是一颗按钮，点开一份可搜索的选项列表。
 func SelectMenu(label string, options []string, chosen *int, open *bool, o SelectMenuOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(options) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(options) {

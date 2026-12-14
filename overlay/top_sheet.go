@@ -11,11 +11,11 @@ import (
 
 // TopSheetOptions 调整 TopSheet。
 type TopSheetOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
 }
 
-// TopSheet 是panel dropping from the top。
+// TopSheet 是一块从顶部落下来的面板。
 func TopSheet(title string, open *bool, o TopSheetOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

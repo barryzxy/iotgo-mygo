@@ -73,7 +73,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-// baseline fills Recent with Notify, which 浮层 never 播放。
+// baseline 把 Recent 填成 Notify，而本包的浮层从不播它。
 func baseline() []sound.Cue {
 	for range 32 {
 		sound.Play(sound.Notify)

@@ -10,14 +10,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// fadeOut fades a 遮罩 away as it goes。
+// fadeOut 在退场时把一层蒙版渐隐掉。
 var fadeOut = s.Of(
 	s.Exit(s.Opacity(0)),
 	ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Opacity: true}),
 )
 
-// cover veils 内容 in one cell, disabling it. on is a signal so the 遮罩。
-// follows 宿主's flag after the view has run its single pass。
+// cover 把内容与蒙版叠进同一格，并禁用内容。on 是一支信号，所以视图只跑完
+// 一趟之后，蒙版仍跟着宿主的标志走。
 func cover(root ui.Element, on *ui.Signal[bool], blur float32, content, veil func()) {
 	root.Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
@@ -31,7 +31,7 @@ func cover(root ui.Element, on *ui.Signal[bool], blur float32, content, veil fun
 	})
 }
 
-// card 是a centered panel: icon, title, text, then actions。
+// card 是一块居中的面板：图标、标题、正文，然后是一排动作。
 func card(title, text, glyph string, actions func()) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

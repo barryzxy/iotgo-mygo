@@ -12,7 +12,7 @@ type SlashMenuOptions struct {
 	Empty string
 }
 
-// SlashMenu 弹出icon commands under the caller's field。
+// SlashMenu 在调用方那颗字段下面弹出带图标的命令。
 func SlashMenu(label string, field ui.Element, query func() string, commands []MenuItem, chosen *int, open *bool, o SlashMenuOptions) ui.Element {
 	items("SlashMenu", label, commands, chosen)
 	if open == nil {

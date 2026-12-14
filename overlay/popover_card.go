@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PopoverCard 是arrowed card scaling from its anchor。
+// PopoverCard 是一张带指示箭的卡片，从它的锚点缩放出来。
 func PopoverCard(anchor ui.Element, open *bool, content func()) ui.Element {
 	c := ui.Current()
 	if open == nil || content == nil {

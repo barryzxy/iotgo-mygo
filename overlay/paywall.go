@@ -12,12 +12,12 @@ import (
 // PaywallOptions 调整 Paywall。
 type PaywallOptions struct {
 	Upgrade string
-	// OnUpgrade runs as the user takes the upgrade. 1.0 的 OnClick 是一个槽位，
+	// OnUpgrade 在用户拿下升级时运行。1.0 的 OnClick 是一个槽位，
 	// 宿主再往返回的按钮上挂一个就把它顶掉，所以动作从选项进来。
 	OnUpgrade func()
 }
 
-// Paywall 模糊content under an upgrade card。
+// Paywall 把内容蒙在一张升级卡片下并模糊掉。
 func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrade ui.Element) {
 	c := ui.Current()
 	if title == "" || content == nil {
@@ -26,7 +26,7 @@ func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrad
 	def(&o.Upgrade, "Upgrade")
 	t := ui.Untrack(c.Theme)
 	root = ui.Box()
-	// 说明：A paywall stays shut: only the upgrade path leaves it, so the flag holds。
+	// 付费墙一直关着：只有升级那条路出得去，所以标志按住不放。
 	cover(root, ui.NewSignal(true), t.Space(1), content, func() {
 		card(title, text, "sparkles", func() {
 			upgrade = primary(o.Upgrade, s.Palette.Accent, s.Palette.AccentText)

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// anchor 是a toggle button for a test overlay。
+// anchor 是测试用浮层上的一颗开关按钮。
 func anchor(label string, open *bool) ui.Element {
 	b := ui.ButtonBase().Label(label).Style(style.Width(100), style.Height(32)).Children(func() { ui.Text(label) })
 	b.OnClick(func() {
@@ -103,7 +103,7 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Error("the tip text is not on the tip")
 	}
 	panics(t, "no text", func() { render(func() { RichTooltip(ui.Box(), "x", "") }) })
-	// Most icon buttons have one line to say and no 标题 to put on it。
+	// 多数 icon 按钮只有一句话可说，也没有标题可往上放。
 	plain := newView(t, func() {
 		a := ui.ButtonBase().Label("Fold").Style(style.Width(100), style.Height(32))
 		RichTooltip(a, "", "Fold the list away")
@@ -115,8 +115,8 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Fatalf("a tip with no title did not show: %q", plain.Texts())
 	}
 	if got := find(t, plain, "Fold the list away"); got.H > 2*32 {
-		// 说明：A fixed-width column would wrap this line into several; one line is the。
-		// 整 point of leaving the title out。
+		// 固定宽度的列会把这一行拆成好几行；把标题省掉，要的
+		// 就是一整行这件事。
 		t.Fatalf("a tip with no title is drawn as a column %v tall", got.H)
 	}
 }

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InfoPopover 是"i" button opening a short text。
+// InfoPopover 是一颗 "i" 按钮，点开一段短文本。
 func InfoPopover(label, text string, open *bool) ui.Element {
 	c := ui.Current()
 	if label == "" || text == "" || open == nil {

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TourStep 是one stop of a Tour。
+// TourStep 是一支 Tour 的一站。
 type TourStep struct{ Title, Text string }
 
 // TourOptions 调整 Tour。
@@ -18,7 +18,7 @@ type TourOptions struct {
 	Back, Next, Done string
 }
 
-// 说明：Tour spotlights anchors in turn, a card under each。
+// Tour 逐个把锚点打亮，每个锚点下面放一张卡片。
 func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open *bool, o TourOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(steps) == 0 || len(anchors) != len(steps) || step == nil || open == nil || !valid(*step, len(steps)) {
@@ -65,9 +65,9 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 		ui.Overlay(func() {
 			scrim := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0)).Modal().Role(ui.RoleDialog).Label(label)
 			dim := kit.Shade(0.5)
-			// 说明：A Draw function is handed a painter and runs on its own, so the four。
-			// 说明：animated numbers are peeked there and the scrim is asked to repaint。
-			// 每当 one of them 移动。
+			// Draw 函数拿到一支画师、自己跑自己，所以那四个补间数字
+			// 在那里只取当下值，并请蒙版在它们任意一个
+			// 挪动时重画一轮。
 			ui.Effect(func() {
 				_, _, _, _ = x.Get(), y.Get(), w.Get(), h.Get()
 				scrim.Repaint()

@@ -1,4 +1,4 @@
-// Package overlay 提供对话框、底部表、弹出层与菜单。
+// Package overlay 提供对话框、底部抽屉、弹出层与菜单。
 package overlay
 
 import (
@@ -77,8 +77,8 @@ func onClosed(open *ui.Signal[bool], fn func()) {
 type dialogOpts struct {
 	// Label 为辅助技术命名面板。
 	Label string
-	// Hold 若给出，表示遮罩是否为他人应答：表单仍在输入时保持对话框，
-	// 同 0.x 的 dimmed 标志；Escape、关闭与确认行仍可用。
+	// Hold 若给出，它说遮罩这一次是不是在替人作答：一份答案还在敲的表单要把对话框
+	// 留住，就像 0.x 的 dimmed 标志那样；Escape、关闭按钮与确认那一排照旧能用。
 	Hold func() bool
 	// WidthOf 把面板的封顶宽接成宿主的读数，给了它则 dialog 的 width 作废。
 	// 零读数按主题的顶宽算，与 width 为零时同一条口径。
@@ -88,12 +88,12 @@ type dialogOpts struct {
 	Own bool
 }
 
-// leaving 是对话框 open 标志及最近关闭方式。按遮罩与 Escape
-// 是内核的统一关闭：无应答时底座用 Close 提示并上报宿主。
-// 有应答的按钮用 Choose 标记：自有提示已发声，由调用方决定何时上报。
+// leaving 是对话框的 open 标志，外加它上一次是怎么落下来的。点遮罩与 Escape 是内核
+// 那一个统一的关闭：没有答案回来，所以底座响一声 Close，把面板落下来这件事报给宿主。
+// 真答上了的按钮改用 Choose 标记：它自己的提示音已经响过，何时让宿主听见由调用方定。
 //
-// 0.x 可读内核 Dismissed()，只计按遮罩与按键；1.0 的 dismiss
-// 写同一 open signal 如同按钮，二者据此区分来源。
+// 0.x 能从内核的 Dismissed() 上读出这件事，它只统计了那一次点击与那一次按键；1.0 的
+// dismiss 写的却是与按钮同一支 open signal，于是两者得自己说明各自是谁。
 type leaving struct {
 	*ui.Signal[bool]
 	answered *ui.Signal[bool]
@@ -105,9 +105,10 @@ func (l *leaving) Choose() {
 	l.Set(false)
 }
 
-// dialog 在 open 时用遮罩上的样式面板绘制；各对话框共用底座：
-// 按遮罩、Escape 与按钮都经同一 open signal 关闭，关闭方式决定收拢时的提示。
-// 调用方持有 signal（调色板搜索状态可共用），用 hostOpen 让宿主写入直达面板。
+// dialog 在 open 期间画出一顶压在蒙层上的成样式面板，所有对话框共用这副底座：点遮罩、
+// Escape 与每一颗按钮都经同一支 open signal 收下来，而它是怎么收下来的，决定面板退场时
+// 说什么。调用方自己拿着这支 signal（调色板的搜索状态就骑在同一支上），并用 hostOpen
+// 造出来，好让宿主自己的写入也能直达面板。
 func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts, body func()) *leaving {
 	if open == nil {
 		panic("overlay: nil open state")
@@ -304,7 +305,7 @@ func entries(items []MenuItem, on func() int, pick func(i int)) {
 	})
 }
 
-// items 检查 menu items and a chosen index or -1。
+// items 校验菜单条目与被选中的下标，没有选中时那个下标是 -1。
 func items(component, label string, list []MenuItem, chosen *int) {
 	if label == "" || len(list) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(list) {
 		panic(fmt.Sprintf("overlay: %s %q needs items and a choice or -1", component, label))

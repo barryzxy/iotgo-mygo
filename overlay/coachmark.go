@@ -16,7 +16,7 @@ type CoachmarkOptions struct {
 	GotIt string
 }
 
-// Coachmark 是one tip at a pulsing anchor。
+// Coachmark 在一颗脉动的锚点旁放一条提示。
 func Coachmark(anchor ui.Element, title, text string, open *bool, o CoachmarkOptions) ui.Element {
 	if title == "" || open == nil {
 		panic(fmt.Sprintf("overlay: Coachmark %q needs open", title))

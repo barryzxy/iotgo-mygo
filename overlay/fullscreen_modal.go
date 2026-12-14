@@ -11,11 +11,11 @@ import (
 
 // FullscreenModalOptions 调整 FullscreenModal。
 type FullscreenModalOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
 }
 
-// FullscreenModal 填充the window and slides up。
+// FullscreenModal 铺满整个窗口并往上滑入。
 func FullscreenModal(title string, open *bool, o FullscreenModalOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {

@@ -7,16 +7,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// themedTrigger 是a caller-built trigger with a visible area to click。
+// themedTrigger 是调用方自己构建的触发钮，带着一块看得见的可点区域。
 func themedTrigger() ui.Element {
 	return ui.ButtonBase().Label("Theme").Style(style.Width(100), style.Height(32)).Children(func() {
 		ui.Text("Theme")
 	})
 }
 
-// 说明：TestMenuStateKeepsTheMenuOpenAcrossARebuild: open flags inside a Dynamic。
-// remount vanish on rebuild; a host-held MenuState keeps 菜单 up, and a。
-// pick still reaches 宿主。
+// TestMenuStateKeepsTheMenuOpenAcrossARebuild：开合标志若写在 Dynamic 的重挂里，
+// 会在重画时消失；由宿主拿着的 MenuState 能把菜单留住，而点中
+// 的那一项照样送得到宿主。
 func TestMenuStateKeepsTheMenuOpenAcrossARebuild(t *testing.T) {
 	list := []MenuItem{{Label: "System"}, {Label: "Light"}, {Label: "Dark"}}
 	gen := ui.NewSignal(0)
@@ -49,8 +49,8 @@ func TestMenuStateKeepsTheMenuOpenAcrossARebuild(t *testing.T) {
 	}
 }
 
-// 说明：TestMenuStateSkipsStaleRows covers a host whose active row left the list: the。
-// 菜单 ticks nothing 而非 than panicking on an 索引 the 列表 no longer has。
+// TestMenuStateSkipsStaleRows 盖的是打勾行已经离开列表的那种宿主：菜单什么都不
+// 打勾，而不是拿一个列表已经没有的下标去 panic。
 func TestMenuStateSkipsStaleRows(t *testing.T) {
 	var st MenuState
 	tt := newView(t, func() {

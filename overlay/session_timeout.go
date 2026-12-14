@@ -16,18 +16,17 @@ import (
 // SessionTimeoutOptions 调整 SessionTimeout。
 type SessionTimeoutOptions struct {
 	Title, Stay, Leave string
-	// Text takes the 秒 left。
+	// Text 拿到还剩的秒数。
 	Text string
-	// OnStay runs as the user stays, OnLeave as they sign out, before 面板。
-	// closes. 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，
+	// OnStay 在用户留下时运行，OnLeave 在用户退出时运行，都跑在面板收下来之前。
+	// 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，
 	// 所以动作从选项进来，和 ConfirmDialog.Confirmed 一致。
 	OnStay, OnLeave func()
 }
 
-// SessionTimeout counts down to deadline; it closes itself at zero. 宿主。
-// keeps the deadline, and an extended session is a new one: 视图只跑一趟,
-// so it reads 宿主's *time.Time through a signal and a moved deadline is。
-// heard while 面板 is still up。
+// SessionTimeout 往 deadline 倒计时，归零时自己收下来。期限由宿主拿着，而一次
+// 延长的会话就是一个新的期限：视图只跑一趟，所以它经一支信号去读宿主的
+// *time.Time，于是期限挪动这件事在面板还开着的时候就能听见。
 func SessionTimeout(deadline *time.Time, open *bool, o SessionTimeoutOptions) (root, stay, leave ui.Element) {
 	c := ui.Current()
 	if deadline == nil || deadline.IsZero() || open == nil {
@@ -138,7 +137,7 @@ func SessionTimeout(deadline *time.Time, open *bool, o SessionTimeoutOptions) (r
 			ring()
 		}
 	})
-	// 留下来的两条按钮各报一次（见 shut），dim 与 Escape 由底座报。
+	// 留下来的两条按钮各报一次（见 shut），蒙层与 Escape 由底座报。
 	moved(openSig.Signal, "SessionTimeout", func() { sound.Play(sound.Warning) }, nil)
 	return root, stay, leave
 }

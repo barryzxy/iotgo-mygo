@@ -8,14 +8,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// formatTrigger 是a caller-built trigger with a visible area to click。
+// formatTrigger 是调用方自己构建的触发钮，带着一块看得见的可点区域。
 func formatTrigger() ui.Element {
 	return ui.ButtonBase().Label("Format").Style(style.Width(100), style.Height(32)).Children(func() {
 		ui.Text("Format")
 	})
 }
 
-// TestAnchorMenu drives a 调用方构建 trigger, lists groups and cues a choice。
+// TestAnchorMenu 驱动一颗调用方构建的触发钮，列出分组并让选中播一声提示。
 func TestAnchorMenu(t *testing.T) {
 	list := []MenuItem{
 		{Label: "Bold", Icon: "bold", Group: "Text"},
@@ -43,7 +43,7 @@ func TestAnchorMenu(t *testing.T) {
 	cues(t, before, sound.Open, sound.Select)
 }
 
-// 说明：TestAnchorMenuChecks covers the panic contract hosts must respect。
+// TestAnchorMenuChecks 盖的是宿主必须遵守的那份 panic 契约。
 func TestAnchorMenuChecks(t *testing.T) {
 	open, chosen := false, -1
 	panics(t, "no items", func() {

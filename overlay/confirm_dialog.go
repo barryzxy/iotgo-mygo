@@ -13,13 +13,13 @@ import (
 // ConfirmDialogOptions 调整 ConfirmDialog。
 type ConfirmDialogOptions struct {
 	Cancel, Confirm string
-	// Confirmed runs as the confirm button is clicked, before 对话框。
-	// closes. 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，
+	// Confirmed 在用户点下确认那颗钮时运行，跑在对话框收下来之前。
+	// 1.0 的 OnClick 是一个槽位，宿主再往返回的按钮上挂一个就把它顶掉，
 	// 所以动作从选项进来，和 ModalOptions.Confirmed 一致。
 	Confirmed func()
 }
 
-// ConfirmDialog 请求with a title, text, Cancel and Confirm。
+// ConfirmDialog 拿标题、正文、Cancel 与 Confirm 去请用户定夺。
 func ConfirmDialog(title, text string, open *bool, o ConfirmDialogOptions) (root, confirm ui.Element) {
 	c := ui.Current()
 	if title == "" || open == nil {

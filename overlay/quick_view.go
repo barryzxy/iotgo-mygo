@@ -11,11 +11,11 @@ import (
 
 // QuickViewOptions 调整 QuickView。
 type QuickViewOptions struct {
-	// Close 是 close button 的文案。
+	// Close 是那颗关闭按钮的文案。
 	Close string
 }
 
-// QuickView 是preview card scaling up over its anchor。
+// QuickView 是一张预览卡片，从它的锚点往上放大。
 func QuickView(anchor ui.Element, title string, open *bool, o QuickViewOptions, content func()) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil || content == nil {
