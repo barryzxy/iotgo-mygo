@@ -204,6 +204,46 @@ func TestNotification(t *testing.T) {
 	cues(t, before, sound.Tap)
 }
 
+// 读过一遍，右上角那颗点得灭。*opened 原先没镜像，小红点、背景与字重读的都是
+// 装配那一眼的值——点了像没点，宿主在外面标未读也不会亮回来。
+func TestNotificationDotFollowsHost(t *testing.T) {
+	th := ui.LightTheme()
+	opened := false
+	notice := Notice{ID: "n1", Text: "New reply", Time: "now"}
+	tt := ui.NewTester(padded(func() { Notification(notice, &opened) }), 500, 180)
+	settles(t, tt)
+	r, ok := tt.Find("New reply")
+	if !ok {
+		t.Fatal("找不到通知那一行")
+	}
+	// 只数行首右侧那一段：左上角的 icon 块也抹着强调色，整张图比会被它干扰。
+	lit := func() int {
+		n := 0
+		for x := int(r.X+r.W) - 28; x < int(r.X+r.W)-4; x++ {
+			for y := int(r.Y) + 4; y < int(r.Y+r.H)-4; y++ {
+				if p := tt.Image().RGBAAt(x, y); p.R == th.Accent.R && p.G == th.Accent.G && p.B == th.Accent.B {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if lit() == 0 {
+		t.Fatal("未读时就没画上小红点，这一发测不出东西")
+	}
+	click(t, tt, "New reply")
+	tt.Advance(time.Second)
+	if lit() != 0 {
+		t.Errorf("点开之后小红点还亮着（%d 像素）", lit())
+	}
+	opened = false
+	tt.Advance(time.Second)
+	if lit() == 0 {
+		t.Errorf("宿主把 *opened 改回未读，小红点没亮回来")
+	}
+	quietIn(t, tt, "notification.go")
+}
+
 func TestNotificationSettings(t *testing.T) {
 	settings := []NotificationSetting{{Event: "Replies", Email: true}}
 	tt := ui.NewTester(padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)

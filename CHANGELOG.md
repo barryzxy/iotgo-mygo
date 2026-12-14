@@ -206,6 +206,15 @@
 
 ### 修复
 
+- **`project` / `mail` / `data` 把四处的宿主指针镜像成了信号**：`TaskRow` 的勾选态、
+  `Notification` 的已读态、`ExportMenu` 与 `RowActions` 的开合态，原先都直接在样式读数里
+  写 `*done` / `*opened` / `*open`——视图只装配一轮，读数里一个信号都没有，于是勾了不亮、
+  点不灭，弹层开着按钮还报收起（无障碍树的 `Checked` / `Expanded` 停在装配那一眼，读屏软件
+  听得出菜单没开）。现在各经 `kit.MirrorPtr` 或本包的 `host` 接一手：件内点击写信号的（`data` 的两颗），
+  值顺着 `Watch` 落回宿主指针；件内仍写宿主指针的（`TaskRow`、`Notification`），由轮询接回信号，
+  两条路都是宿主在外面改指针也能跟上。`TaskRow` 的勾形从装配期的 `if` 改进了 `ui.DynamicOn`，
+  删除线与 `Notification` 的字重则并进样式读数；`data.menu` 改为收调用方镜像好的那一路信号，
+  没有在同件里再造第二份轮询。对外签名不变。
 - **`overlay` 四件把宿主状态接进了信号**：`BottomSheet` 的档位改由 `hostInt` 镜像（原先
   `ui.Watch` 直读宿主的 `*snap`，读数里没信号，门关着时在外面改档位、下次开门仍停在旧档；
   顺带删掉那个只写不读的 `lastSnap`）；`Suggest` 把宿主交来的 `query` 先经 `kit.Mirror` 再接进
@@ -331,6 +340,12 @@
 
 ### 测试与守卫
 
+- **`project` / `mail` / `data` 各加一条按文件守的 `quietIn(t, tt, file)`**：这三个包里还有若干件
+  没把宿主状态接进信号，整包的 `quiet` 一铺就会红成噪音，所以先只钉刚修好的那一处文件。
+  配套的 `TestTaskRowCheckFollowsHost`、`TestNotificationDotFollowsHost`、
+  `TestExportMenuExpandedFollowsOpen`、`TestRowActionsExpandedFollowsOpen` 都是摘掉镜像就红的行为
+  测试——前两条数主题色像素与字重，后两条比 `AccessByRole` 里的 `Expanded`（弹层开了而按钮仍报
+  收起，正是旧代码的错）。`Checked()` 读不了 `.Expanded()`，只能走无障碍树。
 - **修好 `examples/demo/TestAutoRenderIsQuiet` 的空转守卫**：`ours` 原先拿模块路径
   `github.com/barryzxy/iotgo-mygo/` 当前缀比，而 Tester 报的是编译期的绝对源文件路径
   （`Z:/…/iotgo-mygo/overlay/x.go:47`），两边永不相交，「装配体里读到不跟的信号」与

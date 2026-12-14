@@ -28,18 +28,21 @@ func ExportMenu(label string, exports []Export, chosen *int, open *bool) ui.Elem
 	}
 	unique("ExportMenu", label, names)
 	t := ui.Untrack(c.Theme)
+	// 开合先镜像成信号，再同时交给按钮的读数与 menu：原先 `.Expanded(*open)` 与底色里的
+	// `*open || bHot.Get()` 读的都是装配那一眼的值，短路还会把 hover 那一半也带下水。
+	openSig := host(open)
 	root := ui.Box().Style(s.NoShrink(true))
 	root.Children(func() {
 		b := kit.Press(ui.ButtonBase().Label(label).Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Border))).Expanded(*open)
+			Border))).Expanded(openSig.Get)
 		bHot := kit.
 			Hover(b)
 
-		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(*open || bHot.Get())) }, ui.Snappy).Get)).Children(func() {
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(openSig.Get() || bHot.Get())) }, ui.Snappy).Get)).Children(func() {
 			ui.Icon(icon.Must("download")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(label)
 		})
-		menu(root, b, "ExportMenu", label, actions, open, func(i int) {
+		menu(root, b, "ExportMenu", label, actions, openSig, func(i int) {
 			*chosen = i
 			c.WriteClipboard(exports[i].Data)
 			sound.Play(sound.Pop)

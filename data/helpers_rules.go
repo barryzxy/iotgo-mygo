@@ -176,10 +176,15 @@ var settle = ui.Snappy
 // triggerb.下actions的菜单toggles、panel打开是主持人的flag；
 // popover owns dismissals，因此从外部或从外部close
 // 通过相同信号，Escape heard button writes.
-func menu(root, b ui.Element, component, label string, actions []Action, open *bool, pick func(i int)) {
+//
+// shown 是调用方用 host(open) 镜像好的那一路信号，不在这里再造一份：件里的底色
+// 读数与 PopoverBase 必须读同一个源，否则弹层开了、按钮的亮态还跟着旧值。
+func menu(root, b ui.Element, component, label string, actions []Action, shown *ui.Signal[bool], pick func(i int)) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	shown := host(open)
+	if shown == nil {
+		panic("data: menu needs the mirrored open state")
+	}
 	kit.TrackOpen(shown)
 	ui.Watch(shown.Get, func(v, was bool) {
 		if was && !v {
@@ -188,13 +193,14 @@ func menu(root, b ui.Element, component, label string, actions []Action, open *b
 		}
 	})
 	b.OnClick(func() {
-		*open = !*open
-		shown.Set(*open)
+		// 写信号而不是写指针：host 的 Watch 会把值落回宿主的 *open，两边始终同一个数。
+		next := !shown.Peek()
+		shown.Set(next)
 		root.SetChanged()
-		if *open {
+		if next {
 			sound.Play(sound.Open)
 		}
-		kit.Log(component, "toggled", "open", *open)
+		kit.Log(component, "toggled", "open", next)
 	})
 	ui.PopoverBase(b, shown, func(panel ui.Element) {
 		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)
@@ -210,7 +216,6 @@ func menu(root, b ui.Element, component, label string, actions []Action, open *b
 					ui.Text(a.Label)
 				})
 				item.OnClick(func() {
-					*open = false
 					shown.Set(false)
 					root.SetChanged()
 					pick(i)

@@ -49,6 +49,46 @@ func TestTaskRow(t *testing.T) {
 	cues(t, before, sound.Toggle)
 }
 
+// 点了勾选，这一行才认得自己变了。*done 原先没镜像，样式与勾形读的都是装配那一眼的
+// 值，翻了也像没翻；宿主绕过点击自己改 *done（批量归档）时同样不该掉下。
+func TestTaskRowCheckFollowsHost(t *testing.T) {
+	th := ui.LightTheme()
+	done := false
+	tt := ui.NewTester(padded(func() { TaskRow(testTask(), &done) }), 500, 180)
+	settles(t, tt)
+	r, ok := tt.Find("Ship UI")
+	if !ok {
+		t.Fatal("找不到勾选圆那一颗")
+	}
+	// 格子里涂了多少 Success：没勾上该是 0，勾上该是一小片。样式读数里没有信号的话，
+	// 这一片永远涂不上去。
+	lit := func() int {
+		n := 0
+		for x := int(r.X) + 2; x < int(r.X+r.W)-2; x++ {
+			for y := int(r.Y) + 2; y < int(r.Y+r.H)-2; y++ {
+				if p := tt.Image().RGBAAt(x, y); p.R == th.Success.R && p.G == th.Success.G && p.B == th.Success.B {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if lit() != 0 || tt.Checked("Ship UI") {
+		t.Fatalf("未勾选就有成功色或已选态: lit %d, checked %v", lit(), tt.Checked("Ship UI"))
+	}
+	click(t, tt, "Ship UI")
+	tt.Advance(time.Second)
+	if !tt.Checked("Ship UI") || lit() == 0 {
+		t.Errorf("勾选后 checked=%v, 成功色像素 %d", tt.Checked("Ship UI"), lit())
+	}
+	done = false
+	tt.Advance(time.Second)
+	if tt.Checked("Ship UI") || lit() != 0 {
+		t.Errorf("宿主把 *done 改回去了，这一行还停在勾选态：checked=%v, 成功色 %d", tt.Checked("Ship UI"), lit())
+	}
+	quietIn(t, tt, "task_row.go")
+}
+
 func TestSubtasks(t *testing.T) {
 	items := []Subtask{{Title: "One"}}
 	tt := ui.NewTester(padded(func() { Subtasks(&items, SubtasksOptions{}) }), 500, 220)

@@ -149,3 +149,61 @@ func TestRowActionsOpenByCallerIsSilent(t *testing.T) {
 	tt.Frame()
 	cues(t, before)
 }
+
+// 弹层开了，按钮得知道自己开着：*open 原先没镜像，Expanded 与底色读的是装配那一眼的
+// false——菜单画出来了，无障碍树里的按钮仍是收起的，宿主在外面关它也不动。
+func TestExportMenuExpandedFollowsOpen(t *testing.T) {
+	chosen, open := -1, false
+	tt := ui.NewTester(func() {
+		ExportMenu("Export", []Export{{"CSV", "a,b"}, {"JSON", `["a","b"]`}}, &chosen, &open)
+	}, 500, 400)
+	settles(t, tt, "export")
+	info, ok := tt.AccessByRole(ui.RoleButton, "Export")
+	if !ok {
+		t.Fatal("没有 Export 按钮")
+	}
+	if info.Expanded {
+		t.Fatal("没点开就报了展开")
+	}
+	click(t, tt, "Export")
+	settles(t, tt, "open")
+	if info, _ := tt.AccessByRole(ui.RoleButton, "Export"); !info.Expanded {
+		t.Error("弹层开了，按钮仍报收起")
+	}
+	// 宿主自己在外面收起（快捷键、别处点了一下），镜像是双向的， Expanded 要跟着灭。
+	open = false
+	tt.Advance(2 * time.Second)
+	if info, _ := tt.AccessByRole(ui.RoleButton, "Export"); info.Expanded {
+		t.Error("宿主已收起，按钮仍报展开")
+	}
+	quietIn(t, tt, "export_menu.go")
+	quietIn(t, tt, "helpers_rules.go")
+}
+
+// 同一处坑在「…」按钮上：密集表格的行菜单靠展开态告诉读屏软件菜单在不在，
+// 开合不进信号就永远停在装配那一眼。
+func TestRowActionsExpandedFollowsOpen(t *testing.T) {
+	chosen, open := -1, false
+	tt := ui.NewTester(func() {
+		RowActions("More actions", []Action{{"Edit", "pencil"}, {"Delete", "trash-2"}}, &chosen, &open)
+	}, 500, 400)
+	settles(t, tt, "row actions")
+	if info, _ := tt.AccessByRole(ui.RoleButton, "More actions"); info.Expanded {
+		t.Fatal("没点开就报了展开")
+	}
+	click(t, tt, "More actions")
+	settles(t, tt, "open")
+	if info, _ := tt.AccessByRole(ui.RoleButton, "More actions"); !info.Expanded {
+		t.Error("弹层开了，按钮仍报收起")
+	}
+	click(t, tt, "Delete")
+	settles(t, tt, "closed")
+	if chosen != 1 {
+		t.Errorf("chosen %d", chosen)
+	}
+	if info, _ := tt.AccessByRole(ui.RoleButton, "More actions"); info.Expanded {
+		t.Error("选定之后菜单关了，按钮仍报展开")
+	}
+	quietIn(t, tt, "row_actions.go")
+	quietIn(t, tt, "helpers_rules.go")
+}

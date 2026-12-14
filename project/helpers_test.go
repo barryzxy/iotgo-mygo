@@ -2,6 +2,7 @@ package project
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -60,4 +61,17 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func testTask() Task {
 	return Task{ID: "T-1", Title: "Ship UI", Assignee: "Ana", Due: "Friday", Labels: []string{"UI"}}
+}
+
+// quietIn 只盯一个文件的巡检报告。本包还有好些件没把宿主状态接进信号，
+// 整包的 quiet 会红成噪音；把刚修好的那一处先钉住，别的按包排期再铺。
+func quietIn(t *testing.T, tt *ui.Tester, file string) {
+	t.Helper()
+	for _, got := range [][]string{tt.Untracked(), tt.StaticEffects(), tt.OwnedWrites()} {
+		for _, at := range got {
+			if strings.Contains(at, file) {
+				t.Errorf("%s 仍有巡检报告：%s", file, at)
+			}
+		}
+	}
 }
