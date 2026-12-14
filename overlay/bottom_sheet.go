@@ -42,11 +42,14 @@ func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, cont
 	top := hs[len(hs)-1]
 	root := ui.Box()
 	openSig := hostOpen(root, open)
+	// 档位镜像成信号：直接 Watch 宿主的 *snap 就读不到任何信号——那是个普通整数，
+	// Watch 登记那一趟跑完就再不复发，宿主在外面把档位改了，格子根本听不见。走 hostInt
+	// 与 lightbox、step_dialog 同一口径：轮询把宿主的写接进来，信号变了再落回指针。
+	snapSig := hostInt(root, snap)
 	drag := ui.NewSignal(ui.Point{Y: top - hs[*snap]})
-	lastSnap := ui.NewSignal(*snap)
-	ui.Watch(func() int { return *snap }, func(v, prev int) {
-		if v != prev || !openSig.Get() {
-			lastSnap.Set(v)
+	ui.Watch(snapSig.Get, func(v, prev int) {
+		// 门关着时也算「得归位」：宿主在门后换了档位，下次开门要停在新档上。
+		if v != prev || !openSig.Peek() {
 			drag.Set(ui.Point{Y: top - hs[v]})
 		}
 	})
@@ -65,7 +68,7 @@ func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, cont
 	}
 	settle := func(to int) {
 		*snap = to
-		lastSnap.Set(to)
+		snapSig.Set(to)
 		drag.Set(ui.Point{Y: top - hs[to]})
 		root.SetChanged()
 		sound.Play(sound.Swipe)

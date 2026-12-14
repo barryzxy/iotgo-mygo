@@ -1639,7 +1639,7 @@ var comps = []comp{
 	{"overlay", "LockOverlay", "title string; locked *bool; o LockOverlayOptions; content func()", "LockOverlay 模糊content under a locked panel until unlocked。", overlay.LockOverlay},
 	{"overlay", "MentionMenu", "label string; field ui.Element; query func() string; people []string; chosen *int; open *bool; o MentionMenuOptions", "MentionMenu 弹出people matching the query binding under the caller's field。", overlay.MentionMenu},
 	{"overlay", "Menu", "label string; list []MenuItem; chosen *int; open *bool", "Menu 是button opening a styled list of items。", overlay.Menu},
-	{"overlay", "MiniPlayer", "title string; artist string; playing *bool; progress float32; o MiniPlayerOptions", "MiniPlayer 是floating play bar with progress。", overlay.MiniPlayer},
+	{"overlay", "MiniPlayer", "title string; artist string; playing *bool; progress *float32; o MiniPlayerOptions", "MiniPlayer 是floating play bar with progress。", overlay.MiniPlayer},
 	{"overlay", "Modal", "title string; open *bool; o ModalOptions; content func()", "Modal 是titled dialog scaling in over a dim。", overlay.Modal},
 	{"overlay", "NotificationPanel", "label string; groups []NoticeGroup; open *bool; o NotificationPanelOptions", "NotificationPanel 是bell opening grouped notices。", overlay.NotificationPanel},
 	{"overlay", "Paywall", "title string; text string; o PaywallOptions; content func()", "Paywall 模糊content under an upgrade card。", overlay.Paywall},

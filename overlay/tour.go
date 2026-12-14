@@ -54,7 +54,9 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 		pad := t.Space(2)
 		target := func() ui.Element { return anchors[stepSig.Get()] }
 		bounds := func() ui.Rect { return target().Bounds() }
-		r := bounds()
+		// 这一眼要的只是开门那一刻的摆位，所以明说「就读一次」：下面那四个 AnimateTo
+		// 各自把 bounds 包在绑定里，那才是会跟着步数动的读数。
+		r := ui.Untrack(bounds)
 		used := []float32{r.X, r.Y, r.W, r.H}
 		x := ui.AnimateTo(func() float32 { return bounds().X - pad }, ui.Snappy)
 		y := ui.AnimateTo(func() float32 { return bounds().Y - pad }, ui.Snappy)

@@ -59,7 +59,11 @@ func suggest(root, field ui.Element, label string, query func() string, n int, n
 	openSig := hostOpen(root, open)
 	st := newSearchState(openSig, query)
 	if query != nil {
-		ui.Watch(query, func(v, _ string) {
+		// 宿主交来的 query 未必是绑定：它常常就是「回来读我那个字段」。视图只装配
+		// 一轮，直接 Watch 它，读数里一个信号都没有，登记那一趟跑完就再不复发——字段里
+		// 后续敲进的字再也传不进列表。先经 kit.Mirror 每 tick 现问一次，再接进状态。
+		seen := kit.Mirror(query)
+		ui.Watch(seen.Get, func(v, _ string) {
 			if v != st.q.Peek() {
 				st.q.Set(v)
 			}

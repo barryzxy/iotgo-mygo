@@ -108,7 +108,7 @@ MentionMenu 弹出people matching the query binding under the caller's field。
 
 Menu 是button opening a styled list of items。
 
-### `MiniPlayer(title string; artist string; playing *bool; progress float32; o MiniPlayerOptions) ui.Element`
+### `MiniPlayer(title string; artist string; playing *bool; progress *float32; o MiniPlayerOptions) ui.Element`
 
 MiniPlayer 是floating play bar with progress。
 

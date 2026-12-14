@@ -19,9 +19,12 @@ type MiniPlayerOptions struct {
 }
 
 // MiniPlayer 是floating play bar with progress。
-func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPlayerOptions) ui.Element {
+//
+// playing 与 progress 都是宿主的指针：视图只装配一轮，进度条要拿快照就永远停在
+// 首帧那个比例上，挂完后台推的进度就再也上不了屏。
+func MiniPlayer(title, artist string, playing *bool, progress *float32, o MiniPlayerOptions) ui.Element {
 	c := ui.Current()
-	if title == "" || playing == nil || math.IsNaN(float64(progress)) || progress < 0 || progress > 1 {
+	if title == "" || playing == nil || progress == nil || math.IsNaN(float64(*progress)) || *progress < 0 || *progress > 1 {
 		panic(fmt.Sprintf("overlay: MiniPlayer %q needs playing and progress in 0..1", title))
 	}
 	def(&o.Play, "Play")
@@ -74,7 +77,11 @@ func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPla
 			})
 		})
 		ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.5)), s.Background(s.Palette.Border)).Children(func() {
-			prog := ui.AnimateTo(func() float32 { return progress }, ui.Smooth)
+			// 进度跟宿主的 *progress 走，与 playing 同一个办法：先进信号（宿主自己推的
+			// 新进度由轮询接回来），再交给 AnimateTo。读数里没信号的话，动画在登记那一趟
+			// 就定住了，条子永远停在装配时那一比例。越界夹一下：宿主事后写得再野也不跳格。
+			shown := hostValue(progress)
+			prog := ui.AnimateTo(func() float32 { return min(max(shown.Get(), 0), 1) }, ui.Smooth)
 			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Border)).Children(func() {
 				ui.Box().Style(s.Height(s.Fill), s.Background(s.Palette.Accent), s.ScaleX(prog.Get), s.Origin(0, 0.5))
 			})

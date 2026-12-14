@@ -71,9 +71,9 @@ func TestActionSheet(t *testing.T) {
 
 func TestMiniPlayer(t *testing.T) {
 	th := ui.LightTheme()
-	playing, changed := false, 0
+	playing, progress, changed := false, float32(0.5), 0
 	tt := ui.NewTester(func() {
-		MiniPlayer("Song", "Band", &playing, 0.5, MiniPlayerOptions{}).OnChange(func() { changed++ })
+		MiniPlayer("Song", "Band", &playing, &progress, MiniPlayerOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	if !tt.FrameRequested() {
 		t.Fatal("no slide up")
@@ -97,7 +97,37 @@ func TestMiniPlayer(t *testing.T) {
 		t.Errorf("toggle twice: playing %v, changed %d", playing, changed)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
-	panics(t, "progress 2", func() { render(func() { p := false; MiniPlayer("x", "", &p, 2, MiniPlayerOptions{}) }) })
+	panics(t, "progress 2", func() {
+		render(func() { p := false; q := float32(2); MiniPlayer("x", "", &p, &q, MiniPlayerOptions{}) })
+	})
+}
+
+// 宿主把进度往后推，条子得跟着长。progress 原先是个普通数，动画的读数里一个信号
+// 都没有，登记那一趟就定住了——后台把歌放到九成，屏上仍是装配那一刻的比例。
+func TestMiniPlayerProgressFollowsHost(t *testing.T) {
+	th := ui.LightTheme()
+	playing, progress := false, float32(0.1)
+	tt := ui.NewTester(func() {
+		MiniPlayer("Song", "Band", &playing, &progress, MiniPlayerOptions{})
+	}, 400, 200)
+	settles(t, tt, "player")
+	r := find(t, tt, "Song")
+	lit := func() int {
+		n, y := 0, int(r.Y+r.H)-2
+		for x := int(r.X) + 8; x < int(r.X+r.W)-8; x++ {
+			if p := tt.Image().RGBAAt(x, y); p.R == th.Accent.R && p.G == th.Accent.G && p.B == th.Accent.B {
+				n++
+			}
+		}
+		return n
+	}
+	before := lit()
+	progress = 0.9
+	tt.Advance(2 * time.Second)
+	after := lit()
+	if after <= before+after/5 {
+		t.Errorf("推进到九成后亮着的像素从 %d 变到 %d：条子没跟宿主的新进度", before, after)
+	}
 }
 
 func TestFloatingPanel(t *testing.T) {
