@@ -248,7 +248,7 @@ WhatsNew 分页through new features in a modal。
 
 ### `type MiniPlayerOptions { Play, Pause string }`
 
-### `type ModalOptions { Close string (Close 是 close button 的文案。); Width float32 (Width 是the panel's cap；the theme's when zero。); Confirm string (Confirm labels 对话框's action button。); Danger bool (Danger 绘制that button in the danger tone。); Confirmed func() (Confirmed 运行when that button closes the dialog。); Footer func() (Footer 替换the default button row。); KeepOpen bool (KeepOpen holds 对话框 up when a click on the dim would put it。); Closed func() (Closed runs when 面板 came down, by any of the ways down. A。) }`
+### `type ModalOptions { Close string (Close 是 close button 的文案。); Width float32 (Width 是the panel's cap；the theme's when zero。); WidthOf func() float32 (WidthOf 把这一顶宽接成宿主的读数：面板样式跟着它读的信号走，所以拖角缩放); Confirm string (Confirm labels 对话框's action button。); Danger bool (Danger 绘制that button in the danger tone。); Confirmed func() (Confirmed 运行when that button closes the dialog。); Footer func() (Footer 替换the default button row。); KeepOpen bool (KeepOpen holds 对话框 up when a click on the dim would put it。); Closed func() (Closed runs when 面板 came down, by any of the ways down. A。) }`
 
 ### `type Notice { Title, Text string; Unread bool }`
 

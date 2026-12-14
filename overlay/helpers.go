@@ -80,6 +80,9 @@ type dialogOpts struct {
 	// Hold 若给出，表示遮罩是否为他人应答：表单仍在输入时保持对话框，
 	// 同 0.x 的 dimmed 标志；Escape、关闭与确认行仍可用。
 	Hold func() bool
+	// WidthOf 把面板的封顶宽接成宿主的读数，给了它则 dialog 的 width 作废。
+	// 零读数按主题的顶宽算，与 width 为零时同一条口径。
+	WidthOf func() float32
 	// Own 表示调用方自行发声并上报面板关闭，如 Modal 与
 	// ShortcutSheet，底座把关闭交给它处理。
 	Own bool
@@ -127,7 +130,17 @@ func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts,
 			open.Set(false)
 		})
 		kit.Arrive(backdrop.Style(s.Background(kit.Shade(0.4))), s.Transform{}, 0)
-		panel.Style(s.Width(s.Fill)).Style(s.MaxWidth(width)).Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
+		panel.Style(s.Width(s.Fill))
+		// 封顶宽要么钉死要么绑读数，两条各写一次：s.MaxWidth 是泛型，参数约束
+		// LengthValue 是个 union 接口，只能由调用点的具体类型推出来，接不住一个
+		// 声明成 LengthValue 的变量。绑 func() float32 时样式自己跟着那格信号走，
+		// 于是拖角缩放这类要连着改宽度的不必把整扇拆了重装——拆装会重放 Arrive。
+		if o.WidthOf != nil {
+			panel.Style(s.MaxWidth(o.WidthOf))
+		} else {
+			panel.Style(s.MaxWidth(width))
+		}
+		panel.Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
 		if o.Label != "" {
 			panel.Label(o.Label)
 		}

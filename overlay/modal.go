@@ -14,6 +14,10 @@ type ModalOptions struct {
 	Close string
 	// Width 是the panel's cap；the theme's when zero。
 	Width float32
+	// WidthOf 把这一顶宽接成宿主的读数：面板样式跟着它读的信号走，所以拖角缩放
+	// 面板这类要连着改宽度的不必把整扇拆了重装（拆了会重放入场动画）。给了它则
+	// Width 作废，零值照样按主题的顶宽算。
+	WidthOf func() float32
 	// Confirm labels 对话框's action button。
 	Confirm string
 	// Danger 绘制that button in the danger tone。
@@ -47,11 +51,25 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 	if width == 0 {
 		width = t.Space(110)
 	}
+	// 封顶宽交给底座去绑：读数原样递下去，面板样式就跟着它读的信号走。宿主报零
+	// 时回到主题的顶宽，与 Width 为零同一条口径（底座分不清零是「没给」还是「算出来」）。
+	var widthOf func() float32
+	if o.WidthOf != nil {
+		read := o.WidthOf
+		cap := t.Space(110)
+		widthOf = func() float32 {
+			if v := read(); v != 0 {
+				return v
+			}
+			return cap
+		}
+	}
 	root := ui.Box()
 	var openSig *leaving
 	openSig = dialog(root, hostOpen(root, open), width, dialogOpts{
-		Label: title,
-		Hold:  func() bool { return o.KeepOpen },
+		Label:   title,
+		WidthOf: widthOf,
+		Hold:    func() bool { return o.KeepOpen },
 		// Modal 自己用 wireMoved 播开与合两声，底座就别再加一个 Close：
 		// Own 让它把收起这一声留给下面那条 moved。
 		Own: true,
