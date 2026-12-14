@@ -22,14 +22,23 @@ type SidebarOptions struct {
 	// StateKey has MyGo remember the window's bounds. Use one key per window kind.
 	StateKey string
 	// Side builds the sidebar's body, which owns its top inset: start it with
-	// Header to clear the floating header.
+	// Header to clear the floating header. The exception is load-bearing, and only
+	// about this column: SideHeader draws the sidebar's head inside the floating
+	// header, so the column runs to the window's top and its body has to step down
+	// on its own. Content needs no such padding (see ContentBehindHeader).
 	Side func()
 	// SideHeader builds the sidebar's head, inside the floating header.
 	SideHeader func()
 	// SideToolbar builds a fixed bar under Side.
 	SideToolbar func()
-	// Content builds the main page.
+	// Content builds the main page, inset below the floating header unless
+	// ContentBehindHeader asks for the whole height.
 	Content func()
+	// ContentBehindHeader runs Content to the window's top, under the header. It is
+	// the sidebar shell's same switch as WindowOptions.ContentBehindHeader: wanting
+	// the whole height is what a page asks for, never a side effect of which shell
+	// it happens to sit in.
+	ContentBehindHeader bool
 	// ContentTitle builds the header's leading area over Content.
 	ContentTitle func()
 	// HeaderActions builds trailing controls in the header, before the caption
@@ -70,8 +79,9 @@ type Frame struct {
 	window  *mygo.Window
 	host    host
 	options SidebarOptions
-	// leading and behind belong to a plain window's header. actions is the header's
-	// trailing row, drawn the same way in both shells (see headActions).
+	// leading belongs to a plain window's header. actions is the header's trailing
+	// row, drawn the same way in both shells (see headActions). behind is the
+	// whole-height request, which both shells make the same way.
 	leading func()
 	actions func()
 	behind  bool
@@ -156,6 +166,7 @@ func newFrame(o SidebarOptions) *Frame {
 	return &Frame{
 		options:   o,
 		actions:   o.HeaderActions,
+		behind:    o.ContentBehindHeader,
 		pageGen:   ui.NewSignal(0),
 		pageOn:    ui.NewSignal(false),
 		open:      ui.NewSignal(true),
@@ -213,7 +224,9 @@ func vibrancy() mygo.Vibrancy {
 func (f *Frame) Window() *mygo.Window { return f.window }
 
 // SetPage replaces the whole page, sidebar included. Nil restores the default.
-// A replacement page owns its top inset, so use Header() inside it.
+// The replacement is inset below the header like Content, so a page that wants
+// the whole height says so with SidebarOptions.ContentBehindHeader instead of
+// padding itself by Header().
 func (f *Frame) SetPage(page func()) {
 	f.pageFn = page
 	f.pageOn.Set(page != nil)
@@ -316,7 +329,7 @@ func (f *Frame) build(g chrome) {
 			// 换页与换主题要重建整块，但页面读到的窗口尺寸不该连带重建它，所以跟代号。
 			ui.DynamicOn(f.repaintKey, func(repaint) {
 				if f.pageFn != nil {
-					f.pageBody()
+					f.pageBody(g)
 					return
 				}
 				f.panesBody(g, shown)
@@ -332,10 +345,13 @@ func (f *Frame) build(g chrome) {
 }
 
 // pageBody 绘制 a page that replaced the shell whole, opaque so the desktop。
-// stays behind it.
-func (f *Frame) pageBody() {
-	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background.Alpha(1))).
-		Children(func() { f.pageFn() })
+// stays behind it. 覆盖页要让开浮起的头部，与两种壳的内容列同一个数（见 inset）：
+// 从前要求宿主自己在页首垫 Header()，于是忘垫的占了顶部、重复垫的空出一大条。
+func (f *Frame) pageBody(g chrome) {
+	ui.Column().Style(
+		s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background.Alpha(1)),
+		s.PaddingTop(func() float32 { return f.inset(g.height()) }),
+	).Children(func() { f.pageFn() })
 }
 
 // panesBody 绘制 the sidebar next to the content, with the divider riding on。
@@ -361,10 +377,14 @@ func (f *Frame) panesBody(g chrome, shown *ui.Memo[float32]) {
 	})
 }
 
-// inset is the content's top clearance: a plain window sits below its header
-// unless ContentBehindHeader asked for the whole height.
+// inset is the content's top clearance: content of any kind — a plain window's,
+// a sidebar window's, a page that replaced the shell — sits below the floating
+// header unless ContentBehindHeader asked for the whole height. It used to also
+// ask which shell the page was in, so a sidebar window's content started at the
+// window's top and every host had to remember to pad it; two pages in tpm got
+// that wrong, and six tables' user-center windows padded a second time.
 func (f *Frame) inset(header float32) float32 {
-	if f.options.Side != nil || f.behind {
+	if f.behind {
 		return 0
 	}
 	return header

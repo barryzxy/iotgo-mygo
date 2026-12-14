@@ -332,6 +332,61 @@ func TestFramePlainWindowTitle(t *testing.T) {
 	quiet(t, tt)
 }
 
+// topOf 量一下页面第一行离窗口顶多远。头部高度在测试里取决于标题栏与字号，所以下面
+// 不比硬数，只比三种壳是不是给了同一个数。
+func topOf(t *testing.T, tt *ui.Tester, label string) float32 {
+	t.Helper()
+	r, ok := tt.Find(label)
+	if !ok {
+		t.Fatalf("%q 没画上: %q", label, tt.Texts())
+	}
+	return r.Y
+}
+
+// 内容让开浮起的头部是壳的事，与宿主用哪个壳、是不是整页替换无关：从前侧栏壳把这一
+// 段交回宿主自己垫，忘垫的就占了顶部，重复垫的空出一大条。
+func TestContentClearsTheHeaderWhicheverShell(t *testing.T) {
+	plain, _ := fixture(SidebarOptions{})
+	plain.options.Side = nil
+	tt := ui.NewTester(plain.view, 1180, 780)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	still(tt)
+	want := topOf(t, tt, "Document")
+	if want < 48 {
+		t.Fatalf("plain window 的内容只让开 %v，没到头部那 48", want)
+	}
+	quiet(t, tt)
+
+	side, _ := fixture(SidebarOptions{})
+	tt = ui.NewTester(side.view, 1180, 780)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	still(tt)
+	if got := topOf(t, tt, "Document"); got != want {
+		t.Errorf("侧栏壳把内容垫到 %v，plain 壳是 %v：同一个让位不该两种答案", got, want)
+	}
+
+	// 整页替换（SetPage）走的也是这一个数。
+	side.SetPage(func() { ui.Text("Replaced") })
+	tt.Frame()
+	if got := topOf(t, tt, "Replaced"); got != want {
+		t.Errorf("覆盖页把内容垫到 %v，要 %v", got, want)
+	}
+	quiet(t, tt)
+
+	// 要整页高度得明说：说了才顶到窗口最上。
+	behind, _ := fixture(SidebarOptions{ContentBehindHeader: true})
+	tt = ui.NewTester(behind.view, 1180, 780)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	still(tt)
+	if got := topOf(t, tt, "Document"); got >= want {
+		t.Errorf("ContentBehindHeader 之后内容仍在 %v，没让到窗口顶上", got)
+	}
+	quiet(t, tt)
+}
+
 // The header's title stands on the page's own margin, not on the sidebar's
 // edge: a shell that left the gutter out drew the title over the divider.
 func TestHeaderTitleSitsOnTheGutter(t *testing.T) {

@@ -61,10 +61,12 @@ func (o WindowOptions) frame() *Frame {
 	f := newFrame(SidebarOptions{
 		Title: o.Title, Hidden: o.Hidden, Width: o.Width, Height: o.Height,
 		MinWidth: o.MinWidth, MinHeight: o.MinHeight, StateKey: o.StateKey,
-		Content: o.Content, HeaderActions: o.HeaderActions, Toasts: o.Toasts, Theme: o.Theme,
+		Content: o.Content, ContentBehindHeader: o.ContentBehindHeader,
+		HeaderActions: o.HeaderActions, Toasts: o.Toasts, Theme: o.Theme,
 	})
-	// 尾部那一行在 SidebarOptions 里就带上了（newFrame 已经收好），这里只剩普通窗口才有的两件事。
-	f.leading, f.behind = o.HeaderLeading, o.ContentBehindHeader
+	// 尾部那一行和「要不要顶到窗口最上」都在 SidebarOptions 里就交出去了（newFrame 收好），
+	// 这里只剩普通窗口才有的头部前导。
+	f.leading = o.HeaderLeading
 	// 纯内容的窗口没有侧栏，宽度归零，免得 SideWidth 报出一个用不上的 232。
 	f.width.Set(0)
 	return f
