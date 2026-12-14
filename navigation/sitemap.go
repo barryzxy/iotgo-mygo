@@ -19,7 +19,11 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 	nodes("Sitemap", list)
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Label(label)
-	shown, n := *picked, 0
+	// 选中读的是宿主的 *picked：视图只装配一轮，`shown := *picked` 的快照会把它冻在
+	// 装配那一眼——宿主从外面换页，行的字色与无障碍树的 Checked 都不动。镜像成信号
+	// 再接进读数；rowBase 已经带了 Colors 的 Transition，换页因此真的补间过去。
+	shown := kit.MirrorPtr(picked)
+	n := 0
 	var level func(list []Node, parent string, depth int)
 	level = func(list []Node, parent string, depth int) {
 		for _, node := range list {
@@ -27,14 +31,18 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 			if parent != "" {
 				path = parent + "/" + node.Label
 			}
-			b := rowBase(node.Label).Checked(path == shown).Style(s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(3)+float32(depth)*t.Space(5))).Key(path)
-			fg := s.Palette.Text
-			if path == shown {
-				fg = s.Palette.Accent
-			}
+			on := func() bool { return path == shown.Get() }
+			b := rowBase(node.Label).Checked(on).Style(s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(3)+float32(depth)*t.Space(5))).Key(path)
 			kit.Arrive(b, s.Transform{X: -t.Space(2)}, time.Duration(n)*40*time.Millisecond)
 			n++
-			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).Children(func() {
+			// 字色直接给成读数：样式绑它就会跟随，不必再套一层 AnimateColorTo——
+			// 那个补间的读数里一个信号也没读到，只会每装配一轮多挂一条死 Watch。
+			b.Style(s.TextColor(func() s.Color {
+				if on() {
+					return s.Palette.Accent
+				}
+				return s.Palette.Text
+			})).Children(func() {
 				text := ui.Text(node.Label).Style(s.SingleLine(true), s.Width(s.Fill))
 				if depth == 0 {
 					text.Style(s.FontWeight(s.Bold))

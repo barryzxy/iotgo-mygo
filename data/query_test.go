@@ -9,6 +9,43 @@ import (
 
 var fields, ops = []string{"Name", "Age"}, []string{"is", "contains"}
 
+// 切换 join 的那两颗药丸要真亮起来：原先它们把 g.Any 包进 AnimateColorTo，读数里
+// 一个信号都没有，选中色从装配那一眼起就没再动过——点了 Any，亮的还是 All。
+func TestQueryBuilderJoinPillFollows(t *testing.T) {
+	q := Query{Rules: []Rule{{"Name", "is", "Ada"}}}
+	tt := ui.NewTester(func() {
+		QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{})
+	}, 700, 500)
+	settles(t, tt, "query")
+	th := ui.LightTheme()
+	// 只数药丸自己那张脸：选中时底色就是 Accent，没跟住就一直是 SurfaceHover。
+	fill := func(name string) int {
+		r := find(t, tt, name)
+		img := tt.Image()
+		n := 0
+		for y := int(r.Y) + 2; y < int(r.Y+r.H)-2; y++ {
+			for x := int(r.X) + 2; x < int(r.X+r.W)-2; x++ {
+				if p := img.RGBAAt(x, y); near(p.R, th.Accent.R) && near(p.G, th.Accent.G) && near(p.B, th.Accent.B) {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if fill("All") == 0 || fill("Any") != 0 {
+		t.Fatalf("装配时没按 q.Any 把 All 点亮: all=%d any=%d", fill("All"), fill("Any"))
+	}
+	click(t, tt, "Any")
+	settles(t, tt, "join")
+	if !q.Any {
+		t.Fatal("q.Any 没跟着改")
+	}
+	if fill("Any") == 0 || fill("All") != 0 {
+		t.Errorf("点了 Any 之后选中色没换过去: all=%d any=%d", fill("All"), fill("Any"))
+	}
+	quietIn(t, tt, "query_builder.go")
+}
+
 func TestFilterBuilder(t *testing.T) {
 	var rs []Rule
 	// A builder reports its edits through the row handlers it was given, so

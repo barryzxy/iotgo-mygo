@@ -206,6 +206,14 @@
 
 ### 修复
 
+- **`navigation` / `data` 把恒目标补间换成了跟随的样式绑定**：`Sitemap` 原先把宿主的
+  `*picked` 抄成 `shown := *picked`，再用 `ui.AnimateColorTo` 把它涂成行色——那条读数里一个信号
+  都没读到，宿主从外面换页时 `Checked` 与字色一起冻在装配那一眼。现在先经 `kit.MirrorPtr`
+  镜像成信号，`Checked` 与 `s.TextColor` 都交成读数（`style.ColorValue` 本就接受
+  `func() Color`，元素会跟着走），补间交给 `rowBase` 自带的 `Colors` Transition。
+  `QueryBuilder` 的 join 药丸同属此类：`g.Any` 住在普通字段里，读数没有可跟的依赖，点了 Any
+  亮的仍是 All；改成把件自己的改动代号 `rev` 读进 `on()`，两路颜色随之绑成读数。
+  对外签名不变，只是不再每装配一轮多挂一条首轮即废的 `Watch`。
 - **`chart` 去掉了每帧现造的恒目标补间**：`springs` / `eased` 原先给每个数据点新建一个
   `ui.AnimateTo` 再 `Peek` 它——`AnimateTo` 一建好就等于目标值（随后那条 `Watch` 才负责
   补间），`Peek` 抄到的就是终值，图上一个数也没缓动；而绘图闭包每帧都走一遍，于是每帧
@@ -366,6 +374,13 @@
   建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
+
+- **`navigation` / `data` 各补一条「摘掉镜像即红」的行为测试**：`TestSitemapPickFollowsHost`
+  先点 Deploy，再让宿主绕过点击换页，断言无障碍树的 `Checked` 跟着走（旧写法连点击之后都报
+  `deploy=false`，说明冻住的不只是补间）；`TestQueryBuilderJoinPillFollows` 数药丸那张脸里的
+  Accent 像素，确认切换 join 真的换过选中色。两条都按文件配 `quietIn` 守巡检，另给
+  `navigation` 补上这个只盯单个文件的守卫——本包还有好些件没把宿主状态接进信号，整包铺
+  `quiet` 会红成噪音。
 
 - **修好 `chart/helpers_test.go` 的空转 `near`**：`a-b < 24 || b-a < 24` 走的是 uint8 减法，
   回绕之后任何两个颜色都算「近似」，`inked` 那整片像素比对形同空转。改成整数相减后

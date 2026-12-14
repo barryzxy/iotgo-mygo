@@ -68,12 +68,18 @@ func QueryBuilder(label string, fields, ops []string, q *Query, o QueryBuilderOp
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 				for i, name := range []string{o.All, o.Any} {
 					i := i
-					// The pill reads the group's join as it paints: a view
-					// assembled once would leave the old join lit.
-					on := func() bool { return g.Any == (i == 1) }
+					// 药丸读的是 g.Any，而它住在普通字段里：把件自己的改动代号 rev 读进
+					// 来，选中态与两路颜色才有可跟的依赖。原先这里套的是 AnimateColorTo，
+					// 它的读数里一个信号都没有，首轮之后就再不跑——每装配一轮只是多挂
+					// 一条死 Watch 和一个初值即终值的 Animated，颜色却从没补间过。
+					on := func() bool { _ = rev.Get(); return g.Any == (i == 1) }
 					b := kit.Press(ui.ButtonBase().Label(name).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(999)).Checked(on)).Key(i)
 
-					b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Accent, unit(on())) }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.Text.Mix(t.AccentText, unit(on())) }, ui.Snappy).Get)).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
+					b.Style(style.Background(func() style.Color {
+						return t.SurfaceHover.Mix(t.Accent, unit(on()))
+					}), style.TextColor(func() style.Color {
+						return t.Text.Mix(t.AccentText, unit(on()))
+					})).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
 					b.OnClick(func() {
 						if on() {
 							return

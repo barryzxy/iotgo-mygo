@@ -62,6 +62,29 @@ func TestSitemap(t *testing.T) {
 	cues(t, before, sound.Tap, sound.Tap)
 }
 
+// 选中的那一行要从宿主的 *picked 跟着走。旧写法 `shown := *picked` 是装配那一眼
+// 的快照，而宿主在视图外面换页不会重装配，于是无障碍树的 Checked 与字色全部冻住。
+func TestSitemapPickFollowsHost(t *testing.T) {
+	picked := ""
+	tt := ui.NewTester(func() { Sitemap("Pages", site, &picked) }, 400, 400)
+	settles(t, tt, "Sitemap")
+	if tt.Checked("Deploy") || tt.Checked("Changelog") {
+		t.Fatal("没选就报了选中")
+	}
+	click(t, tt, "Deploy")
+	settles(t, tt, "pick")
+	if !tt.Checked("Deploy") || tt.Checked("Changelog") {
+		t.Fatalf("点了 Deploy 之后: deploy=%v changelog=%v", tt.Checked("Deploy"), tt.Checked("Changelog"))
+	}
+	// 宿主绕过点击换页：亮的这一行得灭，选中的那一行得亮。
+	picked = "Changelog"
+	settles(t, tt, "host")
+	if tt.Checked("Deploy") || !tt.Checked("Changelog") {
+		t.Errorf("宿主换页之后: deploy=%v changelog=%v", tt.Checked("Deploy"), tt.Checked("Changelog"))
+	}
+	quietIn(t, tt, "sitemap.go")
+}
+
 func TestKeyHints(t *testing.T) {
 	tt := ui.NewTester(func() {
 		KeyHints("Shortcuts", []KeyHint{{[]string{"⌘", "K"}, "Search"}, {[]string{"Esc"}, "Close"}})
