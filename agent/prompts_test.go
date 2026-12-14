@@ -129,6 +129,9 @@ func TestApproval(t *testing.T) {
 			t.Errorf("%s: texts %q", tc.button, tt.Texts())
 		}
 		cues(t, before, tc.cue)
+		// 边框色原先只读 *decision 本身，没读 dgen：点了 Allow 也不换色，
+		// 因为那条补间在装配期登记完就再也不会跑第二次。
+		quiet(t, tt)
 	}
 	panics(t, "nil decision", func() {
 		render(func() { Approval("shell", "ls", "", nil, ApprovalOptions{}) })

@@ -41,7 +41,12 @@ func Approval(tool, action, reason string, decision *Decision, o ApprovalOptions
 	t := ui.Untrack(c.Theme)
 	root = kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup).Label(o.Title)
 	dgen := extGen(func() Decision { return *decision })
-	root.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Warning.Mix(t.Border, unit(*decision != Undecided)) }, ui.Snappy).Get))
+	// 边框颜色的读数里要有 dgen（extGen 把 *decision 的变更落成信号）：不读它，这条
+	// AnimateColorTo 在装配期登记完就再不跑，用户点了 Allow/Deny，边框还停在待定的橙色。
+	root.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
+		_ = dgen.Get()
+		return t.Warning.Mix(t.Border, unit(*decision != Undecided))
+	}, ui.Snappy).Get))
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			tile("shield-alert", s.Palette.Warning, t.Space(9))

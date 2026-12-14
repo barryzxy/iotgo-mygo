@@ -47,7 +47,9 @@ func Reasoning(body string, open *bool, o ReasoningOptions) ui.Element {
 			ui.Icon(icon.Must("brain")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(title).Style(s.FontSize(t.Rem(0.9)), s.NoShrink(true))
 			ch := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-			turn := ui.AnimateTo(func() float32 { return unit(*open) }, ui.Snappy)
+			// 读数里要有 ogen（extGen 把宿主的 *open 落成信号），否则这一笔补间在装配期
+			// 登记完就再也不跑：面板展开了，箭头还指着下。
+			turn := ui.AnimateTo(func() float32 { _ = ogen.Get(); return unit(*open) }, ui.Snappy)
 			ch.Style(s.Rotate(func() float32 { return -90 + 90*turn.Get() }))
 		})
 		layout.Collapse(func() bool { _ = ogen.Get(); return *open }, func() {

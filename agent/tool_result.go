@@ -40,7 +40,8 @@ func ToolResult(name, body string, open *bool, o ToolResultOptions) (root, copy 
 			head.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(headHot.Get())) }, ui.Snappy).Get))
 			head.Children(func() {
 				ch := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
-				turn := ui.AnimateTo(func() float32 { return unit(*open) }, ui.Snappy)
+				// 同上：读数里没 ogen 的话，这一笔补间在装配期定住，展开了箭头也不转。
+				turn := ui.AnimateTo(func() float32 { _ = ogen.Get(); return unit(*open) }, ui.Snappy)
 				ch.Style(s.Rotate(func() float32 { return -90 + 90*turn.Get() }))
 				ui.Icon(icon.Must("file-output")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Success))
 				ui.Text(name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Grow(1), s.SingleLine(true))

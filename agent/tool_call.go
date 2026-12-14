@@ -46,7 +46,9 @@ func ToolCall(name, args string, state func() StepState, open *bool, o ToolCallO
 				kit.Muted(args).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.SingleLine(true))
 				stateBadge(state(), o.Pending, o.Running, o.Done, o.Failed)
 				ch := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
-				turn := ui.AnimateTo(func() float32 { return unit(*open) }, ui.Snappy)
+				// 读数里要有 ogen：补间只在装配期登记一次，不读信号就再也不会跑第
+				// 二次，面板开了箭头还指着下（与 Reasoning、ToolResult 同一处坑）。
+				turn := ui.AnimateTo(func() float32 { _ = ogen.Get(); return unit(*open) }, ui.Snappy)
 				ch.Style(s.Rotate(func() float32 { return 180 * turn.Get() }))
 			})
 		})

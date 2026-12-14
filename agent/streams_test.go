@@ -123,6 +123,9 @@ func TestReasoning(t *testing.T) {
 		t.Errorf("open %v changed %d texts %q", open, changed, tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
+	// 箭头那圈补间原先读的是 *open 本身：补间在装配期登记，读数里一个信号都没有
+	// 就再也不会跑第二次，面板开了箭头还指着下。
+	quiet(t, tt)
 	plain := ui.NewTester(padded(func() { Reasoning("x", &open, ReasoningOptions{}) }), 300, 200)
 	if !plain.HasText("Reasoning") {
 		t.Errorf("plain %q", plain.Texts())
@@ -157,6 +160,8 @@ func TestToolCall(t *testing.T) {
 	if !tt.HasText("Failed") {
 		t.Errorf("failed %q", tt.Texts())
 	}
+	// 同上：ToolCall 的箭头也读着 *open，开了不转就没人发现。
+	quiet(t, tt)
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), `ToolCall "web_search"`) {
 			t.Errorf("bad state panic %v", r)
@@ -189,6 +194,8 @@ func TestToolResult(t *testing.T) {
 		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Toggle, sound.Pop)
+	// ToolResult 的箭头同样：折叠体跟着 ogen 开了，箭头却停在装配那一刻。
+	quiet(t, tt)
 }
 
 func TestPlan(t *testing.T) {
