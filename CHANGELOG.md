@@ -358,6 +358,16 @@
 
 ### 优化
 
+- **`input` 包的说明注释改回中文**：那批批量翻译只替换了每段头几词，留下
+  「TextInput 是bordered input with nothing wrapped around it. It hands back。」
+  这类中英拼盘，并在行尾强加「。」、在段首强加「说明：」。现按 `9bad79e1` 之前的
+  英文原文重译了 60 个文件的注释，不改行为。`docs/api/*.md` 与 demo 的 catalog /
+  registry 都由这些注释生成，机翻残句是直接外泄给宿主的，所以一并修掉。顺手
+  把被翻译写坏的几处 Usage 示例恢复成可编译代码（`style.宽度(110)`、`&锁定`、
+  `查询, 历史 := …` 这类被翻成中文的标识符与调用），并把 `adorned_field.go` 等
+  五处掉进 import 块里的文档注释挪回声明上方——否则 godoc 根本拿不到它们。
+  同一形态的残句全库还有约 530 行 / 313 个文件，待按包清理。
+
 - **`data/helpers_host.go` 的说明注释改回中文**：`checkbox` / `triBox` / `mirror` /
   `mark` / `track` / `bind` / `host` 几段早先批量翻译时只动了头几个词，正文还是
   「X 是a English phrase。」这种中英拼盘，读不出「为什么这么做」。现在按函数实

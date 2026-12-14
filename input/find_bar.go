@@ -11,33 +11,31 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FindBarOptions are the 字符串 a FindBar draws; 空 fields fall back to。
-// 说明：the English defaults, mirroring ui.FindBar. The library does not translate,。
-// so a host passes T() output here and 标签条 reads in the window's language。
+// FindBarOptions 是 FindBar 要画的那些字符串；空字段回落到英文默认值，
+// 与 ui.FindBar 一个口径。库本身不做翻译，所以宿主在这里传 T() 的输出，
+// 标签条便按窗口的语言读出来。
 type FindBarOptions struct {
-	// Placeholder 是the query field's empty text (caller copy)。
+	// Placeholder 是查询框空着时的提示文字（调用方给的文案）。
 	Placeholder string
-	// Prev, Next and Done label the 步进 and the Close 按钮。
+	// Prev、Next 与 Done 是给步进按钮和关闭按钮贴的标签。
 	Prev, Next, Done string
-	// Of 连接position and total in the counter, as "3 of 12"。
+	// Of 在计数器里把位置和总数连起来，比如 "3 of 12"。
 	Of string
-	// NoMatches 显示when a non-empty query finds nothing (caller copy)。
+	// NoMatches 在查询非空却一无所获时显示（调用方给的文案）。
 	NoMatches string
 }
 
-// FindBar 是the styled sibling of ui.FindBar：while open is true it draws a query。
-// 字段, a 匹配 计数 and previous/next/done buttons; when open is false it。
-// paints nothing. The app owns the 搜索: 匹配 计数 the 匹配 of 查询,。
-// which 标签条 follows, and 标签条 steps current, from 0, among them. Enter。
-// 步进 to the next 匹配, Shift+Enter to the previous, Escape 关闭. Changed。
-// reports a 匹配 switch or a new 查询, so the app can。
-// 重数 and 滚动 the shown 匹配 into 视图 — the same split。
-// 说明：ui.FindBar uses。
+// FindBar 是 ui.FindBar 的带样式同族：open 为真时它画出一个查询字段、
+// 一个匹配计数和上一处/下一处/完成三颗按钮；open 为假时什么都不画。
+// 搜索归应用所有：matches 数出 query 的匹配数，标签条跟着它，而标签条
+// 在这些匹配里把 current 从 0 起步进。回车步进到下一处匹配，Shift+Enter
+// 到上一处，Escape 关闭。Changed 汇报一次匹配切换或一个新查询，好让应用
+// 能重新计数、把显示中的那一处匹配滚进视图——这与 ui.FindBar 用的是同一套分工。
 //
 // Usage:
 //
-//	found := ui.NewMemo(func() []int { return find(doc.Get(), 查询.Get()) })。
-//	input.FindBar(finding, 查询, func() int { return len(found.Get()) }, 匹配)。
+//	found := ui.NewMemo(func() []int { return find(doc.Get(), query.Get()) })
+//	input.FindBar(finding, query, func() int { return len(found.Get()) }, match)
 func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int, current *ui.Signal[int], o FindBarOptions) ui.Element {
 	c := ui.Current()
 	if open == nil || query == nil || current == nil {
@@ -66,12 +64,12 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 		opt.NoMatches = "No matches"
 	}
 	t := ui.Untrack(c.Theme)
-	// 标签条 comes and goes with open, which a view that 只跑一趟 cannot decide。
-	// by itself: the 分支 读取 the signal, as ui.FindBar does。
+	// 标签条跟着 open 时隐时现，只跑一趟的视图自己定不了这件事：
+	// 由分支去读取信号，ui.FindBar 也是这么做的。
 	root := ui.Box()
 	count := ui.NewMemo(matches)
-	// step 移动 当前 by delta, wrapping at both ends like the 原生 bar, and。
-	// only 报告a change when it actually lands on a different match。
+	// step 把 current 按 delta 移动，像原生那条栏一样在两头回绕，
+	// 只在它确实落到另一处匹配上时才报告变更。
 	step := func(delta int) {
 		n := count.Peek()
 		if n <= 0 {
@@ -88,7 +86,7 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 			bar := ui.Row().Style(s.NoShrink(true), s.Align(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.
 				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border), s.Padding(theme.InsetChip.Pad()))
-			// 当前 stays a 匹配 as the app recounts。
+			// 应用重新计数时，当前仍得是一处匹配。
 			ui.Watch(func() [2]int { return [2]int{count.Get(), current.Get()} }, func(now, was [2]int) {
 				if n, i := now[0], now[1]; (i >= n && i > 0) || (i < 0 && n > 0) {
 					current.Set(max(0, min(i, n-1)))
@@ -117,12 +115,12 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 					return false
 				})
 				wireChanged(root, field, func() {
-					// A new query restarts at the first match, which 标签条 recounts。
+					// 新查询从第一处匹配重新开始，标签条随之重新计数。
 					current.Set(0)
 				})
-				// The counter is a 绑定 over the count and the shown match: read。
-				// once as the 行 was made, it would 冻结 at the first 查询. An。
-				// 空 查询 has found nothing, and says nothing, as ui.FindBar。
+				// 计数器是架在总数与显示中那处匹配上的绑定：若在行做成时读一次，
+				// 它就会冻在第一处查询上。空查询什么都没找到，也就什么都不说，
+				// 与 ui.FindBar 一样。
 				kit.Muted(func() string {
 					n := count.Get()
 					switch {
@@ -151,8 +149,8 @@ func FindBar(open *ui.Signal[bool], query *ui.Signal[string], matches func() int
 	})
 }
 
-// findStepper is one of a FindBar's square icon buttons. Off disables it 无需。
-// removing it, so the 行 never 抖动 as 匹配 come and go。
+// findStepper 是 FindBar 那几颗方形图标按钮中的一颗。off 只是把它禁用，
+// 而不是把它摘掉，所以这一行不会随匹配的增减而抖动。
 func findStepper(label, glyph string, off func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

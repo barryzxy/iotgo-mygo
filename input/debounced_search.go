@@ -10,12 +10,12 @@ import (
 
 // DebouncedSearchOptions 调整 DebouncedSearch。
 type DebouncedSearchOptions struct {
-	// Placeholder and Searching are copy; Delay 默认 to 300 ms。
+	// Placeholder 与 Searching 是调用方给的文案；Delay 留空按 300 ms。
 	Placeholder, Searching string
 	Delay                  time.Duration
 }
 
-// DebouncedSearch 上报a query after a pause。
+// DebouncedSearch 在一阵停顿之后才上报查询。
 func DebouncedSearch(label string, query, reported *string, o DebouncedSearchOptions) ui.Element {
 	c := ui.Current()
 	if query == nil || reported == nil {
@@ -47,9 +47,8 @@ func DebouncedSearch(label string, query, reported *string, o DebouncedSearchOpt
 			pending.Set(true)
 			typed.Set(typed.Peek() + 1)
 		})
-		// 说明：The pause is one timer that a Dynamic remakes on every keystroke, so。
-		// 说明：typing restarts it rather than waiting out the first arm; when the。
-		// 分支 goes its 清理 cancels the 定时器。
+		// 停顿只是一只定时器，Dynamic 每次敲字都重做一遍，所以接着敲是在
+		// 重新装填它而不是等头一次烧完；分支离场时它的清理会取消这只定时器。
 		ui.Dynamic(func() {
 			if !pending.Get() {
 				return

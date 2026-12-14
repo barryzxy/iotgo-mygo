@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NoteInput 是borderless text area with a fading placeholder。
+// NoteInput 是无边框的文本区，占位文案会淡入淡出。
 func NoteInput(value *string, placeholder string) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -24,7 +24,7 @@ func NoteInput(value *string, placeholder string) ui.Element {
 			root.SetChanged()
 			sound.Play(sound.Tick)
 		})
-		// 说明：the placeholder only stands while the note is empty。
+		// 占位文案只在留言为空时站着。
 		ui.Show(func() bool { return sig_value.Get() == "" }, func() {
 			placeholderText := ui.Text(placeholder)
 			placeholderText.Style(s.Position(s.Absolute), s.Left(t.Space(3)), s.Top(t.Space(3)), s.TextColor(s.Palette.TextMuted))

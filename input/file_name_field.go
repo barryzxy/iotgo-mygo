@@ -10,11 +10,11 @@ import (
 
 // FileNameFieldOptions 调整 FileNameField。
 type FileNameFieldOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// FileNameField 编辑a name while its extension stays fixed。
+// FileNameField 编辑文件名，后缀保持不变。
 func FileNameField(label string, name *string, extension string, o FileNameFieldOptions) ui.Element {
 	c := ui.Current()
 	if name == nil || strings.TrimSpace(extension) == "" {

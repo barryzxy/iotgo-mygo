@@ -6,9 +6,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// 说明：A TextInput hands back the node that takes the typing, so what an app chains。
-// onto it (name, Placeholder, 掩码, Enter) 落定 on a node that 读取 them。
-// 而非 than dying on a 包装。
+// TextInput 交回的是接住敲字的那个节点，所以应用链在它上面的东西
+// （名字、Placeholder、掩码、回车）都落在认它们的节点上，
+// 而不是死在一层包装上。
 func TestTextInputIsTheEditableNode(t *testing.T) {
 	value, submitted := "", 0
 	tt := ui.NewTester(func() {
@@ -39,8 +39,8 @@ func TestTextInputIsTheEditableNode(t *testing.T) {
 	}
 }
 
-// Painting the icon over 字段 must not take 字段 away: the caret。
-// still 落在on the node and the text still gets through。
+// 把图标画在字段上不得把字段弄丢：插入符仍落在那个节点上，
+// 文字仍进得去。
 func TestTextInputLeadingIcon(t *testing.T) {
 	value := ""
 	tt := ui.NewTester(func() {

@@ -13,12 +13,12 @@ import (
 
 // VerifyFieldOptions 调整 VerifyField。
 type VerifyFieldOptions struct {
-	// Placeholder, Send and Resend are copy; 倒计时 默认 to 3s。
+	// Placeholder、Send 与 Resend 是调用方给的文案；倒计时留空按 3 秒。
 	Placeholder, Send, Resend string
 	Countdown                 time.Duration
 }
 
-// VerifyField has a send 按钮 with a 倒计时。
+// VerifyField 把填写格与一颗带倒计时的发送按钮配在一起。
 func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 	c := ui.Current()
 	if code == nil {
@@ -48,9 +48,9 @@ func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 			in.Placeholder(o.Placeholder)
 			in.Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			wireChanged(root, in, nil)
-			// 说明：The countdown is a branch shown only while it runs, so the timer is。
-			// armed once and cancelled when it ends or 字段 goes; the old。
-			// code got its tick by re-measuring due 每 帧。
+			// 倒计时是一个只在跑着时才显示的分支，所以定时器只装填一次，
+			// 在它跑完或字段离场时取消；旧代码是靠每帧重算截止时间
+			// 来拿到那一拍的。
 			ui.Show(sent, func() {
 				every(time.Second, func() bool {
 					left := secs.Peek() - 1

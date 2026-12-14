@@ -14,41 +14,38 @@ import (
 
 // NumberInputOptions 调整 NumberInput。
 type NumberInputOptions struct {
-	// Min, Max and Step 限制 what is typed and what an 箭头 移动 by。
-	// 说明：A Max of zero reads as the hundred the other number fields stop at。
+	// Min、Max 与 Step 管住能敲什么、箭头一次挪多少。
+	// Max 为 0 时按 100 算，与其他数字字段的止步处一致。
 	Min, Max, Step float64
-	// 说明：NoStepper drops the arrows, for a cell with no room for them。
+	// NoStepper 去掉箭头，给那种摆不下它们的小格子用。
 	NoStepper bool
-	// Placeholder 是what an empty field shows；caller copy。
+	// Placeholder 是空字段显出来的文案，由调用方给。
 	Placeholder string
-	// Suffix 是unit painted inside the box, after the number。
-	// The ms of a wait, the percent of a share. It is 调用方文案。
-	// 说明：and names nothing of its own: the value stays the number alone, so。
-	// what 是typed, stepped and written back is not the unit's business。
-	// 空后缀不绘制任何内容。
+	// Suffix 是画在框里、跟在数字后面的单位：等待的 ms、占比的百分号。
+	// 文案由调用方给，它自己不命名任何东西：值仍然只是那个数，
+	// 敲进去的、步进的和写回去的都不关单位的事。
+	// 空后缀不画任何内容。
 	Suffix string
 }
 
-// NumberInput 输入a number, and steps it by arrow or key。
+// NumberInput 输入数字，并按箭头或按键步进。
 //
-// NumberField 仅 rolls between its arrows. This one takes what is typed,。
-// which is what a 端口, a baud rate or a 缩放 因子 needs. Label 命名。
-// 字段 and both arrows for assistive technology; it is caller copy,。
-// and nothing is 绘制 for it。
+// NumberField 只在两颗箭头之间滚动。这一件收敲进去的字，端口号、波特率
+// 或缩放因子要的就是这个。Label 为字段与两颗箭头命名，供辅助技术读取；
+// 它是调用方给的文案，界面上不会为它单独画东西。
 //
 // Usage:
 //
-//	说明：box := input.NumberInput("Slave ID", app.Slave, input.NumberInputOptions{。
-//	说明：Min: 1, Max: 247, Step: 1,。
+//	box := input.NumberInput("Slave ID", app.Slave, input.NumberInputOptions{
+//		Min: 1, Max: 247, Step: 1,
 //	})
-//	box.Style(style.宽度(110))。
-//	说明：box.OnChange(func() {。
-//	说明：s.dirty = true。
+//	box.Style(style.Width(110))
+//	box.OnChange(func() {
+//		s.dirty = true
 //	})
 //
-// 说明：Text that parses inside the bounds lands at once. A half-typed draft stays。
-// while 字段 holds the focus and goes back to the value when it loses。
-// it. A 值 the app sets replaces the 草稿 either way。
+// 落在区间内又能解析的文字立刻生效。只敲了一半的草稿在字段持有焦点时留着，
+// 失焦就退回值去。无论哪种，应用设进去的值都会替掉草稿。
 func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(value.Peek()) {
@@ -76,8 +73,8 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 	// 删空或敲到边界外的那几个字得活着跨过宿主的重装配，否则这一格「删不动」（见 keepDraft）。
 	keep := keepDraft(value, func() string { return format(value.Peek()) })
 	text := keep.text
-	// carried is the number 字段's own text last stood for, so a value the。
-	// app sets replaces a draft while 字段's own writing does not。
+	// carried 是字段自己的文字上一次代表的那个数：应用设值会替掉草稿，
+	// 字段自己的书写不会。
 	carried := ui.NewSignal(value.Peek())
 	ui.Watch(value.Get, func(v, was float64) {
 		if v == was || v == carried.Peek() {
@@ -97,8 +94,8 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		root.SetChanged()
 	}
 	advance := func(delta float64) {
-		// Rounding through the 小数 the 值 and the step need 保持 a。
-		// step of a tenth from leaving 二进制 尾数 behind。
+		// 按值与步长所需要的小数位数取整，十分之一的步长才不会
+		// 留下一串二进制尾数。
 		now := value.Peek()
 		v := now + delta
 		p := math.Pow10(max(digits(now), digits(o.Step)))
@@ -113,8 +110,7 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		arrow := func(word, glyph string, delta float64, atBound func() bool) {
 			b := ui.ButtonBase().Label(word+" "+label).
 				Style(style.Padding(theme.ControlPadY(), t.Space(1)), style.TextColor(style.Palette.TextMuted))
-			// Whether an 箭头 is spent is 读取 with 每 step 而非 than once as。
-			// the 行 was made。
+			// 哪颗箭头到头了没到头，是每一步都重读的，而不是整行做成时读那一次。
 			b.Disabled(func() bool { return atBound() })
 			kit.Press(b).Children(func() { ui.Text(glyph) })
 			b.OnClick(func() {
@@ -133,8 +129,8 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 		field.Range(o.Min, o.Max, value)
 		field.Step(o.Step)
 		wireChanged(root, field, func() {
-			// 仅 text that 读取 as a 数字 内部 the 边界 落定; a 草稿。
-			// stays in the box until 字段 lets go of it。
+			// 只有读得出数字又落在边界内的文字才落定；草稿留在框里，
+			// 直到字段放手。
 			if v, err := strconv.ParseFloat(strings.TrimSpace(text.Get()), 64); err == nil && finite(v) && v >= o.Min && v <= o.Max {
 				set(v)
 			}
@@ -142,11 +138,11 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 			// 回调返场之后，晚一步这一格的草稿就随旧树一起没了。
 			keep.note()
 		})
-		// The arrows are 字段's own keys, so they ride its shortcuts。
+		// 箭头就是字段自己的按键，所以搭它的快捷键。
 		field.OnShortcut(0, ui.KeyUp, func() { advance(o.Step) })
 		field.OnShortcut(0, ui.KeyDown, func() { advance(-o.Step) })
-		// The draft is replaced by the value it settled on when 字段 lets go。
-		// of the 焦点 or 提交, which were polled 每 帧 before。
+		// 字段失焦或提交时，草稿由它落定的那个值替掉；这两件事旧代码是
+		// 每帧轮询的。
 		field.OnSubmit(func() { text.Set(format(value.Peek())); keep.note() })
 		field.OnFocus(func(on bool) {
 			if !on {
@@ -155,13 +151,10 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 			}
 		})
 		if o.Suffix != "" {
-			// 内部 the box 而非 than 旁侧 it: the box 保持 whatever 宽度。
-			// 说明：the row leaves it, and the unit does not have to fight the number。
-			// for room. It holds its own 宽度, so a tight box 裁剪 the 数字。
-			// 说明：the person can still read in the arrows, not the word that says。
-			// what the 数字 means. It is padded 而非 than left 贴齐, since the。
-			// 数字 it 跟随 and the 箭头 that comes after it are both 绘制。
-			// 无需 a 间隙 of their own。
+			// 画在框里而不是框旁：框保住行分给它的那些宽度，单位不必和
+			// 数字抢地方。它守住自己的宽度，所以框太紧时先裁掉的是数字，
+			// 而不是那个说明数字含义的单位词。它左右都留内边距而不是贴左，
+			// 因为它跟着的数字与它后面那颗箭头都没有自带的间隙。
 			kit.Muted(o.Suffix).Style(style.NoShrink(true), style.Padding(0, t.Space(1), 0, t.Space(1)))
 		}
 		if !o.NoStepper {
@@ -171,7 +164,7 @@ func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) 
 	return root
 }
 
-// 数字 计数 the 小数 a 数字 is shown with。
+// digits 数的是一个数字显示出来有几位小数。
 func digits(v float64) int {
 	s := strconv.FormatFloat(v, 'f', -1, 64)
 	if i := strings.IndexByte(s, '.'); i >= 0 {

@@ -10,36 +10,36 @@ import (
 
 // TextInputOptions 调整 TextInput。
 type TextInputOptions struct {
-	// Placeholder 是what an empty field shows；caller copy。
+	// Placeholder 是空字段显出来的文案，由调用方给。
 	Placeholder string
-	// LeadingIcon 是kebab icon name painted inside the field. It is。
-	// decoration, so give 字段 its accessible name with Label。
+	// LeadingIcon 是画在字段内部的 kebab 图标名。它只是装饰，
+	// 所以字段的名字仍要用 Label 交给辅助技术。
 	LeadingIcon string
-	// ReadOnly 保持the text selectable and copyable but out of reach。
+	// ReadOnly 让文本仍然可选中、可复制，但改不动。
 	ReadOnly bool
-	// Password 掩码the text, as a credential field does。
+	// Password 按凭证字段的样子掩码文本。
 	Password bool
 }
 
-// TextInput 是bordered input with nothing wrapped around it. It hands back。
-// 说明：the node that takes the typing, so what an app gives it - Label,。
-// OnSubmit, and the Options Placeholder and 密码 - 落定 where。
-// 说明：those work. TextField wraps its input in a labelled column, which。
-// loses them. Key the parent container rather than 字段, as the。
-// interaction colours settle while 字段 is built。
+// TextInput 是带边框的输入框，外面不包任何东西。它交回的是接住敲字
+// 的那个节点，所以应用给它的东西——Label、OnSubmit，
+// 以及 Options 里的 Placeholder 与 Password——都落在认它们的地方。
+// TextField 把输入框包在带标题的一列里，那一手会把它们丢掉。
+// 打 key 要打父容器而不是字段本身，因为交互色是在
+// 字段装配时就定下的。
 //
-// 说明：The face takes the same vertical padding as a button and a drop-down, so the。
-// 说明：three come out of a toolbar row the same height. components keeps that as a。
-// 说明：test, since the number itself is a line box plus Space(1.5) plus the border's。
-// 说明：DIP and no token spells it out。
+// 这张脸用与按钮、下拉相同的纵向内边距，所以三者从
+// 工具条那一行出来是一样高的。components 把这件事留成
+// 了一条测试，因为那个数本身是一行盒子加 Space(1.5)
+// 再加边框的 DIP，没有任何 token 写明它。
 //
 // Usage:
 //
-//	字段 := input.TextInput(&a.宿主, input.TextInputOptions{LeadingIcon: "globe"})。
-//	字段.Label("宿主")。
-//	字段.OnSubmit(a.connect)。
+//	field := input.TextInput(&a.host, input.TextInputOptions{LeadingIcon: "globe"})
+//	field.Label("Host")
+//	field.OnSubmit(a.connect)
 //
-// LeadingIcon 是decoration only, so the chained Label is the name a reader gets。
+// LeadingIcon 只是装饰，所以链在后面的 Label 才是读屏得到的名字。
 func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	c := ui.Current()
 	if value == nil {
@@ -56,11 +56,11 @@ func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	// 同上（text_area.go）：要参与 Mix 的底色必须从主题读，palette 引用会被当黑色混合。
 	background, border := t.Background, t.Border
 	if o.ReadOnly {
-		// 说明：A field you cannot type in stays quiet: no accent, no hover lift。
+		// 不能输入的格子保持安静：不给强调色，也不给悬停抬起。
 		background = background.Mix(t.Text, 0.04)
 	} else {
-		// Focus and hover are style attributes in 1.0: 视图只跑一趟, and the
-		// look still 跟随 the 指针 and the 插入符。
+		// 焦点与悬停在 1.0 里是样式属性：视图只跑一趟，而模样
+		// 仍然跟着指针与插入符走。
 		in.Style(
 			s.Hover(s.BorderColor(t.Border.Mix(t.Text, 0.25))),
 			s.Focused(s.BorderColor(s.Palette.Accent)),
@@ -68,8 +68,8 @@ func TextInput(value *string, o TextInputOptions) *ui.TextInputElement {
 	}
 	left, right := t.Space(3), t.Space(3)
 	if o.LeadingIcon != "" {
-		// Painted over rather than set beside the text: 字段 has to stay one。
-		// node for its 内边距, 插入符 and 边框 to line up。
+		// 图标画在字段之上而不是摆在文字旁边：字段必须保持成一个节点，
+		// 它的内边距、插入符与边框才对得齐。
 		left = t.Space(3) + 16 + t.Space(2)
 		glyph := icon.Must(o.LeadingIcon)
 		in.DrawOver(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// codeInput 是the shared boxed one-time-code input。
+// codeInput 是共用的方框式一次性验证码输入。
 func codeInput(label string, value *string, length int, masked, success bool) ui.Element {
 	c := ui.Current()
 	if value == nil || length <= 0 || length > 12 {
@@ -64,8 +64,8 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 					}
 					return s.Palette.Border
 				}, ui.Snappy).Get)).Children(func() {
-					// Each box shows its own digit, so it is 重绘 每当 the。
-					// code under it 变化; the 视图 body would 冻结 the first。
+					// 每格显自己的那一位数字，所以底下的码一变它就得重画；
+					// 摆在视图体里读，会把第一格冻住。
 					ui.Dynamic(func() {
 						runes := []rune(sig_value.Get())
 						if i >= len(runes) {
@@ -86,11 +86,11 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 
 // OTPInputOptions 调整 OTPInput。
 type OTPInputOptions struct {
-	// Label 是 hidden input 的文案。
+	// Label 是那个隐藏输入的文案。
 	Label string
 }
 
-// OTPInput 是n digit boxes with paste and completion cues。
+// OTPInput 是 n 个数字格，带粘贴与填满的提示。
 func OTPInput(value *string, length int, o OTPInputOptions) ui.Element {
 	if o.Label == "" {
 		o.Label = "One-time code"

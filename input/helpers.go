@@ -145,13 +145,13 @@ func asciiDigits(s string) string {
 	return out.String()
 }
 
-// wireChanged 在 input 上报变化时标记 root 已变，再运行 then。
+// wireChanged 在控件上报变化时把 root 标记为已变，再运行 then。
 // 0.11.1 在视图中轮询 input.Changed()，每帧运行；1.0 视图
 // 只跑一趟，标志须挂在变更事件上。
 //
-//	说明：input.OnChange(func() { root.SetChanged(); sound.Play(sound.Tick); then() })。
+//	input.OnChange(func() { root.SetChanged(); sound.Play(sound.Tick); then() })
 //
-// input 是普通元素或文本控件，OnChange 返回方式不同。
+// input 可以是普通元素或文本控件，两者的 OnChange 返回方式不同。
 func wireChanged(root ui.Element, input any, then func()) {
 	mark := func() {
 		root.SetChanged()
@@ -182,7 +182,7 @@ func numberBase() ui.Element {
 // wireStepper 在箭头点击或方向键时各跑一次 step。0.11.1 每帧轮询
 // Clicked 找点击，1.0 单次构图视图做不到：
 //
-//	说明：wireStepper(root, decrease, increase, func(dir int) { … })。
+//	wireStepper(root, decrease, increase, func(dir int) { … })
 //
 // dir 为 -1 向下、1 向上，字段在 step 内钳制并上报。
 func wireStepper[N int | float64](root ui.Element, decrease, increase ui.Element, step func(dir N)) {

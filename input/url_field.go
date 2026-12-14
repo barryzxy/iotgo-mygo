@@ -10,11 +10,11 @@ import (
 
 // URLFieldOptions 调整 URLField。
 type URLFieldOptions struct {
-	// Scheme, Placeholder and Error 是调用方文案。
+	// Scheme、Placeholder 与 Error 是调用方给的文案。
 	Scheme, Placeholder, Error string
 }
 
-// URLField 保持a scheme and validates hosts on blur。
+// URLField 留住协议前缀，并在失焦时校验主机名。
 func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -37,8 +37,8 @@ func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 			sig_value := ptrString(value)
 			in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 			wireChanged(root, in, nil)
-			// Leaving 字段 is an event in 1.0: validating in the view body,。
-			// which 运行once, could never catch the second blur。
+			// 离开字段在 1.0 里是个事件：在视图体里做校验，
+			// 而它只跑一趟，永远抓不到第二次失焦。
 			in.OnFocus(func(on bool) {
 				if on {
 					errText.Set("")
@@ -53,7 +53,7 @@ func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 				}
 			})
 		})
-		// the error only stands while 字段 holds one。
+		// 错误提示只在字段还留着错误时才站着。
 		ui.Show(func() bool { return errText.Get() != "" }, func() {
 			kit.Arrive(ui.Text(errText.Get).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		})

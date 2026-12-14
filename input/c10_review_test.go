@@ -120,9 +120,8 @@ func TestIPFieldPlaceholderOverride(t *testing.T) {
 
 func TestSignaturePadOffsetAndInk(t *testing.T) {
 	changed := 0
-	// 说明：The pad is moved by a signal: an attribute read。
-	// 说明：as the view was made would keep the first offset, since。
-	// 1.0 视图 只跑一趟。
+	// 签字板的位置由一支信号来挪：视图做成时读一次属性的话，就会
+	// 一直留着第一个偏移，因为 1.0 的视图只跑一趟。
 	padAt := ui.NewSignal(float32(50))
 	var background s.Color
 	tt := ui.NewTester(func() {

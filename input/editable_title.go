@@ -4,11 +4,11 @@ import "github.com/egoist/mygo/ui"
 
 // EditableTitleOptions 调整 EditableTitle。
 type EditableTitleOptions struct {
-	// Placeholder 显示while the title is empty。
+	// Placeholder 在标题为空时显示。
 	Placeholder string
 }
 
-// EditableTitle 是heading-sized inline edit。
+// EditableTitle 是标题字号的行内编辑。
 func EditableTitle(value *string, o EditableTitleOptions) ui.Element {
 	c := ui.Current()
 	if o.Placeholder == "" {

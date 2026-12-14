@@ -10,11 +10,11 @@ import (
 
 // IBANFieldOptions 调整 IBANField。
 type IBANFieldOptions struct {
-	// Label and Error 是调用方文案。
+	// Label 与 Error 是调用方给的文案。
 	Label, Error string
 }
 
-// IBANField 分组by four and validates the checksum。
+// IBANField 把号码四位一组分开，并校验 mod-97 校验位。
 func IBANField(value *string, o IBANFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -37,7 +37,7 @@ func IBANField(value *string, o IBANFieldOptions) ui.Element {
 		wireChanged(root, in, func() {
 			sig_value.Set(formatIBAN(sig_value.Get()))
 		})
-		// 说明：the error only stands once the number is complete and the checksum fails。
+		// 只有号码填全而校验位又不对时，那句错误才站着。
 		ui.Show(func() bool {
 			text := sig_value.Get()
 			return ibanComplete(text) && !ibanValid(text)
@@ -47,7 +47,7 @@ func IBANField(value *string, o IBANFieldOptions) ui.Element {
 	})
 }
 
-// 说明：formatIBAN uppercases and groups an IBAN by four。
+// formatIBAN 把 IBAN 转成大写并按四位分组。
 func formatIBAN(s string) string {
 	var clean strings.Builder
 	for _, r := range strings.ToUpper(s) {
@@ -82,7 +82,7 @@ func ibanClean(s string) string {
 
 func ibanComplete(s string) bool { return len(ibanClean(s)) >= 8 }
 
-// ibanValid 检查 an IBAN's mod-97 checksum。
+// ibanValid 检查 IBAN 的 mod-97 校验位。
 func ibanValid(s string) bool {
 	clean := ibanClean(s)
 	if len(clean) < 4 || len(clean) > 34 {

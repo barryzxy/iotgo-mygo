@@ -13,20 +13,20 @@ import (
 
 // TextFieldOptions 调整 TextField。
 type TextFieldOptions struct {
-	// Placeholder and Help 是调用方文案。
+	// Placeholder 与 Help 是调用方给的文案。
 	Placeholder, Help string
-	// Error 是the validation message, empty while the value is good. A 1.0 view。
-	// 只跑一趟, so the message is read through a function and follows the app。
+	// Error 是那句校验消息，值没问题时为空。1.0 的视图只跑一趟，
+	// 所以消息透过函数来读，好跟着应用走。
 	Error func() string
-	// LeadingIcon 是kebab icon name inside the field。
+	// LeadingIcon 是字段内部的 kebab 图标名。
 	LeadingIcon string
-	// Buffer 编辑indexed text in place of value。
+	// Buffer 代替 value 就地编辑带下标的文本。
 	Buffer *ui.TextBuffer
-	// ReadOnly 保持the text selectable and copyable but out of reach。
+	// ReadOnly 让文本仍然可选中、可复制，但改不动。
 	ReadOnly bool
 }
 
-// heldText 读取an option that may be absent。
+// heldText 读一个可能没给的选项。
 func heldText(get func() string) string {
 	if get == nil {
 		return ""
@@ -34,7 +34,7 @@ func heldText(get func() string) string {
 	return get()
 }
 
-// TextField 是labeled input with a shaking error。
+// TextField 是带标题的输入框，出错时抖一下。
 func TextField(label string, value *string, o TextFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil && o.Buffer == nil || value != nil && o.Buffer != nil {
@@ -66,8 +66,8 @@ func TextField(label string, value *string, o TextFieldOptions) ui.Element {
 			input.OnFocus(func(on bool) { focused.Set(on) })
 			wireChanged(root, input, nil)
 		})
-		// The border is 字段's state, so it is a 绑定 the focus moves and。
-		// not a 颜色 选定 once。
+		// 边框是字段自己的状态，所以它是随焦点动的绑定，
+		// 而不是选定了就不再改的颜色。
 		field.Style(s.Width(s.Fill)).Style(s.Align(s.Center)).Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(2), t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background))
 		field.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
 			if heldText(o.Error) != "" {
@@ -78,14 +78,13 @@ func TextField(label string, value *string, o TextFieldOptions) ui.Element {
 			}
 			return s.Palette.Border
 		}, ui.Snappy).Get))
-		// 说明：The message and the help share one slot, which the app's validation。
-		// 移动, so the 分支 and its text are 读取 live。
+		// 消息与帮助共用一个槽位，由应用的校验来挪动，所以那个分支和它的文字
+		// 都是现读的。
 		ui.Show(func() bool { return heldText(o.Error) != "" }, func() {
 			err := ui.Text(func() string { return heldText(o.Error) })
 			err.Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85)))
-			// 说明：The shake is one animated value the error text is made with, so it。
-			// 播放 as the 消息 appears; the old per-帧 Run 计数 could。
-			// not survive a view that 只跑一趟。
+			// 抖动是一个动画值，错误文字就拿它做成，所以它随消息的出现而播放；
+			// 旧的每帧 Run 计数撑不过只跑一次的视图。
 			shake := ui.Keyframes([]ui.Keyframe{
 				{Value: 0}, {At: 50 * time.Millisecond, Value: -4}, {At: 100 * time.Millisecond, Value: 4},
 				{At: 160 * time.Millisecond, Value: 0, Ease: ui.EaseOut},

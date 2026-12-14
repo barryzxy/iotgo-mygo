@@ -14,11 +14,11 @@ import (
 
 // PasswordFieldOptions 调整 PasswordField。
 type PasswordFieldOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// PasswordField 掩码input, reveals it and shows strength。
+// PasswordField 掩码输入、可显出明文并显示强度。
 func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -29,9 +29,9 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	visible := ui.NewSignal(false)
 	sig_value := ptrString(value)
-	// The score is a 绑定 over what is typed: read。
-	// once as the view was made, 标签条s would stand still。
-	// while the 密码 grows。
+	// 强度分是绑在敲进去的字上的：若在读视图做成时
+	// 只算一次，密码变长时那几条会一动不动，
+	// 而密码正是一点一点长起来的。
 	score := ui.NewMemo(func() int { return passwordStrength(sig_value.Get()) })
 	return root.Children(func() {
 		ui.Text(label).Style(style.FontWeight(500))
@@ -47,8 +47,8 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 			button.Label("Reveal " + label)
 			button.Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(button).Children(func() {
-				// 说明：The icon is given as a function of the toggle, which is what an。
-				// Icon 跟随: 所选 once, it would stay an eye forever。
+				// 图标按开关当前的值给成一个函数，这正是 Icon 会跟的：
+				// 只选一次的话，它就会永远是一只眼睛。
 				ui.Icon(func() *ui.SVG {
 					if visible.Get() {
 						return icon.Must("eye-off")
@@ -78,7 +78,7 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 	})
 }
 
-// passwordStrength scores length and character 类别。
+// passwordStrength 按长度与字符类别打分。
 func passwordStrength(s string) int {
 	score := 0
 	if len([]rune(s)) >= 8 {

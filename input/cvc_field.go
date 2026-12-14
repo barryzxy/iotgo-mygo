@@ -8,11 +8,11 @@ import (
 
 // CVCFieldOptions 调整 CVCField。
 type CVCFieldOptions struct {
-	// Label and Error 是调用方文案。
+	// Label 与 Error 是调用方给的文案。
 	Label, Error string
 }
 
-// CVCField 是three or four masked digits。
+// CVCField 是三到四位掩码数字。
 func CVCField(value *string, o CVCFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

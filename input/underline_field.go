@@ -3,15 +3,15 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// UnderlineFieldOptions 调整 UnderlineField。
 )
 
+// UnderlineFieldOptions 调整 UnderlineField。
 type UnderlineFieldOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// UnderlineField grows an 下划线 from its center on 焦点。
+// UnderlineField 的下划线在拿到焦点时从中间向两头展开。
 func UnderlineField(label string, value *string, o UnderlineFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

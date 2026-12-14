@@ -11,11 +11,11 @@ import (
 
 // MarkdownEditorOptions 调整 MarkdownEditor。
 type MarkdownEditorOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// MarkdownEditor 编辑Markdown beside a cross-fading preview。
+// MarkdownEditor 编辑 Markdown，旁边是交叉淡入淡出的预览。
 func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 	c := ui.Current()
 	if source == nil {
@@ -29,7 +29,7 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 	sig_source := ptrString(source)
 	last := ui.NewSignal(*source)
 	previous := ui.NewSignal(*source)
-	// 淡入 crosses the old render out and the new one in 每当 the source 移动。
+	// 淡入在源文字一动时把旧的渲染换出、新的换入。
 	fade := ui.NewAnimated(1, ui.Animation{Duration: 160 * time.Millisecond, Ease: ui.EaseOut})
 	ui.Watch(func() string { return sig_source.Get() }, func(text, was string) {
 		if text == was {
@@ -53,7 +53,7 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 			current := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill))
 			current.Style(ui.LiveOpacity(fade))
 			current.Children(func() { markdown.View(last, nil) })
-			// 说明：the render being left stands only while the cross-fade runs。
+			// 被换下的那份渲染只在交叉淡入还跑着时才站着。
 			ui.Show(func() bool { return fade.Get() < 1 }, func() {
 				old := ui.Box().Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill))
 				old.Style(ui.LiveOpacity(func() float32 { return 1 - fade.Get() }))

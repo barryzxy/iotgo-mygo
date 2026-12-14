@@ -3,15 +3,15 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// NameFieldOptions 调整 NameField。
 )
 
+// NameFieldOptions 调整 NameField。
 type NameFieldOptions struct {
-	// 说明：Given and Family are Placeholder copy。
+	// Given 与 Family 是占位文案。
 	Given, Family string
 }
 
-// NameField 编辑given and family names in one row。
+// NameField 在一行里编辑名与姓。
 func NameField(given, family *string, o NameFieldOptions) ui.Element {
 	c := ui.Current()
 	if given == nil || family == nil {

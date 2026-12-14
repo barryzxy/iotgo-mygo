@@ -11,11 +11,11 @@ import (
 
 // ExpiryFieldOptions 调整 ExpiryField。
 type ExpiryFieldOptions struct {
-	// Label and Error 是调用方文案。
+	// Label 与 Error 是调用方给的文案。
 	Label, Error string
 }
 
-// ExpiryField 格式化MM/YY and validates its month。
+// ExpiryField 按 MM/YY 格式化，并校验月份。
 func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -38,7 +38,7 @@ func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 		wireChanged(root, in, func() {
 			sig_value.Set(formatExpiry(sig_value.Get()))
 		})
-		// the error only stands once 字段 is full and the date is not real。
+		// 只有字段填满而又不是真日期时，那句错误才站着。
 		ui.Show(func() bool {
 			text := sig_value.Get()
 			return len(text) == 5 && !validExpiry(text)
@@ -48,7 +48,7 @@ func ExpiryField(value *string, o ExpiryFieldOptions) ui.Element {
 	})
 }
 
-// formatExpiry inserts the MM/YY 分隔符。
+// formatExpiry 插入 MM/YY 的分隔符。
 func formatExpiry(s string) string {
 	d := asciiDigits(s)
 	if len(d) > 4 {
@@ -60,7 +60,7 @@ func formatExpiry(s string) string {
 	return d
 }
 
-// validExpiry 检查 the month of a complete MM/YY value。
+// validExpiry 检查填全的 MM/YY 值里的那个月份。
 func validExpiry(s string) bool {
 	month, err := strconv.Atoi(strings.TrimSuffix(s[:2], "/"))
 	return err == nil && month >= 1 && month <= 12

@@ -14,21 +14,20 @@ import (
 
 // SearchHistoryOptions 调整 SearchHistory。
 type SearchHistoryOptions struct {
-	// Placeholder and Empty 是调用方文案。
+	// Placeholder 与 Empty 是调用方给的文案。
 	Placeholder, Empty string
 }
 
-// SearchHistory 保持recent searches below its input。
+// SearchHistory 在输入框下方保留最近的搜索。
 //
-// The query is a signal, which 字段 both reads and。
-// 写入; the 历史 is a plain 切片, which no signal can hold,。
-// so the 列表 below the input is 重绘 每当 a 搜索 is。
-// 保存 or 移除。
+// 查询是一支信号，字段既读它也写它；历史是一个普通切片，
+// 没有信号装得下它，所以输入框下面的列表每当一次搜索被
+// 保存或移除就重画一遍。
 //
 // Usage:
 //
-//	查询, 历史 := ui.NewSignal(""), []string{}。
-//	input.SearchHistory(查询, &历史, input.SearchHistoryOptions{})。
+//	query, history := ui.NewSignal(""), []string{}
+//	input.SearchHistory(query, &history, input.SearchHistoryOptions{})
 func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryOptions) ui.Element {
 	c := ui.Current()
 	if query == nil || history == nil {
@@ -43,8 +42,8 @@ func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryO
 	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(style.Width(style.Fill), style.Gap(t.Space(2)))
-	// revised 计数 the 编辑 of the 切片, which is what asks the 列表 to be。
-	// 说明：made again。
+	// revised 数的是切片被改过几次；
+	// 列表正是由它要求重新做一遍的。
 	revised := ui.NewSignal[int](0)
 	return root.Children(func() {
 		in := ui.TextInput(query)
@@ -54,8 +53,8 @@ func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryO
 			if k.Key != ui.KeyEnter || k.Text() == "" {
 				return false
 			}
-			// Saving rides the key: 1.0 视图 只跑一趟, so a flag noticed as the。
-			// 视图 was made could never catch the second Enter。
+			// 保存挂在按键上：1.0 的视图只跑一趟，所以在视图刚做成时
+			// 留意到的一个标志，永远抓不到第二次回车。
 			text := query.Peek()
 			*history = append([]string{text}, slices.DeleteFunc(*history, func(s string) bool { return s == text })...)
 			revised.Set(revised.Peek() + 1)
@@ -82,8 +81,8 @@ func SearchHistory(query *ui.Signal[string], history *[]string, o SearchHistoryO
 						choose.Style(style.Grow(1), style.Justify(style.Start), style.Padding(t.Space(1), t.Space(2)), style.TextColor(style.Palette.Text))
 						choose.Children(func() { ui.Text(item) })
 						kit.Click(choose, sound.Select, func() {
-							// The query is 字段's own signal, so the text lands in。
-							// 说明：the box as well as in the app。
+							// 查询就是字段自己的信号，所以文字不只是写进了应用，
+							// 也一并落进了框里。
 							query.Set(item)
 							root.SetChanged()
 							kit.Log("SearchHistory", "selected", "index", i)

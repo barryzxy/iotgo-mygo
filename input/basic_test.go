@@ -36,8 +36,7 @@ func TestTextArea(t *testing.T) {
 		TextArea(&value, TextAreaOptions{Placeholder: "Notes"}).Label("Notes box")
 	}, 400, 300)
 	tt.Frame()
-	// 1.0 视图 runs before the layout, so the box is measured from the tester。
-	// once a 帧 has been 绘制。
+	// 1.0 视图跑在布局之前，所以要等画出一帧后才能从 tester 量到盒子。
 	box := find(t, tt, "Notes box")
 	initial := box.H
 	before := baseline()

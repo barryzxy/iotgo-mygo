@@ -7,12 +7,12 @@ import (
 
 // AutosizeInputOptions 调整 AutosizeInput。
 type AutosizeInputOptions struct {
-	// Placeholder 是caller copy；MinWidth and MaxWidth bound the field。
+	// Placeholder 是调用方给的文案；MinWidth、MaxWidth 框住字段的宽。
 	Placeholder        string
 	MinWidth, MaxWidth float32
 }
 
-// AutosizeInput 跟随its text width with a transition。
+// AutosizeInput 让宽度跟着文字走，并用补间过渡过去。
 func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -31,9 +31,8 @@ func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		sig_value := ptrString(value)
-		// 字段 is as wide as its text, which is laid out outside the window。
-		// 说明：and springs to the new width; both are read through the signal, so the。
-		// width 保持following what is typed。
+		// 字段只有文字那么宽，而文字是在窗口之外量出来的；量完再弹簧似地跳到新宽度。
+		// 两头都从信号里读，所以宽度一直跟着敲进去的字走。
 		width := ui.AnimateTo(func() float32 {
 			text := sig_value.Get()
 			if text == "" {

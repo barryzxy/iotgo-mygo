@@ -9,11 +9,11 @@ import (
 
 // MaskedFieldOptions 调整 MaskedField。
 type MaskedFieldOptions struct {
-	// Label and Placeholder 是调用方文案。
+	// Label 与 Placeholder 是调用方给的文案。
 	Label, Placeholder string
 }
 
-// MaskedField 填充a mask such as ###-##-####。
+// MaskedField 把数字填进形如 ###-##-#### 的掩码。
 func MaskedField(label string, value *string, mask string, o MaskedFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !strings.Contains(mask, "#") {
@@ -37,7 +37,7 @@ func MaskedField(label string, value *string, mask string, o MaskedFieldOptions)
 	})
 }
 
-// 说明：applyDigitMask fills # slots with typed digits。
+// applyDigitMask 把敲进去的数字填进掩码的 # 位。
 func applyDigitMask(text, mask string) string {
 	digits := asciiDigits(text)
 	var out strings.Builder

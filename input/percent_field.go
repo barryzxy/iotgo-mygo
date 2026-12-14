@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PercentField 是percent suffix clamped from zero to 100。
+// PercentField 带百分号后缀，取值钳在 0 到 100 之间。
 func PercentField(label string, value *float64) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(*value) {

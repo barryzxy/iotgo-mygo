@@ -11,11 +11,11 @@ import (
 
 // ConfirmPasswordOptions 调整 ConfirmPassword。
 type ConfirmPasswordOptions struct {
-	// Password, Confirm and Error 是调用方文案。
+	// Password、Confirm 与 Error 是调用方给的文案。
 	Password, Confirm, Error string
 }
 
-// ConfirmPassword 比较two masked fields and draws a match mark。
+// ConfirmPassword 比较两个掩码输入框，并画出一致标记。
 func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Element {
 	c := ui.Current()
 	if password == nil || confirm == nil {
@@ -34,8 +34,8 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
-		// 说明：A 1.0 input's Label is the accessibility name only, so both captions are。
-		// 绘制, as 每 other 字段 in this package draws its own。
+		// 1.0 输入框的 Label 只是无障碍名，所以两行标题都得自己画，
+		// 本包其他字段也是如此。
 		ui.Text(o.Password).Style(s.FontWeight(500))
 		sig_password := ptrString(password)
 		first := ui.TextInput(sig_password)
@@ -52,8 +52,8 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 		second.Label(o.Confirm)
 		second.Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		wireChanged(root, second, nil)
-		// Whether the two agree is state 字段s move, so it is read by the。
-		// 绑定s that show the mark, never once by the view body。
+		// 两者是否一致是字段在动的状态，只能由显示标记的绑定去读，
+		// 视图体读一次就定死了。
 		matched := func() bool {
 			return sig_password.Get() != "" && sig_password.Get() == sig_confirm.Get()
 		}
@@ -66,10 +66,9 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 				})
 			})
 		})
-		// 说明：A chime the moment the two first agree, which is what the old frame。
-		// 说明：loop caught by comparing against last time. kit.WhenMoved does that。
-		// job for us: the pass that assembled 字段 reads the pair as the。
-		// 说明：app left it, and only a later disagreement→agreement counts。
+		// 在两者首次一致的那一瞬响一声——旧的每帧循环靠与上一轮比较来捕捉。
+		// kit.WhenMoved 替我们干这活：装配字段那一趟读到的是应用留下的原值，
+		// 只有后来「不一致→一致」才算数。
 		kit.WhenMoved(matched, func(now, _ bool) {
 			if now {
 				sound.Play(sound.Success)

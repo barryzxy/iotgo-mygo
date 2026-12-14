@@ -137,7 +137,7 @@ func TestAutosizeInput(t *testing.T) {
 		AutosizeInput(&value, AutosizeInputOptions{Placeholder: "Name"}).Label("Sized name")
 	}, 500, 200)
 	tt.Frame()
-	// 说明：The width is known only after a layout, so the tester measures the box。
+	// 宽度要等一次布局之后才知道，所以 tester 是量盒子量出来的。
 	initial := find(t, tt, "Sized name").W
 	before := baseline()
 	tt.Key(0, ui.KeyTab)

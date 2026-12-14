@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Combobox 是styled combobox with a scaling popup。
+// Combobox 是带样式的组合框，弹出层缩放进场。
 func Combobox(label string, selected *string, options []string) ui.Element {
 	c := ui.Current()
 	if selected == nil || !slices.Contains(options, *selected) {
@@ -26,16 +26,15 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 		combo.Input.Placeholder(label)
 		combo.Input.Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		combo.Input.Style(s.Width(s.Fill))
-		// 字段 shows the choice again once it loses the focus without one。
-		// being 选定, which the old code kept by watching 焦点 每 帧。
+		// 失去焦点却又没选定任何一项时，字段要把已选的那条重新显出来；
+		// 旧代码靠每帧盯着焦点做到，1.0 里这是焦点事件。
 		combo.Input.OnFocus(func(on bool) {
 			if !on {
 				text.Set(*selected)
 			}
 		})
-		// A choice is heard when 字段 settles on one of the options, which。
-		// 说明：covers the click, Enter and the typed word alike: 1.0's combobox has。
-		// no 所选() to 轮询, and its 项 hands are its own。
+		// 字段落定到某个选项上才算「选了一条」，点击、回车与敲完整个词都算：
+		// 1.0 的组合框没有 Selected() 可轮询，选项的手势也归它自己。
 		wireChanged(root, combo.Input, func() {
 			if picked := text.Get(); slices.Contains(options, picked) {
 				sound.Play(sound.Select)
@@ -45,9 +44,8 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 		combo.Popup(func(panel ui.Element) {
 			panel.Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			kit.Arrive(panel, s.Transform{Scale: 0.96}, 0)
-			// 说明：The options are a list the typed text filters, so they are drawn。
-			// with For over a function: the 弹出 is made once per open, and the。
-			// 行 follow the 查询 as it 变化。
+			// 选项是一张会被输入文字过滤的表，所以用 For 绑一个函数来画：
+			// 弹出层每次打开只建一轮，行却要跟着查询走。
 			ui.For(func() []string {
 				if !combo.Filtering() {
 					return options
@@ -57,8 +55,8 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 				item := combo.Item(option)
 				item.Style(s.Padding(t.Space(2), t.Space(3)))
 				item.Style(s.Radius(t.Radius - t.Space(0.5)))
-				// 说明：The option highlighted is Checked, so its Checked style paints it;。
-				// reading Highlighted here would 冻结 the first 行's look。
+				// 高亮的那一条就是 Checked，所以由 Checked 样式把它涂出来；
+				// 在这儿读 Highlighted 会把第一行的样子冻住。
 				item.Style(s.Checked(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)))
 				item.Children(func() { ui.Text(option) })
 			})
@@ -66,7 +64,7 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 	})
 }
 
-// matchingOptions 筛选 Options, 前缀 匹配 first。
+// matchingOptions 筛选 Options，前缀命中的排在前面。
 func matchingOptions(options []string, query string) []string {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {

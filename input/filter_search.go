@@ -14,11 +14,11 @@ import (
 
 // FilterSearchOptions 调整 FilterSearch。
 type FilterSearchOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// FilterSearch has a 搜索 字段 with toggleable 筛选 chip。
+// FilterSearch 有一格搜索字段与若干可切换的筛选 chip。
 func FilterSearch(query *string, filters []string, selected *[]string, o FilterSearchOptions) ui.Element {
 	c := ui.Current()
 	if query == nil || selected == nil || len(filters) == 0 {

@@ -8,16 +8,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Address 是the value an AddressField edits。
+// Address 是 AddressField 编辑的那份值。
 type Address struct{ Street, City, Region, Postal string }
 
 // AddressFieldOptions 调整 AddressField。
 type AddressFieldOptions struct {
-	// 街道, City, Region and Postal are 行 文案。
+	// Street、City、Region、Postal 是四行各自行首的文案。
 	Street, City, Region, Postal string
 }
 
-// AddressField 编辑street, city, region and postal code。
+// AddressField 编辑街道、城市、地区与邮编四行。
 func AddressField(value *Address, o AddressFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

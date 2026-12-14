@@ -13,11 +13,11 @@ import (
 
 // NumberFieldOptions 调整 NumberField。
 type NumberFieldOptions struct {
-	// Min, Max and Step 限制 键盘 变化。
+	// Min、Max 与 Step 限制键盘带来的变化。
 	Min, Max, Step float64
 }
 
-// NumberField has arrows, keys and rolling 数字。
+// NumberField 有箭头、按键与滚动着的数字。
 func NumberField(label string, value *float64, o NumberFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(*value) {
@@ -40,8 +40,8 @@ func NumberField(label string, value *float64, o NumberFieldOptions) ui.Element 
 		decrease.Label("Decrease " + label)
 		decrease.Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 		kit.Press(decrease).Children(func() { ui.Text("−") })
-		// 说明：The read-out follows the value, which an arrow moves: made in the view。
-		// body it would keep the number 字段 opened with。
+		// 读数跟着值走，而值是箭头在挪的：摆在视图体里算，它就会一直
+		// 停在字段刚打开时的那个数。
 		ui.Dynamic(func() {
 			kit.Numeric(i18n.FormatNumber(c.Region().Get().FormatLocale(c.Locale()), num.Get(), i18n.NumberOptions{MaxFractionDigits: stepDigits(o.Step)})).Style(s.Padding(t.Space(1), t.Space(2)))
 		})
@@ -63,7 +63,7 @@ func NumberField(label string, value *float64, o NumberFieldOptions) ui.Element 
 	return root
 }
 
-// stepDigits 返回the decimals needed to show a step。
+// stepDigits 返回显示一个步长所需的小数位数。
 func stepDigits(step float64) int {
 	text := strconv.FormatFloat(step, 'f', -1, 64)
 	_, fraction, found := strings.Cut(text, ".")

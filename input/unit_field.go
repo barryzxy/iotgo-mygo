@@ -11,11 +11,11 @@ import (
 
 // UnitFieldOptions 调整 UnitField。
 type UnitFieldOptions struct {
-	// Min, Max and Step 限制 the 数字。
+	// Min、Max 与 Step 限制这个数字。
 	Min, Max, Step float64
 }
 
-// UnitField pairs a 数字 with a unit select。
+// UnitField 把一个数字与一个单位下拉配成一对。
 func UnitField(label string, value *float64, unit *string, units []string, o UnitFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(*value) || unit == nil || !slices.Contains(units, *unit) {
@@ -41,8 +41,8 @@ func UnitField(label string, value *float64, unit *string, units []string, o Uni
 			wireChanged(root, in, nil)
 			menu := ui.MenuButton("", func(m *ui.Menu) {
 				for _, choice := range units {
-					// 说明：A menu is rebuilt as it opens, so the tick can compare the。
-					// 宿主 值 directly; the pick itself 移动 the signal。
+					// 菜单是打开时重建的，所以那下勾选可以直接比对宿主的值；
+					// 而选中这件事本身则去动那支信号。
 					m.Item(choice).Checked(*unit == choice).OnClick(func() {
 						unitSig.Set(choice)
 						root.SetChanged()
@@ -52,7 +52,7 @@ func UnitField(label string, value *float64, unit *string, units []string, o Uni
 				}
 			})
 			menu.Children(func() {
-				// 说明：The button says which unit is on, so its text follows the pick。
+				// 按钮要说的是当前哪个单位在生效，所以它的文字跟着选择走。
 				ui.Dynamic(func() {
 					ui.Text(unitSig.Get()).ContentTransition(ui.ContentTransition{})
 				})

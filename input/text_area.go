@@ -10,17 +10,17 @@ import (
 
 // TextAreaOptions 调整 TextArea。
 type TextAreaOptions struct {
-	// MinLines and MaxLines 限制 高度; zero is 3-8。
+	// MinLines 与 MaxLines 限制高度；留空是 3 到 8 行。
 	MinLines, MaxLines int
 	Placeholder        string
-	// Buffer 编辑lines in place of value。
+	// Buffer 代替 value 就地编辑那些行。
 	Buffer *ui.TextBuffer
-	// ReadOnly 保持 the 行 selectable and copyable but out of reach, the same。
-	// 安静 face TextInput gives a 字段 you cannot type in。
+	// ReadOnly 让行仍然可选中、可复制，但改不动，
+	// 与 TextInput 给不可输入字段的那副安静面孔一致。
 	ReadOnly bool
 }
 
-// 说明：TextArea grows with its lines and transitions height。
+// TextArea 随行数长高，并对高度做补间。
 //
 // 交回的是 *ui.TextAreaElement 这张元素面，与 TextInput 同一口径：
 // TrackLines（读滚动位与行位）、TextRanges（放查找高亮）、SetTextSelection

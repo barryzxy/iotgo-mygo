@@ -960,65 +960,65 @@ C	home	Vacuum	name string; state *VacuumState; battery float64; o VacuumOptions	
 C	hotkey	Caps	keys string; p Options	Caps 将以 "+" 连接的快捷键字符串渲染成键帽行，供组件与示例直接绘制。	string
 C	icon	Gallery			
 C	icon	View	svg *ui.SVG	View 绘制调用方已有的 SVG，例如品牌标记。	*ui.SVG
-C	input	AddressField	value *Address; o AddressFieldOptions	AddressField 编辑street, city, region and postal code。	*Address
-C	input	AdornedField	label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions	AdornedField has prefix and suffix slots with 焦点着色。	string
-C	input	Autocomplete	label string; value *string; suggestions []string	Autocomplete 是text input with filtering styled suggestions。	string
-C	input	AutosizeInput	value *string; o AutosizeInputOptions	AutosizeInput 跟随its text width with a transition。	*string
-C	input	CVCField	value *string; o CVCFieldOptions	CVCField 是three or four masked digits。	*string
-C	input	CardNumberField	value *string; o CardNumberFieldOptions	CardNumberField 分组card digits and swaps its brand icon。	*string
-C	input	ClearableField	label string; value *string; o ClearableFieldOptions	ClearableField 显示a clear button while text is present。	string
-C	input	Combobox	label string; selected *string; options []string	Combobox 是styled combobox with a scaling popup。	string
-C	input	CommandInput	label string; value *string; commands []string	CommandInput 打开/ commands and inserts a choice。	string
-C	input	ConfirmPassword	password *string; confirm *string; o ConfirmPasswordOptions	ConfirmPassword 比较two masked fields and draws a match mark。	*string
-C	input	CountedField	label string; value *string; o CountedFieldOptions	CountedField 计数characters and warns near the limit。	string
-C	input	CurrencyField	label string; value *float64; o CurrencyFieldOptions	CurrencyField 前缀currency and rounds to cents on blur。	string
-C	input	DebouncedSearch	label string; query *string; reported *string; o DebouncedSearchOptions	DebouncedSearch 上报a query after a pause。	string
-C	input	EditableText	value *string; o EditableTextOptions	EditableText 将text into an input and saves with Enter。	*string
-C	input	EditableTitle	value *string; o EditableTitleOptions	EditableTitle 是heading-sized inline edit。	*string
-C	input	EmailField	label string; value *string; o EmailFieldOptions	EmailField 校验its address when focus leaves。	string
-C	input	ExpiryField	value *string; o ExpiryFieldOptions	ExpiryField 格式化MM/YY and validates its month。	*string
-C	input	FileNameField	label string; name *string; extension string; o FileNameFieldOptions	FileNameField 编辑a name while its extension stays fixed。	string
-C	input	FilledField	label string; value *string; o FilledFieldOptions	FilledField 是filled field whose color animates。	string
-C	input	FilterSearch	query *string; filters []string; selected *[]string; o FilterSearchOptions	FilterSearch has a 搜索 字段 with toggleable 筛选 chip。	*string
-C	input	FindBar	open *ui.Signal[bool]; query *ui.Signal[string]; matches func() int; current *ui.Signal[int]; o FindBarOptions	FindBar 是the styled sibling of ui.FindBar：while open is true it draws a query。	*ui.Signal[bool]
-C	input	FloatingLabel	label string; value *string; o FloatingLabelOptions	FloatingLabel 浮动its label on focus or value。	string
-C	input	IBANField	value *string; o IBANFieldOptions	IBANField 分组by four and validates the checksum。	*string
-C	input	IPField	value *string; o IPFieldOptions	IPField 编辑four octets and validates their range。	*string
-C	input	InputGroup	labels []string; values []*string; actionLabel string	InputGroup 连接inputs and one action with shared borders。	[]string
-C	input	IntegerField	label string; value *int; o IntegerFieldOptions	IntegerField 输入a whole number and nudges it by step。	string
-C	input	JSONField	value *string; o JSONFieldOptions	JSONField 编辑JSON and fades in validation errors。	*string
-C	input	KeyValueField	rows *[]KeyValueRow; o KeyValueFieldOptions	KeyValueField 编辑rows of keys and values。	*[]KeyValueRow
-C	input	ListField	label string; items *[]string; o ListFieldOptions	ListField 编辑rows of strings with add and remove。	string
-C	input	MarkdownEditor	source *string; o MarkdownEditorOptions	MarkdownEditor 编辑Markdown beside a cross-fading preview。	*string
-C	input	MaskedField	label string; value *string; mask string; o MaskedFieldOptions	MaskedField 填充a mask such as ###-##-####。	string
-C	input	MentionInput	label string; value *string; people []string	MentionInput 打开@ suggestions and inserts a mention。	string
-C	input	MultiCombo	label string; chosen *[]string; options []string	MultiCombo adds 所选 项 as removable chip。	string
-C	input	NameField	given *string; family *string; o NameFieldOptions	NameField 编辑given and family names in one row。	*string
-C	input	NoteInput	value *string; placeholder string	NoteInput 是borderless text area with a fading placeholder。	*string
-C	input	NumberField	label string; value *float64; o NumberFieldOptions	NumberField has arrows, keys and rolling 数字。	string
-C	input	NumberInput	label string; value *ui.Signal[float64]; o NumberInputOptions	NumberInput 输入a number, and steps it by arrow or key。	string
-C	input	OTPInput	value *string; length int; o OTPInputOptions	OTPInput 是n digit boxes with paste and completion cues。	*string
-C	input	PasswordField	label string; value *string; o PasswordFieldOptions	PasswordField 掩码input, reveals it and shows strength。	string
-C	input	PercentField	label string; value *float64	PercentField 是percent suffix clamped from zero to 100。	string
-C	input	PhoneField	label string; value *string; o PhoneFieldOptions	PhoneField 分组digits as they are typed。	string
-C	input	PinInput	value *string; length int; o PinInputOptions	PinInput 是masked digit boxes with popping dots。	*string
-C	input	PortField	label string; value *int; o PortFieldOptions	PortField 编辑a port from 1 through 65535。	string
-C	input	QuantityInput	label string; value *int; o QuantityInputOptions	QuantityInput 是minus, a rolling value and plus。	string
-C	input	RegexField	pattern *string; sample string; o RegexFieldOptions	RegexField 显示a match count for a pattern and sample。	*string
-C	input	RichEditor	doc *richtext.Document	RichEditor 是rich text editor with a styled toolbar。	*richtext.Document
-C	input	SearchField	value *string; o SearchFieldOptions	SearchField has a 搜索 icon, clear 按钮 and Escape 清除。	*string
-C	input	SearchHistory	query *ui.Signal[string]; history *[]string; o SearchHistoryOptions	SearchHistory 保持recent searches below its input。	*ui.Signal[string]
-C	input	SignaturePad	o SignaturePadOptions	SignaturePad 绘制pointer strokes and clears them。	SignaturePadOptions
-C	input	SlugField	title func() string; slug *string; locked *bool; o SlugFieldOptions	SlugField 派生a slug from a title until locked。	func() string
-C	input	TemplateField	label string; value *string; variables []string; o TemplateFieldOptions	TemplateField 插入variable tokens from a menu。	string
-C	input	TextArea	value *string; o TextAreaOptions	说明：TextArea grows with its lines and transitions height。	*string
-C	input	TextField	label string; value *string; o TextFieldOptions	TextField 是labeled input with a shaking error。	string
-C	input	TextInput	value *string; o TextInputOptions	TextInput 是bordered input with nothing wrapped around it. It hands back。	*string
-C	input	TokenField	tags *[]string; draft *string; o TokenFieldOptions	说明：TokenField adds chips with Enter or comma。	*[]string
-C	input	URLField	label string; value *string; o URLFieldOptions	URLField 保持a scheme and validates hosts on blur。	string
-C	input	UnderlineField	label string; value *string; o UnderlineFieldOptions	UnderlineField grows an 下划线 from its center on 焦点。	string
-C	input	UnitField	label string; value *float64; unit *string; units []string; o UnitFieldOptions	UnitField pairs a 数字 with a unit select。	string
-C	input	VerifyField	label string; code *string; o VerifyFieldOptions	VerifyField has a send 按钮 with a 倒计时。	string
+C	input	AddressField	value *Address; o AddressFieldOptions	AddressField 编辑街道、城市、地区与邮编四行。	*Address
+C	input	AdornedField	label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions	AdornedField 有前缀与后缀两个槽位，并随焦点着色。	string
+C	input	Autocomplete	label string; value *string; suggestions []string	Autocomplete 是带着可过滤建议列表的文本输入框。	string
+C	input	AutosizeInput	value *string; o AutosizeInputOptions	AutosizeInput 让宽度跟着文字走，并用补间过渡过去。	*string
+C	input	CVCField	value *string; o CVCFieldOptions	CVCField 是三到四位掩码数字。	*string
+C	input	CardNumberField	value *string; o CardNumberFieldOptions	CardNumberField 把卡号按四位一组分开，并按前缀换品牌图标。	*string
+C	input	ClearableField	label string; value *string; o ClearableFieldOptions	ClearableField 在有文字可清时显出清空按钮。	string
+C	input	Combobox	label string; selected *string; options []string	Combobox 是带样式的组合框，弹出层缩放进场。	string
+C	input	CommandInput	label string; value *string; commands []string	CommandInput 敲斜杠唤出命令列表，并把选中的一项插进去。	string
+C	input	ConfirmPassword	password *string; confirm *string; o ConfirmPasswordOptions	ConfirmPassword 比较两个掩码输入框，并画出一致标记。	*string
+C	input	CountedField	label string; value *string; o CountedFieldOptions	CountedField 统计字数，并在逼近上限时提醒。	string
+C	input	CurrencyField	label string; value *float64; o CurrencyFieldOptions	CurrencyField 在金额前加货币符号，并在失焦时取到分。	string
+C	input	DebouncedSearch	label string; query *string; reported *string; o DebouncedSearchOptions	DebouncedSearch 在一阵停顿之后才上报查询。	string
+C	input	EditableText	value *string; o EditableTextOptions	EditableText 把文字就地变成输入框，回车保存。	*string
+C	input	EditableTitle	value *string; o EditableTitleOptions	EditableTitle 是标题字号的行内编辑。	*string
+C	input	EmailField	label string; value *string; o EmailFieldOptions	EmailField 在焦点离开时校验邮箱地址。	string
+C	input	ExpiryField	value *string; o ExpiryFieldOptions	ExpiryField 按 MM/YY 格式化，并校验月份。	*string
+C	input	FileNameField	label string; name *string; extension string; o FileNameFieldOptions	FileNameField 编辑文件名，后缀保持不变。	string
+C	input	FilledField	label string; value *string; o FilledFieldOptions	FilledField 是底色会补间变化的填充式输入框。	string
+C	input	FilterSearch	query *string; filters []string; selected *[]string; o FilterSearchOptions	FilterSearch 有一格搜索字段与若干可切换的筛选 chip。	*string
+C	input	FindBar	open *ui.Signal[bool]; query *ui.Signal[string]; matches func() int; current *ui.Signal[int]; o FindBarOptions	FindBar 是 ui.FindBar 的带样式同族：open 为真时它画出一个查询字段、	*ui.Signal[bool]
+C	input	FloatingLabel	label string; value *string; o FloatingLabelOptions	FloatingLabel 在拿到焦点或有值时把标题浮上去。	string
+C	input	IBANField	value *string; o IBANFieldOptions	IBANField 把号码四位一组分开，并校验 mod-97 校验位。	*string
+C	input	IPField	value *string; o IPFieldOptions	IPField 编辑四个八位组，并校验各自的区间。	*string
+C	input	InputGroup	labels []string; values []*string; actionLabel string	InputGroup 把几个输入框与一个动作按钮拼成共享边框的一行。	[]string
+C	input	IntegerField	label string; value *int; o IntegerFieldOptions	IntegerField 输入整数，并按步长微调。	string
+C	input	JSONField	value *string; o JSONFieldOptions	JSONField 编辑 JSON，并把校验错误淡入显示。	*string
+C	input	KeyValueField	rows *[]KeyValueRow; o KeyValueFieldOptions	KeyValueField 编辑键值对行，可增可删。	*[]KeyValueRow
+C	input	ListField	label string; items *[]string; o ListFieldOptions	ListField 编辑字符串行，可增可删。	string
+C	input	MarkdownEditor	source *string; o MarkdownEditorOptions	MarkdownEditor 编辑 Markdown，旁边是交叉淡入淡出的预览。	*string
+C	input	MaskedField	label string; value *string; mask string; o MaskedFieldOptions	MaskedField 把数字填进形如 ###-##-#### 的掩码。	string
+C	input	MentionInput	label string; value *string; people []string	MentionInput 敲 @ 唤出人名建议，并把选中的一项作为提及插进去。	string
+C	input	MultiCombo	label string; chosen *[]string; options []string	MultiCombo 把选中的每一项做成可移除的药丸。	string
+C	input	NameField	given *string; family *string; o NameFieldOptions	NameField 在一行里编辑名与姓。	*string
+C	input	NoteInput	value *string; placeholder string	NoteInput 是无边框的文本区，占位文案会淡入淡出。	*string
+C	input	NumberField	label string; value *float64; o NumberFieldOptions	NumberField 有箭头、按键与滚动着的数字。	string
+C	input	NumberInput	label string; value *ui.Signal[float64]; o NumberInputOptions	NumberInput 输入数字，并按箭头或按键步进。	string
+C	input	OTPInput	value *string; length int; o OTPInputOptions	OTPInput 是 n 个数字格，带粘贴与填满的提示。	*string
+C	input	PasswordField	label string; value *string; o PasswordFieldOptions	PasswordField 掩码输入、可显出明文并显示强度。	string
+C	input	PercentField	label string; value *float64	PercentField 带百分号后缀，取值钳在 0 到 100 之间。	string
+C	input	PhoneField	label string; value *string; o PhoneFieldOptions	PhoneField 边敲边把数字分组。	string
+C	input	PinInput	value *string; length int; o PinInputOptions	PinInput 是掩码数字格，圆点会弹出来。	*string
+C	input	PortField	label string; value *int; o PortFieldOptions	PortField 编辑 1 到 65535 的端口号。	string
+C	input	QuantityInput	label string; value *int; o QuantityInputOptions	QuantityInput 是减号、一个滚动的值与加号。	string
+C	input	RegexField	pattern *string; sample string; o RegexFieldOptions	RegexField 针对模式与样本显出命中数。	*string
+C	input	RichEditor	doc *richtext.Document	RichEditor 是带样式工具条的富文本编辑器。	*richtext.Document
+C	input	SearchField	value *string; o SearchFieldOptions	SearchField 带搜索图标、清空按钮，Escape 即清空。	*string
+C	input	SearchHistory	query *ui.Signal[string]; history *[]string; o SearchHistoryOptions	SearchHistory 在输入框下方保留最近的搜索。	*ui.Signal[string]
+C	input	SignaturePad	o SignaturePadOptions	SignaturePad 画出指针的笔画，并且可以清空它们。	SignaturePadOptions
+C	input	SlugField	title func() string; slug *string; locked *bool; o SlugFieldOptions	SlugField 从标题派生 slug，直到上锁为止。	func() string
+C	input	TemplateField	label string; value *string; variables []string; o TemplateFieldOptions	TemplateField 从菜单里插入变量词元。	string
+C	input	TextArea	value *string; o TextAreaOptions	TextArea 随行数长高，并对高度做补间。	*string
+C	input	TextField	label string; value *string; o TextFieldOptions	TextField 是带标题的输入框，出错时抖一下。	string
+C	input	TextInput	value *string; o TextInputOptions	TextInput 是带边框的输入框，外面不包任何东西。它交回的是接住敲字	*string
+C	input	TokenField	tags *[]string; draft *string; o TokenFieldOptions	TokenField 用回车或逗号把草稿变成药丸加进去。	*[]string
+C	input	URLField	label string; value *string; o URLFieldOptions	URLField 留住协议前缀，并在失焦时校验主机名。	string
+C	input	UnderlineField	label string; value *string; o UnderlineFieldOptions	UnderlineField 的下划线在拿到焦点时从中间向两头展开。	string
+C	input	UnitField	label string; value *float64; unit *string; units []string; o UnitFieldOptions	UnitField 把一个数字与一个单位下拉配成一对。	string
+C	input	VerifyField	label string; code *string; o VerifyFieldOptions	VerifyField 把填写格与一颗带倒计时的发送按钮配在一起。	string
 C	kit	Arrive	e ui.Element; from style.Transform; delay time.Duration	// Arrive 在元素出现时从姿态缓动到静止，并淡入	ui.Element
 C	kit	ArriveFade	e ui.Element; from style.Transform; fade float32; delay time.Duration	ArriveFade 是 Arrive 的局部淡入：元素从 1-fade 不透明起步。	ui.Element
 C	kit	Card		Card 返回共用卡片面。	
@@ -3566,57 +3566,57 @@ T	hotkey	Platform	int
 T	hotkey	Shape	uint8		
 T	hotkey	Variant	int		
 T	input	Address	Street, City, Region, Postal string		
-T	input	AddressFieldOptions	Street, City, Region, Postal string (街道, City, Region and Postal are 行 文案。)		
-T	input	AdornedFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	AutosizeInputOptions	Placeholder string (Placeholder 是caller copy；MinWidth and MaxWidth bound the field。); MinWidth, MaxWidth float32		
-T	input	CVCFieldOptions	Label, Error string (Label and Error 是调用方文案。)		
-T	input	CardNumberFieldOptions	Label string (Label 是caller copy。)		
-T	input	ClearableFieldOptions	Placeholder, Clear string (Placeholder and Clear label 字段 and action。)		
-T	input	ConfirmPasswordOptions	Password, Confirm, Error string (Password, Confirm and Error 是调用方文案。)		
-T	input	CountedFieldOptions	Placeholder string (Placeholder 是caller copy；Max is the character limit。); Max int		
-T	input	CurrencyFieldOptions	Currency string (Currency 是the visible symbol or code。)		
-T	input	DebouncedSearchOptions	Placeholder, Searching string (Placeholder and Searching are copy; Delay 默认 to 300 ms。); Delay time.Duration		
-T	input	EditableTextOptions	Placeholder string (Placeholder 显示while the value is empty。)		
-T	input	EditableTitleOptions	Placeholder string (Placeholder 显示while the title is empty。)		
-T	input	EmailFieldOptions	Placeholder, Error string (Placeholder and Error 是调用方文案。)		
-T	input	ExpiryFieldOptions	Label, Error string (Label and Error 是调用方文案。)		
-T	input	FileNameFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	FilledFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	FilterSearchOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	FindBarOptions	Placeholder string (Placeholder 是the query field's empty text (caller copy)。); Prev, Next, Done string (Prev, Next and Done label the 步进 and the Close 按钮。); Of string (Of 连接position and total in the counter, as "3 of 12"。); NoMatches string (NoMatches 显示when a non-empty query finds nothing (caller copy)。)		
-T	input	FloatingLabelOptions	Placeholder string (Placeholder 是used while the value is empty。)		
-T	input	IBANFieldOptions	Label, Error string (Label and Error 是调用方文案。)		
-T	input	IPFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。)		
-T	input	IntegerFieldOptions	Min, Max int (Min and Max 限制 the 值。); Step int (Step 是what an arrow moves by；1 when empty。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help and Error 是调用方文案。); OutOfRange string (OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。); NoRangeWarn bool (NoRangeWarn 连越界那句默认话也不拼：格子只染框边，底下不多长一行。)		
-T	input	JSONFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error 是调用方文案。)		
-T	input	KeyValueFieldOptions	Add, Key, Value string (Add, Key and Value 是调用方文案。)		
+T	input	AddressFieldOptions	Street, City, Region, Postal string (Street、City、Region、Postal 是四行各自行首的文案。)		
+T	input	AdornedFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	AutosizeInputOptions	Placeholder string (Placeholder 是调用方给的文案；MinWidth、MaxWidth 框住字段的宽。); MinWidth, MaxWidth float32		
+T	input	CVCFieldOptions	Label, Error string (Label 与 Error 是调用方给的文案。)		
+T	input	CardNumberFieldOptions	Label string (Label 是调用方给的文案。)		
+T	input	ClearableFieldOptions	Placeholder, Clear string (Placeholder 与 Clear 各是字段占位与清空动作的文案。)		
+T	input	ConfirmPasswordOptions	Password, Confirm, Error string (Password、Confirm 与 Error 是调用方给的文案。)		
+T	input	CountedFieldOptions	Placeholder string (Placeholder 是调用方给的文案；Max 是字数上限。); Max int		
+T	input	CurrencyFieldOptions	Currency string (Currency 是看得见的符号或代码。)		
+T	input	DebouncedSearchOptions	Placeholder, Searching string (Placeholder 与 Searching 是调用方给的文案；Delay 留空按 300 ms。); Delay time.Duration		
+T	input	EditableTextOptions	Placeholder string (Placeholder 在值为空时显示。)		
+T	input	EditableTitleOptions	Placeholder string (Placeholder 在标题为空时显示。)		
+T	input	EmailFieldOptions	Placeholder, Error string (Placeholder 与 Error 是调用方给的文案。)		
+T	input	ExpiryFieldOptions	Label, Error string (Label 与 Error 是调用方给的文案。)		
+T	input	FileNameFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	FilledFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	FilterSearchOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	FindBarOptions	Placeholder string (Placeholder 是查询框空着时的提示文字（调用方给的文案）。); Prev, Next, Done string (Prev、Next 与 Done 是给步进按钮和关闭按钮贴的标签。); Of string (Of 在计数器里把位置和总数连起来，比如 "3 of 12"。); NoMatches string (NoMatches 在查询非空却一无所获时显示（调用方给的文案）。)		
+T	input	FloatingLabelOptions	Placeholder string (Placeholder 在值为空时使用。)		
+T	input	IBANFieldOptions	Label, Error string (Label 与 Error 是调用方给的文案。)		
+T	input	IPFieldOptions	Label, Placeholder, Error string (Label、Placeholder 与 Error 是调用方给的文案。)		
+T	input	IntegerFieldOptions	Min, Max int (Min 与 Max 框住取值。); Step int (Step 是一颗箭头走多远；留空按 1。); NoLabel bool (NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再); Help, Error string (Help 与 Error 是调用方给的文案。); OutOfRange string (OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。); NoRangeWarn bool (NoRangeWarn 连越界那句默认话也不拼：格子只染框边，底下不多长一行。)		
+T	input	JSONFieldOptions	Label, Placeholder, Error string (Label、Placeholder 与 Error 是调用方给的文案。)		
+T	input	KeyValueFieldOptions	Add, Key, Value string (Add、Key 与 Value 是调用方给的文案。)		
 T	input	KeyValueRow	Key, Value string		
-T	input	ListFieldOptions	Add, Item string (Add and Item 是调用方文案。)		
-T	input	MarkdownEditorOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	MaskedFieldOptions	Label, Placeholder string (Label and Placeholder 是调用方文案。)		
-T	input	NameFieldOptions	Given, Family string (说明：Given and Family are Placeholder copy。)		
-T	input	NumberFieldOptions	Min, Max, Step float64 (Min, Max and Step 限制 键盘 变化。)		
-T	input	NumberInputOptions	Min, Max, Step float64 (Min, Max and Step 限制 what is typed and what an 箭头 移动 by。); NoStepper bool (说明：NoStepper drops the arrows, for a cell with no room for them。); Placeholder string (Placeholder 是what an empty field shows；caller copy。); Suffix string (Suffix 是unit painted inside the box, after the number。)		
-T	input	OTPInputOptions	Label string (Label 是 hidden input 的文案。)		
-T	input	PasswordFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	PhoneFieldOptions	CountryCode, Placeholder string (CountryCode and Placeholder 是调用方文案。)		
-T	input	PinInputOptions	Label string (Label 是 hidden input 的文案。)		
-T	input	PortFieldOptions	Label, Error string (Label and Error 是调用方文案。)		
-T	input	QuantityInputOptions	Min, Max int (Min and Max 限制 the 数量。)		
-T	input	RegexFieldOptions	Label, Error, Matches string (Label, Error and Matches 是调用方文案。)		
-T	input	SearchFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	SearchHistoryOptions	Placeholder, Empty string (Placeholder and Empty 是调用方文案。)		
-T	input	SignaturePadOptions	Width, Height float32 (宽度 and 高度 size the pad; Clear 文案 its action。); Clear string		
-T	input	SlugFieldOptions	Label string (Label 是caller copy。)		
-T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder and Insert 是调用方文案。)		
-T	input	TextAreaOptions	MinLines, MaxLines int (MinLines and MaxLines 限制 高度; zero is 3-8。); Placeholder string; Buffer *ui.TextBuffer (Buffer 编辑lines in place of value。); ReadOnly bool (ReadOnly 保持 the 行 selectable and copyable but out of reach, the same。)		
-T	input	TextFieldOptions	Placeholder, Help string (Placeholder and Help 是调用方文案。); Error func() string (Error 是the validation message, empty while the value is good. A 1.0 view。); LeadingIcon string (LeadingIcon 是kebab icon name inside the field。); Buffer *ui.TextBuffer (Buffer 编辑indexed text in place of value。); ReadOnly bool (ReadOnly 保持the text selectable and copyable but out of reach。)		
-T	input	TextInputOptions	Placeholder string (Placeholder 是what an empty field shows；caller copy。); LeadingIcon string (LeadingIcon 是kebab icon name painted inside the field. It is。); ReadOnly bool (ReadOnly 保持the text selectable and copyable but out of reach。); Password bool (Password 掩码the text, as a credential field does。)		
-T	input	TokenFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	URLFieldOptions	Scheme, Placeholder, Error string (Scheme, Placeholder and Error 是调用方文案。)		
-T	input	UnderlineFieldOptions	Placeholder string (Placeholder 是caller copy。)		
-T	input	UnitFieldOptions	Min, Max, Step float64 (Min, Max and Step 限制 the 数字。)		
-T	input	VerifyFieldOptions	Placeholder, Send, Resend string (Placeholder, Send and Resend are copy; 倒计时 默认 to 3s。); Countdown time.Duration		
+T	input	ListFieldOptions	Add, Item string (Add 与 Item 是调用方给的文案。)		
+T	input	MarkdownEditorOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	MaskedFieldOptions	Label, Placeholder string (Label 与 Placeholder 是调用方给的文案。)		
+T	input	NameFieldOptions	Given, Family string (Given 与 Family 是占位文案。)		
+T	input	NumberFieldOptions	Min, Max, Step float64 (Min、Max 与 Step 限制键盘带来的变化。)		
+T	input	NumberInputOptions	Min, Max, Step float64 (Min、Max 与 Step 管住能敲什么、箭头一次挪多少。); NoStepper bool (NoStepper 去掉箭头，给那种摆不下它们的小格子用。); Placeholder string (Placeholder 是空字段显出来的文案，由调用方给。); Suffix string (Suffix 是画在框里、跟在数字后面的单位：等待的 ms、占比的百分号。)		
+T	input	OTPInputOptions	Label string (Label 是那个隐藏输入的文案。)		
+T	input	PasswordFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	PhoneFieldOptions	CountryCode, Placeholder string (CountryCode 与 Placeholder 是调用方给的文案。)		
+T	input	PinInputOptions	Label string (Label 是那个隐藏输入的文案。)		
+T	input	PortFieldOptions	Label, Error string (Label 与 Error 是调用方给的文案。)		
+T	input	QuantityInputOptions	Min, Max int (Min 与 Max 框住数量。)		
+T	input	RegexFieldOptions	Label, Error, Matches string (Label、Error 与 Matches 是调用方给的文案。)		
+T	input	SearchFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	SearchHistoryOptions	Placeholder, Empty string (Placeholder 与 Empty 是调用方给的文案。)		
+T	input	SignaturePadOptions	Width, Height float32 (Width 与 Height 定下板面尺寸；Clear 是清空动作的文案。); Clear string		
+T	input	SlugFieldOptions	Label string (Label 是调用方给的文案。)		
+T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder 与 Insert 是调用方给的文案。)		
+T	input	TextAreaOptions	MinLines, MaxLines int (MinLines 与 MaxLines 限制高度；留空是 3 到 8 行。); Placeholder string; Buffer *ui.TextBuffer (Buffer 代替 value 就地编辑那些行。); ReadOnly bool (ReadOnly 让行仍然可选中、可复制，但改不动，)		
+T	input	TextFieldOptions	Placeholder, Help string (Placeholder 与 Help 是调用方给的文案。); Error func() string (Error 是那句校验消息，值没问题时为空。1.0 的视图只跑一趟，); LeadingIcon string (LeadingIcon 是字段内部的 kebab 图标名。); Buffer *ui.TextBuffer (Buffer 代替 value 就地编辑带下标的文本。); ReadOnly bool (ReadOnly 让文本仍然可选中、可复制，但改不动。)		
+T	input	TextInputOptions	Placeholder string (Placeholder 是空字段显出来的文案，由调用方给。); LeadingIcon string (LeadingIcon 是画在字段内部的 kebab 图标名。它只是装饰，); ReadOnly bool (ReadOnly 让文本仍然可选中、可复制，但改不动。); Password bool (Password 按凭证字段的样子掩码文本。)		
+T	input	TokenFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	URLFieldOptions	Scheme, Placeholder, Error string (Scheme、Placeholder 与 Error 是调用方给的文案。)		
+T	input	UnderlineFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
+T	input	UnitFieldOptions	Min, Max, Step float64 (Min、Max 与 Step 限制这个数字。)		
+T	input	VerifyFieldOptions	Placeholder, Send, Resend string (Placeholder、Send 与 Resend 是调用方给的文案；倒计时留空按 3 秒。); Countdown time.Duration		
 T	kit	CountValue	interface{}		
 T	kit	IntValue	interface{}		
 T	kit	SpanValue	interface{}		

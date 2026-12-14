@@ -22,8 +22,8 @@ func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	// 1.0 asks for a 帧 仅 while something 移动, so a 变化 that 落定 at。
-	// once 是not a failure; what must not stay is a settle that never ends。
+	// 1.0 只在有东西在动时才要帧，所以一次就落定的变化不算失败；
+	// 不能留下的是永远落不定的那一种。
 	if !tt.FrameRequested() && !tt.Animating() {
 		return
 	}

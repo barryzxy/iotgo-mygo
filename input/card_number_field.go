@@ -13,11 +13,11 @@ import (
 
 // CardNumberFieldOptions 调整 CardNumberField。
 type CardNumberFieldOptions struct {
-	// Label 是caller copy。
+	// Label 是调用方给的文案。
 	Label string
 }
 
-// CardNumberField 分组card digits and swaps its brand icon。
+// CardNumberField 把卡号按四位一组分开，并按前缀换品牌图标。
 func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -41,7 +41,7 @@ func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
 	})
 }
 
-// groupCardDigits formats card 数字 in fours。
+// groupCardDigits 把卡号按四位一组排成串。
 func groupCardDigits(s string) string {
 	d := asciiDigits(s)
 	if len(d) > 19 {
@@ -58,7 +58,7 @@ func groupCardDigits(s string) string {
 	return strings.Join(parts, " ")
 }
 
-// cardBrandIcon 选择an icon from a card prefix。
+// cardBrandIcon 按卡号前缀挑一枚品牌图标。
 func cardBrandIcon(s string) string {
 	digits := asciiDigits(s)
 	if strings.HasPrefix(digits, "4") {

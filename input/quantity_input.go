@@ -11,11 +11,11 @@ import (
 
 // QuantityInputOptions 调整 QuantityInput。
 type QuantityInputOptions struct {
-	// Min and Max 限制 the 数量。
+	// Min 与 Max 框住数量。
 	Min, Max int
 }
 
-// QuantityInput 是minus, a rolling value and plus。
+// QuantityInput 是减号、一个滚动的值与加号。
 func QuantityInput(label string, value *int, o QuantityInputOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

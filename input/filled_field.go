@@ -3,15 +3,15 @@ package input
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// FilledFieldOptions 调整 FilledField。
 )
 
+// FilledFieldOptions 调整 FilledField。
 type FilledFieldOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// FilledField 是filled field whose color animates。
+// FilledField 是底色会补间变化的填充式输入框。
 func FilledField(label string, value *string, o FilledFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {

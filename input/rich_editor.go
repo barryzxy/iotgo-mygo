@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui/richtext"
 )
 
-// RichEditor 是rich text editor with a styled toolbar。
+// RichEditor 是带样式工具条的富文本编辑器。
 func RichEditor(doc *richtext.Document) ui.Element {
 	c := ui.Current()
 	if doc == nil {
@@ -21,7 +21,7 @@ func RichEditor(doc *richtext.Document) ui.Element {
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		ui.Row().Style(s.Gap(t.Space(1))).Children(func() {
-			// doc.Formatting is a 绑定 reads, so the toolbar is rebuilt as it moves。
+			// doc.Formatting 是绑定要读的，所以它一动工具条就重建。
 			ui.Dynamic(func() {
 				format := doc.Formatting()
 				for _, action := range []struct {

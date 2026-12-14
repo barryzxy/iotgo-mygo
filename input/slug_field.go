@@ -15,26 +15,25 @@ import (
 
 // SlugFieldOptions 调整 SlugField。
 type SlugFieldOptions struct {
-	// Label 是caller copy。
+	// Label 是调用方给的文案。
 	Label string
 }
 
-// slugState 是what a SlugField derives its slug from。
+// slugState 是 SlugField 派生 slug 所凭的那两样东西。
 type slugState struct {
 	title  string
 	locked bool
 }
 
-// SlugField 派生a slug from a title until locked。
+// SlugField 从标题派生 slug，直到上锁为止。
 //
-// 说明：The title is read through a function, which is how a。
-// 1.0 视图 跟随 what the app renames; the slug and the lock。
-// are the app's own, mirrored by 字段。
+// 标题是透过一个函数读的，1.0 的视图就是这样跟上应用改名的；
+// slug 与锁都归应用自己，由字段镜像。
 //
 // Usage:
 //
-//	title := ui.NewSignal("My First 后")。
-//	input.SlugField(title.Get, &slug, &锁定, input.SlugFieldOptions{})。
+//	title := ui.NewSignal("My First Post")
+//	input.SlugField(title.Get, &slug, &locked, input.SlugFieldOptions{})
 func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptions) ui.Element {
 	c := ui.Current()
 	if title == nil {
@@ -50,8 +49,8 @@ func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptio
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	sig_locked := ptrBool(locked)
 	sig_slug := ptrString(slug)
-	// The slug follows the title until 字段 is locked, which is watched。
-	// rather than settled as the view is made: 1.0 视图 只跑一趟。
+	// slug 跟着标题走直到字段上锁，这是盯着信号做的，而不是在视图
+	// 做成时一次定夺：1.0 的视图只跑一趟。
 	ui.Watch(func() slugState {
 		return slugState{title: title(), locked: sig_locked.Get()}
 	}, func(now, was slugState) {
@@ -73,8 +72,8 @@ func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptio
 			})
 			lock := ui.ButtonBase().Label("Lock "+o.Label).Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(lock).Children(func() {
-				// 说明：The glyph is a function of the lock, which is what an Icon。
-				// 跟随: 选定 once, it would stay open forever。
+				// 图标按锁的状态给成一个函数，这正是 Icon 会跟的：
+				// 只选一次的话，它就会永远开着。
 				ui.Icon(func() *ui.SVG {
 					if sig_locked.Get() {
 						return icon.Must("lock")
@@ -91,7 +90,7 @@ func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptio
 	})
 }
 
-// slugify 写入 lower-case words joined by 连字符。
+// slugify 写出小写的词，用连字符接起来。
 func slugify(s string) string {
 	var out strings.Builder
 	lastDash := true

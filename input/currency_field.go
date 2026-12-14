@@ -10,11 +10,11 @@ import (
 
 // CurrencyFieldOptions 调整 CurrencyField。
 type CurrencyFieldOptions struct {
-	// Currency 是the visible symbol or code。
+	// Currency 是看得见的符号或代码。
 	Currency string
 }
 
-// CurrencyField 前缀currency and rounds to cents on blur。
+// CurrencyField 在金额前加货币符号，并在失焦时取到分。
 func CurrencyField(label string, value *float64, o CurrencyFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil || !finite(*value) {
@@ -33,8 +33,8 @@ func CurrencyField(label string, value *float64, o CurrencyFieldOptions) ui.Elem
 			sig_value := ptrFloat64(value)
 			in := ui.NumberInput(sig_value, 0, 1000000000, 0.01).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 			wireChanged(root, in, nil)
-			// Rounding the amount to cents is what leaving 字段 does, an event。
-			// in 1.0: polled from a view that 只跑一趟, it would happen never。
+			// 把金额取到分是「离开字段」这件事做的，在 1.0 里这是个事件：
+			// 从一个只跑一趟的视图里去轮询，它永远不会发生。
 			in.OnFocus(func(on bool) {
 				if !on {
 					sig_value.Set(math.Round(sig_value.Get()*100) / 100)

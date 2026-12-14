@@ -11,11 +11,11 @@ import (
 
 // RegexFieldOptions 调整 RegexField。
 type RegexFieldOptions struct {
-	// Label, Error and Matches 是调用方文案。
+	// Label、Error 与 Matches 是调用方给的文案。
 	Label, Error, Matches string
 }
 
-// RegexField 显示a match count for a pattern and sample。
+// RegexField 针对模式与样本显出命中数。
 func RegexField(pattern *string, sample string, o RegexFieldOptions) ui.Element {
 	c := ui.Current()
 	if pattern == nil {
@@ -39,8 +39,8 @@ func RegexField(pattern *string, sample string, o RegexFieldOptions) ui.Element 
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
 		wireChanged(root, in, nil)
-		// The pattern is typed, so the complaint and the count are both 绑定s。
-		// over the signal: one compile in the 视图 body would answer once。
+		// 模式是敲出来的，所以那句报错与命中数都是绑在信号上的：
+		// 在视图体里只编译一次的话，它就只回答第一回。
 		bad := ui.NewMemo(func() bool {
 			_, err := regexp.Compile(sig_pattern.Get())
 			return err != nil

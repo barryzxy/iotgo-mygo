@@ -11,11 +11,11 @@ import (
 
 // ClearableFieldOptions 调整 ClearableField。
 type ClearableFieldOptions struct {
-	// Placeholder and Clear label 字段 and action。
+	// Placeholder 与 Clear 各是字段占位与清空动作的文案。
 	Placeholder, Clear string
 }
 
-// ClearableField 显示a clear button while text is present。
+// ClearableField 在有文字可清时显出清空按钮。
 func ClearableField(label string, value *string, o ClearableFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -33,7 +33,7 @@ func ClearableField(label string, value *string, o ClearableFieldOptions) ui.Ele
 			sig_value := ptrString(value)
 			in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)))
 			wireChanged(root, in, nil)
-			// 说明：the clear button only stands while there is text to clear。
+			// 清空按钮只在还有字可清时才站着。
 			ui.Show(func() bool { return sig_value.Get() != "" }, func() {
 				clear := ui.ButtonBase().Key("clear").Label(o.Clear).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 				kit.Arrive(kit.Press(clear), s.Transform{Scale: 0.5}, 0).Children(func() {

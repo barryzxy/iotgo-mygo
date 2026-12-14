@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// strokes 列表 边框 行 down the 列 x。
+// strokes 沿着列 x 往下走，数出边框落在哪些行上。
 func strokes(tt *ui.Tester, x int, border style.Color) []int {
 	img := tt.Image()
 	var ys []int

@@ -11,12 +11,12 @@ import (
 
 // CountedFieldOptions 调整 CountedField。
 type CountedFieldOptions struct {
-	// Placeholder 是caller copy；Max is the character limit。
+	// Placeholder 是调用方给的文案；Max 是字数上限。
 	Placeholder string
 	Max         int
 }
 
-// CountedField 计数characters and warns near the limit。
+// CountedField 统计字数，并在逼近上限时提醒。
 func CountedField(label string, value *string, o CountedFieldOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {
@@ -34,8 +34,8 @@ func CountedField(label string, value *string, o CountedFieldOptions) ui.Element
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
 		wireChanged(root, in, nil)
-		// The count, its colour and the warning are 绑定s over the value: the。
-		// view 运行once, so reading the text here would freeze at zero。
+		// 字数、它的颜色和那句提醒都是绑在值上的：视图只跑一趟，
+		// 在这里直读文字会冻在零上。
 		count := ui.NewMemo(func() int { return utf8.RuneCountInString(sig_value.Get()) })
 		counter := kit.Muted(func() string { return strconv.Itoa(count.Get()) + "/" + strconv.Itoa(o.Max) })
 		counter.Style(s.AlignSelf(s.End), s.FontSize(t.Rem(0.85)))

@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// KeyValueRow 是one key and value input row。
+// KeyValueRow 是一行键与值的输入。
 type KeyValueRow struct{ Key, Value string }
 
 // KeyValueFieldOptions 调整 KeyValueField。
 type KeyValueFieldOptions struct {
-	// Add, Key and Value 是调用方文案。
+	// Add、Key 与 Value 是调用方给的文案。
 	Add, Key, Value string
 }
 
-// KeyValueField 编辑rows of keys and values。
+// KeyValueField 编辑键值对行，可增可删。
 func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 	c := ui.Current()
 	if rows == nil {
@@ -37,8 +37,8 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
-	// revised 计数 a 行 added or dropped; the 行 are remade from it, since a。
-	// 切片 of 行 is not something a signal can hold。
+	// revised 数的是新增或删掉的行；行都由它重画，因为行的切片
+	// 不是信号能装下的东西。
 	revised := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Dynamic(func() {

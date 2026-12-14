@@ -11,11 +11,11 @@ import (
 
 // TokenFieldOptions 调整 TokenField。
 type TokenFieldOptions struct {
-	// Placeholder 是caller copy。
+	// Placeholder 是调用方给的文案。
 	Placeholder string
 }
 
-// 说明：TokenField adds chips with Enter or comma。
+// TokenField 用回车或逗号把草稿变成药丸加进去。
 func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 	c := ui.Current()
 	if tags == nil || draft == nil {
@@ -27,8 +27,8 @@ func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 	t := ui.Untrack(c.Theme)
 	root := ui.Column()
 	root.Style(s.Width(s.Fill), s.Gap(t.Space(2)))
-	// revised 计数 每 chip added or dropped; the 行 of chip is 重绘。
-	// from it, since a 切片 of 标签 is not something a signal can hold。
+	// revised 数的是每颗药丸的增删；那一行药丸由它重绘，
+	// 因为标签的切片不是信号能装下的东西。
 	revised := ui.NewSignal[int](0)
 	sig_draft := ptrString(draft)
 	add := func(text string) {

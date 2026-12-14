@@ -12,11 +12,11 @@ var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 
 // EmailFieldOptions 调整 EmailField。
 type EmailFieldOptions struct {
-	// Placeholder and Error 是调用方文案。
+	// Placeholder 与 Error 是调用方给的文案。
 	Placeholder, Error string
 }
 
-// EmailField 校验its address when focus leaves。
+// EmailField 在焦点离开时校验邮箱地址。
 func EmailField(label string, value *string, o EmailFieldOptions) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -35,8 +35,8 @@ func EmailField(label string, value *string, o EmailFieldOptions) ui.Element {
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
 		wireChanged(root, in, nil)
-		// Leaving 字段 is an event in 1.0: validating in the view body, which。
-		// 只跑一趟, could never catch the second blur。
+		// 离开字段在 1.0 里是个事件：在只跑一趟的视图体里做校验，
+		// 永远抓不到第二次失焦。
 		in.OnFocus(func(on bool) {
 			if on {
 				errText.Set("")
@@ -46,7 +46,7 @@ func EmailField(label string, value *string, o EmailFieldOptions) ui.Element {
 				errText.Set(o.Error)
 			}
 		})
-		// the error only stands while 字段 holds one。
+		// 错误提示只在字段还留着错误时才站着。
 		ui.Show(func() bool { return errText.Get() != "" }, func() {
 			kit.Arrive(ui.Text(errText.Get).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		})

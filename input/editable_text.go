@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// inlineEdit 是the shared click-to-edit behavior。
+// inlineEdit 是共用的那套「点击即编辑」行为。
 func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.Element {
 	c := ui.Current()
 	if value == nil {
@@ -48,8 +48,7 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 					e.Style(s.FontWeight(s.Bold))
 				}
 			})
-			// 字段 opening is heard, matching every other surface that。
-			// appears on a 点按。
+			// 字段展开时响一声，与本包所有「点一下就浮现」的面一致。
 			kit.Click(button, sound.Open, func() {
 				draft.Set(sig_value.Peek())
 				editing.Set(true)
@@ -68,7 +67,7 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 					return true
 				case ui.KeyEscape:
 					editing.Set(false)
-					// Back to the 读取 视图 无需 a save: Close, not Success。
+					// 回到读到的视图而没有保存：是 Close，不是 Success。
 					sound.Play(sound.Close)
 					return true
 				default:
@@ -81,11 +80,11 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 
 // EditableTextOptions 调整 EditableText。
 type EditableTextOptions struct {
-	// Placeholder 显示while the value is empty。
+	// Placeholder 在值为空时显示。
 	Placeholder string
 }
 
-// EditableText 将text into an input and saves with Enter。
+// EditableText 把文字就地变成输入框，回车保存。
 func EditableText(value *string, o EditableTextOptions) ui.Element {
 	c := ui.Current()
 	if o.Placeholder == "" {

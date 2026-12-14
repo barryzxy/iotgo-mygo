@@ -12,14 +12,14 @@ import (
 
 // IntegerFieldOptions 调整 IntegerField。
 type IntegerFieldOptions struct {
-	// Min and Max 限制 the 值。
+	// Min 与 Max 框住取值。
 	Min, Max int
-	// Step 是what an arrow moves by；1 when empty。
+	// Step 是一颗箭头走多远；留空按 1。
 	Step int
 	// NoLabel 不画框上方那一行字段名：label 仍然是件与两颗箭头的无障碍名，只是不再
 	// 占一行——工具条那种一行摆完的格子靠它上到同一条脸高。
 	NoLabel bool
-	// Help and Error 是调用方文案。
+	// Help 与 Error 是调用方给的文案。
 	Help, Error string
 	// OutOfRange 是「框里的数不在 Min..Max 之内」那一行的说法，调用方文案；留空则由件按 Min 与 Max 拼一句，形状与 PortField 那句相同。
 	// 越界只把框边与这一行染成 Danger，不动值：件先通知宿主、后把文本写回指针那一套不变，
@@ -30,7 +30,7 @@ type IntegerFieldOptions struct {
 	NoRangeWarn bool
 }
 
-// IntegerField 输入a whole number and nudges it by step。
+// IntegerField 输入整数，并按步长微调。
 //
 // label 是调用方文案：它命名框与两颗箭头，并且（除非 NoLabel）画在框上方。
 //
@@ -121,8 +121,8 @@ func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
 				push(min(o.Max, max(o.Min, *value+dir*o.Step)))
 			})
 		})
-		// What was typed is dropped when 字段 loses the focus without the。
-		// 说明：text being a number, so the read-out shows the value it holds again。
+		// 字段失焦而框里的字又不是个数时，那些字就丢弃，
+		// 让读数重新显出它真正持有的值。
 		ui.Watch(focused.Get, func(on, was bool) {
 			if !on && was {
 				text.Set(strconv.Itoa(*value))
