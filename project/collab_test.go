@@ -66,10 +66,18 @@ func TestProjectHeader(t *testing.T) {
 		ProjectHeader("iotgo-mygo", &tab, []string{"Tasks", "Docs"}, ProjectHeaderOptions{})
 	}), 500, 220)
 	settles(t, tt)
+	// 高亮得跟着 *tab 走：把 on 定在装配那一轮时，点了 Docs 而下划线与 Checked 还在 Tasks 上。
+	if !tt.Checked("Tasks") || tt.Checked("Docs") {
+		t.Fatalf("装配首轮: tasks=%v docs=%v", tt.Checked("Tasks"), tt.Checked("Docs"))
+	}
 	before := baseline()
 	click(t, tt, "Docs")
 	if tab != "Docs" {
 		t.Errorf("tab %q", tab)
+	}
+	tt.Advance(time.Second)
+	if !tt.Checked("Docs") || tt.Checked("Tasks") {
+		t.Errorf("切页后: docs=%v tasks=%v", tt.Checked("Docs"), tt.Checked("Tasks"))
 	}
 	cues(t, before, sound.Select)
 }

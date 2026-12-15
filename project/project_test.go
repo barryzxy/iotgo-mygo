@@ -153,10 +153,24 @@ func TestEstimate(t *testing.T) {
 	points := 3
 	tt := ui.NewTester(padded(func() { Estimate(&points, EstimateOptions{}) }), 500, 180)
 	settles(t, tt)
+	// 选中态得念着 *points：把 on 定在装配那一轮时，首轮亮的是 3，点完还是 3。
+	if !tt.Checked("3") || tt.Checked("5") {
+		t.Fatalf("装配首轮: three=%v five=%v", tt.Checked("3"), tt.Checked("5"))
+	}
+	if !tt.HasText("3 pts") {
+		t.Errorf("首轮 chip 文案 %q", tt.Texts())
+	}
 	before := baseline()
 	click(t, tt, "5")
 	if points != 5 {
 		t.Errorf("points %d", points)
+	}
+	tt.Advance(time.Second)
+	if !tt.Checked("5") || tt.Checked("3") {
+		t.Errorf("点了 5 之后: five=%v three=%v", tt.Checked("5"), tt.Checked("3"))
+	}
+	if !tt.HasText("5 pts") || tt.HasText("3 pts") {
+		t.Errorf("点选后 chip 文案 %q", tt.Texts())
 	}
 	cues(t, before, sound.Select)
 }
