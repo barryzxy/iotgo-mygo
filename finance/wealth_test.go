@@ -127,6 +127,12 @@ func TestCardControls(t *testing.T) {
 		t.Errorf("frozen %v online %v", frozen, online)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
+	// 宿主解冻又把限额抬高：章要摘掉，读数要跟着改口，两处都是同一个双向桥。
+	frozen, limit = false, 4000
+	park(tt)
+	if tt.HasText("Frozen") || !tt.HasText("USD 4,000.00") {
+		t.Errorf("host write left texts %q", tt.Texts())
+	}
 }
 
 func TestStatement(t *testing.T) {

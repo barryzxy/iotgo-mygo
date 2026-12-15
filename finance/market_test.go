@@ -19,6 +19,12 @@ func TestBalance(t *testing.T) {
 		t.Errorf("hidden %v texts %q", hidden, tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
+	// 宿主自己把隐藏位改回去也得跟上：旧桥只把信号抄回宿主，外头写进来画面纹丝不动。
+	hidden = false
+	park(tt)
+	if !tt.HasText("USD 100.00") {
+		t.Errorf("host write left texts %q", tt.Texts())
+	}
 }
 
 func TestBalanceOverdraft(t *testing.T) {

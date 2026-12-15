@@ -31,6 +31,12 @@ func click(t *testing.T, tt *ui.Tester, name string) {
 	tt.Frame()
 }
 
+// park rests the pointer away from the cards before a host write is measured.
+func park(tt *ui.Tester) {
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(2 * time.Second)
+}
+
 func baseline() []sound.Cue {
 	for range 32 {
 		sound.Play(sound.Warning)

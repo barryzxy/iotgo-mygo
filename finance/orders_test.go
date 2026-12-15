@@ -81,6 +81,12 @@ func TestConverter(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	cues(t, before, sound.Tick)
+	// 宿主重写金额，换算读数要跟着重算：单向桥下它停在敲字那一步。
+	amount = "3"
+	park(tt)
+	if !tt.HasText("EUR 6.00") {
+		t.Errorf("host write left texts %q", tt.Texts())
+	}
 }
 
 func TestConverterOverflow(t *testing.T) {
@@ -117,6 +123,12 @@ func TestPaymentRequest(t *testing.T) {
 		t.Error("request was not paid")
 	}
 	cues(t, before, sound.Success)
+	// 宿主撤销这笔付款，按钮要退回 Pay：不轮询镜像时它一直赖在 Paid 上。
+	paid = false
+	park(tt)
+	if !tt.HasExactText("Pay") {
+		t.Errorf("host write left texts %q", tt.Texts())
+	}
 }
 
 func TestBills(t *testing.T) {

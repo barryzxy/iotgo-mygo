@@ -46,46 +46,39 @@ func moneyText(value float64, currency string) string {
 	return currency + " " + i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), value, o)
 }
 
-// ptrBool 把宿主的 bool 镜像成一支信号：开关绑的是这支信号，宿主的字段再跟着它走，
-// 于是一按下去当场就有反应，不必让视图再跑一轮。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
+// ptrValue 把宿主的 *T 镜像成一支双向信号，绑上去的控件才能保持反应：
+// ui.Watch 把信号写回指针，每 tick 的轮询把宿主在别处的写送进信号。
+// 守卫让自己刚写回的那一笔不反过来顶掉宿主的在途值，卸载后轮询收手。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("finance: nil bool state")
+		panic("finance: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
 
-// ptrString 是把 ptrBool 用在文字上，输入框与搜索框绑的就是它。
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("finance: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
-}
+// ptrBool 是把 ptrValue 用在开关上：一按下去当场就有反应，不必让视图再跑一轮。
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrInt 是把 ptrBool 用在下标或计数上。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("finance: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+// ptrString 是把 ptrValue 用在文字上，输入框与搜索框绑的就是它。
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrFloat64 是把 ptrBool 用在滑块与步进器拨动的数上。
-func ptrFloat64(ptr *float64) *ui.Signal[float64] {
-	if ptr == nil {
-		panic("finance: nil float state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
-	return sig
-}
+// ptrInt 是把 ptrValue 用在下标或计数上。
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
+
+// ptrFloat64 是把 ptrValue 用在滑块与步进器拨动的数上。
+func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float") }
 
 func money(value float64, currency string) ui.Element {
 	if currency == "" || !finite(value) {

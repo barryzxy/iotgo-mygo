@@ -68,6 +68,12 @@ func TestPayeesFilterAndEmpty(t *testing.T) {
 	if !tt.HasText("No payees match") {
 		t.Errorf("empty %q", tt.Texts())
 	}
+	// 宿主直接改掉查询词，名单要重新筛：单向桥下画面停在空态不动。
+	query = "ana"
+	park(tt)
+	if !tt.HasText("Ana Martínez") || tt.HasText("Kai Nakamura") {
+		t.Errorf("host write left texts %q", tt.Texts())
+	}
 }
 
 func TestCategorizeShowsPick(t *testing.T) {
@@ -82,6 +88,12 @@ func TestCategorizeShowsPick(t *testing.T) {
 	click(t, tt, "Travel")
 	if pick != 1 || count(tt, "Books") != 0 {
 		t.Errorf("pick %d texts %q", pick, tt.Texts())
+	}
+	// 宿主把选中项退回「没选」，卡头要沿用交易自带的类：不跟外写时它留着 Travel。
+	pick = -1
+	park(tt)
+	if count(tt, "Books") != 1 {
+		t.Errorf("host write left header %q", tt.Texts())
 	}
 }
 
