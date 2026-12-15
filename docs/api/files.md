@@ -6,7 +6,7 @@
 
 ### `ColumnBrowser(label string; columns [][]string; selected *[]int) ui.Element`
 
-ColumnBrowser 显示Finder-style folder columns that slide in；cue Select。
+ColumnBrowser 显示 Finder 式的文件夹列，列会滑进来；提示音是 Select。
 
 ### `Compress(label string; before int64; after int64; o CompressOptions) ui.Element`
 
@@ -18,7 +18,7 @@ Conflict compares two copies, keeping one or both; cue Select.
 
 ### `DownloadRow(item FileItem; progress float64; speed int64; opened *bool; o DownloadRowOptions) ui.Element`
 
-DownloadRow 显示progress, speed and time left；cue Success。
+DownloadRow 显示进度、速度与剩余时间；提示音是 Success。
 
 ### `Dropzone(label string; paths *[]string; o DropzoneOptions) ui.Element`
 
@@ -26,23 +26,23 @@ Dropzone takes dropped file paths; its border wakes; cue Drop.
 
 ### `FileCard(item FileItem; action *FileAction; o FileCardOptions) ui.Element`
 
-FileCard 显示a preview band, details and menu；it lifts.。
+FileCard 显示一条预览带、详情与菜单；悬停时抬起。
 
 ### `FileCrumbs(label string; parts []string; at *int; o FileCrumbsOptions) ui.Element`
 
-FileCrumbs 显示path crumbs with folder menus；cue Open。
+FileCrumbs 显示带文件夹菜单的路径面包屑；提示音是 Open。
 
 ### `FileGrid(label string; list []FileItem; selected *int; o FileGridOptions) ui.Element`
 
-FileGrid 显示files as selectable icon tiles；cue Select。
+FileGrid 把文件排成可选中的图标方格；提示音是 Select。
 
 ### `FileIcon(name string; o FileIconOptions) ui.Element`
 
-FileIcon 是a tile picked by extension; it swaps。
+FileIcon 是一格按扩展名挑的图标，换扩展名图标就跟着换。
 
 ### `FileList(label string; list []FileItem; selected *int; sort *FileSort; o FileListOptions) ui.Element`
 
-FileList 显示file rows that sort by column；cue Select。
+FileList 显示可按列排序的文件行；提示音是 Select。
 
 ### `FilePreview(label string; item FileItem; content string; img *ui.Bitmap; o FilePreviewOptions) ui.Element`
 
@@ -66,7 +66,7 @@ FolderCard opens a folder showing its item count; cue Open.
 
 ### `ImageFiles(label string; images []ImageFile; selected *int) ui.Element`
 
-ImageFiles 显示selectable thumbnails with names；cue Select。
+ImageFiles 显示带文件名的缩略图，可选中；提示音是 Select。
 
 ### `MoveDialog(label string; folders []string; target *int; o MoveDialogOptions) ui.Element`
 
@@ -78,11 +78,11 @@ NewFolder names and submits a new folder; cue Pop.
 
 ### `PathBar(label string; parts []string; at *int) ui.Element`
 
-PathBar 显示the folders of a path；cue Tap。
+PathBar 显示一条路径上的各级文件夹；提示音是 Tap。
 
 ### `Permissions(label string; role *PermissionRole; o PermissionsOptions) ui.Element`
 
-Permissions 选择owner, editor or viewer；cue Select。
+Permissions 让用户挑 owner、editor 或 viewer；提示音是 Select。
 
 ### `Properties(item FileItem; path string; kind string; created time.Time; o PropertiesOptions) ui.Element`
 
@@ -90,11 +90,11 @@ Properties shows a file's size, type, dates and path.
 
 ### `QuotaWarning(used int64; total int64; upgraded *bool; o QuotaWarningOptions) ui.Element`
 
-QuotaWarning 是a near-full storage banner with Upgrade; cue Warning。
+QuotaWarning 是存储快满时的横幅，带一颗升级键；提示音是 Warning。
 
 ### `RecentFiles(label string; list []FileItem; opened *int; o RecentFilesOptions) ui.Element`
 
-RecentFiles 列出files by when they were opened; cue Tap。
+RecentFiles 按打开时间列出文件；提示音是 Tap。
 
 ### `RenameRow(name *string) ui.Element`
 
@@ -102,7 +102,7 @@ RenameRow edits a name in place and glows; cue Success.
 
 ### `SelectBar(count int; action *SelectAction; o SelectBarOptions) ui.Element`
 
-SelectBar 是a selection count with actions; cue Tap。
+SelectBar 是一个选中计数加几颗动作键；提示音是 Tap。
 
 ### `ShareDialog(label string; people []SharePerson; link string; o ShareDialogOptions) ui.Element`
 
@@ -110,7 +110,7 @@ ShareDialog shows people with their roles and a copyable link.
 
 ### `Starred(label string; list []FileItem; starred *[]bool; o StarredOptions) ui.Element`
 
-Starred 列出files with popping star toggles; cue Toggle。
+Starred 列出文件，星标会弹一下；提示音是 Toggle。
 
 ### `Storage(label string; parts []StoragePart; total int64; o StorageOptions) ui.Element`
 
@@ -122,27 +122,27 @@ SyncRow shows a file's sync state, spinning while syncing.
 
 ### `Thumbs(label string; list []FileItem; zoom *float64; selected *int; o ThumbsOptions) ui.Element`
 
-Thumbs 显示tiles sized by a zoom slider；cue Tick。
+Thumbs 显示方格，尺寸由缩放滑块定；提示音是 Tick。
 
 ### `Trash(label string; items []FileItem; restored *int; o TrashOptions) ui.Element`
 
-Trash 列出deleted items to restore; cue Success。
+Trash 列出待还原的已删条目；提示音是 Success。
 
 ### `UploadButtonRow(action *UploadAction; o UploadButtonRowOptions) ui.Element`
 
-UploadButtonRow 是Upload and a New menu; cue Open。
+UploadButtonRow 是一颗 Upload 加一个 New 菜单；提示音是 Open。
 
 ### `UploadList(label string; uploads *[]UploadItem; o UploadListOptions) ui.Element`
 
-UploadList 显示upload bars with cancel；cue Close。
+UploadList 显示上传进度条并带取消；提示音是 Close。
 
 ### `Versions(label string; versions []VersionItem; restored *int; o VersionsOptions) ui.Element`
 
-Versions 显示file versions on a rail；cue Success。
+Versions 在一条轨道上显示文件的各个版本；提示音是 Success。
 
 ### `ZipList(label string; entries []ZipEntry; opened *int; o ZipListOptions) ui.Element`
 
-ZipList 列出archive entries; one opens its sizes; cue Toggle。
+ZipList 列出归档条目，点开某一条看它的大小；提示音是 Toggle。
 
 ## 类型
 
@@ -164,9 +164,9 @@ ZipList 列出archive entries; one opens its sizes; cue Toggle。
 
 ### `type FileGridOptions { Folder string }`
 
-### `type FileIconOptions { Size float32 (Size 是the tile's side; zero gives the default。) }`
+### `type FileIconOptions { Size float32 (Size 是方格的边长，零值取默认。) }`
 
-### `type FileItem { Name string; Size int64; Modified time.Time; Dir bool; Path string (Path 是the folder holding it, when shown。) }`
+### `type FileItem { Name string; Size int64; Modified time.Time; Dir bool; Path string (Path 是装着它的文件夹，在有路径可展示时给出。) }`
 
 ### `type FileListOptions { Name, Size, Date string; FormatDate func(t time.Time) string }`
 

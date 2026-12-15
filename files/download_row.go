@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DownloadRowOptions 文案化download。
+// DownloadRowOptions 给下载项配文案。
 type DownloadRowOptions struct {
 	Open, Of, Done string
 	// Left words the time to go, "%s" taking FormatLeft.
@@ -33,7 +33,7 @@ func leftText(secs float64) string {
 	return fmt.Sprintf("%.0fd", math.Floor(s/86400))
 }
 
-// DownloadRow 显示progress, speed and time left；cue Success。
+// DownloadRow 显示进度、速度与剩余时间；提示音是 Success。
 func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o DownloadRowOptions) (root, open ui.Element) {
 	c := ui.Current()
 	validFile("DownloadRow", item)

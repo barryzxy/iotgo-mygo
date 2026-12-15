@@ -14,7 +14,7 @@ import (
 // FileCrumbsOptions name the crumb menu action.
 type FileCrumbsOptions struct{ Open string }
 
-// FileCrumbs 显示path crumbs with folder menus；cue Open。
+// FileCrumbs 显示带文件夹菜单的路径面包屑；提示音是 Open。
 func FileCrumbs(label string, parts []string, at *int, o FileCrumbsOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(parts) == 0 || at == nil || *at < 0 || *at >= len(parts) {

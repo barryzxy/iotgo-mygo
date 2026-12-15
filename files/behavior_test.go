@@ -144,7 +144,7 @@ func TestPathBarKeepsIdentityAcrossPaths(t *testing.T) {
 	}
 }
 
-// find 是the rect of s, else a fatal error。
+// find 取 s 的那块矩形，取不到就报致命错误。
 func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 	t.Helper()
 	r, ok := tt.Find(s)

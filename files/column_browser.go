@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// colRef 是one column to show: its depth and the folder path it hangs under。
+// colRef 是要显示的一列：它的深度，以及它挂在哪个文件夹路径下。
 //
 // 列要「按整条路径认身份」而不是按深度认：换祖先时同深度的列其实是另一个文件夹，
 // 深度当 key 会让新列复用旧列的选中态。路径随它一起交给 ui.For，键就直接是路径，
@@ -24,7 +24,7 @@ type colRef struct {
 	path  string
 }
 
-// ColumnBrowser 显示Finder-style folder columns that slide in；cue Select。
+// ColumnBrowser 显示 Finder 式的文件夹列，列会滑进来；提示音是 Select。
 func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(columns) == 0 || selected == nil || len(*selected) != len(columns) {

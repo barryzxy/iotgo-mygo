@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TrashOptions 文案化trash；Deleted 取 the formatted date.。
+// TrashOptions 给回收站配文案；Deleted 取格式化后的日期。
 type TrashOptions struct {
 	Restore, Empty, Note, Deleted string
 	FormatDate                    func(t time.Time) string
 }
 
-// Trash 列出deleted items to restore; cue Success。
+// Trash 列出待还原的已删条目；提示音是 Success。
 func Trash(label string, items []FileItem, restored *int, o TrashOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || restored == nil || *restored < -1 || *restored >= len(items) {

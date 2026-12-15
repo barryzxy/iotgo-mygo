@@ -16,7 +16,7 @@ import (
 // StarredOptions name the star toggles.
 type StarredOptions struct{ Star, Unstar string }
 
-// Starred 列出files with popping star toggles; cue Toggle。
+// Starred 列出文件，星标会弹一下；提示音是 Toggle。
 func Starred(label string, list []FileItem, starred *[]bool, o StarredOptions) ui.Element {
 	c := ui.Current()
 	validFiles("Starred", label, list)

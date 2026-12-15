@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CompressOptions 文案化change, "%s" taking the size。
+// CompressOptions 给变化配文案，"%s" 取体积。
 type CompressOptions struct {
 	Smaller, Larger, Before, After string
 }
@@ -52,7 +52,7 @@ func Compress(label string, before, after int64, o CompressOptions) ui.Element {
 	return root
 }
 
-// sizeLabel 是a byte size in decimal units, as Bytes。
+// sizeLabel 是按十进制单位写的字节数，与 Bytes 一致。
 func sizeLabel(n int64) string {
 	units := [...]string{"B", "KB", "MB", "GB", "TB"}
 	v, u := float64(n), 0

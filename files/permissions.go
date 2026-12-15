@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PermissionRole 是a file access level。
+// PermissionRole 是一个文件的访问级别。
 type PermissionRole uint8
 
 // Access levels.
@@ -28,7 +28,7 @@ type PermissionsOptions struct {
 	ViewerNote, EditorNote, OwnerNote string
 }
 
-// Permissions 选择owner, editor or viewer；cue Select。
+// Permissions 让用户挑 owner、editor 或 viewer；提示音是 Select。
 func Permissions(label string, role *PermissionRole, o PermissionsOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || role == nil || *role > Owner {

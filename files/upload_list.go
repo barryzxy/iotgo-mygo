@@ -15,19 +15,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UploadItem 是one upload, its size and completion fraction。
+// UploadItem 是一个上传任务、它的体积与完成比例。
 type UploadItem struct {
 	Name     string
 	Size     int64
 	Progress float64
 }
 
-// UploadListOptions 文案化uploads。
+// UploadListOptions 给上传列表配文案。
 type UploadListOptions struct {
 	Cancel, Empty, Of, Done string
 }
 
-// uploaded 是the bytes sent, exact when done, never overflowing。
+// uploaded 是已发送的字节数，完成时取准确值，且不会溢出。
 func uploaded(u UploadItem) int64 {
 	f := float64(u.Size) * u.Progress
 	if f >= float64(u.Size) {
@@ -36,7 +36,7 @@ func uploaded(u UploadItem) int64 {
 	return int64(f)
 }
 
-// UploadList 显示upload bars with cancel；cue Close。
+// UploadList 显示上传进度条并带取消；提示音是 Close。
 func UploadList(label string, uploads *[]UploadItem, o UploadListOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || uploads == nil {

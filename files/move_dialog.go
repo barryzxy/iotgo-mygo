@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MoveDialogOptions 文案化dialog。
+// MoveDialogOptions 给这个对话框配文案。
 type MoveDialogOptions struct {
 	Title, Move string
 	// To words the chosen target, "%s" taking its path.

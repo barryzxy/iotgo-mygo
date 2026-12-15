@@ -23,13 +23,13 @@ const (
 	FileActionDelete
 )
 
-// FileCardOptions 文案化menu and dates。
+// FileCardOptions 给菜单与日期配文案。
 type FileCardOptions struct {
 	Menu, Open, Rename, Delete string
 	FormatDate                 func(t time.Time) string
 }
 
-// FileCard 显示a preview band, details and menu；it lifts.。
+// FileCard 显示一条预览带、详情与菜单；悬停时抬起。
 func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu ui.Element) {
 	c := ui.Current()
 	validFile("FileCard", item)

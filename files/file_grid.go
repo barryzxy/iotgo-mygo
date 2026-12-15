@@ -14,7 +14,7 @@ type FileGridOptions struct {
 	Folder string
 }
 
-// FileGrid 显示files as selectable icon tiles；cue Select。
+// FileGrid 把文件排成可选中的图标方格；提示音是 Select。
 func FileGrid(label string, list []FileItem, selected *int, o FileGridOptions) ui.Element {
 	c := ui.Current()
 	validFiles("FileGrid", label, list)

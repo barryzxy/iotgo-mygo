@@ -1,4 +1,4 @@
-// Package files 放file management components。
+// Package files 放文件管理相关的组件。
 package files
 
 import (
@@ -22,7 +22,7 @@ type FileItem struct {
 	Size     int64
 	Modified time.Time
 	Dir      bool
-	// Path 是the folder holding it, when shown。
+	// Path 是装着它的文件夹，在有路径可展示时给出。
 	Path string
 }
 
@@ -32,9 +32,8 @@ func def(s *string, d string) {
 	}
 }
 
-// ptrValue 镜像 a host *T in a signal so bound widgets stay reactive.。
-// The component keeps owning the signal: the host pointer is only a view of
-// it, which is what 1.0 wants (a widget reads a signal, not a plain address).
+// ptrValue 把宿主的 *T 镜像成一根信号，绑上去的控件因此保持反应。信号归件自己
+// 持有，宿主指针只是它的一个视图——1.0 要的就是这个：控件读信号，不读普通地址。
 //
 // 本包的件多为「宿主给一个指针，界面跟着它变」，而 1.0 的视图体只跑一轮：直接读
 // *ptr 只会被读一次，之后再变也不会重画。镜像成信号后，属性绑的是信号，写入信号
@@ -49,23 +48,21 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	return sig
 }
 
-// ptrString 镜像 a host *string in a signal.。
+// ptrString 把宿主的 *string 镜像成一根信号。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrBool 镜像 a host *bool in a signal.。
+// ptrBool 把宿主的 *bool 镜像成一根信号。
 func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrInt 镜像 a host *int in a signal.。
+// ptrInt 把宿主的 *int 镜像成一根信号。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// ptrFloat64 镜像 a host *float64 in a signal.。
+// ptrFloat64 把宿主的 *float64 镜像成一根信号。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
-// ptrSlice 镜像 a host *[]T in a signal, comparing by element. A slice is。
-// not comparable, so the signal needs its own equality; a host that replaces
-// the backing array (append, slices.Delete) is then seen as a change, while a
-// write through the old array is not - which is why the components here always
-// clone before they set.
+// ptrSlice 把宿主的 *[]T 镜像成一根信号，按元素判等。切片不可比较，信号得自带
+// 判等；宿主换掉底层数组（append、slices.Delete）因此算一次变更，穿过旧数组就地
+// 改不算——这正是下面那些件先克隆再 Set 的理由。
 //
 // 与 input/choice 里的 ptr* 同一用意，只是这里的多是「选中项集合」：宿主直接
 // (*sel)[i] = j 就地改数组，信号看不见，所以件一律先克隆再 Set，回灌时整个换掉
@@ -82,10 +79,10 @@ func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	return sig
 }
 
-// ptrIntSlice 镜像 a host *[]int in a signal.。
+// ptrIntSlice 把宿主的 *[]int 镜像成一根信号。
 func ptrIntSlice(ptr *[]int) *ui.Signal[[]int] { return ptrSlice(ptr, "int slice") }
 
-// ptrBoolSlice 镜像 a host *[]bool in a signal.。
+// ptrBoolSlice 把宿主的 *[]bool 镜像成一根信号。
 func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] { return ptrSlice(ptr, "bool slice") }
 
 func unit(v bool) float32 {
@@ -147,7 +144,7 @@ func itemGlyph(f FileItem) string {
 	return glyph(f.Name)
 }
 
-// kindInk 是the theme color of a file's kind。
+// kindInk 取一种文件类型对应的主题色。
 func kindInk(t *ui.Theme, f FileItem) style.Color {
 	switch itemGlyph(f) {
 	case "folder", "file-archive":
@@ -165,7 +162,7 @@ func kindInk(t *ui.Theme, f FileItem) style.Color {
 	return t.TextMuted
 }
 
-// fileTile 是a tinted square holding a file's icon。
+// fileTile 是一块染色方格，中间放着文件的图标。
 func fileTile(f FileItem, side float32) ui.Element {
 	return fileTileOf(f, func() float32 { return side })
 }
@@ -186,7 +183,7 @@ func fileTileOf(f FileItem, side func() float32) ui.Element {
 	})
 }
 
-// shortDate 是the default date format of file rows。
+// shortDate 是文件行默认的日期格式。
 func shortDate(t time.Time) string { return t.Format("Jan 2, 2006") }
 
 // rowExit 让一行淡出退场。1.0 的退场不再是元素上的 Transition(...)，而是 s.Exit 说它
@@ -200,7 +197,7 @@ var rowExit = style.Of(
 	}),
 )
 
-// fileKey 是a file's identity: its folder and name。
+// fileKey 是一个文件的身份：所在文件夹加文件名。
 func fileKey(f FileItem) string { return fmt.Sprintf("%q %q", f.Path, f.Name) }
 
 // unique panics when two files share a folder and name.

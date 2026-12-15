@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DropzoneOptions 文案化drop area。
+// DropzoneOptions 给投放区配文案。
 type DropzoneOptions struct {
 	Prompt, Detail string
 	// One and Many word the dropped count, "%d" taking it.

@@ -705,41 +705,41 @@ C	feedback	Toaster	o ToasterOptions	Toaster styles window toasts; Type picks inf
 C	feedback	UndoToast	message string; open *ui.Signal[bool]; o UndoToastOptions	UndoToast is a toast with Undo and a countdown ring.	string
 C	feedback	UnlockToast	title string; text string; open *ui.Signal[bool]	UnlockToast is an achievement toast with a shine passing once.	string
 C	feedback	UploadProgress	uploads func() []Upload	UploadProgress is file rows with bars that come and go.	func() []Upload
-C	files	ColumnBrowser	label string; columns [][]string; selected *[]int	ColumnBrowser 显示Finder-style folder columns that slide in；cue Select。	string
+C	files	ColumnBrowser	label string; columns [][]string; selected *[]int	ColumnBrowser 显示 Finder 式的文件夹列，列会滑进来；提示音是 Select。	string
 C	files	Compress	label string; before int64; after int64; o CompressOptions	Compress shows sizes before and after compression as two bars.	string
 C	files	Conflict	label string; mine FileItem; theirs FileItem; choice *ConflictChoice; o ConflictOptions	Conflict compares two copies, keeping one or both; cue Select.	string
-C	files	DownloadRow	item FileItem; progress float64; speed int64; opened *bool; o DownloadRowOptions	DownloadRow 显示progress, speed and time left；cue Success。	FileItem
+C	files	DownloadRow	item FileItem; progress float64; speed int64; opened *bool; o DownloadRowOptions	DownloadRow 显示进度、速度与剩余时间；提示音是 Success。	FileItem
 C	files	Dropzone	label string; paths *[]string; o DropzoneOptions	Dropzone takes dropped file paths; its border wakes; cue Drop.	string
-C	files	FileCard	item FileItem; action *FileAction; o FileCardOptions	FileCard 显示a preview band, details and menu；it lifts.。	FileItem
-C	files	FileCrumbs	label string; parts []string; at *int; o FileCrumbsOptions	FileCrumbs 显示path crumbs with folder menus；cue Open。	string
-C	files	FileGrid	label string; list []FileItem; selected *int; o FileGridOptions	FileGrid 显示files as selectable icon tiles；cue Select。	string
-C	files	FileIcon	name string; o FileIconOptions	FileIcon 是a tile picked by extension; it swaps。	string
-C	files	FileList	label string; list []FileItem; selected *int; sort *FileSort; o FileListOptions	FileList 显示file rows that sort by column；cue Select。	string
+C	files	FileCard	item FileItem; action *FileAction; o FileCardOptions	FileCard 显示一条预览带、详情与菜单；悬停时抬起。	FileItem
+C	files	FileCrumbs	label string; parts []string; at *int; o FileCrumbsOptions	FileCrumbs 显示带文件夹菜单的路径面包屑；提示音是 Open。	string
+C	files	FileGrid	label string; list []FileItem; selected *int; o FileGridOptions	FileGrid 把文件排成可选中的图标方格；提示音是 Select。	string
+C	files	FileIcon	name string; o FileIconOptions	FileIcon 是一格按扩展名挑的图标，换扩展名图标就跟着换。	string
+C	files	FileList	label string; list []FileItem; selected *int; sort *FileSort; o FileListOptions	FileList 显示可按列排序的文件行；提示音是 Select。	string
 C	files	FilePreview	label string; item FileItem; content string; img *ui.Bitmap; o FilePreviewOptions	FilePreview shows text, an image or details by file type.	string
 C	files	FileSearch	label string; list []FileItem; query *string; kind *string; selected *int; o FileSearchOptions	FileSearch filters files by name and type; cue Select.	string
 C	files	FileTags	label string; tags []string; selected *[]bool	FileTags toggles colored file tags, checked when on; cue Toggle.	string
 C	files	FileTypeFilter	label string; types []TypeCount; selected *int	FileTypeFilter toggles one type chip with its count; cue Toggle.	string
 C	files	FolderCard	name string; count int; opened *bool; o FolderCardOptions	FolderCard opens a folder showing its item count; cue Open.	string
-C	files	ImageFiles	label string; images []ImageFile; selected *int	ImageFiles 显示selectable thumbnails with names；cue Select。	string
+C	files	ImageFiles	label string; images []ImageFile; selected *int	ImageFiles 显示带文件名的缩略图，可选中；提示音是 Select。	string
 C	files	MoveDialog	label string; folders []string; target *int; o MoveDialogOptions	MoveDialog chooses a target folder from a tree; cue Drop.	string
 C	files	NewFolder	name *string; o NewFolderOptions	NewFolder names and submits a new folder; cue Pop.	*string
-C	files	PathBar	label string; parts []string; at *int	PathBar 显示the folders of a path；cue Tap。	string
-C	files	Permissions	label string; role *PermissionRole; o PermissionsOptions	Permissions 选择owner, editor or viewer；cue Select。	string
+C	files	PathBar	label string; parts []string; at *int	PathBar 显示一条路径上的各级文件夹；提示音是 Tap。	string
+C	files	Permissions	label string; role *PermissionRole; o PermissionsOptions	Permissions 让用户挑 owner、editor 或 viewer；提示音是 Select。	string
 C	files	Properties	item FileItem; path string; kind string; created time.Time; o PropertiesOptions	Properties shows a file's size, type, dates and path.	FileItem
-C	files	QuotaWarning	used int64; total int64; upgraded *bool; o QuotaWarningOptions	QuotaWarning 是a near-full storage banner with Upgrade; cue Warning。	int64
-C	files	RecentFiles	label string; list []FileItem; opened *int; o RecentFilesOptions	RecentFiles 列出files by when they were opened; cue Tap。	string
+C	files	QuotaWarning	used int64; total int64; upgraded *bool; o QuotaWarningOptions	QuotaWarning 是存储快满时的横幅，带一颗升级键；提示音是 Warning。	int64
+C	files	RecentFiles	label string; list []FileItem; opened *int; o RecentFilesOptions	RecentFiles 按打开时间列出文件；提示音是 Tap。	string
 C	files	RenameRow	name *string	RenameRow edits a name in place and glows; cue Success.	*string
-C	files	SelectBar	count int; action *SelectAction; o SelectBarOptions	SelectBar 是a selection count with actions; cue Tap。	int
+C	files	SelectBar	count int; action *SelectAction; o SelectBarOptions	SelectBar 是一个选中计数加几颗动作键；提示音是 Tap。	int
 C	files	ShareDialog	label string; people []SharePerson; link string; o ShareDialogOptions	ShareDialog shows people with their roles and a copyable link.	string
-C	files	Starred	label string; list []FileItem; starred *[]bool; o StarredOptions	Starred 列出files with popping star toggles; cue Toggle。	string
+C	files	Starred	label string; list []FileItem; starred *[]bool; o StarredOptions	Starred 列出文件，星标会弹一下；提示音是 Toggle。	string
 C	files	Storage	label string; parts []StoragePart; total int64; o StorageOptions	Storage shows usage by type as a growing stacked bar.	string
 C	files	SyncRow	item FileItem; state SyncState; o SyncRowOptions	SyncRow shows a file's sync state, spinning while syncing.	FileItem
-C	files	Thumbs	label string; list []FileItem; zoom *float64; selected *int; o ThumbsOptions	Thumbs 显示tiles sized by a zoom slider；cue Tick。	string
-C	files	Trash	label string; items []FileItem; restored *int; o TrashOptions	Trash 列出deleted items to restore; cue Success。	string
-C	files	UploadButtonRow	action *UploadAction; o UploadButtonRowOptions	UploadButtonRow 是Upload and a New menu; cue Open。	*UploadAction
-C	files	UploadList	label string; uploads *[]UploadItem; o UploadListOptions	UploadList 显示upload bars with cancel；cue Close。	string
-C	files	Versions	label string; versions []VersionItem; restored *int; o VersionsOptions	Versions 显示file versions on a rail；cue Success。	string
-C	files	ZipList	label string; entries []ZipEntry; opened *int; o ZipListOptions	ZipList 列出archive entries; one opens its sizes; cue Toggle。	string
+C	files	Thumbs	label string; list []FileItem; zoom *float64; selected *int; o ThumbsOptions	Thumbs 显示方格，尺寸由缩放滑块定；提示音是 Tick。	string
+C	files	Trash	label string; items []FileItem; restored *int; o TrashOptions	Trash 列出待还原的已删条目；提示音是 Success。	string
+C	files	UploadButtonRow	action *UploadAction; o UploadButtonRowOptions	UploadButtonRow 是一颗 Upload 加一个 New 菜单；提示音是 Open。	*UploadAction
+C	files	UploadList	label string; uploads *[]UploadItem; o UploadListOptions	UploadList 显示上传进度条并带取消；提示音是 Close。	string
+C	files	Versions	label string; versions []VersionItem; restored *int; o VersionsOptions	Versions 在一条轨道上显示文件的各个版本；提示音是 Success。	string
+C	files	ZipList	label string; entries []ZipEntry; opened *int; o ZipListOptions	ZipList 列出归档条目，点开某一条看它的大小；提示音是 Toggle。	string
 C	finance	AccountCard	bank string; last4 string; o AccountCardOptions	AccountCard 是一张银行卡卡面，号码打了码。	string
 C	finance	Allocation	label string; parts []AllocationPart	Allocation 把份额画成环形图；悬停会抬起其中一类。	string
 C	finance	Balance	amount float64; currency string; hidden *bool; o BalanceOptions	Balance 显示滚动的数字，带一个隐藏开关；提示音是 Toggle。	float64
@@ -3220,8 +3220,8 @@ T	files	FileAction	uint8
 T	files	FileCardOptions	Menu, Open, Rename, Delete string; FormatDate func(t time.Time) string		
 T	files	FileCrumbsOptions	Open string		
 T	files	FileGridOptions	Folder string		
-T	files	FileIconOptions	Size float32 (Size 是the tile's side; zero gives the default。)		
-T	files	FileItem	Name string; Size int64; Modified time.Time; Dir bool; Path string (Path 是the folder holding it, when shown。)		
+T	files	FileIconOptions	Size float32 (Size 是方格的边长，零值取默认。)		
+T	files	FileItem	Name string; Size int64; Modified time.Time; Dir bool; Path string (Path 是装着它的文件夹，在有路径可展示时给出。)		
 T	files	FileListOptions	Name, Size, Date string; FormatDate func(t time.Time) string		
 T	files	FilePreviewOptions	Height float32; Empty, FileType, Folder, Modified string (FileType words a type, "%s" taking the extension.); FormatDate func(t time.Time) string		
 T	files	FileSearchOptions	Placeholder, Empty, All string		

@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TypeCount 是one file type, a sample name and count。
+// TypeCount 是一种文件类型、一个样例名和它的计数。
 type TypeCount struct {
 	Kind string
 	// Sample names a file of the kind, choosing the icon.

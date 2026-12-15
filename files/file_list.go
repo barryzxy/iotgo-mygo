@@ -34,7 +34,7 @@ type FileListOptions struct {
 // 先后变了，没有它就会看见整列瞬间换位。行的进场依旧归 kit.Stagger 管。
 var rowSlide = ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})
 
-// FileList 显示file rows that sort by column；cue Select。
+// FileList 显示可按列排序的文件行；提示音是 Select。
 func FileList(label string, list []FileItem, selected *int, sort *FileSort, o FileListOptions) ui.Element {
 	c := ui.Current()
 	validFiles("FileList", label, list)

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SelectAction 是a bulk selection action。
+// SelectAction 是对批量选中项做的动作。
 type SelectAction uint8
 
 // Bulk actions.
@@ -22,12 +22,12 @@ const (
 	SelectClear
 )
 
-// SelectBarOptions 文案化bar；Format 取 the count.。
+// SelectBarOptions 给这条工具条配文案；Format 取选中计数。
 type SelectBarOptions struct {
 	Format, Download, Delete, Clear string
 }
 
-// SelectBar 是a selection count with actions; cue Tap。
+// SelectBar 是一个选中计数加几颗动作键；提示音是 Tap。
 func SelectBar(count int, action *SelectAction, o SelectBarOptions) ui.Element {
 	c := ui.Current()
 	if count <= 0 || action == nil || *action > SelectClear {
@@ -75,7 +75,7 @@ func SelectBar(count int, action *SelectAction, o SelectBarOptions) ui.Element {
 	return root
 }
 
-// inverse 是the dark bar palette, falling back per field。
+// inverse 是深色工具条的调色，逐字段回退。
 func inverse(t *ui.Theme) (bg, fg s.Color) {
 	bg, fg = t.Inverse, t.InverseText
 	if bg.A == 0 {
