@@ -21,6 +21,12 @@ func TestRichEditor(t *testing.T) {
 	if doc.Formatting().Bold != richtext.FormatOn || changed != 1 || !appended(before, sound.Toggle) {
 		t.Errorf("bold %v, changed %d", doc.Formatting().Bold, changed)
 	}
+	// 工具条整座岛随文档重建（doc.Formatting 内部读的是文档自己的信号），所以不经
+	// 工具条从别处翻一下格式，勾选也一样跟上。
+	wantChecked(t, tt, "Bold", true)
+	doc.ToggleItalic()
+	wantChecked(t, tt, "Italic", true)
+	quiet(t, tt)
 }
 
 func TestMarkdownEditor(t *testing.T) {

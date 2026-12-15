@@ -38,12 +38,14 @@ func RichEditor(doc *richtext.Document) ui.Element {
 					button.Label(action.label)
 					button.Style(s.Padding(t.Space(1)), s.Radius(t.Radius))
 					button.Checked(on)
-					kit.Press(button).Style(s.Background(ui.AnimateColorTo(func() s.Color {
-						if on {
-							return s.Palette.Accent.Alpha(0.14)
-						}
-						return s.Palette.Background.Alpha(0)
-					}, ui.Snappy).Get)).Children(func() {
+					// 底色不做补间：这座岛随文档重建，按钮每一轮都是新建的，AnimateColorTo
+					// 的目标在创建那一轮就抄成了定值：探针实测点完一颗既不索要帧，巡检也把它
+					// 报成 never run again。留着只是个壳，改成直接上色。
+					wash := s.Palette.Background.Alpha(0)
+					if on {
+						wash = s.Palette.Accent.Alpha(0.14)
+					}
+					kit.Press(button).Style(s.Background(wash)).Children(func() {
 						ui.Icon(icon.Must(action.icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					})
 					kit.Click(button, sound.Toggle, func() {
