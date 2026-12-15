@@ -175,6 +175,10 @@ func TestBundle(t *testing.T) {
 		t.Errorf("selected %v texts %q", selected, tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
+	// 宿主把勾选放回去，总价条与勾都得跟着回来（单看文案会被商品行价混淆，故比像素）。
+	a := hush(t, tt)
+	selected = []bool{true}
+	moved(t, tt, a)
 }
 
 func TestMiniCart(t *testing.T) {

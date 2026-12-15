@@ -34,6 +34,10 @@ func TestSeller(t *testing.T) {
 		t.Error("seller was not followed")
 	}
 	cues(t, before, sound.Toggle)
+	// 宿主在别处取消关注，药丸的配色与对勾得跟着退回去。
+	a := hush(t, tt)
+	followed = false
+	moved(t, tt, a)
 }
 
 func TestQandA(t *testing.T) {

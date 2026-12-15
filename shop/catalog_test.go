@@ -56,6 +56,12 @@ func TestWishlist(t *testing.T) {
 		t.Error("product was not saved")
 	}
 	cues(t, before, sound.Toggle)
+	// 宿主在别处取消收藏，按钮的文案得跟着退回去。
+	saved = false
+	settles(t, tt)
+	if !tt.HasExactText("Save") {
+		t.Errorf("the button kept the old word: %q", tt.Texts())
+	}
 }
 
 func TestCompare(t *testing.T) {
@@ -81,6 +87,10 @@ func TestCategories(t *testing.T) {
 		t.Errorf("selected %d", selected)
 	}
 	cues(t, before, sound.Tap)
+	// 宿主把选择改回另一块，高亮得跟着换。
+	a := hush(t, tt)
+	selected = 0
+	moved(t, tt, a)
 }
 
 func TestShopFilters(t *testing.T) {
@@ -97,6 +107,11 @@ func TestShopFilters(t *testing.T) {
 		t.Errorf("chosen %v rating %d", chosen, rating)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
+	// 宿主把两项都清掉，勾选与星级得跟着灭。
+	a := hush(t, tt)
+	chosen = []bool{false, false}
+	rating = 0
+	moved(t, tt, a)
 }
 
 func TestShopFiltersRatingVisible(t *testing.T) {
@@ -107,7 +122,7 @@ func TestShopFiltersRatingVisible(t *testing.T) {
 	}), 500, 400)
 	settles(t, tt)
 	before := bytes.Clone(tt.Image().Pix)
-	// 反应式下直接改宿主 rating 不进信号，须经点击让 ratingSig 变化才看得到选中态。
+	// 先经点击写回宿主，再单独验宿主那一头的写进得来。
 	click(t, tt, "4 stars")
 	settles(t, tt)
 	if bytes.Equal(before, tt.Image().Pix) {
@@ -116,6 +131,9 @@ func TestShopFiltersRatingVisible(t *testing.T) {
 	if rating != 4 {
 		t.Errorf("rating %d, want 4", rating)
 	}
+	a := hush(t, tt)
+	rating = 1
+	moved(t, tt, a)
 }
 
 func TestShopFiltersCopy(t *testing.T) {
@@ -143,4 +161,10 @@ func TestSortBar(t *testing.T) {
 		t.Errorf("sort %q texts %q", sort, tt.Texts())
 	}
 	cues(t, before, sound.Select)
+	// 宿主换回另一种排序，触发按钮上的字得跟着换。
+	sort = "Featured"
+	settles(t, tt)
+	if !tt.HasExactText("Featured") {
+		t.Errorf("the trigger kept the old sort: %q", tt.Texts())
+	}
 }

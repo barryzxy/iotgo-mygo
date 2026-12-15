@@ -1,6 +1,7 @@
 package shop
 
 import (
+	"bytes"
 	"image"
 	"slices"
 	"testing"
@@ -61,4 +62,27 @@ func testProduct() Product {
 
 func testReviews() []Review {
 	return []Review{{Rating: 5, Author: "Ana", Text: "Great", Helpful: 2}, {Rating: 3, Author: "Kai", Text: "Fine"}}
+}
+
+// hush parks the pointer, waits for the picture to stop, and returns it.
+func hush(t *testing.T, tt *ui.Tester) []byte {
+	t.Helper()
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(2 * time.Second)
+	a := bytes.Clone(tt.Image().Pix)
+	tt.Advance(300 * time.Millisecond)
+	if !bytes.Equal(a, tt.Image().Pix) {
+		t.Fatal("picture still moving before the host write")
+	}
+	return a
+}
+
+// moved fails when a host write left the picture exactly as it was.
+func moved(t *testing.T, tt *ui.Tester, a []byte) {
+	t.Helper()
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(2 * time.Second)
+	if bytes.Equal(a, tt.Image().Pix) {
+		t.Error("picture did not follow the host write")
+	}
 }

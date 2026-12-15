@@ -47,57 +47,64 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// ptrBool 把宿主的 *bool 镜像成一支信号，绑上去的控件才能保持反应；
-// 变更沿信号 -> 指针这一回流动（ui.Watch），与 choice 那几个助手同构。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
+// ptrValue 把宿主的 *T 镜像成一支双向信号，绑上去的控件才能保持反应：
+// ui.Watch 把信号写回指针，每 tick 的轮询把宿主在别处的写送进信号。
+// 守卫让自己刚写回的那一笔不反过来顶掉宿主的在途值，卸载后轮询收手。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("shop: nil bool state")
+		panic("shop: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
+
+// ptrSlice 镜像宿主的 *[]T：切片不可比较，信号按 slices.Equal 建，
+// 两头都要克隆，宿主原位 append 时信号才看得见这是一个新的值。
+func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
+	if ptr == nil {
+		panic("shop: nil " + what + " state")
+	}
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]T])
+	last, alive := slices.Clone(*ptr), true
+	ui.OnCleanup(func() { alive = false })
+	ui.WatchFunc(sig.Get, func(v, _ []T) { *ptr, last = slices.Clone(v), slices.Clone(v) }, slices.Equal[[]T])
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := slices.Clone(*ptr); !slices.Equal(v, last) {
+			last = v
+			sig.Set(v)
+		}
+	})
+	return sig
+}
+
+// ptrBool 把宿主的 *bool 镜像成一支信号，如 ptrValue 对任意类型做的那样。
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
 // ptrInt 把宿主的 *int 镜像成一支信号。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("shop: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
 // ptrString 把宿主的 *string 镜像成一支信号。
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("shop: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
-}
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
 // ptrFloat64 把宿主的 *float64 镜像成一支信号。
-func ptrFloat64(ptr *float64) *ui.Signal[float64] {
-	if ptr == nil {
-		panic("shop: nil float64 state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
-	return sig
-}
+func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
-// ptrBoolSlice 把宿主的 *[]bool 镜像成一支信号。调用方要翻某一位前
-// 得先克隆一份，Set 才看得出这是个不同的值——这是 1.0 的信号规矩。
-func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
-	if ptr == nil {
-		panic("shop: nil []bool state")
-	}
-	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]bool])
-	ui.WatchFunc(sig.Get, func(v, _ []bool) { *ptr = v }, slices.Equal[[]bool])
-	return sig
-}
+// ptrBoolSlice 把宿主的 *[]bool 镜像成一支信号，如 ptrSlice 做的那样。
+func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] { return ptrSlice(ptr, "[]bool") }
 
 // wireHover tracks pointer hover for animated styles.
 func wireHover(e ui.Element) *ui.Signal[bool] {
