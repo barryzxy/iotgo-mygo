@@ -41,9 +41,9 @@ func CardHead(glyph, title string, trailing func()) {
 // Chip 是小着色胶囊；新文字交叉淡入。
 //
 // text 为字符串值：来自调用方持续变动状态的词
-// （计数、合计）用函数或 signal 传入，因为胶囊
-// made
-// 只建一次，只能靠 binding 跟随后续变化。
+// （计数、合计）要用函数或 signal 传入。胶囊这件
+// 只在装配时建一次，它之后发生的改动
+// 只能靠 binding 跟上来。
 func Chip[V ui.StringValue](text V, ink s.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

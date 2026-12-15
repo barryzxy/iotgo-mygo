@@ -29,8 +29,8 @@ func Lift(e ui.Element) ui.Element {
 	return e.Style(style.Hover(style.Y(-2)), ui.Animate(poseAnim))
 }
 
-// // Arrive 在元素出现时从姿态缓动到静止，并淡入
-// // 途中。
+// // Arrive 在元素出现时从姿态缓动到静止，
+// // 并从起点一路淡入。
 //
 // 旧实现每帧读一条关键帧动画的当前值再算位移与透明度；1.0 的 s.Enter 就是「它从
 // 哪儿来」，由 ui.Animate 补间到元素本来的样子，所以一段关键帧被一个 Enter 属性替掉。
@@ -116,9 +116,9 @@ func Change(e ui.Element, cue sound.Cue, fn func()) ui.Element {
 	})
 }
 
-// WhenMoved 在 get 的值真变时运行 fn，组装轮次
-// 保持静默。was 是上轮读到的值，不是
-// 零值。
+// WhenMoved 在 get 的值真变时运行 fn，而在装配
+// 组件的那一轮保持静默。was 是上一轮读到的
+// 值，不是零值。
 //
 // ui.Watch 自己不能替这里做判断：文档写明「The first apply's prev is the zero
 // value」，它既在装配那一趟就跑一次，又把起始值当成「从空处变来」。视图只装配一轮
@@ -274,8 +274,8 @@ func Inside(radius float32, fn func(p *ui.Painter, r ui.Rect)) func(p *ui.Painte
 	return func(p *ui.Painter, r ui.Rect) { p.Clip(r, min(radius, r.W/2, r.H/2), func() { fn(p, r) }) }
 }
 
-// Ramp 给 Draw 回调一次性入场进度：构建时 0，
-// d 过后到 1，沿途按 ease 缓动。
+// Ramp 给 Draw 回调提供一次性入场进度。
+// 构建时是 0，d 过后到 1，沿途按 ease 缓动。
 //
 // 0.11 是即时模式，视图每帧重跑，元素上的 root.Keyframes 能在绘制回调里直接读到当前值；
 // 1.0 的组件体只跑一次，动画值要么绑到属性上（s.Opacity、s.ScaleY 都收 func() float32），
@@ -299,8 +299,8 @@ func Ramp(d time.Duration, ease ui.Easing) func(p *ui.Painter) float32 {
 	}
 }
 
-// // Cycle 给 Draw 回调循环相位：每
-// // period 从 0 到 1，减弱动效时为 0。
+// // Cycle 给 Draw 回调提供循环相位。
+// // 每 period 从 0 到 1，减弱动效时为 0。
 //
 // 与 Ramp 同一个理由，只是不停。减少动效时停在 0 而不是当前相位，画面就此静止；调用方
 // 若要「停在某个好看的位置」，自己拿 0 去算即可。
@@ -318,8 +318,8 @@ func Cycle(period time.Duration) func(p *ui.Painter) float32 {
 // Shade 为 alpha a 的黑色，用于阴影。
 func Shade(a float32) style.Color { return style.RGBA(0, 0, 0, a) }
 
-// Read 把任意 ui.StringValue 收成 getter，供绘制前
-// 需先变换文字的场景。
+// Read 把任意 ui.StringValue 收成 getter。
+// 给绘制前需先变换文字的场景用。
 //
 // 1.0 的文本属性收 ui.StringValue，但那是个纯并集约束：它不能当参数类型，也不能在
 // 函数里对参数做类型断言，所以「大写化的标签」「格式化后的数字」这类要先转一道的手
@@ -386,8 +386,8 @@ func ReadNum[V ui.FloatValue](v V) func() float64 {
 	return func() float64 { return 0 }
 }
 
-// CountValue is what a whole-count property takes. ui.FloatValue 的并集里只有 ~int，
-// 没有 int64——而字节数、条数这些天生就是 int64，所以按同样的形状补一条。
+// CountValue 是整数计数属性收的那一类值。
+// ui.FloatValue 的并集只有 ~int 而无 int64，字节数、条数这些天生是 int64，所以补一条同形状的。
 type CountValue interface {
 	~int64 | func() int64 | *ui.Signal[int64] | *ui.Memo[int64]
 }
@@ -415,8 +415,8 @@ func ReadCount[V CountValue](v V) func() int64 {
 	return func() int64 { return 0 }
 }
 
-// IntValue is what a paging index takes：Slide 要的是「序号」，而 ui.FloatValue 收的是
-// 连续量（~int 不含 int64，也当不了参数约束），所以给它单独一条并集。
+// IntValue 是分页序号属性收的那一类值。
+// Slide 要的是「序号」，而 ui.FloatValue 收连续量（~int 不含 int64，也当不了参数约束），所以单独给一条并集。
 type IntValue interface {
 	~int | func() int | *ui.Signal[int] | *ui.Memo[int]
 }
@@ -436,7 +436,7 @@ func ReadInt[V IntValue](v V) func() int {
 	return func() int { return 0 }
 }
 
-// SpanValue is what a duration property takes，形状同 CountValue：ui 没有给时间做并集约束。
+// SpanValue 是时长属性收的那一类值，形状同 CountValue：ui 没有给时间做并集约束。
 type SpanValue interface {
 	time.Duration | func() time.Duration | *ui.Signal[time.Duration] | *ui.Memo[time.Duration]
 }
@@ -460,8 +460,8 @@ func ReadSpan[V SpanValue](v V) func() time.Duration {
 	return func() time.Duration { return 0 }
 }
 
-// TimeValue is what a point-in-time property takes，形状同 SpanValue。约束里不写 ~，
-// 因为 time.Time 是结构体，命名子类型在本库里没有，反射也读不回 time.Time。
+// TimeValue 是「时刻」属性收的那一类值，形状同 SpanValue。
+// 约束里不写 ~，因为 time.Time 是结构体，命名子类型在本库里没有，反射也读不回 time.Time。
 type TimeValue interface {
 	time.Time | func() time.Time | *ui.Signal[time.Time] | *ui.Memo[time.Time]
 }

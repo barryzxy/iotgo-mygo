@@ -6,7 +6,7 @@
 
 ### `Arrive(e ui.Element; from style.Transform; delay time.Duration) ui.Element`
 
-// Arrive 在元素出现时从姿态缓动到静止，并淡入
+// Arrive 在元素出现时从姿态缓动到静止，
 
 ### `ArriveFade(e ui.Element; from style.Transform; fade float32; delay time.Duration) ui.Element`
 
@@ -48,7 +48,7 @@ CardHead 是卡片标题行：图标、标题、尾部。
 
 ### `Cycle(period time.Duration) func(p *ui.Painter) float32`
 
-// Cycle 给 Draw 回调循环相位：每
+// Cycle 给 Draw 回调提供循环相位。
 
 ### `EveryTick(fn func()) `
 
@@ -84,7 +84,7 @@ Pressed 是按压版的 Hover，供按住时内收样式用。
 
 ### `Ramp(d time.Duration; ease ui.Easing) func(p *ui.Painter) float32`
 
-Ramp 给 Draw 回调一次性入场进度：构建时 0，
+Ramp 给 Draw 回调提供一次性入场进度。
 
 ### `Resting(e ui.Element) bool`
 
