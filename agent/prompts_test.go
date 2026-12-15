@@ -2,6 +2,7 @@ package agent
 
 import (
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -15,16 +16,31 @@ func TestSuggestions(t *testing.T) {
 		Suggestions("Starters", prompts, &draft).OnChange(func() { changed++ })
 	}), 500, 200)
 	settles(t, tt, "suggestions")
+	// 起手都没填过草稿，所以一颗 chip 也不该是挑中的。
+	wantChecked(t, tt, "Summarize the thread", false)
+	wantChecked(t, tt, "Draft a reply", false)
 	before := baseline()
 	click(t, tt, "Draft a reply")
 	if draft != "Draft a reply" || changed != 1 {
 		t.Fatalf("draft %q changed %d", draft, changed)
 	}
+	// 高亮得跟着 *draft 走：填上的那颗亮，另一颗灭，而不是停在装配那一轮读到的值上。
+	wantChecked(t, tt, "Draft a reply", true)
+	wantChecked(t, tt, "Summarize the thread", false)
+	// 草稿是宿主的：PromptBox 那一类调用点从别处换掉它，chip 也得跟着换一颗亮。
+	draft = "Summarize the thread"
+	wantChecked(t, tt, "Summarize the thread", true)
+	wantChecked(t, tt, "Draft a reply", false)
+	draft = "Draft a reply"
+	tt.Advance(2 * time.Second)
 	click(t, tt, "Draft a reply")
 	if changed != 1 {
 		t.Error("refilling the same prompt reported a change")
 	}
 	cues(t, before, sound.Tap)
+	// 选中那颗的描边与底色两条补间原先读的是装配轮定下的 on，目标永不改口；
+	// 巡检正是靠这条 never run again 把它报出来的，映成信号后才干净。
+	quiet(t, tt)
 	long := []Suggestion{{Text: "Summarize every message in this thread and list each open decision with its owner", Icon: "list"}}
 	narrow := ui.NewTester(func() {
 		ui.Column().Style(s.Width(240)).Children(func() { Suggestions("Long", long, &draft) })
@@ -62,11 +78,22 @@ func TestPromptLibrary(t *testing.T) {
 		t.Errorf("chosen %d changed %d", chosen, changed)
 	}
 	cues(t, before, sound.Select)
+	// 勾选与底色都只读选中镜像：岛的重建键里 fmt.Sprint(*chosen) 原本是一次未跟踪裸读，
+	// 所以宿主从别处把 chosen 换成另一条时，界面仍亮着原先那条。
+	wantChecked(t, tt, "Code review", true)
+	query = ""
+	tt.Advance(time.Second)
+	// 先把 query 改回空让两行都长出来，再单独写一次 chosen：这一轮没有别的读数替它说话。
+	chosen = 0
+	tt.Advance(time.Second)
+	wantChecked(t, tt, "Release note", true)
+	wantChecked(t, tt, "Code review", false)
 	query = "zzz"
 	sync(tt)
 	if !tt.HasText("No prompts match") {
 		t.Errorf("empty %q", tt.Texts())
 	}
+	quiet(t, tt)
 	reordered := ui.NewTester(padded(func() {
 		PromptLibrary("Library", prompts, &query, &chosen, PromptLibraryOptions{})
 	}), 500, 400)
@@ -83,6 +110,10 @@ func TestPromptLibrary(t *testing.T) {
 	if chosen != 1 {
 		t.Errorf("chosen %d, want Release note at 1", chosen)
 	}
+	// 换序保住的是选中身份，高亮要落到新下标那一行；只认旧位置的话这里仍亮着另一条。
+	wantChecked(t, reordered, "Release note", true)
+	wantChecked(t, reordered, "Code review", false)
+	quiet(t, reordered)
 	panics(t, "no body", func() {
 		render(func() {
 			PromptLibrary("L", []SavedPrompt{{Title: "x"}}, &query, &chosen, PromptLibraryOptions{})
@@ -183,19 +214,34 @@ func TestAnswerActions(t *testing.T) {
 		})
 	}), 500, 200)
 	settles(t, tt, "actions")
+	wantChecked(t, tt, "Like", false)
+	wantChecked(t, tt, "Dislike", false)
 	before := baseline()
 	click(t, tt, "Like")
 	if vote != 1 || changed != 1 {
 		t.Fatalf("vote %d changed %d", vote, changed)
 	}
+	// 两颗的勾选与墨色都得跟着 *vote 现问，否则点了像没点。
+	wantChecked(t, tt, "Like", true)
+	wantChecked(t, tt, "Dislike", false)
 	click(t, tt, "Like")
 	if vote != 0 {
 		t.Errorf("vote %d after un-like", vote)
 	}
+	wantChecked(t, tt, "Like", false)
+	wantChecked(t, tt, "Dislike", false)
 	click(t, tt, "Dislike")
 	if vote != -1 {
 		t.Errorf("vote %d", vote)
 	}
+	wantChecked(t, tt, "Like", false)
+	wantChecked(t, tt, "Dislike", true)
+	// 宿主从别处写了历史投票，两颗也要换过来。
+	vote = 1
+	wantChecked(t, tt, "Like", true)
+	wantChecked(t, tt, "Dislike", false)
+	vote = -1
+	tt.Advance(2 * time.Second)
 	click(t, tt, "Retry")
 	if retries != 1 {
 		t.Errorf("retries %d", retries)
@@ -205,6 +251,8 @@ func TestAnswerActions(t *testing.T) {
 		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop, sound.Pop, sound.Pop, sound.Pop, sound.Pop)
+	// 两颗的墨色补间原先读的是装配轮定下的 up / down，目标永不再改；映成信号后才过得了巡检。
+	quiet(t, tt)
 	panics(t, "bad vote", func() {
 		v := 2
 		render(func() { AnswerActions("x", &v, AnswerActionsOptions{}) })

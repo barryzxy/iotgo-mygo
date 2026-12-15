@@ -47,6 +47,9 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 		}
 	})
 	gen := listGen()
+	// 选中项映成信号：岛的重建键与勾选、底色都只读它。裸读 *chosen 在重建键里算是一次
+	// 未跟踪读数，所以探针实测过：宿主从别处把 chosen 换成另一条，界面仍亮着原先那条。
+	chosenSig := kit.MirrorPtr(chosen)
 	picked := ""
 	if *chosen >= 0 && *chosen < len(prompts) {
 		picked = prompts[*chosen].Title
@@ -57,9 +60,8 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 		}
 		for i, p := range prompts {
 			if p.Title == picked {
-				if i != *chosen {
-					*chosen = i
-					bumpList(gen)
+				if i != chosenSig.Peek() {
+					chosenSig.Set(i)
 				}
 				return
 			}
@@ -69,7 +71,7 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 	root.Children(func() {
 		field = searchField(qsig, o.Placeholder)
 		ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(72)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
-			ui.DynamicOn(func() string { return qsig.Get() + fmt.Sprint(gen.Get()) + fmt.Sprint(*chosen) }, func(string) {
+			ui.DynamicOn(func() string { return qsig.Get() + fmt.Sprint(gen.Get()) + fmt.Sprint(chosenSig.Get()) }, func(string) {
 				q := strings.ToLower(strings.TrimSpace(qsig.Peek()))
 				var hits []int
 				for i, p := range prompts {
@@ -88,13 +90,13 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 				}
 				for n, i := range hits {
 					p := prompts[i]
-					on := i == *chosen
+					on := func() bool { return i == chosenSig.Get() }
 					b := kit.Press(ui.ButtonBase().Label(p.Title).Key(p.Title).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Align(s.Start), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius)).Checked(on))
 					bHot := wireHover(b)
 					kit.Arrive(b, s.Transform{Y: t.Space(1)}, time.Duration(n)*25*time.Millisecond)
 					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 						bg := s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
-						if on {
+						if on() {
 							bg = s.Palette.Accent.Alpha(0.1)
 						}
 						return bg
@@ -110,9 +112,10 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 					})
 					idx := i
 					pick := func() {
-						if *chosen != idx {
+						if chosenSig.Peek() != idx {
 							picked = p.Title
-							*chosen = idx
+							// 写镜像就行：它落回 *chosen，重建键变了岛自己重来。
+							chosenSig.Set(idx)
 							bumpList(gen)
 							root.SetChanged()
 							sound.Play(sound.Select)
