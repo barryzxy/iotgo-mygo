@@ -30,8 +30,8 @@ func CaptionRoom() float32 {
 	return max(8, bar.Peek().Right) + captionWidth(bodyTheme())
 }
 
-// captionButtons 绘制 minimize, maximize and close over the header's end.。
-// Close, not Destroy, so the application still gets to cancel a quit.
+// captionButtons 在头部末端画最小化、最大化与关闭三颗。
+// 关闭走 Close 而不是 Destroy，应用因此还来得及取消一次退出。
 func (f *Frame) captionButtons(g chrome, height *ui.Memo[float32]) {
 	ui.Row().Key("caption").Style(
 		s.Position(s.Absolute), s.Top(0), s.Right(0), s.Height(height), s.Align(s.Center), s.Gap(4),
@@ -83,7 +83,7 @@ func (f *Frame) captionButtons(g chrome, height *ui.Memo[float32]) {
 	})
 }
 
-// captionButton is one quiet square holding a small glyph. 标签与图标都收成功能，
+// captionButton 是一颗安静的方格，中间摆一个小图标。标签与图标都收成功能，
 // 好让「最大化/还原」那一颗跟着信号换脸。边长、字形与圆角走 memo：它们要跟着主题
 // 字号变，而这里是体内装配，直接读主题会被 Untracked 守卫报红。extra 与默认外观写
 // 在同一次 Style 里，同名的 s.Hover 后者盖前者，两颗状态属性也各自合并。

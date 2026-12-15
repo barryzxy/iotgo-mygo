@@ -49,10 +49,10 @@ type SidebarOptions struct {
 	// ContentGutter is the left inset the pages pad their content by. The header
 	// lines its title up with it. Zero uses Gutter.
 	ContentGutter int
-	// SideWidth 是the opened width; SideMinWidth and SideMaxWidth bound drags。
-	// Zero uses 232 and 160, and no maximum.
+	// SideWidth 是展开时的宽度；SideMinWidth 与 SideMaxWidth 给拖动定上下限。
+	// 留 0 时用 232 与 160，不设上限。
 	SideWidth, SideMinWidth, SideMaxWidth int
-	// SideRailWidth 是the width a folded sidebar keeps; zero hides it whole。
+	// SideRailWidth 是侧栏收起后仍留下的那条宽度；给 0 就整个藏掉。
 	SideRailWidth int
 	// ShowToggle adds the shell's own fold button at the header's start.
 	ShowToggle bool
@@ -115,7 +115,7 @@ func (f *Frame) repaintKey() repaint {
 	return repaint{page: f.pageGen.Get(), theme: f.themeGen.Get()}
 }
 
-// host 是the part of a MyGo window a Frame drives; tests supply a fake。
+// host 是 Frame 要驱动的那部分 MyGo 窗口；测试拿假的顶上。
 // 没有 Title()：窗口不广播标题的改动，改名只能走 Frame.SetTitle，
 // 由 Frame 自己记住并同步头部那颗文本。
 type host interface {
@@ -344,8 +344,8 @@ func (f *Frame) build(g chrome) {
 	})
 }
 
-// pageBody 绘制 a page that replaced the shell whole, opaque so the desktop。
-// stays behind it. 覆盖页要让开浮起的头部，与两种壳的内容列同一个数（见 inset）：
+// pageBody 画的是整张换掉壳的那个页面，不透明，桌面因此垫在它后面。
+// 覆盖页要让开浮起的头部，与两种壳的内容列同一个数（见 inset）：
 // 从前要求宿主自己在页首垫 Header()，于是忘垫的占了顶部、重复垫的空出一大条。
 func (f *Frame) pageBody(g chrome) {
 	ui.Column().Style(
@@ -354,8 +354,8 @@ func (f *Frame) pageBody(g chrome) {
 	).Children(func() { f.pageFn() })
 }
 
-// panesBody 绘制 the sidebar next to the content, with the divider riding on。
-// their meeting point.
+// panesBody 把侧栏与内容并排摆，分隔线正好骑在两者的交界上，
+// 也就是随侧栏的可见宽度走。
 func (f *Frame) panesBody(g chrome, shown *ui.Memo[float32]) {
 	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 		f.side(g, shown)
@@ -401,9 +401,9 @@ func (f *Frame) sideWidth(width, progress float32) float32 {
 	return rail + (full-rail)*progress
 }
 
-// side 绘制 the sidebar column clipped to its shown width. It is gone from the。
-// accessibility tree once nothing of it shows, so a folded sidebar with no rail
-// stops announcing its items.
+// side 画侧栏那一列，按可见宽度裁剪。什么都不露时它就退出无障碍树，
+// 收起又不留 rail 的侧栏因此不再播报自己的条目：读屏手里不该留一组
+// 看不见的东西。
 func (f *Frame) side(g chrome, shown *ui.Memo[float32]) {
 	ui.Show(func() bool { return f.options.Side != nil && shown.Get() > 1 }, func() {
 		ui.Column().Key("side").Style(

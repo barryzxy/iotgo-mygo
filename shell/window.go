@@ -28,9 +28,9 @@ type WindowOptions struct {
 	HeaderActions func()
 	// Toasts places the window's toast stack.
 	Toasts feedback.ToasterOptions
-	// Theme returns this frame's theme. It is asked for before anything is built,
-	// and again whenever what it reads changes, so views need no SetTheme call of
-	// their own. 换主题会把内容与头部的宿主部分重画一轮，装配时算好的颜色也跟得上。
+	// Theme 返回这扇 Frame 的主题。
+	// 它在任何东西绘制之前被问一次，读到的东西一变就再问一次，所以视图不必
+	// 自己调 SetTheme——换主题会把内容与头部的宿主部分重画一轮，装配时算好的颜色也跟得上。
 	Theme func() *ui.Theme
 }
 

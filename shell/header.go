@@ -134,7 +134,7 @@ func (f *Frame) header(g chrome, shown *ui.Memo[float32]) {
 	}
 }
 
-// plainHead 是a plain window's header: its own leading, or the window title。
+// plainHead 是普通窗口的头部：放它自己的前导件，没有就放窗口标题。
 func (f *Frame) plainHead() {
 	// leading/actions 是构造时定下的字段，不是信号，这里的 if 只跑一轮也没关系。
 	if f.leading != nil {
@@ -218,7 +218,7 @@ func (f *Frame) toggleButton(g chrome, label string) ui.Element {
 	return b
 }
 
-// leadInset clears the native window controls at the header's start. 和 Header
+// leadInset 让头部开头空出原生窗口按钮的位置。和 Header
 // 一样是一次性读数，供宿主在自己页面里避让原生按钮用。
 func leadInset() float32 {
 	c := ui.Current()
