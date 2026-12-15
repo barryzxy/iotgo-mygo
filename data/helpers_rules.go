@@ -15,7 +15,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// unique checks items 非空且 distinct.
+// unique 校验 items 每一项非空、且彼此不同。
 func unique(component, label string, items []string) {
 	seen := map[string]bool{}
 	for _, it := range items {
@@ -26,7 +26,7 @@ func unique(component, label string, items []string) {
 	}
 }
 
-// move puts 行之前的行 to.
+// move 把 rows 指的那些行挪到第 to 行之前。
 func move(items []string, rows []int, to int) []string {
 	picked, rest, k := []string{}, []string{}, to
 	for i, it := range items {
@@ -125,8 +125,8 @@ func marked(t *ui.Theme, s, query string) []ui.Span {
 		}
 		sp := ui.Span{Text: string(rs[i:j])}
 		if hit[i] {
-			// A span carries 在 1.0 中其 look 为 style attributes：
-			// 0.x 字段 set. 的 highlight、weight 和 rounding
+			// 1.0 里一个 span 把它的样子写成 style 属性：也就是 0.x 那些字段
+			// 设过的底色高亮、字重与圆角。
 			sp.Style = style.Of(style.Background(t.Warning.Alpha(0.3)), style.FontWeight(600), style.Radius(t.Space(0.5)))
 		}
 		spans = append(spans, sp)
@@ -135,9 +135,9 @@ func marked(t *ui.Theme, s, query string) []ui.Span {
 	return spans
 }
 
-// pill是smallghostbutton； caller cues. 点击运行：1.0
-// 单击 handler 是 caller 的 code，因此 button tells 而不是
-// answering它是什么saw.
+// pill 是一颗小号幽灵按钮；提示音由调用方播放。on 在点击时跑：1.0 的
+// 单击 handler 就是调用方自己的代码，所以按钮是把这一次点击交给它，
+// 而不是回报自己看见了什么。
 func pill(label string, on func()) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -155,7 +155,7 @@ func pill(label string, on func()) ui.Element {
 	return b
 }
 
-// actionsValid checks actions 有 labels 和 known icons.
+// actionsValid 校验 actions 都带标题，且图标是认得的。
 func actionsValid(component string, actions []Action) {
 	if len(actions) == 0 {
 		panic(fmt.Sprintf("data: %s needs actions", component))
