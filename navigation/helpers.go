@@ -96,69 +96,74 @@ func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick fun
 	})
 }
 
-// ptrBool 用 signal 镜像宿主 *bool，绑定控件保持响应；
-// 变化 signal -> 指针（ui.Watch）。navigation 视图只跑一趟，
-// 控件改的状态须在 signal 里而非裸指针。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
+// ptrValue 用一支信号镜像宿主的 *T，两头都通：件内的改动经 ui.Watch 落回指针，
+// 宿主从别处写的值经每帧轮询进视图。
+//
+// 本包的视图只装配一轮，各件的读数大多住在 ui.Dynamic 岛里——岛只随它自己读到的
+// 信号重建。少了宿主这一头的轮询，指针被别处改了而信号全不知情，岛就永不重跑：
+// 探针实测 NavRail 外写 *active 后 Checked 仍指首行，CollapsibleNav 外写 *open 后
+// 文字与 Expanded 一动不动。与 input.ptrValue、form.ptrValue、data.host 同一座桥，
+// 组件卸载即停；`v != last` 保证自己刚写回的那一笔不会反过来顶掉宿主的在途值。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("navigation: nil bool state")
+		panic("navigation: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
+
+// ptrList 镜像宿主的 *[]T：切片不可比较，信号按 slices.Equal 建。
+//
+// 与 ptrValue 同一座桥，只是两头都要克隆：宿主在原位 append 时信号得见到一个新
+// 切片才会唤醒读数的人，写回宿主也不能与信号共用底层数组。
+func ptrList[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
+	if ptr == nil {
+		panic("navigation: nil " + what + " state")
+	}
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]T])
+	last, alive := slices.Clone(*ptr), true
+	ui.OnCleanup(func() { alive = false })
+	ui.WatchFunc(sig.Get, func(v, _ []T) { *ptr, last = slices.Clone(v), slices.Clone(v) }, slices.Equal[[]T])
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := slices.Clone(*ptr); !slices.Equal(v, last) {
+			last = v
+			sig.Set(v)
+		}
+	})
+	return sig
+}
+
+// ptrBool 用一支信号镜像宿主的 *bool。
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
 // ptrInt 用一支信号镜像宿主的 *int。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("navigation: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// ptrFloat 用 signal 镜像宿主 *float64。
-func ptrFloat(ptr *float64) *ui.Signal[float64] {
-	if ptr == nil {
-		panic("navigation: nil float64 state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
-	return sig
-}
+// ptrFloat 用一支信号镜像宿主的 *float64。
+func ptrFloat(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
 // ptrString 用一支信号镜像宿主的 *string。
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("navigation: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
-}
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrBoolSlice 用 signal 镜像宿主 *[]bool。翻转前应 clone，
-// 让 Set 见到新值，符合 1.0 signal 规则。
-func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
-	if ptr == nil {
-		panic("navigation: nil []bool state")
-	}
-	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]bool])
-	ui.WatchFunc(sig.Get, func(v, _ []bool) { *ptr = v }, slices.Equal[[]bool])
-	return sig
-}
+// ptrBoolSlice 用一支信号镜像宿主的 *[]bool。
+func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] { return ptrList(ptr, "[]bool") }
 
-// ptrStringSlice 用 signal 镜像宿主 *[]string，供 trail 与栈。
-// Set 前 clone 切片，相等检查才能见到新值。
-func ptrStringSlice(ptr *[]string) *ui.Signal[[]string] {
-	if ptr == nil {
-		panic("navigation: nil []string state")
-	}
-	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]string])
-	ui.WatchFunc(sig.Get, func(v, _ []string) { *ptr = v }, slices.Equal[[]string])
-	return sig
-}
+// ptrStringSlice 用一支信号镜像宿主的 *[]string，供 trail 与栈。
+func ptrStringSlice(ptr *[]string) *ui.Signal[[]string] { return ptrList(ptr, "[]string") }
 
 // wireHover 跟踪指针悬停，供超出纯色的动画样式。
 func wireHover(e ui.Element) *ui.Signal[bool] {

@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -100,6 +101,14 @@ func TestDrilldown(t *testing.T) {
 		t.Errorf("back: trail %v, %q", trail, tt.Texts())
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap)
+	// 宿主自己写 trail 也要翻到那一层：镜像只到信号->指针时，探针实测下一层
+	// 根本不进来（Texts 仍停着首层的 Inbox / Folder）。
+	trail = []string{"Settings"}
+	tt.Advance(3 * time.Second)
+	if !tt.HasText("Privacy") || tt.HasText("Help") {
+		t.Errorf("宿主写 trail 后 %q", tt.Texts())
+	}
+	settles(t, tt, "宿主换层")
 	panics(t, "bad trail", func() {
 		render(func() {
 			s, tr := "", []string{"Help"}

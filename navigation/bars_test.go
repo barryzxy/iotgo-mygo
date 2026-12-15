@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -65,6 +66,15 @@ func TestSideNavAndRail(t *testing.T) {
 		}
 		cues(t, before, sound.Select)
 		settles(t, tt, name)
+		// 宿主从别处换选中项也要跟上：本包这些件的读数要么住在 ui.Dynamic 岛里、
+		// 要么交给绑定闭包，两者都只随镜像信号重建——镜像缺了宿主->信号那一头时，
+		// 探针实测 Checked 仍指首行。
+		active = 1
+		tt.Advance(3 * time.Second)
+		if !tt.Checked("Drafts") || tt.Checked("Inbox") {
+			t.Errorf("%s: 宿主改写后 inbox=%v drafts=%v", name, tt.Checked("Inbox"), tt.Checked("Drafts"))
+		}
+		settles(t, tt, name+" 宿主改写")
 	}
 	panics(t, "bad icon", func() { render(func() { a := 0; SideNav("x", []NavItem{{"A", "no-such-icon"}}, &a) }) })
 }
@@ -90,6 +100,18 @@ func TestCollapsibleNav(t *testing.T) {
 	if !open || find(t, tt, "Mail").W != wide {
 		t.Errorf("open %v, width %v", open, find(t, tt, "Mail").W)
 	}
+	// 宿主从别处收起：镜像只到信号->指针时，探针实测按钮仍叫 Collapse、
+	// 无障碍树仍报 Expanded。
+	open = false
+	// 宽度那条 spring 是 Bouncy，从宽到窄正好在 2s 上下落定，先留足余量再守。
+	tt.Advance(3 * time.Second)
+	if _, still := tt.AccessByRole(ui.RoleButton, "Collapse"); still {
+		t.Errorf("宿主收起后按钮仍叫 Collapse: %q", tt.Texts())
+	}
+	if a, ok := tt.AccessByRole(ui.RoleButton, "Expand"); !ok || a.Expanded {
+		t.Errorf("宿主收起后 found=%v expanded=%v", ok, a.Expanded)
+	}
+	settles(t, tt, "宿主收起")
 	cues(t, before, sound.Toggle, sound.Toggle)
 }
 

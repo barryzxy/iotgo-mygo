@@ -3,6 +3,7 @@ package navigation
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -113,6 +114,13 @@ func TestZoomControl(t *testing.T) {
 		t.Errorf("zoom %v", zoom)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
+	// 宿主从别处改缩放：数字与两颗箭头的禁用态都得跟上。镜像缺宿主那一头的
+	// 轮询时，探针实测数字停在 100。
+	zoom = 2.0
+	tt.Advance(2 * time.Second)
+	if !tt.HasText("200") {
+		t.Errorf("宿主改写后 %q", tt.Texts())
+	}
 	for name, z := range map[string]float64{"too far": 5, "NaN": math.NaN()} {
 		panics(t, name, func() { render(func() { ZoomControl("x", &z, ZoomControlOptions{}) }) })
 	}
