@@ -42,7 +42,8 @@
 - **`Table`**：手绘轻表 + `Column`；适合自定义单元格。支持 `Density`、`Fill`、`Sorted`、
   列 `ID`/`Sortable`。
 - **`GridTable`**：内核 `ui.Table`；列宽拖拽、横滚、虚拟化与 a11y 更强。列用 `ui.TableColumn`；
-  同样支持 `Density`（映射到 `RowHeight`）与 `Fill`/`Sorted`。
+  同样支持 `Density`（映射到 `RowHeight`）与 `Fill`/`Sorted`。网格线默认就画（`Grid` 零值 `GridLines`），
+  要素面的表写 `Grid: data.GridPlain`，见 README「表格的网格线」。
 - 周边（`TableToolbar`、`Facets`、`ColumnPicker`）由应用拼装，不焊死成一页组件。
 
 ## 依赖例外

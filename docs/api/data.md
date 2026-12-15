@@ -288,7 +288,9 @@ VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
 
 ### `type FilterBuilderOptions { Add string; Field, Op, Value, Remove string (Rule part names; each takes the rule number.) }`
 
-### `type GridTableOptions { Empty string (Empty 无行时表头下的文案。); Fill bool (Fill 吃满父布局高度，让行有可滚动盒子。); KeepBars bool (KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，); GridLines bool (GridLines 给每个单元格补上右缘与底缘的细线：内核只在表头下画一条通栏线，); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。); Chosen *int (Chosen 是当前行，-1 表示没有。); Picked func(row int) (Picked 在用户选行后回调。); Sorted func() (Sorted 在排序变化后回调。); Submitted func(row int) (Submitted 在 Enter 或双击选中行时回调。) }`
+### `type GridMode { int }`
+
+### `type GridTableOptions { Empty string (Empty 无行时表头下的文案。); Fill bool (Fill 吃满父布局高度，让行有可滚动盒子。); KeepBars bool (KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，); Grid GridMode (Grid 是单元格之间的细线怎么画，零值 GridLines 即画：一张表里总是几列数字，); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。); Chosen *int (Chosen 是当前行，-1 表示没有。); Picked func(row int) (Picked 在用户选行后回调。); Sorted func() (Sorted 在排序变化后回调。); Submitted func(row int) (Submitted 在 Enter 或双击选中行时回调。) }`
 
 ### `type GridViewOptions { Height float32 (Height 为列表高度；零则用默认。) }`
 
@@ -397,6 +399,14 @@ VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
 ### `DensityDefault Density`
 
 ### `DensityRoomy `
+
+### `GridLines GridMode`
+
+GridLines 给每个单元格补上右缘与底缘的细线，表头也一并有——线跟外框与
+
+### `GridPlain `
+
+GridPlain 什么都不补，只留内核在表头下画的那条通栏线：行很密、或表只有
 
 ### `LevelDebug Level`
 

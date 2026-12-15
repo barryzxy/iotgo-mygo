@@ -1,6 +1,6 @@
 # API 文档
 
-> 共 4295 个导出件，按包分文件。生成命令见各页顶部。
+> 共 4298 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
@@ -15,7 +15,7 @@
 - [color](color.md) · 33 个导出件
 - [content](content.md) · 66 个导出件
 - [dashboard](dashboard.md) · 91 个导出件
-- [data](data.md) · 142 个导出件
+- [data](data.md) · 145 个导出件
 - [datetime](datetime.md) · 98 个导出件
 - [desktop](desktop.md) · 73 个导出件
 - [devtools](devtools.md) · 125 个导出件

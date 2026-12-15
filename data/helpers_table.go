@@ -76,7 +76,7 @@ func gridEdge() {
 
 // gridFloor 画一个单元格底缘的细线，同 gridEdge 贴着边而不是贴着字。表头下的
 // 通栏线由内核画（tableLineStyle），所以只在行上补这一条；要不要给最后一行画
-// 得看表的底边归谁管，见 GridTableOptions.GridLines。
+// 得看表的底边归谁管，见 GridTableOptions.Grid。
 func gridFloor() {
 	ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0),
 		style.Bottom(0), style.Height(1), style.Background(style.Palette.Border)).AccessHidden(true)

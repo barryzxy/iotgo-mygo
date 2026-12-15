@@ -209,8 +209,8 @@ func TestGridTableFrame(t *testing.T) {
 	}
 }
 
-// TestGridTableGridLines 检查网格线：竖线落在列与列的交界上（而不是单元格文字
-// 的边上），表头与正文接得上，默认不开，且任何一道都不与外框叠成粗边。
+// TestGridTableGridLines 检查网格线：默认就画（一个没写字段的表带着网格），竖线落在列与列
+// 的交界上（而不是单元格文字的边上），表头与正文接得上，且任何一道都不与外框叠成粗边。
 func TestGridTableGridLines(t *testing.T) {
 	th := ui.LightTheme()
 	border := func(tt *ui.Tester, x, y int) bool {
@@ -229,9 +229,11 @@ func TestGridTableGridLines(t *testing.T) {
 			}, o)
 		}
 	}
+	// 两张表：一张什么都没写，一张明说要素面。开关是 Grid，零值 GridLines 即画，
+	// 所以「什么都没写」与「要网格」必须是同一张表，否则宿主得逐张表自己开口要。
 	// 列交界取表头自己的左缘：内核给单元格加了十 DIP 横向内衬，线要是贴着字
 	// 画，就会落在交界左边十来个像素处，横滚之后反而读不出格子属于哪一列。
-	open, shut := ui.NewTester(rows(GridTableOptions{GridLines: true}), 400, 200), ui.NewTester(rows(GridTableOptions{}), 400, 200)
+	open, shut := ui.NewTester(rows(GridTableOptions{}), 400, 200), ui.NewTester(rows(GridTableOptions{Grid: GridPlain}), 400, 200)
 	settles(t, open, "grid")
 	settles(t, shut, "plain")
 	head, ok := open.AccessByRole(ui.RoleColumnHeader, "Size")
@@ -244,7 +246,7 @@ func TestGridTableGridLines(t *testing.T) {
 		t.Errorf("no vertical line at the Name/Size junction x=%d y=%d", edge, body)
 	}
 	if border(shut, edge, body) {
-		t.Errorf("line drawn with GridLines off at x=%d", edge)
+		t.Errorf("line drawn on a GridPlain table at x=%d", edge)
 	}
 	if border(open, edge-10, body) || border(open, edge-11, body) {
 		t.Errorf("line indented by the cell padding instead of sitting on the junction")
@@ -255,7 +257,7 @@ func TestGridTableGridLines(t *testing.T) {
 		t.Errorf("no vertical line in the header at x=%d y=%d", edge, top+1)
 	}
 	if border(shut, edge, top+1) {
-		t.Errorf("header line drawn with GridLines off")
+		t.Errorf("header line drawn on a GridPlain table")
 	}
 	// lines 数一列上落在外框之内的水平线：只认“上面还是空白”的那一排，
 	// 所以同色相邻的两像素仍算一道。x 取第一列文字左边的内衬，既避开竖线也避开字。
@@ -283,7 +285,7 @@ func TestGridTableGridLines(t *testing.T) {
 	}
 	// 撑满高度的表：末行下面还有空白，得自己封口。
 	fill := ui.NewTester(func() {
-		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(rows(GridTableOptions{GridLines: true, Fill: true}))
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(rows(GridTableOptions{Fill: true}))
 	}, 400, 300)
 	settles(t, fill, "filled grid")
 	gf, ok := fill.AccessByRole(ui.RoleGroup, "Files")

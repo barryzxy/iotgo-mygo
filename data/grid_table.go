@@ -9,6 +9,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// GridMode 是单元格之间画不画细线。零值就是画，所以一个没写字段的表带着网格。
+type GridMode int
+
+const (
+	// GridLines 给每个单元格补上右缘与底缘的细线，表头也一并有——线跟外框与
+	// 表头下那条同色同宽（1 DIP 的 Border），否则网格只铺到正文、表头像浮在上面。
+	GridLines GridMode = iota
+	// GridPlain 什么都不补，只留内核在表头下画的那条通栏线：行很密、或表只有
+	// 两三列时用它，一层线把字压糊不如没有。
+	GridPlain
+)
+
 // GridTableOptions 用于配置 GridTable。
 type GridTableOptions struct {
 	// Empty 无行时表头下的文案。
@@ -18,11 +30,10 @@ type GridTableOptions struct {
 	// KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，
 	// 于是「表还能横向滚」这件事根本看不见，条留着才有人知道拖。
 	KeepBars bool
-	// GridLines 给每个单元格补上右缘与底缘的细线：内核只在表头下画一条通栏线，
-	// 列与列之间什么都没有，于是十几列的表横滚之后只能靠表头对齐读「这一格属于
-	// 哪一列」。线跟外框与表头下那条同色同宽（1 DIP 的 Border），表头也一并有，
-	// 否则网格只铺到正文、表头像浮在上面。不要默认打开：行密的表全靠它反而糊成一片。
-	GridLines bool
+	// Grid 是单元格之间的细线怎么画，零值 GridLines 即画：一张表里总是几列数字，
+	// 列与列之间什么都没有，横滚之后只能靠表头对齐读「这一格属于哪一列」。
+	// 嫌线糊才写 GridPlain。
+	Grid GridMode
 	// Sort 是表头点击写入的排序，宿主也可自行设置。
 	Sort *ui.SortOrder
 	// Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。
@@ -62,6 +73,8 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 	}
 	def(&o.Empty, "No rows")
 	t := ui.Untrack(c.Theme)
+	// 网格默认开着，只有明说 GridPlain 的那张表才素面。
+	grid := o.Grid == GridLines
 	root := frame(label)
 	filled := o.Fill && n > 0
 	if filled {
@@ -78,7 +91,7 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 	}
 	root.Children(func() {
 		list := ui.Table(index(n), func(i int) int { return i }, cols, func(i int, col int) {
-			if o.GridLines {
+			if grid {
 				// 线画在内容之前：后画的字压在线之上，悬停与选中的底色也不会把字盖住。
 				gridEdge()
 				// 末行的底线要分两种表：撑满高度的表里它下面是空白，不画末行就像没封口；
@@ -89,7 +102,7 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 			}
 			cell(i, col)
 		})
-		if o.GridLines {
+		if grid {
 			// 表头的竖线得单独补：正文的线是 cell 函数自己画的，表头却由内核装配，
 			// 宿主唯一能伸进去的是 HeaderCell。它只往已经建好的表头上加东西，所以
 			// 紧跟在 ui.Table 之后调，不能等到下一轮。
