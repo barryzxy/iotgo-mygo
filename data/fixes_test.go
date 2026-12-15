@@ -22,6 +22,7 @@ func TestEditTableStartsFromCell(t *testing.T) {
 	if rows[0][0] != "Ada" || at != [2]int{-1, -1} {
 		t.Errorf("saved %q, at %v", rows[0][0], at)
 	}
+	quiet(t, tt)
 }
 
 func TestEditTableSwitchKeepsFocus(t *testing.T) {
@@ -39,6 +40,7 @@ func TestEditTableSwitchKeepsFocus(t *testing.T) {
 	if rows[0][0] != "Ada" || rows[0][1] != "40" || at != [2]int{-1, -1} {
 		t.Errorf("rows %q, at %v", rows[0], at)
 	}
+	quiet(t, tt)
 }
 
 func TestJSONTreeSlashKeys(t *testing.T) {
@@ -148,6 +150,7 @@ func TestRowActionsOpenByCallerIsSilent(t *testing.T) {
 	}, 500, 400)
 	tt.Frame()
 	cues(t, before)
+	quiet(t, tt)
 }
 
 // 弹层开了，按钮得知道自己开着：*open 原先没镜像，Expanded 与底色读的是装配那一眼的
@@ -176,8 +179,7 @@ func TestExportMenuExpandedFollowsOpen(t *testing.T) {
 	if info, _ := tt.AccessByRole(ui.RoleButton, "Export"); info.Expanded {
 		t.Error("宿主已收起，按钮仍报展开")
 	}
-	quietIn(t, tt, "export_menu.go")
-	quietIn(t, tt, "helpers_rules.go")
+	quiet(t, tt)
 }
 
 // 同一处坑在「…」按钮上：密集表格的行菜单靠展开态告诉读屏软件菜单在不在，
@@ -204,6 +206,5 @@ func TestRowActionsExpandedFollowsOpen(t *testing.T) {
 	if info, _ := tt.AccessByRole(ui.RoleButton, "More actions"); info.Expanded {
 		t.Error("选定之后菜单关了，按钮仍报展开")
 	}
-	quietIn(t, tt, "row_actions.go")
-	quietIn(t, tt, "helpers_rules.go")
+	quiet(t, tt)
 }

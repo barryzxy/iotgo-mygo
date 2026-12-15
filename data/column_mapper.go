@@ -40,14 +40,18 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 	}
 	t := ui.Untrack(c.Theme)
 	options := append([]string{o.Skip}, fields...)
+	// 映射住在宿主的切片里，而行只装配一轮：track 把它与信号双向镜像，
+	// 下面的箭头才有可跟的读数（件外的写入靠每帧轮询进信号）。
+	maps := track(mapping)
 	root := frame(label).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
 	return root.Children(func() {
 		for i, src := range sources {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Children(func() {
 				ui.Text(src).Style(s.Grow(1), s.SingleLine(true))
 				arrow := ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-				// 箭头每帧读映射，视图建后映射的行仍变 accent。
-				arrow.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit((*mapping)[i] != "")) }, ui.Snappy).Get))
+				// 箭头在绘制期现问映射，视图建好后改的映射仍会把它刷成 accent：
+				// 直接读宿主那个切片只能算到装配那一刻，补间便永远停在初值。
+				arrow.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(maps.Get()[i] != "")) }, ui.Snappy).Get))
 				pick := (*mapping)[i]
 				if pick == "" {
 					pick = o.Skip

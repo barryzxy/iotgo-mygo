@@ -446,7 +446,7 @@ C	data	FilterBuilder	label string; fields []string; ops []string; rs *[]Rule; o 
 C	data	GridTable	label string; cols []ui.TableColumn; n int; cell func(row col int); o GridTableOptions	GridTable 是数据网格：内核 ui.Table 加库 frame。	string
 C	data	GridView	label string; tiles []Tile; chosen *int; o GridViewOptions	GridView is a ui.GridView of chosen tiles.	string
 C	data	GroupedList	label string; groups []Group; chosen *[2]int; o GroupedListOptions	GroupedList pins group titles; chosen is group, item.	string
-C	data	HeatTable	label string; rows []string; cols []string; values [][]float64; o HeatTableOptions	HeatTable tints cells by value; tints animate.	string
+C	data	HeatTable	label string; rows []string; cols []string; values [][]float64; o HeatTableOptions	HeatTable tints cells by value; a tint is fixed at assembly.	string
 C	data	Inventory	label string; stock []Stock; o InventoryOptions	Inventory shows SKU rows with stock bars colored by level.	string
 C	data	JSONTree	label string; value any; open *ui.Set[string]; o JSONTreeOptions	JSONTree shows decoded JSON colored by type; open holds pointers.	string
 C	data	KVTable	label string; pairs []Pair; o KVTableOptions	KVTable lists keys and values to copy.	string

@@ -43,7 +43,7 @@ func TestQueryBuilderJoinPillFollows(t *testing.T) {
 	if fill("Any") == 0 || fill("All") != 0 {
 		t.Errorf("点了 Any 之后选中色没换过去: all=%d any=%d", fill("All"), fill("Any"))
 	}
-	quietIn(t, tt, "query_builder.go")
+	quiet(t, tt)
 }
 
 func TestFilterBuilder(t *testing.T) {
@@ -103,6 +103,7 @@ func TestQueryBuilder(t *testing.T) {
 		t.Errorf("remove rule: %+v", q)
 	}
 	cues(t, before, sound.Toggle, sound.Pop, sound.Delete, sound.Pop, sound.Pop, sound.Delete)
+	quiet(t, tt)
 }
 
 func TestFacets(t *testing.T) {
@@ -124,6 +125,7 @@ func TestFacets(t *testing.T) {
 			Facets("x", []Facet{{"a", []FacetOption{{"b", -1}}}}, ui.NewSet[string]())
 		})
 	})
+	quiet(t, tt)
 }
 
 func TestResults(t *testing.T) {
@@ -141,6 +143,8 @@ func TestResults(t *testing.T) {
 	if !empty.HasText("No results") {
 		t.Errorf("empty %q", empty.Texts())
 	}
+	// 第二颗 tester 也要当场结线：报告存在全局切片里，不点名就没人核对它。
+	quiet(t, empty)
 }
 
 func TestTableFooter(t *testing.T) {
@@ -170,6 +174,7 @@ func TestTableFooter(t *testing.T) {
 	panics(t, "page", func() {
 		render(func() { p, s := 5, 10; TableFooter(42, &p, &s, TableFooterOptions{}) })
 	})
+	quiet(t, tt)
 }
 
 func TestBulkBar(t *testing.T) {

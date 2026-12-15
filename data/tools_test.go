@@ -49,6 +49,13 @@ func TestColumnMapper(t *testing.T) {
 		t.Fatalf("mapping %q", mapping)
 	}
 	cues(t, before, sound.Select, sound.Close)
+	settles(t, tt, "mapped")
+	// 宿主从别处改映射，箭头也得跟着换色：补间闭包只认 track 镜像的
+	// 那一路信号，直读宿主切片只能算到装配那一刻。
+	a := hush(t, tt, "mapper")
+	mapping[0] = ""
+	moved(t, tt, a, "mapper")
+	settles(t, tt, "unmapped")
 	panics(t, "unknown field", func() {
 		render(func() {
 			m := []string{"Phone"}
@@ -101,12 +108,16 @@ func TestTableToolbarAndDensity(t *testing.T) {
 	if DensityCompact.Pad(th) >= DensityDefault.Pad(th) || DensityRoomy.Pad(th) <= DensityDefault.Pad(th) {
 		t.Error("densities out of order")
 	}
+	// 两个 tester 各自当场结线：巡检报告存在全局切片里、按下标窗口取，先前那个的
+	// 窗口会把后一个的记录也圈进来，混在一起报不清白。
+	quiet(t, tt)
 	own := ui.NewTester(func() {
 		TableToolbar("x", &query, &d, TableToolbarOptions{Densities: [3]string{"Dicht", "Normal", "Weit"}})
 	}, 900, 200)
 	if !own.HasText("Dicht") || own.HasText("Compact") {
 		t.Errorf("density copy not passed: %q", own.Texts())
 	}
+	quiet(t, own)
 	panics(t, "density", func() {
 		render(func() { d := Density(9); DensitySwitch("x", &d, DensitySwitchOptions{}) })
 	})

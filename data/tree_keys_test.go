@@ -84,4 +84,5 @@ func TestTreeKeysFold(t *testing.T) {
 	if len(folded) != 0 || !open.Has("f1") {
 		t.Errorf("the leaf's arrows folded something: %q, open %v", folded, open.PeekHas("f1"))
 	}
+	quiet(t, tt)
 }

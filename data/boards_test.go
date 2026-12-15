@@ -195,7 +195,19 @@ func TestDataCards(t *testing.T) {
 	if chosen != 1 {
 		t.Errorf("chosen %d", chosen)
 	}
+	if !tt.Checked("Globex") {
+		t.Errorf("the click left no card checked")
+	}
 	cues(t, before, sound.Tap)
+	settles(t, tt, "chose")
+	// 宿主从别处换选中项也要跟上：勾选态与描边色都只认镜像信号，
+	// 视图只装配一轮，装配那一刻抄下的值显不出后来改的那一笔。
+	a := hush(t, tt, "cards")
+	chosen = 0
+	moved(t, tt, a, "cards")
+	if !tt.Checked("Acme") {
+		t.Errorf("the host write left the wrong card checked")
+	}
 	panics(t, "twins", func() {
 		render(func() { n := -1; DataCards("x", []Entry{{Title: "a"}, {Title: "a"}}, &n) })
 	})
@@ -266,5 +278,5 @@ func TestVersionListWashFollows(t *testing.T) {
 	if got, want := px("v1"), second; got != want {
 		t.Errorf("恢复后的选中底色没换过来: got %v, want %v", got, want)
 	}
-	quietIn(t, tt, "version_list.go")
+	quiet(t, tt)
 }

@@ -102,7 +102,7 @@ GroupedList pins group titles; chosen is group, item.
 
 ### `HeatTable(label string; rows []string; cols []string; values [][]float64; o HeatTableOptions) ui.Element`
 
-HeatTable tints cells by value; tints animate.
+HeatTable tints cells by value; a tint is fixed at assembly.
 
 ### `Inventory(label string; stock []Stock; o InventoryOptions) ui.Element`
 

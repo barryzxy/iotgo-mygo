@@ -102,26 +102,32 @@ func hovered(lit func() bool) ui.Element {
 func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, lead func(), onSorted func()) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
+	// 排序住在宿主的指针里，而视图只装配一轮：把它映成信号，表头的箭头才跟得上
+	// 换列与转向（host 每帧轮询宿主那一头，点击写的也回落到指针）。
+	var so *ui.Signal[ui.SortOrder]
+	if sort != nil {
+		so = host(sort)
+	}
 	line(ui.Row().Style(style.Background(style.Palette.Surface)), cols, lead, func(i int) {
 		col := cols[i]
 		title := col.Title
 		key := col.sortKey()
-		if sort == nil || !col.canSort() {
+		if so == nil || !col.canSort() {
 			kit.Muted(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8)), style.SingleLine(true))
 			return
 		}
 		// on 在绘制箭头时再读当前排序列。
-		on := func() bool { return sort.Column == key }
+		on := func() bool { return so.Get().Column == key }
 		b := kit.Press(ui.ButtonBase().Label(title).Style(style.Gap(t.Space(1)), style.Align(style.Center), style.Radius(t.Radius)))
 		b.Children(func() {
 			ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted), style.SingleLine(true))
 			arrow := ui.Icon(icon.Must("arrow-up")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
-			// 转向与淡入交给绘制期动画，避免装配时冻结姿态。
-			arrow.Style(style.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(on() && sort.Descending) }, ui.Snappy).Get)).
+			// 转向与淡入交给绘制期动画：两个读数闭包现问 so，换列与转向都会重新补间。
+			arrow.Style(style.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(on() && so.Get().Descending) }, ui.Snappy).Get)).
 				Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return 0.25 + 0.75*unit(on()) }, ui.Snappy)))
 		})
 		b.OnClick(func() {
-			*sort = ui.SortOrder{Column: key, Descending: on() && !sort.Descending}
+			*sort = ui.SortOrder{Column: key, Descending: sort.Column == key && !sort.Descending}
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log(component, "sorted", "column", i, "descending", sort.Descending)
@@ -139,7 +145,8 @@ func height(h float32) float32 {
 		panic("data: Height must be finite and not negative")
 	}
 	if h == 0 {
-		return c.Theme().Space(80)
+		// 默认高在装配那一眼量一次就用，包进 Untrack 是说清这里不打算订阅主题。
+		return ui.Untrack(c.Theme).Space(80)
 	}
 	return h
 }
@@ -163,11 +170,11 @@ func bar(label string, frac float32, ink style.Color) ui.Element {
 	return track.Children(func() {
 		fill := ui.Box().Style(style.Position(style.Absolute), style.InsetStart(0), style.Top(0), style.Bottom(0), style.Radius(rad))
 		// 1.0 的关键帧属于值不属于元素：做一次，读出来的每一帧都跟着走，
-		// 宽度按它和目标的补间合成，栏就从空长到 frac。
+		// 宽度按它和目标的补间合成，栏就从空长到 frac。frac 与 ink 都是按值递进来的，
+		// 所以留着 grow 那条入场就够：再套一层常数目标的补间，每帧只重造一个终值。
 		grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-		reach := ui.AnimateTo(func() float32 { return frac }, ui.Smooth)
-		fill.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)).
-			Style(style.Width(func() style.Length { return style.Percent(100 * grow.Get() * reach.Get()) }))
+		fill.Style(style.Background(ink)).
+			Style(style.Width(func() style.Length { return style.Percent(100 * grow.Get() * frac) }))
 	})
 }
 

@@ -18,6 +18,7 @@ func TestDataTableVirtual(t *testing.T) {
 	if !tt.HasText("Row 0") || tt.HasText("Row 4999") {
 		t.Errorf("not windowed: %d texts", len(tt.Texts()))
 	}
+	quiet(t, tt)
 }
 
 // A tall TreeTable windows its flattened rows.
@@ -36,4 +37,5 @@ func TestTreeTableVirtual(t *testing.T) {
 	if !tt.HasText("Node 0") || tt.HasText("Node 4999") {
 		t.Errorf("not windowed: %d texts", len(tt.Texts()))
 	}
+	quiet(t, tt)
 }

@@ -33,6 +33,7 @@ func TestCheckTree(t *testing.T) {
 	panics(t, "slash", func() {
 		render(func() { CheckTree("x", []Node{{"a/b", nil}}, ui.NewSet[string]()) })
 	})
+	quiet(t, tt)
 }
 
 func TestDirTree(t *testing.T) {
@@ -158,6 +159,7 @@ func TestTreeStale(t *testing.T) {
 	if open.Has("f1") {
 		t.Error("Tap was given but the tree folded the folder too")
 	}
+	quiet(t, tt)
 }
 
 // TestTreeEmpty 检查空列仍显示空状态文案。
@@ -172,6 +174,7 @@ func TestTreeEmpty(t *testing.T) {
 	if !tt.HasText("Nothing Found") {
 		t.Fatalf("empty %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 // TestTreeKids 检查宿主列出无子节点的关闭文件夹：
@@ -190,6 +193,7 @@ func TestTreeKids(t *testing.T) {
 	if !open.Has("f1") || chosen != "" {
 		t.Fatalf("kids fold: open %v, chose %q", open.Has("f1"), chosen)
 	}
+	quiet(t, tt)
 }
 
 func TestJSONTree(t *testing.T) {
@@ -258,6 +262,7 @@ func TestKVTable(t *testing.T) {
 	panics(t, "twin keys", func() {
 		render(func() { KVTable("x", []Pair{{"a", "1"}, {"a", "2"}}, KVTableOptions{}) })
 	})
+	quiet(t, tt)
 }
 
 func TestPropertyGrid(t *testing.T) {
@@ -350,6 +355,7 @@ func TestTreeDragRows(t *testing.T) {
 	if chosen != "n1" {
 		t.Errorf("clicking a draggable row: chose %q, want %q", chosen, "n1")
 	}
+	quiet(t, tt)
 }
 
 // TestTreeRowMenu 检查行上下文菜单：副击打开宿主菜单，

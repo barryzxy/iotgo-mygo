@@ -55,6 +55,7 @@ func TestLoadingTable(t *testing.T) {
 		t.Errorf("shows %q, sheen %v", tt.Texts(), tt.FrameRequested())
 	}
 	panics(t, "no rows", func() { render(func() { LoadingTable("x", who, 0) }) })
+	quiet(t, tt)
 }
 
 func TestStatList(t *testing.T) {

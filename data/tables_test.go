@@ -61,9 +61,27 @@ func TestDataTable(t *testing.T) {
 	if !empty.HasText("No rows") {
 		t.Errorf("empty %q", empty.Texts())
 	}
+	// 第二颗 tester 也要当场结线：报告存在全局切片里，不点名就没人核对它。
+	quiet(t, empty)
 	panics(t, "no columns", func() {
 		render(func() { Table("x", nil, 0, nil, func(int, int) {}, TableOptions{}) })
 	})
+}
+
+// TestTableHeaderFollowsHost 查表头的箭头：宿主从别处改排序时，旧列的箭头要暗
+// 下去、新列的要亮起来。转向与淡入都住在绘制期的补间里，只认 host 镜像那一路：
+// 镜像缺了宿主->信号那一头，宿主自己改的排序永远进不了画面。
+func TestTableHeaderFollowsHost(t *testing.T) {
+	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
+	sort := ui.SortOrder{Column: "Name"}
+	tt := ui.NewTester(func() {
+		Table("People", cols, len(people), &sort, func(r, col int) { ui.Text(people[r][col]) }, TableOptions{})
+	}, 500, 300)
+	settles(t, tt, "header")
+	a := hush(t, tt, "header")
+	sort = ui.SortOrder{Column: "Age"}
+	moved(t, tt, a, "header")
+	settles(t, tt, "turned")
 }
 
 // TestDataTableSelection checks the choice the table lights and the row it
@@ -118,6 +136,7 @@ func TestSelectTable(t *testing.T) {
 		t.Errorf("none: %d chosen", chosen.Len())
 	}
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle)
+	quiet(t, tt)
 }
 
 func TestExpandTable(t *testing.T) {
@@ -187,6 +206,7 @@ func TestEditTable(t *testing.T) {
 	panics(t, "bad cell", func() {
 		render(func() { a := [2]int{0, -1}; EditTable("x", cols, rows, &a, EditTableOptions{}) })
 	})
+	quiet(t, tt)
 }
 
 func TestTreeTable(t *testing.T) {
@@ -209,6 +229,7 @@ func TestTreeTable(t *testing.T) {
 			TreeTable("x", []Column{{Title: "Name"}}, []TreeRow{{Cells: []string{"a"}}, {Cells: []string{"a"}}}, ui.NewSet[string](), TreeTableOptions{})
 		})
 	})
+	quiet(t, tt)
 }
 
 func TestPivot(t *testing.T) {
@@ -271,6 +292,7 @@ func TestDiffTable(t *testing.T) {
 			DiffTable("x", cols, []DiffRow{{Change: ChangeEdited, Cells: []string{"a", "b"}}}, DiffTableOptions{})
 		})
 	})
+	quiet(t, tt)
 }
 
 func TestSpreadsheet(t *testing.T) {
@@ -303,4 +325,5 @@ func TestSpreadsheet(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Open, sound.Tick, sound.Tick)
 	panics(t, "outside", func() { render(func() { a := [2]int{2, 0}; Spreadsheet("x", cells, &a) }) })
+	quiet(t, tt)
 }

@@ -33,6 +33,7 @@ func TestPinnedTable(t *testing.T) {
 	panics(t, "unsized", func() {
 		render(func() { PinnedTable("x", []Column{{Title: "a"}, {Title: "b"}}, 1, func(int, int) {}) })
 	})
+	quiet(t, tt)
 }
 
 func TestTotalsRow(t *testing.T) {
@@ -85,6 +86,7 @@ func TestMatrix(t *testing.T) {
 		t.Errorf("mark stayed")
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
+	quiet(t, tt)
 }
 
 func TestPaginated(t *testing.T) {

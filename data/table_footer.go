@@ -38,8 +38,10 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 	}
 	p, sz := host(page), host(size)
 	pages := func() int { return max(1, (total+sz.Get()-1)/sz.Get()) }
-	if !valid(*page, pages()) {
-		panic(fmt.Sprintf("data: TableFooter page %d is not among %d", *page, pages()))
+	// 校验只在装配这一轮读一眼，包进 ui.Untrack 是说清这里本就不打算订阅：
+	// 翻页按钮的可用交给下面的 Disabled 绑定，它随信号现问 pages。
+	if n := ui.Untrack(pages); !valid(*page, n) {
+		panic(fmt.Sprintf("data: TableFooter page %d is not among %d", *page, n))
 	}
 	def(&o.Rows, "Rows per page")
 	def(&o.Range, "%d–%d of %d")

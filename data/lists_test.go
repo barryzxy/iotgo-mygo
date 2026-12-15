@@ -76,6 +76,7 @@ func TestGroupedList(t *testing.T) {
 	panics(t, "not an item", func() {
 		render(func() { ch := [2]int{0, 5}; GroupedList("x", groups, &ch, GroupedListOptions{}) })
 	})
+	quiet(t, tt)
 }
 
 func TestReorderList(t *testing.T) {
@@ -95,6 +96,7 @@ func TestReorderList(t *testing.T) {
 		t.Errorf("Alt+Down twice: %v", items)
 	}
 	cues(t, before, sound.Drop, sound.Drop, sound.Drop)
+	quiet(t, tt)
 }
 
 func TestSwipeList(t *testing.T) {
@@ -193,7 +195,7 @@ func TestCardListSelectionFollows(t *testing.T) {
 	if rim("Free") == 0 || rim("Team") != 0 {
 		t.Errorf("宿主换选之后边框没挪: Free %d, Team %d", rim("Free"), rim("Team"))
 	}
-	quietIn(t, tt, "card_list.go")
+	quiet(t, tt)
 }
 
 func TestGridView(t *testing.T) {
@@ -206,6 +208,7 @@ func TestGridView(t *testing.T) {
 		t.Errorf("chose %d", chosen)
 	}
 	cues(t, before, sound.Select)
+	quiet(t, tt)
 }
 
 func TestColumnPicker(t *testing.T) {
@@ -227,4 +230,5 @@ func TestColumnPicker(t *testing.T) {
 		t.Errorf("Alt+Up: %v", order)
 	}
 	cues(t, before, sound.Toggle, sound.Drop)
+	quiet(t, tt)
 }
