@@ -54,15 +54,16 @@ func Realtime(count int, o RealtimeOptions) ui.Element {
 		})
 		if len(o.History) > 0 {
 			bars := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(12)))
-			hs := make([]*ui.Animated, len(o.History))
+			// 柱子高度由装配期这份 History 算出，读数里一个信号也没有；AnimateTo 建好
+			// 就等于目标值，这段「动画」不会跑，所以只存比例。心跳在上方的 dot 里。
+			hs := make([]float32, len(o.History))
 			for i, h := range o.History {
-				target := float32(h) / float32(peak)
-				hs[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth)
+				hs[i] = float32(h) / float32(peak)
 			}
 			bars.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				slot := r.W / float32(len(hs))
 				for i, h := range hs {
-					bh := max(t.Space(0.5), r.H*h.Get())
+					bh := max(t.Space(0.5), r.H*h)
 					ink := s.Palette.Success.Alpha(0.3 + 0.7*unit(i == len(hs)-1))
 					p.Fill(ui.Rect{X: r.X + slot*float32(i) + slot*0.15, Y: r.Y + r.H - bh, W: slot * 0.7, H: bh}, ink, t.Space(0.5))
 				}

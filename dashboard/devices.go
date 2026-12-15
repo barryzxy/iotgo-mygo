@@ -68,16 +68,17 @@ func Devices(shares []DeviceShare, o DevicesOptions) ui.Element {
 				}
 			})
 			bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(2.5)))
-			ws := make([]*ui.Animated, len(shares))
+			// 每段占比来自装配期这份 shares，读数里一个信号也没有；AnimateTo 建好就等于
+			// 目标值，这段「动画」不会跑，所以只存比例。
+			ws := make([]float32, len(shares))
 			for i, share := range shares {
-				target := float32(share.Share)
-				ws[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth)
+				ws[i] = float32(share.Share)
 			}
 			bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 				p.Fill(r, style.Palette.SurfaceHover, 999)
 				x := r.X
 				for i, share := range ws {
-					if w := r.W * share.Get(); w > 0 {
+					if w := r.W * share; w > 0 {
 						p.Fill(ui.Rect{X: x, Y: r.Y, W: max(0, w-t.Space(0.5)), H: r.H}, palette(t, i), 999)
 						x += w
 					}

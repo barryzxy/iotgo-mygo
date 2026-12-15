@@ -143,7 +143,7 @@ func TestStatusGridSummary(t *testing.T) {
 		"2 issues":                {{Name: "API", Status: Down}, {Name: "Web", Status: Degraded}},
 	} {
 		tt := ui.NewTester(padded(func() { StatusGrid(services, StatusGridOptions{}) }), 500, 400)
-		tt.Frame()
+		settles(t, tt)
 		if !exact(tt, want) {
 			t.Errorf("want %q in %q", want, tt.Texts())
 		}

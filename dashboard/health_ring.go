@@ -33,11 +33,11 @@ func HealthRing(score int, o HealthRingOptions) ui.Element {
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(4)), s.Align(s.Center), s.Padding(theme.InsetCard.Pad()))
 	root.Children(func() {
 		ring := ui.Box().Style(s.Width(t.Space(28)), s.Height(t.Space(28))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
-		// 环的填充与颜色都是补间：装配一次建好，Draw 里取当前值。
-		fill := ui.AnimateTo(func() float32 { return float32(score) / 100 }, ui.Smooth)
-		tint := ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy)
+		// 环的填充比例与颜色都由装配期的 score / ink 一次定下，读数里一个信号也没有；
+		// AnimateTo 建好就等于目标值，套补间只每帧多造一个终值。
+		fill := float32(score) / 100
 		ring.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-			f, inkNow := fill.Get(), tint.Get()
+			f, inkNow := fill, ink
 			var path ui.Path
 			path.Circle(r.X+r.W/2, r.Y+r.H/2, r.W/2-t.Space(2))
 			p.StrokePath(&path, t.Space(3), s.Palette.SurfaceHover)

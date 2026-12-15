@@ -83,7 +83,9 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 										hot.Set([2]int{-1, -1})
 									}
 								})
-								box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.08 + 0.82*float32(v)) }, ui.Snappy).Get)).Style(s.BorderColor(ui.AnimateColorTo(func() s.Color {
+								// 底色只由装配期这份 v 定下，读数里一个信号也没有，套补间建好就是终值；
+								// 边框读 boxHot，那层留着才真的会动。
+								box.Style(s.Background(s.Palette.Accent.Alpha(0.08 + 0.82*float32(v)))).Style(s.BorderColor(ui.AnimateColorTo(func() s.Color {
 									return s.Palette.Text.Alpha(0.6 * unit(boxHot.Get()))
 								}, ui.Snappy).Get))
 								ink := s.Palette.Text

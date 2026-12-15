@@ -40,7 +40,7 @@ func TestMRRNetIsExact(t *testing.T) {
 		{1e308, 1e308, 1e308, "Net new +USD"},
 	} {
 		tt := ui.NewTester(padded(func() { MRR(1000, tc.new, tc.expansion, tc.churn, "USD", MRROptions{}) }), 500, 400)
-		tt.Frame()
+		settles(t, tt)
 		found := false
 		for _, s := range tt.Texts() {
 			if strings.HasPrefix(s, tc.want) {

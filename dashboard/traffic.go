@@ -44,16 +44,17 @@ func Traffic(sources []Share, o TrafficOptions) ui.Element {
 		kit.CardHead("globe", o.Title, nil)
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(theme.InsetCard.Pad())).Children(func() {
 			bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(2.5)))
-			shares := make([]*ui.Animated, len(sources))
+			// 每段占比来自装配期这份 sources，读数里一个信号也没有；AnimateTo 建好就等于
+			// 目标值，这段「动画」不会跑，所以只存比例。
+			shares := make([]float32, len(sources))
 			for i, source := range sources {
-				target := float32(source.Share)
-				shares[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth)
+				shares[i] = float32(source.Share)
 			}
 			bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 				p.Fill(r, style.Palette.SurfaceHover, 999)
 				x := r.X
 				for i, s := range shares {
-					if w := r.W * s.Get(); w > 0 {
+					if w := r.W * s; w > 0 {
 						p.Fill(ui.Rect{X: x, Y: r.Y, W: max(0, w-t.Space(0.5)), H: r.H}, palette(t, i), 999)
 						x += w
 					}

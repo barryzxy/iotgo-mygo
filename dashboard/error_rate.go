@@ -61,18 +61,18 @@ func ErrorRate(rate, limit float64, o ErrorRateOptions) ui.Element {
 				kit.Muted(fmt.Sprintf(o.Limit, limit)).Style(s.FontSize(t.Rem(0.75)), s.Padding(0, 0, t.Space(1), 0), s.NoShrink(true))
 			})
 			chart := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(20)))
-			// 进场与每根柱子的高度都是补间：进场按时间基在 Draw 里推进。
+			// 进场按时间基在 Draw 里推进。
 			grow := kit.Ramp(700*time.Millisecond, ui.EaseOut)
-			hs := make([]*ui.Animated, len(history))
+			// 每根柱子的高度由装配期这份 history 算出，读数里一个信号也没有，只存比例。
+			hs := make([]float32, len(history))
 			for i, h := range history {
-				target := float32(h / peak)
-				hs[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth)
+				hs[i] = float32(h / peak)
 			}
 			chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				g := grow(p)
 				slot := r.W / float32(len(hs))
 				for i, h := range hs {
-					bh := max(t.Space(0.5), r.H*h.Get()*g)
+					bh := max(t.Space(0.5), r.H*h*g)
 					bar := s.Palette.Accent.Alpha(0.5)
 					if history[i] > limit {
 						bar = s.Palette.Danger

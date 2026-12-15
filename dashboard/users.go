@@ -43,13 +43,13 @@ func Users(points []Point, o UsersOptions) ui.Element {
 				for i, point := range points {
 					col := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill)).Key(i)
 					colHot := kit.Hover(col)
+					// 柱高由装配期这份 point.Value 算出，读数里一个信号也没有，只留比例。
 					target := float32(point.Value / peak)
-					h := ui.AnimateTo(func() float32 { return target }, ui.Smooth)
 					ink := ui.AnimateColorTo(func() s.Color {
 						return s.Palette.Accent.Alpha(0.35 + 0.65*unit(colHot.Get() || i == len(points)-1))
 					}, ui.Snappy)
 					col.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-						bh := max(t.Space(0.5), r.H*h.Get()*grow(p))
+						bh := max(t.Space(0.5), r.H*target*grow(p))
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - bh, W: r.W, H: bh}, ink.Get(), t.Space(0.75))
 					}))
 					col.OnHover(func(in bool) {

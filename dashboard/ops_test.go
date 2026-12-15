@@ -122,6 +122,8 @@ func TestAnomalyFlags(t *testing.T) {
 	if !tt.HasText("1 flagged") || !tt.HasText("14:05") || !tt.HasText("1,180") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	// 告警点一直在脉动，等不到动画停下，所以不能走 settles，只就地巡检。
+	quiet(t, tt)
 	panicsSaying(t, "unique point index", func() { Anomaly(points, []int{1, 1}, AnomalyOptions{}) })
 }
 
@@ -137,7 +139,7 @@ func TestScorecardAndHealthBands(t *testing.T) {
 	})
 	for score, band := range map[int]string{80: "Healthy", 79: "Needs attention", 50: "Needs attention", 49: "Critical"} {
 		ht := ui.NewTester(padded(func() { HealthRing(score, HealthRingOptions{}) }), 500, 300)
-		ht.Frame()
+		settles(t, ht)
 		if !exact(ht, band) {
 			t.Errorf("%d: want %q in %q", score, band, ht.Texts())
 		}

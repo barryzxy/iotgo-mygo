@@ -65,12 +65,12 @@ func Conversion(stages []FunnelStage, o ConversionOptions) ui.Element {
 						kit.Numeric(number(stage.Count)).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 					})
 					bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(6)))
-					// 补间建一次，宽度在 Draw 里取当前值才会走完这段动画。
+					// 宽度比例由装配期这份 stages 算出，读数里一个信号也没有；AnimateTo
+					// 建好就等于目标值，这段「动画」不会跑，故直接用比例算。
 					target := float32(float64(stage.Count) / first)
-					w := ui.AnimateTo(func() float32 { return target }, ui.Smooth)
 					ink := s.Palette.Accent.Alpha(1 - 0.5*float32(i)/float32(len(stages)-1))
 					bar.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-						bw := max(t.Space(1), r.W*w.Get())
+						bw := max(t.Space(1), r.W*target)
 						p.Fill(ui.Rect{X: r.X + (r.W-bw)/2, Y: r.Y, W: bw, H: r.H}, ink, t.Space(1))
 					}))
 				})

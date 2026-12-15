@@ -40,6 +40,8 @@ func settles(t *testing.T, tt *ui.Tester) {
 	if tt.FrameRequested() {
 		t.Error("animation did not settle")
 	}
+	// 巡检断言挂在这个每测试都走的入口上，新写的测试不必记得单独调 quiet。
+	quiet(t, tt)
 }
 
 func click(t *testing.T, tt *ui.Tester, name string) {
@@ -79,14 +81,24 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
-// quietIn 只盯一个文件的巡检报告。本包还有好些件没把宿主状态接进信号，
-// 整包的 quiet 会红成噪音；先把刚修好的这一处钉住。
-func quietIn(t *testing.T, tt *ui.Tester, file string) {
+// quiet 断言本包的三类巡检报告为空：绘图读数里裸读宿主值（Untracked）、给一个
+// 恒定的目标套层补间（StaticEffects，建好即终值，每帧白造一个 Animated）、以及往
+// 别的信号名下写（OwnedWrites）。三者都会让画面停在首轮算出的值。
+// 站点只按路径筛本库的 dashboard/，因为 Tester 报的是编译期的绝对路径。
+func quiet(t *testing.T, tt *ui.Tester) {
 	t.Helper()
-	for _, got := range [][]string{tt.Untracked(), tt.StaticEffects(), tt.OwnedWrites()} {
-		for _, at := range got {
-			if strings.Contains(at, file) {
-				t.Errorf("%s 仍有巡检报告：%s", file, at)
+	// 带上类别再报，因为三类的修法不同：裸读要接信号，恒目标要去掉包装。
+	for _, k := range []struct {
+		what string
+		got  []string
+	}{
+		{"裸读宿主", tt.Untracked()},
+		{"恒定目标", tt.StaticEffects()},
+		{"越界写", tt.OwnedWrites()},
+	} {
+		for _, at := range k.got {
+			if strings.Contains(at, "iotgo-mygo/dashboard/") {
+				t.Errorf("巡检仍有报告（%s）：%s", k.what, at)
 			}
 		}
 	}
@@ -204,6 +216,8 @@ func TestRealtime(t *testing.T) {
 	if !tt.HasText("12") || !tt.FrameRequested() {
 		t.Errorf("count %q, pulse pending %v", tt.Texts(), tt.FrameRequested())
 	}
+	// 这条要的正是脉动永不停，套不上 settles，巡检断言补在收尾。
+	quiet(t, tt)
 	panics := func() {
 		defer func() {
 			if recover() == nil {

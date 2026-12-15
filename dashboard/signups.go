@@ -49,11 +49,12 @@ func Signups(days []SignupDay, o SignupsOptions) ui.Element {
 				for i, day := range days {
 					col := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill)).Key(i)
 					colHot := kit.Hover(col)
+					// 柱高由装配期这份 day.Count 算出，读数里一个信号也没有，只留比例；
+					// 入场长度交给上面的 grow。
 					target := float32(day.Count) / float32(peak)
-					h := ui.AnimateTo(func() float32 { return target }, ui.Smooth)
 					ink := ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.45 + 0.55*unit(colHot.Get())) }, ui.Snappy)
 					col.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-						bh := max(t.Space(0.5), r.H*h.Get()*grow(p))
+						bh := max(t.Space(0.5), r.H*target*grow(p))
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - bh, W: r.W, H: bh}, ink.Get(), t.Space(0.75))
 					}))
 					col.OnHover(func(in bool) {

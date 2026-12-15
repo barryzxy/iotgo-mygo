@@ -25,6 +25,8 @@ func TestCountsStayExactPast2To53(t *testing.T) {
 	if n := len(slices.DeleteFunc(tt.Texts(), func(s string) bool { return s != "9,007,199,254,740,993" })); n != 3 || !tt.HasText("9,007,199,254,740,994 views") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	// Realtime 的脉动永不停，等不到 settles 那句 FrameRequested 为假，巡检补在收尾。
+	quiet(t, tt)
 	panicsSaying(t, "TopPages total overflows", func() {
 		TopPages([]PageView{{Path: "/a", Views: math.MaxInt}, {Path: "/b", Views: 1}}, TopPagesOptions{})
 	})

@@ -44,10 +44,11 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 		kit.CardHead("chart-line", o.Title, nil)
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(3), t.Space(3), 0, t.Space(3))).Children(func() {
 			seg := ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(0.5)), s.Radius(999), s.Background(s.Palette.Surface))
-			x := ui.AnimateTo(func() float32 { return float32(at) }, ui.Snappy)
+			// 滑块位置就是上面算好的 at：它取自装配期解引用的 *period，读数里没信号；
+			// 点一下会 SetChanged 重建整块，再套 AnimateTo 也只是建好就到终值。
 			seg.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 				w := (r.W - t.Space(1)) / float32(len(periods))
-				p.Fill(ui.Rect{X: r.X + t.Space(0.5) + x.Get()*w, Y: r.Y + t.Space(0.5), W: w, H: r.H - t.Space(1)}, s.Palette.Background, 999)
+				p.Fill(ui.Rect{X: r.X + t.Space(0.5) + float32(at)*w, Y: r.Y + t.Space(0.5), W: w, H: r.H - t.Space(1)}, s.Palette.Background, 999)
 			}))
 			seg.Children(func() {
 				for i, choice := range periods {
@@ -55,7 +56,12 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 					b := kit.Press(ui.ButtonBase().Label(choice).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Padding(t.Space(0.75), t.Space(1)), s.Radius(999)).Checked(on)).Key(choice)
 					bHot := kit.Hover(b)
 
-					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, unit(on || bHot.Get())) }, ui.Snappy).Get))
+					// on 是装配期量，bHot 才是悬停信号：写成 on || bHot.Get() 时选中那颗
+					// 首轮就短路，信号没被订阅，所以先无条件读一次再判。
+					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color {
+						hot := bHot.Get()
+						return t.TextMuted.Mix(t.Text, unit(on || hot))
+					}, ui.Snappy).Get))
 					b.Children(func() {
 						ui.Text(choice).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					})

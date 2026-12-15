@@ -51,13 +51,13 @@ func TopPages(pages []PageView, o TopPagesOptions) ui.Element {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius)).Key(page.Path)
 				rowHot := kit.Hover(row)
 
+				// 铺底宽度由装配期这份 page.Views 算出，读数里一个信号也没有，只存比例。
 				target := float32(page.Views) / float32(peak)
-				w := ui.AnimateTo(func() float32 { return target }, ui.Smooth)
 				ink := ui.AnimateColorTo(func() s.Color {
 					return s.Palette.Accent.Alpha(0.08 + 0.06*unit(rowHot.Get()))
 				}, ui.Snappy)
 				row.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
-					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w.Get(), H: r.H}, ink.Get(), t.Radius)
+					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * target, H: r.H}, ink.Get(), t.Radius)
 				}))
 				kit.Stagger(list, row, i).Children(func() {
 					kit.Numeric(strconv.Itoa(i+1)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.Width(t.Space(4)), s.NoShrink(true))

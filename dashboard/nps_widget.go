@@ -49,9 +49,9 @@ func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Eleme
 			kit.Numeric(fmt.Sprintf(o.Score, score)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8)), s.TextColor(ink), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(4)))
-			// 指针位置是补间：建一次，Draw 里取当前值才会滑过去。
+			// 指针位置由装配期这个 score 定下，读数里一个信号也没有；AnimateTo 建好就
+			// 等于目标值，这段「动画」不会跑，直接留比例。
 			target := float32(score+100) / 200
-			at := ui.AnimateTo(func() float32 { return target }, ui.Smooth)
 			scale.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				y := r.Y + r.H/2
 				seg := []s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.Success}
@@ -59,7 +59,7 @@ func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Eleme
 					w := r.W / 3
 					p.Fill(ui.Rect{X: r.X + w*float32(i) + t.Space(0.25), Y: y - t.Space(0.5), W: w - t.Space(0.5), H: t.Space(1)}, col.Alpha(0.35), 999)
 				}
-				x, d := r.X+t.Space(1.5)+(r.W-t.Space(3))*at.Get(), t.Space(3.5)
+				x, d := r.X+t.Space(1.5)+(r.W-t.Space(3))*target, t.Space(3.5)
 				p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, s.Palette.Background, 999)
 				p.Fill(ui.Rect{X: x - d/3, Y: y - d/3, W: 2 * d / 3, H: 2 * d / 3}, ink, 999)
 			}))

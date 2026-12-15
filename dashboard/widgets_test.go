@@ -43,6 +43,7 @@ func TestMRRCopy(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
 		MRR(1000, 100, 50, 25, "USD", MRROptions{New: "New money", Expansion: "Expanded", Churn: "Lost"})
 	}), 500, 250)
+	settles(t, tt)
 	if !tt.HasText("New money") || !tt.HasText("Expanded") || !tt.HasText("Lost") {
 		t.Errorf("custom labels %q", tt.Texts())
 	}
@@ -103,7 +104,7 @@ func TestRangeBarReadsFollowTheRange(t *testing.T) {
 	if !compare {
 		t.Error("镜像没把值写回宿主")
 	}
-	quietIn(t, tt, "range_bar.go")
+	quiet(t, tt)
 }
 
 func TestRangeBarDST(t *testing.T) {
@@ -224,6 +225,8 @@ func TestAnomaly(t *testing.T) {
 	if !tt.FrameRequested() {
 		t.Error("anomaly point does not pulse")
 	}
+	// 这条要的就是脉动不停，不能走 settles，巡检断言补在收尾。
+	quiet(t, tt)
 }
 
 func TestAnomalyPosition(t *testing.T) {
@@ -247,6 +250,8 @@ func TestAnomalyPosition(t *testing.T) {
 	if right, left := red(int(head.X+head.W)-40, int(head.X+head.W)), red(10, 60); right == 0 || left != 0 {
 		t.Errorf("flag should sit at the last point: right %d, left %d", right, left)
 	}
+	// 同 TestAnomaly：告警点会一直请求下一帧，套不上 settles，巡检断言补在收尾。
+	quiet(t, tt)
 }
 
 func TestAnomalyOffscreenValidation(t *testing.T) {

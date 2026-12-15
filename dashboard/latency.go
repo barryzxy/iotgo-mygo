@@ -51,18 +51,17 @@ func Latency(p50, p95, p99 float64, o LatencyOptions) ui.Element {
 				}
 			})
 			track := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(5)))
-			// 每个点的位置是补间：装配一次建好，Draw 里取当前值。
-			xs := make([]*ui.Animated, len(rows))
+			// 每个点的位置由装配期这份 rows 算出，读数里一个信号也没有，只存比例。
+			xs := make([]float32, len(rows))
 			for i, row := range rows {
-				target := float32(row.value / scale)
-				xs[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth)
+				xs[i] = float32(row.value / scale)
 			}
 			track.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				y := r.Y + r.H/2
 				p.Fill(ui.Rect{X: r.X, Y: y - t.Space(0.5), W: r.W, H: t.Space(1)}, s.Palette.SurfaceHover, 999)
-				p.Fill(ui.Rect{X: r.X, Y: y - t.Space(0.5), W: r.W * xs[0].Get(), H: t.Space(1)}, s.Palette.Success.Alpha(0.5), 999)
+				p.Fill(ui.Rect{X: r.X, Y: y - t.Space(0.5), W: r.W * xs[0], H: t.Space(1)}, s.Palette.Success.Alpha(0.5), 999)
 				for i, row := range rows {
-					x, d := r.X+t.Space(1.5)+(r.W-t.Space(3))*xs[i].Get(), t.Space(3)
+					x, d := r.X+t.Space(1.5)+(r.W-t.Space(3))*xs[i], t.Space(3)
 					p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, s.Palette.Background, 999)
 					p.Fill(ui.Rect{X: x - d/3, Y: y - d/3, W: 2 * d / 3, H: 2 * d / 3}, row.ink, 999)
 				}

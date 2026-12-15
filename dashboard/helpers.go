@@ -44,12 +44,12 @@ func progress(value float64, color style.Color) ui.Element {
 	t := ui.Untrack(c.Theme)
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
 	share := float32(value)
-	// 补间只在装配期建一次，取当前值放到 Draw 里：那里 .Get() 才会订阅并索帧。
-	w := ui.AnimateTo(func() float32 { return share }, ui.Smooth)
-	tint := ui.AnimateColorTo(func() style.Color { return color }, ui.Snappy)
+	// 占比与颜色都由装配期的 value / color 一次定下，读数里一个信号也没有；
+	// AnimateTo 建好就等于目标值（内核 doc：starts at target's value），套一层
+	// 只每帧多造一个终值。要让条子真的跟着宿主动，得把 value 换成信号再重建补间。
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-		if now := w.Get(); now > 0 {
-			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*now), H: r.H}, tint.Get(), 999)
+		if share > 0 {
+			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*share), H: r.H}, color, 999)
 		}
 	}))
 	return bar
@@ -74,24 +74,23 @@ func series(who string, points []Point, ink style.Color) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(16)))
-	// 入场按时间基推进：Draw 不再是每帧重跑，补间值也不会自己把画索回来。
+	// 入场按时间基推进：Draw 不再是每帧重跑，折线靠这条 ramp 长出来。
 	draw := kit.Ramp(800*time.Millisecond, ui.EaseOut)
-	ys := make([]*ui.Animated, len(points))
+	// 每个点的高度由装配期那份 points 一次算出，读数里没有信号；真正在动的是上面
+	// 那条 ramp，所以不再给恒定的目标套补间。
+	ys := make([]float32, len(points))
 	for i, point := range points {
 		y := float32(0.5)
 		if span > 0 {
 			y = float32((point.Value - lo) / span)
 		}
-		target := y
-		ys[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth)
+		ys[i] = y
 	}
-	tint := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy)
 	box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-		// 折线高度与颜色都要在 Draw 里取值：那里 .Get() 才订阅，线才会跟着变。
-		inkNow := tint.Get()
+		// 高度在 Draw 里算：那里才量得出真实宽高。
 		pad := t.Space(1)
 		at := func(i int) (float32, float32) {
-			return r.X + pad + (r.W-2*pad)*float32(i)/float32(len(ys)-1), r.Y + pad + (r.H-2*pad)*(1-ys[i].Get())
+			return r.X + pad + (r.W-2*pad)*float32(i)/float32(len(ys)-1), r.Y + pad + (r.H-2*pad)*(1-ys[i])
 		}
 		var line, area ui.Path
 		x0, _ := at(0)
@@ -108,11 +107,11 @@ func series(who string, points []Point, ink style.Color) ui.Element {
 		}
 		area.LineTo(xn, r.Y+r.H).Close()
 		d := draw(p)
-		p.FillPath(&area, inkNow.Alpha(0.12*d))
-		p.StrokePath(line.Trim(0, d), t.Space(0.5), inkNow)
+		p.FillPath(&area, ink.Alpha(0.12*d))
+		p.StrokePath(line.Trim(0, d), t.Space(0.5), ink)
 		if d >= 1 {
 			d := t.Space(2)
-			p.Fill(ui.Rect{X: xn - d/2, Y: yn - d/2, W: d, H: d}, inkNow, 999)
+			p.Fill(ui.Rect{X: xn - d/2, Y: yn - d/2, W: d, H: d}, ink, 999)
 		}
 	}))
 	return box
@@ -145,7 +144,8 @@ func tone(text string, ink style.Color, glyph string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	pill := ui.Row().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(theme.InsetChip.Pad()), style.Radius(999))
-	pill.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink.Alpha(0.12) }, ui.Snappy).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
+	// ink 是调用方递进来的装配期量，读数里没信号，直接涂上去与套一层补间的终值同色。
+	pill.Style(style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return pill.Children(func() {
 		ui.Icon(icon.Must(glyph)).Style(style.Width(12), style.Height(12)).ContentTransition(ui.ContentTransition{})
 		kit.Numeric(text).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})

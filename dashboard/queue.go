@@ -51,16 +51,15 @@ func Queue(waiting, running int, o QueueOptions) ui.Element {
 			if total > 0 {
 				share = float32(float64(running) / float64(total))
 			}
-			// 已完成比例是补间：建一次，Draw 里取当前值才会补齐这段动画。
-			w := ui.AnimateTo(func() float32 { return share }, ui.Smooth)
+			// 已完成比例由装配期这份 running / total 算出，读数里一个信号也没有，Draw 直接用。
 			rest := s.Palette.SurfaceHover
 			if total > 0 {
 				rest = s.Palette.Warning.Alpha(0.35)
 			}
 			bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 				p.Fill(r, rest, 999)
-				if now := w.Get(); now > 0 {
-					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*now), H: r.H}, s.Palette.Accent, 999)
+				if share > 0 {
+					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*share), H: r.H}, s.Palette.Accent, 999)
 				}
 			}))
 		})

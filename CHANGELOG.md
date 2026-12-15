@@ -431,7 +431,7 @@
   收起，正是旧代码的错）。`Checked()` 读不了 `.Expanded()`，只能走无障碍树。
 - **`dashboard` 加了同口径的 `quietIn`**：`TestRangeBarReadsFollowTheRange` 数的是可见的日期
   文本与 chip 的单复数，再比 `AccessByRole` 里的 `Checked` 与宿主指针的落回。摘掉 `range_bar.go`
-  的三只镜像，这条测试即红，巡检也会把 `.Checked(*compare)` 那一行报成装配期裸读。
+  的三只镜像，这条测试即红，巡检也会把 `.Checked(*compare)` 那一行报成装配期裸读。这一句对 `dashboard` 也已被实测推翻：整包 `quiet` 挂上 `settles` 后报出 20 处，再补掉没走守卫的 tester 又露出 `realtime.go:60`，共 21 站，无一是裸读或越界写，全属「恒定目标」——`devices` / `error_rate` / `latency` / `traffic` 四条把 `[]*ui.Animated` 降成 `[]float32`，其余那些由装配期量一次定下的比例与脸色直接去掉包装；`revenue.go:58` 是另一类，`unit(on || bHot.Get())` 在选中那颗首轮短路、信号没被订阅，故改成先无条件读一次再判。21 站都拿 `git checkout` 回退一遍复现红（恰好报回这 21 行）。本包 80 个 Test 现在 66 个走 `settles`、5 个因心跳与告警点一直索帧套不上 settles、只在收尾补 `quiet`、8 个不建 tester、1 个（`TestAnomalyOffscreenValidation`）在建 tester 那一步就 panic，断言无从落地。
 - **`overlay` 的巡检守卫落在建窗那一步**：`helpers_test.go` 新增 `newView(t, view, w, h)`，在
   `t.Cleanup` 里替该窗交一份 `quietView`（本包已有一件叫 `quiet`，守卫因此换个名字），十五个测试文件
   里的 68 处 `ui.NewTester` 全部改走它——逐条测试手写 `quiet` 很容易漏，一漏那扇窗就没人看。为了让
