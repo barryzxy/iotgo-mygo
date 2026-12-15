@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MenuItem 是a command with an optional shortcut。
+// MenuItem 是一条命令，快捷键可省。
 type MenuItem struct{ Label, Shortcut string }
 
-// Menu 是a titled list of commands。
+// Menu 是一个带标题的命令列表。
 type Menu struct {
 	Title string
 	Items []MenuItem
 }
 
-// MenuBar 是an app menu bar; opening reports; cue Open。
+// MenuBar 是应用的菜单栏；展开会上报；提示音是 Open。
 func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 	titles, labels := make([]string, len(menus)), []string{}
 	for i, m := range menus {

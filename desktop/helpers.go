@@ -1,4 +1,4 @@
-// Package desktop 放desktop shell and window components。
+// Package desktop 放桌面外壳与窗口组件。
 package desktop
 
 import (
@@ -49,13 +49,13 @@ func card() ui.Element {
 		Text.Alpha(0.06)})), style.Transform{Y: t.Space(2)}, 0)
 }
 
-// window 是a floating window surface that settles in。
+// window 是一块浮动窗口的壳，进场时落定。
 func window() ui.Element {
 	t := theme()
 	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Overflow(style.Clip), style.Radius(t.Radius*2), style.BorderWidth(1), style.BorderColor(t.Border), style.Background(t.Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})), style.Transform{Scale: 0.97}, 0)
 }
 
-// titleBar 是a window bar: lights, title, tail。
+// titleBar 是窗口标题那一行：三颗灯、标题、尾部。
 func titleBar(title string, active bool, tail func()) {
 	t := theme()
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(3)), style.Background(t.
@@ -88,7 +88,7 @@ func lights(active bool) {
 	})
 }
 
-// tile 是a tinted icon square。
+// tile 是一块染色的图标方格。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	t := theme()
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
@@ -106,7 +106,7 @@ func unique(component string, items []string) {
 	}
 }
 
-// avatar 是a photo or initials circle units wide。
+// avatar 是一张头像圆，装照片或首字母，宽度按 units 个 space 算。
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	t := theme()
 	return display.Avatar(name, photo).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
@@ -119,7 +119,7 @@ func share(component, label string, v float32) {
 	}
 }
 
-// clock 是the time, set again at each whole minute。
+// clock 是那只钟，每到整分重设一次。
 //
 // 视图只装配一次，所以钟面不能读一次 now 就完事：文本绑到这个信号上，每到整分
 // 由 c.After 重设一次，屏幕上的时间才跟着走。卸载后回调不再写，免得写一个已经
@@ -148,7 +148,7 @@ func tick(at *ui.Signal[time.Time], layout string) func() string {
 	return func() string { return at.Get().Format(layout) }
 }
 
-// bind 镜像 a value a control edits into the caller's field.。
+// bind 把控件正在改的那个值镜像进调用者的字段。
 func bind[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("desktop: nil state")
@@ -158,10 +158,8 @@ func bind[T comparable](p *T) *ui.Signal[T] {
 	return sig
 }
 
-// host 镜像 a field either side writes: the widget's change lands in the。
-// pointer, and a value the app set from the outside reaches the view a tick
-// later. A view is assembled once in 1.0, so nothing else would carry that
-// write across.
+// host 镜像一个两头都在写的字段：控件改的值落进指针，app 从外面置的值也隔一拍回到视图。1.0 的视图只装配一次，
+// 没有别的东西能把这次写入带过去。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("desktop: nil state")

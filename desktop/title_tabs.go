@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TitleTabsOptions 文案化new-tab button。
+// TitleTabsOptions 给新建标签那颗按钮配文案。
 type TitleTabsOptions struct{ New string }
 
 // TitleTabs are tabs in a title bar; cue Select.

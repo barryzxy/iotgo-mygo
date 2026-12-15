@@ -11,19 +11,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SourceItem 是a sidebar entry; a positive Count shows。
+// SourceItem 是侧栏里的一行；Count 为正才显示计数。
 type SourceItem struct {
 	Name, Icon string
 	Count      int
 }
 
-// SourceGroup 是a titled run of entries。
+// SourceGroup 是一串带标题的条目。
 type SourceGroup struct {
 	Title string
 	Items []SourceItem
 }
 
-// SourceList 是a grouped sidebar list; cue Select。
+// SourceList 是分组后的侧栏列表；提示音是 Select。
 func SourceList(groups []SourceGroup, current *string) ui.Element {
 	titles, names := make([]string, len(groups)), []string{}
 	for i, g := range groups {

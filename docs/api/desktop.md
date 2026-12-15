@@ -6,11 +6,11 @@
 
 ### `About(app string; o AboutOptions) ui.Element`
 
-About 是an app's about window。
+About 是一扇应用的「关于」窗口。
 
 ### `BatteryItem(level float32; o BatteryItemOptions) ui.Element`
 
-BatteryItem 是a menu bar battery with its charge。
+BatteryItem 是菜单栏里的电量格，带着当前电荷。
 
 ### `BrightnessHUD(level *ui.Signal[float32]; o BrightnessHUDOptions) ui.Element`
 
@@ -18,7 +18,7 @@ BrightnessHUD shows brightness, fading after a change. level is a signal: the
 
 ### `ClockItem(o ClockItemOptions) ui.Element`
 
-ClockItem 是a menu bar clock; it turns each minute。
+ClockItem 是菜单栏里的时钟，每分钟翻一次。
 
 ### `ControlCenter(s *Controls; o ControlCenterOptions) ui.Element`
 
@@ -34,11 +34,11 @@ Dock magnifies under the pointer; clicks report; cue Tap.
 
 ### `InspectorPane(sections []InspectorSection) ui.Element`
 
-InspectorPane 是folding sections of values; folds report; cue Toggle。
+InspectorPane 是把取值分组折叠起来的面板，开合会上报；提示音是 Toggle。
 
 ### `Launcher(apps []LaunchApp; query *string; picked *string; o LauncherOptions) ui.Element`
 
-Launcher 是an app grid filtered by query; cue Select。
+Launcher 是按查询过滤后的应用网格；提示音是 Select。
 
 ### `LockScreen(user string; password *string; check func( string) bool; unlocked *bool; o LockScreenOptions) ui.Element`
 
@@ -46,11 +46,11 @@ LockScreen unlocks when check passes; cue Success.
 
 ### `MenuBar(app string; menus []Menu; chosen *string) ui.Element`
 
-MenuBar 是an app menu bar; opening reports; cue Open。
+MenuBar 是应用的菜单栏；展开会上报；提示音是 Open。
 
 ### `NotificationCenter(notes []DesktopNote; o NotificationCenterOptions) ui.Element`
 
-NotificationCenter 列出notifications by app; clear cues Delete。
+NotificationCenter 按应用列出通知；清空那一下的提示音是 Delete。
 
 ### `PermissionPrompt(app string; resource string; access *Access; o PermissionPromptOptions) ui.Element`
 
@@ -58,19 +58,19 @@ PermissionPrompt asks to allow access; cue Tap.
 
 ### `Preferences(tabs []PrefTab; picked *int; body func()) ui.Element`
 
-Preferences 是a window of icon tabs; cue Select。
+Preferences 是一扇用图标当页签的窗口；提示音是 Select。
 
 ### `ProgressWindow(title string; done int; total int; o ProgressWindowOptions) ui.Element`
 
-ProgressWindow 显示a task's progress with a cancel；cue Tap。
+ProgressWindow 显示一个任务的进度并带取消；提示音是 Tap。
 
 ### `SnapLayouts(picked *Snap; o SnapLayoutsOptions) ui.Element`
 
-SnapLayouts 选择an area of a window layout；cue Select。
+SnapLayouts 从窗口布局里挑一块区域；提示音是 Select。
 
 ### `SourceList(groups []SourceGroup; current *string) ui.Element`
 
-SourceList 是a grouped sidebar list; cue Select。
+SourceList 是分组后的侧栏列表；提示音是 Select。
 
 ### `Spaces(names []string; current *int) ui.Element`
 
@@ -78,15 +78,15 @@ Spaces are workspace dots; the current one widens; cue Select.
 
 ### `StatusBar(left []StatusItem; right []StatusItem) ui.Element`
 
-StatusBar 是a window's status bar, items left and right。
+StatusBar 是窗口的状态栏，条目分列左右。
 
 ### `TaskManager(procs []Process; o TaskManagerOptions) ui.Element`
 
-TaskManager 列出processes busiest first, with CPU and memory。
+TaskManager 按最忙在前列出进程，带 CPU 与内存。
 
 ### `TerminalWindow(title string; lines []string; o TerminalWindowOptions) ui.Element`
 
-TerminalWindow 是a terminal window with a blinking caret。
+TerminalWindow 是一扇光标闪烁的终端窗口。
 
 ### `TitleTabs(tabs []string; picked *int; o TitleTabsOptions) ui.Element`
 
@@ -98,7 +98,7 @@ TrafficLights close, minimize and zoom; cue Tap.
 
 ### `TrayMenu(items []TrayItem; chosen *string; o TrayMenuOptions) ui.Element`
 
-TrayMenu 是a tray command menu; opening reports; cue Open。
+TrayMenu 是托盘命令菜单；展开会上报；提示音是 Open。
 
 ### `UnifiedToolbar(title string; query *string; o UnifiedToolbarOptions) ui.Element`
 
@@ -114,15 +114,15 @@ VolumeHUD shows the volume, fading after a change. level is a signal: the
 
 ### `WifiItem(networks []Network; current *string; o WifiItemOptions) ui.Element`
 
-WifiItem 是a Wi-Fi menu; opening reports; cue Select。
+WifiItem 是一扇 Wi-Fi 菜单；展开会上报；提示音是 Select。
 
 ### `WindowFrame(title string; o WindowFrameOptions; body func()) ui.Element`
 
-WindowFrame 是a window with a title bar around body。
+WindowFrame 是一扇窗口的壳，标题栏围在正文外。
 
 ### `WindowSwitcher(windows []SwitchWindow; current *int; o WindowSwitcherOptions) ui.Element`
 
-WindowSwitcher 是an alt-tab strip; next cycles; cue Tick。
+WindowSwitcher 是一条 alt-tab 切换条，按下一个轮转；提示音是 Tick。
 
 ## 类型
 

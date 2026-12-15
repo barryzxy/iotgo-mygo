@@ -10,10 +10,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PrefTab 是a preferences pane's name and icon。
+// PrefTab 是一个偏好面板的名字与图标。
 type PrefTab struct{ Name, Icon string }
 
-// Preferences 是a window of icon tabs; cue Select。
+// Preferences 是一扇用图标当页签的窗口；提示音是 Select。
 func Preferences(tabs []PrefTab, picked *int, body func()) ui.Element {
 	names := make([]string, len(tabs))
 	for i, tb := range tabs {

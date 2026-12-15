@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UnifiedToolbarOptions 文案化toolbar。
+// UnifiedToolbarOptions 给工具条配文案。
 type UnifiedToolbarOptions struct{ Subtitle, Placeholder, Back, Forward string }
 
 // UnifiedToolbar has nav, a title and search; cue Tap.

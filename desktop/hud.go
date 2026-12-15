@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// hud 显示a level in segments；it fades a moment after the level moves.。
+// hud 分段显示一个档位；档位动过一会儿再淡出。
 //
 // 视图只装配一次，所以「刚刚改过」不能靠每帧比较上一次的档位：档位是信号，
 // 它一改就重新亮起来，一秒半后再淡出。连续拖动时先取消上一次的淡出，免得

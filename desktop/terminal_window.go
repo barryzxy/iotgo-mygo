@@ -11,7 +11,7 @@ import (
 // TerminalWindowOptions set the prompt that marks typed lines.
 type TerminalWindowOptions struct{ Prompt string }
 
-// TerminalWindow 是a terminal window with a blinking caret。
+// TerminalWindow 是一扇光标闪烁的终端窗口。
 func TerminalWindow(title string, lines []string, o TerminalWindowOptions) ui.Element {
 	def(&o.Prompt, "$")
 	if strings.TrimSpace(title) == "" {

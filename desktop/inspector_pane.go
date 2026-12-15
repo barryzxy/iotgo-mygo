@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InspectorRow 是a labeled value。
+// InspectorRow 是一行带标签的值。
 type InspectorRow struct{ Label, Value string }
 
-// InspectorSection 是a titled group of rows。
+// InspectorSection 是一组带标题的行。
 type InspectorSection struct {
 	Title string
 	Rows  []InspectorRow
 }
 
-// InspectorPane 是folding sections of values; folds report; cue Toggle。
+// InspectorPane 是把取值分组折叠起来的面板，开合会上报；提示音是 Toggle。
 func InspectorPane(sections []InspectorSection) ui.Element {
 	titles := make([]string, len(sections))
 	for i, s := range sections {

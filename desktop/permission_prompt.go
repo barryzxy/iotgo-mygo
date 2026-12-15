@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Access 是a permission answer。
+// Access 是对一次权限请求的答复。
 type Access int
 
 // Answers.
@@ -20,7 +20,7 @@ const (
 	Denied
 )
 
-// PermissionPromptOptions 文案化prompt；Title formats app and resource.。
+// PermissionPromptOptions 给这条询问配文案；Title 决定应用与资源怎么说。
 type PermissionPromptOptions struct{ Icon, Title, Text, Allow, Deny, Allowed, Denied string }
 
 // PermissionPrompt asks to allow access; cue Tap.

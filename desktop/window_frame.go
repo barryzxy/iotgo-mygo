@@ -11,7 +11,7 @@ import (
 // WindowFrameOptions mark an inactive window.
 type WindowFrameOptions struct{ Inactive bool }
 
-// WindowFrame 是a window with a title bar around body。
+// WindowFrame 是一扇窗口的壳，标题栏围在正文外。
 func WindowFrame(title string, o WindowFrameOptions, body func()) ui.Element {
 	if strings.TrimSpace(title) == "" || body == nil {
 		panic(fmt.Sprintf("desktop: WindowFrame %q needs a title and a body", title))

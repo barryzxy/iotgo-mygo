@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LaunchApp 是an app in the launcher grid。
+// LaunchApp 是启动器网格里的一项应用。
 type LaunchApp struct{ Name, Icon, Category string }
 
-// LauncherOptions 文案化search。
+// LauncherOptions 给搜索框配文案。
 type LauncherOptions struct{ Placeholder, Empty string }
 
 // launchKey is what the grid depends on: the query and the pick. Keeping the two
@@ -23,7 +23,7 @@ type LauncherOptions struct{ Placeholder, Empty string }
 // otherwise read them once at mount.
 type launchKey struct{ q, pick string }
 
-// Launcher 是an app grid filtered by query; cue Select。
+// Launcher 是按查询过滤后的应用网格；提示音是 Select。
 func Launcher(apps []LaunchApp, query, picked *string, o LauncherOptions) ui.Element {
 	def(&o.Placeholder, "Search apps")
 	def(&o.Empty, "No apps match")

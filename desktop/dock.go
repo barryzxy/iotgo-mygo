@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DockApp 是a dock app; a positive Badge shows。
+// DockApp 是程序坞里的一个应用；Badge 为正才显示角标。
 type DockApp struct {
 	Name, Icon string
 	Running    bool
