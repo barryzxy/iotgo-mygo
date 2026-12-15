@@ -674,7 +674,7 @@ var comps = []comp{
 	{"devtools", "Tables", "tables []Table; selected *string; o TablesOptions", "Tables lists database tables with rows and size; cue Select.", devtools.Tables},
 	{"devtools", "Traces", "spans []Span; selected *string; o TracesOptions", "Traces is a span waterfall that picks spans; cue Select.", devtools.Traces},
 	{"devtools", "Webhooks", "deliveries []Delivery; retry *string; o WebhooksOptions", "Webhooks lists deliveries; Retry sets retry; cue Send.", devtools.Webhooks},
-	{"diagram", "Mermaid", "source string; o MermaidOptions", "Mermaid 绘制 Mermaid source in theme colors, shrunk to fit.。", diagram.Mermaid},
+	{"diagram", "Mermaid", "source string; o MermaidOptions", "Mermaid 用主题色画一段 Mermaid 源码，缩放到刚好装得下。", diagram.Mermaid},
 	{"display", "AccentCard", "content func()", "AccentCard 是一张带强调色边框、会生长进来的卡片。", display.AccentCard},
 	{"display", "Achievement", "name string; iconName string; unlocked func() bool", "Achievement shows an icon, name and unlock shine.", display.Achievement},
 	{"display", "Activity", "actor string; action string; object string; when string", "Activity shows actor, action, object and time fading in.", display.Activity},

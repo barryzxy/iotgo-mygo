@@ -12,20 +12,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// scene 是a diagram ready to draw。
+// scene 是一幅等着落笔的图。
 type scene struct {
 	w, h  float32
 	title string
 	runs  []run
 }
 
-// run 是ink under one transform, its matrix from ui.Identity: zero collapses the plane。
+// run 是同一个变换下的一组笔画；它的矩阵从 ui.Identity 起步，全零会把平面压扁。
 type run struct {
 	t     ui.Matrix
 	marks []mark
 }
 
-// mark 是a path, or a line of text。
+// mark 是一条路径，或一行文字。
 type mark struct {
 	path         *ui.Path
 	fill, stroke mygostyle.Color
@@ -34,14 +34,14 @@ type mark struct {
 	x, y, halo   float32
 }
 
-// frame 是an open element。
+// frame 是一个还没闭合的元素。
 type frame struct {
 	name string
 	st   style
 	geo  map[string]string
 }
 
-// line 是a line of text being read。
+// line 是正在读取的一行文字。
 type line struct {
 	x, y   float32
 	anchor string
@@ -249,7 +249,7 @@ func (w *walker) chars(s string) {
 	}
 }
 
-// nbsp 是a word separator, as the space is。
+// nbsp 和空格一样，是词与词之间的分隔。
 const nbsp = '\u00a0'
 
 // words cuts s around its spaces when they are spaced.

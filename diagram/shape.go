@@ -36,7 +36,7 @@ func (st *style) corner(v string, side float32) (float32, bool) {
 
 func num(v float32) string { return strconv.FormatFloat(float64(v), 'f', -1, 32) }
 
-// data 是the element's outline as SVG path data。
+// data 是元素外轮廓的 SVG 路径数据。
 func (f *frame) data() (string, error) {
 	switch f.name {
 	case "path":
@@ -58,7 +58,7 @@ func (f *frame) data() (string, error) {
 	return "M" + num(n[0]-rx) + " " + num(n[1]) + arc + num(n[0]+rx) + " " + num(n[1]) + arc + num(n[0]-rx) + " " + num(n[1]) + "Z", nil
 }
 
-// rect 是a box, rounded by rx and ry。
+// rect 是一个方框，用 rx 与 ry 倒圆角。
 func (f *frame) rect() (string, error) {
 	n, err := f.numbers("x", "y", "width", "height")
 	if err != nil {

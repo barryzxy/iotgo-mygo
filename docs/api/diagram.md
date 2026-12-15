@@ -6,7 +6,7 @@
 
 ### `Mermaid(source string; o MermaidOptions) ui.Element`
 
-Mermaid 绘制 Mermaid source in theme colors, shrunk to fit.。
+Mermaid 用主题色画一段 Mermaid 源码，缩放到刚好装得下。
 
 ## 类型
 
