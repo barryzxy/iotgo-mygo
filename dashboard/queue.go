@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QueueOptions 文案化card。
+// QueueOptions 给卡片配文案。
 type QueueOptions struct{ Title, Waiting, Running string }
 
 // Queue shows jobs waiting and running over one split bar.

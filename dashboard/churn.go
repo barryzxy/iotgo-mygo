@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ChurnOptions 文案化card；Change 取 the point change.。
+// ChurnOptions 给卡片配文案；Change 取增减的百分点。
 type ChurnOptions struct{ Title, Change, Note string }
 
-// Churn 显示the rate and trend；a rise reads red.。
+// Churn 显示流失率与走势；上升读作红色。
 func Churn(rate float64, points []Point, o ChurnOptions) ui.Element {
 	c := ui.Current()
 	if rate < 0 || rate > 100 || !finite(rate) || len(points) < 2 {

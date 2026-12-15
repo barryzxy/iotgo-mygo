@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FunnelStage 是one conversion stage。
+// FunnelStage 是转化漏斗上的一级。
 type FunnelStage struct {
 	Label string
 	Count int
 }
 
-// ConversionOptions 文案化card；Overall 取 the end rate.。
+// ConversionOptions 给卡片配文案；Overall 取末端转化率。
 type ConversionOptions struct{ Title, Overall string }
 
 // Conversion shows a funnel with each step's rate.

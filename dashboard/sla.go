@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SLAOptions 文案化card；Budget 取 the error budget left.。
+// SLAOptions 给卡片配文案；Budget 取剩下的错误预算。
 type SLAOptions struct{ Title, Actual, Target, Met, Missed, Budget string }
 
 // SLA shows met percent against target and error budget.

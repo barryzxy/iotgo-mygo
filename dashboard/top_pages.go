@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PageView 是one page and its views。
+// PageView 是一个页面与它的浏览量。
 type PageView struct {
 	Path  string
 	Views int
 }
 
-// TopPagesOptions 文案化card；Views 取 the total.。
+// TopPagesOptions 给卡片配文案；Views 取总量。
 type TopPagesOptions struct{ Title, Views string }
 
 // TopPages ranks pages with a views bar behind each row.

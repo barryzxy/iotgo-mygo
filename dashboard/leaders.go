@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Leader 是one performer; Detail is a team or role。
+// Leader 是一名上榜者；Detail 是队伍或职务。
 type Leader struct {
 	Name, Detail string
 	Score        int
 }
 
-// LeadersOptions 文案化card。
+// LeadersOptions 给卡片配文案。
 type LeadersOptions struct{ Title string }
 
 // Leaders ranks performers by score; the top three wear medals.

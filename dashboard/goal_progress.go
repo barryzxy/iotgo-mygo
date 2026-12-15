@@ -10,17 +10,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Goal 是one quarter's current and target values。
+// Goal 是一个季度的当前值与目标值。
 type Goal struct {
 	Quarter string
 	Current float64
 	Target  float64
 }
 
-// GoalProgressOptions 文案化card；Of 取 current and target.。
+// GoalProgressOptions 给卡片配文案；Of 取当前值与目标值。
 type GoalProgressOptions struct{ Title, Of, Met string }
 
-// GoalProgress 显示goal bars by quarter；met goals turn green.。
+// GoalProgress 按季度显示目标条；达成的目标转绿。
 func GoalProgress(goals []Goal, o GoalProgressOptions) ui.Element {
 	c := ui.Current()
 	if len(goals) == 0 {

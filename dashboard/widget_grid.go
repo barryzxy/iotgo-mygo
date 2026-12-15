@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WidgetGridOptions 文案化grid；Hint sits under each title.。
+// WidgetGridOptions 给网格配文案；Hint 排在每个标题下面。
 type WidgetGridOptions struct{ Hint string }
 
 // WidgetGrid lays widgets in two columns, dragged; cue Drop.

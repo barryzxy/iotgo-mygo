@@ -6,7 +6,7 @@
 
 ### `ActivityFeed(events []Activity; o ActivityFeedOptions) ui.Element`
 
-ActivityFeed 列出recent events; new rows slide in。
+ActivityFeed 列出最近的动态；新行会滑进来。
 
 ### `Anomaly(points []Point; flags []int; o AnomalyOptions) ui.Element`
 
@@ -14,7 +14,7 @@ Anomaly charts a series with flagged points pulsing and listed.
 
 ### `Churn(rate float64; points []Point; o ChurnOptions) ui.Element`
 
-Churn 显示the rate and trend；a rise reads red.。
+Churn 显示流失率与走势；上升读作红色。
 
 ### `Cohort(rows []CohortRow; o CohortOptions) ui.Element`
 
@@ -34,7 +34,7 @@ ErrorRate shows errors per minute against a limit line.
 
 ### `GoalProgress(goals []Goal; o GoalProgressOptions) ui.Element`
 
-GoalProgress 显示goal bars by quarter；met goals turn green.。
+GoalProgress 按季度显示目标条；达成的目标转绿。
 
 ### `HealthRing(score int; o HealthRingOptions) ui.Element`
 
@@ -46,11 +46,11 @@ Incident shows an incident, its status and timeline.
 
 ### `Insights(cards []Insight; o InsightsOptions) ui.Element`
 
-Insights 列出generated insight cards, staggered in。
+Insights 列出生成的洞察卡片，错开进场。
 
 ### `KPIGrid(tiles []KPI) ui.Element`
 
-KPIGrid 显示KPI tiles in two columns；values roll.。
+KPIGrid 把 KPI 方格排成两列；数字会滚动。
 
 ### `Latency(p50 float64; p95 float64; p99 float64; o LatencyOptions) ui.Element`
 
@@ -82,7 +82,7 @@ RangeBar steps a range by its length; cue Select.
 
 ### `Realtime(count int; o RealtimeOptions) ui.Element`
 
-Realtime 显示a live count；digits tick, the dot pulses.。
+Realtime 显示一个实时计数；数字会跳，圆点会脉动。
 
 ### `Regions(regions []RegionValue; o RegionsOptions) ui.Element`
 
@@ -90,7 +90,7 @@ Regions ranks regions with value bars and shares.
 
 ### `ReportExport(format *string; formats []string; exported *bool; o ReportExportOptions) ui.Element`
 
-ReportExport 选择a format and exports；cue Success。
+ReportExport 选一种格式并导出；提示音是 Success。
 
 ### `Revenue(points []Point; currency string; period *string; periods []string; o RevenueOptions) ui.Element`
 
@@ -102,7 +102,7 @@ SLA shows met percent against target and error budget.
 
 ### `Scorecard(goals []ScoreGoal; o ScorecardOptions) ui.Element`
 
-Scorecard 列出goals with progress and a status per row。
+Scorecard 列出目标，每行带进度与状态。
 
 ### `ServerLoad(cpu float64; memory float64; o ServerLoadOptions) ui.Element`
 
@@ -126,7 +126,7 @@ Traffic shows sources as one split bar and ranked rows.
 
 ### `Uptime(days []UptimeDay; o UptimeOptions) ui.Element`
 
-Uptime 显示day bars by status；hover names a day.。
+Uptime 按状态显示每日竖条；悬停会报出是哪一天。
 
 ### `Users(points []Point; o UsersOptions) ui.Element`
 

@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SignupDay 是one day's signup count。
+// SignupDay 是某一天的注册数。
 type SignupDay struct {
 	Label string
 	Count int
 }
 
-// SignupsOptions 文案化card；Total 取 the sum.。
+// SignupsOptions 给卡片配文案；Total 取总和。
 type SignupsOptions struct{ Title, Total string }
 
 // Signups charts signups by day; hover shows a count.

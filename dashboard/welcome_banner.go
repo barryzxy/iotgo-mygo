@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BannerStat 是one figure in the day's summary。
+// BannerStat 是当日小结里的一个数字。
 type BannerStat struct{ Label, Value string }
 
 // WelcomeBannerOptions add an icon and up to four stats.

@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DeviceShare 是one device share; Icon overrides the default。
+// DeviceShare 是一种设备的占比；Icon 覆盖默认那枚。
 type DeviceShare struct {
 	Kind, Icon string
 	Share      float64
 }
 
-// DevicesOptions 文案化card。
+// DevicesOptions 给卡片配文案。
 type DevicesOptions struct{ Title string }
 
 // Devices shows device shares as tiles over one split bar.

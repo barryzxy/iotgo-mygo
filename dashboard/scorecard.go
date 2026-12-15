@@ -10,16 +10,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ScoreGoal 是one scorecard goal。
+// ScoreGoal 是记分卡上的一个目标。
 type ScoreGoal struct {
 	Label           string
 	Current, Target float64
 }
 
-// ScorecardOptions 文案化card；Count and Of 取 numbers.。
+// ScorecardOptions 给卡片配文案；Count 与 Of 取数字。
 type ScorecardOptions struct{ Title, Met, Behind, Count, Of string }
 
-// Scorecard 列出goals with progress and a status per row。
+// Scorecard 列出目标，每行带进度与状态。
 func Scorecard(goals []ScoreGoal, o ScorecardOptions) ui.Element {
 	c := ui.Current()
 	if len(goals) == 0 {
