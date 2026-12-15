@@ -76,10 +76,15 @@ func Pictogram(label string, names []string, vs []float64, glyph string, at *int
 						)
 						glyphBox := ui.Icon(svg).Style(s.Width(t.Space(4)), s.Height(t.Space(4)), ui.LivePose(ui.AnimatedPose{Scale: pop}))
 						glyphAt := k
+						if glyphAt >= full {
+							// 超出本行数值的空位，墨色由数据一次定下，读数里一个信号都没有——
+							// 套补间只每帧多造一个初值即终值的 Animated。Border 是 token，画进
+							// 像素时才由主题填色，所以直接交值也跟得住热切换。
+							glyphBox.Style(s.TextColor(s.Palette.Border))
+							continue
+						}
+						// 满位的格要跟着选中走：ink 压暗那一支读的是 picked。
 						glyphBox.Style(s.TextColor(ui.AnimateColorTo(func() s.Color {
-							if glyphAt >= full {
-								return s.Palette.Border
-							}
 							ink := tone(t, rowAt)
 							if at := picked.Get(); at >= 0 && at != rowAt {
 								ink = ink.Alpha(0.4)

@@ -46,6 +46,8 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	if tt.FrameRequested() {
 		t.Errorf("%s still moving", what)
 	}
+	// 巡检断言挂在这个每测试都走的入口上，新写的测试不必记得单独调 quiet。
+	quiet(t, tt)
 }
 
 // baseline 用 Error 填充 Recent，chart 不会播放它。
@@ -93,14 +95,16 @@ func inked(tt *ui.Tester, r ui.Rect, k style.Color) int {
 	return n
 }
 
-// quietIn 只盯一个文件的巡检报告。本包还有好些件没把宿主状态接进信号，
-// 整包的 quiet 会红成噪音；先把刚修好的这几处钉住。
-func quietIn(t *testing.T, tt *ui.Tester, file string) {
+// quiet 断言本包的三类巡检报告为空：绘图读数里裸读宿主值（Untracked）、给一个
+// 恒定的目标套层补间（StaticEffects，建好即终值，每帧白造一个 Animated）、以及往
+// 别的信号名下写（OwnedWrites）。三者都会让画面停在首轮算出的值。
+// 站点只按路径筛本库的 chart/，因为 Tester 报的是编译期的绝对路径。
+func quiet(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	for _, got := range [][]string{tt.Untracked(), tt.StaticEffects(), tt.OwnedWrites()} {
 		for _, at := range got {
-			if strings.Contains(at, file) {
-				t.Errorf("%s 仍有巡检报告：%s", file, at)
+			if strings.Contains(at, "iotgo-mygo/chart/") {
+				t.Errorf("巡检仍有报告：%s", at)
 			}
 		}
 	}

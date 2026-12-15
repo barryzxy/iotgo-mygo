@@ -43,9 +43,10 @@ func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Ele
 	root := ui.Column().Style(style.Align(style.Center), style.Gap(t.Space(1)))
 	return root.Children(func() {
 		box := ui.Box().Style(style.Width(size), style.Height(size/2+t.Space(2))).Role(ui.RoleMeter).Label(label).Range(lo, hi, value).Tooltip(tip)
-		// The needle and the grow both move at paint: handles read per frame,
-		// not values snapshotted once, as the view runs once.
-		swing := ui.AnimateTo(func() float32 { return float32((value - lo) / (hi - lo)) }, ui.Bouncy)
+		// 针的角度由 value / lo / hi 一次定下，三者都是装配期参数，读数里一个信号也没有，
+		// 套一层 AnimateTo 只是每帧多造一个初值即终值的 Animated。真正每帧在动的是
+		// 入场那条 Keyframes：g 在绘图里现问，针由它带着从 0 推到终值。
+		ratio := float32((value - lo) / (hi - lo))
 		g := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+size/2
@@ -64,7 +65,7 @@ func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Ele
 				rest = inks[min(len(o.Bands), 2)].Alpha(0.75)
 			}
 			arc(from, hi, rest)
-			a := -math.Pi/2 + math.Pi*float64(swing.Get()*g.Get())
+			a := -math.Pi/2 + math.Pi*float64(ratio*g.Get())
 			tx, ty := mc.Polar(cx, cy, outer*0.9, a)
 			var needle ui.Path
 			needle.MoveTo(cx, cy).LineTo(tx, ty)

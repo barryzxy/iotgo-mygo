@@ -106,6 +106,8 @@ func TestWheelHitsWhileGrowing(t *testing.T) {
 			if at != k.picked {
 				t.Errorf("click on the drawn shape picked %d, want %d", at, k.picked)
 			}
+			// 这一支不等动画（要的就是长到一半时点击），所以赶不上 settles 里的巡检，得自己补一句。
+			quiet(t, tt)
 		})
 	}
 }

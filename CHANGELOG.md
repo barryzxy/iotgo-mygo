@@ -224,7 +224,7 @@
   多出一批 `Animated` 和一批首轮读不到信号、再不跑的 `Watch`（demo 一轮巡检 3981 次命中即此）。
   现改为 `slices.Clone` 直接把值交回去，入场仍归 `growth` 与 `rampOf`。`Threshold` 超限点的
   底色、`ChartCard` 徽标的底色、`Funnel` 每段占首行的比例同属此类：目标由数据一次性定下，
-  没有要跟的信号，直接涂值。对外签名不变；换值要真想缓动，`Animated` 得活在绘图闭包外并在
+  没有要跟的信号，直接涂值。同一口径后来又在包内钉出两处漏网的：`Pictogram` 里超出本行数值的空位走的是读数首行那条提前 `return`，首轮一个信号也登记不上，`AnimateColorTo` 便永久冻结在初值——改成直接涂 `s.Palette.Border`（那是 token，画进像素时才由主题填色，所以照样跟得住热切换），满位那一支读 `picked` 的压暗仍走补间；`Gauge` 摆针的角度由 `value / lo / hi` 三个装配期参数一次定下，套一层 `AnimateTo` 只每帧白造一个建好即终值的 `Animated`，真正每帧在动的是入场那条 `Keyframes`，故把比率降成常量。对外签名不变；换值要真想缓动，`Animated` 得活在绘图闭包外并在
   绘制期采样，不能在这类一次性读数里新建。
 - **`data` / `home` / `agent` 把四颗件的宿主状态接进了信号**：`CardList` 把 `*chosen` 经本包的
   `host` 镜像成信号再读（原先 `shown := *chosen` 是装配那一眼的快照，`Checked` 与边框补间一起
@@ -416,7 +416,7 @@
   `TestChartCard` 立刻报红——它拿 `style.Palette.Danger`（token，画进像素时才被主题填成
   具体色）当像素色比，这处旧错此前也被恒真的 `near` 掩盖着，一并改成读解析后的主题色。
   另按文件加 `quietIn(t, tt, file)` 与 `TestFunnelWidthIsQuiet`，把刚去掉恒目标补间的四处钉住
-  ——本包还有好些件没把宿主状态接进信号，整包 `quiet` 一铺就红成噪音。
+  ——当时判「本包还有好些件没把宿主状态接进信号，整包 `quiet` 一铺就红成噪音」，这句已被实测推翻：把整包断言真挂上 `settles` 后（46 个 Test 有 36 个走它，另两个不建 tester，`TestWheelHitsWhileGrowing` 不等动画故单独补一句），chart 只报出 `Pictogram` 空位与 `Gauge` 摆针两处；`quietIn` 就此删掉，守卫换成整包 `quiet` 挂在 `settles` 入口上，新写的测试不必记得单独调它。同法把另外六包的 `quietIn` 筛子放宽成本包目录，也一律零报红。真正的缺口不在噪音而在覆盖面：这七包合计 502 个 `ui.NewTester` 构造点，而报告存在包级全局切片里、Tester 只从自己的水位往后切（`untrackedReads[t.from:]` 那三处），一个哨兵 tester 代表不了全包——放宽后不红，只说明「已断言的那一两个测试期间」没有别的站点，没断言的构造点仍是盲区，要补只能逐测试挂断言。
 
 - **`home` 补上按文件守的 `quietIn(t, tt, file)`**，`data` 沿用已有的那一个。四条行为
   测试（`TestCardListSelectionFollows`、`TestVersionListWashFollows`、`TestThermostatInkFollowsTarget`、
