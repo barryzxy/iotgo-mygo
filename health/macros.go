@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Macro 是grams eaten of a nutrient against a goal。
+// Macro 是某种营养素吃下的克数，对着目标算。
 type Macro struct{ Grams, Goal int }
 
-// MacrosOptions 文案化card；Names are protein, carbs and fat.。
+// MacrosOptions 给卡片配文案；Names 是蛋白质、碳水与脂肪。
 type MacrosOptions struct {
 	Title, Of, Share string
 	Names            [3]string

@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Dose 是one scheduled dose; At is its time label。
+// Dose 是一次排定的服药；At 是它的时间写法。
 type Dose struct {
 	Name, Amount, At string
 	Taken            bool
 }
 
-// MedicationOptions 文案化list；Mark 取 name and time.。
+// MedicationOptions 给列表配文案；Mark 决定「某药在某时」怎么说。
 type MedicationOptions struct{ Title, Count, Mark, Done string }
 
-// Medication 列出doses with taken marks; cue Toggle。
+// Medication 列出各次服药并标出已服；提示音是 Toggle。
 func Medication(doses *[]Dose, o MedicationOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Medication")

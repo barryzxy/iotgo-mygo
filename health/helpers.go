@@ -1,4 +1,4 @@
-// Package health 放health and fitness components。
+// Package health 放健康与健身组件。
 package health
 
 import (
@@ -37,7 +37,7 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// ptrBool 镜像 host *bool in a signal so bound widgets stay reactive.。
+// ptrBool 把宿主的 *bool 镜像进信号，绑上去的控件因此一直跟着走。
 //
 // 组件内部一律读写信号：1.0 装配一轮，直接改 *bool 既不会让界面重画，也不会让
 // 「跑完了没」这类判断跟着变。信号是这些件唯一的事实来源，Watch 只负责把它抄回宿主。
@@ -50,7 +50,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrInt 镜像 host *int in a signal.。
+// ptrInt 把宿主的 *int 镜像进信号。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("health: nil int state")
@@ -60,7 +60,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrFloat64 镜像 host *float64 in a signal.。
+// ptrFloat64 把宿主的 *float64 镜像进信号。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("health: nil float64 state")
@@ -95,7 +95,7 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile 是a tinted icon square。
+// tile 是一块染色的图标方格。
 //
 // ink 收 style.ColorValue 而不是 Color：剂量表那块药丸在标记后要跟着变暗，常量色绑不住
 // （视图只装配一轮）。其余调用点照样传 style.Color，泛型自己收成取值函数。
@@ -107,7 +107,7 @@ func tile[V style.ColorValue](mark string, ink V, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// meter 是a bar filled to share in ink。
+// meter 是一根条，按 share 的比例用墨色填进去。
 //
 // share 与 ink 收值并集而不是 float32/style.Color：常量传法与旧写法一样，而像
 // Intervals 那种每秒递减的水位要传取值函数，补间才有东西可跟（视图只装配一轮，
@@ -157,7 +157,7 @@ func numbers() func(any) string {
 	}
 }
 
-// ring 是a circle path starting at the top, clockwise。
+// ring 是一个圆路径，从正上方起笔顺时针绕。
 func ring(cx, cy, r float32) *ui.Path {
 	const k = 0.5522847498
 	var p ui.Path
@@ -169,7 +169,7 @@ func ring(cx, cy, r float32) *ui.Path {
 	return p.Close()
 }
 
-// dial 是a ring track with an arc to share。
+// dial 是一条环形轨道，上面按 share 画一段弧。
 func dial[V ui.FloatValue, C style.ColorValue](size float32, share V, ink C, inside func()) ui.Element {
 	read := kit.ReadNum(share)
 	fill := readInk(ink)
@@ -190,7 +190,7 @@ func dial[V ui.FloatValue, C style.ColorValue](size float32, share V, ink C, ins
 	return d.Children(inside)
 }
 
-// trend 绘制 values from lo to hi as a line.。
+// trend 把 values 画成一条折线，纵向按 lo 到 hi 定标。
 func trend(values []float64, lo, hi float64, ink style.Color, height float32, guide float64) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -225,7 +225,7 @@ func trend(values []float64, lo, hi float64, ink style.Color, height float32, gu
 	return out
 }
 
-// secondsLeft 是whole seconds left at now, a partial second rounded up。
+// secondsLeft 是到 now 为止还剩的整秒数，不足一秒的进一位。
 //
 // 旧的 countdown 顺手 c.After 一帧，让 0.11 的即时循环过一秒再跑一遍；1.0 的视图只
 // 装配一轮，「再要一帧」不会让文本重算，所以这里收成一个纯函数：读钟的活交回调用方，
@@ -242,7 +242,7 @@ func secondsLeft(until, now time.Time) int64 {
 	return secs
 }
 
-// clock 将 seconds as m:ss, or h:mm:ss past an hour. 格式化。
+// clock 把秒数格式化成 m:ss，过了一小时就写成 h:mm:ss。
 func clock(secs int64) string {
 	if secs >= 3600 {
 		return fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HeartRateOptions 文案化card；Zones name resting, fat burn, cardio.。
+// HeartRateOptions 给卡片配文案；Zones 是静息、燃脂与有氧三档的名字。
 type HeartRateOptions struct {
 	Title, Unit, Range string
 	Zones              [3]string

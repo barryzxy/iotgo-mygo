@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Ring 是one activity goal; past Goal it laps。
+// Ring 是一项活动指标；超过 Goal 就再绕一圈。
 type Ring struct {
 	Label, Unit string
 	Value, Goal int
 }
 
-// ActivityRingsOptions 文案化legend；Of 取 value, goal and unit.。
+// ActivityRingsOptions 给图例配文案；Of 决定「多少 / 目标 单位」怎么说。
 type ActivityRingsOptions struct{ Of string }
 
 // ActivityRings closes three nested rings toward their goals.

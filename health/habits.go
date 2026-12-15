@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HabitsOptions 文案化grid；Cell 取 habit and day.。
+// HabitsOptions 给格子配文案；Cell 决定「某习惯在某天」怎么说。
 type HabitsOptions struct{ Title, Cell, Streak string }
 
 // Habits toggles habits by day with streaks; cue Toggle.

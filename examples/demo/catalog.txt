@@ -923,19 +923,19 @@ C	geo	StoreLocator	stores []Store; picked *ui.Signal[string]; o StoreLocatorOpti
 C	geo	TileMap	view *ui.Signal[View]; pins []MapPin; o TileMapOptions	// TileMap draws live map tiles with pins over them. view is a signal	*ui.Signal[View]
 C	health	ActivityRings	rings [3]Ring; o ActivityRingsOptions	ActivityRings closes three nested rings toward their goals.	[3]Ring
 C	health	BMI	kg float64; meters float64; o BMIOptions	BMI places body mass index on a 15–40 band scale.	float64
-C	health	BodyMap	region *int; o BodyMapOptions	BodyMap 选择a region on a front-facing figure；cue Select。	*int
+C	health	BodyMap	region *int; o BodyMapOptions	BodyMap 在正面身形上选一块区域；提示音是 Select。	*int
 C	health	Breathe	running *bool; o BreatheOptions	Breathe grows and shrinks a circle with breath; cue Tap.	*bool
 C	health	GoalStreak	days []bool; o GoalStreakOptions	GoalStreak counts days in a row a goal was met.	[]bool
 C	health	Habits	habits []string; days []string; done *[][]bool; o HabitsOptions	Habits toggles habits by day with streaks; cue Toggle.	[]string
 C	health	Intervals	work time.Duration; rest time.Duration; rounds int; o IntervalsOptions	Intervals alternates work and rest for rounds; cue Notify.	time.Duration
 C	health	Macros	macros [3]Macro; o MacrosOptions	Macros shows protein, carbs and fat with an energy split.	[3]Macro
 C	health	Meal	d Dish; o MealOptions	Meal shows a meal with its photo, energy and nutrients.	Dish
-C	health	Medication	doses *[]Dose; o MedicationOptions	Medication 列出doses with taken marks; cue Toggle。	*[]Dose
-C	health	Mood	week []MoodDay; mood *int; o MoodOptions	Mood 选择today's mood below a week；cue Select。	[]MoodDay
-C	health	Sleep	spans []SleepSpan; o SleepOptions	Sleep 绘制 the night's stages as stepped bars.。	[]SleepSpan
+C	health	Medication	doses *[]Dose; o MedicationOptions	Medication 列出各次服药并标出已服；提示音是 Toggle。	*[]Dose
+C	health	Mood	week []MoodDay; mood *int; o MoodOptions	Mood 在一周之下选今天的心情；提示音是 Select。	[]MoodDay
+C	health	Sleep	spans []SleepSpan; o SleepOptions	Sleep 把夜里的各阶段画成阶梯状的条。	[]SleepSpan
 C	health	Vitals	vitals []Vital; o VitalsOptions	Vitals lays readings out as tiles marked by range.	[]Vital
 C	health	Water	glasses *int; goal int; o WaterOptions	Water fills glasses toward a goal; cue Pop.	*int
-C	health	Weight	points []WeightPoint; o WeightOptions	Weight 绘制 a weight trend with its change and goal.。	[]WeightPoint
+C	health	Weight	points []WeightPoint; o WeightOptions	Weight 画体重的走势，带着涨跌幅与目标线。	[]WeightPoint
 C	health	Workout	s Session; o WorkoutOptions	Workout shows a finished workout with its stats.	Session
 C	home	AirQuality	aqi int; o AirQualityOptions	“空气质量”在圆环上显示空气质量指数。	int
 C	home	Automation	r Rule; on *bool; o AutomationOptions	自动化显示了一个带有开关的“当……则……”规则；提示“切换”。	Rule

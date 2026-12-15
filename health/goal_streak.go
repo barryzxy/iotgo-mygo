@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GoalStreakOptions 文案化card；Day and Days 取 the streak.。
+// GoalStreakOptions 给卡片配文案；Day 与 Days 分别是连续一天和多天的说法。
 type GoalStreakOptions struct{ Title, Day, Days, Best, Met, Missed string }
 
 // GoalStreak counts days in a row a goal was met.

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BMIOptions 文案化scale；Bands run under to obese.。
+// BMIOptions 给标尺配文案；Bands 从偏瘦排到肥胖。
 type BMIOptions struct {
 	Title string
 	Bands [4]string

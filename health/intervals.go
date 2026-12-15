@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IntervalsOptions 文案化timer；Round 取 round and rounds.。
+// IntervalsOptions 给计时器配文案；Round 决定「第几组 / 共几组」怎么说。
 type IntervalsOptions struct{ Work, Rest, Round, Start, Pause, Reset, Done string }
 
 type intervalState struct {
