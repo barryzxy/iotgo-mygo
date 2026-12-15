@@ -163,12 +163,28 @@ func TestSlashCommands(t *testing.T) {
 	if chosen != "/deploy" || changed != 1 {
 		t.Errorf("chosen %q changed %d", chosen, changed)
 	}
+	// 勾选与底色都只读选中镜像：原先 OnClick 只写 *chosen，而岛只被 *query 驱动，
+	// 所以点完一颗 Checked 纹丝不动，底色那条补间也被巡检报成 never run again。
+	wantChecked(t, tt, "/deploy", true)
+	query = "/re"
+	tt.Advance(time.Second)
+	// 这一轮只动 chosen，不让 query 顺带把岛重建一次：只读指针的写法下它永远等不到下一次重建。
+	chosen = "/review"
+	tt.Advance(time.Second)
+	wantChecked(t, tt, "/review", true)
+	// 再把 query 与 chosen 改在同一帧：选中行会随岛一起长出来，那时若补间目标读的
+	// 是装配那一轮的常量，巡检就在底色那行报 never run again（探针实测 HEAD 报了）。
+	query = "/de"
+	chosen = "/deploy"
+	tt.Advance(time.Second)
+	wantChecked(t, tt, "/deploy", true)
 	cues(t, before, sound.Select)
 	query = "/zz"
 	sync(tt)
 	if !tt.HasText("No matching commands") {
 		t.Errorf("empty %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestSystemPrompt(t *testing.T) {

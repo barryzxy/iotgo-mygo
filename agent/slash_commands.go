@@ -40,6 +40,10 @@ func SlashCommands(label string, commands []Command, query *string, chosen *stri
 	def(&o.Empty, "No matching commands")
 	t := ui.Untrack(c.Theme)
 	gen := listGen()
+	// 选中项映成信号：原先 OnClick 只写 *chosen，而岛只被 *query 轮询驱动，所以探针实测
+	// 点完一颗勾选态纹丝不动；底色那条补间又因为读了常量被巡检报成 never run again。
+	chosenSig := kit.MirrorPtr(chosen)
+	ui.Watch(chosenSig.Get, func(_, _ string) { bumpList(gen) })
 	onFrame(func() string { return *query }, func(_, _ string) { bumpList(gen) })
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
@@ -52,14 +56,14 @@ func SlashCommands(label string, commands []Command, query *string, chosen *stri
 				if !strings.HasPrefix(strings.ToLower(cmd.Name[1:]), q) {
 					continue
 				}
-				on := cmd.Name == *chosen
+				on := func() bool { return cmd.Name == chosenSig.Get() }
 				b := kit.Press(ui.ButtonBase().Label(cmd.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
 				bHot := wireHover(b)
 				kit.Arrive(b, s.Transform{Y: t.Space(1)}, time.Duration(n)*25*time.Millisecond)
 				n++
 				// 选中压过悬停：底色写成绑定，让 AnimateColorTo 自己去读 bHot，而不是建件时取一次。
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					if on {
+					if on() {
 						return s.Palette.Accent.Alpha(0.12)
 					}
 					return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
@@ -74,8 +78,9 @@ func SlashCommands(label string, commands []Command, query *string, chosen *stri
 				})
 				name := cmd.Name
 				b.OnClick(func() {
-					if *chosen != name {
-						*chosen = name
+					if chosenSig.Peek() != name {
+						// 写镜像就行：它落回 *chosen，Watch 再把岛重建。
+						chosenSig.Set(name)
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("SlashCommands", "selected")

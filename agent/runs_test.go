@@ -66,7 +66,17 @@ func TestModelPicker(t *testing.T) {
 	if selected != 1 || changed != 1 {
 		t.Errorf("selected %d changed %d", selected, changed)
 	}
+	// 勾选与对勾那条补间都得现问镜像：装配那一轮把 *selected 读成定值时，岛重建虽然
+	// 还能把勾选带上，补间目标却被巡检报成 never run again，高亮停在最初那一行。
+	wantChecked(t, tt, "Haiku", true)
+	wantChecked(t, tt, "Opus", false)
+	// 宿主从别处改 selected，界面要跟上，不能只认点击那一路。
+	selected = 0
+	tt.Advance(time.Second)
+	wantChecked(t, tt, "Opus", true)
+	wantChecked(t, tt, "Haiku", false)
 	cues(t, before, sound.Select)
+	quiet(t, tt)
 	panics(t, "out of range", func() {
 		n := 2
 		render(func() { ModelPicker("M", models, &n) })
@@ -93,6 +103,10 @@ func TestModelPickerKeepsIdentityOnReorder(t *testing.T) {
 	if selected != 1 {
 		t.Errorf("selected %d, want Opus at 1", selected)
 	}
+	// 换序保住的是选中身份，勾选要落到新下标那一行上；只认指针旧位置的话这里仍亮着 Haiku。
+	wantChecked(t, tt, "Opus", true)
+	wantChecked(t, tt, "Haiku", false)
+	quiet(t, tt)
 }
 
 func TestTokenCount(t *testing.T) {
