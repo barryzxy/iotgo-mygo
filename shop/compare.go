@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CompareSpec 是one specification row across products。
+// CompareSpec 是把多款商品横向对齐的一行规格。
 type CompareSpec struct {
 	Name   string
 	Values []string
 }
 
-// Compare 显示products side by side；differing specs are bold.。
+// Compare 把商品并排摆开；规格不一致的那几行加粗。
 func Compare(products []Product, specs []CompareSpec, currency string) ui.Element {
 	c := ui.Current()
 	if len(products) < 2 || len(products) > 3 || currency == "" {

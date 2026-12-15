@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// shakeTime 是how long a refusal pushes the field。
+// shakeTime 是被拒时那一下推框持续多久。
 const shakeTime = 60 * time.Millisecond
 
-// CouponOptions 文案化coupon field；Applied 取 the code.。
+// CouponOptions 给优惠码输入框配文案；Applied 取那个码。
 type CouponOptions struct{ Placeholder, Apply, Invalid, Applied string }
 
 // Coupon applies a valid code or shakes; cue Success, Error.

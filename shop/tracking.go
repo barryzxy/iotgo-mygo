@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TrackEvent 是one carrier event; Done ones come first。
+// TrackEvent 是承运商的一条事件，已完成的那些排在前面。
 type TrackEvent struct {
 	Label, Location string
 	Time            time.Time

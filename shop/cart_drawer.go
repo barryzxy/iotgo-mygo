@@ -13,12 +13,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CartDrawerOptions 文案化drawer。
+// CartDrawerOptions 给抽屉的各段配文案。
 type CartDrawerOptions struct {
 	Title, Empty, Subtotal, Checkout, Note string
 }
 
-// CartDrawer 显示cart items, the subtotal and checkout；cue Open。
+// CartDrawer 显示购物车里的商品、小计与结算入口；提示音是 Open。
 func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerOptions) (root, send ui.Element) {
 	c := ui.Current()
 	if checkout == nil || currency == "" {

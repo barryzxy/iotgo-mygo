@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FlashSaleOptions 文案化banner；Hours, Minutes, Seconds name the tiles.。
+// FlashSaleOptions 给横幅配文案；Hours、Minutes、Seconds 给三块翻牌命名。
 type FlashSaleOptions struct {
 	Subtitle, Ended         string
 	Hours, Minutes, Seconds string
 }
 
-// FlashSale 是a sale banner counting down in rolling tiles。
+// FlashSale 是一条用翻牌倒数的促销横幅。
 func FlashSale(title string, ends time.Time, o FlashSaleOptions) ui.Element {
 	c := ui.Current()
 	if title == "" || ends.IsZero() {

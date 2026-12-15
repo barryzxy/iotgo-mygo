@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ReceiptOptions 文案化slip；Meta sits under the number.。
+// ReceiptOptions 给小票配文案；Meta 摆在单号下面。
 type ReceiptOptions struct{ Title, Total, Each, Meta string }
 
-// Receipt 是an itemized slip with dashed rules and total。
+// Receipt 是一张逐行列出、带虚线分隔与合计的小票。
 func Receipt(number string, items []CartItem, currency string, o ReceiptOptions) ui.Element {
 	c := ui.Current()
 	if number == "" || len(items) == 0 || currency == "" {

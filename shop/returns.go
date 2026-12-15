@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ReturnsOptions 文案化reason heading。
+// ReturnsOptions 给「理由」那行标题配文案。
 type ReturnsOptions struct{ Reason string }
 
-// Returns 选择an item and a reason chip；cue Select。
+// Returns 挑一件商品和一个理由 chip；提示音是 Select。
 func Returns(items []Product, currency string, reasons []string, selected *int, reason *string, o ReturnsOptions) ui.Element {
 	c := ui.Current()
 	if len(items) == 0 || currency == "" || len(reasons) == 0 || selected == nil || reason == nil || *selected < -1 || *selected >= len(items) {

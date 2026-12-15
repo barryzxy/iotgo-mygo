@@ -10,17 +10,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VariantStock 是one variant, its stock and optional swatch。
+// VariantStock 是一个规格、它的库存和一张可选的色卡。
 type VariantStock struct {
 	Name   string
 	Stock  int
 	Swatch style.Color
 }
 
-// VariantsOptions 文案化groups；Stock 取 the 统计 left.。
+// VariantsOptions 给两组的列名配文案；Stock 取还剩几件。
 type VariantsOptions struct{ Color, Size, Stock string }
 
-// Variants 选择a swatch and size, sold-out struck；cue Select。
+// Variants 挑色卡与尺码，售罄的划掉；提示音是 Select。
 func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions) ui.Element {
 	c := ui.Current()
 	if len(colors) == 0 || len(sizes) == 0 || color == nil || size == nil ||
@@ -102,7 +102,7 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 							p.StrokePath(&slash, 1, style.Palette.TextMuted)
 						}))
 						b.Children(func() {
-							// swatch/out 建件时即定，if 跑一次没问题。
+							// swatch/out 建件时即定，这个分支只走一次，没问题。
 							if swatch {
 								ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(999), style.Background(v.Swatch))
 								return

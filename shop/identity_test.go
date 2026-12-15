@@ -43,7 +43,7 @@ func keyedSwap(tt *ui.Tester, bump *ui.Signal[int], r ui.Rect, swap func()) {
 
 func bitmap() *ui.Bitmap { return ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2))) }
 
-// solid 是an opaque dark bitmap, visible wherever drawn。
+// solid 是一张不透明的深色位图，画在哪里都看得见。
 func solid() *ui.Bitmap {
 	img := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	for i := range img.Pix {

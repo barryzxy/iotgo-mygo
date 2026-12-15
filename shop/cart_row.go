@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CartRowOptions 文案化row's controls；Each 取 the unit price.。
+// CartRowOptions 给这一行的几颗控件配文案；Each 取单价。
 type CartRowOptions struct{ Decrease, Increase, Remove, Each string }
 
 // CartRow edits a line's quantity or collapses out; cue Delete.
@@ -53,7 +53,7 @@ func CartRow(item *CartItem, currency string, removed *bool, o CartRowOptions) u
 		stepper(qty, func() int { return item.Product.Stock }, o.Decrease, o.Increase)
 		// 加减的提示音与日志挂 stepper 的信号上，不再轮询 Clicked()。
 		// qty 是按 item.Quantity 播种的，装配那一趟它就带着行里已有的数量：拿
-		// ui.Watch 的零值 prev 比，宿主重装配整张购物车时每行补一声 Tick。
+		// ui.Watch 的零值 prev 去比，宿主重装配整张购物车时每行就会补一声 Tick。
 		kit.WhenMoved(qty.Get, func(v, _ int) {
 			sound.Play(sound.Tick)
 			kit.Log("CartRow", "quantity", "value", v)

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Review 是one customer review; Title is optional。
+// Review 是一条顾客评价；Title 可以省。
 type Review struct {
 	Rating        int
 	Author, Title string
@@ -19,7 +19,7 @@ type Review struct {
 	Helpful       int
 }
 
-// ReviewsOptions 文案化summary；Count 取 the number of reviews.。
+// ReviewsOptions 给汇总配文案；Count 取评价条数。
 type ReviewsOptions struct{ Count string }
 
 func validReview(component string, r Review) {

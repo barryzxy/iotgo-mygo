@@ -14,10 +14,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ReviewCardOptions 文案化helpful vote, "%d" taking the count。
+// ReviewCardOptions 给「有用」那一票配文案，"%d" 取票数。
 type ReviewCardOptions struct{ Helpful string }
 
-// ReviewCard 显示a review and a helpful vote；cue Pop。
+// ReviewCard 显示一条评价和一记「有用」投票；提示音是 Pop。
 func ReviewCard(review Review, helpful *bool, o ReviewCardOptions) ui.Element {
 	c := ui.Current()
 	validReview("ReviewCard", review)

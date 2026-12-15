@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MiniCartOptions 文案化popover；Each 取 quantity and price.。
+// MiniCartOptions 给气泡配文案；Each 取数量与价格。
 type MiniCartOptions struct{ Cart, Empty, Subtotal, Each, More string }
 
-// MiniCart 是a counted bag opening the cart; cue Open。
+// MiniCart 是一只带计数的袋子，点开就是购物车；提示音是 Open。
 func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) ui.Element {
 	c := ui.Current()
 	if open == nil || currency == "" {
@@ -61,7 +61,7 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 		b.Children(func() {
 			ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 				ui.Icon(icon.Must("shopping-bag")).Style(s.Width(18), s.Height(18)).Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center))
-				// items 建件时即定，count 是其纯函数，if 跑一次没问题。
+				// items 建件时即定，count 是它的纯函数，这个分支只走一次，没问题。
 				if count.Sign() > 0 {
 					pill := kit.Numeric(badge).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.MinWidth(t.Space(4.5)), s.TextAlign(s.Center), s.Padding(t.Space(0.25), t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Start), s.JustifySelf(s.End)).ContentTransition(ui.ContentTransition{Numeric: true})
 					kit.Arrive(pill, s.Transform{Scale: 0.5}, 0)

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LoyaltyOptions 文案化card；Next 取 the points still needed.。
+// LoyaltyOptions 给会员卡配文案；Next 取还差多少积分。
 type LoyaltyOptions struct{ Next, NextTier, Top, Points string }
 
 // Loyalty shows points, the tier and progress to the next.

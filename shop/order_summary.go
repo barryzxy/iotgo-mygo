@@ -8,13 +8,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SummaryLine 是one order amount; negative ones are discounts。
+// SummaryLine 是订单里的一笔金额，负数那几笔是优惠。
 type SummaryLine struct {
 	Label  string
 	Amount float64
 }
 
-// OrderSummaryOptions 文案化summary。
+// OrderSummaryOptions 给结算单配文案。
 type OrderSummaryOptions struct{ Title, Total string }
 
 // OrderSummary shows lines, green discounts and a rolling total.

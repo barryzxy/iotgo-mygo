@@ -12,7 +12,7 @@ import (
 // StockOptions word stock states; Low may take the count.
 type StockOptions struct{ In, Low, Out string }
 
-// Stock 是a colored pill: in stock, low or out。
+// Stock 是一枚带色的药丸：有货、不多、售罄。
 func Stock(count int, o StockOptions) ui.Element {
 	c := ui.Current()
 	if count < 0 {

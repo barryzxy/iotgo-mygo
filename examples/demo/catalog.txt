@@ -1468,45 +1468,45 @@ C	schedule	WeekView	days []time.Time; events []Event; selected *string; o WeekVi
 C	schedule	YearView	year int; o YearViewOptions	YearView shows twelve mini months; today is ringed.	int
 C	schedule	ZoneCompare	hour int; zones []Zone; o ZoneCompareOptions	ZoneCompare shows one UTC hour across zones, with work hours.	int
 C	shop	AddToCart	label string; added *bool; o AddToCartOptions	AddToCart adds with a flying dot and check; cue Pop.	string
-C	shop	Bundle	items []Product; selected *[]bool; currency string; o BundleOptions	Bundle 选择items for a bundle price；cue Toggle。	[]Product
-C	shop	CartDrawer	items []CartItem; currency string; checkout *bool; o CartDrawerOptions	CartDrawer 显示cart items, the subtotal and checkout；cue Open。	[]CartItem
+C	shop	Bundle	items []Product; selected *[]bool; currency string; o BundleOptions	Bundle 挑几件凑成套装价；提示音是 Toggle。	[]Product
+C	shop	CartDrawer	items []CartItem; currency string; checkout *bool; o CartDrawerOptions	CartDrawer 显示购物车里的商品、小计与结算入口；提示音是 Open。	[]CartItem
 C	shop	CartIcon	count *int; o CartIconOptions	CartIcon is a bag whose count badge rolls and bumps. count is the host's int,	*int
 C	shop	CartRow	item *CartItem; currency string; removed *bool; o CartRowOptions	CartRow edits a line's quantity or collapses out; cue Delete.	*CartItem
-C	shop	Categories	categories []Category; selected *int; o CategoriesOptions	Categories 显示image tiles that zoom on hover；cue Tap。	[]Category
+C	shop	Categories	categories []Category; selected *int; o CategoriesOptions	Categories 画出悬停时会放大的图片方块；提示音是 Tap。	[]Category
 C	shop	CheckoutSteps	current *CheckoutStep; o CheckoutStepsOptions	CheckoutSteps steps through checkout, done stages checked; cue Tick.	*CheckoutStep
-C	shop	Compare	products []Product; specs []CompareSpec; currency string	Compare 显示products side by side；differing specs are bold.。	[]Product
+C	shop	Compare	products []Product; specs []CompareSpec; currency string	Compare 把商品并排摆开；规格不一致的那几行加粗。	[]Product
 C	shop	Coupon	code *string; codes []string; applied *string; o CouponOptions	Coupon applies a valid code or shakes; cue Success, Error.	*string
-C	shop	Delivery	label string; choices []DeliveryOption; currency string; selected *int; o DeliveryOptions	Delivery 选择a speed from priced radio cards；cue Select。	string
-C	shop	FlashSale	title string; ends time.Time; o FlashSaleOptions	FlashSale 是a sale banner counting down in rolling tiles。	string
+C	shop	Delivery	label string; choices []DeliveryOption; currency string; selected *int; o DeliveryOptions	Delivery 从标好价格的那些单选卡片里挑一种速度；提示音是 Select。	string
+C	shop	FlashSale	title string; ends time.Time; o FlashSaleOptions	FlashSale 是一条用翻牌倒数的促销横幅。	string
 C	shop	FreeShipping	amount float64; threshold float64; currency string; o FreeShippingOptions	FreeShipping fills a bar toward free shipping, green when reached.	float64
-C	shop	GiftCard	amount float64; currency string; message string; o GiftCardOptions	GiftCard 是a card face: amount, message, sender, code。	float64
+C	shop	GiftCard	amount float64; currency string; message string; o GiftCardOptions	GiftCard 是一张卡面：金额、留言、寄件人、卡号。	float64
 C	shop	Loyalty	points int; tier string; next int; o LoyaltyOptions	Loyalty shows points, the tier and progress to the next.	int
-C	shop	MiniCart	items []CartItem; currency string; open *bool; o MiniCartOptions	MiniCart 是a counted bag opening the cart; cue Open。	[]CartItem
-C	shop	OrderCard	number string; when time.Time; total float64; currency string; status OrderStage; opened *bool; o OrderCardOptions	OrderCard 显示number, date, total and status；cue Tap。	string
+C	shop	MiniCart	items []CartItem; currency string; open *bool; o MiniCartOptions	MiniCart 是一只带计数的袋子，点开就是购物车；提示音是 Open。	[]CartItem
+C	shop	OrderCard	number string; when time.Time; total float64; currency string; status OrderStage; opened *bool; o OrderCardOptions	OrderCard 显示单号、日期、合计与状态；提示音是 Tap。	string
 C	shop	OrderStatus	current OrderStage; o OrderStatusOptions	OrderStatus tracks an order through icon steps and filling lines.	OrderStage
 C	shop	OrderSummary	lines []SummaryLine; currency string; o OrderSummaryOptions	OrderSummary shows lines, green discounts and a rolling total.	[]SummaryLine
-C	shop	ProductCard	p Product; currency string; added *bool; o ProductCardOptions	ProductCard 显示image, price, rating and add；cue Pop。	Product
-C	shop	ProductGallery	images []*ui.Bitmap; selected *int; o ProductGalleryOptions	ProductGallery 显示a main image over thumbnails；cue Select。	[]*ui.Bitmap
+C	shop	ProductCard	p Product; currency string; added *bool; o ProductCardOptions	ProductCard 显示图片、价格、评分与加购；提示音是 Pop。	Product
+C	shop	ProductGallery	images []*ui.Bitmap; selected *int; o ProductGalleryOptions	ProductGallery 把主图压在缩略图上方；提示音是 Select。	[]*ui.Bitmap
 C	shop	ProductPrice	current float64; old float64; currency string; o ProductPriceOptions	ProductPrice shows a price, the struck old price, the saving.	float64
-C	shop	QandA	questions *[]Question; draft *string; o QandAOptions	QandA 列出answered questions and asks new ones; cue Send。	*[]Question
-C	shop	Receipt	number string; items []CartItem; currency string; o ReceiptOptions	Receipt 是an itemized slip with dashed rules and total。	string
-C	shop	Recently	label string; products []Product; currency string	Recently 是a scrolling strip of recently viewed products。	string
-C	shop	Returns	items []Product; currency string; reasons []string; selected *int; reason *string; o ReturnsOptions	Returns 选择an item and a reason chip；cue Select。	[]Product
-C	shop	ReviewCard	review Review; helpful *bool; o ReviewCardOptions	ReviewCard 显示a review and a helpful vote；cue Pop。	Review
+C	shop	QandA	questions *[]Question; draft *string; o QandAOptions	QandA 列出已回答的提问并接受新提问；提示音是 Send。	*[]Question
+C	shop	Receipt	number string; items []CartItem; currency string; o ReceiptOptions	Receipt 是一张逐行列出、带虚线分隔与合计的小票。	string
+C	shop	Recently	label string; products []Product; currency string	Recently 是一条横向滚动的「最近浏览」商品带。	string
+C	shop	Returns	items []Product; currency string; reasons []string; selected *int; reason *string; o ReturnsOptions	Returns 挑一件商品和一个理由 chip；提示音是 Select。	[]Product
+C	shop	ReviewCard	review Review; helpful *bool; o ReviewCardOptions	ReviewCard 显示一条评价和一记「有用」投票；提示音是 Pop。	Review
 C	shop	Reviews	reviews []Review; o ReviewsOptions	Reviews shows the average, bars per star and the reviews.	[]Review
-C	shop	SaleBadge	percent int; o SaleBadgeOptions	SaleBadge 是a tagged discount badge that wobbles in。	int
-C	shop	Seller	name string; rating float64; followed *bool; o SellerOptions	Seller 显示avatar, rating and a follow pill；cue Toggle。	string
+C	shop	SaleBadge	percent int; o SaleBadgeOptions	SaleBadge 是一枚挂着价签的折扣角标，摇着进场。	int
+C	shop	Seller	name string; rating float64; followed *bool; o SellerOptions	Seller 显示头像、评分和一颗关注药丸；提示音是 Toggle。	string
 C	shop	ShopFilters	low *float64; high *float64; brands []string; chosen *[]bool; rating *int; o ShopFiltersOptions	ShopFilters edits price, brands and a minimum rating; cue Toggle.	*float64
 C	shop	SizeGuide	rows []SizeRow; open *bool; o SizeGuideOptions	SizeGuide opens a striped size table popover; cue Open.	[]SizeRow
-C	shop	SortBar	count int; sort *string; choices []string; o SortBarOptions	SortBar 显示the count and a sort menu；cue Select。	int
+C	shop	SortBar	count int; sort *string; choices []string; o SortBarOptions	SortBar 显示件数与一枚排序菜单；提示音是 Select。	int
 C	shop	Specs	groups []SpecGroup	Specs shows specification rows under group headings.	[]SpecGroup
-C	shop	Stock	count int; o StockOptions	Stock 是a colored pill: in stock, low or out。	int
+C	shop	Stock	count int; o StockOptions	Stock 是一枚带色的药丸：有货、不多、售罄。	int
 C	shop	StoreHours	now time.Time; hours []DayHours; o StoreHoursOptions	StoreHours shows open now, the next change and the week.	time.Time
 C	shop	ThankYou	number string; o ThankYouOptions	ThankYou confirms an order with check and confetti; cue Success.	string
 C	shop	Tracking	events []TrackEvent; o TrackingOptions	Tracking shows carrier events on a rail, latest done ringed.	[]TrackEvent
-C	shop	Upsell	label string; products []Product; currency string; added *[]bool; o UpsellOptions	Upsell 是a row of related products; cue Pop。	string
-C	shop	Variants	colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions	Variants 选择a swatch and size, sold-out struck；cue Select。	[]VariantStock
-C	shop	Wishlist	p Product; currency string; saved *bool; o WishlistOptions	Wishlist 是a product row with a heart; cue Toggle。	Product
+C	shop	Upsell	label string; products []Product; currency string; added *[]bool; o UpsellOptions	Upsell 是一排相关商品；提示音是 Pop。	string
+C	shop	Variants	colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions	Variants 挑色卡与尺码，售罄的划掉；提示音是 Select。	[]VariantStock
+C	shop	Wishlist	p Product; currency string; saved *bool; o WishlistOptions	Wishlist 是一行商品配一颗心；提示音是 Toggle。	Product
 C	smithchart	Chart	props Props	Chart 以原生组件展示 Smith 图：在应用视图中调用一次，填满布局所给区域。	Props
 C	social	Bookmark	saved *bool; o BookmarkOptions	Bookmark toggles saved state; cue Toggle.	*bool
 C	social	CommentThread	comments []Comment; draft *string; o CommentThreadOptions	CommentThread shows nested comments and sends replies; cue Send.	[]Comment
@@ -4145,7 +4145,7 @@ T	shop	OrderCardOptions	Open string; Placed, Packed, Shipped, Delivered string; 
 T	shop	OrderStage	uint8		
 T	shop	OrderStatusOptions	Placed, Packed, Shipped, Delivered string; Dates [4]string		
 T	shop	OrderSummaryOptions	Title, Total string		
-T	shop	Product	Name, Brand string; Price float64; OldPrice float64 (OldPrice 是the price before a sale, 0 without one。); Stock int; Image *ui.Bitmap; Rating float64 (Rating 是the mean of Reviews ratings, 0 with none。); Reviews int		
+T	shop	Product	Name, Brand string; Price float64; OldPrice float64 (OldPrice 是打折前的原价，没打折时为 0。); Stock int; Image *ui.Bitmap; Rating float64 (Rating 是这些 Reviews 打分的均值，无人打分时为 0。); Reviews int		
 T	shop	ProductCardOptions	Add, Added, SoldOut string; Sale string (Sale words the badge, "%d" taking the percent off.)		
 T	shop	ProductGalleryOptions	Item, Previous, Next string		
 T	shop	ProductPriceOptions	Save, Saving string		

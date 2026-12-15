@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// UpsellOptions 文案化add buttons, "%s" taking the product name。
+// UpsellOptions 给那些加购按钮配文案，"%s" 取商品名。
 type UpsellOptions struct{ Add, Added string }
 
-// Upsell 是a row of related products; cue Pop。
+// Upsell 是一排相关商品；提示音是 Pop。
 func Upsell(label string, products []Product, currency string, added *[]bool, o UpsellOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(products) == 0 || currency == "" || added == nil || len(*added) != len(products) {

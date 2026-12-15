@@ -14,7 +14,7 @@ import (
 // CartIconOptions name the cart; Items words the count aloud.
 type CartIconOptions struct{ Label, Items string }
 
-// bumpTime 是how long a new count enlarges the badge。
+// bumpTime 是新计数把角标撑大要多久。
 const bumpTime = 120 * time.Millisecond
 
 // CartIcon is a bag whose count badge rolls and bumps. count is the host's int,

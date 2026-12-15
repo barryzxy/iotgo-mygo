@@ -15,20 +15,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Product 是one sellable product。
+// Product 是一件可售的商品。
 type Product struct {
 	Name, Brand string
 	Price       float64
-	// OldPrice 是the price before a sale, 0 without one。
+	// OldPrice 是打折前的原价，没打折时为 0。
 	OldPrice float64
 	Stock    int
 	Image    *ui.Bitmap
-	// Rating 是the mean of Reviews ratings, 0 with none。
+	// Rating 是这些 Reviews 打分的均值，无人打分时为 0。
 	Rating  float64
 	Reviews int
 }
 
-// CartItem 是a product and its quantity。
+// CartItem 是一件商品和它的数量。
 type CartItem struct {
 	Product  Product
 	Quantity int
@@ -47,8 +47,8 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// ptrBool 镜像 host *bool in a signal so bound widgets stay reactive;。
-// changes flow signal -> pointer (ui.Watch), as in the choice helpers.
+// ptrBool 把宿主的 *bool 镜像成一支信号，绑上去的控件才能保持反应；
+// 变更沿信号 -> 指针这一回流动（ui.Watch），与 choice 那几个助手同构。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("shop: nil bool state")
@@ -58,7 +58,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrInt 镜像 host *int in a signal.。
+// ptrInt 把宿主的 *int 镜像成一支信号。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("shop: nil int state")
@@ -68,7 +68,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrString 镜像 host *string in a signal.。
+// ptrString 把宿主的 *string 镜像成一支信号。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("shop: nil string state")
@@ -78,7 +78,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrFloat64 镜像 host *float64 in a signal.。
+// ptrFloat64 把宿主的 *float64 镜像成一支信号。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("shop: nil float64 state")
@@ -88,8 +88,8 @@ func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	return sig
 }
 
-// ptrBoolSlice 镜像 host *[]bool in a signal. Callers must clone before。
-// flipping a flag so Set sees a distinct value, per the 1.0 signal rules.
+// ptrBoolSlice 把宿主的 *[]bool 镜像成一支信号。调用方要翻某一位前
+// 得先克隆一份，Set 才看得出这是个不同的值——这是 1.0 的信号规矩。
 func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
 	if ptr == nil {
 		panic("shop: nil []bool state")
@@ -115,7 +115,7 @@ func validProduct(component string, p Product) {
 	}
 }
 
-// stars 绘制 five stars, rating of them filled warm.。
+// stars 画五颗星，其中 rating 颗填成暖色。
 func stars(rating float64, side float32) ui.Element {
 	if !(rating >= 0 && rating <= 5) {
 		panic(fmt.Sprintf("shop: stars need a rating in [0,5], got %v", rating))
@@ -158,7 +158,7 @@ func starPath(p *ui.Path, x, y, radius float32) {
 	p.Close()
 }
 
-// stepper 是a minus, count, plus pill bound to a quantity signal; callers play cues。
+// stepper 是一枚「减号、数量、加号」药丸，绑在一支数量信号上；提示音由调用方放。
 // 1.0 的组件只跑一次，数量必须住信号里，禁用态与数字才跟着点击滚动。
 func stepper(qty *ui.Signal[int], maxQty func() int, less, more string) (dec, inc ui.Element) {
 	c := ui.Current()
@@ -234,7 +234,7 @@ func addButton(label string) ui.Element {
 	return b.Style(style.Background(style.Palette.Accent), style.Hover(style.Background(t.AccentHover)), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 }
 
-// radio 是a ring whose dot pops in when on。
+// radio 是一个圆圈，点亮时圆点弹进来。
 func radio(on func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -250,11 +250,11 @@ func radio(on func() bool) ui.Element {
 	})
 }
 
-// thumb 是a square product image or a package tile。
+// thumb 是一张方形的商品图，或者一块包裹占位。
 func thumb(img *ui.Bitmap, side float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	// img 是建件时传入的静态参数，if 跑一次没有问题。
+	// img 是建件时传入的静态参数，这个分支只走一次，没有问题。
 	if img == nil {
 		return ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Surface), style.TextColor(style.Palette.TextMuted)).
 			Children(func() {
@@ -264,7 +264,7 @@ func thumb(img *ui.Bitmap, side float32) ui.Element {
 	return ui.Image(img).Fit(ui.Cover).Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Radius(t.Radius))
 }
 
-// checkbox 是a square that fills and pops a check。
+// checkbox 是一个方框，选中时填满并弹出对勾。
 func checkbox(on func() bool) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

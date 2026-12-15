@@ -10,12 +10,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DayHours 是one weekday, Sunday first; empty Open means shut。
+// DayHours 是一天的营业时间，周日排第一；Open 为空表示休息。
 type DayHours struct {
 	Day, Open, Close string
 }
 
-// StoreHoursOptions 文案化card；Opens 取 day and time.。
+// StoreHoursOptions 给卡片配文案；Opens 取星期与时间。
 type StoreHoursOptions struct{ Title, Open, Closed, Shut, Closes, Opens string }
 
 // StoreHours shows open now, the next change and the week.
@@ -134,7 +134,7 @@ func openAt(hours []DayHours, now time.Time) (bool, string) {
 	return false, ""
 }
 
-// nextDay 是the next opening weekday, -1 if never open。
+// nextDay 是下一个营业的星期，从不开门则为 -1。
 func nextDay(hours []DayHours, now time.Time) int {
 	wd := int(now.Weekday())
 	if today := hours[wd]; today.Open != "" && now.Hour()*60+now.Minute() < clockMinutes(today.Open) {

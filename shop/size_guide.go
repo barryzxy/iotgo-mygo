@@ -12,12 +12,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SizeRow 是one size guide row。
+// SizeRow 是尺码表里的一行。
 type SizeRow struct {
 	Size, Chest, Waist string
 }
 
-// SizeGuideOptions 文案化button and column heads。
+// SizeGuideOptions 给那颗按钮与各列列头配文案。
 type SizeGuideOptions struct{ Guide, Size, Chest, Waist string }
 
 // SizeGuide opens a striped size table popover; cue Open.

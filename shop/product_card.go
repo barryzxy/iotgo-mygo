@@ -14,14 +14,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ProductCardOptions 文案化card。
+// ProductCardOptions 给卡片配文案。
 type ProductCardOptions struct {
 	Add, Added, SoldOut string
 	// Sale words the badge, "%d" taking the percent off.
 	Sale string
 }
 
-// ProductCard 显示image, price, rating and add；cue Pop。
+// ProductCard 显示图片、价格、评分与加购；提示音是 Pop。
 func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) (root, add ui.Element) {
 	c := ui.Current()
 	validProduct("ProductCard", p)
@@ -107,7 +107,7 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 	return root, add
 }
 
-// percentOff 是the whole percent saved, rounded down。
+// percentOff 是省下的百分比，向下取整。
 func percentOff(price, old float64) int {
 	if old <= price {
 		return 0

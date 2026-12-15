@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrderStage 是one order tracking stage。
+// OrderStage 是订单跟踪的其中一站。
 type OrderStage uint8
 
 // Order stages.
@@ -57,7 +57,7 @@ func OrderStatus(current OrderStage, o OrderStatusOptions) ui.Element {
 			s := OrderStage(i)
 			if i > 0 {
 				line := ui.Box().Style(style.Grow(1), style.Height(t.Space(0.5)), style.Margin(t.Space(4.25), t.Space(1), 0, t.Space(1)), style.Radius(999), style.Background(style.Palette.Border))
-				// 连接线从 0 生长到是否已过站：ui.AnimateTo 初值即目标不会生长，故 NewAnimated(0)+Animate。
+				// 连接线从 0 长到「是否已过站」：ui.AnimateTo 的初值若就是目标便不会生长，故 NewAnimated(0) 再 Animate。
 				fill := ui.NewAnimated(0, ui.Smooth)
 				fill.Animate(unit(s <= current), ui.Smooth)
 				line.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {

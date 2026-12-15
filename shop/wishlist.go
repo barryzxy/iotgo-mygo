@@ -13,7 +13,7 @@ import (
 // WishlistOptions name the heart's two states.
 type WishlistOptions struct{ Save, Saved string }
 
-// Wishlist 是a product row with a heart; cue Toggle。
+// Wishlist 是一行商品配一颗心；提示音是 Toggle。
 func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Element {
 	c := ui.Current()
 	validProduct("Wishlist", p)
