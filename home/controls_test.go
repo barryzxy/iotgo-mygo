@@ -103,7 +103,6 @@ func TestThermostatInkFollowsTarget(t *testing.T) {
 	if n := ing(); n == 0 {
 		t.Error("拉满之后弧色仍停在旧档位，没跟上涨到 Danger")
 	}
-	quietIn(t, tt, "thermostat.go")
 }
 
 func hold(tt *ui.Tester, r ui.Rect, d time.Duration) {

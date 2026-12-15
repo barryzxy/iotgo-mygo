@@ -67,13 +67,15 @@ func Energy(use []float64, o EnergyOptions) ui.Element {
 							hovered.Set(-1)
 						}
 					})
-					h := ui.AnimateTo(func() float32 { return float32(v / top) }, ui.Smooth)
+					// 柱高由 v / top 一次定下，两者都是装配期量，读数里一个信号也没有；
+					// 真正每帧在动的是入场那条 grow，以及下面跟着 hovered 改的墨色。
+					h := float32(v / top)
 					base := s.Palette.Accent
 					if i == peak {
 						base = s.Palette.Warning
 					}
 					col.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-						bh := max(t.Space(0.5), r.H*h.Get()*grow.Get())
+						bh := max(t.Space(0.5), r.H*h*grow.Get())
 						ink := base.Alpha(0.5 + 0.5*unit(hovered.Get() == i))
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - bh, W: r.W, H: bh}, ink, t.Space(0.5))
 					}))

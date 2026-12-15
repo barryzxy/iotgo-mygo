@@ -61,9 +61,12 @@ func AirQuality(aqi int, o AirQualityOptions) ui.Element {
 				{At: 0, Value: 0},
 				{At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
 			})
-			share := ui.AnimateTo(func() float32 { return min(1, float32(aqi)/300) }, ui.Smooth)
+			// 环扫到几成由 aqi 一次定下——它是件的位置参数，读数里一个信号也没有，
+			// 套一层 AnimateTo 只是每帧多造一个初值即终值的 Animated。真正每帧在动的是
+			// 入场那条 Keyframes：grow 在绘图里现问，环由它带着从 0 扫到终值。
+			share := min(1, float32(aqi)/300)
 			dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-				k := grow.Get() * share.Get()
+				k := grow.Get() * share
 				w := t.Space(2)
 				cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
 				p.StrokePath(ring(cx, cy, rr), w, style.Palette.SurfaceHover)

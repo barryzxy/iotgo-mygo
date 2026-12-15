@@ -94,7 +94,7 @@ func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
 						case s.Kind == WindowSensor:
 							mark = "app-window"
 						}
-						tile(mark, style.Palette.Warning, t.Space(9), func() bool { return s.Open })
+						tileStill(mark, style.Palette.Warning, t.Space(9), s.Open)
 						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.25))).Children(func() {
 							ui.Text(s.Name).Style(style.FontSize(t.Rem(0.84)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {

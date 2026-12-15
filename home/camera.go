@@ -57,7 +57,7 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 			if frame == nil {
 				mark = "video-off"
 			}
-			tile(mark, s.Palette.Accent, t.Space(9), func() bool { return frame != nil })
+			tileStill(mark, s.Palette.Accent, t.Space(9), frame != nil)
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 				ui.Text(name).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if o.Room != "" {

@@ -421,7 +421,7 @@
 - **`home` 补上按文件守的 `quietIn(t, tt, file)`**，`data` 沿用已有的那一个。四条行为
   测试（`TestCardListSelectionFollows`、`TestVersionListWashFollows`、`TestThermostatInkFollowsTarget`、
   `TestAgentWelcomeChoiceFollows`）都是摘掉镜像即红：前两条数主题色像素与行底单色，后两条比
-  `Checked` 与弧上的 Danger 像素；四处修复都拿 `git stash` 摘一遍复现红，确认守卫不是只在纸面上生效。
+  `Checked` 与弧上的 Danger 像素；四处修复都拿 `git stash` 摘一遍复现红，确认守卫不是只在纸面上生效。后来按 chart 同样口径把本包的 `quietIn` 也换成了挂上 `settles` 的整包 `quiet`（29 个 Test 有 28 个走它，余下一个不建 tester），一铺就报出五站，全属「恒定目标」一类：`AirQuality` 的 `share`、`Humidity` 的 `share`、`Energy` 的 `h` 三个目标分别由 `aqi`、`percent`、`v / top` 这些装配期量一次定下，每帧在动的都是入场那条 `Keyframes`，故降成常量；另三处（`Camera`、`Sensors`、`HomeSummary`）的读数落在包内件 `tile` 的 115/118 行上——`tile` 本身没错，automation 与 scene 传的是真信号，补间得在，错在调用方传了常量闭包（`func() bool { return true }` 这种），而 `Camera` 的注释本就说清了帧按值传递、切换靠重挂，所以给 `tile` 补了一个装配期版本 `tileStill`（不造 `Animated`，脸色算法与 `tile` 的终值同式），三处改走它。报告只有件内部的行号、分不出是谁传的常量，所以报错文案带上类别（裸读宿主 / 恒定目标 / 越界写）——三类的修法不同。五站都拿 `git checkout` 摘一遍复现红。
 
 - **`project` / `mail` / `data` 各加一条按文件守的 `quietIn(t, tt, file)`**：这三个包里还有若干件
   没把宿主状态接进信号，整包的 `quiet` 一铺就会红成噪音，所以先只钉刚修好的那一处文件。

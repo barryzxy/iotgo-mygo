@@ -53,7 +53,7 @@ func HomeSummary(s HomeStatus, o HomeSummaryOptions) ui.Element {
 	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
-			tile("house", style.Palette.Accent, t.Space(11), func() bool { return true })
+			tileStill("house", style.Palette.Accent, t.Space(11), true)
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(s.Name).Style(style.FontSize(t.Rem(1)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.TextColor(ink)).Children(func() {

@@ -125,6 +125,25 @@ func tile[M ui.StringValue, C style.ColorValue](mark M, ink C, size float32, lit
 	})
 }
 
+// tileStill 是 tile 的装配期版本：图标、墨色、亮灭都在装配那一眼就定下了，
+// 读数里一个信号也没有，套补间只每帧多造一个初值即终值的 Animated。脸色算法与
+// tile 的终值同式，两件长得很一样。状态真要跟着宿主走的（automation 的 onSig、
+// scene 的 activeSig）仍得走 tile。
+func tileStill(mark string, ink style.Color, size float32, lit bool) ui.Element {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	on := unit(lit)
+	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(
+		style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius),
+	)
+	box.Style(style.Background(t.SurfaceHover.Mix(ink, 0.14*on)), style.TextColor(t.TextMuted.Mix(ink, on)))
+	return box.Children(func() {
+		ui.Icon(func() *ui.SVG { return icon.Must(mark) }).
+			Style(style.Width(size*0.5), style.Height(size*0.5), style.NoShrink(true)).
+			ContentTransition(ui.ContentTransition{})
+	})
+}
+
 // “仪表”是一个用墨水填充的条形图；“增长”提供一个入口动画。
 // share 接受 binding，运行中的倒计时会带动填充移动。
 func meter[S ui.FloatValue, C style.ColorValue](share S, ink C) ui.Element {

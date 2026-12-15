@@ -44,14 +44,16 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(3), t.Space(3), t.Space(4), t.Space(3))).Children(func() {
 			w, h := t.Space(48), t.Space(26)
 			gauge := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.NoShrink(true))
-			// grow 挂载时扫入仪表；share 停在读数。
+			// grow 是入场那条 Keyframes，每帧在绘图里现问，表由它带着从 0 扫到终值；
+			// 而 share 的目标由 percent 一次定下——它是件的位置参数，读数里一个信号
+			// 也没有，套 AnimateTo 只每帧白造一个初值即终值的 Animated。
 			grow := ui.Keyframes([]ui.Keyframe{
 				{At: 0, Value: 0},
 				{At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
 			})
-			share := ui.AnimateTo(func() float32 { return float32(percent / 100) }, ui.Smooth)
+			share := float32(percent / 100)
 			gauge.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-				k := grow.Get() * share.Get()
+				k := grow.Get() * share
 				sw := t.Space(2.5)
 				cx, cy := r.X+r.W/2, r.Y+r.H-sw/2
 				rr := min(r.W/2, r.H) - sw
