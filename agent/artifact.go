@@ -31,7 +31,7 @@ type ArtifactOptions struct {
 	Open string
 }
 
-// Artifact 是a card of a generated file with open。
+// Artifact 是一张生成文件的卡片，带打开按钮。
 func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (root, open ui.Element) {
 	c := ui.Current()
 	if name == "" || kind > Web {

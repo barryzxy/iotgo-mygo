@@ -13,12 +13,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ToolCallOptions 文案化states and the input heading。
+// ToolCallOptions 给各档状态与输入标题配文案。
 type ToolCallOptions struct {
 	Pending, Running, Done, Failed, Input string
 }
 
-// ToolCall 显示a tool name, arguments and status；it expands.。
+// ToolCall 显示工具名、参数与状态；可以展开。
 func ToolCall(name, args string, state func() StepState, open *bool, o ToolCallOptions) ui.Element {
 	c := ui.Current()
 	if name == "" || open == nil || state == nil || state() > StepFailed {

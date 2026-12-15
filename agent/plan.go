@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PlanStep 是one step of a Plan。
+// PlanStep 是计划里的一步。
 type PlanStep struct {
 	Title, Detail string
 	State         StepState
 }
 
-// PlanOptions 文案化done count。
+// PlanOptions 给完成数配文案。
 type PlanOptions struct {
 	Format string
 }

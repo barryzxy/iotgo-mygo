@@ -16,7 +16,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ContextFile 是one file attached to a prompt。
+// ContextFile 是随提问附上的一份文件。
 type ContextFile struct {
 	Name string
 	Size int64

@@ -14,12 +14,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Model 是one choice of a ModelPicker。
+// Model 是模型选择器里的一个选项。
 type Model struct {
 	Name, Description, Speed, Cost, Provider string
 }
 
-// ModelPicker 列出models with speed and cost tags。
+// ModelPicker 列出模型，带速度与花费标签。
 func ModelPicker(label string, models []Model, selected *int) ui.Element {
 	c := ui.Current()
 	if label == "" || len(models) == 0 || selected == nil || *selected < -1 || *selected >= len(models) {

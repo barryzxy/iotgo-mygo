@@ -19,7 +19,7 @@ type ThinkingOptions struct {
 	Format string
 }
 
-// Thinking 是a shimmering label with the elapsed time。
+// Thinking 是一枚会流光的标签，写着已经想了多久。
 func Thinking(since time.Time, o ThinkingOptions) ui.Element {
 	c := ui.Current()
 	if since.IsZero() {

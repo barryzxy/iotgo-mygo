@@ -20,7 +20,7 @@ type StreamCodeOptions struct {
 	Copy string
 }
 
-// StreamCode 是a code block filling as it streams。
+// StreamCode 是一段随流式一点点填满的代码块。
 func StreamCode(lang, code string, done func() bool, o StreamCodeOptions) (root, copy ui.Element) {
 	c := ui.Current()
 	if lang == "" || code == "" {

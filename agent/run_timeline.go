@@ -9,14 +9,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RunStep 是one step of a RunTimeline。
+// RunStep 是运行时间线上的一步。
 type RunStep struct {
 	Name     string
 	Duration time.Duration
 	State    StepState
 }
 
-// RunTimelineOptions 文案化summary。
+// RunTimelineOptions 给小结配文案。
 type RunTimelineOptions struct {
 	Format string
 }

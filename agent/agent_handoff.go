@@ -14,7 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AgentHandoff 是an arrow between two agents with a note。
+// AgentHandoff 是两个 agent 之间的一支箭头，带一句备注。
 func AgentHandoff(from, to, note string, at time.Time) ui.Element {
 	c := ui.Current()
 	if from == "" || to == "" || at.IsZero() {

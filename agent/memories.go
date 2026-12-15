@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Memory 是one remembered fact。
+// Memory 是记下的一条事实。
 type Memory struct {
 	Fact, Saved string
 }
@@ -23,7 +23,7 @@ type MemoriesOptions struct {
 	Count, Empty, Remove string
 }
 
-// Memories 列出remembered facts with delete。
+// Memories 列出记下的事实，每条可删。
 func Memories(label string, facts *[]Memory, o MemoriesOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || facts == nil {

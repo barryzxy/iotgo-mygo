@@ -13,7 +13,7 @@ type ContextMeterOptions struct {
 	Label, Tokens, Warning string
 }
 
-// ContextMeter 是a ring of context used; warns near full。
+// ContextMeter 是一圈已用的上下文；快满时告警。
 func ContextMeter(used func() int, limit int, o ContextMeterOptions) ui.Element {
 	c := ui.Current()
 	u := used()

@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SavedPrompt 是one prompt of a PromptLibrary。
+// SavedPrompt 是提示词库里存好的一条。
 type SavedPrompt struct {
 	Title, Body, Tag string
 }

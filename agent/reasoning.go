@@ -16,13 +16,13 @@ import (
 
 // ReasoningOptions tune a Reasoning panel.
 type ReasoningOptions struct {
-	// Took 是the thinking time; zero shows Title alone。
+	// Took 是想了多久；传零就只显 Title。
 	Took time.Duration
-	// Title 是the plain header; Format words it with Took。
+	// Title 是那行光秃秃的标题；Format 负责把 Took 措进去。
 	Title, Format string
 }
 
-// Reasoning 是a collapsible reasoning panel; height springs。
+// Reasoning 是一块可折叠的思考面板；高度走弹簧。
 func Reasoning(body string, open *bool, o ReasoningOptions) ui.Element {
 	c := ui.Current()
 	if body == "" || open == nil || o.Took < 0 {

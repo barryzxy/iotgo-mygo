@@ -12,12 +12,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Capability 是one thing an agent can do。
+// Capability 是这个 agent 会做的一件事。
 type Capability struct {
 	Icon, Title, Text string
 }
 
-// AgentWelcomeOptions 文案化subtitle。
+// AgentWelcomeOptions 给副标题配文案。
 type AgentWelcomeOptions struct {
 	Subtitle string
 }

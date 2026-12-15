@@ -1,4 +1,4 @@
-// Package agent 放prompt, run and answer components。
+// Package agent 收的是提问、运行与回答类的组件。
 package agent
 
 import (
@@ -128,7 +128,7 @@ func searchField(value *ui.Signal[string], placeholder string) ui.Element {
 	})
 }
 
-// StepState 是the state of a step or tool call。
+// StepState 是一个步骤或一次工具调用的状态。
 type StepState uint8
 
 // Step states.
@@ -139,7 +139,7 @@ const (
 	StepFailed
 )
 
-// Source 是a web page an answer cites。
+// Source 是回答引用到的一个网页。
 type Source struct {
 	Title, Host, URL, Snippet string
 }
@@ -150,7 +150,7 @@ func validSource(component string, s Source) {
 	}
 }
 
-// mark 绘制 a state: dashed, spinning, checked or crossed.。
+// mark 画出一个状态：虚线、旋转、对勾或叉。
 func mark(s StepState) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -170,7 +170,7 @@ func mark(s StepState) ui.Element {
 	})
 }
 
-// stateBadge 是a colored pill naming s。
+// stateBadge 是一枚染了色的胶囊，写着 s 的名字。
 func stateBadge(s StepState, pending, running, done, failed string) ui.Element {
 	text, v := pending, display.BadgeNeutral
 	switch s {
@@ -184,7 +184,7 @@ func stateBadge(s StepState, pending, running, done, failed string) ui.Element {
 	return display.Badge(text, display.BadgeOptions{Variant: v})
 }
 
-// tile 是a tinted rounded square holding an icon。
+// tile 是一块染了底色的圆角方格，中间放一枚图标。
 func tile(glyph string, ink style.Color, side float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -192,7 +192,7 @@ func tile(glyph string, ink style.Color, side float32) ui.Element {
 		Children(func() { ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)) })
 }
 
-// hostTile 是a site's first letter in a tinted square。
+// hostTile 把站点名的首字母放进一块染色方格。
 func hostTile(host string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -214,7 +214,7 @@ func meterInk(share float64) style.Color {
 	return style.Palette.Accent
 }
 
-// bar 是a thin track filled to share in ink。
+// bar 是一根细轨道，按 share 的比例填上墨色。
 func bar(key string, share float64, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -229,7 +229,7 @@ func bar(key string, share float64, ink style.Color) ui.Element {
 	}))
 }
 
-// round 是an icon button; the caller plays its cue。
+// round 是一颗圆形图标按钮；提示音归调用方放。
 func round(name, glyph string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -241,7 +241,7 @@ func round(name, glyph string) ui.Element {
 	})
 }
 
-// tag 是a small muted pill of text。
+// tag 是一枚小号的哑色文字胶囊。
 func tag(text string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

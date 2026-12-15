@@ -14,7 +14,7 @@ type TemperatureOptions struct {
 	Label, Precise, Balanced, Creative string
 }
 
-// Temperature 是a slider from Precise to Creative。
+// Temperature 是一根滑块，从 Precise 一路到 Creative。
 func Temperature(value *float64, o TemperatureOptions) ui.Element {
 	if value == nil || !(*value >= 0 && *value <= 1) {
 		panic("agent: Temperature needs a value from 0 to 1")

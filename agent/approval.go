@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Decision 是an Approval's outcome。
+// Decision 是一次审批的结果。
 type Decision uint8
 
 // Decisions.

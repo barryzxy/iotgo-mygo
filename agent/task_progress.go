@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TaskProgressOptions 文案化step count and the finish。
+// TaskProgressOptions 给步数与收尾配文案。
 type TaskProgressOptions struct {
 	Format, Finished string
 }

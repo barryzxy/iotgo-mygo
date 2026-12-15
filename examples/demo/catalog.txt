@@ -38,46 +38,46 @@ C	account	TwoFactor	code *string; resent *int; verified *bool; o TwoFactorOption
 C	account	Usage	resources []Resource; o UsageOptions	Usage shows usage meters by resource.	[]Resource
 C	account	VerifyBanner	email string; resent *int; o VerifyBannerOptions	VerifyBanner asks to verify an email with resend; cue Send.	string
 C	account	Welcome	slides []Slide; page *int; o WelcomeOptions	Welcome steps through slides, then shows done; cue Tap.	[]Slide
-C	agent	AgentAvatar	name string; image *ui.Bitmap; working func() bool	AgentAvatar 是an avatar whose ring pulses while working。	string
-C	agent	AgentBoard	label string; agents []BoardAgent; o AgentBoardOptions	AgentBoard 显示agents as cards in status columns；cards move.。	string
-C	agent	AgentHandoff	from string; to string; note string; at time.Time	AgentHandoff 是an arrow between two agents with a note。	string
+C	agent	AgentAvatar	name string; image *ui.Bitmap; working func() bool	AgentAvatar 是一张头像，干活时外圈会脉动。	string
+C	agent	AgentBoard	label string; agents []BoardAgent; o AgentBoardOptions	AgentBoard 把各个 agent 画成状态列里的卡片；卡片会挪位。	string
+C	agent	AgentHandoff	from string; to string; note string; at time.Time	AgentHandoff 是两个 agent 之间的一支箭头，带一句备注。	string
 C	agent	AgentStatus	state func() RunState; o AgentStatusOptions	AgentStatus shows a state dot and text.	func() RunState
 C	agent	AgentWelcome	greeting string; prompts []Suggestion; capabilities []Capability; chosen *int; o AgentWelcomeOptions	AgentWelcome greets with starter prompts and capabilities; rises in.	string
 C	agent	AnswerActions	text string; vote *int; o AnswerActionsOptions	AnswerActions are copy, retry, like and dislike.	string
 C	agent	Approval	tool string; action string; reason string; decision *Decision; o ApprovalOptions	Approval asks "allow this action?" with Allow and Deny.	string
-C	agent	Artifact	name string; kind ArtifactKind; meta string; o ArtifactOptions	Artifact 是a card of a generated file with open。	string
+C	agent	Artifact	name string; kind ArtifactKind; meta string; o ArtifactOptions	Artifact 是一张生成文件的卡片，带打开按钮。	string
 C	agent	Branches	current *int; total int; o BranchesOptions	Branches switches between answers with a position.	*int
-C	agent	Citation	n int; src Source	Citation 是a numbered chip opening a source。	int
+C	agent	Citation	n int; src Source	Citation 是一枚带编号的 chip，点开就是出处。	int
 C	agent	ContextFiles	label string; files *[]ContextFile; o ContextFilesOptions	ContextFiles shows attached files as chips with remove.	string
-C	agent	ContextMeter	used func() int; limit int; o ContextMeterOptions	ContextMeter 是a ring of context used; warns near full。	func() int
-C	agent	CostMeter	amount float64; budget float64; currency string; o CostMeterOptions	CostMeter 显示spend against a budget；digits roll.。	float64
+C	agent	ContextMeter	used func() int; limit int; o ContextMeterOptions	ContextMeter 是一圈已用的上下文；快满时告警。	func() int
+C	agent	CostMeter	amount float64; budget float64; currency string; o CostMeterOptions	CostMeter 对着预算显示已花掉多少；数字会滚动。	float64
 C	agent	EvalScore	label string; checks []EvalCheck; o EvalScoreOptions	EvalScore shows scores per check with pass marks.	string
-C	agent	ImageGenerating	prompt string; progress func() float64	ImageGenerating 是a sheen placeholder with a percent。	string
-C	agent	Memories	label string; facts *[]Memory; o MemoriesOptions	Memories 列出remembered facts with delete。	string
-C	agent	ModelPicker	label string; models []Model; selected *int	ModelPicker 列出models with speed and cost tags。	string
+C	agent	ImageGenerating	prompt string; progress func() float64	ImageGenerating 是一张带流光与百分比的占位图。	string
+C	agent	Memories	label string; facts *[]Memory; o MemoriesOptions	Memories 列出记下的事实，每条可删。	string
+C	agent	ModelPicker	label string; models []Model; selected *int	ModelPicker 列出模型，带速度与花费标签。	string
 C	agent	Plan	label string; steps []PlanStep; o PlanOptions	Plan shows steps with pending, running and done marks.	string
-C	agent	PromptBox	draft *string; model string; onSend func(text string); o PromptBoxOptions	PromptBox 是a large prompt input with model and attach。	*string
+C	agent	PromptBox	draft *string; model string; onSend func(text string); o PromptBoxOptions	PromptBox 是一个大号输入框，带模型选择与附件。	*string
 C	agent	PromptHistory	entries []string; at *int; o PromptHistoryOptions	PromptHistory recalls earlier prompts with Up and Down; cue Tick.	[]string
 C	agent	PromptLibrary	label string; prompts []SavedPrompt; query *string; chosen *int; o PromptLibraryOptions	PromptLibrary searches saved prompts; a click selects one.	string
 C	agent	ProposedDiff	path string; diff string; decision *Decision; o ProposedDiffOptions	ProposedDiff shows a diff with Apply and Reject.	string
 C	agent	RateAnswer	rating *int; reasons []string; reason *int; sent *bool; o RateAnswerOptions	RateAnswer takes a thumb, then a reason, then sends.	*int
-C	agent	Reasoning	body string; open *bool; o ReasoningOptions	Reasoning 是a collapsible reasoning panel; height springs。	string
+C	agent	Reasoning	body string; open *bool; o ReasoningOptions	Reasoning 是一块可折叠的思考面板；高度走弹簧。	string
 C	agent	RunTimeline	label string; steps []RunStep; o RunTimelineOptions	RunTimeline shows steps of a run as growing waterfall bars.	string
-C	agent	SearchSteps	label string; steps []SearchStep	SearchSteps 显示search phases；the running one spins.。	string
-C	agent	SlashCommands	label string; commands []Command; query *string; chosen *string; o SlashCommandsOptions	SlashCommands 列出the commands matching a "/" prompt。	string
-C	agent	SourceCard	n int; src Source	SourceCard 显示a title, host and snippet；lifts on hover.。	int
-C	agent	StopButton	running func() bool; o StopButtonOptions	StopButton 是a square stop that pulses while running。	func() bool
-C	agent	StreamCode	lang string; code string; done func() bool; o StreamCodeOptions	StreamCode 是a code block filling as it streams。	string
+C	agent	SearchSteps	label string; steps []SearchStep	SearchSteps 列出搜索的几段；正在跑的那段转圈。	string
+C	agent	SlashCommands	label string; commands []Command; query *string; chosen *string; o SlashCommandsOptions	SlashCommands 列出与「/」开头的输入相匹配的命令。	string
+C	agent	SourceCard	n int; src Source	SourceCard 显示标题、站点与摘要；悬停时抬起。	int
+C	agent	StopButton	running func() bool; o StopButtonOptions	StopButton 是一颗方形停止键，运行中会脉动。	func() bool
+C	agent	StreamCode	lang string; code string; done func() bool; o StreamCodeOptions	StreamCode 是一段随流式一点点填满的代码块。	string
 C	agent	StreamText	text string; done bool	StreamText shows text token by token with a caret.	string
 C	agent	Suggestions	label string; prompts []Suggestion; draft *string	Suggestions are prompt chips; a tap fills the box.	string
-C	agent	SystemPrompt	label string; text *string; o SystemPromptOptions	SystemPrompt 是an editor with a token count。	string
+C	agent	SystemPrompt	label string; text *string; o SystemPromptOptions	SystemPrompt 是一个带 token 计数的编辑器。	string
 C	agent	TaskProgress	label string; steps []string; current func() int; o TaskProgressOptions	TaskProgress shows the current step and a filling bar.	string
-C	agent	Temperature	value *float64; o TemperatureOptions	Temperature 是a slider from Precise to Creative。	*float64
-C	agent	Thinking	since time.Time; o ThinkingOptions	Thinking 是a shimmering label with the elapsed time。	time.Time
-C	agent	TokenCount	used func() int; limit int; o TokenCountOptions	TokenCount 显示tokens used of a limit；digits roll.。	func() int
-C	agent	ToolCall	name string; args string; state func() StepState; open *bool; o ToolCallOptions	ToolCall 显示a tool name, arguments and status；it expands.。	string
-C	agent	ToolResult	name string; body string; open *bool; o ToolResultOptions	ToolResult 是a collapsible result body with copy。	string
-C	agent	VoiceOrb	level func() float64; o VoiceOrbOptions	VoiceOrb 是an orb whose size follows a level。	func() float64
+C	agent	Temperature	value *float64; o TemperatureOptions	Temperature 是一根滑块，从 Precise 一路到 Creative。	*float64
+C	agent	Thinking	since time.Time; o ThinkingOptions	Thinking 是一枚会流光的标签，写着已经想了多久。	time.Time
+C	agent	TokenCount	used func() int; limit int; o TokenCountOptions	TokenCount 显示上限里已用掉多少 token；数字会滚动。	func() int
+C	agent	ToolCall	name string; args string; state func() StepState; open *bool; o ToolCallOptions	ToolCall 显示工具名、参数与状态；可以展开。	string
+C	agent	ToolResult	name string; body string; open *bool; o ToolResultOptions	ToolResult 是一块可折叠的结果正文，带复制。	string
+C	agent	VoiceOrb	level func() float64; o VoiceOrbOptions	VoiceOrb 是一颗光球，大小跟着音量走。	func() float64
 C	appkit	ActionButton	b *hotkey.Bindings; id string; o ActionButtonOptions	ActionButton 画一个表驱动的动作按钮：标签、键串、禁用态、点击要做的事，	*hotkey.Bindings
 C	appkit	Hotkey	keys string; p HotkeyOptions	Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。	string
 C	appkit	HotkeyInput	value *string; p HotkeyInputOptions	HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。	*string
@@ -2562,7 +2562,7 @@ T	agent	PromptHistoryOptions	Label, Older, Newer, Format string
 T	agent	PromptLibraryOptions	Placeholder, Empty string		
 T	agent	ProposedDiffOptions	Apply, Reject, Applied, Rejected string		
 T	agent	RateAnswerOptions	Question, Like, Dislike, Send, Thanks string		
-T	agent	ReasoningOptions	Took time.Duration (Took 是the thinking time; zero shows Title alone。); Title, Format string (Title 是the plain header; Format words it with Took。)		
+T	agent	ReasoningOptions	Took time.Duration (Took 是想了多久；传零就只显 Title。); Title, Format string (Title 是那行光秃秃的标题；Format 负责把 Took 措进去。)		
 T	agent	RunState	uint8		
 T	agent	RunStep	Name string; Duration time.Duration; State StepState		
 T	agent	RunTimelineOptions	Format string		

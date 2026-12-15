@@ -18,7 +18,7 @@ type PromptBoxOptions struct {
 	Placeholder, Attach, Send, Hint string
 }
 
-// PromptBox 是a large prompt input with model and attach。
+// PromptBox 是一个大号输入框，带模型选择与附件。
 func PromptBox(draft *string, model string, onSend func(text string), o PromptBoxOptions) (root, send, attach ui.Element) {
 	c := ui.Current()
 	if draft == nil || model == "" || onSend == nil {

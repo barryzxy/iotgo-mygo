@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Suggestion 是one prompt chip。
+// Suggestion 是一条提示词 chip。
 type Suggestion struct {
 	Text, Icon string
 }

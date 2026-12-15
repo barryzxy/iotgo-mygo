@@ -15,12 +15,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ToolResultOptions 文案化line count and copy。
+// ToolResultOptions 给行数与复制配文案。
 type ToolResultOptions struct {
 	Lines, Copy string
 }
 
-// ToolResult 是a collapsible result body with copy。
+// ToolResult 是一块可折叠的结果正文，带复制。
 func ToolResult(name, body string, open *bool, o ToolResultOptions) (root, copy ui.Element) {
 	c := ui.Current()
 	if name == "" || body == "" || open == nil {

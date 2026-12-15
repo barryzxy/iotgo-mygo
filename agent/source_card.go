@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SourceCard 显示a title, host and snippet；lifts on hover.。
+// SourceCard 显示标题、站点与摘要；悬停时抬起。
 func SourceCard(n int, src Source) ui.Element {
 	c := ui.Current()
 	if n < 1 {

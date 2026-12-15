@@ -15,7 +15,7 @@ type SystemPromptOptions struct {
 	Placeholder, Tokens, Hint string
 }
 
-// SystemPrompt 是an editor with a token count。
+// SystemPrompt 是一个带 token 计数的编辑器。
 func SystemPrompt(label string, text *string, o SystemPromptOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || text == nil {

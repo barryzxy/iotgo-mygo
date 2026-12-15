@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BranchesOptions 文案化position and buttons。
+// BranchesOptions 给位次与按钮配文案。
 type BranchesOptions struct {
 	Format      string
 	Back, Forth string

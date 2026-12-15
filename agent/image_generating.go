@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ImageGenerating 是a sheen placeholder with a percent。
+// ImageGenerating 是一张带流光与百分比的占位图。
 func ImageGenerating(prompt string, progress func() float64) ui.Element {
 	c := ui.Current()
 	p0 := progress()
