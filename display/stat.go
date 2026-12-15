@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Stat 是a muted label over a rolling value。
+// Stat 是一行哑色文字压着一个会滚动的数值。
 func Stat(label string, value func() float64) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

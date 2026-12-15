@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Presence 是a status dot and caller's label。
+// Presence 是一枚状态圆点加调用方给的文字。
 func Presence(status func() PresenceStatus, label func() string) ui.Element {
 	c := ui.Current()
 	st, text := status(), label()

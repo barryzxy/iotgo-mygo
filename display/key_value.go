@@ -6,10 +6,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// KeyValuePair 是one key and value row。
+// KeyValuePair 是一行键与值。
 type KeyValuePair struct{ Key, Value string }
 
-// KeyValue 是one key and value pair; value cross-fades。
+// KeyValue 是一对键与值；值交叉淡入。
 func KeyValue(key string, value func() string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Figure 是an image with a caption fading in。
+// Figure 是一张带图注的图，会淡入。
 func Figure(image *ui.Bitmap, caption string) ui.Element {
 	c := ui.Current()
 	if image == nil {

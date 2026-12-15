@@ -14,7 +14,7 @@ type TagOptions struct {
 	Icon string
 }
 
-// Tag 是a rounded label fading in。
+// Tag 是一枚圆角标签，会淡入。
 func Tag(text string, o TagOptions) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

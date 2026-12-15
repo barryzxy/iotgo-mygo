@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Logo 是a mark and wordmark; the mark turns in。
+// Logo 是图符加字标；图符会转进来。
 func Logo(mark, wordmark string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

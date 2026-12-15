@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ChecklistItem 是one read-only checked row。
+// ChecklistItem 是一行只读的勾选项。
 type ChecklistItem struct {
 	Label string
 	Done  bool

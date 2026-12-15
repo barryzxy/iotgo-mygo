@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WeatherCondition 是the condition a Weather shows。
+// WeatherCondition 是 Weather 要显示的那种天气。
 type WeatherCondition int
 
 // Weather conditions.
@@ -18,7 +18,7 @@ const (
 	WeatherSnowy
 )
 
-// Weather 是a condition icon and temperature。
+// Weather 是一枚天气图标加温度。
 func Weather(condition func() WeatherCondition, temperature func() float64, unit string) ui.Element {
 	c := ui.Current()
 	ui.Effect(func() {

@@ -591,61 +591,61 @@ C	devtools	Tables	tables []Table; selected *string; o TablesOptions	Tables lists
 C	devtools	Traces	spans []Span; selected *string; o TracesOptions	Traces is a span waterfall that picks spans; cue Select.	[]Span
 C	devtools	Webhooks	deliveries []Delivery; retry *string; o WebhooksOptions	Webhooks lists deliveries; Retry sets retry; cue Send.	[]Delivery
 C	diagram	Mermaid	source string; o MermaidOptions	Mermaid 绘制 Mermaid source in theme colors, shrunk to fit.。	string
-C	display	AccentCard	content func()	AccentCard 是a card with an accent border growing in。	func()
+C	display	AccentCard	content func()	AccentCard 是一张带强调色边框、会生长进来的卡片。	func()
 C	display	Achievement	name string; iconName string; unlocked func() bool	Achievement shows an icon, name and unlock shine.	string
 C	display	Activity	actor string; action string; object string; when string	Activity shows actor, action, object and time fading in.	string
-C	display	Avatar	name string; image *ui.Bitmap	Avatar 是an image or initials in a circle。	string
+C	display	Avatar	name string; image *ui.Bitmap	Avatar 是一个圆形的图片或首字母。	string
 C	display	AvatarGroup	names []string; o AvatarGroupOptions	AvatarGroup overlaps avatars and spreads them on hover.	[]string
 C	display	AvatarStatus	name string; image *ui.Bitmap; status PresenceStatus	AvatarStatus adds an animated presence dot to an avatar.	string
-C	display	Badge	text string; o BadgeOptions	Badge 是a small semantic pill popping in。	string
+C	display	Badge	text string; o BadgeOptions	Badge 是一枚小号的语义胶囊，会弹进来。	string
 C	display	Checklist	items []ChecklistItem	Checklist fades rows in and grows their checks.	[]ChecklistItem
-C	display	Chip	label string; avatar *ui.Bitmap	Chip 是an avatar and text pill lifting on hover。	string
+C	display	Chip	label string; avatar *ui.Bitmap	Chip 是一枚带头像与文字的胶囊，悬停时抬起。	string
 C	display	Comparison	before func() float64; after func() float64	Comparison shows before and after values with an arrow.	func() float64
 C	display	CountBadge	count func() int; content func()	CountBadge shows a rolling count over a child's corner.	func() int
-C	display	CountdownTo	target time.Time	CountdownTo 是days, hours, minutes and seconds to a time。	time.Time
-C	display	Counter	target func() int	Counter 是a big number counting toward its target。	func() int
-C	display	Delta	value func() float64	Delta 是a signed change colored up or down。	func() float64
+C	display	CountdownTo	target time.Time	CountdownTo 是距某个时刻还剩的天、时、分、秒。	time.Time
+C	display	Counter	target func() int	Counter 是一个大号数字，会数到它的目标值。	func() int
+C	display	Delta	value func() float64	Delta 是一个带符号的增减，按涨跌染色。	func() float64
 C	display	DescriptionList	items []KeyValuePair	DescriptionList fades in key and value rows with dividers.	[]KeyValuePair
 C	display	DotBadge	o DotBadgeOptions; content func()	DotBadge pops a dot over a child's corner.	DotBadgeOptions
-C	display	Feature	iconName string; title string; text string	Feature 是an icon box, title and text rising in。	string
-C	display	Figure	image *ui.Bitmap; caption string	Figure 是an image with a caption fading in。	*ui.Bitmap
+C	display	Feature	iconName string; title string; text string	Feature 是一格图标盒配标题与说明，会升进来。	string
+C	display	Figure	image *ui.Bitmap; caption string	Figure 是一张带图注的图，会淡入。	*ui.Bitmap
 C	display	IDCard	name string; image *ui.Bitmap; fields []KeyValuePair	IDCard pairs an avatar and name with field rows.	string
-C	display	IconBox	name string; o IconBoxOptions	IconBox 是an icon in a tinted rounded square。	string
+C	display	IconBox	name string; o IconBoxOptions	IconBox 是一枚图标，放在染色的圆角方格里。	string
 C	display	IconView	name string; o IconViewOptions	IconView shows a Lucide icon with swapping content.	string
 C	display	Indicator	color s.Color	Indicator 是一颗带颜色的圆点，颜色变化时补间过去。	s.Color
-C	display	InfoCard	title string; body string; footer func()	InfoCard 是a card with title, body and footer slots。	string
+C	display	InfoCard	title string; body string; footer func()	InfoCard 是一张带标题、正文与页脚三个槽的卡片。	string
 C	display	KPI	label string; value float64; delta float64	KPI pairs a big number with a sliding trend arrow.	string
-C	display	KeyValue	key string; value func() string	KeyValue 是one key and value pair; value cross-fades。	string
+C	display	KeyValue	key string; value func() string	KeyValue 是一对键与值；值交叉淡入。	string
 C	display	Legend	items []LegendItem	Legend fades in swatches with labels.	[]LegendItem
 C	display	Level	level int; progress func() float64; o LevelOptions	Level pairs a level number with a progress bar.	int
-C	display	ListItem	title string; subtitle string; o ListItemOptions; trailing func()	ListItem 是an icon, text and trailing slot row。	string
-C	display	LiveClock		LiveClock 是the current time with seconds ticking。	
-C	display	Locale	label func() string	Locale 是a language pill cross-fading on change。	func() string
-C	display	Logo	mark string; wordmark string	Logo 是a mark and wordmark; the mark turns in。	string
-C	display	MediaCard	title string; body string; image *ui.Bitmap	MediaCard 是a card whose top image zooms on hover。	string
-C	display	Metric	value func() float64; unit string	Metric 是a rolling value with a caller's unit。	func() float64
+C	display	ListItem	title string; subtitle string; o ListItemOptions; trailing func()	ListItem 是一行图标、文字与尾部槽。	string
+C	display	LiveClock		LiveClock 是当前时间，秒在走。	
+C	display	Locale	label func() string	Locale 是一枚语言胶囊，换语言时交叉淡入。	func() string
+C	display	Logo	mark string; wordmark string	Logo 是图符加字标；图符会转进来。	string
+C	display	MediaCard	title string; body string; image *ui.Bitmap	MediaCard 是一张卡片，顶部的图悬停时放大。	string
+C	display	Metric	value func() float64; unit string	Metric 是一个会滚动的数值，单位由调用方给。	func() float64
 C	display	OrSeparator	label string	OrSeparator puts a label between two growing lines.	string
-C	display	Persona	name string; role string; image *ui.Bitmap	Persona 是an avatar, name and role fading in。	string
-C	display	Picture	image *ui.Bitmap; o PictureOptions	Picture 是a rounded fading image with Fit。	*ui.Bitmap
-C	display	Placeholder	label string; w float32; h float32	Placeholder 是a dashed box whose dash color animates。	string
-C	display	Presence	status func() PresenceStatus; label func() string	Presence 是a status dot and caller's label。	func() PresenceStatus
+C	display	Persona	name string; role string; image *ui.Bitmap	Persona 是头像、姓名与职务，会淡入。	string
+C	display	Picture	image *ui.Bitmap; o PictureOptions	Picture 是一张圆角图片，按 Fit 摆放并淡入。	*ui.Bitmap
+C	display	Placeholder	label string; w float32; h float32	Placeholder 是一个虚线框，虚线的颜色会动。	string
+C	display	Presence	status func() PresenceStatus; label func() string	Presence 是一枚状态圆点加调用方给的文字。	func() PresenceStatus
 C	display	Price	current func() float64; old func() float64; currency string	Price shows a current price and an old struck price.	func() float64
-C	display	RemovableTag	text string; visible func() bool; onRemove func()	RemovableTag 是a tag whose cross collapses it out。	string
+C	display	RemovableTag	text string; visible func() bool; onRemove func()	RemovableTag 是一枚标签，点叉号就把它收掉。	string
 C	display	Ribbon	label string; content func()	Ribbon slides a corner label over its content.	string
-C	display	Score	value func() float64; o ScoreOptions	Score 绘制 a number ring to its value.。	func() float64
-C	display	Stars	rating float64; o StarsOptions	Stars 是a read-only rating with halves and staggered fills。	float64
-C	display	Stat	label string; value func() float64	Stat 是a muted label over a rolling value。	string
+C	display	Score	value func() float64; o ScoreOptions	Score 画一圈数字环，指到它的数值。	func() float64
+C	display	Stars	rating float64; o StarsOptions	Stars 是一个只读评分，认半星，逐颗错开填。	float64
+C	display	Stat	label string; value func() float64	Stat 是一行哑色文字压着一个会滚动的数值。	string
 C	display	StatCard	label string; value func() float64; delta float64	StatCard pairs a rolling value with a delta.	string
-C	display	StatusBadge	text string; live func() bool	StatusBadge 是a pill with a status dot and text。	string
+C	display	StatusBadge	text string; live func() bool	StatusBadge 是一枚带状态圆点与文字的胶囊。	string
 C	display	StepList	steps []string; current int	StepList shows done, current and next steps read-only.	[]string
-C	display	Streak	days func() int	Streak 是a flickering flame beside a rolling day count。	func() int
-C	display	Swatch	color s.Color	Swatch 是a color sample with its hex value。	s.Color
-C	display	Tag	text string; o TagOptions	Tag 是a rounded label fading in。	string
-C	display	Thumbnail	image *ui.Bitmap; iconName string	Thumbnail 是a small image with an icon fallback。	*ui.Bitmap
+C	display	Streak	days func() int	Streak 是一簇闪动的火苗，挨着一个会滚动的天数。	func() int
+C	display	Swatch	color s.Color	Swatch 是一块色样，带着它的十六进制值。	s.Color
+C	display	Tag	text string; o TagOptions	Tag 是一枚圆角标签，会淡入。	string
+C	display	Thumbnail	image *ui.Bitmap; iconName string	Thumbnail 是一张小图，取不到图时退成一枚图标。	*ui.Bitmap
 C	display	Timeline	events []string	Timeline staggers vertical events with dots and a line.	[]string
-C	display	Version	version func() string	Version 是a version pill cross-fading on change。	func() string
+C	display	Version	version func() string	Version 是一枚版本胶囊，换版本时交叉淡入。	func() string
 C	display	Watermark	text string; content func()	Watermark tiles faint text over its content.	string
-C	display	Weather	condition func() WeatherCondition; temperature func() float64; unit string	Weather 是a condition icon and temperature。	func() WeatherCondition
+C	display	Weather	condition func() WeatherCondition; temperature func() float64; unit string	Weather 是一枚天气图标加温度。	func() WeatherCondition
 C	feedback	Alert	tone Tone; title string; body string	Alert is a tinted message box that slides in.	Tone
 C	feedback	AnnouncementBar	messages []string; o AnnouncementBarOptions	AnnouncementBar slides messages up in turn.	[]string
 C	feedback	Attention	on func() bool; content func()	Attention pulses a ring around its content while on.	func() bool
@@ -3158,21 +3158,21 @@ T	devtools	TablesOptions	Title, Empty, Row, Rows string
 T	devtools	TracesOptions	Title string		
 T	devtools	WebhooksOptions	Title, Retry, Again, Attempt, Attempts, Timeout, Failing, Delivered string		
 T	diagram	MermaidOptions	Label string (Label names the diagram; empty takes the source's title.); Failed string (Failed heads the error box; empty is English.)		
-T	display	AvatarGroupOptions	Max int (Max 是how many avatars show before "+N"。)		
-T	display	BadgeOptions	Variant BadgeVariant (Variant chooses the badge color.); Icon string (Icon 是a kebab icon name before the text。)		
+T	display	AvatarGroupOptions	Max int (Max 是排到几个头像之后改显示「+N」。)		
+T	display	BadgeOptions	Variant BadgeVariant (Variant chooses the badge color.); Icon string (Icon 是文字前那枚图标的 kebab 名。)		
 T	display	BadgeVariant	int		
 T	display	ChecklistItem	Label string; Done bool		
-T	display	DotBadgeOptions	Color s.Color (Color 是the dot color; zero is Accent。)		
+T	display	DotBadgeOptions	Color s.Color (Color 是圆点的颜色，零值取 Accent。)		
 T	display	IconBoxOptions	Color s.Color (Color tints the box and icon; zero is Accent.)		
-T	display	IconViewOptions	Size float32 (Size 是the icon's edge in DIPs; zero is 16。)		
+T	display	IconViewOptions	Size float32 (Size 是图标的边长（DIP），零值取 16。)		
 T	display	KeyValuePair	Key, Value string		
 T	display	LegendItem	Label string; Color s.Color		
 T	display	LevelOptions	Label string (Label precedes the level number.)		
 T	display	ListItemOptions	Icon string (Icon leads the row; Clickable gives it a tap cue.); Clickable bool		
-T	display	PictureOptions	Fit ui.Fit (Fit 是Contain, Cover or FillBox。)		
+T	display	PictureOptions	Fit ui.Fit (Fit 是 Contain、Cover 或 FillBox 三选一。)		
 T	display	PresenceStatus	int		
-T	display	ScoreOptions	Max float64 (Max 是the full ring; zero is 100。)		
-T	display	StarsOptions	Max int (Max 是the rating scale; zero is five。)		
+T	display	ScoreOptions	Max float64 (Max 是整环对应的分值，零值取 100。)		
+T	display	StarsOptions	Max int (Max 是评分的满档，零值取五。)		
 T	display	TagOptions	Icon string (Icon names an optional leading Lucide icon.)		
 T	display	WeatherCondition	int		
 T	feedback	AnnouncementBarOptions	Every time.Duration (Every is how long each message shows; 4 s.)		

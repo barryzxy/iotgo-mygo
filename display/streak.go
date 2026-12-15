@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Streak 是a flickering flame beside a rolling day count。
+// Streak 是一簇闪动的火苗，挨着一个会滚动的天数。
 func Streak(days func() int) ui.Element {
 	c := ui.Current()
 	if days() < 0 {

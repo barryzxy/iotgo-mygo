@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BadgeVariant 是a Badge's semantic color。
+// BadgeVariant 是一枚 Badge 的语义色。
 type BadgeVariant int
 
 // Badge variants.
@@ -24,11 +24,11 @@ const (
 type BadgeOptions struct {
 	// Variant chooses the badge color.
 	Variant BadgeVariant
-	// Icon 是a kebab icon name before the text。
+	// Icon 是文字前那枚图标的 kebab 名。
 	Icon string
 }
 
-// Badge 是a small semantic pill popping in。
+// Badge 是一枚小号的语义胶囊，会弹进来。
 func Badge(text string, o BadgeOptions) ui.Element {
 	c := ui.Current()
 	if o.Variant < BadgeNeutral || o.Variant > BadgeDanger {

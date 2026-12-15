@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CountdownTo 是days, hours, minutes and seconds to a time。
+// CountdownTo 是距某个时刻还剩的天、时、分、秒。
 func CountdownTo(target time.Time) ui.Element {
 	c := ui.Current()
 	// 计时器自己维护的状态：初拍就在装配期跑一次，写上走 OwnedWrite 报备。

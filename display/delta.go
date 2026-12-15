@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Delta 是a signed change colored up or down。
+// Delta 是一个带符号的增减，按涨跌染色。
 func Delta(value func() float64) ui.Element {
 	return kit.Numeric(func() string {
 		v := value()

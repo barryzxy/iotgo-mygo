@@ -13,7 +13,7 @@ type IconBoxOptions struct {
 	Color s.Color
 }
 
-// IconBox 是an icon in a tinted rounded square。
+// IconBox 是一枚图标，放在染色的圆角方格里。
 func IconBox(name string, o IconBoxOptions) ui.Element {
 	c := ui.Current()
 	if o.Color.A == 0 {

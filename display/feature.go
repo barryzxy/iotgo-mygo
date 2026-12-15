@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Feature 是an icon box, title and text rising in。
+// Feature 是一格图标盒配标题与说明，会升进来。
 func Feature(iconName, title, text string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Placeholder 是a dashed box whose dash color animates。
+// Placeholder 是一个虚线框，虚线的颜色会动。
 func Placeholder(label string, w, h float32) ui.Element {
 	c := ui.Current()
 	if !finite(float64(w)) || !finite(float64(h)) || w <= 0 || h <= 0 {

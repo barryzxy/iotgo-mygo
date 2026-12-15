@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MediaCard 是a card whose top image zooms on hover。
+// MediaCard 是一张卡片，顶部的图悬停时放大。
 func MediaCard(title, body string, image *ui.Bitmap) ui.Element {
 	c := ui.Current()
 	if image == nil {

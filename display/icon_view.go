@@ -9,7 +9,7 @@ import (
 
 // IconViewOptions tune an IconView.
 type IconViewOptions struct {
-	// Size 是the icon's edge in DIPs; zero is 16。
+	// Size 是图标的边长（DIP），零值取 16。
 	Size float32
 }
 

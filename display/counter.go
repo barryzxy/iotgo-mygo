@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Counter 是a big number counting toward its target。
+// Counter 是一个大号数字，会数到它的目标值。
 func Counter(target func() int) ui.Element {
 	c := ui.Current()
 	if target() < 0 {

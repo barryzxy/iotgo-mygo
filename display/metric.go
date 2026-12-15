@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Metric 是a rolling value with a caller's unit。
+// Metric 是一个会滚动的数值，单位由调用方给。
 func Metric(value func() float64, unit string) ui.Element {
 	if unit == "" {
 		panic("display: Metric needs a unit")

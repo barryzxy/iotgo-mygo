@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Chip 是an avatar and text pill lifting on hover。
+// Chip 是一枚带头像与文字的胶囊，悬停时抬起。
 func Chip(label string, avatar *ui.Bitmap) ui.Element {
 	c := ui.Current()
 	if avatar == nil {
