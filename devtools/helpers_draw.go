@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// spark 是line through values scaled into r。
+// spark 是把 values 缩放进 r 之后连成的一条折线。
 func spark(r ui.Rect, values []float64, lo, hi float64) *ui.Path {
 	var p ui.Path
 	span := hi - lo
@@ -29,7 +29,7 @@ func spark(r ui.Rect, values []float64, lo, hi float64) *ui.Path {
 	return &p
 }
 
-// ring 是circle path starting at the top, clockwise。
+// ring 是一个圆路径，从正上方起笔顺时针绕。
 func ring(cx, cy, r float32) *ui.Path {
 	const k = 0.5522847498
 	var p ui.Path
@@ -41,7 +41,7 @@ func ring(cx, cy, r float32) *ui.Path {
 	return p.Close()
 }
 
-// countdown 是 整 秒 左, ticking 一次 秒 as it 运行 out.
+// countdown 是还剩的整秒数，走完之前每秒推进一次。
 func countdown(until time.Time) *ui.Signal[int64] {
 	c := ui.Current()
 	// 计时器自己维护的状态：Effect 的首轮在装配期就跑，写上走 OwnedWrite 报备。
@@ -75,7 +75,7 @@ func countdown(until time.Time) *ui.Signal[int64] {
 	return sig
 }
 
-// 左 是 整 秒 从 now 到 until, 从不 negative.
+// left 是从 now 到 until 的整秒数，不会为负。
 func left(now, until time.Time) int64 {
 	// Unix 秒：Sub 在 292 年之后会饱和。
 	secs := until.Unix() - now.Unix()
@@ -85,7 +85,7 @@ func left(now, until time.Time) int64 {
 	return max(0, secs)
 }
 
-// span 格式化 秒 as its two largest units.
+// span 把秒数写成它最大的两个单位。
 func span(secs int64) string {
 	switch {
 	case secs >= 86400:
@@ -98,7 +98,7 @@ func span(secs int64) string {
 	return fmt.Sprintf("%ds", secs)
 }
 
-// bounds 是least and greatest of values。
+// bounds 是 values 里的最小值与最大值。
 func bounds(component string, values []float64) (lo, hi float64) {
 	if len(values) == 0 {
 		panic(fmt.Sprintf("devtools: %s needs values", component))

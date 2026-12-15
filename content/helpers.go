@@ -50,7 +50,7 @@ func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) 
 	})
 }
 
-// ptrValue 把宿主的 *T 镜像进信号，信号一动就写回宿主：点击归组件管，字段归宿主管。
+// ptrValue 把宿主的 *T 镜像进信号，信号一动就写回宿主：组件管点击，宿主管字段。
 // 应用自己写进字段的那一份由 watchBack 读回来，赶在首帧落定之前。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {

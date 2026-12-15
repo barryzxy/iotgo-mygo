@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Stage 是deploy environment。
+// Stage 是部署到哪一套环境。
 type Stage int
 
 const (
@@ -29,7 +29,7 @@ func validStage(component string, s Stage) {
 	}
 }
 
-// StepState 是 在 pipeline step stands.
+// StepState 是流水线的一步走到了哪。
 type StepState int
 
 const (
@@ -39,7 +39,7 @@ const (
 	StepFailed
 )
 
-// stepMark 是step's icon; running spins。
+// stepMark 是这一步的图标；正在跑的那颗会转圈。
 func stepMark(st StepState) {
 	switch st {
 	case StepRunning:
@@ -63,7 +63,7 @@ func dot() {
 	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
-// HealthState 是 how service 或 endpoint 是 doing.
+// HealthState 是一个服务或端点的情形。
 type HealthState int
 
 const (
@@ -82,7 +82,7 @@ func validHealth(component, label string, h HealthState) {
 	}
 }
 
-// Level 是log level。
+// Level 是日志级别。
 type Level int
 
 const (
@@ -92,7 +92,7 @@ const (
 	LevelError
 )
 
-// 说明：levelInk colors level.
+// levelInk 给级别挑墨色。
 func levelInk(t *ui.Theme, l Level) style.Color {
 	return [...]style.Color{t.TextMuted, t.Accent, t.Warning, t.Danger}[l]
 }
@@ -103,7 +103,7 @@ func validLevel(component string, l Level) {
 	}
 }
 
-// 说明：statusInk colors HTTP status.
+// statusInk 给 HTTP 状态码挑墨色。
 func statusInk(t *ui.Theme, code int) style.Color {
 	switch {
 	case code >= 500:
@@ -116,7 +116,7 @@ func statusInk(t *ui.Theme, code int) style.Color {
 	return t.Success
 }
 
-// 说明：methodInk colors HTTP method.
+// methodInk 给 HTTP 方法挑墨色。
 func methodInk(t *ui.Theme, method string) style.Color {
 	switch method {
 	case "GET":

@@ -23,7 +23,7 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile 是tinted icon square。
+// tile 是一块染色的图标方格。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -42,7 +42,7 @@ func empty(mark, text string) {
 	})
 }
 
-// meter 是bar filled to share in ink。
+// meter 是一根条，按 share 的比例用墨色填进去。
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -58,16 +58,16 @@ func meter(share float32, ink style.Color) ui.Element {
 	return bar
 }
 
-// 跟随 repaints el whenever animation moves: 绘制 读取 用 Peek,
-// 并 nothing 跟随 it unless repaint 是 asked 为.
+// follow 在动画一动时就重画 el：绘制那一轮的读取用的是 Peek，
+// 不请它重画，就没有什么跟着动画走。
 func follow(el ui.Element, anims ...*ui.Animated) {
 	for _, a := range anims {
 		ui.Watch(a.Get, func(_, _ float32) { el.Repaint() })
 	}
 }
 
-// track 是switch drawing with a sliding knob; hover arrives as a read。
-// so colors 跟随 it 转而 的 freezing at assembly.
+// track 是一个自绘的开关，滑块会滑过去；悬停是以读数的形式送进来的，
+// 于是颜色跟着它变，而不是在装配那一刻冻住。
 func track(on bool, hover func() bool) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -83,7 +83,7 @@ func track(on bool, hover func() bool) {
 	})
 }
 
-// outline 是bordered action with an icon。
+// outline 是一个带图标、带边框的动作。
 func outline(label, text, mark string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -106,11 +106,11 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// watchBack 读取 宿主's 字段 在 frames 右 之后 assembly,
-// storing what it finds in sig: 1.0 视图 是 made 一次, so 字段
-// 应用 wrote around making 仍 reaches 每个 binding. loop
-// stops 首 time 帧 finds nothing 新: holding one 打开 just 到
-// look 为 写入 nobody announced would 从不 let window idle.
+// watchBack 在装配之后的那几帧里读宿主的字段，
+// 把读到的存进 sig：1.0 的视图只装配一次，所以应用
+// 在装配前后写进字段的那一份仍要够得着每个绑定。这个循环
+// 在某一帧发现没有新东西时就停下：只为盯住没人打招呼
+// 的写入而一直开着它，窗口就永远闲不下来。
 func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
 	ui.OnFrame(func(ui.Frame) bool {
 		v := read()
@@ -122,8 +122,8 @@ func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) 
 	})
 }
 
-// ptrValue 镜像 宿主 *T in signal, writing back as signal moves:
-// component owns 点击, 宿主 owns 字段.
+// ptrValue 把宿主的 *T 镜像进信号，信号一动就写回宿主：
+// 组件管点击，宿主管字段。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("devtools: nil " + what + " state")
@@ -134,8 +134,8 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	return sig
 }
 
-// ptrString 镜像 宿主 *string in signal.
+// ptrString 把宿主的 *string 镜像进信号。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrBool 镜像 宿主 *bool in signal.
+// ptrBool 把宿主的 *bool 镜像进信号。
 func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
