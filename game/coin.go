@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CoinOptions 文案化coin；Count 取 side and tally.。
+// CoinOptions 给硬币配文案；Count 取当前面与投掷次数。
 type CoinOptions struct {
 	Heads, Tails, Flip, Count string
 	Rand                      func(n int) int
 }
 
-// Coin 翻转a coin edge over edge；cue Pop。
+// Coin 让硬币棱压棱地翻过去；提示音是 Pop。
 func Coin(heads *bool, o CoinOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Flip, "Flip")
@@ -38,7 +38,7 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 	// The spin goes 0 to 1 over one flip and settles at the landed face.
 	spin := ui.NewAnimated(1, ui.Animation{})
 	frames := []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}
-	// Six half turns land on the result face. 只在重建分支里被调用，所以 Peek。
+	// 六次半转正好落在结果那一面；只在重建分支里被调用，所以用 Peek。
 	up := func() bool {
 		turn := float64(spin.Peek()) * 6 * math.Pi
 		shown := face.Peek()

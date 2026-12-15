@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DiceOptions 文案化roller；Rand returns 0 to n-1.。
+// DiceOptions 给骰盅配文案；Rand 返回 0 到 n-1。
 type DiceOptions struct {
 	Roll, Total string
 	Rand        func(n int) int
@@ -20,7 +20,7 @@ type DiceOptions struct {
 var pips = [7][][2]int{{}, {{1, 1}}, {{0, 0}, {2, 2}}, {{0, 0}, {1, 1}, {2, 2}}, {{0, 0}, {2, 0}, {0, 2}, {2, 2}},
 	{{0, 0}, {2, 0}, {1, 1}, {0, 2}, {2, 2}}, {{0, 0}, {2, 0}, {0, 1}, {2, 1}, {0, 2}, {2, 2}}}
 
-// Dice 投掷one to six dice that tumble；cue Drop。
+// Dice 一次掷一到六颗会翻滚的骰子；提示音是 Drop。
 func Dice(faces *[]int, o DiceOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Roll, "Roll")
@@ -81,7 +81,7 @@ func Dice(faces *[]int, o DiceOptions) ui.Element {
 	return root
 }
 
-// die 是one face that tumbles in after delay。
+// die 是一个骰面，等 delay 之后翻滚进来。
 func die(f int, delay time.Duration) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ComboOptions 文案化counter；Times 取 the count.。
+// ComboOptions 给计数器配文案；Times 取连击数。
 type ComboOptions struct{ Label, Times, Best, Lost string }
 
-// Combo 显示a bouncing count；losing it shows a note.。
+// Combo 显示一个会弹跳的计数；连击断掉时摆出一条提示。
 func Combo(count *int, o ComboOptions) ui.Element {
 	c := ui.Current()
 	if count == nil {

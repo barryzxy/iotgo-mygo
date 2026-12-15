@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HandOptions 文案化cards；Label 取 rank and suit.。
+// HandOptions 给手牌配文案；Label 取点数与花色。
 type HandOptions struct {
 	Label string
 	Suits [4]string
 }
 
-// Hand 扇形展开cards; hover lifts; clicks pick one；cue Swipe。
+// Hand 把牌扇形展开，悬停抬起，点击选一张；提示音是 Swipe。
 func Hand(cards []Card, picked *int, o HandOptions) ui.Element {
 	c := ui.Current()
 	if picked == nil || len(cards) == 0 || len(cards) > 13 || *picked < -1 || *picked >= len(cards) {

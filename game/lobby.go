@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Seat 是one player in a lobby or ready check。
+// Seat 是大厅或就绪检查里的一名玩家。
 type Seat struct {
 	Name        string
 	Ready, Host bool
 }
 
-// LobbyOptions 文案化lobby；Count 取 ready and seats.。
+// LobbyOptions 给大厅配文案；Count 取就绪人数与座位数。
 type LobbyOptions struct{ Title, Count, Waiting, Host, Ready, NotReady string }
 
-// Lobby 列出players with ready marks and empty seats。
+// Lobby 列出玩家，带上就绪标记与空位。
 func Lobby(players []Seat, seats int, o LobbyOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Lobby")
@@ -102,7 +102,7 @@ func Lobby(players []Seat, seats int, o LobbyOptions) ui.Element {
 	return root
 }
 
-// readyMark 是a ready or waiting pill that swaps in。
+// readyMark 是一枚就绪或等待的药丸，换状态时换进来。
 func readyMark(ready bool, yes, no string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

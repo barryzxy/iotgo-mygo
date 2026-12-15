@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StatPointsOptions 文案化panel；Raise and Lower 取 names.。
+// StatPointsOptions 给面板配文案；Raise 与 Lower 取那两颗按钮的名字。
 type StatPointsOptions struct{ Title, Points, Raise, Lower string }
 
 // StatPoints spends points, never below start values; cue Tick.

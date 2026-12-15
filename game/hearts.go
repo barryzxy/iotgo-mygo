@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HeartsOptions 文案化row；Label 取 lives and max.。
+// HeartsOptions 给这一排心配文案；Label 取命数与上限。
 type HeartsOptions struct{ Label string }
 
-// Hearts 显示lives；a lost heart breaks apart.。
+// Hearts 显示还剩几条命；丢一颗心会碎成两半。
 func Hearts(lives, most int, o HeartsOptions) ui.Element {
 	c := ui.Current()
 	if most < 1 || most > 20 || lives < 0 || lives > most {
@@ -81,7 +81,7 @@ func Hearts(lives, most int, o HeartsOptions) ui.Element {
 	return root
 }
 
-// body 是the heart's rect, leaving room for a break。
+// body 是心形自己的矩形，给碎裂留出余地。
 func body(r ui.Rect) ui.Rect {
 	return ui.Rect{X: r.X + r.W*0.14, Y: r.Y + r.H*0.04, W: r.W * 0.72, H: r.H * 0.72}
 }

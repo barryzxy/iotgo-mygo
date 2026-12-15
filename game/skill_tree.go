@@ -11,14 +11,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Skill 是one tree node; it needs all of Requires。
+// Skill 是树上的一节点；要学它得先学完 Requires 里全部。
 type Skill struct {
 	ID, Name, Icon string
 	Requires       []string
 	Cost           int
 }
 
-// SkillTreeOptions 文案化tree；Learn 取 a skill name.。
+// SkillTreeOptions 给技能树配文案；Learn 取技能名。
 type SkillTreeOptions struct{ Title, Points, Learn, Learned, Cost string }
 
 // SkillTree unlocks skills along their links; cue Success.
@@ -180,7 +180,7 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 	return root
 }
 
-// skillDepth 是each skill's row along requirements; loops panic。
+// skillDepth 按依赖算出每个技能排第几行；成环则 panic。
 func skillDepth(title string, skills []Skill, index map[string]int) []int {
 	depth := make([]int, len(skills))
 	state := make([]int, len(skills))

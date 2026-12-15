@@ -364,17 +364,17 @@
   `docs/api` 于是少了宿主本该看得见的说明（搬回后 `make gen` 净增 32 行即是证据）。顺带把
   外泄进文档的三条残句改回中文（`PresenceStatus`/`Indicator`/`Preset`）。
 
-- **说明注释的机翻残句按包改回中文**（`data` → `input` → `overlay` → `navigation` → `shop`，余下待清）：那批
+- **说明注释的机翻残句按包改回中文**（`data` → `input` → `overlay` → `navigation` → `shop` → `game`，余下待清）：那批
   批量翻译只替换了每段头几词，留下「TextInput 是bordered input with nothing wrapped around it. It hands back。」
   这类中英拼盘，并在行尾强加「。」、在段首强加「说明：」；更隐蔽的是整句译顺了却把术语译错——
-  `poll` 成「民意调查」、`slide` 成「幻灯片」、`watch` 成「手表」、`one-pass view` 成「单次构图」，
+  `poll` 成「民意调查」、`slide` 成「幻灯片」、`watch` 成「手表」、`word the X` 成「文案化 X」，
   甚至把 `count` 塞进英文句里变成「Stock 取 the 统计 left.」。现按各包被翻之前的英文原文（`input` 与
-  `overlay` 是 `a73db136^`，`shop` 这批晚动手的是 `0037e57b^`）重译了 `input` 60、`overlay` 64、
-  `navigation` 54、`shop` 40 个文件，外加 `data` 的两只 helpers（`bind` 只管件往宿主这一回，双向得用
-  `host`），并把写坏的几处 Usage 示例（`style.宽度(110)`、`&锁定`）改回可编译代码，不改行为。
-  `docs/api/*.md` 与 demo 的 catalog / registry 都由这些注释生成，残句是直接外泄给宿主的。按「注释行里
-  既有汉字又连着三个拉丁词」这条严格口径重数，全库还剩约 528 行 / 330 个文件（其中少数是照抄 MyGo
-  文档的英文引文，属合法），最厚的一叠在 `game`，待按包清理。
+  `overlay` 是 `a73db136^`，`shop`、`game` 这批晚动手的是 `0037e57b^`）重译了 `input` 60、`overlay` 64、
+  `navigation` 54、`shop` 40、`game` 32 个文件，外加 `data` 的两只 helpers（`bind` 只管件往宿主这一回，
+  双向得用 `host`），并把写坏的几处 Usage 示例（`style.宽度(110)`、`&锁定`）改回可编译代码，不改行为。
+  `docs/api/*.md` 与 demo 的 catalog / registry 都由这些注释生成，残句是直接外泄给宿主的。数这类残句不能只
+  看「连着三个拉丁词」——`是one`、`cell。` 这种汉字与拉丁紧贴的贴法更常见；按这三条并集重数，
+  全库还剩约 480 行 / 308 个文件（少数是照抄 MyGo 文档的英文引文，属合法），最厚的一叠在 `finance`。
 
 - **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
   箭头上听点击，表单里用键盘调不动数；现与 `QuantityInput` 走同一份 `wireStepper` 接线，

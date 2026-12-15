@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SpinWheelOptions 文案化wheel；Result 取 the slice.。
+// SpinWheelOptions 给转盘配文案；Result 取中选的扇区。
 type SpinWheelOptions struct {
 	Spin, Result string
 	Rand         func(n int) int
@@ -163,7 +163,7 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 	return root
 }
 
-// mod 是a non-negative remainder。
+// mod 是取非负余数。
 func mod(a, b float64) float64 {
 	r := math.Mod(a, b)
 	if r < 0 {

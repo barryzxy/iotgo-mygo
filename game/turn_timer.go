@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TurnTimerOptions 文案化timer；Warn defaults to 10 seconds.。
+// TurnTimerOptions 给回合计时器配文案；Warn 默认十秒。
 type TurnTimerOptions struct {
 	Turn, Over string
 	Warn       time.Duration

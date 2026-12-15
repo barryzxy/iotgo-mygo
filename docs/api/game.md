@@ -6,51 +6,51 @@
 
 ### `Achievements(list []Achievement; o AchievementsOptions) ui.Element`
 
-Achievements 列出locked and unlocked achievements。
+Achievements 列出已解锁与未解锁的成就。
 
 ### `Character(h Hero; o CharacterOptions) ui.Element`
 
-Character 是a character card with level, points and stats。
+Character 是一张角色卡，带等级、点数与属性。
 
 ### `ChessClock(left *[2]time.Duration; turn *int; o ChessClockOptions) ui.Element`
 
-ChessClock 运行one side's clock; turn -1 pauses；cue Tick。
+ChessClock 走的是某一方的钟；turn 取 -1 即暂停；提示音是 Tick。
 
 ### `Coin(heads *bool; o CoinOptions) ui.Element`
 
-Coin 翻转a coin edge over edge；cue Pop。
+Coin 让硬币棱压棱地翻过去；提示音是 Pop。
 
 ### `Combo(count *int; o ComboOptions) ui.Element`
 
-Combo 显示a bouncing count；losing it shows a note.。
+Combo 显示一个会弹跳的计数；连击断掉时摆出一条提示。
 
 ### `DailyReward(rewards []Reward; claimed *int; o DailyRewardOptions) ui.Element`
 
-DailyReward 显示days of rewards；claiming today's plays Success.。
+DailyReward 显示连着几天的奖励；领下今天那一份会放 Success。
 
 ### `Dice(faces *[]int; o DiceOptions) ui.Element`
 
-Dice 投掷one to six dice that tumble；cue Drop。
+Dice 一次掷一到六颗会翻滚的骰子；提示音是 Drop。
 
 ### `Hand(cards []Card; picked *int; o HandOptions) ui.Element`
 
-Hand 扇形展开cards; hover lifts; clicks pick one；cue Swipe。
+Hand 把牌扇形展开，悬停抬起，点击选一张；提示音是 Swipe。
 
 ### `HealthBar(hp *int; most int; o HealthBarOptions) ui.Element`
 
-HealthBar 显示hit points；damage leaves a trail that drains.。
+HealthBar 显示生命值；掉血会留一条慢慢排空的残影。
 
 ### `Hearts(lives int; most int; o HeartsOptions) ui.Element`
 
-Hearts 显示lives；a lost heart breaks apart.。
+Hearts 显示还剩几条命；丢一颗心会碎成两半。
 
 ### `Inventory(slots *[]Item; o InventoryOptions) ui.Element`
 
-Inventory 是a slot grid; dragging swaps slots; cue Drop。
+Inventory 是一格一格的槽位网格，拖动可交换两格；提示音是 Drop。
 
 ### `ItemTip(it ItemDetail; o ItemTipOptions) ui.Element`
 
-ItemTip 是an item card with its stats。
+ItemTip 是一张物品卡，带着它的属性。
 
 ### `Joystick(x *float32; y *float32; o JoystickOptions) ui.Element`
 
@@ -62,15 +62,15 @@ Leaderboard ranks players by score with movement arrows.
 
 ### `LevelPick(levels []Level; picked *int; o LevelPickOptions) ui.Element`
 
-LevelPick 是a grid of starred levels; cue Select。
+LevelPick 是一片带星级的关卡网格；提示音是 Select。
 
 ### `Lobby(players []Seat; seats int; o LobbyOptions) ui.Element`
 
-Lobby 列出players with ready marks and empty seats。
+Lobby 列出玩家，带上就绪标记与空位。
 
 ### `Loot(items []Item; opened *bool; o LootOptions) ui.Element`
 
-Loot 是a chest that opens to items; cue Pop。
+Loot 是一只开了才露出物品的箱子；提示音是 Pop。
 
 ### `Memory(faces []string; matched *[]bool; o MemoryOptions) ui.Element`
 
@@ -78,11 +78,11 @@ Memory turns cards to find pairs; cues Swipe, Success.
 
 ### `PlayingCard(k Card; up *bool; o PlayingCardOptions) ui.Element`
 
-PlayingCard 翻转over on a click；cue Swipe。
+PlayingCard 点一下就翻到另一面；提示音是 Swipe。
 
 ### `Quests(quests []Quest; tracked *string; o QuestsOptions) ui.Element`
 
-Quests 是a quest log; tracking plays Select。
+Quests 是一份任务日志；开始追踪会放 Select。
 
 ### `ReadyCheck(others []Seat; ready *bool; o ReadyCheckOptions) ui.Element`
 
@@ -90,7 +90,7 @@ ReadyCheck toggles your ready mark beside the others'; cue Select.
 
 ### `Scoreboard(teams *[2]Team; o ScoreboardOptions) ui.Element`
 
-Scoreboard 显示two scores that roll and bump；cue Pop。
+Scoreboard 显示两个会滚动跳动的分数；提示音是 Pop。
 
 ### `SkillTree(skills []Skill; learned *[]string; points *int; o SkillTreeOptions) ui.Element`
 
@@ -114,7 +114,7 @@ StatPoints spends points, never below start values; cue Tick.
 
 ### `TicTacToe(board *[9]Mark; o TicTacToeOptions) ui.Element`
 
-TicTacToe 绘制 its win line; cues Pop, Success.。
+TicTacToe 画出它的那条连线；提示音是 Pop 与 Success。
 
 ### `TurnTimer(player string; deadline time.Time; total time.Duration; o TurnTimerOptions) ui.Element`
 
@@ -122,7 +122,7 @@ TurnTimer drains a ring; nearing deadline plays Warning once.
 
 ### `XPBar(level *int; xp *int64; need int64; o XPBarOptions) ui.Element`
 
-XPBar 显示level progress；a new level plays Success.。
+XPBar 显示升级进度；升上去那一下会放 Success。
 
 ## 类型
 

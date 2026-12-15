@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ReadyCheckOptions 文案化check；Count 取 ready and total.。
+// ReadyCheckOptions 给就绪检查配文案；Count 取已就绪与总人数。
 type ReadyCheckOptions struct{ Title, Ready, NotReady, Count, All string }
 
 // ReadyCheck toggles your ready mark beside the others'; cue Select.

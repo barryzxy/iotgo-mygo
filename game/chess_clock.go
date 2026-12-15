@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ChessClockOptions 文案化clock；Press 取 a side name.。
+// ChessClockOptions 给棋钟配文案；Press 取某一方的名字。
 type ChessClockOptions struct {
 	Names              [2]string
 	Press, Pause, Flag string
 }
 
-// ChessClock 运行one side's clock; turn -1 pauses；cue Tick。
+// ChessClock 走的是某一方的钟；turn 取 -1 即暂停；提示音是 Tick。
 func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Element {
 	c := ui.Current()
 	if left == nil || turn == nil || *turn < -1 || *turn > 1 || left[0] < 0 || left[1] < 0 {
@@ -151,7 +151,7 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 	return root
 }
 
-// tenths 将 m:ss, with tenths under ten seconds. 格式化。
+// tenths 把时长排成 m:ss，不足十秒时再带上十分之一秒。
 func tenths(d time.Duration) string {
 	if d < 10*time.Second {
 		return fmt.Sprintf("0:%02d.%d", d/time.Second, d%time.Second/(100*time.Millisecond))

@@ -1,4 +1,4 @@
-// Package game 放游戏界面组件。
+// Package game 收的是做游戏界面的组件。
 package game
 
 import (
@@ -28,10 +28,9 @@ func unit(v bool) float32 {
 	return 0
 }
 
-// hostLive 镜像 a host value in a signal. The widgets read the signal,。
-// and a poll on the ui clock brings the host's own writes back in.
-// A 1.0 view runs once: a bar told only its first number would keep
-// showing it after the app wrote another.
+// hostLive 把宿主的值镜像成一支信号，控件读的是这支信号，再靠 ui 时钟上的
+// 轮询把宿主自己的写入搬回来。1.0 的视图只跑一次：一条只被告知首个数字的
+// 进度条，在应用又写下新值之后仍会一直显示那个旧数。
 //
 // 与 overlay 里 hostInt 同一套：数据归宿主（应用）所有，件只负责把信号画出来。
 // 值参数在视图造好之后就再没有人读，所以「会在外面变的数」（血量、连击、经验）
@@ -55,7 +54,7 @@ func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// 卡片是共享的到达卡片界面。
+// card 是各件共用的那张卡片底面，自带入场。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -64,7 +63,7 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile 是a tinted icon square。
+// tile 是一块染上底色的图标方格。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -72,7 +71,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// meter 是a bar filled to share in ink。
+// meter 是一根条，按 share 的比例用墨色填进去。
 func meter(share float32, ink style.Color) ui.Element {
 	return liveMeter(func() float32 { return share }, ink)
 }
@@ -97,7 +96,7 @@ func liveMeter(share func() float32, ink style.Color) ui.Element {
 	}))
 }
 
-// 当项目重复或为空时，唯一性检查会报错。
+// 条目重复或为空白时，unique 直接 panic。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
@@ -108,17 +107,17 @@ func unique(component string, items []string) {
 	}
 }
 
-// number 按当前区域设置分组 an integer for the current locale.。
+// number 按当前区域设置给整数加分位分隔。
 func number(n any) string {
 	c := ui.Current()
 	region := ui.Untrack(c.Region).Peek()
 	return i18n.FormatNumber(region.FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
-// pick 是the default random choice in [0, n)。
+// pick 是默认的随机取法，结果落在 [0, n)。
 func pick(n int) int { return rand.IntN(n) }
 
-// ellipse 是a closed ellipse path。
+// ellipse 是一条闭合的椭圆路径。
 func ellipse(cx, cy, rx, ry float32) *ui.Path {
 	const k = 0.5522847498
 	var p ui.Path
@@ -130,10 +129,10 @@ func ellipse(cx, cy, rx, ry float32) *ui.Path {
 	return p.Close()
 }
 
-// ring 是a circle path starting at the top, clockwise。
+// ring 是一个圆路径，从正上方起笔顺时针绕。
 func ring(cx, cy, r float32) *ui.Path { return ellipse(cx, cy, r, r) }
 
-// heart 是a filled heart path inside r。
+// heart 是一条实心心形路径，收在 r 里。
 func heart(r ui.Rect) *ui.Path {
 	var p ui.Path
 	x, y, w, h := r.X, r.Y, r.W, r.H
@@ -145,7 +144,7 @@ func heart(r ui.Rect) *ui.Path {
 	return p.Close()
 }
 
-// wedge 是a pie slice, radians clockwise from the top。
+// wedge 是一块扇形路径，弧度自正上方起顺时针计。
 func wedge(cx, cy, r float32, a, b float64) *ui.Path {
 	var p ui.Path
 	p.MoveTo(cx, cy)
@@ -157,7 +156,7 @@ func wedge(cx, cy, r float32, a, b float64) *ui.Path {
 	return p.Close()
 }
 
-// Rarity 评定 an item。
+// Rarity 给一件物品定稀有度。
 type Rarity int
 
 const (
@@ -178,7 +177,7 @@ func validRarity(component, label string, r Rarity) {
 	}
 }
 
-// Suit 是a playing card suit。
+// Suit 是一张扑克牌的花色。
 type Suit int
 
 const (
@@ -188,7 +187,7 @@ const (
 	SuitClubs
 )
 
-// Card 是one playing card; Rank is printed, as "Q"。
+// Card 是一张扑克牌；Rank 按牌角印出的写法，如 "Q"。
 type Card struct {
 	Rank string
 	Suit Suit
@@ -209,7 +208,7 @@ func suitInk(t *ui.Theme, s Suit) style.Color {
 	return t.Text
 }
 
-// face 是a corner index above a large pip。
+// face 画牌面：角上的点数压在一枚大花色记号之上。
 func face(k Card, w float32) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -223,7 +222,7 @@ func face(k Card, w float32) {
 	})
 }
 
-// back 是a card's patterned back。
+// back 是牌背那块带花纹的面。
 func back() {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -241,8 +240,8 @@ func back() {
 	})
 }
 
-// countdown is whole seconds left and the wait till the next one; 0 means
-// time 是up, with no wait。
+// countdown 给出还剩的整秒数与到下一整秒的等待；取 0 表示时间已到，
+// 没有下一次要等。
 func countdown(until, now time.Time) (int64, time.Duration) {
 	// Unix seconds: Sub saturates past 292 years.
 	secs := until.Unix() - now.Unix()
@@ -259,7 +258,7 @@ func countdown(until, now time.Time) (int64, time.Duration) {
 	return secs, frac + time.Millisecond
 }
 
-// clock 将 seconds as m:ss, or h:mm:ss past an hour. 格式化。
+// clock 把秒数排成 m:ss，超过一小时则排成 h:mm:ss。
 func clock(secs int64) string {
 	if secs >= 3600 {
 		return fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)
@@ -267,7 +266,7 @@ func clock(secs int64) string {
 	return fmt.Sprintf("%d:%02d", secs/60, secs%60)
 }
 
-// star 是a filled five-point star inside r。
+// star 是一条实心五角星路径，收在 r 里。
 func star(r ui.Rect) *ui.Path {
 	var p ui.Path
 	cx, cy := r.X+r.W/2, r.Y+r.H*0.54
@@ -288,7 +287,7 @@ func star(r ui.Rect) *ui.Path {
 	return p.Close()
 }
 
-// stars 绘制 n of three stars, filled ones in ink.。
+// stars 画三颗星，其中 n 颗用墨色填上。
 func stars(n int, size float32, ink style.Color) {
 	ui.Row().Style(style.Gap(size * 0.15)).Children(func() {
 		for i := range 3 {

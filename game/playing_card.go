@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PlayingCardOptions 文案化card；Label 取 rank and suit.。
+// PlayingCardOptions 给牌面配文案；Label 取点数与花色。
 type PlayingCardOptions struct {
 	Label, Down string
 	Suits       [4]string
 }
 
-// PlayingCard 翻转over on a click；cue Swipe。
+// PlayingCard 点一下就翻到另一面；提示音是 Swipe。
 func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 	c := ui.Current()
 	if up == nil {

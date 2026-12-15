@@ -27,7 +27,7 @@ func padded(view func()) func() {
 	}
 }
 
-// rebuilt 绘制 the padded view again, for a prop a test changed.。
+// rebuilt 把补好边的视图再画一遍，用来应对测试改过的那个 prop。
 func rebuilt(tt *ui.Tester) {
 	if buildOf == nil {
 		panic("game: rebuilt before any padded view")
@@ -56,7 +56,7 @@ func baseline() []sound.Cue {
 	return sound.Recent()
 }
 
-// heard 列出cues played since baseline。
+// heard 列出从基线以来放过哪些提示音。
 func heard(before []sound.Cue) []sound.Cue {
 	after := sound.Recent()
 	if len(before) != 32 || slices.Equal(before, after) {
@@ -108,5 +108,5 @@ func drag(tt *ui.Tester, from, to ui.Rect) {
 	tt.Frame()
 }
 
-// fixed 是a Rand that always answers n。
+// fixed 是一支永远答 n 的 Rand。
 func fixed(n int) func(int) int { return func(int) int { return n } }

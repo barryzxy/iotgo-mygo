@@ -13,16 +13,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Team 是one side of a scoreboard。
+// Team 是记分板上的一方。
 type Team struct {
 	Name  string
 	Score int
 }
 
-// ScoreboardOptions 文案化board；Add 取 a team name.。
+// ScoreboardOptions 给记分板配文案；Add 取队伍名。
 type ScoreboardOptions struct{ Period, Add, Point string }
 
-// Scoreboard 显示two scores that roll and bump；cue Pop。
+// Scoreboard 显示两个会滚动跳动的分数；提示音是 Pop。
 func Scoreboard(teams *[2]Team, o ScoreboardOptions) ui.Element {
 	c := ui.Current()
 	if teams == nil {

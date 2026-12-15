@@ -9,22 +9,22 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuestStep 是one objective of a quest。
+// QuestStep 是任务里的一条目标。
 type QuestStep struct {
 	Text string
 	Done bool
 }
 
-// Quest 是one quest; Text and Reward are optional。
+// Quest 是一条任务；Text 与 Reward 可省。
 type Quest struct {
 	Title, Text, Reward string
 	Steps               []QuestStep
 }
 
-// QuestsOptions 文案化log；Track and Untrack 取 a title.。
+// QuestsOptions 给日志配文案；Track 与 Untrack 取一个标题。
 type QuestsOptions struct{ Title, Track, Untrack, Done, Steps string }
 
-// Quests 是a quest log; tracking plays Select。
+// Quests 是一份任务日志；开始追踪会放 Select。
 func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Quests")

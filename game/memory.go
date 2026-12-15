@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MemoryOptions 文案化game；Turns, if set, 统计 cards turned.。
+// MemoryOptions 给翻牌游戏配文案；Turns 若传了就数翻开了几张牌。
 type MemoryOptions struct {
 	Moves, Done, Hidden string
 	Columns             int
@@ -152,7 +152,7 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 	return root
 }
 
-// pair 是the other card showing face i。
+// pair 是另一张亮着第 i 面的牌。
 func pair(faces []string, i int) int {
 	for j, f := range faces {
 		if j != i && f == faces[i] {
