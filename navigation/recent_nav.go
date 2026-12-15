@@ -17,15 +17,14 @@ type RecentNavOptions struct {
 	Back, Forward, Recent string
 }
 
-// 看到的是显示的RecentNav 页面。
+// seen 是 RecentNav 见过、且被显示过的一页。
 type seen struct{ loc, title string }
 
-// RecentNav 是back, forward and a menu of recent pages。
+// RecentNav 是后退、前进，外加一叠近期页面的菜单。
 //
-// 路由器自己的阅读器跟踪，因此触发标题和检查的行
-// 在没有我们信号的情况下跟随它的行动；最近的清单很简单
-// 切片由手表保存在该位置（并在菜单打开时刷新）
-// 打开，因此页面被推送后到达的标题会落在该行上）。
+// 路由器自己就有读数会跟住它，所以触发器的标题与被勾选的那一行不用我们再起一支
+// 信号也能跟着它动；近期列表是一片普通切片，由一支盯着 location 的 watch 维护
+// （并在菜单打开时再刷新一次，好让页面推完之后才到的标题也能落到行上）。
 func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || r == nil || open == nil {
@@ -46,8 +45,8 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 		}
 		now := seen{ui.Untrack(r.Location), title}
 		if len(recent) > 0 && recent[0].loc == now.loc {
-			// 该页面已经在前面：它只获得了标题，这
-			// 路径在移动后运行其视图时设置。
+			// 这一页已经排在最前：它只是刚补齐了标题，而标题是路由在它的
+			// 视图跑起来之后才设上的。
 			recent[0] = now
 			return
 		}
@@ -55,8 +54,8 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 		recent = append([]seen{now}, rest[:min(len(rest), 7)]...)
 	}
 	refresh()
-	// 从其他地方推送的页面仍然算作所看到的：手表保留
-	// 诚实地列出该栏看到的点击次数。
+	// 在别处推上去的页面同样算「见过」：这一栏看不见那些跳转，
+	// 全靠这支 watch 把列表维持成如实的。
 	ui.Watch(func() string { return r.Location() }, func(_, _ string) { refresh() })
 	moved := func(event string) { kit.Log("RecentNav", event) }
 	root.Children(func() {

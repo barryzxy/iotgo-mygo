@@ -15,9 +15,8 @@ import (
 // mark 在多项间匹配同一组件的滑动指示器。
 type mark struct{ id uint64 }
 
-// glide 让组件 id 的指示器在项间飞行。1.0 里 transition
-// 是样式属性，故返回可链 .Style 的属性，含 Position
-// 与 Size（标记在格间滑并缩放）及共用 Match id。
+// glide 让组件 id 的指示器在项间飞行。1.0 里 transition 是样式属性，所以返回一个可链
+// .Style 的属性，含 Position 与 Size（标记在格间滑动的同时也缩放），并共用 Match id。
 func glide(id uint64) s.Attr {
 	return ui.Animate(&ui.Transition{Position: true, Size: true, Animation: ui.Snappy, Match: mark{id}})
 }
@@ -46,7 +45,7 @@ func rowBase(label string) ui.Element {
 	))
 }
 
-// row 是显示 label 的 rowBase。
+// row 是一颗显示 label 的 rowBase。
 func row(label string) ui.Element {
 	return rowBase(label).Children(func() { ui.Text(label).Style(s.SingleLine(true), s.Width(s.Fill)) })
 }
@@ -61,10 +60,8 @@ func def(field *string, english string) {
 	}
 }
 
-// pip 是激活会变宽的页点。on 是绑定，使
-// 点跟随
-// 视图单次跑完后的当前页；宽高与颜色经
-// 单一 ui.AnimateTo spring 动画，经 func 绑定读取。
+// pip 是一颗在激活时变宽的页点。on 是绑定，好让这一点跟得上「视图跑完它那唯一一趟
+// 之后的当前页」；宽度与颜色都由同一支 spring（ui.AnimateTo）动画，经 func 绑定去读。
 func pip(e ui.Element, on func() bool) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	k := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
@@ -82,10 +79,9 @@ func unit(on bool) float32 {
 	return 0
 }
 
-// arrowButton 是小图标按钮并播放 cue；按下跑 onClick。
-// 不再返回是否点过（即时模式每帧跑）：
-// 动作放进 onClick，off 是绑定使禁用外观跟
-// 随页面。Hover 经 s.Hover 变暗而非轮询 Hovered()。
+// arrowButton 是一颗小图标按钮并播放 cue；按下跑 onClick。
+// 不再返回是否点过（即时模式每帧都跑）：动作放进 onClick，off 是绑定，好让禁用模样
+// 跟着页面走。悬停经 s.Hover 变暗，而不是轮询 Hovered()。
 func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick func()) {
 	t := ui.Untrack(ui.Current().Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius),
@@ -112,7 +108,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrInt 用 signal 镜像宿主 *int。
+// ptrInt 用一支信号镜像宿主的 *int。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("navigation: nil int state")
@@ -132,7 +128,7 @@ func ptrFloat(ptr *float64) *ui.Signal[float64] {
 	return sig
 }
 
-// ptrString 用 signal 镜像宿主 *string。
+// ptrString 用一支信号镜像宿主的 *string。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("navigation: nil string state")

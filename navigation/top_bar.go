@@ -8,11 +8,11 @@ import (
 
 // TopBarOptions 调整 TopBar。
 type TopBarOptions struct {
-	// Back 是 back button 的文案。
+	// Back 给后退按钮命名。
 	Back string
 }
 
-// TopBar 是title between back and actions; titles cross-fade。
+// TopBar 是夹在后退与操作区之间的标题；标题之间交叉淡化。
 func TopBar(title string, o TopBarOptions, actions func()) (root, back ui.Element) {
 	c := ui.Current()
 	if title == "" {

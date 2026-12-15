@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// scale 映射tabSize to a theme spacing factor。
+// scale 把 tabSize 换算成 theme 的间距系数。
 func (cfg tabsConfig) scale() float32 {
 	switch cfg.size {
 	case sizeSmall:
@@ -20,8 +20,8 @@ func (cfg tabsConfig) scale() float32 {
 	}
 }
 
-// tabPaintItem 样式化one tab. The mark, colour and card border all read the。
-// shadow signal, so the look follows a selection without 标签条 rebuilding。
+// tabPaintItem 给一个标签上样式。标记、墨色与卡片边框全都读影子信号，
+// 于是选中一变外观就跟着变，不必把标签条重画一轮。
 // hot 由 drawTabs 接好传进来：OnHover 只有一个槽位，关闭叉叉的显隐也读它。
 func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig, hot *ui.Signal[bool]) {
 	t := ui.Untrack(ui.Current().Theme)
@@ -82,9 +82,8 @@ func tabPaintItem(tab ui.Element, i int, st *tabsState, cfg tabsConfig, hot *ui.
 	}
 }
 
-// tabPaintEdge slides the indicator between items. It 只跑一趟 but paints from。
-// a DrawOver that 跟随 shadow signal, easing the box toward the tab now。
-// chosen with a handful of 动画标量。
+// tabPaintEdge 把指示条在条目之间滑动。它只跑一趟，但画在一个跟随影子信号的
+// DrawOver 上，用几个动画标量把方框缓动到当下选中那个标签那里。
 func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsConfig) {
 	c := ui.Current()
 	if cfg.look == lookCard || cfg.noSlide || cfg.flow == flowWrap {
@@ -108,8 +107,8 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	if cfg.look == lookBar {
 		inset = t.Space(2)
 	}
-	// target 是the chosen tab's box relative to the list, or false before it has。
-	// a layout; the 动画标量 hold the box while it glides。
+	// target 是所选标签相对于列表的方框；它还没拿到布局时回 false。
+	// 滑行途中是那几个动画标量把方框托住。
 	target := func() (ui.Rect, bool) {
 		at := st.shadow.Peek()
 		if at < 0 || at >= len(tabs) {
@@ -135,9 +134,9 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 		wa.Set(tr.W)
 		ha.Set(tr.H)
 	}
-	// 标签条 eases on four animated scalars, and a Draw does not follow。
-	// what it 读取: this effect 读取 the 所选 标签 and the 标量 and。
-	// 说明：asks for the repaint that paints the box where they have it。
+	// 标签条靠四个动画标量缓动，而一次 Draw 并不跟进它所读的东西：这个 effect
+	// 读所选标签与那几个标量，然后去要一次重绘——重绘才会照着标量当下把方框放到的
+	// 位置把它画出来。
 	ui.Effect(func() {
 		st.shadow.Get()
 		xa.Get()
@@ -175,7 +174,7 @@ func tabPaintEdge(list ui.Element, tabs []ui.Element, st *tabsState, cfg tabsCon
 	})
 }
 
-// tabEdge places 标签条 on the content-facing edge。
+// tabEdge 把条放在朝着内容的那条边上。
 func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 	switch axis {
 	case axisBottom:
@@ -192,13 +191,11 @@ func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 	return r
 }
 
-// 说明：tabPlaceClose parks a button over its slot. A reactive style func re-runs only。
-// when a signal it 读取 移动, and LayoutBounds is not a signal — 读取。
-// cold it is the 空 pre-布局 box, which hid the 按钮 forever。
-// slot.Size() is the one signal that 触发 once the slot has been laid out,。
-// and the 滚动状态 fires as the strip slides; subscribing to both makes。
-// 说明：the offset read live bounds and un-hide the button the frame the slot。
-// 说明：gains size。
+// tabPlaceClose 把一颗按钮停在它的槽位上。响应式的 style 函数只在它读到的信号
+// 移动时才重跑，而 LayoutBounds 不是信号——冷读它拿到的是布局之前那个空方框，
+// 按钮此后就永远藏着。slot.Size() 是槽位布局完成时会响的那一支信号，
+// 滚动状态则随条带滑动而响；两样都订上，偏移量才读到实时的边界，
+// 槽位一拿到尺寸的那一帧就把按钮显出来。
 func tabPlaceClose(button, slot, list ui.Element, scroll *ui.ScrollState) {
 	size := slot.Size()
 	offset := func() ui.Rect {
@@ -219,7 +216,7 @@ func tabPlaceClose(button, slot, list ui.Element, scroll *ui.ScrollState) {
 	})
 }
 
-// tabSymbol 选择a operation glyph。
+// tabSymbol 挑一个自绘的操作字形。
 type tabSymbol uint8
 
 const (
@@ -240,13 +237,13 @@ func (sym tabSymbol) icon() string {
 	}
 }
 
-// tabOperationSize 是a scaled square hit target。
+// tabOperationSize 是缩放后的方形点击目标。
 func tabOperationSize(cfg tabsConfig) float32 {
 	c := ui.Current()
 	return ui.Untrack(c.Theme).Space(6) * cfg.scale()
 }
 
-// tabOperation 保持native button behavior；字形交给 lucide 图标，自绘十字
+// tabOperation 保留原生按钮的行为；字形交给 lucide 图标，自绘十字
 // 的笔画随尺寸缩放不稳，图标库的 x/plus/ellipsis 观感与其余按钮一致。
 // 墨色走按钮的 TextColor，图标随悬停态一起抬亮。
 func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig) {

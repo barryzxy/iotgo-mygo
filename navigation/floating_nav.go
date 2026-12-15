@@ -37,8 +37,8 @@ func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, 
 				ui.Animate(&ui.Transition{Position: true, Colors: true, Animation: ui.Snappy})).FocusGroup(ui.Horizontal).Label(label).Key("pill")
 			id := pill.ID()
 			pill.Children(func() {
-				// 胶囊每次出现建一次，但当前标签会变；
-				// 按钮列随 active signal 重绘以使标记滑动。
+				// 胶囊每次出现只建一次，但当前标签会变；
+				// 按钮列随 active 信号重绘，好让标记滑动。
 				ui.Dynamic(func() {
 					cur := sel.Get()
 					for i, l := range links {

@@ -20,11 +20,10 @@ type PaginationOptions struct {
 	Prev, Next, Page string
 }
 
-// 分页列出有间隙的页面；当前的流行音乐。
+// Pagination 列出页码、中间留缺口；当前那一颗会被顶出来。
 //
-// 1.0 中 the page is a signal mirroring *page; the slot row is redrawn with
-// ui.Dynamic 因为显示哪些页面取决于当前页面，并且每个页面
-// 按钮的色调/检查通过绑定读取信号。
+// 1.0 里页码是一支镜像 *page 的信号；槽位行用 ui.Dynamic 重画，因为显示哪些页
+// 取决于当前页，而每颗按钮的底色与对勾都是经绑定读这支信号。
 func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || page == nil || pages < 1 || *page < 1 || *page > pages {
@@ -57,8 +56,8 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 				}
 				on := func() bool { return sel.Get() == p }
 				b := pageButton(fmt.Sprintf(o.Page, p), "", on, nil).Checked(on).Key(p)
-				// 当前页面弹出；仅重绘刚刚的页面
-				// 流行是用流行音乐建造的，其余的保持原样。
+				// 当前页会弹进来；重画时只有刚变成当前页的那一颗是带着 pop 建的，
+				// 其余原样不动。
 				if p == sel.Peek() {
 					pop(b)
 				}
@@ -78,9 +77,9 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 	})
 }
 
-// pageButton 是一个方形页面或箭头按钮。开/关是绑定，因此色调
-// 在单个构建过程之后，禁用的外观将跟随当前页面；
-// hover darkens via a tracked signal 而非轮询 Hovered().。
+// pageButton 是一颗方形的页码或箭头按钮。on/off 是绑定，所以在只跑一趟的装配之后，
+// 底色与禁用模样仍能跟着当前页走；悬停变深是靠一支被跟踪的信号，
+// 而不是轮询 Hovered()。
 func pageButton(name, glyph string, on, off func() bool) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))

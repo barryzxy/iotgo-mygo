@@ -40,10 +40,8 @@ func AccordionNav(label string, gs []LinkGroup, picked *[2]int, opened *int) ui.
 					switch {
 					case sig.Get():
 						*opened = g
-						// ui.Accordion 逐段展开：其余段随当前段打开而关闭，
-						// 是文档规定的「一次只开一段」用法，
-						// 程序 Set 不算用户改动，因此不会
-						// 回调 OnChange。
+						// ui.Accordion 逐段展开：其余段随当前段打开而关闭，这是文档规定的
+						// 「一次只开一段」用法；程序 Set 不算用户改动，因此不会回调 OnChange。
 						for j, other := range sigs {
 							if j != g && other.Peek() {
 								other.Set(false)

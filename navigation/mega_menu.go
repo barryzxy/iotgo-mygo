@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LinkGroup 是titled group of links。
+// LinkGroup 是带标题的一组链接。
 type LinkGroup struct {
 	Title string
 	Links []string
 }
 
-// groups 检查 link groups and a picked group and link。
+// groups 检查链接分组，以及挑中的那一组与那一条。
 func groups(component, label string, gs []LinkGroup, picked *[2]int) {
 	if label == "" || len(gs) == 0 || picked == nil {
 		panic(fmt.Sprintf("navigation: %s needs a label, groups and a pick", component))

@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// KeyHint 是shortcut's keys and what it does。
+// KeyHint 是一条快捷键的按键与它所做的事。
 type KeyHint struct {
 	Keys  []string
 	Label string
 }
 
-// KeyHints 是footer of shortcut hints。
+// KeyHints 是内容页脚处的一串快捷键提示。
 func KeyHints(label string, hints []KeyHint) ui.Element {
 	c := ui.Current()
 	if label == "" || len(hints) == 0 {

@@ -7,9 +7,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Navbar 是brand, links and actions; the underline slides. Selection lives in。
-// 信号镜像*活动，因此 ui.Dynamic 重新运行键控链接和
-// 下划线滑动而不是旧的每帧显示/悬停民意调查。
+// Navbar 是品牌、链接与操作区；下划线会滑动。选中存在一支镜像 *active 的信号里，
+// 所以 ui.Dynamic 会重跑那些带 key 的链接，下划线也随之滑行，
+// 不再靠旧的那套逐帧读 Shown/Hovered 的轮询。
 func Navbar(brand string, links []string, active *int, actions func()) ui.Element {
 	c := ui.Current()
 	if brand == "" || len(links) == 0 || active == nil || !valid(*active, len(links)) {

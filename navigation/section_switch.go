@@ -9,11 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SectionSwitch 是segments over sections；the section slides。
+// SectionSwitch 是压在分节上的一段段开关；分节会滑动。
 //
-// 所选索引位于信号 (ptrInt) 中，因此幻灯片主体会在以下情况下重新呈现：
-// 选择了一个片段：kit.Slide 反应性地读取其密钥，因此传递了一个裸露的 *int
-// 因为一个值会将第一部分冻结到位。
+// 选中位住在一支信号里（ptrInt），所以挑中一段时滑动主体会重画：
+// kit.Slide 反应式地读自己的 key，把一个裸 *int 当值递进去，第一节就被冻在原位了。
 func SectionSwitch(label string, names []string, active *int, section func(i int)) ui.Element {
 	c := ui.Current()
 	if section == nil {

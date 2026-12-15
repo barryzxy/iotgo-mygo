@@ -9,11 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// 说明：TabBarBadges are tabs with count badges whose digits roll. counts is a。
-// reader, not a slice, because 视图只跑一趟: a badge can roll to a
-// new 数字 仅 when the 数字 it 读取 subscribes it (a signal's Get,。
-// say), and a plain slice changed by 宿主 would leave the digits at。
-// their first 值。
+// TabBarBadges 是带计数角标、数字会滚动的标签。counts 是一个读数器而不是一片切片，
+// 因为视图只跑一趟：角标能滚到新数字，只在它读到的那个数字自己把变化订阅了才行
+// （比如一支信号的 Get），而宿主改一片普通切片只会让数字停在最初那几个值上。
 func TabBarBadges(label string, names []string, counts func() []int, active *int) ui.Element {
 	c := ui.Current()
 	tabs("TabBarBadges", label, names, active)
@@ -29,10 +27,8 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 		}
 	}
 	t := ui.Untrack(c.Theme)
-	// 说明：The badge is drawn once per tab, so the active index lives in a signal。
-	// fed by Changed: the 颜色 glide and the rolling 数字 both follow it,。
-	// 说明：and the pick is logged straight from the callback instead of a。
-	// 后-趟 标志。
+	// 角标每个标签只画一次，所以当前位活在一支由 Changed 喂着的信号里：颜色的滑动
+	// 与滚动的数字都跟着它走，而挑中这一下是直接从回调里记的，不再靠一趟之后的标志。
 	cur := ui.NewSignal(*active)
 	root, _ := TabBar(active, tabItems(names), TabBarOptions{
 		Label: label, Overflow: TabOverflowNone, Changed: func(i int) {
@@ -55,8 +51,8 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 					return s.Palette.TextMuted
 				}, ui.Snappy).Get),
 			).Children(func() {
-				// 读取 the 切片 at the 标签's 索引 each time the reader 触发, so。
-				// 说明：the digits roll in place instead of the whole bar remounting。
+				// 每次读数器触发时按标签的索引去读那片切片，于是数字就地滚动，
+				// 而不是整条条带重新装配。
 				motion.RollingDigits(func() int64 { return int64(countAt(counts, i)) }).Style(s.FontSize(t.Rem(0.75)))
 			})
 		},
@@ -64,8 +60,8 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 	return root
 }
 
-// countAt 读取 count i through 读取, holding the 徽章 at zero 而非 than。
-// taking the window down when a host shrinks its list under 标签条。
+// countAt 透过读数器去读第 i 个计数：宿主把列表缩到条带底下时，宁可让角标停在零，
+// 也不把整个窗口掀下来。
 func countAt(counts func() []int, i int) int {
 	got := counts()
 	if i < 0 || i >= len(got) {

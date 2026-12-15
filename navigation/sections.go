@@ -35,9 +35,9 @@ func sectioned(st *ui.ScrollState, titles []string, section func(i int)) (tops f
 	}
 }
 
-// opener 是一个菜单触发器，其 V 形在打开时会旋转。打开是一个信号，所以
-// the background and the chevron follow the panel after the 单次构图; link
-// 将其样式设置为普通重音触发器，悬停时永远不会填充。
+// opener 是一颗菜单触发器，它的 V 形在打开时转过来。open 是一支信号，所以视图只跑
+// 一趟之后，底色与 V 形仍会跟着面板走；link 把它上成一颗朴素的强调色触发器，
+// 悬停时永远不填充。
 func opener(label string, open *ui.Signal[bool], link bool) ui.Element {
 	t := ui.Untrack(ui.Current().Theme)
 	fg := style.Palette.Text
@@ -75,9 +75,9 @@ func toggled(b ui.Element, open *ui.Signal[bool]) {
 	})
 }
 
-// 弹出窗口在触发下在到达的面板中打开正文，跟踪信号中的打开情况。
-// 1.0 中 ui.Popover takes a *Signal[bool] and a func(panel) that builds content;
-// 与以前一样，面板已设计好样式，主体也嵌套在其中。
+// popup 在触发器下面新开的一叠面板里画出 body，开合跟的是一支信号。
+// 1.0 的 ui.Popover 收 *Signal[bool] 与一个 func(panel) 去构建内容；
+// 面板照旧上好样式，body 嵌在里头。
 func popup(trigger ui.Element, open *ui.Signal[bool], body func()) {
 	t := ui.Untrack(ui.Current().Theme)
 	kit.TrackOpen(open)

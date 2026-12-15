@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SideNav 是column of destinations; the highlight slides。
+// SideNav 是一列目的地；高光会滑动。
 func SideNav(label string, list []NavItem, active *int) ui.Element {
 	items("SideNav", label, list, active)
 	t := ui.Untrack(ui.Current().Theme)

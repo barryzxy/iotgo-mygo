@@ -13,9 +13,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RelatedNav 是titled list of links after content. Each row nudges its arrow。
-// 悬停时：wireHover 信号馈送弹簧，通过 s.X 绑定读取，因此它
-// stays reactive after the 单次构图 (no b.Hovered()/AnimateTo poll).。
+// RelatedNav 是内容之后一列带标题的链接。每一行在指针悬停时把自己的箭头推一下：
+// wireHover 的信号喂一支 spring，经 s.X 绑定去读，所以视图只跑一趟之后
+// 它依旧反应得动（没有 b.Hovered()/AnimateTo 轮询）。
 func RelatedNav(title string, links []string, picked *int) ui.Element {
 	c := ui.Current()
 	if title == "" || len(links) == 0 || picked == nil || *picked < -1 || *picked >= len(links) {

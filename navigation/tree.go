@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Node 是labeled destination; nil Children makes a leaf。
+// Node 是一个带标签的去处；Children 为 nil 就是叶子。
 type Node struct {
 	Label    string
 	Children []Node
 }
 
-// nodes 检查 labels: present, slash-free, unique among siblings。
+// nodes 检查标签：必须给出、不含斜杠、同级之间不重名。
 func nodes(component string, list []Node) {
 	seen := map[string]bool{}
 	for _, n := range list {
@@ -30,11 +30,9 @@ func nodes(component string, list []Node) {
 	}
 }
 
-// 分支 is one 树 build: shared state for 每 行. Each 文件夹 保持 a。
-// signal for whether it is open (seeded from 宿主 map on first pass) and。
-// the
-// 整 树 shares one 所选 signal, so opening a 文件夹 or picking a leaf。
-// re-draws just what 读取 them 改为 of rebuilding the 视图。
+// branch 是一棵装配好的树：每一行共用它的状态。每个文件夹留着一支信号记自己开没开
+// （第一趟按宿主的 map 播种），而整棵树共用一支选中信号，于是打开一个文件夹或挑中
+// 一片叶子，只会重画读到它们的那几行，而不是把视图重装一遍。
 type branch struct {
 	component  string
 	open       map[string]*ui.Signal[bool]
@@ -45,7 +43,7 @@ type branch struct {
 	cue        sound.Cue
 }
 
-// 行 builds 列表 as indented 行 under 父。
+// rows 把递给它的节点建成一批缩进在父节点下的行。
 func (b branch) rows(list []Node, parent string, depth int) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -128,7 +126,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 	}
 }
 
-// 树 lays nodes out as indented 行。
+// tree 把节点排成带缩进的行。
 func tree(component, label string, list []Node, chosen *string, open map[string]bool, glyph func(Node, bool) string, cue sound.Cue) ui.Element {
 	c := ui.Current()
 	if label == "" || len(list) == 0 || chosen == nil || open == nil {

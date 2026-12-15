@@ -13,9 +13,9 @@ import (
 
 // LoadMoreOptions 调整 LoadMore。
 type LoadMoreOptions struct {
-	// Step 是shown per click；10 when zero。
+	// Step 是一次点击多展示多少；零时取 10。
 	Step int
-	// More 是the button's copy。
+	// More 是那颗按钮上的文案。
 	More string
 }
 

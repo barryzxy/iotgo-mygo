@@ -109,8 +109,8 @@ func TestToTop(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Back to top")
 	settles(t, tt, "back up")
-	// 门面拥有上滚动作，测试读其效果而非
-	// 接会顶替门面 kit.Click 的 OnClick。
+	// 往上滚这一下归门面管，所以测试读的是它的效果，而不是自己去接一个
+	// 会把门面的 kit.Click 顶掉的 OnClick。
 	if st.Y() != 0 {
 		t.Errorf("y %v", st.Y())
 	}
@@ -212,8 +212,8 @@ func TestTabBarBadges(t *testing.T) {
 		t.Errorf("active %d", active)
 	}
 	settles(t, tt, "picked")
-	// 数字经 content transition 翻动，绘制时不索要
-	// 帧，故断言落定的数字而非 Animating。
+	// 数字经 content transition 翻动，而它绘制时不索要帧，所以断言的是落定的
+	// 那个数字，而不是 Animating。
 	counts.Set([]int{3, 13})
 	tt.Frame()
 	if !tt.HasText("13") {

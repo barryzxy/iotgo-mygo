@@ -26,9 +26,8 @@ func FilterBar(label string, options []string, selected *[]string, o FilterBarOp
 	def(&o.Clear, "Clear all")
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
-	// FilterChips 自持 chip signal 并经 OnChange 上报，
-	// 清空按钮跟那里的标志：视图只跑一趟，裸
-	// len(*selected) 只是构建时的计数。
+	// FilterChips 自持那支 chip 信号并经 OnChange 上报，清空按钮跟的就是那里的标志：
+	// 视图只跑一趟，裸的 len(*selected) 只是装配那一刻的计数。
 	any := ui.NewSignal(len(*selected) > 0)
 	return root.Children(func() {
 		choice.FilterChips(label, options, selected).OnChange(func() {

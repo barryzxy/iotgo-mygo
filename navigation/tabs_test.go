@@ -46,8 +46,7 @@ func TestClosableTabs(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ClosableTabs("Files", &names, &active, ClosableTabsOptions{})
 	}, 700, 100)
-	// 说明：The engine owns the selected index now, so drive it with clicks rather than。
-	// writing *当前 between 步进。
+	// 选中位现在归引擎管，所以用点击去驱动它，而不是在两次步进之间直写 *active。
 	click(t, tt, "A")
 	if active != 0 {
 		t.Errorf("pick A: active %d", active)
@@ -95,9 +94,8 @@ func TestScrollTabs(t *testing.T) {
 		t.Errorf("pick: active %d", active)
 	}
 	settles(t, tt, "picked")
-	// 说明：The viewport clips a scrolled-out tab, so the visible width is what moves:。
-	// Find reports the 整 box however far out of 视图 it is, and once the。
-	// 键盘聚焦 a tab its tooltip carries the same name and comes first。
+	// 视口会把滑出去的标签裁掉，所以真正在动的是可见宽度：Find 报的始终是整个方框，
+	// 不管它跑出视野多远；而键盘一旦聚焦某个标签，它的 tooltip 带着同一个名字且排在前面。
 	shows := func() float32 {
 		info, ok := tt.AccessByRole(ui.RoleTab, "Tab 1")
 		if !ok {

@@ -15,9 +15,8 @@ type CollapsibleNavOptions struct {
 	Collapse, Expand string
 }
 
-// CollapsibleNav 把侧栏收成图标。open 存在 signal
-// 镜像宿主 *bool；单一 ui.AnimateTo spring 同时驱动列宽
-// 与标签淡出，折叠动画无需逐帧重建。
+// CollapsibleNav 把侧栏收成图标。open 是一支镜像宿主 *bool 的信号；同一支
+// ui.AnimateTo spring 同时驱动列宽与标签淡出，折叠动画不必逐帧重建。
 func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o CollapsibleNavOptions) ui.Element {
 	items("CollapsibleNav", label, list, active)
 	if open == nil {

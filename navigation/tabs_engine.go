@@ -82,7 +82,7 @@ type tabsConfig struct {
 	just tabJust
 	flow tabFlow
 	size tabSize
-	// label 是 tablist; blank leaves it unnamed 的文案。
+	// label 给 tablist 命名；留空则不命名。
 	label       string
 	gap         *float32
 	scroll      *ui.ScrollState
@@ -127,7 +127,7 @@ type tabsState struct {
 	lastAxis     tabAxis
 }
 
-// drawTabs 运行TabsBase through a shadow index。
+// drawTabs 经一个影子索引去跑 TabsBase。
 func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	c := ui.Current()
 	if selected == nil {
@@ -154,11 +154,9 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	res := tabsResult{root: root}
 	var view ui.Element
 	tabs := make([]ui.Element, len(items))
-	// One cue and one 宿主回调 per switch taken, and a veto honoured: a click。
-	// on a 标签, an 箭头 key through TabsBase and a pick out of the 溢出。
-	// menu
-	// all move the shadow signal, so they land in this one branch and 标签条s。
-	// 构建 on the 引擎 need not each remember to add it。
+	// 每完成一次切换只响一声提示音、只回调宿主一次，否决同样受尊重：点一个标签、
+	// 经 TabsBase 的方向键、从溢出菜单里挑一项，动的都是影子信号，
+	// 所以它们全落进这一个分支，建在引擎上的那些标签条不必各自记得补上这一手。
 	//
 	// kit.WhenMoved 而不是 ui.Watch：影子位是按宿主的 selected 播种的，装配那一趟它俩相等，
 	// 今天靠「to == *selected」恰好挡得住；比上一趟是不靠这个巧合——换种子、加档位都可能
@@ -172,8 +170,8 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 			return
 		}
 		if cfg.beforeLeave != nil && !cfg.beforeLeave(*selected, to) {
-			// Revert to the 已提交索引. The guard above (to == *selected)。
-			// 说明：ends the ping-pong this Set would otherwise start with TabsBase。
+			// 退回已提交的索引。正是上面那道守卫（to == *selected）断了
+			// 这次 Set 原本会与 TabsBase 打起来的乒乓。
 			s.shadow.Set(*selected)
 			if *selected >= 0 && *selected < len(tabs) {
 				tabs[*selected].Focus()
@@ -192,9 +190,9 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 		view.Children(func() {
 			parts := ui.TabsBase(s.shadow)
 			res.list = parts.List.Key("list")
-			// 标签条 names itself here, not in each facade: a host drawing。
-			// TabBar directly gets the same 可访问 tablist as the named。
-			// bars, and a blank label leaves the 列表 unnamed。
+			// 标签条在这里给自己命名，而不是在每个门面里各写一遍：直接画
+			// TabBar 的宿主也能拿到与那些具名条带一样的无障碍 tablist，
+			// label 留空则列表不命名。
 			if cfg.label != "" {
 				res.list.Label(cfg.label)
 			}
@@ -220,7 +218,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 						}
 					})
 					if cfg.closable && !item.NoClose {
-						// RoleTab 是leaf; the button stays a sibling。
+						// RoleTab 是叶子节点；那颗按钮仍是它的兄弟。
 						button := ui.ButtonBase().Key(fmt.Sprintf("close-%d", i)).Disabled(item.Disabled)
 						tabOperation(button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
 						// 叉叉只在指针落在标签或按钮上（或键盘聚焦）时浮现：槽位常驻，
@@ -278,7 +276,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	return res
 }
 
-// tabClampIndex 保持-1 for an empty list。
+// tabClampIndex 对空列表保留 -1。
 func tabClampIndex(i, n int) int {
 	if n == 0 {
 		return -1
@@ -286,15 +284,15 @@ func tabClampIndex(i, n int) int {
 	return max(0, min(i, n-1))
 }
 
-// vertical 报告a top-to-bottom axis。
+// vertical 报告这是一条自上而下的轴。
 func (a tabAxis) vertical() bool { return a == axisLeft || a == axisRight }
 
-// compactAdd 保持the add button after tabs。
+// compactAdd 让添加按钮跟在标签后面。
 func (cfg tabsConfig) compactAdd() bool {
 	return cfg.addable && cfg.just == justifyStart && cfg.tabLayout == nil && cfg.flow != flowWrap
 }
 
-// tabBuildSlot 提供each bar slot stable identity。
+// tabBuildSlot 给条带的每一个槽位稳定的身份。
 func tabBuildSlot(key string, build func()) {
 	c := ui.Current()
 	if build == nil {
@@ -303,7 +301,7 @@ func tabBuildSlot(key string, build func()) {
 	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(ui.Untrack(c.Theme).Space(1))).Children(func() { build() })
 }
 
-// tabConfigureList 分离axis limits from content。
+// tabConfigureList 把轴向的限制与内容分开。
 func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -353,7 +351,7 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	}
 }
 
-// tabConfigureItem 预设flex before overrides。
+// tabConfigureItem 在覆盖之前先把 flex 预设好。
 func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -367,7 +365,7 @@ func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	}
 }
 
-// tabBuildContent 绘制icon, label and badge。
+// tabBuildContent 画图标、标签文字与角标。
 func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

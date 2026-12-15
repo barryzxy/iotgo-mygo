@@ -26,9 +26,9 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 	sel := ui.NewSignal(at)
 	last := ui.NewSignal(at)
 	slide := ui.Keyframes([]ui.Keyframe{{At: 0, Value: 0}, {At: time.Millisecond, Value: 0}})
-	// r.Path() 读取路由器的信号，因此该监视在每个路由器上重新运行
-	// 导航——无论是从这里开始还是从其他地方开始——这就是使
-	// 下划线和幻灯片遵循运行一次的视图中的路线。
+	// r.Path() 读的是路由器的信号，所以这支 watch 在每一次路由导航时都会重跑——
+	// 不管导航是从这里发起的还是别处发起的——正是它让下划线与滑动在只跑一趟的
+	// 视图里也能跟住路由。
 	ui.Watch(func() int { return routed("RouterTabs", label, r, pages) }, func(now, _ int) {
 		if now < 0 || now == last.Peek() {
 			return
@@ -48,8 +48,8 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 		list := parts.List.Label(label).Style(s.Gap(t.Space(1)))
 		id := list.ID()
 		list.Children(func() {
-			// 当索引移动时重建下划线标记：下划线读取a
-			// 标志上是普通的，所以整行都跟随 sel 到 Dynamic。
+			// 索引一动就重建下划线标记：underlined 读的是一个普通的 on 标志，
+			// 所以整行都是经 Dynamic 跟着 sel 走的。
 			ui.Dynamic(func() {
 				cur := sel.Get()
 				for i, p := range pages {

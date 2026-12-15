@@ -14,11 +14,11 @@ import (
 
 // ToTopOptions 调整 ToTop。
 type ToTopOptions struct {
-	// After 是how far down the button appears。
+	// After 是往下滚过多少才让按钮现身。
 	After float32
 }
 
-// 说明：ToTop appears past a scroll and scrolls st back up。
+// ToTop 在滚过一截之后出现，把 st 滚回顶部。
 func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Element) {
 	c := ui.Current()
 	if label == "" || st == nil || o.After < 0 || math.IsNaN(float64(o.After)) || math.IsInf(float64(o.After), 0) {

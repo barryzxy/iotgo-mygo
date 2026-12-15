@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ZoomControlOptions tune a ZoomControl; zero 值 take 默认。
+// ZoomControlOptions 调整 ZoomControl；零值取默认。
 type ZoomControlOptions struct {
 	Min, Max, Step, FitTo float64
 	Out, In, Fit          string
 }
 
-// ZoomControl 是minus, a rolling percent, plus and fit。
+// ZoomControl 是减号、一个滚动的百分比、加号与适配。
 func ZoomControl(label string, zoom *float64, o ZoomControlOptions) ui.Element {
 	c := ui.Current()
 	if o.Min == 0 {
@@ -54,8 +54,8 @@ func ZoomControl(label string, zoom *float64, o ZoomControlOptions) ui.Element {
 		kit.Log("ZoomControl", "zoomed", "percent", math.Round(v*100))
 	}
 	return root.Children(func() {
-		// The arrows' off 绑定s read Get: Disabled subscribes through the。
-		// function, and a Peek 内部 would 冻结 the 禁用 look at build time。
+		// 两颗箭头的禁用态绑定读 Get：Disabled 是经由这个函数订阅的，
+		// 里面换成 Peek 就会把禁用模样冻结在装配那一刻。
 		arrowButton(o.Out, "minus", func() bool { return zs.Get() <= o.Min }, sound.Tick, func() {
 			set(max(o.Min, math.Round((zs.Peek()-o.Step)/o.Step)*o.Step))
 		})

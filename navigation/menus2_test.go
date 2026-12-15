@@ -101,8 +101,8 @@ func TestZoomControl(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Fit")
 	click(t, tt, "Zoom in")
-	// 百分比滚动通过内容转换，无需询问即可绘制
-	// 帧，故断言落定的数字而非 Animating。
+	// 百分比经 content transition 翻动，那种绘制不索要帧，所以断言的是落定的
+	// 那个数字，而不是 Animating。
 	if zoom != 1.25 || !tt.HasText("125") {
 		t.Fatalf("zoom %v, percent %q", zoom, tt.Texts())
 	}

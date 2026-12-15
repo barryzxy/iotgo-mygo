@@ -13,13 +13,13 @@ import (
 
 // BreadcrumbsOptions 调整 Breadcrumbs。
 type BreadcrumbsOptions struct {
-	// Max 最多显示的屑数；为零时 4。
+	// Max 限定最多显示几级面包屑；为零时取 4。
 	Max int
-	// More 是收纳隐藏屑的菜单文案。
+	// More 是给收纳被藏起来的那几级面包屑的菜单命名的文案。
 	More string
 }
 
-// Breadcrumbs 是路径；中间会折叠。
+// Breadcrumbs 是一条路径；中间那几级会折叠起来。
 func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {
@@ -42,8 +42,8 @@ func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions)
 			shown = append(shown, i)
 		}
 	}
-	// 显示哪些屑仅由 path/Max 决定，构建时固定，行
-	// 只画一次；不按选中着色，pick 只写宿主指针。
+	// 显示哪几级面包屑只由 path 与 Max 决定，装配时就定下，所以这一行
+	// 只画一次；没有按选中着色，pick 只写宿主指针。
 	root.Children(func() {
 		for n, i := range shown {
 			if n > 0 {

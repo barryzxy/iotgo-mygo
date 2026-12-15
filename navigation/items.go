@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NavItem 是destination's label and Lucide icon。
+// NavItem 是一个目的地的标签与 Lucide 图标。
 type NavItem struct{ Label, Icon string }
 
-// items 检查 a component's items and active index。
+// items 检查一个件的条目与当前位。
 func items(component, label string, list []NavItem, active *int) {
 	if label == "" || len(list) == 0 || active == nil || !valid(*active, len(list)) {
 		panic(fmt.Sprintf("navigation: %s needs a label, items and an active index", component))
@@ -27,11 +27,10 @@ func items(component, label string, list []NavItem, active *int) {
 	}
 }
 
-// navList 在滑动突出显示下布置项目。选择存在于信号中
-// 镜像宿主 *active; a ui.Dynamic re-runs the keyed rows when it changes,
-// 因此高光会滑动并且颜色会跟随，而不是旧的每帧轮询。
-// 窄是一个绑定（0..1），因此折叠的主机可以淡出标签，因为它
-// animates.
+// navList 在滑动的高光下排布条目。选中存在一支镜像宿主 *active 的信号里；
+// ui.Dynamic 会在它变化时重跑那些带 key 的行，于是高光会滑、颜色会跟，
+// 不再靠旧的那套逐帧轮询。narrow 是一个绑定（0..1），所以正在收起的宿主
+// 可以随动画把标签淡掉。
 //
 // root 是要挂 OnChange 的那个元素（SideNav/NavRail 返回的那个）：选中换了人就得
 // SetChanged 通知宿主一声。指针回灌只到 *active 为止，宿主没有第二条路能知道你

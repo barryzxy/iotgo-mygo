@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Sitemap 是nested page list fading in。
+// Sitemap 是一叠嵌套的页面列表，逐行淡入。
 func Sitemap(label string, list []Node, picked *string) ui.Element {
 	c := ui.Current()
 	if label == "" || len(list) == 0 || picked == nil {

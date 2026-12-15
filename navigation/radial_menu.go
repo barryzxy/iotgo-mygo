@@ -16,7 +16,7 @@ import (
 type RadialMenuOptions struct {
 	// 在处理工具时交错间隔 0 到 70 毫秒；零时 28 毫秒。
 	Stagger time.Duration
-	// Radius 是the fan reach, 44 to 104；68 when zero。
+	// Radius 是扇面伸出去的距离，44 到 104；零时取 68。
 	Radius float32
 	// OnPick 使用刚刚选取的工具的索引运行。
 	OnPick func(i int)
@@ -32,15 +32,13 @@ func clampf(v, lo, hi float32) float32 {
 	return min(max(v, lo), hi)
 }
 
-// RadialMenu 将工具隐藏在一个圆形按钮后面。按下按钮即可转动
-// 加号变成十字形，并将工具排列成半圆；采摘
-// 一个工具可以标记它并将风扇折叠起来。
+// RadialMenu 把工具藏在一颗圆形按钮后面。按下按钮，加号转成十字，工具在半圆里摊开；
+// 挑中一个工具就给它做记号，并把扇子收走。
 //
-// 1.0 中 the fold lives in signals (open, selected) and each tool's deal-out in
-// 持久的 ui.Animated。这些工具仅在打开（ui.Show）时构建，因此
-// 折叠扇漏气无工具标签；它们的行进、缩放和淡入淡出是 func 绑定
-// 读取该动画，窗口在绘制时跟随该动画并请求帧
-// 当它移动时。每个工具的 Animation.Delay 是交错的。
+// 1.0 里开合与选中都住在信号里（open、selected），每个工具摊出去的那一段住在
+// 持久的 ui.Animated 里。工具只在开着时构建（ui.Show），所以收起的扇子不漏出
+// 任何工具标签；它们的行程、缩放与淡入淡出是读这支动画的 func 绑定，窗口在
+// 绘制时跟着它、在它移动时索要帧。每个工具的 Animation.Delay 就是错落节拍。
 func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 	c := ui.Current()
 	if len(items) < 2 || len(items) > 6 {

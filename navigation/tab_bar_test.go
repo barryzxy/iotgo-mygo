@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// 说明：The exported names keep the engine's order。
+// 导出的名字保持引擎里的次序。
 func TestTabBarNamesMap(t *testing.T) {
 	for l, want := range []tabLook{lookLine, lookBar, lookCard, lookSegment, lookHighlight} {
 		if tabLook(l) != want {
@@ -26,7 +26,7 @@ func TestTabBarNamesMap(t *testing.T) {
 	}
 }
 
-// 说明：An item's icon name resolves only when set。
+// 一个条目的图标名只在给了值时才解析。
 func TestBarItems(t *testing.T) {
 	items := barItems([]TabItem{{Label: "One", Icon: "x"}, {Label: "Two"}})
 	if items[0].Icon == nil || items[1].Icon != nil {
@@ -35,7 +35,7 @@ func TestBarItems(t *testing.T) {
 	panics(t, "an unknown icon", func() { barItems([]TabItem{{Label: "One", Icon: "not-an-icon"}}) })
 }
 
-// 标签条 reports switches, closes and adds。
+// 条带会报告切换、关闭与新增。
 func TestTabBarEvents(t *testing.T) {
 	selected, picked, closed, added := 0, -1, -1, 0
 	tt := ui.NewTester(func() {
@@ -74,9 +74,9 @@ func TestTabBarBeforeLeave(t *testing.T) {
 	}
 }
 
-// The cue rides the switch, not the facade: a host drawing 标签条 through。
-// 说明：TabBar itself hears the same pick the named bars do, and a switch vetoed。
-// before it 落定 stays 安静, so a 拒绝 is not dressed as a Success。
+// 提示音是跟着切换走的，不是跟着门面：宿主经 TabBar 自己画条带，听到的也是那些
+// 具名条带听到的同一声挑选；而在落定之前被否决的切换保持安静，
+// 于是拒绝不会伪装成一次成功。
 func TestTabBarSwitchCue(t *testing.T) {
 	selected := 0
 	tt := ui.NewTester(func() {
@@ -107,8 +107,8 @@ func TestTabBarSwitchCue(t *testing.T) {
 	cues(t, before)
 }
 
-// 标签条 names and marks itself: a host drawing TabBar gets the same。
-// 可访问 tablist and the same changed root the named facades do。
+// 条带在这里给自己命名、也给自己做标记：直接画 TabBar 的宿主拿到的无障碍 tablist
+// 与那些具名门面拿到的是同一个，root 的变更也是同一个。
 func TestTabBarNamesAndMarksItself(t *testing.T) {
 	selected, marks := 0, 0
 	tt := ui.NewTester(func() {
@@ -127,10 +127,8 @@ func TestTabBarNamesAndMarksItself(t *testing.T) {
 	}
 }
 
-// The spreads 标签条 face names all reach the engine, the two that。
-// spend room at the 边缘 included: a 宿主 asking for a pair of 标签 to。
-// sit evenly in the 行 cannot tell an unfilled face from the 行 being。
-// too 过窄 for it。
+// 门面里那几种铺开方式全都通到引擎，包括那两种要在边缘花掉空间的：宿主让一对标签
+// 在行里均匀分布时，它分不清是没把面孔传下去，还是这一行本来就窄得装不下。
 func TestTabBarJustifyMaps(t *testing.T) {
 	for j, want := range []tabJust{justifyStart, justifyCenter, justifyEnd, justifyBetween,
 		justifyAround, justifyEvenly, justifyFill} {

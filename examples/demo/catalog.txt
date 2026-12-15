@@ -1296,11 +1296,11 @@ C	navigation	AccordionNav	label string; gs []LinkGroup; picked *[2]int; opened *
 C	navigation	AccountNav	name string; image *ui.Bitmap; items []string; picked *int; open *bool	AccountNav 是点头像打开账户菜单。	string
 C	navigation	AnchorNav	label string; sections []string; section func(i int)	AnchorNav 是跳到下方对应章节的节链接。	string
 C	navigation	AppSwitcher	label string; apps []NavItem; picked *int; open *bool	AppSwitcher 从图标按钮打开应用网格。	string
-C	navigation	BackLink	label string	BackLink 是箭头加标签；悬停会轻推。箭头滑动读	string
+C	navigation	BackLink	label string	BackLink 是箭头加标签；悬停会轻推它。箭头的滑动读一支跟随悬停信号	string
 C	navigation	BottomTabs	label string; list []NavItem; active *int	BottomTabs 是移动端标签；当前图标会弹跳。	string
-C	navigation	Breadcrumbs	label string; path []string; chosen *int; o BreadcrumbsOptions	Breadcrumbs 是路径；中间会折叠。	string
+C	navigation	Breadcrumbs	label string; path []string; chosen *int; o BreadcrumbsOptions	Breadcrumbs 是一条路径；中间那几级会折叠起来。	string
 C	navigation	ClosableTabs	label string; names *[]string; active *int; o ClosableTabsOptions	ClosableTabs 是可关闭与添加的卡片标签。	string
-C	navigation	CollapsibleNav	label string; list []NavItem; active *int; open *bool; o CollapsibleNavOptions	CollapsibleNav 把侧栏收成图标。open 存在 signal	string
+C	navigation	CollapsibleNav	label string; list []NavItem; active *int; open *bool; o CollapsibleNavOptions	CollapsibleNav 把侧栏收成图标。open 是一支镜像宿主 *bool 的信号；同一支	string
 C	navigation	Commander	label string; commands []string; chosen *int; o CommanderOptions	Commander 是可搜命令列表；高亮会滑动。	string
 C	navigation	DockBar	label string; apps []NavItem; opened *int	DockBar 是底部坞；指针靠近时图标放大。	string
 C	navigation	Drilldown	label string; list []Node; chosen *string; trail *[]string; o DrilldownOptions	Drilldown 滑入子菜单；返回行可退出。	string
@@ -1310,45 +1310,45 @@ C	navigation	FloatingNav	label string; links []string; active *int; st *ui.Scrol
 C	navigation	FooterNav	label string; gs []LinkGroup; picked *[2]int	FooterNav 是标题下的多列链接。	string
 C	navigation	IconToolbar	label string; groups [][]NavItem; used *[2]int	IconToolbar 是带工具提示的图标按钮组。	string
 C	navigation	InfiniteList	label string; count int; loading bool; item func(i int); more func(); o InfiniteListOptions	InfiniteList 在接近末尾时请求更多。	string
-C	navigation	KeyHints	label string; hints []KeyHint	KeyHints 是footer of shortcut hints。	string
+C	navigation	KeyHints	label string; hints []KeyHint	KeyHints 是内容页脚处的一串快捷键提示。	string
 C	navigation	LanguageMenu	label string; langs []string; chosen *int; open *bool	LanguageMenu 列出了语言并勾选了所选语言。	string
 C	navigation	LoadMore	label string; shown *int; total int; item func(i int); o LoadMoreOptions	LoadMore 显示项目和更多按钮。	string
 C	navigation	MegaMenu	label string; gs []LinkGroup; picked *[2]int; open *bool	MegaMenu 打开一个包含分组链接的宽面板。	string
-C	navigation	MenuStrip	label string; menus []LinkGroup; picked *[2]int; opened *int	MenuStrip 是bar of titles opening links。	string
-C	navigation	NavDropdown	label string; links []string; picked *int; open *bool	NavDropdown 是link that opens a panel of sublinks。	string
-C	navigation	NavRail	label string; list []NavItem; active *int	NavRail 是narrow rail: icons with labels under them. Selection lives in a。	string
-C	navigation	NavTree	label string; list []Node; chosen *string; open map[string]bool	NavTree 是nested links，expand; open holds folder paths。	string
-C	navigation	Navbar	brand string; links []string; active *int; actions func()	Navbar 是brand, links and actions; the underline slides. Selection lives in。	string
+C	navigation	MenuStrip	label string; menus []LinkGroup; picked *[2]int; opened *int	MenuStrip 是一条标题带，点开它们各自的链接面板。	string
+C	navigation	NavDropdown	label string; links []string; picked *int; open *bool	NavDropdown 是一个链接，点开一叠子链接。	string
+C	navigation	NavRail	label string; list []NavItem; active *int	NavRail 是一条窄栏：图标下边带标签。选中存在一支镜像 *active 的信号里；	string
+C	navigation	NavTree	label string; list []Node; chosen *string; open map[string]bool	NavTree 是嵌套的链接，可以展开；open 装着文件夹的路径。	string
+C	navigation	Navbar	brand string; links []string; active *int; actions func()	Navbar 是品牌、链接与操作区；下划线会滑动。选中存在一支镜像 *active 的信号里，	string
 C	navigation	PageIndicator	label string; page *int; n int; o PageIndicatorOptions	PageIndicator 在箭头之间显示“3 / 10”；数字滚动。	string
 C	navigation	Pager	label string; page *int; pages int; o PagerOptions	寻呼机围绕“第 x 页，共 y 页”步进分页。	string
 C	navigation	PagerDots	label string; page *int; n int; o PagerDotsOptions	PagerDots 是页面的点；活跃的扩大。	string
-C	navigation	Pagination	label string; page *int; pages int; o PaginationOptions	分页列出有间隙的页面；当前的流行音乐。	string
+C	navigation	Pagination	label string; page *int; pages int; o PaginationOptions	Pagination 列出页码、中间留缺口；当前那一颗会被顶出来。	string
 C	navigation	PillTabs	label string; names []string; active *int; o PillTabsOptions	PillTab 是一种将药丸滑至所选选项的选项卡。	string
-C	navigation	QuickLinks	label string; links []NavItem; picked *int	QuickLinks 是grid of lifting icon tiles. A tile lifts and deepens its shadow。	string
-C	navigation	RadialMenu	items []NavItem; o RadialMenuOptions	RadialMenu 将工具隐藏在一个圆形按钮后面。按下按钮即可转动	[]NavItem
-C	navigation	RecentNav	label string; r *ui.Router; open *bool; o RecentNavOptions	RecentNav 是back, forward and a menu of recent pages。	string
-C	navigation	RelatedNav	title string; links []string; picked *int	RelatedNav 是titled list of links after content. Each row nudges its arrow。	string
+C	navigation	QuickLinks	label string; links []NavItem; picked *int	QuickLinks 是一片会抬起的图标方块网格。指针悬停时方块抬起、影子加深：	string
+C	navigation	RadialMenu	items []NavItem; o RadialMenuOptions	RadialMenu 把工具藏在一颗圆形按钮后面。按下按钮，加号转成十字，工具在半圆里摊开；	[]NavItem
+C	navigation	RecentNav	label string; r *ui.Router; open *bool; o RecentNavOptions	RecentNav 是后退、前进，外加一叠近期页面的菜单。	string
+C	navigation	RelatedNav	title string; links []string; picked *int	RelatedNav 是内容之后一列带标题的链接。每一行在指针悬停时把自己的箭头推一下：	string
 C	navigation	RouterTabs	label string; r *ui.Router; pages []Page; page func(rt *ui.Route)	RouterTabs 是 r 页面上的选项卡，可以滑动。	string
 C	navigation	ScrollTabs	label string; names []string; active *int; o ScrollTabsOptions	ScrollTab 是带有箭头按钮的溢出选项卡。	string
-C	navigation	SectionSwitch	label string; names []string; active *int; section func(i int)	SectionSwitch 是segments over sections；the section slides。	string
-C	navigation	SegmentNav	label string; r *ui.Router; pages []Page	SegmentNav 是segmented header pushing r's pages。	string
-C	navigation	SideNav	label string; list []NavItem; active *int	SideNav 是column of destinations; the highlight slides。	string
-C	navigation	Sitemap	label string; list []Node; picked *string	Sitemap 是nested page list fading in。	string
-C	navigation	SkipLink	label string; target *ui.Element	SkipLink 在聚焦时打开并将焦点移至目标。	string
+C	navigation	SectionSwitch	label string; names []string; active *int; section func(i int)	SectionSwitch 是压在分节上的一段段开关；分节会滑动。	string
+C	navigation	SegmentNav	label string; r *ui.Router; pages []Page	SegmentNav 是一段压在页头上的分段开关，点它就往 r 里推对应那页。	string
+C	navigation	SideNav	label string; list []NavItem; active *int	SideNav 是一列目的地；高光会滑动。	string
+C	navigation	Sitemap	label string; list []Node; picked *string	Sitemap 是一叠嵌套的页面列表，逐行淡入。	string
+C	navigation	SkipLink	label string; target *ui.Element	SkipLink 在拿到焦点时展开，并把焦点移到目标上。	string
 C	navigation	SortMenu	label string; keys []string; key *int; desc *bool; open *bool; o SortMenuOptions	SortMenu 选择排序键和方向；箭头转动。	string
-C	navigation	StepperNav	label string; steps []Step; current *int	StepperNav 是vertical steps with descriptions；lines fill。	string
-C	navigation	Steps	label string; steps []string; current *int	台阶是由填充线连接的编号台阶。	string
-C	navigation	TOC	label string; headings []string; section func(i int); o TOCOptions	TOC 列出headings beside their sections; the marker follows scrolling。	string
-C	navigation	TabBar	selected *int; items []TabItem; o TabBarOptions	TabBar draws tabs over *selected; panel is the strip. 宿主 callbacks go。	*int
-C	navigation	TabBarBadges	label string; names []string; counts func() []int; active *int	说明：TabBarBadges are tabs with count badges whose digits roll. counts is a。	string
-C	navigation	ToTop	label string; st *ui.ScrollState; o ToTopOptions	说明：ToTop appears past a scroll and scrolls st back up。	string
-C	navigation	TopBar	title string; o TopBarOptions; actions func()	TopBar 是title between back and actions; titles cross-fade。	string
-C	navigation	UnderlineTabs	label string; names []string; active *int; o UnderlineTabsOptions	UnderlineTabs are 标签 whose 下划线 slides to the 所选 one。	string
-C	navigation	VerticalTabs	label string; names []string; active *int; o VerticalTabsOptions	VerticalTabs are 标签 in a 列; the 指示器 slides。	string
-C	navigation	ViewSwitch	label string; view *int; o ViewSwitchOptions	ViewSwitch 选择a list, grid or board view by icon。	string
-C	navigation	WizardNav	label string; step *int; n int; o WizardNavOptions	WizardNav 是back, step dots and next or finish。	string
-C	navigation	WorkspaceSwitcher	label string; spaces []string; picked *int; open *bool	WorkspaceSwitcher 选择a workspace from a list with avatars。	string
-C	navigation	ZoomControl	label string; zoom *float64; o ZoomControlOptions	ZoomControl 是minus, a rolling percent, plus and fit。	string
+C	navigation	StepperNav	label string; steps []Step; current *int	StepperNav 是带说明的竖排步骤；连接线会被填满。	string
+C	navigation	Steps	label string; steps []string; current *int	Steps 是由填充线连起来的编号台阶。	string
+C	navigation	TOC	label string; headings []string; section func(i int); o TOCOptions	TOC 把各标题列在它们的章节旁边；标记跟着滚动走。	string
+C	navigation	TabBar	selected *int; items []TabItem; o TabBarOptions	TabBar 在 *selected 上画标签，返回的 panel 就是那条带。宿主的回调直接接进引擎：	*int
+C	navigation	TabBarBadges	label string; names []string; counts func() []int; active *int	TabBarBadges 是带计数角标、数字会滚动的标签。counts 是一个读数器而不是一片切片，	string
+C	navigation	ToTop	label string; st *ui.ScrollState; o ToTopOptions	ToTop 在滚过一截之后出现，把 st 滚回顶部。	string
+C	navigation	TopBar	title string; o TopBarOptions; actions func()	TopBar 是夹在后退与操作区之间的标题；标题之间交叉淡化。	string
+C	navigation	UnderlineTabs	label string; names []string; active *int; o UnderlineTabsOptions	UnderlineTabs 是一群标签，它们的下划线滑向被选中的那个。	string
+C	navigation	VerticalTabs	label string; names []string; active *int; o VerticalTabsOptions	VerticalTabs 是一列标签；指示条会滑动。	string
+C	navigation	ViewSwitch	label string; view *int; o ViewSwitchOptions	ViewSwitch 用图标在列表、网格、看板三种视图里挑一种。	string
+C	navigation	WizardNav	label string; step *int; n int; o WizardNavOptions	WizardNav 是后退、步骤点，以及下一步或完成。	string
+C	navigation	WorkspaceSwitcher	label string; spaces []string; picked *int; open *bool	WorkspaceSwitcher 从一片带头像的列表里挑一个工作区。	string
+C	navigation	ZoomControl	label string; zoom *float64; o ZoomControlOptions	ZoomControl 是减号、一个滚动的百分比、加号与适配。	string
 C	overlay	ActionSheet	title string; actions []MenuItem; chosen *int; open *bool; o ActionSheetOptions	ActionSheet 从底部拉起一页动作列表，末尾带 Cancel。	string
 C	overlay	AlertDialog	title string; message string; open *bool; o AlertDialogOptions	AlertDialog 把标题与消息显示在一排动作按钮之上，就像 AppKit 的告警。	string
 C	overlay	AnchorMenu	trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool	AnchorMenu 在调用方自己构建的那颗触发钮下面打开一份菜单列表。	ui.Element
@@ -2267,7 +2267,7 @@ K	navigation	TabPlacementLeft
 K	navigation	TabPlacementRight			
 K	navigation	TabPlacementTop			
 K	navigation	TabSizeLarge			
-K	navigation	TabSizeMedium	TabSize	TabSizeMedium 是the bar's own scale。	
+K	navigation	TabSizeMedium	TabSize	TabSizeMedium 用的是条带自己的缩放。	
 K	navigation	TabSizeSmall			
 K	notebook	KeyGlobalNote			
 K	notebook	KeyLegacyLibrary			
@@ -3886,7 +3886,7 @@ T	motion	TransitionPanelOptions	Duration time.Duration; Slide float32; Blur bool
 T	motion	TypewriterOptions	Every time.Duration		
 T	motion	VerticalMarqueeOptions	Height float32 (Height is the window shown; t.Space(40) when zero.); Speed float32 (Speed is DIPs per second; t.Space(6) when zero.)		
 T	motion	WordRotateOptions	Every time.Duration; FontSize float32; FontWeight int; Color s.Color		
-T	navigation	BreadcrumbsOptions	Max int (Max 最多显示的屑数；为零时 4。); More string (More 是收纳隐藏屑的菜单文案。)		
+T	navigation	BreadcrumbsOptions	Max int (Max 限定最多显示几级面包屑；为零时取 4。); More string (More 是给收纳被藏起来的那几级面包屑的菜单命名的文案。)		
 T	navigation	ClosableTabsOptions	Add, Close, Untitled string (Add 是添加按钮文案；Close 与 Untitled 格式化名称。)		
 T	navigation	CollapsibleNavOptions	Collapse, Expand string (Collapse 与 Expand 是折叠按钮文案。)		
 T	navigation	CommanderOptions	Empty string (Empty 在无命令匹配时显示。)		
@@ -3896,7 +3896,7 @@ T	navigation	FloatingNavOptions	After float32 (After 是胶囊出现的下滚距
 T	navigation	InfiniteListOptions	Loading string (Loading 是加载行文案。)		
 T	navigation	KeyHint	Keys []string; Label string		
 T	navigation	LinkGroup	Title string; Links []string		
-T	navigation	LoadMoreOptions	Step int (Step 是shown per click；10 when zero。); More string (More 是the button's copy。)		
+T	navigation	LoadMoreOptions	Step int (Step 是一次点击多展示多少；零时取 10。); More string (More 是那颗按钮上的文案。)		
 T	navigation	NavItem	Label, Icon string		
 T	navigation	Node	Label string; Children []Node		
 T	navigation	Page	Name, Path string		
@@ -3905,21 +3905,21 @@ T	navigation	PagerDotsOptions	Page string (页面名称为一个点； %d 是它
 T	navigation	PagerOptions	Prev, Next, Format string (上一个、下一个名称箭头；格式写入页面。)		
 T	navigation	PaginationOptions	Prev, Next, Page string (上一个、下一个名称箭头；页面命名一个页面。)		
 T	navigation	PillTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(); Suffix func(); Leading func(i int, size float32); Trailing func(i int, size float32)		
-T	navigation	RadialMenuOptions	Stagger time.Duration (在处理工具时交错间隔 0 到 70 毫秒；零时 28 毫秒。); Radius float32 (Radius 是the fan reach, 44 to 104；68 when zero。); OnPick func(i int) (OnPick 使用刚刚选取的工具的索引运行。)		
+T	navigation	RadialMenuOptions	Stagger time.Duration (在处理工具时交错间隔 0 到 70 毫秒；零时 28 毫秒。); Radius float32 (Radius 是扇面伸出去的距离，44 到 104；零时取 68。); OnPick func(i int) (OnPick 使用刚刚选取的工具的索引运行。)		
 T	navigation	RecentNavOptions	Back, Forward, Recent string		
 T	navigation	ScrollTabsOptions	Back, Forth string (Back 和 Forth 命名箭头按钮。)		
 T	navigation	SortMenuOptions	Ascending, Descending string		
 T	navigation	Step	Title, Detail string		
-T	navigation	TOCOptions	Title string (Title heads the 列表 of 标题。)		
-T	navigation	TabBarOptions	Label string (Label 是the tablist's accessible name；blank leaves it unnamed。); Look TabLook (Look 选择如何标记当前标签。); Placement TabPlacement (Placement 是the edge the bar runs along。); Justify TabJustify (Justify 沿标签条铺开标签。); Overflow TabOverflow (Overflow 是the policy for tabs，do not fit。); Size TabSize (Size 缩放内边距与字形。); Gap *float32 (Gap 设置标签间距；nil 时用 theme。); ScrollState *ui.ScrollState (ScrollState 与调用方共享条带偏移。); KeepScrollbars bool (KeepScrollbars 让溢出滚动条留在屏幕上。); Closable bool (Closable 为每个标签加关闭按钮。); Addable bool (Addable 在标签后放添加按钮。); AddDisabled bool (AddDisabled 将添加按钮置灰。); NoSlide bool (NoSlide 就地绘制标记而非滑动。); TabStyle func(tab ui.Element, index int, selected bool) (TabStyle 在设定外观后样式化单个标签。); Layout func(root ui.Element) (Layout 设定标签条根节点尺寸。); TabLayout func(tab ui.Element, i int) (TabLayout 布局单个标签。); Prefix, Suffix func() (前缀 and 后缀 flank the 整 条带。); Leading, Trailing func(i int, size float32) (Leading and Trailing flank one 标签。); Menu func(i int) func( *ui.Menu) (Menu 是tab's context menu。); BeforeLeave func(from to int) bool (BeforeLeave 否决用户请求的切换。); Changed func(i int) (Changed 在切换生效后运行一次。); Closed func(i int) (Closed 在用户请求关闭标签时带上该标签。); Added func() (Added 在按下添加按钮时运行。); AddMenu func(m *ui.Menu) (AddMenu 非空时把添加按钮变成菜单触发器：点击弹出宿主填的菜单，不再触发 Added。); MoreExtra func(m *ui.Menu) (MoreExtra 在溢出菜单列完全部标签后追加宿主条目（自带分隔线），仅 Overflow 为 TabOverflowScroll 时生效。); Close, Add, More string (Close、Add 与 More 是 operation buttons 的文案。)		
-T	navigation	TabItem	Label string (Label 是 tab and is its accessible name 的文案。); Icon string (Icon 是kebab icon name before the label。); Badge string (Badge 显示在标签旁。); Tooltip string (Tooltip 是the hover text；Label when blank。); Disabled bool (Disabled 使标签不可达。); NoClose bool (NoClose leaves this 标签 无需 a Close 按钮。)		
+T	navigation	TOCOptions	Title string (Title 放在这一串标题的最前面。)		
+T	navigation	TabBarOptions	Label string (Label 是这份标签列表的无障碍名；留空即不命名。); Look TabLook (Look 选择如何标记当前标签。); Placement TabPlacement (Placement 是条带贴着走的那条边。); Justify TabJustify (Justify 沿标签条铺开标签。); Overflow TabOverflow (Overflow 是装不下的那些标签怎么处理。); Size TabSize (Size 缩放内边距与字形。); Gap *float32 (Gap 设置标签间距；nil 时用 theme。); ScrollState *ui.ScrollState (ScrollState 与调用方共享条带偏移。); KeepScrollbars bool (KeepScrollbars 让溢出滚动条留在屏幕上。); Closable bool (Closable 为每个标签加关闭按钮。); Addable bool (Addable 在标签后放添加按钮。); AddDisabled bool (AddDisabled 将添加按钮置灰。); NoSlide bool (NoSlide 就地绘制标记而非滑动。); TabStyle func(tab ui.Element, index int, selected bool) (TabStyle 在设定外观后样式化单个标签。); Layout func(root ui.Element) (Layout 设定标签条根节点尺寸。); TabLayout func(tab ui.Element, i int) (TabLayout 布局单个标签。); Prefix, Suffix func() (Prefix 与 Suffix 夹在整条条带两侧。); Leading, Trailing func(i int, size float32) (Leading 与 Trailing 夹在一个标签两侧。); Menu func(i int) func( *ui.Menu) (Menu 是这一个标签的上下文菜单。); BeforeLeave func(from to int) bool (BeforeLeave 否决用户请求的切换。); Changed func(i int) (Changed 在切换生效后运行一次。); Closed func(i int) (Closed 在用户请求关闭标签时带上该标签。); Added func() (Added 在按下添加按钮时运行。); AddMenu func(m *ui.Menu) (AddMenu 非空时把添加按钮变成菜单触发器：点击弹出宿主填的菜单，不再触发 Added。); MoreExtra func(m *ui.Menu) (MoreExtra 在溢出菜单列完全部标签后追加宿主条目（自带分隔线），仅 Overflow 为 TabOverflowScroll 时生效。); Close, Add, More string (Close、Add 与 More 是给操作按钮命名的文案。)		
+T	navigation	TabItem	Label string (Label 给标签命名，也就是它的无障碍名。); Icon string (Icon 是摆在标签文字前面的那个 kebab 图标名。); Badge string (Badge 显示在标签旁。); Tooltip string (Tooltip 是悬停时读的那句；留空就取 Label。); Disabled bool (Disabled 使标签不可达。); NoClose bool (NoClose 让这一个标签不带关闭按钮。)		
 T	navigation	TabJustify	uint8		
 T	navigation	TabLook	uint8		
 T	navigation	TabOverflow	uint8		
 T	navigation	TabPlacement	uint8		
 T	navigation	TabSize	uint8		
-T	navigation	ToTopOptions	After float32 (After 是how far down the button appears。)		
-T	navigation	TopBarOptions	Back string (Back 是 back button 的文案。)		
+T	navigation	ToTopOptions	After float32 (After 是往下滚过多少才让按钮现身。)		
+T	navigation	TopBarOptions	Back string (Back 给后退按钮命名。)		
 T	navigation	UnderlineTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(); Suffix func(); Leading func(i int, size float32); Trailing func(i int, size float32)		
 T	navigation	VerticalTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(); Suffix func(); Leading func(i int, size float32); Trailing func(i int, size float32)		
 T	navigation	ViewSwitchOptions	List, Grid, Board string		

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MenuStrip 是bar of titles opening links。
+// MenuStrip 是一条标题带，点开它们各自的链接面板。
 func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.Element {
 	c := ui.Current()
 	groups("MenuStrip", label, menus, picked)

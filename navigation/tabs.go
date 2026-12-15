@@ -7,14 +7,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// tabs 检查 a tab component's labels and active index。
+// tabs 检查一个页签件的标签与当前位。
 func tabs(component, label string, names []string, active *int) {
 	if label == "" || len(names) == 0 || active == nil || !valid(*active, len(names)) {
 		panic(fmt.Sprintf("navigation: %s needs a label, tabs and an active index", component))
 	}
 }
 
-// TabPlacement 是which edge a bar runs along。
+// TabPlacement 是一条带贴着哪条边走。
 type TabPlacement uint8
 
 const (

@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// tabScrollState 返回the shared or internal state。
+// tabScrollState 返回共享的那份或件自己那份滚动状态。
 func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 	if cfg.scroll != nil {
 		return cfg.scroll
@@ -15,7 +15,7 @@ func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 	return s.scroll
 }
 
-// tabBarBand 是the width a kept scrollbar needs。
+// tabBarBand 是一条常驻滚动条需要的宽度。
 func tabBarBand() float32 {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -32,7 +32,7 @@ func tabBarBand() float32 {
 	return thumb + 6
 }
 
-// tabViewport 保持fixed slots outside the scroll。
+// tabViewport 把固定的槽位留在滚动区外面。
 func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	var view ui.Element
 	if cfg.flow != flowScroll {
@@ -84,7 +84,7 @@ func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	return view
 }
 
-// 说明：tabContentBounds counts overflowing custom sizes。
+// tabContentBounds 把溢出的自定义尺寸也算进内容宽度。
 func tabContentBounds(list ui.Element, tabs []ui.Element) ui.Rect {
 	r := list.LayoutBounds()
 	for _, tab := range tabs {
@@ -95,7 +95,7 @@ func tabContentBounds(list ui.Element, tabs []ui.Element) ui.Rect {
 	return r
 }
 
-// 说明：tabReserveOverflow lets scroll see the Flex overflow。
+// tabReserveOverflow 让滚动看得见 Flex 挤出来的那一段。
 func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	if cfg.flow != flowScroll || (cfg.just != justifyFill && cfg.tabLayout == nil) {
 		return
@@ -109,12 +109,12 @@ func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	}
 }
 
-// tabSizeChanged 忽略rounding in scroll coords。
+// tabSizeChanged 忽略滚动坐标里的取整误差。
 func tabSizeChanged(a, b ui.Rect) bool {
 	return math.Abs(float64(a.W-b.W)) > .01 || math.Abs(float64(a.H-b.H)) > .01
 }
 
-// tabRevealOffset 落在near ScrollIntoView's nearest。
+// tabRevealOffset 落在 ScrollIntoView 的 nearest 附近。
 func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float32) (float32, bool) {
 	if tb.W <= 0 || tb.H <= 0 {
 		return offset, false
@@ -123,7 +123,7 @@ func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float3
 	if vertical {
 		start, size, box, room = tb.Y, tb.H, vb.Y, vb.H
 	}
-	// LayoutBounds lags one round, so keep a 半 DIP 边距。
+	// LayoutBounds 总慢一轮，所以留着半 DIP 的边距。
 	if start >= box-.5 && start+size <= box+room+.5 {
 		return offset, false
 	}
@@ -139,16 +139,16 @@ func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float3
 	return want, want != offset
 }
 
-// 说明：tabUpdateViewport reveals the chosen tab as the selection moves and fades the。
-// ends the 条带 can still 滚动 to。
+// tabUpdateViewport 随选中移动把所选标签露进视野，并把条带还滚得到的
+// 两端淡出。
 func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	c := ui.Current()
 	track := tabScrollState(s, cfg)
 	if cfg.flow != flowScroll {
 		return
 	}
-	// Reveal 仅 when it may help: the 选中 移动 is the case a 宿主 cares。
-	// about, and reading the shadow signal fires it without a 逐帧轮询。
+	// 只在可能帮上忙时才露：选中移动才是宿主在意的场合，而读影子信号就能触发它，
+	// 不必逐帧轮询。
 	reveal := func(at int) {
 		if at < 0 || at >= len(tabs) {
 			return

@@ -11,11 +11,11 @@ import (
 
 // TOCOptions 调整 TOC。
 type TOCOptions struct {
-	// Title heads the 列表 of 标题。
+	// Title 放在这一串标题的最前面。
 	Title string
 }
 
-// TOC 列出headings beside their sections; the marker follows scrolling。
+// TOC 把各标题列在它们的章节旁边；标记跟着滚动走。
 func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(headings) == 0 || section == nil {
@@ -25,8 +25,8 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.Align(s.Stretch), s.Gap(t.Space(4))).Label(label)
 	st := ui.NewScrollState()
-	// active 是the section the scroll has reached; it moves every frame the。
-	// 滚动 settles, so the run of nav buttons redraws from this signal。
+	// active 是滚动已经走到的那一节；滚动每落定一帧它就动一下，
+	// 所以那一串导航按钮是从这支信号重画的。
 	active := ui.NewSignal(0)
 	var tops func() []float32
 	root.Children(func() {
@@ -35,8 +35,8 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 		id := nav.ID()
 		nav.Children(func() {
 			kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(2.5)))
-			// Which 标题 is 当前 变化 with scrolling; rebuilding the buttons。
-			// lets the 强调色 bar glide between them via the 匹配 on the nav id。
+			// 当前是哪个标题随滚动而变；把按钮重画一轮，强调色条就能
+			// 借着 nav id 上的匹配在它们之间滑动。
 			ui.Dynamic(func() {
 				cur := active.Get()
 				for i, h := range headings {
@@ -65,15 +65,14 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 			})
 		})
 	})
-	// Follow the 滚动: recompute the 当前 章节 每当 the 位置 移动。
+	// 跟着滚动走：位置一动就重算当前章节。
 	ui.Watch(func() int { return reading(tops(), st.Y(), st.MaxY()) }, func(now, _ int) { active.Set(now) })
 	kit.Settle(root, []float32{float32(active.Peek())}, func() []float32 { return []float32{float32(reading(tops(), st.Y(), st.MaxY()))} })
 	return root
 }
 
-// reading is the 章节 the 滚动 has reached, Given the 当前 位置 y。
-// 说明：and how far it can go maxY. It reads plain floats so it stays testable。
-// without a laid-out 滚动状态。
+// reading 是滚动已经走到的那一节，输入是当前位置 y 与它还能走多远 maxY。
+// 它读的是普通浮点数，于是不需要一个装好布局的滚动状态也照样能测。
 func reading(tops []float32, y, maxY float32) int {
 	if len(tops) > 1 && tops[len(tops)-1] == 0 {
 		return 0

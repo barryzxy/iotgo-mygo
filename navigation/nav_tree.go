@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NavTree 是nested links，expand; open holds folder paths。
+// NavTree 是嵌套的链接，可以展开；open 装着文件夹的路径。
 func NavTree(label string, list []Node, chosen *string, open map[string]bool) ui.Element {
 	return tree("NavTree", label, list, chosen, open, nil, sound.Tap)
 }

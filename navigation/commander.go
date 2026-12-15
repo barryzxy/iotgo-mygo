@@ -30,8 +30,8 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 	query := ui.NewSignal("")
 	hi := ui.NewSignal(0)
 	id := root.ID()
-	// current 保存上次重绘的匹配，供搜索框
-	// 快捷键与提交在单次构图后仍能作用。
+	// current 存着上一次重画时的匹配项，好让搜索框的快捷键与提交在视图
+	// 只跑一趟之后仍然能作用在它们上。
 	var current []int
 	choose := func(i int) {
 		*chosen = i

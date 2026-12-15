@@ -25,8 +25,8 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 	t := ui.Untrack(c.Theme)
 	root := ui.ScrollView().Label(label)
 	st := ui.NewScrollState()
-	// asked 记录已触发 more() 的次数，近尾滚动
-	// 只请求一次；滚动状态是下方 effect 读的 signal。
+	// asked 记着已经触发 more() 的次数，贴近末尾的滚动
+	// 只请求一次；滚动状态是下方 effect 读的那支信号。
 	asked := ui.NewSignal[int](-1)
 	root.TrackScroll(st)
 	var body ui.Element

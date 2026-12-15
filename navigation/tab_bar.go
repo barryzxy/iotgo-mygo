@@ -5,10 +5,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TabLook 是how a bar marks the tab in hand。
+// TabLook 是一条带如何标记手里那个标签。
 type TabLook uint8
 
-// 说明：Tab looks, in the order the engine keeps them。
+// 标签外观，按引擎保留它们的次序排列。
 const (
 	// TabLookLine 为所选标签加下划线。
 	TabLookLine TabLook = iota
@@ -21,18 +21,18 @@ const (
 // TabSize 用 theme 缩放条带内边距。
 type TabSize uint8
 
-// 说明：Tab sizes, in the order the engine keeps them。
+// 标签尺寸，按引擎保留它们的次序排列。
 const (
-	// TabSizeMedium 是the bar's own scale。
+	// TabSizeMedium 用的是条带自己的缩放。
 	TabSizeMedium TabSize = iota
 	TabSizeSmall
 	TabSizeLarge
 )
 
-// TabOverflow 是bar's policy for tabs that overflow。
+// TabOverflow 是一条带对待装不下的标签时采用的策略。
 type TabOverflow uint8
 
-// 溢出 policies, in the order the 引擎 保持 them。
+// 溢出策略，按引擎保留它们的次序排列。
 const (
 	// TabOverflowScroll 滚动条带并加菜单。
 	TabOverflowScroll TabOverflow = iota
@@ -40,33 +40,33 @@ const (
 	TabOverflowNone
 )
 
-// TabItem 是one tab of a bar。
+// TabItem 是一条带上的一个标签。
 type TabItem struct {
-	// Label 是 tab and is its accessible name 的文案。
+	// Label 给标签命名，也就是它的无障碍名。
 	Label string
-	// Icon 是kebab icon name before the label。
+	// Icon 是摆在标签文字前面的那个 kebab 图标名。
 	Icon string
 	// Badge 显示在标签旁。
 	Badge string
-	// Tooltip 是the hover text；Label when blank。
+	// Tooltip 是悬停时读的那句；留空就取 Label。
 	Tooltip string
 	// Disabled 使标签不可达。
 	Disabled bool
-	// NoClose leaves this 标签 无需 a Close 按钮。
+	// NoClose 让这一个标签不带关闭按钮。
 	NoClose bool
 }
 
 // TabBarOptions 调整 TabBar；零值为默认条。
 type TabBarOptions struct {
-	// Label 是the tablist's accessible name；blank leaves it unnamed。
+	// Label 是这份标签列表的无障碍名；留空即不命名。
 	Label string
 	// Look 选择如何标记当前标签。
 	Look TabLook
-	// Placement 是the edge the bar runs along。
+	// Placement 是条带贴着走的那条边。
 	Placement TabPlacement
 	// Justify 沿标签条铺开标签。
 	Justify TabJustify
-	// Overflow 是the policy for tabs，do not fit。
+	// Overflow 是装不下的那些标签怎么处理。
 	Overflow TabOverflow
 	// Size 缩放内边距与字形。
 	Size TabSize
@@ -90,11 +90,11 @@ type TabBarOptions struct {
 	Layout func(root ui.Element)
 	// TabLayout 布局单个标签。
 	TabLayout func(tab ui.Element, i int)
-	// 前缀 and 后缀 flank the 整 条带。
+	// Prefix 与 Suffix 夹在整条条带两侧。
 	Prefix, Suffix func()
-	// Leading and Trailing flank one 标签。
+	// Leading 与 Trailing 夹在一个标签两侧。
 	Leading, Trailing func(i int, size float32)
-	// Menu 是tab's context menu。
+	// Menu 是这一个标签的上下文菜单。
 	Menu func(i int) func(*ui.Menu)
 	// BeforeLeave 否决用户请求的切换。
 	BeforeLeave func(from, to int) bool
@@ -108,20 +108,19 @@ type TabBarOptions struct {
 	AddMenu func(m *ui.Menu)
 	// MoreExtra 在溢出菜单列完全部标签后追加宿主条目（自带分隔线），仅 Overflow 为 TabOverflowScroll 时生效。
 	MoreExtra func(m *ui.Menu)
-	// Close、Add 与 More 是 operation buttons 的文案。
+	// Close、Add 与 More 是给操作按钮命名的文案。
 	Close, Add, More string
 }
 
-// TabBar draws tabs over *selected; panel is the strip. 宿主 callbacks go。
-// straight into the 引擎: in the run-once 视图 there is no 结果 标志 left to。
-// 读取 after the 趟, so onChanged/onClosed/onAdded fire the 时刻 the 用户。
-// 说明：acts, from inside the Watch and the button handlers。
+// TabBar 在 *selected 上画标签，返回的 panel 就是那条带。宿主的回调直接接进引擎：
+// 只跑一趟的视图在一趟之后没留下可供事后读数的结果标志，所以 onChanged/onClosed/onAdded
+// 是在用户动手的那一刻就响的，从 Watch 与按钮的处理函数里面响出来。
 func TabBar(selected *int, items []TabItem, o TabBarOptions) (root, panel ui.Element) {
 	res := drawTabs(selected, barItems(items), barConfig(o))
 	return res.root, res.list
 }
 
-// barItems 解析an item's icon name onto the engine's item。
+// barItems 把一个条目的图标名解析到引擎自己的条目上。
 func barItems(items []TabItem) []tabItem {
 	out := make([]tabItem, len(items))
 	for i, item := range items {
@@ -134,7 +133,7 @@ func barItems(items []TabItem) []tabItem {
 	return out
 }
 
-// barConfig 映射the exported face onto the engine's own words。
+// barConfig 把对外的这张脸翻成引擎自己的说法。
 func barConfig(o TabBarOptions) tabsConfig {
 	return tabsConfig{
 		label: o.Label, look: tabLook(o.Look), axis: barAxis(o.Placement, axisTop),
