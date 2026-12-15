@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// OrderStepsOptions 文案化list；Count 取 placed and total.。
+// OrderStepsOptions 给列表配文案；Count 决定「已排 / 总数」怎么说。
 type OrderStepsOptions struct{ Title, Count, Done string }
 
 // OrderSteps drags steps into order; cue Drop.

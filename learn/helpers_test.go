@@ -37,7 +37,7 @@ func baseline() []sound.Cue {
 	return sound.Recent()
 }
 
-// heard 列出cues played since baseline。
+// heard 列出 baseline 之后播过的提示音。
 func heard(before []sound.Cue) []sound.Cue {
 	after := sound.Recent()
 	if len(before) != 32 || slices.Equal(before, after) {

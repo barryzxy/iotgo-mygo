@@ -11,14 +11,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Week 是one syllabus week; done weeks lead。
+// Week 是教学大纲里的一周；已完成的排在前面。
 type Week struct {
 	Title  string
 	Topics []string
 	Done   bool
 }
 
-// SyllabusOptions 文案化list；Week 取 a number.。
+// SyllabusOptions 给列表配文案；Week 决定序号怎么说。
 type SyllabusOptions struct{ Title, Week, Topics, Topic, Now string }
 
 // Syllabus folds weeks open to their topics; cues Open, Close.

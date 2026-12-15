@@ -1,4 +1,4 @@
-// Package learn 放learning and study components。
+// Package learn 放学习与自习组件。
 package learn
 
 import (
@@ -41,7 +41,7 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
-// tile 是a tinted icon square。
+// tile 是一块染色的图标方格。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -49,7 +49,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// meter 是a bar filled to share in ink。
+// meter 是一根条，按 share 的比例用墨色填进去。
 func meter(share float32, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -63,7 +63,7 @@ func meter(share float32, ink style.Color) ui.Element {
 	}))
 }
 
-// dot 是a small drawn separator between meta texts。
+// dot 是画出来的小圆点，隔在两段元文本之间。
 func dot() {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -81,7 +81,7 @@ func unique(component string, items []string) {
 	}
 }
 
-// number 按当前区域设置分组 an integer for the current locale.。
+// number 按当前区域设置给整数加分位分隔。
 func number(n any) string {
 	c := ui.Current()
 	// Region 在 1.0 是 Reader：装配时 Peek 一次取值，再问它格式化用的 locale。
@@ -100,7 +100,7 @@ func percent(done, total int) int {
 	return p
 }
 
-// ring 是a circle path starting at the top, clockwise。
+// ring 是一个圆路径，从正上方起笔顺时针绕。
 func ring(cx, cy, r float32) *ui.Path {
 	const k = 0.5522847498
 	var p ui.Path
@@ -131,7 +131,7 @@ func dial(size float32, share func() float32, ink func() style.Color, inside fun
 	return d.Children(inside)
 }
 
-// star 是a filled five-point star inside r。
+// star 是画在 r 里的一颗实心五角星。
 func star(r ui.Rect) *ui.Path {
 	var p ui.Path
 	cx, cy := r.X+r.W/2, r.Y+r.H*0.54
@@ -152,7 +152,7 @@ func star(r ui.Rect) *ui.Path {
 	return p.Close()
 }
 
-// rating 绘制 five stars filled to score of 5.。
+// rating 画五颗星，按满分 5 的 score 点亮。
 func rating(score float64, size float32) {
 	ui.Row().Style(style.Gap(size*0.15), style.NoShrink(true)).Children(func() {
 		for i := range 5 {
@@ -167,9 +167,8 @@ func rating(score float64, size float32) {
 	})
 }
 
-// ptrState 镜像 a host pointer into a signal: the view is made once, so a。
-// value the host keeps and this component changes has to live somewhere the
-// bindings can read, and the host still owns the answer.
+// ptrState 把宿主的指针镜像成信号：视图只装配一次，所以宿主留着、组件又会改的值，
+// 得活在绑定读得到的地方，而答案仍归宿主所有。
 func ptrState[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("learn: nil state")
@@ -179,17 +178,17 @@ func ptrState[T comparable](ptr *T) *ui.Signal[T] {
 	return sig
 }
 
-// ptrBool 镜像 a host *bool, as ptrState does.。
+// ptrBool 像 ptrState 那样，镜像宿主的 *bool。
 func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrState(ptr) }
 
-// ptrInt 镜像 a host *int, as ptrState does.。
+// ptrInt 像 ptrState 那样，镜像宿主的 *int。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrState(ptr) }
 
-// ptrString 镜像 a host *string, as ptrState does. A text field takes this。
-// one directly, which is why it reads the host before anything else does.
+// ptrString 像 ptrState 那样镜像宿主的 *string。文本框直接要这一种，
+// 所以它比别的东西先读宿主。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrState(ptr) }
 
-// clock 将 seconds as m:ss, or h:mm:ss past an hour. 格式化。
+// clock 把秒数格式化成 m:ss，过了一小时就写成 h:mm:ss。
 func clock(secs int64) string {
 	if secs >= 3600 {
 		return fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)

@@ -12,14 +12,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Lesson 是one stop on a path; done lessons lead。
+// Lesson 是路径上的一站；已完成的排在前面。
 type Lesson struct {
 	Title, Icon string
 	Minutes     int
 	Done        bool
 }
 
-// LessonPathOptions 文案化path；Meta 取 number and minutes.。
+// LessonPathOptions 给这条路径配文案；Meta 决定序号与分钟数怎么说。
 type LessonPathOptions struct{ Meta, Locked string }
 
 // LessonPath winds lessons down a path; cue Select.

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Teacher 是an instructor; Rating runs 0 to 5。
+// Teacher 是一位讲师；Rating 取 0 到 5。
 type Teacher struct {
 	Name, Role, Bio   string
 	Rating            float64
@@ -19,10 +19,10 @@ type Teacher struct {
 	Photo             *ui.Bitmap
 }
 
-// InstructorOptions 文案化card's button and stats。
+// InstructorOptions 给卡片上的按钮与数据配文案。
 type InstructorOptions struct{ Follow, Following, Rating, Students, Courses string }
 
-// Instructor 显示a teacher, stats and follow；cue Toggle。
+// Instructor 显示一位讲师、他的数据与关注；提示音是 Toggle。
 func Instructor(k Teacher, followed *bool, o InstructorOptions) ui.Element {
 	c := ui.Current()
 	if followed == nil || strings.TrimSpace(k.Name) == "" || !(k.Rating >= 0 && k.Rating <= 5) || k.Students < 0 || k.Courses < 0 {

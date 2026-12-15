@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// HintRevealOptions 文案化card and its button。
+// HintRevealOptions 给卡片和那颗按钮配文案。
 type HintRevealOptions struct{ Title, Ask, Note string }
 
 // HintReveal keeps a hint hidden until asked; cue Open.

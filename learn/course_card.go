@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Course 是a course with lessons done of total。
+// Course 是一门课，带着「已完成 / 总数」的课时数。
 type Course struct {
 	Title, Author, Level string
 	Lessons, Done        int
@@ -18,7 +18,7 @@ type Course struct {
 	Cover                ui.ImageSource
 }
 
-// CourseCardOptions 文案化card；Lessons and Time 取 counts.。
+// CourseCardOptions 给卡片配文案；Lessons 与 Time 决定这两个计数怎么说。
 type CourseCardOptions struct{ Lessons, Lesson, Time, Short, Progress, Complete string }
 
 // CourseCard shows a course with its cover and progress.

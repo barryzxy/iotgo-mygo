@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Module 是a course module with lessons done of total。
+// Module 是一门课的一个模块，带着「已完成 / 总数」的课时数。
 type Module struct {
 	Title       string
 	Done, Total int
 }
 
-// ProgressOptions 文案化card；Count 取 done and total.。
+// ProgressOptions 给卡片配文案；Count 决定「已完成 / 总数」怎么说。
 type ProgressOptions struct{ Title, Count, Lessons string }
 
 // Progress shows course progress overall and by module.

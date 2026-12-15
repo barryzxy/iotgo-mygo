@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FillBlankOptions 文案化gap, the check and the verdicts。
+// FillBlankOptions 给空格、核对按钮与判词配文案。
 type FillBlankOptions struct{ Gap, Check, Right, Wrong string }
 
 // FillBlank checks a typed missing word; cues Success, Error.

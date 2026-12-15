@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Question 是a quiz question; Answer indexes Choices。
+// Question 是一道测验题；Answer 是正确项在 Choices 里的下标。
 type Question struct {
 	Text    string
 	Choices []string
@@ -26,7 +26,7 @@ func validQuestion(component string, q Question) {
 	unique(component, q.Choices)
 }
 
-// QuizOptions 文案化check button and verdicts。
+// QuizOptions 给核对按钮与判词配文案。
 type QuizOptions struct{ Check, Right, Wrong string }
 
 // Quiz picks a choice, then checks it; cues Success, Error.

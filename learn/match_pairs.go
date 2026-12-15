@@ -13,10 +13,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Pair 是a left item and its matching right item。
+// Pair 是棋盘上的一对：左边一项与它配成对的右边一项。
 type Pair struct{ Left, Right string }
 
-// MatchPairsOptions 文案化board；Picks, if set, 统计 clicks.。
+// MatchPairsOptions 给棋盘配文案；Picks 若给了，就数点击的次数。
 type MatchPairsOptions struct {
 	Title, Count, Done string
 	Picks              *int

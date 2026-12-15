@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// QuizResultOptions 文案化result；Pass is the passing share.。
+// QuizResultOptions 给结果配文案；Pass 是及格线那道份额。
 type QuizResultOptions struct {
 	Title, Score, Passed, Failed, Answer, Chose, Skipped string
 	Pass                                                 float64

@@ -10,14 +10,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StudyDay 是one day's study minutes。
+// StudyDay 是一天自习的分钟数。
 type StudyDay struct {
 	Label   string
 	Minutes int
 	Today   bool
 }
 
-// StudyStreakOptions 文案化week；Goal is daily minutes.。
+// StudyStreakOptions 给这一周配文案；Goal 是每天要凑够的分钟数。
 type StudyStreakOptions struct {
 	Title, Streak, Week, Minutes string
 	Goal                         int

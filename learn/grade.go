@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GradeOptions 文案化badge；Letters run A to F.。
+// GradeOptions 给徽记配文案；Letters 从 A 排到 F。
 type GradeOptions struct {
 	Label, Score string
 	Letters      [5]string
