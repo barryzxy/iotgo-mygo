@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StandUpPerson 是one stand-up report; Blockers is optional。
+// StandUpPerson 是一个人的站会汇报；Blockers 可省。
 type StandUpPerson struct {
 	Name, Yesterday, Today, Blockers string
 }
 
-// StandUpOptions 文案化sections and status chips。
+// StandUpOptions 给各分段与状态 chip 配文案。
 type StandUpOptions struct{ Yesterday, Today, Blockers, None, Blocked, OnTrack string }
 
 // StandUp shows yesterday, today, and blockers per person.

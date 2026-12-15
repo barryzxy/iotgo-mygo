@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Issue 是one project issue; Assignee and Points are optional。
+// Issue 是项目里的一个 issue；Assignee 与 Points 可省。
 type Issue struct {
 	Key, Title, Type, Assignee string
 	Priority                   PriorityLevel
@@ -65,7 +65,7 @@ func validIssue(component string, issue Issue) {
 	}
 }
 
-// issueLook 是an issue type's icon and ink。
+// issueLook 取某种 issue 类型对应的图标与墨色。
 func issueLook(t *ui.Theme, kind string) (string, s.Color) {
 	switch strings.ToLower(kind) {
 	case "bug":

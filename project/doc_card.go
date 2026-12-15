@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DocCardOptions 文案化edit line；Author and Preview are optional.。
+// DocCardOptions 给那一行修改信息配文案；Author 与 Preview 可省。
 type DocCardOptions struct{ LastEdit, By, Author, Preview, Icon string }
 
 // DocCard shows a document with icon and last edit.

@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MindMapOptions 文案化add button。
+// MindMapOptions 给添加按钮配文案。
 type MindMapOptions struct{ Add string }
 
-// MindMap 显示nodes branching from a center；cue Pop。
+// MindMap 显示从中心分叉出去的节点；提示音是 Pop。
 func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.Element {
 	c := ui.Current()
 	if center == "" || added == nil || *added < -1 || *added > len(branches) || len(branches) > 8 {

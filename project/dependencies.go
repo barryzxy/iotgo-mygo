@@ -9,16 +9,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Link 是one dependency: an issue key, title and status。
+// Link 是一条依赖：issue 编号、标题与状态。
 type Link struct {
 	Key, Title string
 	Status     TaskStatus
 }
 
-// DependenciesOptions 文案化card；Open 统计 unfinished blockers.。
+// DependenciesOptions 给卡片配文案；Open 统计未完成的阻塞项。
 type DependenciesOptions struct{ Title, BlockedBy, Blocks, None, Open, Clear string }
 
-// Dependencies 显示blocked-by and blocks links；cue Open。
+// Dependencies 显示「被谁阻塞」与「阻塞了谁」两类链接；提示音是 Open。
 func Dependencies(blockedBy, blocks []Link, opened *string, o DependenciesOptions) ui.Element {
 	c := ui.Current()
 	if opened == nil {

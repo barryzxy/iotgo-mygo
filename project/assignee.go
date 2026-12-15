@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AssigneeOptions 文案化picker。
+// AssigneeOptions 给选人控件配文案。
 type AssigneeOptions struct{ Title, None string }
 
 // Assignee selects a person with avatars; cue Select.

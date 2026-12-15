@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BacklogOptions 文案化list；Total 取 issues and points.。
+// BacklogOptions 给列表配文案；Total 取条数与点数。
 type BacklogOptions struct{ Title, Total string }
 
 // Backlog orders issues by drag; cue Drop.

@@ -1403,8 +1403,8 @@ C	project	Board	lanes *[]Lane; o BoardOptions	Board adds draggable Kanban cards;
 C	project	Burndown	points []BurndownPoint; o BurndownOptions	Burndown shows remaining against the ideal line.	[]BurndownPoint
 C	project	Changes	entries []Change; o ChangesOptions	Changes shows a task changelog on a rail.	[]Change
 C	project	Checklist	items *[]ChecklistItem; o ChecklistOptions	Checklist edits a checklist; cue Toggle, Pop.	*[]ChecklistItem
-C	project	Comments	comments *[]Comment; draft *string; o CommentsOptions	Comments 显示a thread with composer；cue Send。	*[]Comment
-C	project	Dependencies	blockedBy []Link; blocks []Link; opened *string; o DependenciesOptions	Dependencies 显示blocked-by and blocks links；cue Open。	[]Link
+C	project	Comments	comments *[]Comment; draft *string; o CommentsOptions	Comments 显示评论线程并带输入框；提示音是 Send。	*[]Comment
+C	project	Dependencies	blockedBy []Link; blocks []Link; opened *string; o DependenciesOptions	Dependencies 显示「被谁阻塞」与「阻塞了谁」两类链接；提示音是 Open。	[]Link
 C	project	DocCard	title string; lastEdit string; o DocCardOptions	DocCard shows a document with icon and last edit.	string
 C	project	Epic	title string; children []Task; o EpicOptions	Epic shows an epic with child progress.	string
 C	project	Estimate	points *int; o EstimateOptions	Estimate selects story point chips; cue Select.	*int
@@ -1412,26 +1412,26 @@ C	project	IssueCard	issue Issue; o IssueCardOptions	IssueCard shows key, title, 
 C	project	IssueHeader	issue Issue; status TaskStatus; action *IssueAction; o IssueHeaderOptions	IssueHeader shows key, title, status, and actions.	Issue
 C	project	Labels	labels []string; selected *[]bool	Labels toggles colored label picker; cue Toggle.	[]string
 C	project	Milestone	title string; date string; value float64; o MilestoneOptions	Milestone shows a diamond with date and progress.	string
-C	project	MindMap	center string; branches []string; added *int; o MindMapOptions	MindMap 显示nodes branching from a center；cue Pop。	string
+C	project	MindMap	center string; branches []string; added *int; o MindMapOptions	MindMap 显示从中心分叉出去的节点；提示音是 Pop。	string
 C	project	OKR	objective string; results []KeyResult; o OKROptions	OKR shows an objective with key result bars.	string
 C	project	Priority	level *PriorityLevel; o PriorityOptions	Priority selects urgent to low; cue Select.	*PriorityLevel
 C	project	ProjectCard	name string; members []string; value float64; o ProjectCardOptions	ProjectCard shows name, members, and progress.	string
-C	project	ProjectHeader	name string; tab *string; tabs []string; o ProjectHeaderOptions	ProjectHeader 显示icon, name, and tabs；cue Select。	string
+C	project	ProjectHeader	name string; tab *string; tabs []string; o ProjectHeaderOptions	ProjectHeader 显示图标、名称与标签页；提示音是 Select。	string
 C	project	QuickAdd	title *string; due *time.Time; created *bool; o QuickAddOptions	QuickAdd enters a task with parsed due; cue Pop.	*string
-C	project	Release	version string; items []ReleaseItem; shipped *bool; o ReleaseOptions	Release 显示version notes and ship；cue Success。	string
-C	project	Retro	columns *[]RetroColumn; o RetroOptions	Retro 显示went-well, improve, and actions columns；cue Pop。	*[]RetroColumn
+C	project	Release	version string; items []ReleaseItem; shipped *bool; o ReleaseOptions	Release 显示版本说明与发布；提示音是 Success。	string
+C	project	Retro	columns *[]RetroColumn; o RetroOptions	Retro 显示「顺利」「待改进」「行动项」三列；提示音是 Pop。	*[]RetroColumn
 C	project	Risks	risks []Risk; o RisksOptions	Risks shows a likelihood by impact grid.	[]Risk
 C	project	Roadmap	quarters []Quarter; o RoadmapOptions	Roadmap shows quarters with initiatives.	[]Quarter
 C	project	SprintHeader	name string; start time.Time; end time.Time; o SprintHeaderOptions	SprintHeader shows sprint name, dates, and days left.	string
 C	project	StandUp	people []StandUpPerson; o StandUpOptions	StandUp shows yesterday, today, and blockers per person.	[]StandUpPerson
 C	project	Status	status *TaskStatus; o StatusOptions	Status selects status with colored dots; cue Select.	*TaskStatus
-C	project	Subtasks	items *[]Subtask; o SubtasksOptions	Subtasks 显示a checklist with done count bar；cue Toggle。	*[]Subtask
-C	project	TaskCard	task Task	TaskCard 显示title, labels, assignee, and due；it lifts.。	Task
+C	project	Subtasks	items *[]Subtask; o SubtasksOptions	Subtasks 显示一张清单和一条完成计数条；提示音是 Toggle。	*[]Subtask
+C	project	TaskCard	task Task	TaskCard 显示标题、标签、负责人与截止日期；悬停时抬起。	Task
 C	project	TaskRow	task Task; done *bool	TaskRow checks a task; the title strikes; cue Toggle.	Task
 C	project	TeamLoad	weeks []TeamWeek; o TeamLoadOptions	TeamLoad shows weeks by person shaded.	[]TeamWeek
-C	project	Templates	templates []Template; selected *int	Templates 显示template cards；cue Select。	[]Template
+C	project	Templates	templates []Template; selected *int	Templates 显示模板卡片；提示音是 Select。	[]Template
 C	project	TimeTracker	running *bool; total *time.Duration; o TimeTrackerOptions	TimeTracker starts and stops with total; cue Toggle.	*bool
-C	project	Timeline	tasks *[]TimelineTask; o TimelineOptions	Timeline 显示Gantt bars by task; drag resizes；cue Tick。	*[]TimelineTask
+C	project	Timeline	tasks *[]TimelineTask; o TimelineOptions	Timeline 按任务显示甘特条，拖动可改长度；提示音是 Tick。	*[]TimelineTask
 C	project	Velocity	sprints []Sprint; o VelocityOptions	Velocity shows points per sprint bars against their average.	[]Sprint
 C	project	Vote	cards []string; votes *[]int; o VoteOptions	Vote adds dot votes on cards; cue Pop.	[]string
 C	project	Watchers	people []string; watching *bool; o WatchersOptions	Watchers toggles watching and shows avatars; cue Toggle.	[]string

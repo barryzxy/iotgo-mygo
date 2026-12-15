@@ -18,16 +18,16 @@ const (
 	ReleaseChanged
 )
 
-// ReleaseItem 是one release note。
+// ReleaseItem 是一条发布说明。
 type ReleaseItem struct {
 	Kind ReleaseKind
 	Text string
 }
 
-// ReleaseOptions 文案化card；Date is optional.。
+// ReleaseOptions 给卡片配文案；Date 可省。
 type ReleaseOptions struct{ Ship, Shipped, Draft, Date, Added, Fixed, Changed string }
 
-// Release 显示version notes and ship；cue Success。
+// Release 显示版本说明与发布；提示音是 Success。
 func Release(version string, items []ReleaseItem, shipped *bool, o ReleaseOptions) ui.Element {
 	c := ui.Current()
 	if version == "" || len(items) == 0 || shipped == nil {

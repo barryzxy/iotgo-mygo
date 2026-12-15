@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Comment 是one issue comment; When is optional。
+// Comment 是一条 issue 评论；When 可省。
 type Comment struct {
 	Author, Text, When string
 }
@@ -20,7 +20,7 @@ type Comment struct {
 // CommentsOptions are the comment labels; Author signs new comments.
 type CommentsOptions struct{ Title, Placeholder, Send, Author, Empty string }
 
-// Comments 显示a thread with composer；cue Send。
+// Comments 显示评论线程并带输入框；提示音是 Send。
 func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send ui.Element) {
 	c := ui.Current()
 	if comments == nil || draft == nil {

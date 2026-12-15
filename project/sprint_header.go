@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SprintHeaderOptions 文案化header；Goal is optional.。
+// SprintHeaderOptions 给页头配文案；Goal 可省。
 type SprintHeaderOptions struct{ Left, One, Today, Ended, Day, DateFormat, Goal string }
 
 // SprintHeader shows sprint name, dates, and days left.

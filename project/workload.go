@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WorkloadPerson 是a load; 1 is full capacity。
+// WorkloadPerson 是一个人的负载；1 表示满负荷。
 type WorkloadPerson struct {
 	Name, Role string
 	Load       float64
 }
 
-// WorkloadOptions 文案化card。
+// WorkloadOptions 给卡片配文案。
 type WorkloadOptions struct{ Title, Over, Balanced string }
 
 // Workload shows people with load bars.

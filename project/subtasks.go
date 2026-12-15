@@ -10,16 +10,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Subtask 是one checklist item。
+// Subtask 是一条清单项。
 type Subtask struct {
 	Title string
 	Done  bool
 }
 
-// SubtasksOptions 文案化list；Count 取 done and total.。
+// SubtasksOptions 给列表配文案；Count 取已完成与总数。
 type SubtasksOptions struct{ Title, Count string }
 
-// Subtasks 显示a checklist with done count bar；cue Toggle。
+// Subtasks 显示一张清单和一条完成计数条；提示音是 Toggle。
 func Subtasks(items *[]Subtask, o SubtasksOptions) ui.Element {
 	c := ui.Current()
 	if items == nil || len(*items) == 0 {

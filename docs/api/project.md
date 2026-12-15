@@ -30,11 +30,11 @@ Checklist edits a checklist; cue Toggle, Pop.
 
 ### `Comments(comments *[]Comment; draft *string; o CommentsOptions) ui.Element`
 
-Comments 显示a thread with composer；cue Send。
+Comments 显示评论线程并带输入框；提示音是 Send。
 
 ### `Dependencies(blockedBy []Link; blocks []Link; opened *string; o DependenciesOptions) ui.Element`
 
-Dependencies 显示blocked-by and blocks links；cue Open。
+Dependencies 显示「被谁阻塞」与「阻塞了谁」两类链接；提示音是 Open。
 
 ### `DocCard(title string; lastEdit string; o DocCardOptions) ui.Element`
 
@@ -66,7 +66,7 @@ Milestone shows a diamond with date and progress.
 
 ### `MindMap(center string; branches []string; added *int; o MindMapOptions) ui.Element`
 
-MindMap 显示nodes branching from a center；cue Pop。
+MindMap 显示从中心分叉出去的节点；提示音是 Pop。
 
 ### `OKR(objective string; results []KeyResult; o OKROptions) ui.Element`
 
@@ -82,7 +82,7 @@ ProjectCard shows name, members, and progress.
 
 ### `ProjectHeader(name string; tab *string; tabs []string; o ProjectHeaderOptions) ui.Element`
 
-ProjectHeader 显示icon, name, and tabs；cue Select。
+ProjectHeader 显示图标、名称与标签页；提示音是 Select。
 
 ### `QuickAdd(title *string; due *time.Time; created *bool; o QuickAddOptions) ui.Element`
 
@@ -90,11 +90,11 @@ QuickAdd enters a task with parsed due; cue Pop.
 
 ### `Release(version string; items []ReleaseItem; shipped *bool; o ReleaseOptions) ui.Element`
 
-Release 显示version notes and ship；cue Success。
+Release 显示版本说明与发布；提示音是 Success。
 
 ### `Retro(columns *[]RetroColumn; o RetroOptions) ui.Element`
 
-Retro 显示went-well, improve, and actions columns；cue Pop。
+Retro 显示「顺利」「待改进」「行动项」三列；提示音是 Pop。
 
 ### `Risks(risks []Risk; o RisksOptions) ui.Element`
 
@@ -118,11 +118,11 @@ Status selects status with colored dots; cue Select.
 
 ### `Subtasks(items *[]Subtask; o SubtasksOptions) ui.Element`
 
-Subtasks 显示a checklist with done count bar；cue Toggle。
+Subtasks 显示一张清单和一条完成计数条；提示音是 Toggle。
 
 ### `TaskCard(task Task) ui.Element`
 
-TaskCard 显示title, labels, assignee, and due；it lifts.。
+TaskCard 显示标题、标签、负责人与截止日期；悬停时抬起。
 
 ### `TaskRow(task Task; done *bool) ui.Element`
 
@@ -134,7 +134,7 @@ TeamLoad shows weeks by person shaded.
 
 ### `Templates(templates []Template; selected *int) ui.Element`
 
-Templates 显示template cards；cue Select。
+Templates 显示模板卡片；提示音是 Select。
 
 ### `TimeTracker(running *bool; total *time.Duration; o TimeTrackerOptions) ui.Element`
 
@@ -142,7 +142,7 @@ TimeTracker starts and stops with total; cue Toggle.
 
 ### `Timeline(tasks *[]TimelineTask; o TimelineOptions) ui.Element`
 
-Timeline 显示Gantt bars by task; drag resizes；cue Tick。
+Timeline 按任务显示甘特条，拖动可改长度；提示音是 Tick。
 
 ### `Velocity(sprints []Sprint; o VelocityOptions) ui.Element`
 

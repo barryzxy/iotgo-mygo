@@ -1,4 +1,4 @@
-// Package project 放task management components。
+// Package project 放任务管理相关的组件。
 package project
 
 import (
@@ -12,14 +12,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Task 是one project task; Assignee and Due are optional。
+// Task 是项目里的一个任务；Assignee 与 Due 可省。
 type Task struct {
 	ID, Title, Assignee, Due string
 	Labels                   []string
 	Done                     bool
 }
 
-// PriorityLevel 是a task priority。
+// PriorityLevel 是任务的优先级。
 type PriorityLevel uint8
 
 const (
@@ -29,7 +29,7 @@ const (
 	Low
 )
 
-// TaskStatus 是a task state。
+// TaskStatus 是任务的状态。
 type TaskStatus uint8
 
 const (
@@ -123,7 +123,7 @@ func statusText(status TaskStatus, todo, doing, done string) string {
 	}
 }
 
-// priorityLook 是a level's icon and ink。
+// priorityLook 取某个等级对应的图标与墨色。
 func priorityLook(t *ui.Theme, level PriorityLevel) (string, style.Color) {
 	switch level {
 	case Urgent:
@@ -136,7 +136,7 @@ func priorityLook(t *ui.Theme, level PriorityLevel) (string, style.Color) {
 	return "chevrons-down", t.TextMuted
 }
 
-// statusLook 是a status's icon and ink。
+// statusLook 取某个状态对应的图标与墨色。
 func statusLook(t *ui.Theme, status TaskStatus) (string, style.Color) {
 	switch status {
 	case Doing:
@@ -185,7 +185,7 @@ func card() ui.Element {
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
-// glyph 是a small icon in the current text color。
+// glyph 是一枚小图标，用当前的文字色。
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
@@ -209,19 +209,19 @@ func pill(label string, on func() bool, ink style.Color, content func()) ui.Elem
 	})
 }
 
-// tile 是a tinted rounded icon square。
+// tile 是一块染色的圆角方格，中间放图标。
 func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
-// tag 是a small rounded label in ink, as wide as it needs。
+// tag 是一枚按墨色上色的圆角小标签，只用它需要的宽度。
 func tag(text string, ink style.Color) ui.Element {
 	return fitTag(text, ink, func() float32 { return math.MaxFloat32 })
 }
 
-// fitTag 是a tag at most room wide。
+// fitTag 是一枚标签，宽度最多到 room。
 //
 // 上限读的是函数而不是数值：装配那一轮卡片还没量过，room 只会是 0，
 // 把 0 钉进 MaxWidth 这张标签就永远只有几个像素宽。

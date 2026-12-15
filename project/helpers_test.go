@@ -15,7 +15,7 @@ func padded(view func()) func() {
 	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() { view() }) }
 }
 
-// testerNow is the clock ui.NewTester starts on. 视图里用 c.Now() 算日子的地方
+// testerNow 是 ui.NewTester 起步所用的那只时钟。视图里用 c.Now() 算日子的地方
 // 拿到的都是它，测试若拿墙上的 time.Now() 造日期，两边差了几千天。
 func testerNow() time.Time { return time.Unix(1_000_000, 0) }
 

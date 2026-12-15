@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// IssueAction 是an issue header action。
+// IssueAction 是 issue 页头的一个动作。
 type IssueAction uint8
 
 const (

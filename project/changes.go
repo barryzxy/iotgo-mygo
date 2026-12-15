@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Change 是one changelog entry; Who, From, To optional。
+// Change 是一条变更记录；Who、From、To 可省。
 type Change struct {
 	Who, Text, Time, From, To string
 }
 
-// ChangesOptions 文案化card。
+// ChangesOptions 给这张卡片配文案。
 type ChangesOptions struct{ Title, Empty string }
 
 // Changes shows a task changelog on a rail.

@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WatchersOptions 文案化toggle；You joins the avatars while watching.。
+// WatchersOptions 给开关配文案；关注中时 You 也进头像组。
 type WatchersOptions struct{ Watch, Watching, You, One, Many, None string }
 
 // Watchers toggles watching and shows avatars; cue Toggle.

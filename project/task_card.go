@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TaskCard 显示title, labels, assignee, and due；it lifts.。
+// TaskCard 显示标题、标签、负责人与截止日期；悬停时抬起。
 func TaskCard(task Task) ui.Element {
 	c := ui.Current()
 	validTask("TaskCard", task)
@@ -21,7 +21,7 @@ func TaskCard(task Task) ui.Element {
 	return root
 }
 
-// taskFace 是a task's labels, title, avatar and due line。
+// taskFace 是一个任务的标签、标题、头像与截止那一行。
 func taskFace(task Task) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

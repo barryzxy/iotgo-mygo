@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MilestoneOptions 文案化milestone；Percent 取 a whole percent.。
+// MilestoneOptions 给里程碑配文案；Percent 取整数百分比。
 type MilestoneOptions struct{ Date, Percent, Done string }
 
 // Milestone shows a diamond with date and progress.

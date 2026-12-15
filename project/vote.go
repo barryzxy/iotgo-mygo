@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// VoteOptions 文案化card；Vote formats each button's label.。
+// VoteOptions 给卡片配文案；Vote 决定每颗按钮的标签。
 type VoteOptions struct{ Title, Vote, Total, One, Top string }
 
 // Vote adds dot votes on cards; cue Pop.

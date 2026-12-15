@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// KeyResult 是one objective key result。
+// KeyResult 是某个目标的一条关键结果。
 type KeyResult struct {
 	Title           string
 	Current, Target float64
 }
 
-// OKROptions 文案化card；Owner and Period are optional.。
+// OKROptions 给卡片配文案；Owner 与 Period 可省。
 type OKROptions struct{ Owner, Period, Label string }
 
 // OKR shows an objective with key result bars.

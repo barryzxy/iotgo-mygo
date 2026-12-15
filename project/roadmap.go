@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Quarter 是one roadmap quarter and initiatives。
+// Quarter 是路线图上的一个季度及其各项举措。
 type Quarter struct {
 	Label string
 	Items []string

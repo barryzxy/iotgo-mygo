@@ -10,13 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TeamWeek 是one person's weekly loads; 1 is full capacity。
+// TeamWeek 是一个人的各周负载；1 表示满负荷。
 type TeamWeek struct {
 	Person string
 	Loads  []float64
 }
 
-// TeamLoadOptions 文案化card；Weeks names each column.。
+// TeamLoadOptions 给卡片配文案；Weeks 决定每列叫什么。
 type TeamLoadOptions struct {
 	Title, Week string
 	Weeks       []string
