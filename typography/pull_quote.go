@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PullQuote 是large centered quoted text fading up。
+// PullQuote 是居中的大号引文，向上淡入。
 func PullQuote(quote, attribution string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

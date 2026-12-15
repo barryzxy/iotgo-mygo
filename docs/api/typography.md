@@ -6,7 +6,7 @@
 
 ### `Abbr(abbr string; full string) ui.Element`
 
-Abbr 是dotted text with a full-term tooltip。
+Abbr 是自绘点线下划线的文字，tooltip 给全词。
 
 ### `AnchorHeading(text string; anchor string) ui.Element`
 
@@ -14,7 +14,7 @@ AnchorHeading adds a hover anchor that copies its fragment.
 
 ### `Blockquote(quote string) ui.Element`
 
-Blockquote 是a quote beside a growing accent bar。
+Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。
 
 ### `BulletList(items []string) ui.Element`
 
@@ -30,23 +30,23 @@ DefinitionList fades term and description rows in.
 
 ### `Display(text string) ui.Element`
 
-Display 是hero text fading up on arrival。
+Display 是主视觉大字，入场时向上淡入。
 
 ### `ExternalLink(label string; url string) ui.Element`
 
-ExternalLink 是a link with an arrow nudging on hover。
+ExternalLink 是一条链接，悬停时箭头往外让一步。
 
 ### `Eyebrow(text string) ui.Element`
 
-Eyebrow 是an accent label sliding in。
+Eyebrow 是一枚 Accent 标签，滑着进场。
 
 ### `Footnote(number int; note string; open *ui.Signal[bool]) ui.Element`
 
-Footnote 是a superscript number with a popover note。
+Footnote 是一个上标数字，带一条浮出的注。
 
 ### `Heading(text string; level int) ui.Element`
 
-Heading 是a leveled heading fading in。
+Heading 是按层级的标题字，淡入进场。
 
 ### `Highlight(text string) ui.Element`
 
@@ -54,7 +54,7 @@ Highlight sweeps a marker behind its text.
 
 ### `Kbd(label string; pressed *ui.Signal[bool]) ui.Element`
 
-Kbd 是a key cap pressing while its caller says it is down。
+Kbd 是一颗键帽，调用方说按住时它就压着。
 
 ### `KeyCombo(labels []string; matched *ui.Signal[bool]) ui.Element`
 
@@ -62,7 +62,7 @@ KeyCombo presses its caps in sequence while its caller says they matched.
 
 ### `Lead(text string) ui.Element`
 
-Lead 是large introductory text fading in。
+Lead 是导语，字较大，淡入进场。
 
 ### `LoadingDots(label string) ui.Element`
 
@@ -74,7 +74,7 @@ Mark fades in a search-match highlight.
 
 ### `Monogram(name string) ui.Element`
 
-Monogram 是a colored circle of name initials。
+Monogram 是一个染色圆，放名字的首字母。
 
 ### `NumberedList(items []string) ui.Element`
 
@@ -86,7 +86,7 @@ Prose spaces long-form paragraphs and fades in.
 
 ### `PullQuote(quote string; attribution string) ui.Element`
 
-PullQuote 是large centered quoted text fading up。
+PullQuote 是居中的大号引文，向上淡入。
 
 ### `ReadMore(text string; lines int; open *ui.Signal[bool]; o ReadMoreOptions) ui.Element`
 
@@ -98,15 +98,15 @@ Ruby places a fading annotation over base text.
 
 ### `Text(text string; o TextOptions) ui.Element`
 
-Text 绘制 text in a type role, scaled by the theme.。
+Text 按一个排版角色画 text，字号由主题定。
 
 ### `TextLink(label string; url string) ui.Element`
 
-TextLink 是a link whose underline grows on hover。
+TextLink 是一条链接，下划线在悬停时伸长。
 
 ### `Truncate(text string) ui.Element`
 
-Truncate 是one ellipsized line with a tooltip。
+Truncate 是一行超出加省略号的字，配一条 tooltip。
 
 ## 类型
 

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Footnote 是a superscript number with a popover note。
+// Footnote 是一个上标数字，带一条浮出的注。
 func Footnote(number int, note string, open *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
 	if number <= 0 || open == nil {

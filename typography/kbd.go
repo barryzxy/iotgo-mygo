@@ -36,7 +36,7 @@ func onKeyPress(pressed *ui.Signal[bool], delay time.Duration, press *ui.Animate
 	})
 }
 
-// keyCap 绘制 one cap and replays its press.。
+// keyCap 画一颗键帽，并重放它的按下。
 func keyCap(label string, delay time.Duration, pressed *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -51,7 +51,7 @@ func keyCap(label string, delay time.Duration, pressed *ui.Signal[bool]) ui.Elem
 	return cap.Children(func() { ui.Text(label) })
 }
 
-// Kbd 是a key cap pressing while its caller says it is down。
+// Kbd 是一颗键帽，调用方说按住时它就压着。
 func Kbd(label string, pressed *ui.Signal[bool]) ui.Element {
 	root := ui.Box()
 	return root.Children(func() { keyCap(label, 0, pressed) })

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Abbr 是dotted text with a full-term tooltip。
+// Abbr 是自绘点线下划线的文字，tooltip 给全词。
 func Abbr(abbr, full string) ui.Element {
 	root := ui.Box().Style(s.AlignSelf(s.Start)).Tooltip(full)
 	// 虚线的淡入是一次性入场相位，只在绘制里用，交给 kit.Ramp 按帧自算，不再挂元素关键帧。

@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Timestamp 是localized date and time with a full tooltip。
+// Timestamp 是按区域设置的日期与时间，tooltip 里给全。
 //
 // 同 Number，走 kit.TimeValue：1.0 的视图只装配一轮，把 when 拍成一次性的字符串，
 // 时间戳就定格在建件那一刻。格式化与 tooltip 都走取值函数，两者跟着同一个信号变。

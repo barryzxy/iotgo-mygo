@@ -17,7 +17,7 @@ func formatLocale() string { c := ui.Current(); return c.Region().Peek().FormatL
 // finiteNumber rejects NaN and infinities.
 func finiteNumber(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
-// Number 是localized text with rolling digits。
+// Number 是按区域设置排出的数；数字会滚动。
 //
 // 1.0 的视图只装配一轮，所以「会变的数」必须自己带来源：这里收 ui.FloatValue
 // （字面量、取值函数、信号、memo 都可以），老调用点传 float64 照样编译。格式化写在

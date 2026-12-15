@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Monogram 是a colored circle of name initials。
+// Monogram 是一个染色圆，放名字的首字母。
 func Monogram(name string) ui.Element {
 	c := ui.Current()
 	words := strings.Fields(name)

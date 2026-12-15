@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Eyebrow 是an accent label sliding in。
+// Eyebrow 是一枚 Accent 标签，滑着进场。
 func Eyebrow(text string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Blockquote 是a quote beside a growing accent bar。
+// Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。
 func Blockquote(quote string) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

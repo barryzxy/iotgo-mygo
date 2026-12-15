@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// InlineCode 是monospace text on a surface pill。
+// InlineCode 是等宽文字，垫着一枚 Surface 药丸底。
 //
 // 同 Title：收 ui.StringValue，文案才跟得上信号。
 func InlineCode[V ui.StringValue](text V) ui.Element {

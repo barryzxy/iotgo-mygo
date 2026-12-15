@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Heading 是a leveled heading fading in。
+// Heading 是按层级的标题字，淡入进场。
 func Heading(text string, level int) ui.Element {
 	c := ui.Current()
 	if level < 1 || level > 6 {

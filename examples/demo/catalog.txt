@@ -1544,32 +1544,32 @@ C	social	Verified	label string; o VerifiedOptions	Verified shows a check badge w
 C	social	VoteArrows	score *int; vote *int; o VoteArrowsOptions	VoteArrows changes scores; cue Tick.	*int
 C	social	WhoToFollow	users []User; following *map[string]bool; o WhoToFollowOptions	WhoToFollow follows suggested people; cue Toggle.	[]User
 C	theme	Paint	el ui.Element; layer Layer	Paint 把某层投影画到元素上，按从低到高的顺序叠加。	ui.Element
-C	typography	Abbr	abbr string; full string	Abbr 是dotted text with a full-term tooltip。	string
+C	typography	Abbr	abbr string; full string	Abbr 是自绘点线下划线的文字，tooltip 给全词。	string
 C	typography	AnchorHeading	text string; anchor string	AnchorHeading adds a hover anchor that copies its fragment.	string
-C	typography	Blockquote	quote string	Blockquote 是a quote beside a growing accent bar。	string
+C	typography	Blockquote	quote string	Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。	string
 C	typography	BulletList	items []string	BulletList staggers bulleted items into view.	[]string
 C	typography	Clamp	text string; lines int; open *ui.Signal[bool]; o ClampOptions	Clamp limits text lines and springs when toggled.	string
 C	typography	DefinitionList	items []Definition	DefinitionList fades term and description rows in.	[]Definition
-C	typography	Display	text string	Display 是hero text fading up on arrival。	string
-C	typography	ExternalLink	label string; url string	ExternalLink 是a link with an arrow nudging on hover。	string
-C	typography	Eyebrow	text string	Eyebrow 是an accent label sliding in。	string
-C	typography	Footnote	number int; note string; open *ui.Signal[bool]	Footnote 是a superscript number with a popover note。	int
-C	typography	Heading	text string; level int	Heading 是a leveled heading fading in。	string
+C	typography	Display	text string	Display 是主视觉大字，入场时向上淡入。	string
+C	typography	ExternalLink	label string; url string	ExternalLink 是一条链接，悬停时箭头往外让一步。	string
+C	typography	Eyebrow	text string	Eyebrow 是一枚 Accent 标签，滑着进场。	string
+C	typography	Footnote	number int; note string; open *ui.Signal[bool]	Footnote 是一个上标数字，带一条浮出的注。	int
+C	typography	Heading	text string; level int	Heading 是按层级的标题字，淡入进场。	string
 C	typography	Highlight	text string	Highlight sweeps a marker behind its text.	string
-C	typography	Kbd	label string; pressed *ui.Signal[bool]	Kbd 是a key cap pressing while its caller says it is down。	string
+C	typography	Kbd	label string; pressed *ui.Signal[bool]	Kbd 是一颗键帽，调用方说按住时它就压着。	string
 C	typography	KeyCombo	labels []string; matched *ui.Signal[bool]	KeyCombo presses its caps in sequence while its caller says they matched.	[]string
-C	typography	Lead	text string	Lead 是large introductory text fading in。	string
+C	typography	Lead	text string	Lead 是导语，字较大，淡入进场。	string
 C	typography	LoadingDots	label string	LoadingDots cycles three dots beside a label.	string
 C	typography	Mark	text string	Mark fades in a search-match highlight.	string
-C	typography	Monogram	name string	Monogram 是a colored circle of name initials。	string
+C	typography	Monogram	name string	Monogram 是一个染色圆，放名字的首字母。	string
 C	typography	NumberedList	items []string	NumberedList staggers numbered items into view.	[]string
 C	typography	Prose	paragraphs []string	Prose spaces long-form paragraphs and fades in.	[]string
-C	typography	PullQuote	quote string; attribution string	PullQuote 是large centered quoted text fading up。	string
+C	typography	PullQuote	quote string; attribution string	PullQuote 是居中的大号引文，向上淡入。	string
 C	typography	ReadMore	text string; lines int; open *ui.Signal[bool]; o ReadMoreOptions	ReadMore fades a clamped tail and expands on click.	string
 C	typography	Ruby	base string; annotation string	Ruby places a fading annotation over base text.	string
-C	typography	Text	text string; o TextOptions	Text 绘制 text in a type role, scaled by the theme.。	string
-C	typography	TextLink	label string; url string	TextLink 是a link whose underline grows on hover。	string
-C	typography	Truncate	text string	Truncate 是one ellipsized line with a tooltip。	string
+C	typography	Text	text string; o TextOptions	Text 按一个排版角色画 text，字号由主题定。	string
+C	typography	TextLink	label string; url string	TextLink 是一条链接，下划线在悬停时伸长。	string
+C	typography	Truncate	text string	Truncate 是一行超出加省略号的字，配一条 tooltip。	string
 F	ansi	Default	→ Palette	Default returns the standard xterm 256-color palette.	Palette
 F	ansi	Parse	s string; pal Palette; → []Run	Parse turns one stream of ANSI text into styled runs.	[]Run
 F	appkit	Busy	→ bool	Busy 报告本窗口是否还有库件登记的弹层开着（另一扇窗口的不算）。见 kit.Busy。	bool
