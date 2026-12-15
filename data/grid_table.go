@@ -18,6 +18,11 @@ type GridTableOptions struct {
 	// KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，
 	// 于是「表还能横向滚」这件事根本看不见，条留着才有人知道拖。
 	KeepBars bool
+	// GridLines 给每个单元格补上右缘与底缘的细线：内核只在表头下画一条通栏线，
+	// 列与列之间什么都没有，于是十几列的表横滚之后只能靠表头对齐读「这一格属于
+	// 哪一列」。线跟外框与表头下那条同色同宽（1 DIP 的 Border），表头也一并有，
+	// 否则网格只铺到正文、表头像浮在上面。不要默认打开：行密的表全靠它反而糊成一片。
+	GridLines bool
 	// Sort 是表头点击写入的排序，宿主也可自行设置。
 	Sort *ui.SortOrder
 	// Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。
@@ -72,7 +77,24 @@ func GridTable(label string, cols []ui.TableColumn, n int, cell func(row, col in
 		chosen = host(o.Chosen)
 	}
 	root.Children(func() {
-		list := ui.Table(index(n), func(i int) int { return i }, cols, func(i int, col int) { cell(i, col) })
+		list := ui.Table(index(n), func(i int) int { return i }, cols, func(i int, col int) {
+			if o.GridLines {
+				// 线画在内容之前：后画的字压在线之上，悬停与选中的底色也不会把字盖住。
+				gridEdge()
+				// 末行的底线要分两种表：撑满高度的表里它下面是空白，不画末行就像没封口；
+				// 随行高收拢的表里它正压在外框底上，两道同色叠成 2 DIP 粗边，反倒像画错。
+				if filled || i < n-1 {
+					gridFloor()
+				}
+			}
+			cell(i, col)
+		})
+		if o.GridLines {
+			// 表头的竖线得单独补：正文的线是 cell 函数自己画的，表头却由内核装配，
+			// 宿主唯一能伸进去的是 HeaderCell。它只往已经建好的表头上加东西，所以
+			// 紧跟在 ui.Table 之后调，不能等到下一轮。
+			list.HeaderCell(func(ui.Element, int) { gridEdge() })
+		}
 		if filled {
 			list.Style(style.Grow(1), style.MinHeight(0))
 		}

@@ -209,6 +209,96 @@ func TestGridTableFrame(t *testing.T) {
 	}
 }
 
+// TestGridTableGridLines 检查网格线：竖线落在列与列的交界上（而不是单元格文字
+// 的边上），表头与正文接得上，默认不开，且任何一道都不与外框叠成粗边。
+func TestGridTableGridLines(t *testing.T) {
+	th := ui.LightTheme()
+	border := func(tt *ui.Tester, x, y int) bool {
+		p := tt.Image().RGBAAt(x, y)
+		return near(p.R, th.Border.R) && near(p.G, th.Border.G) && near(p.B, th.Border.B)
+	}
+	cols := []ui.TableColumn{
+		{Title: "Name", ID: "name"},
+		{Title: "Size", ID: "size", Width: 60},
+		{Title: "Note", ID: "note", Width: 40},
+	}
+	rows := func(o GridTableOptions) func() {
+		return func() {
+			GridTable("Files", cols, 2, func(r, col int) {
+				ui.Text([]string{"alpha", "3", "x"}[col])
+			}, o)
+		}
+	}
+	// 列交界取表头自己的左缘：内核给单元格加了十 DIP 横向内衬，线要是贴着字
+	// 画，就会落在交界左边十来个像素处，横滚之后反而读不出格子属于哪一列。
+	open, shut := ui.NewTester(rows(GridTableOptions{GridLines: true}), 400, 200), ui.NewTester(rows(GridTableOptions{}), 400, 200)
+	settles(t, open, "grid")
+	settles(t, shut, "plain")
+	head, ok := open.AccessByRole(ui.RoleColumnHeader, "Size")
+	if !ok {
+		t.Fatalf("no Size header")
+	}
+	edge, top := int(head.Bounds.X)-1, int(head.Bounds.Y)
+	body := int(head.Bounds.Y+head.Bounds.H) + 4
+	if !border(open, edge, body) {
+		t.Errorf("no vertical line at the Name/Size junction x=%d y=%d", edge, body)
+	}
+	if border(shut, edge, body) {
+		t.Errorf("line drawn with GridLines off at x=%d", edge)
+	}
+	if border(open, edge-10, body) || border(open, edge-11, body) {
+		t.Errorf("line indented by the cell padding instead of sitting on the junction")
+	}
+	// 表头的竖线是宿主从 HeaderCell 伸进去画的，钩子没接上就只铺到正文。
+	// 取表头最上沿：内核自己那截拖宽手柄从中段才开始。
+	if !border(open, edge, top+1) {
+		t.Errorf("no vertical line in the header at x=%d y=%d", edge, top+1)
+	}
+	if border(shut, edge, top+1) {
+		t.Errorf("header line drawn with GridLines off")
+	}
+	// lines 数一列上落在外框之内的水平线：只认“上面还是空白”的那一排，
+	// 所以同色相邻的两像素仍算一道。x 取第一列文字左边的内衬，既避开竖线也避开字。
+	x := int(find(t, open, "alpha").X) - 3
+	lines := func(tt *ui.Tester, top, bot int) (n int) {
+		for y := top; y < bot; y++ {
+			if border(tt, x, y) && !border(tt, x, y-1) {
+				n++
+			}
+		}
+		return n
+	}
+	// inside 绕开外框自己那上下两排，只看框内。
+	inside := func(node ui.AccessInfo) (int, int) {
+		return int(node.Bounds.Y) + 1, int(node.Bounds.Y+node.Bounds.H) - 1
+	}
+	g, ok := open.AccessByRole(ui.RoleGroup, "Files")
+	if !ok {
+		t.Fatalf("no frame named Files")
+	}
+	top1, bot1 := inside(g)
+	// 随行高收拢的表：底线归外框管，所以末行不补线，框内只剩表头通栏线与上面那行的底线。
+	if got := lines(open, top1, bot1); got != 2 {
+		t.Errorf("content-sized table drew %d inner lines, want 2: the last row must not double the frame", got)
+	}
+	// 撑满高度的表：末行下面还有空白，得自己封口。
+	fill := ui.NewTester(func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(rows(GridTableOptions{GridLines: true, Fill: true}))
+	}, 400, 300)
+	settles(t, fill, "filled grid")
+	gf, ok := fill.AccessByRole(ui.RoleGroup, "Files")
+	if !ok {
+		t.Fatalf("no frame named Files in the filled table")
+	}
+	top2, bot2 := inside(gf)
+	if bot2-top2 < 200 {
+		t.Fatalf("the filled table took only %d DIP of the room it was offered", bot2-top2)
+	}
+	if got := lines(fill, top2, bot2); got != 3 {
+		t.Errorf("filled table drew %d inner lines, want 3: the last row closes itself", got)
+	}
+}
+
 // TestGridTablePicks 检查选行：同列表选中，双击等同提交。
 func TestGridTablePicks(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}, {Title: "Size", ID: "size", Width: 60}}

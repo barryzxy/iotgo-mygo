@@ -64,6 +64,24 @@ func frame(label string) ui.Element {
 	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(label)
 }
 
+// gridEdge 画一个单元格右缘的细线。线贴的是单元格的边而不是文字：内核给单元格
+// 加了十 DIP 横向内衬，而绝对定位按父元素的 padding box 算（见 style.Position
+// 的文档：from the parent's edges inside its border），所以线正好落在列与列的
+// 交界上，不会缩进成一截悬空的短线。表头与正文共用同一套列几何，两边的竖线
+// 因此接得上。装饰线不进无障碍树，与内核自己那根拖宽的边同口径。
+func gridEdge() {
+	ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0),
+		style.InsetEnd(0), style.Width(1), style.Background(style.Palette.Border)).AccessHidden(true)
+}
+
+// gridFloor 画一个单元格底缘的细线，同 gridEdge 贴着边而不是贴着字。表头下的
+// 通栏线由内核画（tableLineStyle），所以只在行上补这一条；要不要给最后一行画
+// 得看表的底边归谁管，见 GridTableOptions.GridLines。
+func gridFloor() {
+	ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0),
+		style.Bottom(0), style.Height(1), style.Background(style.Palette.Border)).AccessHidden(true)
+}
+
 // hovered 悬停着色；lit 在选中时点亮。lit 每帧再读，因 1.0 视图只装配一次。
 // nil 表示只靠悬停。
 func hovered(lit func() bool) ui.Element {
