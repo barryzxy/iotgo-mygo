@@ -127,47 +127,61 @@ func grouped(locale string, n any) string {
 	return i18n.FormatNumber(locale, n, i18n.NumberOptions{Integer: true})
 }
 
-// ptrBool mirrors *ptr in a signal for reactive UI: the view is assembled once,
-// so the face follows the signal while the signal writes the host pointer back,
-// leaving callers' *bool API untouched.
-func ptrBool(ptr *bool) *ui.Signal[bool] {
+// ptrValue mirrors *ptr in a signal, both ways.
+//
+// The view is assembled once, so the face follows the signal;
+// ui.Watch writes the signal back into the caller's pointer,
+// and a per-frame poll carries what the host changed elsewhere.
+// The guard keeps our own write-back from topping up the signal,
+// and cleanup stops the poll once the component is gone.
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("social: nil bool state")
+		panic("social: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
 
-// ptrInt mirrors *ptr in a signal, as ptrBool does for bools.
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("social: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+// ptrBool mirrors *ptr in a signal, as ptrValue does for any type.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrString mirrors *ptr in a signal, as ptrBool does for bools.
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("social: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
-}
+// ptrInt mirrors *ptr in a signal, as ptrValue does for any type.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// // ptrMap mirrors one key of a host map in a signal: a map
-// // is not comparable, so it cannot be a signal's value, while a key
-// // of it can.
+// ptrString mirrors *ptr in a signal, as ptrValue does for any type.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrMap mirrors one key of a host map in a signal:
+// a map is not comparable, so it cannot be a signal's
+// value, while a key of it can. The poll reads the key
+// back, so a host flipping membership elsewhere moves the button.
 func ptrMap(m map[string]bool, id string) *ui.Signal[bool] {
 	if m == nil {
 		panic("social: nil map state")
 	}
 	sig := ui.NewSignal(m[id])
-	ui.Watch(sig.Get, func(v, _ bool) { m[id] = v })
+	last, alive := m[id], true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ bool) { m[id], last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := m[id]; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
 

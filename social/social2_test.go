@@ -31,6 +31,13 @@ func TestRepost(t *testing.T) {
 		t.Errorf("action %q", action)
 	}
 	cues(t, before, sound.Pop, sound.Pop, sound.Pop)
+	// The picked action shows as ink rather than words, so this one
+	// compares pixels. Park the pointer first: resting on the trigger
+	// would keep it lit whatever the action says.
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	a := hush(t, tt)
+	action = ""
+	moved(t, tt, a)
 }
 
 func TestBookmark(t *testing.T) {
@@ -150,6 +157,13 @@ func TestVoteArrows(t *testing.T) {
 		t.Errorf("score %d vote %d", score, vote)
 	}
 	cues(t, before, sound.Tick, sound.Tick)
+	// A score the host moves elsewhere reaches the number: the mirror
+	// polls the caller's ints instead of only writing them back.
+	score, vote = 40, 0
+	settles(t, tt)
+	if !tt.HasExactText("40") || tt.Checked("Upvote") {
+		t.Errorf("host score left texts %q", tt.Texts())
+	}
 }
 
 func TestNotificationsFeed(t *testing.T) {
@@ -212,6 +226,13 @@ func TestGift(t *testing.T) {
 		t.Errorf("gifts %+v selected %d", gifts, selected)
 	}
 	cues(t, before, sound.Pop)
+	// The tile mirrors the count inside the caller's slice, so a host
+	// spending gifts elsewhere still turns the number it shows.
+	gifts[0].Count = 7
+	settles(t, tt)
+	if !tt.HasText("×7") {
+		t.Errorf("host count left texts %q", tt.Texts())
+	}
 }
 
 func TestShareCount(t *testing.T) {

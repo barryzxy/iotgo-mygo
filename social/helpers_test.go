@@ -1,6 +1,7 @@
 package social
 
 import (
+	"bytes"
 	"slices"
 	"testing"
 	"time"
@@ -25,6 +26,29 @@ func click(t *testing.T, tt *ui.Tester, name string) {
 		t.Fatal(err)
 	}
 	tt.Frame()
+}
+
+// hush settles the picture and hands back its pixels, so a later host
+// write can be compared against a frame that has come to rest.
+func hush(t *testing.T, tt *ui.Tester) []byte {
+	t.Helper()
+	settles(t, tt)
+	a := bytes.Clone(tt.Image().Pix)
+	tt.Advance(200 * time.Millisecond)
+	if !bytes.Equal(a, tt.Image().Pix) {
+		t.Fatal("picture still moving before the host write")
+	}
+	return a
+}
+
+// moved reports that a host write made outside the view reached the
+// picture: a mirror that only runs one way leaves the frame as it was.
+func moved(t *testing.T, tt *ui.Tester, a []byte) {
+	t.Helper()
+	settles(t, tt)
+	if bytes.Equal(a, tt.Image().Pix) {
+		t.Error("picture did not follow the host write")
+	}
 }
 
 func baseline() []sound.Cue {

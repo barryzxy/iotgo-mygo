@@ -18,6 +18,16 @@ func TestPost(t *testing.T) {
 		t.Errorf("state %+v texts %q", state, tt.Texts())
 	}
 	cues(t, before, sound.Pop)
+	// The count answers the caller as well as the click: undoing the
+	// like outside the post brings the number back down.
+	if !tt.HasExactText("3") {
+		t.Errorf("liked count texts %q", tt.Texts())
+	}
+	state.Liked = false
+	settles(t, tt)
+	if !tt.HasExactText("2") {
+		t.Errorf("host unlike left texts %q", tt.Texts())
+	}
 }
 
 func TestFeed(t *testing.T) {
@@ -101,6 +111,16 @@ func TestProfileHeader(t *testing.T) {
 		t.Error("not following")
 	}
 	cues(t, before, sound.Toggle)
+	// The pill follows the host too: unfollowing somewhere else turns
+	// the word back rather than leaving it lit on the stale mirror.
+	if !tt.HasText("Following") {
+		t.Errorf("texts %q", tt.Texts())
+	}
+	following = false
+	settles(t, tt)
+	if tt.HasText("Following") {
+		t.Errorf("host unfollow left %q", tt.Texts())
+	}
 }
 
 func TestProfileStats(t *testing.T) {
@@ -219,6 +239,13 @@ func TestFollowers(t *testing.T) {
 		t.Errorf("following %v", following)
 	}
 	cues(t, before, sound.Toggle)
+	// Dropping the membership outside the row has to reach the button:
+	// ptrMap polls the key, so the mirror carries that way as well.
+	following["ana"] = false
+	settles(t, tt)
+	if tt.HasText("Following") {
+		t.Errorf("host unfollow left %q", tt.Texts())
+	}
 }
 
 func TestProfileBadges(t *testing.T) {
