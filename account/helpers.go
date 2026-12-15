@@ -135,71 +135,42 @@ func field(caption, mark string, value *string, password bool) ui.Element {
 	return fieldSignal(caption, mark, ptrString(value), password)
 }
 
-// ptrInt mirrors host *int in a signal, writing back as the signal moves:
-// the component owns the click, the host owns the field. It also follows
-// the host's own writes each frame, so a field the app sets from outside
-// reaches what binds to it.
-func ptrInt(ptr *int) *ui.Signal[int] {
+// ptrValue mirrors host *T in a signal, both ways: the component owns the
+// click and the host owns the field.
+//
+// ui.Watch writes the signal back into the caller's pointer, and a per-tick
+// poll carries what the host changed elsewhere. The guard keeps our own
+// write-back from topping up the signal, and cleanup stops the poll.
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("account: nil int state")
+		panic("account: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	onFrame(func() int { return *ptr }, func(v, _ int) {
-		if sig.Peek() != v {
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
 			sig.Set(v)
 		}
 	})
 	return sig
 }
 
-// ptrEnum mirrors a host enum in a signal, writing back as it moves.
-func ptrEnum[T ~int](ptr *T) *ui.Signal[T] {
-	if ptr == nil {
-		panic("account: nil enum state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	onFrame(func() T { return *ptr }, func(v, _ T) {
-		if sig.Peek() != v {
-			sig.Set(v)
-		}
-	})
-	return sig
-}
+// ptrInt mirrors host *int in a signal, as ptrValue does for any type.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
-// ptrBool mirrors host *bool in a signal, writing back as the signal moves:
-// the switch binds the signal, the host's field follows, and the host's own
-// writes come back the same way.
-func ptrBool(ptr *bool) *ui.Signal[bool] {
-	if ptr == nil {
-		panic("account: nil bool state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	onFrame(func() bool { return *ptr }, func(v, _ bool) {
-		if sig.Peek() != v {
-			sig.Set(v)
-		}
-	})
-	return sig
-}
+// ptrEnum mirrors a host enum in a signal, as ptrValue does for any type.
+func ptrEnum[T comparable](ptr *T) *ui.Signal[T] { return ptrValue(ptr, "enum") }
 
-// ptrString mirrors host *string in a signal, writing back as it moves, and
-// follows the host's own writes each frame.
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("account: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	onFrame(func() string { return *ptr }, func(v, _ string) {
-		if sig.Peek() != v {
-			sig.Set(v)
-		}
-	})
-	return sig
-}
+// ptrBool mirrors host *bool in a signal, as ptrValue does for any type.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
+
+// ptrString mirrors host *string in a signal, as ptrValue does for any type.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
 // primary is the accent action with an optional icon.
 func primary(label, mark string) ui.Element {
