@@ -28,7 +28,7 @@ Lookup returns the metadata recorded for code.
 
 ### `Names() []string`
 
-Names 列出every bundled country code。
+Names 列出每个内置了旗帜的国家码。
 
 ## 类型
 

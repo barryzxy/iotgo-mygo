@@ -368,15 +368,15 @@
   `docs/api` 于是少了宿主本该看得见的说明（搬回后 `make gen` 净增 32 行即是证据）。顺带把
   外泄进文档的三条残句改回中文（`PresenceStatus`/`Indicator`/`Preset`）。
 
-- **说明注释的机翻残句按包改回中文**（`data` → `input` → `overlay` → `navigation` → `shop` → `game` → `finance` → `agent` → `dashboard` → `display` → `files` → `project` → `desktop` → `learn` → `health` → `content` → `typography` → `color` → `devtools` → `shell` → `diagram` → `kit`）：那批
+- **说明注释的机翻残句按包改回中文**（`data` → `input` → `overlay` → `navigation` → `shop` → `game` → `finance` → `agent` → `dashboard` → `display` → `files` → `project` → `desktop` → `learn` → `health` → `content` → `typography` → `color` → `devtools` → `shell` → `diagram` → `kit` → `flag`）：那批
   批量翻译只替换了每段头几词，留下「TextInput 是bordered input with nothing wrapped around it. It hands back。」这类中英拼盘，
   并在行尾强加「。」、在段首强加「说明：」；更隐蔽的是整句译顺了却把术语译错——`poll` 成「民意调查」、`slide` 成「幻灯片」、
   `watch` 成「手表」、`word the X` 成「文案化 X」，甚至把 `count` 塞进英文句里变成「Stock 取 the 统计 left.」。现按被翻之前的
   英文原文（`input`/`overlay` 是 `a73db136^`，`shop` 往后这批是 `0037e57b^`）重译了 `input` 60、`overlay` 64、`navigation` 54、
-  `shop` 40、`game` 32、`finance` 38、`agent` 36、`dashboard` 36、`display` 38、`files` 34、`project` 37、`desktop` 26、`learn` 22、`health` 21、`content` 26、`typography` 27、`color` 10、`devtools` 3、`shell` 5、`diagram` 4、`kit` 3 个文件，外加 `data` 的两只 helpers，并把写坏的 Usage 示例（`style.宽度(110)`、`&锁定`）改回
+  `shop` 40、`game` 32、`finance` 38、`agent` 36、`dashboard` 36、`display` 38、`files` 34、`project` 37、`desktop` 26、`learn` 22、`health` 21、`content` 26、`typography` 27、`color` 10、`devtools` 3、`shell` 5、`diagram` 4、`kit` 3、`flag` 2 个文件，外加 `data` 的两只 helpers，并把写坏的 Usage 示例（`style.宽度(110)`、`&锁定`）改回
   可编译代码。这些注释生成 `docs/api` 与 demo 清单，残句是直接外泄给宿主的；数它不能只看「连着三个拉丁词」，汉字与拉丁
   紧贴（`是one`、`cell。`）更常见，另有只翻段落首行的（`dashboard` 的 `ptrBool`）、把英文留在句首的（`project` 的 `testerNow`），以及整句译顺了
-  却译错术语、句里不见拉丁因而四条规则都抓不到的（六个包的 `unique` 被写成「唯一性检查会报错」，丢了 `panic`）——四条并集重数后全库还剩 46 行 / 32 文件，但 `kit` 那一刀说明这个数只是「中英拼盘」一型的下界：四条规则在它身上只圈出 5 行，把 `0037e57b` 自己的 diff 摊开来逐行读才找出 26 行——19 行是把词劈到两行的断句（含一行删剩的 `made`），7 行是迁移期留下的英文整句。最厚的一叠换到 `flag`。
+  却译错术语、句里不见拉丁因而四条规则都抓不到的（六个包的 `unique` 被写成「唯一性检查会报错」，丢了 `panic`）——四条并集重数后全库还剩 42 行 / 30 文件，但 `kit` 那一刀说明这个数只是「中英拼盘」一型的下界：四条规则在它身上只圈出 5 行，把 `0037e57b` 自己的 diff 摊开来逐行读才找出 26 行——19 行是把词劈到两行的断句（含一行删剩的 `made`），7 行是迁移期留下的英文整句。本刀起改以 `git blame` 认行：凡仍挂在那个批量翻译提交名下的注释一律逐行读（`tmp/trans.ps1`），`flag` 那 4 行拼盘正是它圈出来的、改后归属降 0，而 `[A-Za-z][。，]` 在这个包里仍命中 3 处 `nil。`、`ui.Icon。` 式的合法写法——这条探针不能拿来当清白证据。最厚的一叠换到 `data`。
 
 - **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
   箭头上听点击，表单里用键盘调不动数；现与 `QuantityInput` 走同一份 `wireStepper` 接线，

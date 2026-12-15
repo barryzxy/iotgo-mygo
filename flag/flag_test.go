@@ -5,7 +5,7 @@ import (
 	"unicode"
 )
 
-// Get 是nil for a country with no bundled flag。
+// Get 对没有内置旗帜的国家返回 nil。
 func TestGetMissing(t *testing.T) {
 	if Get("ZZ") != nil {
 		t.Error("Get found a flag for an unknown code")
@@ -58,7 +58,7 @@ func TestLookup(t *testing.T) {
 	}
 }
 
-// CodeByName 是the reverse of the seed table。
+// CodeByName 是种子表的反向查表。
 func TestCodeByName(t *testing.T) {
 	if code, ok := CodeByName("China"); !ok || code != "CN" {
 		t.Error("CodeByName failed for China")

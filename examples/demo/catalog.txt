@@ -1588,7 +1588,7 @@ F	flag	CodeByName	name string; → string, bool	CodeByName maps a country name t
 F	flag	Get	code string; → *ui.SVG	Get parses the flag for code, or nil when absent.	*ui.SVG
 F	flag	Has	code string; → bool	Has reports whether a flag is bundled for code.	bool
 F	flag	Lookup	code string; → Country, bool	Lookup returns the metadata recorded for code.	Country, bool
-F	flag	Names	→ []string	Names 列出every bundled country code。	[]string
+F	flag	Names	→ []string	Names 列出每个内置了旗帜的国家码。	[]string
 F	flow	AutoLayout	dir LayoutDir; boxes []LayoutBox; edges [][2]string; rankGap float64; nodeGap float64; → map[string]Pt	AutoLayout 按拓扑给框定秩，再按重心排序各秩以减少边交叉，	map[string]Pt
 F	flow	Bezier	from Pt; to Pt; → Pt, Pt	Bezier 返回水平三次边的控制点。	Pt, Pt
 F	flow	CubicAt	p0 Pt; c1 Pt; c2 Pt; p1 Pt; t float64; → Pt	CubicAt 在 [0,1] 的 t 处求三次曲线值。	Pt

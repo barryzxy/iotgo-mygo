@@ -869,7 +869,7 @@ var comps = []comp{
 	{"flag", "Get", "code string", "Get parses the flag for code, or nil when absent.", flag.Get},
 	{"flag", "Has", "code string", "Has reports whether a flag is bundled for code.", flag.Has},
 	{"flag", "Lookup", "code string", "Lookup returns the metadata recorded for code.", flag.Lookup},
-	{"flag", "Names", "", "Names 列出every bundled country code。", flag.Names},
+	{"flag", "Names", "", "Names 列出每个内置了旗帜的国家码。", flag.Names},
 	{"flow", "AutoLayout", "dir LayoutDir; boxes []LayoutBox; edges [][2]string; rankGap float64; nodeGap float64", "AutoLayout 按拓扑给框定秩，再按重心排序各秩以减少边交叉，", flow.AutoLayout},
 	{"flow", "Bezier", "from Pt; to Pt", "Bezier 返回水平三次边的控制点。", flow.Bezier},
 	{"flow", "CubicAt", "p0 Pt; c1 Pt; c2 Pt; p1 Pt; t float64", "CubicAt 在 [0,1] 的 t 处求三次曲线值。", flow.CubicAt},
