@@ -51,9 +51,12 @@ func Estimate(points *int, o EstimateOptions) ui.Element {
 				bHot := kit.
 					Hover(b)
 
+				// 下面的底色读 bHot，那条补间是真的会动；边框与文字只念着装配期解引用的 on，
+				// 读数里一个信号也没有，AnimateColorTo 每帧只是重造同一个终值，所以直接给色。
+				// （点选后 *points 翻了而亮色不跟着换，是另一回事：本件没把宿主指针映成信号。）
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.AccentText, unit(on)) }, ui.Snappy).Get))
+				b.Style(s.BorderWidth(1), s.BorderColor(t.Border.Mix(t.Accent, unit(on))))
+				b.Style(s.TextColor(t.Text.Mix(t.AccentText, unit(on))))
 				kit.Stagger(row, b, i).Children(func() {
 					kit.Numeric(text).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold))
 				})

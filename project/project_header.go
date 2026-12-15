@@ -46,11 +46,12 @@ func ProjectHeader(name string, tab *string, tabs []string, o ProjectHeaderOptio
 						b)
 
 					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Text, unit(bHot.Get())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-					// 下划线是一条跟着选中态走的动画色，建好后以 Get 交给背景。
-					line := ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0).Mix(t.Accent, unit(on)) }, ui.Snappy)
 					b.Children(func() {
 						ui.Text(item).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.Padding(t.Space(2), t.Space(2.5)))
-						ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.5)), s.Radius(999), s.Background(line.Get))
+						// 下划线只念着装配期解引用的 on（上一行的文字色才读 bHot），读数里没信号，
+						// 补间每帧只是重造同一个终值，所以直接给色。切页后高亮不跟着挪是本件没把
+						// *tab 映成信号的账，不在这条包装里。
+						ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.5)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0).Mix(t.Accent, unit(on))))
 					})
 					b.OnClick(func() {
 						if !on {

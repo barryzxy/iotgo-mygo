@@ -68,7 +68,8 @@ func Workload(people []WorkloadPerson, o WorkloadOptions) ui.Element {
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 							ui.Text(person.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 							kit.Muted(person.Role).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-							kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(person.Load*100))).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get), s.NoShrink(true))
+							// 墨色是上一段按 person.Load 分支算好的装配期量，读数里没信号。
+							kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(person.Load*100))).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))
 						})
 						progress(min(1, person.Load), ink)
 					})

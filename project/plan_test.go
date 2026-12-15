@@ -89,6 +89,8 @@ func TestProjectCardPercent(t *testing.T) {
 		if !exact(tt, tc.want) || !exact(tt, "1 member") {
 			t.Errorf("value %v: texts %q, want %q", tc.value, tt.Texts(), tc.want)
 		}
+		// 每一轮只碰首帧算出的百分比，不等入场动画落定，巡检断言挂在轮末。
+		quiet(t, tt)
 	}
 }
 
@@ -181,6 +183,8 @@ func TestDocCardAuthor(t *testing.T) {
 	if !exact(tt, "Edited 2h ago by Priya Nair") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	// 作者行只看首轮拼好的文案，不等卡片入场落定，巡检断言补在收尾。
+	quiet(t, tt)
 }
 
 func TestMindMapLimit(t *testing.T) {
@@ -224,6 +228,8 @@ func TestRisksLevelsAndOverflow(t *testing.T) {
 			t.Errorf("missing %q in %q", want, tt.Texts())
 		}
 	}
+	// 风矩阵只画一帧就比对等级文案，不等动画落定；下方的 panics 走真窗口，赶在它前面巡检。
+	quiet(t, tt)
 	panics(t, "off the 5 by 5 grid", func() { Risks([]Risk{{Title: "X", Likelihood: 6, Impact: 1}}, RisksOptions{}) })
 }
 
@@ -233,6 +239,8 @@ func TestChangesEmptyAndPairs(t *testing.T) {
 	if !exact(tt, "No changes yet") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	// 同上：空态只看首轮，巡检断言补在 panics 之前。
+	quiet(t, tt)
 	panics(t, "both or neither", func() {
 		Changes([]Change{{Text: "moved", Time: "now", From: "To do"}}, ChangesOptions{})
 	})

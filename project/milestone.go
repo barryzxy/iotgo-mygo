@@ -31,7 +31,9 @@ func Milestone(title, date string, value float64, o MilestoneOptions) ui.Element
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-				gem := ui.Box().Style(s.Width(t.Space(5.5)), s.Height(t.Space(5.5))).Style(s.Rotate(45)).Style(s.Radius(t.Space(1)), s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get))
+				// 菱形颜色由上面按 reached 分支定下，装配期就是最终值，不必套补间；
+				// 这颗的入场在下一行的 Arrive 里。
+				gem := ui.Box().Style(s.Width(t.Space(5.5)), s.Height(t.Space(5.5))).Style(s.Rotate(45)).Style(s.Radius(t.Space(1)), s.Background(ink))
 				kit.Arrive(gem, s.Transform{Scale: 0.4, Rotate: -90}, 0)
 			})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {

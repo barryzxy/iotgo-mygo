@@ -131,6 +131,8 @@ func TestSprintHeaderStates(t *testing.T) {
 		if !tt.HasText(tc.want) {
 			t.Errorf("texts %q, want %q", tt.Texts(), tc.want)
 		}
+		// 四个区间的文案全部算于首轮，不等入场动画落定，巡检断言挂在每轮收尾。
+		quiet(t, tt)
 	}
 }
 
@@ -142,11 +144,14 @@ func TestChartTotals(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	sprints := []Sprint{{Name: "S1", Points: 30}, {Name: "S2", Points: 41}}
-	tt = ui.NewTester(padded(func() { Velocity(sprints, VelocityOptions{}) }), 500, 400)
-	tt.Frame()
-	if !tt.HasText("Avg 36 pts") {
-		t.Errorf("texts %q", tt.Texts())
+	vel := ui.NewTester(padded(func() { Velocity(sprints, VelocityOptions{}) }), 500, 400)
+	vel.Frame()
+	if !vel.HasText("Avg 36 pts") {
+		t.Errorf("texts %q", vel.Texts())
 	}
+	// 两张图都只画一帧就对数，收尾对先建的 tt 巡检一次：报告按建立水位截切片，
+	// vel 之后记下的站点同样落在 tt 那一段里。
+	quiet(t, tt)
 }
 
 func TestTimelineKeepsIdentityAcrossReorder(t *testing.T) {
@@ -231,11 +236,14 @@ func TestTimeTrackerShowsLiveTotal(t *testing.T) {
 	}
 	big := time.Duration(math.MaxInt64 - int64(time.Second))
 	running = true
-	tt = ui.NewTester(padded(func() { TimeTracker(&running, &big, TimeTrackerOptions{}) }), 500, 200)
-	tt.Advance(3 * time.Second)
-	if tt.HasText("-") {
-		t.Errorf("clock wrapped: %q", tt.Texts())
+	over := ui.NewTester(padded(func() { TimeTracker(&running, &big, TimeTrackerOptions{}) }), 500, 200)
+	over.Advance(3 * time.Second)
+	if over.HasText("-") {
+		t.Errorf("clock wrapped: %q", over.Texts())
 	}
+	// 第二个 tester 若不重命名，先建那个 tt 就被顶掉了，没人再看第一段（settles 之后的
+	// 重绘）；留着 tt 在收尾巡检一次，两轮一起看着。
+	quiet(t, tt)
 }
 
 func TestBacklogChecks(t *testing.T) {

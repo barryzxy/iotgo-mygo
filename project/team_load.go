@@ -85,7 +85,8 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 							}
 							// 格子以列号当身份，Key 挂在构造上。
 							box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Height(t.Space(8)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1))).Key(j)
-							box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(alpha) }, ui.Smooth).Get)).Children(func() {
+							// 底色与不透明度都由装配期这份 load 算出，没信号可读，套补间建好就是终值。
+							box.Style(s.Background(ink.Alpha(alpha))).Children(func() {
 								kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(load*100))).Style(s.FontSize(t.Rem(0.62)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 							})
 						}

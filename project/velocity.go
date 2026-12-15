@@ -62,16 +62,17 @@ func Velocity(sprints []Sprint, o VelocityOptions) ui.Element {
 					if delay > 0 {
 						frames = append(frames, ui.Keyframe{At: delay})
 					}
-					// 柱子的入场与目标高度各一条动画值：入场错开由关键帧自带，
-					// 目标高度跟着数据走，绘制时两者相乘。
+					// 只有入场是动画：错开由关键帧自带，绘制时与柱高相乘。
 					rise := ui.Keyframes(append(frames, ui.Keyframe{At: delay + 600*time.Millisecond, Value: 1, Ease: ui.EaseOut}))
-					share := ui.AnimateTo(func() float32 { return float32(sprint.Points) / float32(maxPoints) }, ui.Smooth)
-					// 绘制只吃缓存值：两条动画各由一条 Effect 盯住，变化就重画。
+					// 柱高取自装配期就算好的 sprint.Points，读数里一个信号也没有，
+					// AnimateTo 建好就到终值，所以只留个比例。
+					share := float32(sprint.Points) / float32(maxPoints)
+					// 绘制只吃缓存值：入场动画由下面那条 Effect 盯住，变化就重画。
 					well.Draw(func(p *ui.Painter, r ui.Rect) {
-						h := r.H * share.Peek() * rise.Peek()
+						h := r.H * share * rise.Peek()
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - h, W: r.W, H: h}, ink, t.Space(1))
 					})
-					ui.Effect(func() { share.Get(); rise.Get(); well.Repaint() })
+					ui.Effect(func() { rise.Get(); well.Repaint() })
 					kit.Muted(sprint.Name).Style(s.FontSize(t.Rem(0.65)), s.SingleLine(true), s.MinWidth(0))
 				}).Key(i)
 			}

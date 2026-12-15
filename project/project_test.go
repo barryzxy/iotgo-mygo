@@ -86,7 +86,7 @@ func TestTaskRowCheckFollowsHost(t *testing.T) {
 	if tt.Checked("Ship UI") || lit() != 0 {
 		t.Errorf("宿主把 *done 改回去了，这一行还停在勾选态：checked=%v, 成功色 %d", tt.Checked("Ship UI"), lit())
 	}
-	quietIn(t, tt, "task_row.go")
+	quiet(t, tt)
 }
 
 func TestSubtasks(t *testing.T) {

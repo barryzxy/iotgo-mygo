@@ -137,6 +137,8 @@ func TestBurndownRoadmapMotion(t *testing.T) {
 			if !tt.FrameRequested() && !tt.Animating() {
 				t.Errorf("%s has no motion", name)
 			}
+			// 要看的正是动画未停，不能走 settles，巡检断言补在收尾。
+			quiet(t, tt)
 		})
 	}
 }
@@ -162,6 +164,9 @@ func TestCopyOverrides(t *testing.T) {
 	if !header.HasText("2026-10-01") || !header.HasText("2026-10-11") {
 		t.Errorf("date format %q", header.Texts())
 	}
+	// header 是后半段才建的 tester，但它记下的站点仍落在早先那个 tt 的水位之后，
+	// 收尾只断言 tt 就能把两轮一起看着。
+	quiet(t, tt)
 }
 
 func TestEstimateValidation(t *testing.T) {

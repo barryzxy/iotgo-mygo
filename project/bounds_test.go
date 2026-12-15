@@ -160,5 +160,7 @@ func TestSprintHeaderCountsFromDayOne(t *testing.T) {
 		if !tt.HasText(tc.want) {
 			t.Errorf("texts %q, want %q", tt.Texts(), tc.want)
 		}
+		// 只看首轮算出的天数，不等入场动画落定，所以巡检断言挂在每轮收尾。
+		quiet(t, tt)
 	}
 }

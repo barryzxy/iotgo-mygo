@@ -154,26 +154,39 @@ func labelInk(t *ui.Theme, name string) style.Color {
 	return []style.Color{t.Accent, t.Success, t.Warning, t.Danger}[h.Sum32()%4]
 }
 
+// progress 画一条定死的进度条：数值与墨色在装配时就抄进了闭包，读数里没有信号，
+// 套补间等于建好就到终值，所以直接交给 progressBar。
 func progress(value float64, color style.Color) ui.Element {
-	return progressOf(func() float64 { return value }, func() style.Color { return color })
+	checkProgress(value)
+	return progressBar(func() float32 { return float32(value) }, func() style.Color { return color })
 }
 
 // progressOf is progress whose fill and ink come from bindings: the bar is
 // made once, and a value that moves slides it instead of remaking it.
 func progressOf(value func() float64, color func() style.Color) ui.Element {
-	c := ui.Current()
 	// 装配那一轮读一次只为校验：函数一般念着信号，构建体里不必让它们成为依赖。
-	if v := ui.Untrack(value); v < 0 || v > 1 || !finite(v) {
-		panic("project: progress must be in [0,1]")
-	}
-	t := ui.Untrack(c.Theme)
-	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
+	checkProgress(ui.Untrack(value))
 	// 1.0 把动画从元素上摘了下来：宽度与颜色各是一条自己跟着目标走的动画值，
 	// 绘制回调读它们，元素不再持有「progress」「ink」这样的名字。
 	w := ui.AnimateTo(func() float32 { return float32(value()) }, ui.Smooth)
 	tint := ui.AnimateColorTo(color, ui.Snappy)
+	return progressBar(w.Get, tint.Get)
+}
+
+// checkProgress 是两条入口共用的取值校验。
+func checkProgress(v float64) {
+	if v < 0 || v > 1 || !finite(v) {
+		panic("project: progress must be in [0,1]")
+	}
+}
+
+// progressBar 是条子本体：宽度与墨色都从回调读，会不会动全看调用方递进来的是什么。
+func progressBar(share func() float32, ink func() style.Color) ui.Element {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w.Get(), H: r.H}, tint.Get(), 999)
+		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * share(), H: r.H}, ink(), 999)
 	}))
 	return bar
 }

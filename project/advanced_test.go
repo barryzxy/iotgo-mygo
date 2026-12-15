@@ -122,6 +122,8 @@ func TestStaticMotion(t *testing.T) {
 			if !tt.FrameRequested() && !tt.Animating() {
 				t.Error("no arrival motion")
 			}
+			// 这条测的就是「还在动」，套不上 settles，巡检断言补在收尾。
+			quiet(t, tt)
 		})
 	}
 }
@@ -213,4 +215,7 @@ func TestC50CopyOverrides(t *testing.T) {
 	if !stand.HasText("Y") || !stand.HasText("T") || !stand.HasText("C") || stand.HasText("Yesterday") {
 		t.Errorf("texts %q", stand.Texts())
 	}
+	// 三个 tester 都只看首轮文案、不等动画，收尾对最早那个 tt 巡检一次即可：
+	// 报告是全局切片按 tester 建立时的水位截的，card 与 stand 记下的站点也在这一段里。
+	quiet(t, tt)
 }

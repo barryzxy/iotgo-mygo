@@ -41,11 +41,13 @@ func Roadmap(quarters []Quarter, o RoadmapOptions) ui.Element {
 		for _, quarter := range quarters {
 			now := quarter.Label == o.Current
 			col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(quarter.Label)
-			col.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.5).Mix(s.Palette.Accent.Alpha(0.08), unit(now)) }, ui.Snappy).Get))
-			col.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0).Mix(s.Palette.Accent.Alpha(0.4), unit(now)) }, ui.Snappy).Get))
+			// now 拿 quarter.Label 与选项字段 o.Current 在装配期比出来，本件没有改它的交互，
+			// 底、边框、标题三处色也就没有会动的目标，套 AnimateColorTo 只重造终值。
+			col.Style(s.Background(s.Palette.SurfaceHover.Alpha(0.5).Mix(s.Palette.Accent.Alpha(0.08), unit(now))))
+			col.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border.Alpha(0).Mix(s.Palette.Accent.Alpha(0.4), unit(now))))
 			col.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ui.Text(quarter.Label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(now)) }, ui.Snappy).Get), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					ui.Text(quarter.Label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(now))), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if now {
 						kit.Chip(o.Now, s.Palette.Accent)
 					} else {
