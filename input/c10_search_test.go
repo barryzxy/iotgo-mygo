@@ -25,6 +25,16 @@ func TestFilterSearch(t *testing.T) {
 	if len(selected) != 1 || selected[0] != "UI" || !appended(before, sound.Toggle) {
 		t.Errorf("selected %q", selected)
 	}
+	// 勾选现问选中镜像：把 slices.Contains(*selected, filter) 在装配那一轮抄成定值时，
+	// 点完一颗 Checked 纹丝不动（探针实测），底色那条补间也被巡检报成 never run again。
+	wantChecked(t, tt, "UI", true)
+	wantChecked(t, tt, "Docs", false)
+	// 宿主从别处换一批筛选，界面也得跟上：点不点是一回事，镜像不镜像才是根。
+	selected = []string{"Docs"}
+	tt.Advance(time.Second)
+	wantChecked(t, tt, "UI", false)
+	wantChecked(t, tt, "Docs", true)
+	quiet(t, tt)
 }
 
 func TestSearchHistory(t *testing.T) {

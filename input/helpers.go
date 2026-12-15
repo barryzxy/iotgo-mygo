@@ -2,6 +2,7 @@ package input
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -48,6 +49,31 @@ func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
 // ptrFloat64 镜像宿主 *float64。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
+
+// ptrList 镜像宿主 *[]T：切片不可比较，所以信号按 slices.Equal 建。
+//
+// 与 ptrValue 同一座桥，只是两头都要克隆：宿主在原位 append / DeleteFunc 时
+// 信号得见到一个新切片才会唤醒读数的人，而写回宿主也不能与信号共用底层数组，
+// 否则下一笔就地改写会把上一帧读到的那个切片也改掉。
+func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
+	if ptr == nil {
+		panic("input: nil list state")
+	}
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]T])
+	last, alive := slices.Clone(*ptr), true
+	ui.OnCleanup(func() { alive = false })
+	ui.WatchFunc(sig.Get, func(v, _ []T) { last, *ptr = slices.Clone(v), slices.Clone(v) }, slices.Equal[[]T])
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := slices.Clone(*ptr); !slices.Equal(v, last) {
+			last = v
+			sig.Set(v)
+		}
+	})
+	return sig
+}
 
 // flushPtr 把「用户一改就把信号里的值落回宿主指针」挂在件自己身上，排在宿主那条
 // OnChange 之前。

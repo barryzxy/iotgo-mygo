@@ -33,6 +33,32 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
+// wantChecked 断言一颗控件的勾选态，但先把手挪回角落再读。
+// 带 Tooltip 的件在被指着时会把提示浮到最上层，而 Tester.find 自顶层往下走、
+// 又取同文字的第一个节点，读回来的 Checked 就永远是 false。
+func wantChecked(t *testing.T, tt *ui.Tester, s string, want bool) {
+	t.Helper()
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(time.Second)
+	if got := tt.Checked(s); got != want {
+		t.Errorf("%q 勾选态 = %v, 期望 %v", s, got, want)
+	}
+}
+
+// quiet 结掉这一趟的三份巡检报告：未跟踪的读数、永不复跑的副作用、越权的写。
+func quiet(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("writes to signals not owned: %v", got)
+	}
+}
+
 func near(img *image.RGBA, x, y int, want style.Color) bool {
 	p := img.RGBAAt(x, y)
 	d := func(a, b uint8) bool { return a-b < 4 || b-a < 4 }
