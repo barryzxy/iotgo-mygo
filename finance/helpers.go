@@ -1,4 +1,4 @@
-// Package finance 放money and market components。
+// Package finance 收的是钱与行情类的组件。
 package finance
 
 import (
@@ -46,8 +46,8 @@ func moneyText(value float64, currency string) string {
 	return currency + " " + i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), value, o)
 }
 
-// ptrBool 镜像 a host bool in a signal: the switch binds the signal and。
-// the host's field follows it, so a click shows without a rerun.
+// ptrBool 把宿主的 bool 镜像成一支信号：开关绑的是这支信号，宿主的字段再跟着它走，
+// 于是一按下去当场就有反应，不必让视图再跑一轮。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("finance: nil bool state")
@@ -57,7 +57,7 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 	return sig
 }
 
-// ptrString 是ptrBool for text, as a text field or a search box binds it。
+// ptrString 是把 ptrBool 用在文字上，输入框与搜索框绑的就是它。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("finance: nil string state")
@@ -67,7 +67,7 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrInt 是ptrBool for an index or a count。
+// ptrInt 是把 ptrBool 用在下标或计数上。
 func ptrInt(ptr *int) *ui.Signal[int] {
 	if ptr == nil {
 		panic("finance: nil int state")
@@ -77,7 +77,7 @@ func ptrInt(ptr *int) *ui.Signal[int] {
 	return sig
 }
 
-// ptrFloat64 是ptrBool for a number a slider or a stepper moves。
+// ptrFloat64 是把 ptrBool 用在滑块与步进器拨动的数上。
 func ptrFloat64(ptr *float64) *ui.Signal[float64] {
 	if ptr == nil {
 		panic("finance: nil float state")
@@ -94,7 +94,7 @@ func money(value float64, currency string) ui.Element {
 	return typography.Money(value, currency)
 }
 
-// tile 是a rounded square holding a tinted icon。
+// tile 是一块圆角方格，中间放一枚染了色的图标。
 func tile(glyph string, ink style.Color) ui.Element {
 	return tintTile(glyph, func() style.Color { return ink })
 }
@@ -121,7 +121,7 @@ func symbolTile(symbol string) ui.Element {
 		})
 }
 
-// changeInk 是green for gains, red for losses, else muted。
+// changeInk 涨用绿、跌用红，其余走哑色。
 func changeInk(t *ui.Theme, change float64) style.Color {
 	switch {
 	case change > 0:
@@ -132,7 +132,7 @@ func changeInk(t *ui.Theme, change float64) style.Color {
 	return t.TextMuted
 }
 
-// changePill 是a signed percent with a trend arrow。
+// changePill 是一枚带符号的百分比，配一支趋势箭头。
 func changePill(change float64) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -153,13 +153,13 @@ func changePill(change float64) ui.Element {
 	})
 }
 
-// palette 是the i-th category color from the theme。
+// palette 取主题里的第 i 个类别色。
 func palette(t *ui.Theme, i int) style.Color {
 	inks := [...]style.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5), t.Warning.Mix(t.Danger, 0.5)}
 	return inks[(i%len(inks)+len(inks))%len(inks)]
 }
 
-// inversePair 是the inverse fill and text, each defaulted alone。
+// inversePair 给一对反相的底色与文字，各自单独取默认值。
 func inversePair(t *ui.Theme) (style.Color, style.Color) {
 	fill, text := t.Inverse, t.InverseText
 	if fill == style.Transparent {
@@ -171,7 +171,7 @@ func inversePair(t *ui.Theme) (style.Color, style.Color) {
 	return fill, text
 }
 
-// fact 是a small labeled value tile。
+// fact 是一小块带标签的数值方格。
 func fact(label, value string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -183,7 +183,7 @@ func fact(label, value string) {
 		})
 }
 
-// split 是a stacked bar over a money legend。
+// split 是一根堆叠条，下面配一份金额图例。
 func split(values []float64, names []string, currency string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

@@ -15,10 +15,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Payee 是one saved payee; Detail is an account hint。
+// Payee 是一个存好的收款人；Detail 是账户提示。
 type Payee struct{ Name, Detail string }
 
-// PayeesOptions 文案化card。
+// PayeesOptions 给卡片配文案。
 type PayeesOptions struct{ Title, Placeholder, Empty string }
 
 // Payees filters saved payees and picks one; cue Select.

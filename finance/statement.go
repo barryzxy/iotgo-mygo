@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StatementOptions 文案化card。
+// StatementOptions 给卡片配文案。
 type StatementOptions struct{ In, Out, Total string }
 
 // Statement shows a month's rows, money in and out, net.

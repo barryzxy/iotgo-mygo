@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SavingsGoalOptions 文案化card；Icon is a Lucide name.。
+// SavingsGoalOptions 给卡片配文案；Icon 是一个 Lucide 名。
 type SavingsGoalOptions struct{ Icon, Target, Of, Left, Reached string }
 
 // SavingsGoal shows saved progress toward a target date.

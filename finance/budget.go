@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// BudgetItem 是one category budget。
+// BudgetItem 是一类开销的预算。
 type BudgetItem struct {
 	Category    string
 	Used, Limit float64
 }
 
-// BudgetOptions 文案化card；Of 取 used and limit.。
+// BudgetOptions 给卡片配文案；Of 取已用与上限。
 type BudgetOptions struct{ Title, Left, Over, Of string }
 
 // Budget shows category budgets with bars warming as they fill.

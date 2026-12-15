@@ -6,13 +6,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PnLOptions 文案化card；a positive Basis adds percent.。
+// PnLOptions 给卡片配文案；Basis 为正时再补一个百分比。
 type PnLOptions struct {
 	Label, Period string
 	Basis         float64
 }
 
-// PnL 显示profit and loss in sign color；rolls.。
+// PnL 按符号着色显示盈亏；数字会滚动。
 func PnL(value float64, currency string, o PnLOptions) ui.Element {
 	c := ui.Current()
 	if !finite(value) || currency == "" || o.Basis < 0 || !finite(o.Basis) {

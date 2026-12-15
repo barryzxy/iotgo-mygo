@@ -9,17 +9,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Holding 是one market position; Name is optional。
+// Holding 是一笔持仓；Name 可省。
 type Holding struct {
 	Symbol, Name  string
 	Shares, Price float64
 	Change        float64
 }
 
-// HoldingsOptions 文案化card；Shares 取 the share count.。
+// HoldingsOptions 给卡片配文案；Shares 取股数。
 type HoldingsOptions struct{ Title, Shares string }
 
-// Holdings 列出positions with value and change under a total。
+// Holdings 在合计下列出持仓，带市值与涨跌。
 func Holdings(positions []Holding, currency string, o HoldingsOptions) ui.Element {
 	c := ui.Current()
 	if len(positions) == 0 || currency == "" {

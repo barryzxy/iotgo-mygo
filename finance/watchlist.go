@@ -11,17 +11,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// WatchItem 是one watched symbol and its recent prices。
+// WatchItem 是一个自选代码与它最近的报价。
 type WatchItem struct {
 	Symbol, Name  string
 	Price, Change float64
 	Points        []float64
 }
 
-// WatchlistOptions 文案化card。
+// WatchlistOptions 给卡片配文案。
 type WatchlistOptions struct{ Title string }
 
-// Watchlist 列出symbols with sparklines and change; cue Select。
+// Watchlist 列出代码，带迷你走势与涨跌；提示音是 Select。
 func Watchlist(items []WatchItem, currency string, selected *int, o WatchlistOptions) ui.Element {
 	c := ui.Current()
 	if len(items) == 0 || currency == "" || selected == nil || *selected < -1 || *selected >= len(items) {
@@ -80,7 +80,7 @@ func Watchlist(items []WatchItem, currency string, selected *int, o WatchlistOpt
 	return root
 }
 
-// sparkline 绘制 points as a line over a faint area.。
+// sparkline 把这些点画成一条线，底下铺一层淡色面积。
 func sparkline(points []float64, ink s.Color) ui.Element {
 	c := ui.Current()
 	lo, hi := points[0], points[0]

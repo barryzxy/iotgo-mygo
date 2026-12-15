@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LoanCalcOptions 文案化card；Year and Years 取 the term.。
+// LoanCalcOptions 给卡片配文案；Year 与 Years 取期限。
 type LoanCalcOptions struct{ Title, Payment, Amount, Rate, Term, Year, Years, Principal, Interest string }
 
-// LoanCalc 显示the monthly payment and cost split；rolls.。
+// LoanCalc 显示月供与成本拆分；数字会滚动。
 func LoanCalc(principal, annualRate float64, years int, currency string, o LoanCalcOptions) ui.Element {
 	c := ui.Current()
 	if principal <= 0 || annualRate < 0 || years <= 0 || years > 50 || !finite(principal) || !finite(annualRate) || currency == "" {

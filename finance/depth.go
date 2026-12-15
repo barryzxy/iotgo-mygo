@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DepthOptions 文案化chart。
+// DepthOptions 给这张图配文案。
 type DepthOptions struct{ Title, Bids, Asks string }
 
 // Depth charts cumulative bids and asks as meeting steps.

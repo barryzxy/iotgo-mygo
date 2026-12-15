@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CategorizeOptions 文案化card；Icons holds one per category.。
+// CategorizeOptions 给卡片配文案；Icons 每类备一个。
 type CategorizeOptions struct {
 	Title string
 	Icons []string
 }
 
-// Categorize 选择a transaction's category from chips；cue Select。
+// Categorize 从一串 chip 里挑这笔交易的类别；提示音是 Select。
 func Categorize(transaction Transaction, categories []string, selected *int, currency string, o CategorizeOptions) ui.Element {
 	c := ui.Current()
 	if transaction.Merchant == "" || len(categories) == 0 || selected == nil || *selected < -1 || *selected >= len(categories) || currency == "" {

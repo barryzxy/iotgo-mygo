@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TransactionRow 显示one transaction；it fades in.。
+// TransactionRow 显示一笔交易；进场时淡入。
 func TransactionRow(row Transaction, currency string) ui.Element {
 	c := ui.Current()
 	return kit.Arrive(txRow(row, currency), s.Transform{Y: ui.Untrack(c.Theme).Space(1)}, 0)

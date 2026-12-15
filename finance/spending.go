@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Spend 是one category's spending。
+// Spend 是一类开销花掉的钱。
 type Spend struct {
 	Category string
 	Amount   float64
 }
 
-// SpendingOptions 文案化card。
+// SpendingOptions 给卡片配文案。
 type SpendingOptions struct{ Title string }
 
 // Spending shows a split bar and each category's share.

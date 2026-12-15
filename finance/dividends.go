@@ -9,16 +9,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Dividend 是one dividend payment; Name is optional。
+// Dividend 是一笔分红；Name 可省。
 type Dividend struct {
 	Symbol, Name, Date string
 	Amount             float64
 }
 
-// DividendsOptions 文案化card。
+// DividendsOptions 给卡片配文案。
 type DividendsOptions struct{ Title string }
 
-// Dividends 列出payments by date under their total。
+// Dividends 按日期列出分红，上面是合计。
 func Dividends(payments []Dividend, currency string, o DividendsOptions) ui.Element {
 	c := ui.Current()
 	if len(payments) == 0 || currency == "" {

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TickerItem 是one quoted symbol。
+// TickerItem 是一个有报价的代码。
 type TickerItem struct {
 	Symbol string
 	Price  float64

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// RiskMeterOptions 文案化scale；Levels name each step.。
+// RiskMeterOptions 给量表配文案；Levels 给每一档命名。
 type RiskMeterOptions struct {
 	Title, Low, High, Of string
 	Levels               [5]string

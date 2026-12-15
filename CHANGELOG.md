@@ -65,6 +65,11 @@
   内核每轮装配都重建 tableCore，拖出来的列序与列宽只有存在这份 signal 里才跨帧活下来；不传的表
   松手那一帧就回到声明值，看着像「拖了没反应」。宿主想落盘就在自己的 Effect 里读它（内核按列 ID
   记录，只在用户松手那一回写一次）。不传仍照旧工作，调用点无需改动。
+- **`data.GridTableOptions.GridLines`**：给每个单元格补右缘与底缘的细线。内核只在表头下画一条
+  通栏线，列与列之间什么都没有，十几列的表横滚之后只能靠对齐读「这一格属于哪一列」。线用绝对
+  定位贴在单元格的边上（内核那十 DIP 横向内衬不影响它），所以落在列与列的交界上，表头那份由
+  `HeaderCell` 钩子补齐，与正文接得上。底线归外框管的表（没传 `Fill`）不给最后一行补线，免得与
+  外框底叠成 2 DIP 粗边；撑满高度的表末行下面还有空白，照常封口。默认关闭，调用点无需改动。
 
 - **`notes` 笔记本真本与算式包**：把原本六个宿主仓各存一份、靠 `notes.sum` 与
   `drift_test.go` 手工对账的 `internal/notes` 上收到库。公开面照旧：`Library`/`Note`/
@@ -364,17 +369,14 @@
   `docs/api` 于是少了宿主本该看得见的说明（搬回后 `make gen` 净增 32 行即是证据）。顺带把
   外泄进文档的三条残句改回中文（`PresenceStatus`/`Indicator`/`Preset`）。
 
-- **说明注释的机翻残句按包改回中文**（`data` → `input` → `overlay` → `navigation` → `shop` → `game`，余下待清）：那批
-  批量翻译只替换了每段头几词，留下「TextInput 是bordered input with nothing wrapped around it. It hands back。」
-  这类中英拼盘，并在行尾强加「。」、在段首强加「说明：」；更隐蔽的是整句译顺了却把术语译错——
-  `poll` 成「民意调查」、`slide` 成「幻灯片」、`watch` 成「手表」、`word the X` 成「文案化 X」，
-  甚至把 `count` 塞进英文句里变成「Stock 取 the 统计 left.」。现按各包被翻之前的英文原文（`input` 与
-  `overlay` 是 `a73db136^`，`shop`、`game` 这批晚动手的是 `0037e57b^`）重译了 `input` 60、`overlay` 64、
-  `navigation` 54、`shop` 40、`game` 32 个文件，外加 `data` 的两只 helpers（`bind` 只管件往宿主这一回，
-  双向得用 `host`），并把写坏的几处 Usage 示例（`style.宽度(110)`、`&锁定`）改回可编译代码，不改行为。
-  `docs/api/*.md` 与 demo 的 catalog / registry 都由这些注释生成，残句是直接外泄给宿主的。数这类残句不能只
-  看「连着三个拉丁词」——`是one`、`cell。` 这种汉字与拉丁紧贴的贴法更常见；按这三条并集重数，
-  全库还剩约 480 行 / 308 个文件（少数是照抄 MyGo 文档的英文引文，属合法），最厚的一叠在 `finance`。
+- **说明注释的机翻残句按包改回中文**（`data` → `input` → `overlay` → `navigation` → `shop` → `game` → `finance`，余下待清）：那批
+  批量翻译只替换了每段头几词，留下「TextInput 是bordered input with nothing wrapped around it. It hands back。」这类中英拼盘，
+  并在行尾强加「。」、在段首强加「说明：」；更隐蔽的是整句译顺了却把术语译错——`poll` 成「民意调查」、`slide` 成「幻灯片」、
+  `watch` 成「手表」、`word the X` 成「文案化 X」，甚至把 `count` 塞进英文句里变成「Stock 取 the 统计 left.」。现按被翻之前的
+  英文原文（`input`/`overlay` 是 `a73db136^`，`shop` 往后这批是 `0037e57b^`）重译了 `input` 60、`overlay` 64、`navigation` 54、
+  `shop` 40、`game` 32、`finance` 38 个文件，外加 `data` 的两只 helpers，并把写坏的 Usage 示例（`style.宽度(110)`、`&锁定`）改回
+  可编译代码。这些注释生成 `docs/api` 与 demo 清单，残句是直接外泄给宿主的；数它不能只看「连着三个拉丁词」，汉字与拉丁
+  紧贴（`是one`、`cell。`）更常见——四条并集重数后全库还剩约 434 行 / 285 个文件，最厚的一叠在 `agent`。
 
 - **`input.IntegerField` 的箭头也认方向键，脸并到工具条那一档**：这颗件原先只在两颗
   箭头上听点击，表单里用键盘调不动数；现与 `QuantityInput` 走同一份 `wireStepper` 接线，

@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Bill 是one due bill; Icon is a Lucide name。
+// Bill 是一张到期账单；Icon 是一个 Lucide 名。
 type Bill struct {
 	Name, Due string
 	Amount    float64
@@ -20,10 +20,10 @@ type Bill struct {
 	Overdue   bool
 }
 
-// BillsOptions 文案化card；PayFor names each pay button.。
+// BillsOptions 给卡片配文案；PayFor 给每颗付款按钮命名。
 type BillsOptions struct{ Title, Pay, PayFor, Paid, AllPaid string }
 
-// Bills 列出due bills under their unpaid total; cue Success。
+// Bills 在应付总额下列出到期账单；提示音是 Success。
 func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Element {
 	c := ui.Current()
 	if len(bills) == 0 || paid == nil || len(*paid) != len(bills) || currency == "" {

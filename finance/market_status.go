@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MarketStatusOptions 文案化card；Next 取 the formatted time.。
+// MarketStatusOptions 给卡片配文案；Next 取排好版的时刻。
 type MarketStatusOptions struct{ Open, Closed, Next, DateFormat, Opens, Closes string }
 
 // MarketStatus shows open or closed with a countdown.

@@ -740,46 +740,46 @@ C	files	UploadButtonRow	action *UploadAction; o UploadButtonRowOptions	UploadBut
 C	files	UploadList	label string; uploads *[]UploadItem; o UploadListOptions	UploadList 显示upload bars with cancel；cue Close。	string
 C	files	Versions	label string; versions []VersionItem; restored *int; o VersionsOptions	Versions 显示file versions on a rail；cue Success。	string
 C	files	ZipList	label string; entries []ZipEntry; opened *int; o ZipListOptions	ZipList 列出archive entries; one opens its sizes; cue Toggle。	string
-C	finance	AccountCard	bank string; last4 string; o AccountCardOptions	AccountCard 是a bank card face with a masked number。	string
-C	finance	Allocation	label string; parts []AllocationPart	Allocation 显示shares as a donut；hover lifts a class.。	string
-C	finance	Balance	amount float64; currency string; hidden *bool; o BalanceOptions	Balance 显示rolling digits with a hide toggle；cue Toggle。	float64
-C	finance	Bills	bills []Bill; paid *[]bool; currency string; o BillsOptions	Bills 列出due bills under their unpaid total; cue Success。	[]Bill
+C	finance	AccountCard	bank string; last4 string; o AccountCardOptions	AccountCard 是一张银行卡卡面，号码打了码。	string
+C	finance	Allocation	label string; parts []AllocationPart	Allocation 把份额画成环形图；悬停会抬起其中一类。	string
+C	finance	Balance	amount float64; currency string; hidden *bool; o BalanceOptions	Balance 显示滚动的数字，带一个隐藏开关；提示音是 Toggle。	float64
+C	finance	Bills	bills []Bill; paid *[]bool; currency string; o BillsOptions	Bills 在应付总额下列出到期账单；提示音是 Success。	[]Bill
 C	finance	Budget	rows []BudgetItem; currency string; o BudgetOptions	Budget shows category budgets with bars warming as they fill.	[]BudgetItem
-C	finance	CardControls	frozen *bool; online *bool; limit *float64; currency string; o CardControlsOptions	CardControls 切换freeze and online, sets a limit；cue Toggle。	*bool
+C	finance	CardControls	frozen *bool; online *bool; limit *float64; currency string; o CardControlsOptions	CardControls 切换冻结与线上支付，并设额度；提示音是 Toggle。	*bool
 C	finance	CashFlow	months []FlowMonth; currency string; o CashFlowOptions	CashFlow charts monthly in and out; hover shows a month.	[]FlowMonth
-C	finance	Categorize	transaction Transaction; categories []string; selected *int; currency string; o CategorizeOptions	Categorize 选择a transaction's category from chips；cue Select。	Transaction
+C	finance	Categorize	transaction Transaction; categories []string; selected *int; currency string; o CategorizeOptions	Categorize 从一串 chip 里挑这笔交易的类别；提示音是 Select。	Transaction
 C	finance	Converter	amount *string; rate float64; from string; to string; o ConverterOptions	Converter turns an amount into another currency; cue Tick.	*string
 C	finance	CreditScore	score int; o CreditScoreOptions	CreditScore shows a score on a banded, sweeping arc.	int
 C	finance	Depth	bids []BookLevel; asks []BookLevel; currency string; o DepthOptions	Depth charts cumulative bids and asks as meeting steps.	[]BookLevel
-C	finance	Dividends	payments []Dividend; currency string; o DividendsOptions	Dividends 列出payments by date under their total。	[]Dividend
+C	finance	Dividends	payments []Dividend; currency string; o DividendsOptions	Dividends 按日期列出分红，上面是合计。	[]Dividend
 C	finance	ExchangeRate	pair string; rate float64; change float64; o ExchangeRateOptions	ExchangeRate shows a pair "BASE/QUOTE" with rate, change and trend.	string
-C	finance	Holdings	positions []Holding; currency string; o HoldingsOptions	Holdings 列出positions with value and change under a total。	[]Holding
+C	finance	Holdings	positions []Holding; currency string; o HoldingsOptions	Holdings 在合计下列出持仓，带市值与涨跌。	[]Holding
 C	finance	Invoice	number string; status string; lines []Charge; tax float64; currency string; o InvoiceOptions	Invoice shows lines, subtotal, tax, total and a status chip.	string
-C	finance	LoanCalc	principal float64; annualRate float64; years int; currency string; o LoanCalcOptions	LoanCalc 显示the monthly payment and cost split；rolls.。	float64
+C	finance	LoanCalc	principal float64; annualRate float64; years int; currency string; o LoanCalcOptions	LoanCalc 显示月供与成本拆分；数字会滚动。	float64
 C	finance	MarketStatus	open bool; next time.Time; o MarketStatusOptions	MarketStatus shows open or closed with a countdown.	bool
 C	finance	Mortgage	principal float64; annualRate float64; years int; currency string; o MortgageOptions	Mortgage charts principal against interest each year.	float64
 C	finance	NetWorth	points []NetPoint; currency string; o NetWorthOptions	NetWorth charts assets minus debts over time.	[]NetPoint
-C	finance	OrderBook	bids []BookLevel; asks []BookLevel; currency string; o OrderBookOptions	OrderBook 显示asks over bids with depth；changed rows flash.。	[]BookLevel
+C	finance	OrderBook	bids []BookLevel; asks []BookLevel; currency string; o OrderBookOptions	OrderBook 把卖单压在买单上方，并画出两侧深度。	[]BookLevel
 C	finance	OrderTicket	quantity *int; price float64; currency string; o OrderTicketOptions	OrderTicket sets a quantity, then buys or sells; cue Success.	*int
 C	finance	Payees	payees []Payee; query *string; selected *int; o PayeesOptions	Payees filters saved payees and picks one; cue Select.	[]Payee
-C	finance	PaymentRequest	amount float64; payer string; currency string; paid *bool; o PaymentRequestOptions	PaymentRequest 显示who asks for how much；cue Success。	float64
-C	finance	PnL	value float64; currency string; o PnLOptions	PnL 显示profit and loss in sign color；rolls.。	float64
+C	finance	PaymentRequest	amount float64; payer string; currency string; paid *bool; o PaymentRequestOptions	PaymentRequest 显示谁在要多少钱；提示音是 Success。	float64
+C	finance	PnL	value float64; currency string; o PnLOptions	PnL 按符号着色显示盈亏；数字会滚动。	float64
 C	finance	PriceAlert	direction AlertDirection; target float64; current float64; currency string; active *bool; o PriceAlertOptions	PriceAlert rings its bell when a price crosses; cue Notify.	AlertDirection
-C	finance	Receipts	receipts []Receipt; currency string; o ReceiptsOptions	Receipts 列出scanned receipts and their total。	[]Receipt
+C	finance	Receipts	receipts []Receipt; currency string; o ReceiptsOptions	Receipts 列出扫进来的票据与它们的合计。	[]Receipt
 C	finance	RiskMeter	level int; o RiskMeterOptions	RiskMeter marks risk one through five on a colored scale.	int
 C	finance	SavingsGoal	name string; saved float64; target float64; date string; currency string; o SavingsGoalOptions	SavingsGoal shows saved progress toward a target date.	string
 C	finance	Spending	rows []Spend; currency string; o SpendingOptions	Spending shows a split bar and each category's share.	[]Spend
 C	finance	SplitBill	total float64; people *int; currency string; o SplitBillOptions	SplitBill splits a total among people; cue Tick.	float64
 C	finance	Statement	month string; rows []Transaction; currency string; o StatementOptions	Statement shows a month's rows, money in and out, net.	string
-C	finance	Subscriptions	rows []Subscription; currency string; o SubscriptionsOptions	Subscriptions 列出recurring charges with their next renewal。	[]Subscription
+C	finance	Subscriptions	rows []Subscription; currency string; o SubscriptionsOptions	Subscriptions 列出周期性扣费与各自的下一次续费。	[]Subscription
 C	finance	TaxSummary	income float64; deductions float64; rate float64; currency string; o TaxSummaryOptions	TaxSummary shows income, deductions, taxable income and tax due.	float64
 C	finance	Ticker	symbol string; price float64; change float64; currency string; o TickerOptions	Ticker shows a quote, tinted by the side it moved to.	string
 C	finance	TickerTape	items []TickerItem; currency string	TickerTape scrolls a dark strip of quotes in a loop.	[]TickerItem
-C	finance	TransactionRow	row Transaction; currency string	TransactionRow 显示one transaction；it fades in.。	Transaction
-C	finance	Transactions	rows []Transaction; currency string; o TransactionsOptions	Transactions 列出rows under day headings, income in green。	[]Transaction
+C	finance	TransactionRow	row Transaction; currency string	TransactionRow 显示一笔交易；进场时淡入。	Transaction
+C	finance	Transactions	rows []Transaction; currency string; o TransactionsOptions	Transactions 按日期标题分行列出，进账用绿。	[]Transaction
 C	finance	Transfer	from string; to string; amount *string; currency string; confirmed *bool; o TransferOptions	Transfer moves an amount between accounts on confirm; cue Send.	string
-C	finance	Wallet	coins []Coin; currency string; sent *int; o WalletOptions	Wallet 显示coin balances under their total；cue Send。	[]Coin
-C	finance	Watchlist	items []WatchItem; currency string; selected *int; o WatchlistOptions	Watchlist 列出symbols with sparklines and change; cue Select。	[]WatchItem
+C	finance	Wallet	coins []Coin; currency string; sent *int; o WalletOptions	Wallet 在合计下列出各币余额；提示音是 Send。	[]Coin
+C	finance	Watchlist	items []WatchItem; currency string; selected *int; o WatchlistOptions	Watchlist 列出代码，带迷你走势与涨跌；提示音是 Select。	[]WatchItem
 C	flag	Gallery		Gallery 画一排内置国旗，每面带国家名做无障碍名与 tooltip。	
 C	flow	DevToolsPanel	st *EditorState; o DevToolsPanelOptions	DevToolsPanel 是浮动检查器：视口、选中项、变更日志。	*EditorState
 C	flow	Diagram	props DiagramProps	Diagram 以原生组件显示画面：应用视图中一次调用，填满布局所给空间。	DiagramProps
@@ -2948,7 +2948,7 @@ T	data	Facet	Title string; Options []FacetOption
 T	data	FacetOption	Label string; Count int		
 T	data	Feature	Name string; Has []bool		
 T	data	FilterBuilderOptions	Add string; Field, Op, Value, Remove string (Rule part names; each takes the rule number.)		
-T	data	GridTableOptions	Empty string (Empty 无行时表头下的文案。); Fill bool (Fill 吃满父布局高度，让行有可滚动盒子。); KeepBars bool (KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。); Chosen *int (Chosen 是当前行，-1 表示没有。); Picked func(row int) (Picked 在用户选行后回调。); Sorted func() (Sorted 在排序变化后回调。); Submitted func(row int) (Submitted 在 Enter 或双击选中行时回调。)		
+T	data	GridTableOptions	Empty string (Empty 无行时表头下的文案。); Fill bool (Fill 吃满父布局高度，让行有可滚动盒子。); KeepBars bool (KeepBars 让横竖滚动条常驻：内核默认只在指针悬停时显形，); GridLines bool (GridLines 给每个单元格补上右缘与底缘的细线：内核只在表头下画一条通栏线，); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽（内核 ui.TableLayout，按列 ID 记）。); Chosen *int (Chosen 是当前行，-1 表示没有。); Picked func(row int) (Picked 在用户选行后回调。); Sorted func() (Sorted 在排序变化后回调。); Submitted func(row int) (Submitted 在 Enter 或双击选中行时回调。)		
 T	data	GridViewOptions	Height float32 (Height 为列表高度；零则用默认。)		
 T	data	Group	Title string; Items []string		
 T	data	GroupedListOptions	Height float32 (Height 为列表高度；零则用默认。)		

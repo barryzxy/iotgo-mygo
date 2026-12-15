@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PaymentRequestOptions 文案化request；Requests 取 the payer.。
+// PaymentRequestOptions 给请求配文案；Requests 取付款人。
 type PaymentRequestOptions struct{ Pay, Paid, Requests, Note string }
 
-// PaymentRequest 显示who asks for how much；cue Success。
+// PaymentRequest 显示谁在要多少钱；提示音是 Success。
 func PaymentRequest(amount float64, payer, currency string, paid *bool, o PaymentRequestOptions) (root, pay ui.Element) {
 	c := ui.Current()
 	if amount <= 0 || !finite(amount) || payer == "" || currency == "" || paid == nil {
