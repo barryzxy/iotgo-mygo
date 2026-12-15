@@ -241,7 +241,7 @@ func TestNotificationDotFollowsHost(t *testing.T) {
 	if lit() == 0 {
 		t.Errorf("宿主把 *opened 改回未读，小红点没亮回来")
 	}
-	quietIn(t, tt, "notification.go")
+	quiet(t, tt)
 }
 
 func TestNotificationSettings(t *testing.T) {

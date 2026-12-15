@@ -56,6 +56,9 @@ func TestCallScreen(t *testing.T) {
 		t.Error("call not ended")
 	}
 	cues(t, before, sound.Close)
+	// 这一发只推进 100ms：通话屏的计时读数就是断言本身，多走一秒「01:05」就变了，
+	// 所以不套 settles，收尾单独补一次巡检断言。
+	quiet(t, tt)
 }
 
 func TestIncomingCall(t *testing.T) {
@@ -63,7 +66,7 @@ func TestIncomingCall(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
 		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
 	}), 500, 300)
-	tt.Advance(100 * time.Millisecond)
+	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Accept")
 	if !accepted || declined {

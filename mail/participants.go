@@ -36,10 +36,12 @@ func Participants(participants []Participant, o ParticipantsOptions) ui.Element 
 		list.Children(func() {
 			for i, p := range participants {
 				line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Key(p.ID)
-				line.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(p.Speaking)) }, ui.Snappy).Get))
+				// p 来自装配期那份名单，读数里一个信号也没有（下面按 p.Speaking 直
+				// 接分支挑图标）；两处补间每帧只会重造同一个终值，所以去掉了。
+				line.Style(s.Background(t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(p.Speaking))))
 				kit.Stagger(list, line, i).Children(func() {
 					ring := ui.Box().Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
-					ring.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(p.Speaking)) }, ui.Snappy).Get))
+					ring.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Accent.Alpha(unit(p.Speaking))))
 					ring.Children(func() { avatar(p.Name, 7) })
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 						ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))

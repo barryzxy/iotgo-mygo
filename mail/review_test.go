@@ -48,6 +48,9 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 	if call.FrameRequested() {
 		t.Error("ended call timer still running")
 	}
+	// 两个画面各自只看「不再要帧」，下一个 tester 一建立就把报告水位抬高，
+	// 所以巡检断言得紧跟在各自后面，不能只在末尾补一次。
+	quiet(t, call)
 	incoming := ui.NewTester(padded(func() {
 		declined := false
 		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
@@ -56,6 +59,7 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 	if incoming.FrameRequested() {
 		t.Error("answered call ring still running")
 	}
+	quiet(t, incoming)
 }
 
 func TestSendLaterNextMonday(t *testing.T) {

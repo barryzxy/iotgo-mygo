@@ -95,6 +95,8 @@ func TestAttachmentsSummary(t *testing.T) {
 	if !exact(tt, "1 attachment · 2.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	// 巡检报告是自 tester 建立以来累计的，收尾这一断既盖住装配段也盖住后面的帧。
+	quiet(t, tt)
 	// A second view sums two files, as nothing is asked of the first again.
 	two := []Attachment{{Name: "notes.pdf", Size: 2048}, {Name: "map.png", Size: 1024}}
 	tt = ui.NewTester(padded(func() { MailAttachments(two, MailAttachmentsOptions{}) }), 500, 200)
@@ -102,6 +104,7 @@ func TestAttachmentsSummary(t *testing.T) {
 	if !exact(tt, "2 attachments · 3.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	quiet(t, tt)
 	panics(t, "invalid file", func() {
 		MailAttachments([]Attachment{{Name: "a", Size: math.MaxInt64}, {Name: "b", Size: 1}}, MailAttachmentsOptions{})
 	})
@@ -189,6 +192,9 @@ func TestCallLoopsStop(t *testing.T) {
 	if tt.FrameRequested() {
 		t.Error("stopped share still animates")
 	}
+	// 这两个 tester 只推进到「该停了」的那一眼，不等动画跑完，故不套 settles；
+	// 巡检断言各自补在收尾。
+	quiet(t, tt)
 	playing := 0
 	messages := []VoiceMessage{{ID: "v", Sender: "Daniel Okafor", Time: "10:24", Transcript: "Beta is up"}}
 	tt = ui.NewTester(padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 400)
@@ -198,6 +204,7 @@ func TestCallLoopsStop(t *testing.T) {
 	if tt.FrameRequested() || tt.HasText("Beta is up") {
 		t.Errorf("paused voicemail still plays: texts %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestClockPastAnHour(t *testing.T) {
@@ -231,6 +238,8 @@ func TestPriorityInboxEmptyAndRepeats(t *testing.T) {
 	if !exact(tt, "Nothing here") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	// 只跑一帧就够看到空态，不等动画，巡检断言补在收尾。
+	quiet(t, tt)
 	panics(t, `repeated "a"`, func() {
 		PriorityInbox(twoMails()[:1], twoMails()[:1], PriorityInboxOptions{})
 	})

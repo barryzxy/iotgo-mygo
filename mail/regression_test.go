@@ -108,6 +108,9 @@ func TestEndedCallFreezesDuration(t *testing.T) {
 	if !tt.HasText("01:05") {
 		t.Errorf("ended duration advanced: %q", tt.Texts())
 	}
+	// 计时读数就是断言本身，两段推进都得各自算过，不能拿 settles 合成一段，
+	// 巡检断言补在收尾。
+	quiet(t, tt)
 }
 
 func TestCallerEndedCallFreezesCurrentDuration(t *testing.T) {
@@ -132,6 +135,8 @@ func TestCallerEndedCallFreezesCurrentDuration(t *testing.T) {
 	if !tt.HasText("01:07") {
 		t.Errorf("external end duration advanced: %q", tt.Texts())
 	}
+	// 同上：冻住读数靠的是两段推进之间的差，不套 settles，收尾补巡检断言。
+	quiet(t, tt)
 }
 
 func TestLaterTodayBoundary(t *testing.T) {

@@ -424,7 +424,7 @@
   `Checked` 与弧上的 Danger 像素；四处修复都拿 `git stash` 摘一遍复现红，确认守卫不是只在纸面上生效。后来按 chart 同样口径把本包的 `quietIn` 也换成了挂上 `settles` 的整包 `quiet`（29 个 Test 有 28 个走它，余下一个不建 tester），一铺就报出五站，全属「恒定目标」一类：`AirQuality` 的 `share`、`Humidity` 的 `share`、`Energy` 的 `h` 三个目标分别由 `aqi`、`percent`、`v / top` 这些装配期量一次定下，每帧在动的都是入场那条 `Keyframes`，故降成常量；另三处（`Camera`、`Sensors`、`HomeSummary`）的读数落在包内件 `tile` 的 115/118 行上——`tile` 本身没错，automation 与 scene 传的是真信号，补间得在，错在调用方传了常量闭包（`func() bool { return true }` 这种），而 `Camera` 的注释本就说清了帧按值传递、切换靠重挂，所以给 `tile` 补了一个装配期版本 `tileStill`（不造 `Animated`，脸色算法与 `tile` 的终值同式），三处改走它。报告只有件内部的行号、分不出是谁传的常量，所以报错文案带上类别（裸读宿主 / 恒定目标 / 越界写）——三类的修法不同。五站都拿 `git checkout` 摘一遍复现红。
 
 - **`project` / `mail` / `data` 各加一条按文件守的 `quietIn(t, tt, file)`**：这三个包里还有若干件
-  没把宿主状态接进信号，整包的 `quiet` 一铺就会红成噪音，所以先只钉刚修好的那一处文件。
+  没把宿主状态接进信号，整包的 `quiet` 一铺就会红成噪音，所以先只钉刚修好的那一处文件。这一句对 `mail` 已被实测推翻：按 chart / home 同法把整包 `quiet` 挂上 `settles` 后，只报出四处恒定目标（`mail_face.go:15`、`participants.go:39/42`、`video_grid.go:37`），四处读数全来自按值传进来的条目与名单、同一个值在下面又是直接分支挑图标，补间每帧只重造一个终值，故去掉；`mail` 另有 8 个测试建了 tester 却没走 `settles`，其中 `TestIncomingCall` 改成 `settles` 就绿，其余七条要么只跑一帧、要么推进量本身就是断言（通话屏的计时读数），只能在收尾各补一句 `quiet`——报告是累计的，同一 tester 上后一次盖住前一次，但下一个 tester 一建立就把水位抬高，前一个的站点得当场结掉。
   配套的 `TestTaskRowCheckFollowsHost`、`TestNotificationDotFollowsHost`、
   `TestExportMenuExpandedFollowsOpen`、`TestRowActionsExpandedFollowsOpen` 都是摘掉镜像就红的行为
   测试——前两条数主题色像素与字重，后两条比 `AccessByRole` 里的 `Expanded`（弹层开了而按钮仍报

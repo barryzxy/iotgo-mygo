@@ -12,7 +12,10 @@ func mailFace(m Mail) {
 	t := ui.Untrack(c.Theme)
 	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		dot := ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.NoShrink(true), s.Radius(999))
-		dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(m.Unread)) }, ui.Snappy).Get))
+		// 未读点是装配那一眼就定下的：m 按值传进来，读数里一个信号也没有，套一层
+		// AnimateColorTo 只每帧多造一个初值即终值的 Animated。下面姓名的粗细与时
+		// 间的墨色读的也是同一个 m.Unread，本就没指望这层补间。
+		dot.Style(s.Background(s.Palette.Accent.Alpha(unit(m.Unread))))
 		avatar(m.Sender, 9)
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

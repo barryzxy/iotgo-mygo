@@ -34,7 +34,9 @@ func VideoGrid(participants []Participant) ui.Element {
 	root.Children(func() {
 		for i, p := range participants {
 			tile := ui.Box().Style(s.Height(t.Space(30)), s.Radius(t.Radius), s.Background(t.Text.Mix(t.Accent, 0.12)), s.Align(s.Center), s.Justify(s.Center)).Key(p.ID)
-			tile.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(p.Speaking)) }, ui.Snappy).Get))
+			// p 是装配期那份名单里的一条，说话与否下面也直接分支挑图标；读数里没有
+			// 信号，这层补间每帧只重造同一个终值。
+			tile.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Accent.Alpha(unit(p.Speaking))))
 			// The tile is at its final width once laid out, so its name is capped
 			// by a signal the paint pass keeps in step, not the width read while
 			// the view is being made.
