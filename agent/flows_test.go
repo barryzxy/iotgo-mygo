@@ -64,17 +64,23 @@ func TestRateAnswer(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Not helpful")
 	settles(t, tt, "reasons")
+	// 两颗拇指的勾选与墨色都得跟着 *rating 现问：岛会重建，但补间目标只在创建那一轮算一次，
+	// 读裸指针的话巡检会把它们报成 never run again。
+	wantChecked(t, tt, "Not helpful", true)
+	wantChecked(t, tt, "Helpful", false)
 	click(t, tt, "Send feedback")
 	if sent {
 		t.Fatal("sent without a reason")
 	}
 	click(t, tt, "Too long")
+	wantChecked(t, tt, "Too long", true)
 	click(t, tt, "Send feedback")
 	settles(t, tt, "thanks")
 	if !sent || rating != -1 || reason != 1 || !tt.HasText("Thanks for the feedback") {
 		t.Errorf("rating %d reason %d sent %v texts %q", rating, reason, sent, tt.Texts())
 	}
 	cues(t, before, sound.Toggle, sound.Select, sound.Send)
+	quiet(t, tt)
 }
 
 func TestStreamCode(t *testing.T) {
