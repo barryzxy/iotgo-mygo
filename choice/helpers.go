@@ -14,55 +14,62 @@ import (
 
 var drawIn = ui.Animation{Duration: 160 * time.Millisecond}
 
-// ptrBool mirrors host *bool in a signal so bound widgets stay reactive.
-func ptrBool(ptr *bool) *ui.Signal[bool] {
-	if ptr == nil {
-		panic("choice: nil bool state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	return sig
-}
-
-// ptrInt mirrors host *int in a signal.
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("choice: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
-
-// ptrValue mirrors host *T in a signal for bound widgets.
+// ptrValue mirrors host *T in a signal, both ways.
+//
+// A 1.0 view is assembled once, so the face follows the signal;
+// ui.Watch writes the signal back into the caller's pointer,
+// and a per-frame poll carries what the host changed elsewhere.
+// The guard keeps our own write-back from topping up the signal,
+// and cleanup stops the poll once the component is gone.
 func ptrValue[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("choice: nil state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() {
+		alive = false
+		delete(hostMoves, sig)
+	})
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			hostMoves[sig] = true
+			sig.Set(v)
+		}
+	})
 	return sig
 }
 
-// ptrString mirrors host *string in a signal.
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("choice: nil string state")
+// hostMoves notes the signals whose last move came from the mirror's poll
+// rather than from a hand on the widget. A cue written for the user's own
+// change reads it through fromHost and stays quiet for the host's.
+var hostMoves = map[any]bool{}
+
+// fromHost reports a host-borne move and consumes the note, so the next
+// change counts as whoever made it.
+func fromHost(sig any) bool {
+	if !hostMoves[sig] {
+		return false
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
+	delete(hostMoves, sig)
+	return true
 }
 
-// ptrFloat64 mirrors host *float64 in a signal.
-func ptrFloat64(ptr *float64) *ui.Signal[float64] {
-	if ptr == nil {
-		panic("choice: nil float64 state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
-	return sig
-}
+// ptrBool mirrors host *bool in a signal, as ptrValue does for any type.
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr) }
+
+// ptrInt mirrors host *int in a signal, as ptrValue does for any type.
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr) }
+
+// ptrString mirrors host *string in a signal, as ptrValue does for any type.
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr) }
+
+// ptrFloat64 mirrors host *float64, as ptrValue does for any type.
+func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr) }
 
 // wirePointerHeld follows whether the primary button is down on e.
 func wirePointerHeld(e ui.Element) *ui.Signal[bool] {
@@ -95,6 +102,10 @@ func wireSliderRelease(s ui.Element, state *ui.Signal[float64], component string
 	kit.WhenMoved(state.Get, func(_ float64, _ float64) {
 		if held.Peek() {
 			touched = true
+			return
+		}
+		// A host write is not a hand on the rail: no cue for it.
+		if fromHost(state) {
 			return
 		}
 		sound.Play(sound.Tick)

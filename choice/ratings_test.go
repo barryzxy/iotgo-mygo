@@ -154,6 +154,12 @@ func TestNumberStepper(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	settles(t, tt, "Stepper digits")
 	find(t, tt, "0.9")
+	// The app setting its own opacity has to reach the digits.
+	v = 0.3
+	tt.Advance(2 * time.Second)
+	if !tt.HasExactText("0.3") {
+		t.Errorf("the digits kept the old value: %q", tt.Texts())
+	}
 	quiet(t, tt)
 }
 

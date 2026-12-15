@@ -44,6 +44,10 @@ func TestValueSliderTicksOnRelease(t *testing.T) {
 	tt.Key(0, ui.KeyLeft)
 	cues(t, before, sound.Tick, sound.Tick)
 	settles(t, tt, "ValueSlider bubble")
+	// The app's own write has to move the knob, not just the sound.
+	a := hush(t, tt)
+	v = 25
+	moved(t, tt, a)
 	quiet(t, tt)
 }
 

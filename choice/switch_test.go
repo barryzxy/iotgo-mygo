@@ -2,6 +2,7 @@ package choice
 
 import (
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -32,4 +33,11 @@ func TestSwitchOnChangeSeesHostPointer(t *testing.T) {
 	if !on || !saw {
 		t.Fatalf("on %v saw %v in OnChange", on, saw)
 	}
+	// The app may flip its own field later; the pill has to follow.
+	on = false
+	tt.Advance(2 * time.Second)
+	if tt.Checked("Auto Reconnect") {
+		t.Errorf("the switch kept the state the host dropped: %v", on)
+	}
+	quiet(t, tt)
 }

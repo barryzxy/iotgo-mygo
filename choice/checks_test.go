@@ -144,6 +144,10 @@ func TestSegments(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Select)
 	settles(t, tt, "IconSegments thumb")
+	// The app writes its own index now and then; the thumb has to follow.
+	a := hush(t, tt)
+	view = 0
+	moved(t, tt, a)
 	quiet(t, tt)
 }
 

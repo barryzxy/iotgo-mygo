@@ -1,6 +1,7 @@
 package choice
 
 import (
+	"bytes"
 	"slices"
 	"testing"
 	"time"
@@ -64,6 +65,31 @@ func panics(t *testing.T, what string, fn func()) {
 		}
 	}()
 	fn()
+}
+
+// hush settles the picture and hands back its pixels, so a later host
+// write can be compared against a frame that has come to rest. It pushes
+// time rather than calling settles: the rest this measures is the absence
+// of animation, which settles would report as a missing one.
+func hush(t *testing.T, tt *ui.Tester) []byte {
+	t.Helper()
+	tt.Advance(2 * time.Second)
+	a := bytes.Clone(tt.Image().Pix)
+	tt.Advance(200 * time.Millisecond)
+	if !bytes.Equal(a, tt.Image().Pix) {
+		t.Fatal("picture still moving before the host write")
+	}
+	return a
+}
+
+// moved reports that a host write made outside the view reached the
+// picture: a mirror that only runs one way leaves the frame as it was.
+func moved(t *testing.T, tt *ui.Tester, a []byte) {
+	t.Helper()
+	tt.Advance(2 * time.Second)
+	if bytes.Equal(a, tt.Image().Pix) {
+		t.Error("picture did not follow the host write")
+	}
 }
 
 // baseline fills Recent with Swipe so later cues show.

@@ -191,6 +191,12 @@ func TestListbox(t *testing.T) {
 		t.Errorf("arrow up gave %q", fruit)
 	}
 	cues(t, before, sound.Select, sound.Select)
+	// The host may pick elsewhere; the highlight has to come along.
+	fruit = "Plum"
+	tt.Advance(2 * time.Second)
+	if !tt.Checked("Plum") || tt.Checked("Pear") {
+		t.Errorf("the listbox kept its own pick: %q", fruit)
+	}
 	quiet(t, tt)
 }
 

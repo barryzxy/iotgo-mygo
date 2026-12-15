@@ -52,6 +52,12 @@ func TestSelectSearchValues(t *testing.T) {
 	if tt.HasText("10 px") {
 		t.Errorf("the filter left unmatches in: %q", tt.Texts())
 	}
+	// The app picking elsewhere has to reach the words in the box.
+	size = 10
+	tt.Advance(2 * time.Second)
+	if !tt.HasExactText("10 px") {
+		t.Errorf("the trigger still shows the old choice: %q", tt.Texts())
+	}
 	quiet(t, tt)
 }
 
