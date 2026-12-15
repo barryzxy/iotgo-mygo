@@ -12,7 +12,7 @@ import (
 
 // ContrastOptions tune a Contrast.
 type ContrastOptions struct {
-	// Sample 是shown text; AA and AAA name marks。
+	// Sample 是摆出来看的那行字；AA 与 AAA 是两枚标记的名字。
 	Sample, AA, AAA string
 	// Pass and Fail tell assistive technology each result.
 	Pass, Fail string
@@ -46,7 +46,7 @@ func Contrast(fg, bg style.Color, o ContrastOptions) ui.Element {
 	})
 }
 
-// mark 是a pass or fail pill。
+// mark 是一枚达标或未达标的药丸。
 func mark(name string, pass bool, o ContrastOptions) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

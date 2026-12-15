@@ -24,7 +24,7 @@ type recentKey struct {
 	n   int
 }
 
-// RecentColors 显示colors newest first；the strip slides in as it appears.。
+// RecentColors 显示最近用过的颜色，最新的排在前；出场时整条滑进来。
 func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColorsOptions) ui.Element {
 	c := ui.Current()
 	if o.Max == 0 {

@@ -40,10 +40,10 @@ func panics(t *testing.T, what string, fn func()) {
 
 func render(view func()) { ui.Render(view, 400, 600, 1) }
 
-// at 是the point fx, fy of the way across r, where a pointer lands。
+// at 是按 fx、fy 两个比例在 r 里取的那一点，指针落点就用它。
 func at(r ui.Rect, fx, fy float32) ui.Point { return ui.Point{X: r.X + r.W*fx, Y: r.Y + r.H*fy} }
 
-// framePending 是whether a frame or an animation is still on its way。
+// framePending 是是否还有一帧或一个动画在路上。
 func framePending(tt *ui.Tester) bool { return tt.FrameRequested() || tt.Animating() }
 
 func settles(t *testing.T, tt *ui.Tester, what string) {

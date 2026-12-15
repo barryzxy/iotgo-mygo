@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ColorWell 是a swatch button that opens MyGo's picker。
+// ColorWell 是一颗色样按钮，点开 MyGo 自己的取色器。
 func ColorWell(label string, value *s.Color) ui.Element {
 	c := ui.Current()
 	if label == "" || value == nil {

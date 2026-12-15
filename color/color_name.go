@@ -9,13 +9,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NamedColor 是a color and what people call it。
+// NamedColor 是一个颜色加人们叫它的名字。
 type NamedColor struct {
 	Name  string
 	Color s.Color
 }
 
-// ColorName 显示the nearest of names for value；it cross-fades.。
+// ColorName 显示离 value 最近的那个名字；换名时交叉淡入。
 func ColorName(value s.Color, names []NamedColor) ui.Element {
 	c := ui.Current()
 	if len(names) == 0 {

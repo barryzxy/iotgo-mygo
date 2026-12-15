@@ -18,15 +18,15 @@ ColorBlind shows colors as color-blind eyes see them.
 
 ### `ColorName(value s.Color; names []NamedColor) ui.Element`
 
-ColorName 显示the nearest of names for value；it cross-fades.。
+ColorName 显示离 value 最近的那个名字；换名时交叉淡入。
 
 ### `ColorPicker(label string; value *s.Color) ui.Element`
 
-ColorPicker 是a color field opening MyGo's picker。
+ColorPicker 是一个颜色字段，点开 MyGo 自己的取色器。
 
 ### `ColorWell(label string; value *s.Color) ui.Element`
 
-ColorWell 是a swatch button that opens MyGo's picker。
+ColorWell 是一颗色样按钮，点开 MyGo 自己的取色器。
 
 ### `Contrast(fg style.Color; bg style.Color; o ContrastOptions) ui.Element`
 
@@ -62,7 +62,7 @@ OklchFields edits lightness, chroma and hue, noting sRGB's edge.
 
 ### `Palette(base s.Color; o PaletteOptions) ui.Element`
 
-Palette 显示shades of base's hue；the series grows in as it appears.。
+Palette 显示 base 同色相的一列深浅；出场时逐条长出来。
 
 ### `RGBFields(label string; value *s.Color; o RGBFieldsOptions) ui.Element`
 
@@ -70,7 +70,7 @@ RGBFields edits red, green and blue; the swatch follows.
 
 ### `RecentColors(label string; colors []s.Color; value *s.Color; o RecentColorsOptions) ui.Element`
 
-RecentColors 显示colors newest first；the strip slides in as it appears.。
+RecentColors 显示最近用过的颜色，最新的排在前；出场时整条滑进来。
 
 ### `ShadePad(label string; value *style.Color) ui.Element`
 
@@ -82,7 +82,7 @@ SwatchGrid picks one of its colors; the chosen one rings.
 
 ### `ThemePreview(label string; th *ui.Theme) ui.Element`
 
-ThemePreview 绘制 a small window in th; colors animate.。
+ThemePreview 画一扇按 th 配色的小窗，颜色跟着动画走。
 
 ## 类型
 
@@ -90,7 +90,7 @@ ThemePreview 绘制 a small window in th; colors animate.。
 
 ### `type ColorBlindOptions { Names [4]string (Names title the normal, protan, deutan and tritan rows.) }`
 
-### `type ContrastOptions { Sample, AA, AAA string (Sample 是shown text; AA and AAA name marks。); Pass, Fail string (Pass and Fail tell assistive technology each result.) }`
+### `type ContrastOptions { Sample, AA, AAA string (Sample 是摆出来看的那行字；AA 与 AAA 是两枚标记的名字。); Pass, Fail string (Pass and Fail tell assistive technology each result.) }`
 
 ### `type GradientEditorOptions { Stop string (Stop names each handle; it formats the stop's percent.) }`
 

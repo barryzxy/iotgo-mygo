@@ -5,7 +5,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ThemePreview 绘制 a small window in th; colors animate.。
+// ThemePreview 画一扇按 th 配色的小窗，颜色跟着动画走。
 func ThemePreview(label string, th *ui.Theme) ui.Element {
 	c := ui.Current()
 	if label == "" || th == nil {
