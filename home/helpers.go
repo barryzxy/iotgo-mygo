@@ -86,7 +86,7 @@ func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// 卡片是共享的到达卡片界面。
+// card 是各处共用的入场卡片外壳。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -149,7 +149,7 @@ func meter[S ui.FloatValue, C style.ColorValue](share S, ink C) ui.Element {
 	})
 }
 
-// 当项目重复或为空时，唯一性检查会报错。
+// unique 在条目空白或重复时 panic。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {

@@ -42,7 +42,7 @@ func theme() *ui.Theme {
 	return ui.Untrack(c.Theme)
 }
 
-// 卡片是共享的到达卡片界面。
+// card 是各处共用的入场卡片外壳。
 func card() ui.Element {
 	t := theme()
 	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(t.Border), style.Background(t.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: t.
@@ -95,7 +95,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// 当项目重复或为空时，唯一性检查会报错。
+// unique 在条目空白或重复时 panic。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {

@@ -178,7 +178,7 @@ func progressOf(value func() float64, color func() style.Color) ui.Element {
 	return bar
 }
 
-// 卡片是共享的到达卡片界面。
+// card 是各处共用的入场卡片外壳。
 func card() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

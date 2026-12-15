@@ -83,7 +83,7 @@ func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
-// 卡片是共享的到达卡片界面。
+// card 是各处共用的入场卡片外壳。
 //
 // 底色、边框、阴影都是从主题读出来的常量，装配时定死没有代价：迁移工具按「样式在装配时
 // 算好」报警，这里正是那种不需要绑定的情形（同 kit.Card）。
@@ -132,7 +132,7 @@ func meter[V ui.FloatValue, C style.ColorValue](share V, ink C) ui.Element {
 	return bar
 }
 
-// 当项目重复或为空时，唯一性检查会报错。
+// unique 在条目空白或重复时 panic。
 func unique(component string, items []string) {
 	seen := map[string]bool{}
 	for _, s := range items {
