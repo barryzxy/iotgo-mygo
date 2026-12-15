@@ -14,13 +14,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Term 是a word and its meaning。
+// Term 是一个词和它的释义。
 type Term struct{ Word, Meaning string }
 
 // GlossaryOptions title the glossary.
 type GlossaryOptions struct{ Title string }
 
-// Glossary 列出terms under their first letter。
+// Glossary 按词的首字母分组列出词条。
 func Glossary(terms []Term, o GlossaryOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Glossary")
@@ -83,7 +83,7 @@ func Glossary(terms []Term, o GlossaryOptions) ui.Element {
 	return root
 }
 
-// letter 是a word's group: its first letter, or "#"。
+// letter 是一个词归到哪组：取首字母大写，不是字母就归 "#"。
 func letter(word string) string {
 	if r, _ := utf8.DecodeRuneInString(strings.TrimSpace(word)); unicode.IsLetter(r) {
 		return string(unicode.ToUpper(r))

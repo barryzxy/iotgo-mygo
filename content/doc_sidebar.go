@@ -12,13 +12,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DocSection 是a titled group of pages。
+// DocSection 是带标题的一组页面。
 type DocSection struct {
 	Title, Icon string
 	Pages       []string
 }
 
-// DocSidebar 是a doc tree; folds report too; cue Select。
+// DocSidebar 是一棵文档树；折叠也往外报；提示音是 Select。
 func DocSidebar(sections []DocSection, current *string) ui.Element {
 	c := ui.Current()
 	titles, pages := make([]string, len(sections)), []string{}

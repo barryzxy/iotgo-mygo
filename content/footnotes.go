@@ -11,10 +11,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FootnotesOptions 文案化list；Back names a back link.。
+// FootnotesOptions 给列表配文案；Back 是回跳链接怎么写。
 type FootnotesOptions struct{ Title, Back string }
 
-// Footnotes 列出notes; every back click reports; cue Tap。
+// Footnotes 列出各条脚注，每点一次回跳都往外报；提示音是 Tap。
 func Footnotes(notes []string, back *int, o FootnotesOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Title, "Notes")

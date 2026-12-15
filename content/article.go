@@ -17,11 +17,11 @@ type ArticleOptions struct {
 	Photo, Cover      *ui.Bitmap
 	Date              time.Time
 	Minutes           int
-	// DateFormat 是a layout; Read formats minutes。
+	// DateFormat 是日期怎么写；Read 是「多少分钟」怎么写。
 	DateFormat, Read string
 }
 
-// Article 是a title, a byline and paragraphs。
+// Article 是一个标题、一行署名和几段正文。
 func Article(title string, body []string, o ArticleOptions) ui.Element {
 	c := ui.Current()
 	def(&o.DateFormat, "Jan 2, 2006")

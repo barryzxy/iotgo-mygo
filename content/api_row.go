@@ -16,7 +16,7 @@ type APIRowOptions struct {
 	Label      string
 }
 
-// APIRow 是a method, a path and a description。
+// APIRow 是一行方法、路径和说明。
 func APIRow(method, path, text string, o APIRowOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Deprecated")

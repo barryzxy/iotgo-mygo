@@ -12,7 +12,7 @@ import (
 // ReadingTimeOptions set the pace and copy; zero WPM is 230.
 type ReadingTimeOptions struct {
 	WPM int
-	// Progress 是the share read; above 0 shows Left。
+	// Progress 是已经读完的份额；大于 0 才显示 Left 那句。
 	Progress   float32
 	Read, Left string
 }

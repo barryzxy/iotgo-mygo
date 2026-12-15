@@ -1,4 +1,4 @@
-// Package content 放documentation and reading components。
+// Package content 放文档与阅读组件。
 package content
 
 import (
@@ -50,9 +50,8 @@ func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) 
 	})
 }
 
-// ptrValue 镜像 host *T in a signal, writing back as the signal moves: the。
-// component owns the click, the host owns the field. What the app writes
-// itself lands through watchBack, before the first frame settles.
+// ptrValue 把宿主的 *T 镜像进信号，信号一动就写回宿主：点击归组件管，字段归宿主管。
+// 应用自己写进字段的那一份由 watchBack 读回来，赶在首帧落定之前。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("content: nil " + what + " state")
@@ -63,10 +62,10 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	return sig
 }
 
-// ptrString 镜像 host *string in a signal for text inputs and picks.。
+// ptrString 把宿主的 *string 镜像进信号，给输入框和下拉用。
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
-// ptrInt 镜像 host *int in a signal for indices.。
+// ptrInt 把宿主的 *int 镜像进信号，给下标用。
 func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
 // 字形是一个 Lucide 图标大小的 DIP 正方形。
@@ -80,14 +79,14 @@ func card() ui.Element {
 	return kit.Arrive(surface(), style.Transform{Y: ui.Untrack(c.Theme).Space(2)}, 0)
 }
 
-// surface 是a card that leaves arrival to its caller。
+// surface 是一张卡，把入场留给调用方去画。
 func surface() ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.Text.Alpha(0.06)}))
 }
 
-// tile 是a tinted icon square。
+// tile 是一块染色的图标方格。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -95,7 +94,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
-// head 是a card title row with an icon tile。
+// head 是卡片的标题行，前面带一块图标方格。
 func head(mark, title string) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -116,7 +115,7 @@ func unique(component string, items []string) {
 	}
 }
 
-// avatar 是a photo or initials circle units wide。
+// avatar 是一个放照片或首字母的圆，宽 units 个 Space。
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -213,7 +212,7 @@ func arc(cx, cy, r, a0, a1 float32) *ui.Path {
 	return &p
 }
 
-// ring 是a circle path starting at the top, clockwise。
+// ring 是一个圆路径，从正上方起笔顺时针绕。
 func ring(cx, cy, r float32) *ui.Path {
 	return arc(cx, cy, r, 0, 360).Close()
 }

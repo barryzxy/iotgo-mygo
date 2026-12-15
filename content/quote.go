@@ -12,7 +12,7 @@ import (
 // QuoteOptions add the speaker's role and the work cited.
 type QuoteOptions struct{ Role, Cite string }
 
-// Quote 是a pull quote with its source。
+// Quote 是一段拎出来放的引文，带着出处。
 func Quote(text, source string, o QuoteOptions) ui.Element {
 	c := ui.Current()
 	if strings.TrimSpace(text) == "" || strings.TrimSpace(source) == "" {

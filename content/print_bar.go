@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// PrintBarOptions 文案化actions。
+// PrintBarOptions 给这几个动作配文案。
 type PrintBarOptions struct{ Print, Share, Copied string }
 
 // PrintBar offers print and copy-link actions; cue Tap.

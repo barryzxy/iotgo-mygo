@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DocVersion 是a docs release; one may be Latest。
+// DocVersion 是一个文档版本；其中可以有一个把 Latest 置真。
 type DocVersion struct {
 	Name, Note string
 	Latest     bool
 }
 
-// VersionSelectOptions 文案化picker。
+// VersionSelectOptions 给选取器配文案。
 type VersionSelectOptions struct{ Label, Title, Latest string }
 
-// VersionSelect 选择a docs version; opening reports；cue Select。
+// VersionSelect 选一个文档版本；展开也往外报；提示音是 Select。
 func VersionSelect(versions []DocVersion, current *string, o VersionSelectOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Docs version")

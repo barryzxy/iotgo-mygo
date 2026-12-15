@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// DocStep 是a numbered step's title and text。
+// DocStep 是某一步的标题与正文。
 type DocStep struct{ Title, Text string }
 
 // DocSteps are numbered steps joined by a line.

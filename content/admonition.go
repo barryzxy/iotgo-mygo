@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// AdmonitionKind 是the tone of a callout。
+// AdmonitionKind 是一块提示块的语气。
 type AdmonitionKind int
 
 // Callout tones.
@@ -24,7 +24,7 @@ const (
 // AdmonitionOptions name the kinds; they title untitled blocks.
 type AdmonitionOptions struct{ Kinds [4]string }
 
-// Admonition 是a note, tip, warning or danger block。
+// Admonition 是一块提示、技巧、警告或危险块。
 func Admonition(kind AdmonitionKind, title, text string, o AdmonitionOptions) ui.Element {
 	c := ui.Current()
 	for i, d := range [4]string{"Note", "Tip", "Warning", "Danger"} {
