@@ -77,6 +77,7 @@ func TestTabBarAddMenu(t *testing.T) {
 	if fresh != 1 || added != 0 {
 		t.Errorf("menu pick ran %d times, Added ran %d times", fresh, added)
 	}
+	quiet(t, tt)
 }
 
 // 溢出「…」挂载即建、随滚动范围反应式显隐：宽行里不在无障碍树中，拉窄才出现；
@@ -121,6 +122,7 @@ func TestTabBarOverflowMenu(t *testing.T) {
 	if extra != 1 {
 		t.Fatalf("the extra entry ran %d times", extra)
 	}
+	quiet(t, narrow)
 }
 
 // 挂载时选中项在远端：揭示的 Watch 那一趟还没有布局，视口首次有尺寸时要补
@@ -139,6 +141,7 @@ func TestTabBarRevealsSelectedOnMount(t *testing.T) {
 	if r := find(t, tt, "Six"); r.X < 0 || r.X+r.W > 161 {
 		t.Fatalf("the selected tab was not revealed on mount: %+v", r)
 	}
+	quiet(t, tt)
 }
 
 // 宿主把条拉宽时「+」仍紧跟最后一枚标签，而不是被推到行最右。
@@ -156,4 +159,5 @@ func TestTabBarAddFollowsLastTab(t *testing.T) {
 	if add.X < last.X+last.W || add.X > last.X+last.W+40 {
 		t.Fatalf("add sits at %g, want right after the tab ending at %g", add.X, last.X+last.W)
 	}
+	quiet(t, tt)
 }

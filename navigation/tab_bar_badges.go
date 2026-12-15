@@ -18,10 +18,13 @@ func TabBarBadges(label string, names []string, counts func() []int, active *int
 	if counts == nil {
 		panic(fmt.Sprintf("navigation: TabBarBadges %q needs a count per tab", label))
 	}
-	if got := counts(); len(got) != len(names) {
+	// 校验只在装配这轮读一眼，包进 ui.Untrack 是说清这里本就不打算订阅：
+	// 角标的数字另有 `countAt` 在滚动数字的读数闭包里现读，不靠这两行。
+	seed := ui.Untrack(counts)
+	if len(seed) != len(names) {
 		panic(fmt.Sprintf("navigation: TabBarBadges %q needs a count per tab", label))
 	}
-	for _, n := range counts() {
+	for _, n := range seed {
 		if n < 0 {
 			panic(fmt.Sprintf("navigation: TabBarBadges %q counts must not be negative", label))
 		}

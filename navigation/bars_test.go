@@ -134,4 +134,5 @@ func TestBackLink(t *testing.T) {
 		t.Errorf("clicks %d", clicks)
 	}
 	cues(t, before, sound.Tap)
+	quiet(t, tt)
 }

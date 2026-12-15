@@ -35,6 +35,7 @@ func TestCrumbsFold(t *testing.T) {
 		t.Errorf("from the menu: chosen %d", chosen)
 	}
 	cues(t, before, sound.Tap, sound.Tap)
+	quiet(t, tt)
 }
 
 func TestPaginationSlots(t *testing.T) {
@@ -126,6 +127,7 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 		t.Errorf("asked for more while away from the end: %d", asks)
 	}
 	short, shortAsks := 2, 0
+	quiet(t, tt)
 	ts := ui.NewTester(func() {
 		InfiniteList("Feed", short, false, func(i int) { ui.Box().Style(style.Height(30)) }, func() { shortAsks++ }, InfiniteListOptions{}).Style(style.Height(200))
 	}, 300, 300)
@@ -133,6 +135,7 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 	if shortAsks != 1 {
 		t.Errorf("a short list asked %d times", shortAsks)
 	}
+	quiet(t, ts)
 }
 
 func TestInfiniteListRowsFromAClick(t *testing.T) {

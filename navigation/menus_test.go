@@ -97,6 +97,7 @@ func TestMenus(t *testing.T) {
 		t.Errorf("picked %v, open %v", picked, open)
 	}
 	cues(t, before, sound.Open, sound.Open, sound.Tap)
+	quiet(t, tm)
 
 	picked = [2]int{-1, -1}
 	opened := -1
@@ -112,6 +113,7 @@ func TestMenus(t *testing.T) {
 		t.Errorf("strip picked %v, open %d", picked, opened)
 	}
 	cues(t, before, sound.Open, sound.Tap)
+	quiet(t, ts)
 
 	link, shown := -1, false
 	td := ui.NewTester(func() { NavDropdown("Docs", []string{"Guides", "API"}, &link, &shown) }, 500, 300)
@@ -122,6 +124,7 @@ func TestMenus(t *testing.T) {
 		t.Errorf("dropdown picked %d, open %v", link, shown)
 	}
 	cues(t, before, sound.Open, sound.Tap)
+	quiet(t, td)
 	panics(t, "bad pick", func() { render(func() { p, o := [2]int{0, 5}, false; MegaMenu("x", gs, &p, &o) }) })
 	panics(t, "bad open menu", func() { render(func() { p, o := [2]int{-1, -1}, 2; MenuStrip("x", gs, &p, &o) }) })
 }
@@ -149,6 +152,7 @@ func TestCommander(t *testing.T) {
 	if !tt.HasText("No matches") {
 		t.Errorf("empty %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestCommanderParkedPointer(t *testing.T) {
@@ -165,6 +169,7 @@ func TestCommanderParkedPointer(t *testing.T) {
 	if chosen != 1 {
 		t.Errorf("a parked pointer kept the highlight: chose %d", chosen)
 	}
+	quiet(t, tt)
 }
 
 func TestCommanderOneHighlight(t *testing.T) {
@@ -186,4 +191,5 @@ func TestCommanderOneHighlight(t *testing.T) {
 	if len(lit) != 1 || lit[0] != "Save all" {
 		t.Errorf("highlighted %q", lit)
 	}
+	quiet(t, tt)
 }

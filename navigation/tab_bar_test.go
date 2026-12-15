@@ -57,6 +57,7 @@ func TestTabBarEvents(t *testing.T) {
 	if added != 1 {
 		t.Errorf("add ran %d times, want once", added)
 	}
+	quiet(t, tt)
 }
 
 // 否决的切换不改 *selected 且不上报。
@@ -72,6 +73,7 @@ func TestTabBarBeforeLeave(t *testing.T) {
 	if selected != 0 || picked != 0 {
 		t.Errorf("vetoed switch: selected %d, changed %d", selected, picked)
 	}
+	quiet(t, tt)
 }
 
 // 提示音是跟着切换走的，不是跟着门面：宿主经 TabBar 自己画条带，听到的也是那些
@@ -153,6 +155,8 @@ func TestTabBarJustifyMaps(t *testing.T) {
 		if !ok {
 			t.Fatal("no tab named Two")
 		}
+		// 下一个 tester 一建立就把水位抬高，这一座的站点得当场结掉。
+		quiet(t, tt)
 		return a.Bounds.X, b.Bounds.X - a.Bounds.X - a.Bounds.W, 400 - b.Bounds.X - b.Bounds.W
 	}
 	if left, _, right := spread(t, TabJustifyBetween); left > 1 || right > 1 {
@@ -216,4 +220,5 @@ func TestTabBarIndicatorSeedsUnderSelectedOnMount(t *testing.T) {
 	if !accentAt(tt, "Two") {
 		t.Fatal("after remount the bar indicator left the selected tab")
 	}
+	quiet(t, tt)
 }

@@ -25,6 +25,7 @@ func TestQuickLinks(t *testing.T) {
 		t.Errorf("picked %d", picked)
 	}
 	cues(t, before, sound.Tap)
+	quiet(t, tt)
 }
 
 func TestFooterNav(t *testing.T) {
@@ -82,7 +83,6 @@ func TestSitemapPickFollowsHost(t *testing.T) {
 	if tt.Checked("Deploy") || !tt.Checked("Changelog") {
 		t.Errorf("宿主换页之后: deploy=%v changelog=%v", tt.Checked("Deploy"), tt.Checked("Changelog"))
 	}
-	quietIn(t, tt, "sitemap.go")
 }
 
 func TestKeyHints(t *testing.T) {
@@ -92,6 +92,7 @@ func TestKeyHints(t *testing.T) {
 	if !tt.HasText("Search") || !tt.HasText("Esc") {
 		t.Errorf("hints %q", tt.Texts())
 	}
+	quiet(t, tt)
 	panics(t, "no keys", func() { render(func() { KeyHints("x", []KeyHint{{nil, "Search"}}) }) })
 }
 
@@ -110,6 +111,7 @@ func TestRelatedNav(t *testing.T) {
 		t.Errorf("picked %d", picked)
 	}
 	cues(t, before, sound.Tap)
+	quiet(t, tt)
 }
 
 // 页面路由 /inbox 和 /sent 到标题文本。 View 每页运行一次，所以
@@ -191,6 +193,7 @@ func TestSegmentNav(t *testing.T) {
 		t.Errorf("path %q", r.Path())
 	}
 	cues(t, before, sound.Select)
+	quiet(t, tt)
 	panics(t, "path under no page", func() { render(func() { SegmentNav("x", ui.NewRouter("/settings"), mail) }) })
 	panics(t, "twin paths", func() {
 		render(func() { SegmentNav("x", ui.NewRouter("/a"), []Page{{"A", "/a"}, {"B", "/a"}}) })
@@ -225,4 +228,5 @@ func TestRouterTabs(t *testing.T) {
 	if p := find(t, tr, "Sent page"); p.X+p.W >= rest.X+rest.W-1 {
 		t.Errorf("right to left: the next page did not come from the left: %+v", p)
 	}
+	quiet(t, tr)
 }

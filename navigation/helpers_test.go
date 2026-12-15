@@ -45,6 +45,8 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	if tt.Animating() {
 		t.Errorf("%s still moving", what)
 	}
+	// 巡检断言挂在这个每测试都走的入口上，新写的测试不必记得单独调 quiet。
+	quiet(t, tt)
 }
 
 // baseline 用 Swipe 填满 Recent，navigation 从不播放。
@@ -71,14 +73,21 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
-// quietIn 只盯一个文件的巡检报告。本包还有好些件没把宿主状态接进信号，
-// 整包的 quiet 会红成噪音；先把刚修好的这一处钉住。
-func quietIn(t *testing.T, tt *ui.Tester, file string) {
+// quiet 守住整包的巡检报告。带上类别再报，因为三类的修法不同：
+// 裸读要接信号，恒目标要去掉包装，越界写要改宿主归属。
+func quiet(t *testing.T, tt *ui.Tester) {
 	t.Helper()
-	for _, got := range [][]string{tt.Untracked(), tt.StaticEffects(), tt.OwnedWrites()} {
-		for _, at := range got {
-			if strings.Contains(at, file) {
-				t.Errorf("%s 仍有巡检报告：%s", file, at)
+	for _, k := range []struct {
+		what string
+		got  []string
+	}{
+		{"裸读宿主", tt.Untracked()},
+		{"恒定目标", tt.StaticEffects()},
+		{"越界写", tt.OwnedWrites()},
+	} {
+		for _, at := range k.got {
+			if strings.Contains(at, "iotgo-mygo/navigation/") {
+				t.Errorf("巡检仍有报告（%s）：%s", k.what, at)
 			}
 		}
 	}

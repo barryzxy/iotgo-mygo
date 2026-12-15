@@ -83,6 +83,7 @@ func TestPageIndicator(t *testing.T) {
 		t.Errorf("page %d", page)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
+	quiet(t, tt)
 	panics(t, "page past the end", func() { render(func() { p := 10; PageIndicator("x", &p, 10, PageIndicatorOptions{}) }) })
 }
 
@@ -156,6 +157,7 @@ func TestWizardNav(t *testing.T) {
 		t.Errorf("step %d", step)
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap, sound.Tap)
+	quiet(t, tt)
 }
 
 func TestFloatingNav(t *testing.T) {
@@ -198,6 +200,7 @@ func TestStepperNav(t *testing.T) {
 		t.Errorf("current %d, filling %v", current, tt.Animating())
 	}
 	cues(t, before, sound.Select)
+	quiet(t, tt)
 	panics(t, "one step", func() { render(func() { s := 0; StepperNav("x", steps[:1], &s) }) })
 }
 

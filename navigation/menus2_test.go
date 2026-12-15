@@ -20,6 +20,7 @@ func TestIconToolbar(t *testing.T) {
 		t.Errorf("used %v", used)
 	}
 	cues(t, before, sound.Tap, sound.Tap)
+	quiet(t, tt)
 	panics(t, "empty group", func() { render(func() { u := [2]int{}; IconToolbar("x", [][]NavItem{{}}, &u) }) })
 }
 
@@ -33,6 +34,7 @@ func TestDockBar(t *testing.T) {
 		t.Errorf("opened %d", opened)
 	}
 	cues(t, before, sound.Tap)
+	quiet(t, tt)
 	panics(t, "bad opened", func() { render(func() { o := 2; DockBar("x", apps, &o) }) })
 }
 
@@ -76,6 +78,7 @@ func TestMenusPick(t *testing.T) {
 	if !tw.HasText("Globex") {
 		t.Error("the trigger does not show the picked workspace")
 	}
+	quiet(t, tw)
 }
 
 func TestSortMenu(t *testing.T) {
@@ -121,6 +124,7 @@ func TestZoomControl(t *testing.T) {
 	if !tt.HasText("200") {
 		t.Errorf("宿主改写后 %q", tt.Texts())
 	}
+	quiet(t, tt)
 	for name, z := range map[string]float64{"too far": 5, "NaN": math.NaN()} {
 		panics(t, name, func() { render(func() { ZoomControl("x", &z, ZoomControlOptions{}) }) })
 	}
@@ -131,6 +135,7 @@ func TestZoomControl(t *testing.T) {
 	if fit != 0.9 {
 		t.Errorf("fit %v", fit)
 	}
+	quiet(t, tf)
 	panics(t, "infinite step", func() {
 		render(func() { z := 1.0; ZoomControl("x", &z, ZoomControlOptions{Step: math.Inf(1)}) })
 	})
@@ -164,4 +169,5 @@ func TestViewSwitch(t *testing.T) {
 		t.Errorf("view %d", view)
 	}
 	cues(t, before, sound.Select)
+	quiet(t, tt)
 }

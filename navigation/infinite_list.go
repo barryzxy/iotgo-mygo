@@ -44,9 +44,7 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 			}
 		})
 	})
-	// 一旦请求下一页，每次调用一次：同时具有滚动效果
-	// 下面是配合检查，因此需要一次计数
-	// 不管怎么说。
+	// once 把「要下一页」收敛成一次请求：asked 记着上次请求时的行数，行数没变就直接返回。
 	once := func(why string) {
 		if loading || count == asked.Peek() {
 			return
@@ -55,17 +53,20 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 		kit.Log("InfiniteList", "more", "count", count, "why", why)
 		more()
 	}
-	// 当滚动接近结束时询问更多：读取 st.Y()/MaxY() 跟踪
-	// 滚动信号，因此效果会在视图布局和滚动时重新运行。 1.0
-	// 列出了重建添加的内容，因此旧的重绘循环上没有任何等待。
-	ui.Effect(func() {
-		at, max := st.Y(), st.MaxY()
-		if max > 0 && max-at < t.Space(30) {
-			once("end")
-		}
-	})
-	// 适合窗口的行永远不会滚动，因此效果听不到它们：
-	// 列布置好后询问一个框架，然后停止询问。
+	// 当滚动接近结束时询问更多：compute 读 st.Y()/MaxY() 两支跟踪信号，所以布局一变、
+	// 滚动一动就会重算。这里用 Watch 而不是 Effect，因为 once 要写 asked、还要回调宿主
+	// （宿主多半就在里面置自己的 loading）：写信号得落在 apply 这一半，落在 Effect 体里
+	// 会被图报成越界写（Tester.OwnedWrites）。键取这一对值而不是「近末」这个 bool，为的
+	// 是跟原先的 Effect 同语义：只要滚动或布局动了就再跑一次 once，由它自己按 asked 去重。
+	ui.Watch(
+		func() [2]float32 { return [2]float32{st.Y(), st.MaxY()} },
+		func(v, _ [2]float32) {
+			if v[1] > 0 && v[1]-v[0] < t.Space(30) {
+				once("end")
+			}
+		})
+	// 装得下的列表永远不会滚动，上面那道 Watch 因此听不到它：等列布局出高度后
+	// 补问一次，然后不再索要帧。
 	ui.OnFrame(func(ui.Frame) bool {
 		if body.LayoutBounds().H == 0 {
 			return true
