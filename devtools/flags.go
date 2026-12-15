@@ -37,20 +37,32 @@ func Flags(flags *[]Flag, o FlagsOptions) ui.Element {
 	def(&o.Count, "%d of %d on")
 	def(&o.Rollout, "%d%%")
 	t := ui.Untrack(c.Theme)
-	on := 0
-	for _, f := range *flags {
-		if f.On {
-			on++
+	// 每个开关的态照宿主切片的字段镜像成信号：Checked、量条墨色、滑杆与计数 chip
+	// 都读它，点一下当场换，而不是在装配那一轮就把 f.On 定下来（同 FlameGraph）。
+	sigs := make([]*ui.Signal[bool], len(*flags))
+	for i := range *flags {
+		sigs[i] = ptrBool(&(*flags)[i].On)
+	}
+	onCount := func() int {
+		n := 0
+		for _, sig := range sigs {
+			if sig.Get() {
+				n++
+			}
 		}
+		return n
 	}
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead("flag", o.Title, func() { kit.Chip(fmt.Sprintf(o.Count, on, len(*flags)), s.Palette.Accent) })
+		kit.CardHead("flag", o.Title, func() {
+			kit.Chip(func() string { return fmt.Sprintf(o.Count, onCount(), len(*flags)) }, s.Palette.Accent)
+		})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, f := range *flags {
+				on := func() bool { return sigs[i].Get() }
 				row := kit.Press(ui.ButtonBase().Label(f.Key).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), t.Space(2)), s.Radius(t.Radius)).
-					Role(ui.RoleSwitch).Checked(f.On)).Key(f.Key)
+					Role(ui.RoleSwitch).Checked(on)).Key(f.Key)
 				rowHot := kit.
 					Hover(row)
 
@@ -65,20 +77,20 @@ func Flags(flags *[]Flag, o FlagsOptions) ui.Element {
 						})
 						ui.Column().Style(s.Width(t.Space(16)), s.NoShrink(true), s.Gap(t.Space(0.75)), s.Align(s.End)).Children(func() {
 							kit.Numeric(fmt.Sprintf(o.Rollout, f.Rollout)).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
-							ink := s.Palette.TextMuted
-							if f.On {
-								ink = s.Palette.Accent
-							}
-							meter(float32(f.Rollout)/100, ink).Style(s.Height(t.Space(1)))
+							// meter 收的是定色，所以进一座岛：开关翻面时只重画这一小条。
+							ui.Dynamic(func() {
+								meter(float32(f.Rollout)/100, rowInk(on())).Style(s.Height(t.Space(1)))
+							})
 						})
-						track(f.On, rowHot.Get)
+						track(on, rowHot.Get)
 					})
 				})
 				row.OnClick(func() {
-					(*flags)[i].On = !f.On
+					sigs[i].Set(!sigs[i].Peek())
+					// SetChanged 只告诉宿主值改过了，不会重跑子树；界面跟着 sigs 走。
 					root.SetChanged()
 					sound.Play(sound.Toggle)
-					kit.Log("Flags", "toggled", "index", i, "on", !f.On)
+					kit.Log("Flags", "toggled", "index", i, "on", sigs[i].Peek())
 				})
 			}
 		})

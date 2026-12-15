@@ -39,9 +39,17 @@ func TestLevelFilterAndMetrics(t *testing.T) {
 	on := [4]bool{false, true, true, true}
 	tt := ui.NewTester(padded(func() { LevelFilter(&on, [4]int{2, 3, 4, 5}, LevelFilterOptions{}) }), 600, 200)
 	settles(t, tt)
+	if tt.Checked("Debug") || !tt.Checked("Info") {
+		t.Errorf("起手勾选态: debug=%v info=%v", tt.Checked("Debug"), tt.Checked("Info"))
+	}
 	click(t, tt, "Debug")
+	settles(t, tt)
 	if !on[0] {
 		t.Error("Debug did not turn on")
+	}
+	// 无障碍的勾选态得跟着开关走，而不是停在装配那一轮读到的 on[i]。
+	if !tt.Checked("Debug") {
+		t.Error("Debug 已点亮，Checked 却停在装配那一轮")
 	}
 	metrics := []Metric{{Name: "Requests", Unit: "req/s", Points: []float64{100, 150}},
 		{Name: "Queue", Unit: "jobs", Points: []float64{0, 5}}}
@@ -97,8 +105,13 @@ func TestRequestsAndDetail(t *testing.T) {
 		t.Errorf("times: %q", tt.Texts())
 	}
 	click(t, tt, "POST /api/checkout")
+	settles(t, tt)
 	if selected != "2" {
 		t.Errorf("selected %q", selected)
+	}
+	// 高亮得跟着 *selected 走：点了的那行亮起来，而不是停在装配那一轮。
+	if !tt.Checked("POST /api/checkout") || tt.Checked("GET /api/products") {
+		t.Errorf("选中的行没跟上: post=%v get=%v", tt.Checked("POST /api/checkout"), tt.Checked("GET /api/products"))
 	}
 	panics(t, "status 100-599", func() {
 		Requests([]Request{{ID: "1", Method: "GET", Path: "/", Status: 700}}, new(string), RequestsOptions{})
@@ -187,10 +200,19 @@ func TestFlagsDeploysPods(t *testing.T) {
 	flags := []Flag{{Key: "new-checkout", On: true, Rollout: 25}, {Key: "gift-cards", Rollout: 100}}
 	tt := ui.NewTester(padded(func() { Flags(&flags, FlagsOptions{}) }), 600, 400)
 	settles(t, tt)
+	// 起手的勾选态与计数照镜像里的初值报：开着的那行亮，chip 数着 1 of 2。
+	if !tt.Checked("new-checkout") || tt.Checked("gift-cards") || !exact(tt, "1 of 2 on") {
+		t.Errorf("起手态: checkout=%v gift=%v texts %q", tt.Checked("new-checkout"), tt.Checked("gift-cards"), tt.Texts())
+	}
 	// 点哪一行就翻哪一行：宿主重排不再影响已画的开关。
 	click(t, tt, "gift-cards")
+	settles(t, tt)
 	if !flags[1].On {
 		t.Error("clicking gift-cards did not turn it on")
+	}
+	// 翻面后 Checked 与计数 chip 都得跟上，不是停在装配那一轮的 f.On。
+	if !tt.Checked("gift-cards") || !exact(tt, "2 of 2 on") {
+		t.Errorf("翻面后: gift=%v 计数 %q", tt.Checked("gift-cards"), tt.Texts())
 	}
 	panics(t, "outside 0..100", func() { Flags(&[]Flag{{Key: "a", Rollout: 101}}, FlagsOptions{}) })
 	panics(t, "Development to Production", func() { EnvBadge(Stage(9), EnvBadgeOptions{}) })

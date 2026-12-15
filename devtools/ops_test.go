@@ -65,9 +65,18 @@ func TestTablesPickAndPlurals(t *testing.T) {
 		t.Errorf("rows: %q", tt.Texts())
 	}
 	// 点哪张表就选哪张：视图只装配一次，宿主重排不再影响已画的列表。
+	if tt.Checked("orders") || tt.Checked("settings") {
+		t.Error("未选表就有行被勾上")
+	}
 	click(t, tt, "orders")
+	settles(t, tt)
 	if selected != "orders" {
 		t.Errorf("picked %q, want orders", selected)
+	}
+	// 高亮得跟着 *selected 走：选了的那行亮、原来那行灭，而不是停在装配
+	// 那一轮读到的值上。
+	if !tt.Checked("orders") || tt.Checked("settings") {
+		t.Errorf("选中的行没跟上: orders=%v settings=%v", tt.Checked("orders"), tt.Checked("settings"))
 	}
 	tt = ui.NewTester(padded(func() { Tables(nil, &selected, TablesOptions{}) }), 500, 300)
 	settles(t, tt)

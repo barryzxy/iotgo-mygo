@@ -45,6 +45,9 @@ func Requests(requests []Request, selected *string, o RequestsOptions) ui.Elemen
 	def(&o.Empty, "No requests yet")
 	def(&o.Label, "%s %s")
 	t := ui.Untrack(c.Theme)
+	// 选中项照宿主指针镜像成信号：高亮与无障碍的 Checked 都读它，点哪行哪行亮，
+	// 而不是把 on 定在装配那一轮（同 FlameGraph）。
+	sel := ptrString(selected)
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
 		kit.CardHead("network", o.Title, func() { kit.Chip(fmt.Sprint(len(requests)), s.Palette.Accent) })
@@ -54,13 +57,13 @@ func Requests(requests []Request, selected *string, o RequestsOptions) ui.Elemen
 				empty("network", o.Empty)
 			}
 			for i, r := range requests {
-				on := *selected == r.ID
+				on := func() bool { return sel.Get() == r.ID }
 				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, r.Method, r.Path)).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(r.ID)
 				bHot := kit.
 					Hover(b)
 
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.08), unit(on))
+					return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.08), unit(on()))
 				}, ui.Snappy).Get))
 				kit.Stagger(list, b, i).Children(func() {
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
@@ -82,8 +85,10 @@ func Requests(requests []Request, selected *string, o RequestsOptions) ui.Elemen
 					})
 				})
 				b.OnClick(func() {
-					if !on {
-						*selected = r.ID
+					if sel.Peek() != r.ID {
+						sel.Set(r.ID)
+						// 只通知宿主它改过值（1.0 的 SetChanged 不重跑子树），
+						// 界面这边靠 sel 每帧读数自己跟上。
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("Requests", "selected", "index", i)

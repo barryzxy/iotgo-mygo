@@ -42,6 +42,9 @@ func Tables(tables []Table, selected *string, o TablesOptions) ui.Element {
 	def(&o.Row, "%s row")
 	def(&o.Rows, "%s rows")
 	t := ui.Untrack(c.Theme)
+	// 选中项照宿主指针镜像成信号：高亮与无障碍的 Checked 都读它，点哪行哪行亮，
+	// 而不是把 on 定在装配那一轮（同 FlameGraph）。
+	sel := ptrString(selected)
 	root := card().Role(ui.RoleList)
 	root.Children(func() {
 		kit.CardHead("database", o.Title, func() { kit.Chip(fmt.Sprint(len(tables)), s.Palette.Accent) })
@@ -51,21 +54,21 @@ func Tables(tables []Table, selected *string, o TablesOptions) ui.Element {
 				empty("database", o.Empty)
 			}
 			for i, tb := range tables {
-				on := *selected == tb.Name
+				on := func() bool { return sel.Get() == tb.Name }
 				b := kit.Press(ui.ButtonBase().Label(tb.Name).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on)).Key(tb.Name)
 				bHot := kit.
 					Hover(b)
 
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.08), unit(on))
+					return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.08), unit(on()))
 				}, ui.Snappy).Get))
 				kit.Stagger(list, b, i).Children(func() {
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-						ink := s.Palette.TextMuted
-						if on {
-							ink = s.Palette.Accent
-						}
-						tile("table-2", ink, t.Space(8))
+						// tile 与 meter 收的都是定色，所以各进一座岛：切表时只重画
+						// 这两小块墨色，行本身不重播入场。
+						ui.Dynamic(func() {
+							tile("table-2", rowInk(on()), t.Space(8))
+						})
 						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 							ui.Text(tb.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							format := o.Rows
@@ -80,13 +83,17 @@ func Tables(tables []Table, selected *string, o TablesOptions) ui.Element {
 							if largest > 0 {
 								share = float32(float64(tb.Size) / float64(largest))
 							}
-							meter(share, ink).Style(s.Height(t.Space(1)))
+							ui.Dynamic(func() {
+								meter(share, rowInk(on())).Style(s.Height(t.Space(1)))
+							})
 						})
 					})
 				})
 				b.OnClick(func() {
-					if !on {
-						*selected = tb.Name
+					if sel.Peek() != tb.Name {
+						sel.Set(tb.Name)
+						// 只通知宿主它改过值（1.0 的 SetChanged 不重跑子树），
+						// 界面这边靠 sel 每帧读数自己跟上。
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("Tables", "selected", "index", i)

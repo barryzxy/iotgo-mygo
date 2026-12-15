@@ -23,6 +23,15 @@ func card() ui.Element {
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
+// rowInk 按是否挑中给图标与量条挑墨色。tile 与 meter 收的都是定色，所以
+// 调用它们的位置得进一座 ui.Dynamic，切选中时重画一次，而不是把色冻在装配轮。
+func rowInk(picked bool) style.Color {
+	if picked {
+		return style.Palette.Accent
+	}
+	return style.Palette.TextMuted
+}
+
 // tile 是一块染色的图标方格。
 func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
@@ -66,15 +75,15 @@ func follow(el ui.Element, anims ...*ui.Animated) {
 	}
 }
 
-// track 是一个自绘的开关，滑块会滑过去；悬停是以读数的形式送进来的，
-// 于是颜色跟着它变，而不是在装配那一刻冻住。
-func track(on bool, hover func() bool) {
+// track 是一个自绘的开关，滑块会滑过去；悬停与开关值都是以读数的形式送进来的，
+// 于是颜色与滑块位置跟着它变，而不是在装配那一刻冻住。
+func track(on func() bool, hover func() bool) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
 	b := ui.Box().Style(style.Width(t.Space(9)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Radius(999))
-	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover())).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover())).Mix(t.Accent, unit(on())) }, ui.Snappy).Get))
 	// 滑块位置交给布局逐帧求值：Draw 拿不到信号的追随，属性绑定才会。
-	x := ui.AnimateTo(func() float32 { return unit(on) }, ui.Snappy)
+	x := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
 	pad := t.Space(0.5)
 	b.Children(func() {
 		ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4)), style.Radius(999),
