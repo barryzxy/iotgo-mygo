@@ -32,6 +32,20 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 	}
 }
 
+// wantChecked 断言一颗按钮的勾选态，但先把手挪回角落再读。
+// 带 Tooltip 的按钮在被指着时会把提示浮到最上层，而 Tester.find 自顶层往下走、
+// 又取同文字的第一个节点，于是命中的是那条与按钮同名的提示而不是按钮本身，
+// 读回来的 Checked 永远是 false。探针实测：指针停在按钮上时读到 false，
+// 移到 (2,2) 后同一颗读到 true。所以要读勾选态，得先让 tips 走开。
+func wantChecked(t *testing.T, tt *ui.Tester, s string, want bool) {
+	t.Helper()
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(time.Second)
+	if got := tt.Checked(s); got != want {
+		t.Errorf("%q 勾选态 = %v, 期望 %v", s, got, want)
+	}
+}
+
 func panics(t *testing.T, what string, fn func()) {
 	t.Helper()
 	defer func() {
