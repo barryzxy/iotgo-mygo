@@ -45,8 +45,8 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// repaintOn redraws el while any of xs moves. 1.0 的 Draw 不跟信号：绘制里读一次
-// 补间值不会把元素标脏，外面把值改了画面就停在旧的一格。effect 盯着这些值，
+// repaintOn 在 xs 里任意一个还在动的时候重画 el。1.0 的 Draw 不跟信号：绘制里读
+// 一次补间值不会把元素标脏，外面把值改了画面就停在旧的一格。effect 盯着这些值，
 // 动一下就重画一次。
 func repaintOn(el ui.Element, xs ...*ui.Animated) {
 	ui.Effect(func() {
@@ -57,7 +57,7 @@ func repaintOn(el ui.Element, xs ...*ui.Animated) {
 	})
 }
 
-// host mirrors a field the app writes, so bindings and draws read it: 1.0 的
+// host 镜像一个由应用写的字段，绑定与绘制便都读得到它：1.0 的
 // 绑定要读得到变化，宿主字段换了值得推进信号，视图才跟着走。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {

@@ -74,7 +74,7 @@ CopyFolderInto copies docs into the shared library under a new top-level folder
 
 ### `CopyNoteAssetsBeside(libRoot string; noteExternal string; sourceMD string) error`
 
-CopyNoteAssetsBeside copies a source note's pictures next to the library
+CopyNoteAssetsBeside 在笔记落盘之后，把源笔记的图片复制到它的库外路径旁边。
 
 ### `Decode(raw []byte) Library, error`
 

@@ -11,10 +11,9 @@ import (
 // as choosing a day changes it without the view being made again.
 type look struct{ chosen, band, dot func() bool }
 
-// hostState mirrors a host *T the component and the app both write: our pick
-// lands in the pointer, and a value the app sets from outside reaches the view
-// on the next tick. 1.0 的视图只装配一轮，宿主从外面写的值没有别的路可走。
-// same is nil for types == compares well enough.
+// hostState 镜像一个宿主 *T，组件与应用都往它写：我们选中的值落进指针，应用从
+// 外面设的值也在下一拍传到视图。1.0 的视图只装配一轮，宿主从外面写的值没有
+// 别的路可走。same 可以为 nil，只要这个类型的 == 就比得够准。
 func hostState[T comparable](p *T, same func(a, b T) bool) *ui.Signal[T] {
 	if p == nil {
 		panic("datetime: nil state")
@@ -72,10 +71,9 @@ func ticking(at time.Time, every time.Duration) *ui.Signal[time.Time] {
 	return sig
 }
 
-// waking keeps a signal at the window's clock, waking when next says the
-// reading changes: a day's progress at its next hundredth, a badge at the next
-// midnight. next returns zero once nothing is left to wait for, and the chain
-// stops there rather than waking a finished component. 组件离场时同样的链撤掉。
+// waking 把一路信号挂在窗口的时钟上，只在 next 说读数要变的那一刻才醒：一天的
+// 进度在下个百分之一秒，徽标在下个零点。next 一旦返回零就说明没什么可等了，
+// 链就停在那里，而不是去叫醒一个已经结束的组件。组件离场时同样的链撤掉。
 func waking(next func(now time.Time) time.Duration) *ui.Signal[time.Time] {
 	c := ui.Current()
 	sig := ui.NewSignal(c.Now())

@@ -16,7 +16,7 @@ const (
 	KindThematic
 )
 
-// Block 是one chunk of source with a settled flag。
+// Block 是一截源码，带一个「已定稿」标志。
 type Block struct {
 	Kind    Kind
 	Text    string

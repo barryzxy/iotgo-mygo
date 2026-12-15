@@ -11,8 +11,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// facesRow 绘制 the toolbar faces in one line and returns a tester after the。
-// layout settles, so both height tests read the same tree.
+// facesRow 把工具条上那几张脸画成一行，返回一个等到布局落定之后的 tester，
+// 让两个高度测试读同一棵树。
 func facesRow(spacing float32, s, sel *string) *ui.Tester {
 	num := 1
 	view := func() {

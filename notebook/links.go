@@ -124,7 +124,7 @@ func (nw *Window) noteCreateMissing(title string) {
 		return
 	}
 	// 新建的一篇在这一刻还没有草稿（noteDraftOf 是画正文那一格时才建的），所以这里必须走
-	// noteDraftOf 而不是直接查表：查表拿到 nil，那一句标题就白填了——界面上是一篇Untitled。
+	// noteDraftOf 而不是直接查表：查表拿到 nil，那一句标题就白填了——界面上仍是一篇 Untitled。
 	if d := a.noteDraftOf(nw.view.Selected); d != nil {
 		d.title = title
 	}

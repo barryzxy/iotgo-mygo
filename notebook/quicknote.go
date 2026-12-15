@@ -37,10 +37,9 @@ func (nw *Window) mindMapButton() {
 	})
 }
 
-// ShowQuickNote opens the always-on-top quick-note panel (随手记).
-// Hosts can call this from a menu; the notebook toolbar also has a button.
-// Global OS hotkeys are not wired here — MyGo has no app-global shortcut API yet;
-// window-level Ctrl+Alt+N is registered while the notebook is open.
+// ShowQuickNote 打开那扇常驻最前的随手记面板。宿主可以从菜单里调它，
+// 笔记本的工具条上也有一颗按钮。这里没接操作系统级的全局快捷键——MyGo 还没有
+// 应用全局的 shortcut API；笔记本开着时会注册窗口级的 Ctrl+Alt+N。
 func (b *Book) ShowQuickNote() {
 	if b.noteWin == nil {
 		b.openNoteWindow()

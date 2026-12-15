@@ -10,10 +10,10 @@ import (
 
 var seed = s.Hex("#6750A4")
 
-// lum 是a color's WCAG relative luminance。
+// lum 是一个颜色的 WCAG 相对亮度。
 func lum(c s.Color) float64 { return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B) }
 
-// contrast 是the WCAG ratio of a and b。
+// contrast 是 a 与 b 的 WCAG 对比度比值。
 func contrast(a, b s.Color) float64 {
 	x, y := lum(a), lum(b)
 	return (max(x, y) + 0.05) / (min(x, y) + 0.05)

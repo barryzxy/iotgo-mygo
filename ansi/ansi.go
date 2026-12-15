@@ -3,7 +3,7 @@ package ansi
 
 import "github.com/egoist/mygo/style"
 
-// Style 是the drawing style carried by one Run。
+// Style 是一条 Run 携带的绘制样式。
 type Style struct {
 	// Zero alpha in FG or BG means the terminal default.
 	FG, BG  style.Color
@@ -15,7 +15,7 @@ type Style struct {
 	Strike  bool
 }
 
-// Run 是a stretch of text sharing one Style。
+// Run 是共享同一个 Style 的一段连续文字。
 type Run struct {
 	Text  string
 	Style Style

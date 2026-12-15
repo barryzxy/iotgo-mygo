@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// OSM 是OpenStreetMap's standard tile URL template。
+// OSM 是 OpenStreetMap 的标准瓦片 URL 模板。
 const OSM = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 
 // XY gives the fractional tile at zoom z.
@@ -28,7 +28,7 @@ func LatLng(tx, ty, z int) (lat, lng float64) {
 	return lat, lng
 }
 
-// Cell 是one tile and its pixel spot。
+// Cell 是一片瓦片连同它在图上的像素落点。
 type Cell struct {
 	X, Y, Z   int
 	Left, Top int

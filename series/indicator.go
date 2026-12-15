@@ -17,7 +17,7 @@ func Bollinger(vs []float64, period int, k float64) (mid, upper, lower []float64
 	return
 }
 
-// stdev 是the population standard deviation of the window。
+// stdev 是窗口的总体标准差（除以 n，不是 n-1）。
 func stdev(vs []float64, i, period int) float64 {
 	m := window(vs, i, period)
 	if math.IsNaN(m) {

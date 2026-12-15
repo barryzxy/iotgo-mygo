@@ -59,7 +59,7 @@ func (p Piece) String() string {
 	return pieceNames[p]
 }
 
-// Pieces 列出every drum piece in order。
+// Pieces 按顺序列出每一片鼓。
 func Pieces() []Piece {
 	out := make([]Piece, pieceCount)
 	for i := range out {
@@ -75,7 +75,7 @@ func (c Cue) String() string {
 	return names[c]
 }
 
-// Cues 列出every cue in order。
+// Cues 按顺序列出每一个提示音。
 func Cues() []Cue {
 	out := make([]Cue, cueCount)
 	for i := range out {

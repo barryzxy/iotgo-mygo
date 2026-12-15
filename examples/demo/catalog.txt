@@ -1583,7 +1583,7 @@ F	appkit	Tabs	selected *int; items []TabItem; o TabsOptions; → TabsResult	Tabs
 F	brand	Get	id string; → *ui.SVG	Get parses the logo for id, or nil when absent.	*ui.SVG
 F	brand	Has	id string; → bool	Has reports whether a logo is bundled for id.	bool
 F	brand	Lookup	id string; → Brand, bool	Lookup returns the metadata recorded for id.	Brand, bool
-F	brand	Names	→ []string	Names 列出every bundled provider id。	[]string
+F	brand	Names	→ []string	Names 列出全部内置服务商的 id。	[]string
 F	flag	CodeByName	name string; → string, bool	CodeByName maps a country name to its ISO code.	string, bool
 F	flag	Get	code string; → *ui.SVG	Get parses the flag for code, or nil when absent.	*ui.SVG
 F	flag	Has	code string; → bool	Has reports whether a flag is bundled for code.	bool
@@ -1661,7 +1661,7 @@ F	notes	Cells	body string; first int; last int; → []TableCell	Cells 把那张�
 F	notes	CollapseOutline	list []OutlineBranch; collapsed map[string]bool; → []OutlineBranch	CollapseOutline 去掉被折叠的那些节的子孙。折叠的那一节自己留下——三角画在它那一行，	[]OutlineBranch
 F	notes	ConvertBlock	body string; b Block; kind BlockKind; level int; caret int; → string, int	ConvertBlock 把第 b 那一块变成 kind（标题时 level 是几级），返回新正文与挪好的光标。	string, int
 F	notes	CopyFolderInto	l Library; root string; app string; sourceDir string; docs []FolderDoc; truncated bool; now time.Time; → Library, ImportFolderResult, error	CopyFolderInto copies docs into the shared library under a new top-level folder	Library, ImportFolderResult, error
-F	notes	CopyNoteAssetsBeside	libRoot string; noteExternal string; sourceMD string; → error	CopyNoteAssetsBeside copies a source note's pictures next to the library	error
+F	notes	CopyNoteAssetsBeside	libRoot string; noteExternal string; sourceMD string; → error	CopyNoteAssetsBeside 在笔记落盘之后，把源笔记的图片复制到它的库外路径旁边。	error
 F	notes	Decode	raw []byte; → Library, error	Decode 读一条 JSON。坏数据在这里就报出去，绝不当「空库」吞掉：一个人有 200 篇	Library, error
 F	notes	DecodeMissingTitle	text string; → string, bool	DecodeMissingTitle 解回来；解不动（链接不是我们写的那一版）返回 false。	string, bool
 F	notes	DefaultPDFFormat	→ PDFFormat	DefaultPDFFormat returns A4 portrait with 18 mm margins and 11 pt type.	PDFFormat
@@ -1842,9 +1842,9 @@ F	software	ParseCatalog	raw json.RawMessage; → Catalog, error	ParseCatalog rea
 F	software	SafeName	name string; → string	SafeName is an artifact's name as a file this app is willing to write: the	string
 F	software	TargetsFor	apps []App; appCode string; → []string	TargetsFor is the platform list one filter drop-down should hold: the	[]string
 F	software	VerifySHA256	path string; want string; → error	VerifySHA256 checks a downloaded file against the digest the service	error
-F	sound	Cues	→ []Cue	Cues 列出every cue in order。	[]Cue
+F	sound	Cues	→ []Cue	Cues 按顺序列出每一个提示音。	[]Cue
 F	sound	Enabled	→ bool	Enabled reports whether cues play.	bool
-F	sound	Pieces	→ []Piece	Pieces 列出every drum piece in order。	[]Piece
+F	sound	Pieces	→ []Piece	Pieces 按顺序列出每一片鼓。	[]Piece
 F	sound	Play	c Cue; → 	Play records the cue and plays it when enabled.	
 F	sound	PlayDrum	p Piece; → 	PlayDrum records a Drum and plays the piece when enabled.	
 F	sound	PlayNote	hz float64; → 	PlayNote records a Note and plays hz when enabled.	

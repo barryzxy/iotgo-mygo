@@ -17,7 +17,7 @@ import (
 // 判词本身（@3 是不是一个从站、落在哪一页）在宿主的 note_refs.go，那里另有它的测试。
 
 // testSlaveScheme 与 testRegScheme 是桩子用的两个去处前缀。真宿主用的是 modbuscore 里那
-// 两条常量（两个分支必须同一个口径），本包只把它们当成opaque 字符串。
+// 两条常量（两个分支必须同一个口径），本包只把它们当成 opaque 字符串。
 const (
 	testSlaveScheme = "test-slave:"
 	testRegScheme   = "test-reg:"

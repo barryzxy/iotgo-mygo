@@ -8,14 +8,14 @@ import (
 	"unicode"
 )
 
-// Item 是one searchable entry。
+// Item 是一条可被检索的条目。
 type Item struct {
 	Text  string
 	Group string
 	Bonus float64
 }
 
-// Hit 是a matched item with score and bounds。
+// Hit 是一条命中，带着分数与命中的下标区间。
 type Hit struct {
 	Index int
 	Score float64

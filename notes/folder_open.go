@@ -244,9 +244,8 @@ func ensureImportFolders(l *Library, folderByRel map[string]string, topID, relDi
 	return f.ID
 }
 
-// CopyNoteAssetsBeside copies a source note's pictures next to the library
-// External path after the note has been persisted. Best-effort: 文件名_assets/、
-// 旧 *.assets、以及同层共享 assets/。
+// CopyNoteAssetsBeside 在笔记落盘之后，把源笔记的图片复制到它的库外路径旁边。
+// 尽力而为：文件名_assets/、旧 *.assets、以及同层共享 assets/。
 func CopyNoteAssetsBeside(libRoot, noteExternal, sourceMD string) error {
 	if libRoot == "" || noteExternal == "" || sourceMD == "" {
 		return nil

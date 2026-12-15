@@ -13,7 +13,7 @@ type Candle struct {
 	Open, High, Low, Close float64
 }
 
-// CandlesOptions 用于配置 Candles or an OHLC。
+// CandlesOptions 用来配置 Candles 或 OHLC 其中一种画法。
 type CandlesOptions struct {
 	// Height 为图表高度；零则用默认。
 	Height float32

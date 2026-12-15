@@ -32,8 +32,8 @@ func onStrike(e ui.Element, fn func()) {
 	e.OnClick(fn)
 }
 
-// repaintOn redraws el while any of xs moves. 1.0 的 Draw 不跟信号：绘制里读一次
-// 补间值不会把元素标脏，外面把值改了画面就停在旧的一格。effect 盯着这些值，
+// repaintOn 在 xs 里任意一个还在动的时候重画 el。1.0 的 Draw 不跟信号：绘制里读
+// 一次补间值不会把元素标脏，外面把值改了画面就停在旧的一格。effect 盯着这些值，
 // 动一下就重画一次，settling 再把剩下的帧接上。
 func repaintOn(el ui.Element, xs ...*ui.Animated) {
 	ui.Effect(func() {
@@ -44,8 +44,8 @@ func repaintOn(el ui.Element, xs ...*ui.Animated) {
 	})
 }
 
-// settling asks for another frame while any of xs still moves. 1.0 的 Draw 不跟信号：
-// 绘制里读到的动画值不会自己把元素标脏，所以读到还在动的值就得自己催下一帧。
+// settling 在 xs 里任意一个还在动的时候就再要一帧。1.0 的 Draw 不跟信号：绘制里
+// 读到的动画值不会自己把元素标脏，所以读到还在动的值就得自己催下一帧。
 func settling(p *ui.Painter, xs ...*ui.Animated) {
 	for _, x := range xs {
 		if !x.Settled() {

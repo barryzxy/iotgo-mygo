@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// grid 是a tiny Sheet backed by a map。
+// grid 是一张以 map 为底的最小 Sheet。
 type grid map[string]float64
 
 func (g grid) Cell(ref string) (float64, bool) {

@@ -6,7 +6,7 @@
 
 ### `Cues() []Cue`
 
-Cues 列出every cue in order。
+Cues 按顺序列出每一个提示音。
 
 ### `Enabled() bool`
 
@@ -14,7 +14,7 @@ Enabled reports whether cues play.
 
 ### `Pieces() []Piece`
 
-Pieces 列出every drum piece in order。
+Pieces 按顺序列出每一片鼓。
 
 ### `Play(c Cue) `
 
