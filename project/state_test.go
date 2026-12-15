@@ -70,17 +70,16 @@ func TestTimeTrackerResume(t *testing.T) {
 	click(t, tt, "Stop")
 	previous := total
 	tt.Advance(time.Second)
-	// 1.0 的视图只装配一次：宿主把 running 拨真，得重搭一个才看得见。
+	// 宿主在别处把 running 拨真，同一轮视图就得跑起来，而且起跑时刻要重取：
+	// 沿用上一轮的话，停机前那一段会被再算一遍；旧的写法得重搭一个才看得到。
 	running = true
-	resume := ui.NewTester(padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 180)
-	// 只画一帧：settles 会推进两秒，那段时间算进新开的这一轮，读数就超了。
-	resume.Frame()
-	resume.Advance(100 * time.Millisecond)
-	click(t, resume, "Stop")
+	tt.Advance(100 * time.Millisecond)
+	if !tt.HasExactText("Running") || tt.HasText("-") {
+		t.Errorf("宿主拉起后 texts %q", tt.Texts())
+	}
+	click(t, tt, "Stop")
 	if total > previous+time.Second {
 		t.Errorf("resumed total %v previous %v", total, previous)
 	}
-	// 第二轮不能走 settles（会把补开的时间算进去），但早先那个 tt 的水位足够低，
-	// 收尾巡检它能连带看着 resume 记下的一切。
 	quiet(t, tt)
 }

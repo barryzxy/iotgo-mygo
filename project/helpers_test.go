@@ -61,6 +61,13 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
+// park 把指针挪到角落再走两秒：断宿主外写之前先这么一下，免得 hover 与
+// 补间还在动就把账算下去。
+func park(tt *ui.Tester) {
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(2 * time.Second)
+}
+
 func testTask() Task {
 	return Task{ID: "T-1", Title: "Ship UI", Assignee: "Ana", Due: "Friday", Labels: []string{"UI"}}
 }

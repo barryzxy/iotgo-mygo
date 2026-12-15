@@ -60,6 +60,14 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 		})
 	}
 	arm()
+	// 宿主在别处把 running 拨真时走这一手：上一轮的起跑时刻不能沿用，
+	// 否则停机前那段会被再算一遍。停机那一手把 started 清成零值，这里只认零值。
+	ui.Watch(runningSig.Get, func(v, was bool) {
+		if v && !was && startedSig.Peek().IsZero() {
+			startedSig.Set(c.Now())
+			arm()
+		}
+	})
 	ui.OnCleanup(func() {
 		if cancel != nil {
 			cancel()
@@ -126,6 +134,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 					panic("project: TimeTracker total overflow")
 				}
 				*total += elapsed
+				startedSig.Set(time.Time{})
 				runningSig.Set(false)
 			} else {
 				startedSig.Set(c.Now())

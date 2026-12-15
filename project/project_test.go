@@ -135,6 +135,12 @@ func TestAssignee(t *testing.T) {
 		t.Errorf("selected %d", selected)
 	}
 	cues(t, before, sound.Select)
+	// 宿主把选中位次清掉，卡头那颗 chip 得回到无人：单向桥下它还指着 Kai Moreno。
+	selected = -1
+	park(tt)
+	if !tt.HasText("Unassigned") {
+		t.Errorf("宿主清空后 texts %q", tt.Texts())
+	}
 }
 
 func TestLabels(t *testing.T) {
@@ -173,6 +179,12 @@ func TestEstimate(t *testing.T) {
 		t.Errorf("点选后 chip 文案 %q", tt.Texts())
 	}
 	cues(t, before, sound.Select)
+	// 宿主在别处改了点数，chip 文案与两颗 Checked 得跟着换：单向桥下它们还指着 5。
+	points = 8
+	park(tt)
+	if !tt.Checked("8") || tt.Checked("5") || !tt.HasText("8 pts") {
+		t.Errorf("宿主改点后: eight=%v five=%v texts %q", tt.Checked("8"), tt.Checked("5"), tt.Texts())
+	}
 }
 
 func TestSprintHeader(t *testing.T) {
@@ -271,6 +283,16 @@ func TestComments(t *testing.T) {
 		t.Errorf("comments %v draft %q", comments, draft)
 	}
 	cues(t, before, sound.Send)
+	// 宿主在输入框外写了草稿，发送那颗得从禁用里回来：单向桥下信号还是空的。
+	draft = "External note"
+	park(tt)
+	if err := tt.Click("Send"); err == nil {
+		tt.Frame()
+	}
+	tt.Advance(time.Second)
+	if len(comments) != 2 || comments[1].Text != "External note" {
+		t.Errorf("宿主写草稿后 comments %v", comments)
+	}
 }
 
 func TestTimeTracker(t *testing.T) {

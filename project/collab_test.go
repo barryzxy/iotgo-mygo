@@ -41,6 +41,12 @@ func TestWatchers(t *testing.T) {
 		t.Error("not watching")
 	}
 	cues(t, before, sound.Toggle)
+	// 宿主把 watching 拨回去，按钮脸得自己收回来：单向桥下它停在 Watching。
+	watching = false
+	park(tt)
+	if !tt.HasExactText("Watch") || tt.HasExactText("Watching") {
+		t.Errorf("宿主拨回后 texts %q", tt.Texts())
+	}
 }
 
 func TestWorkload(t *testing.T) {
@@ -80,6 +86,12 @@ func TestProjectHeader(t *testing.T) {
 		t.Errorf("切页后: docs=%v tasks=%v", tt.Checked("Docs"), tt.Checked("Tasks"))
 	}
 	cues(t, before, sound.Select)
+	// 宿主在别处改了 tab，下划线与 Checked 得跟着换：单向桥下它们还指着 Docs。
+	tab = "Tasks"
+	park(tt)
+	if !tt.Checked("Tasks") || tt.Checked("Docs") {
+		t.Errorf("宿主改页后: tasks=%v docs=%v", tt.Checked("Tasks"), tt.Checked("Docs"))
+	}
 }
 
 func TestChecklist(t *testing.T) {
@@ -203,6 +215,12 @@ func TestRelease(t *testing.T) {
 		t.Error("release not shipped")
 	}
 	cues(t, before, sound.Success)
+	// 宿主撤回 shipped，章与按钮脸两处都得换回来：单向桥下它们一起停在 Shipped。
+	shipped = false
+	park(tt)
+	if !tt.HasExactText("Draft") || tt.HasExactText("Shipped") {
+		t.Errorf("宿主撤回后 texts %q", tt.Texts())
+	}
 }
 
 func TestTeamLoad(t *testing.T) {

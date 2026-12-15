@@ -44,37 +44,37 @@ func def(s *string, d string) {
 	}
 }
 
-// ptrString 把宿主的 *string 映成一条信号给 1.0 的输入控件用：控件只认信号，
-// 组件自己持有这条信号，宿主指针退化成它的一个视图——变化经 Watch 抄回去，
-// 界面上（Disabled、样式绑定）读到的都是同一份值。
-func ptrString(ptr *string) *ui.Signal[string] {
+// ptrValue 把宿主的 *T 镜像成一条双向信号，绑上去的控件才能保持反应：
+// ui.Watch 把信号写回指针，每 tick 的轮询把宿主在别处的写送进信号。守卫让
+// 自己刚写回的那一笔不反过来顶掉宿主的在途值，卸载后轮询收手。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("project: nil string state")
+		panic("project: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
+
+// ptrString 把宿主的 *string 映成一条信号给 1.0 的输入控件用：控件只认信号，
+// 组件自己持有这条信号，宿主指针退化成它的一个视图——两个方向都经 ptrValue 抄。
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
 // ptrBool 是 ptrString 的布尔版，给开关用。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
-	if ptr == nil {
-		panic("project: nil bool state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	return sig
-}
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
 // ptrInt 是 ptrString 的整数版，给「选中第几个」这类单选值用。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("project: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 
 func unit(v bool) float32 {
 	if v {
