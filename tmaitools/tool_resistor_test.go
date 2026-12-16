@@ -247,7 +247,8 @@ func TestResistorTool(t *testing.T) {
 	if got := tt.Clipboard(); got != "±1%" {
 		t.Errorf("clipboard = %q, want the five-ring tolerance", got)
 	}
-	// 敲一串别的写法：归成数交回宿主，框里换回规范形态（框与读数不能各说一个数）。
+	// 敲一串别的写法：归成同一个数交给宿主，读数与它对齐（输入框里那串草稿不作检查——
+	// 测试器看不到输入缓冲，能看到的只有宿主那一份数与三行读数）。
 	click(t, tt, "Resistance")
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Type("4,7K")
@@ -255,7 +256,10 @@ func TestResistorTool(t *testing.T) {
 	if ohm != 4700 {
 		t.Errorf("host value = %v, want 4700", ohm)
 	}
-	missing(t, tt, "4,7K")
+	click(t, tt, "Value Copy")
+	if got := tt.Clipboard(); got != "4.7 kΩ" {
+		t.Errorf("clipboard = %q, want the reading to follow the typed value", got)
+	}
 	find(t, tt, "Rings 3 0")
 	// 打歪的那串：报一句，且不许动宿主——把人刚算出来的阻值抹成 0 是最坏的答案。
 	click(t, tt, "Resistance")
@@ -288,6 +292,35 @@ func TestResistorTool(t *testing.T) {
 	if ohm != 0.5 {
 		t.Errorf("host value = %v, want the readings not to write back", ohm)
 	}
+}
+
+// 一位一位敲一个数（每敲一个过一帧，那才是真人的节奏）：面板把数归成规范形态写回框里，
+// 这一步不许把光标挤到后缀后面去——否则敲「4700」会停在 4，敲「4.7」会窜成 47。
+func TestResistorToolTyping(t *testing.T) {
+	ohm, rings := 1000.0, 4
+	tt := ui.NewTester(func() {
+		ResistorTool("restype", &ohm, &rings, ResistorToolOptions{})
+	}, 560, 620)
+	tt.Advance(300 * time.Millisecond)
+	click(t, tt, "Resistance")
+	tt.Key(ui.Cmd, ui.KeyA)
+	for _, r := range "4700" {
+		tt.Type(string(r))
+	}
+	if ohm != 4700 {
+		t.Errorf("host value = %v after typing 4700 one digit at a time, want 4700", ohm)
+	}
+	find(t, tt, "Rings 3 ×100")
+	// 带小数点的那一种：小数点后的两个零不该把数抬到 470，也不该被那个「 Ω」吞掉。
+	click(t, tt, "Resistance")
+	tt.Key(ui.Cmd, ui.KeyA)
+	for _, r := range "4.700" {
+		tt.Type(string(r))
+	}
+	if ohm != 4.7 {
+		t.Errorf("host value = %v after typing 4.700, want 4.7", ohm)
+	}
+	find(t, tt, "Rings 3 0.1")
 }
 
 // 宿主给的字可以换，说明句不给就不画；环数越界在装配时被收成四环而不是画一排怪环。
