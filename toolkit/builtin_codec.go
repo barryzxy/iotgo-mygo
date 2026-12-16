@@ -10,7 +10,7 @@ import (
 // 这一放剩下三节：编码、文本与模式、摘要与时间。与 builtin_numbers.go 同一条理由——
 // builtin.go 只管拼目录，条目各自成节，同包内可见，行为不变。
 
-// encodingSection 是「编码」那一节的三件：Base64、URL 百分号编码、JSON 排版。
+// encodingSection 是「编码」那一节的四件：Base64、URL 百分号编码、JSON 排版、色值写法。
 func encodingSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "encoding", Name: tr("Encoding"),
@@ -54,11 +54,29 @@ func encodingSection(tr translate) tmaitools.Section {
 					})
 				},
 			},
+			// 色值排在这一节末尾：它与上面三件做的是同一件事——同一份数据换一种写法读，
+			// 只不过那份数据是一个颜色。它自己占 draft.color，不借草稿字：一个颜色
+			// 与一串字互相盖掉，两边都读不出对方在讲什么。
+			{
+				ID: "color", Name: tr("Color"),
+				Description: tr("Read one color as hex, rgb(), hsl() and relative luminance."),
+				Icon:        "palette",
+				Keywords:    []string{"color", "colour", "hex", "rgb", "rgba", "hsl", "css", "swatch", "palette", "contrast", "luminance"},
+				Build: func() {
+					tmaitools.ColorTool(tr("Color"), &draft.color, tmaitools.ColorToolOptions{
+						Input: tr("Hex or rgb()"), Swatch: tr("Color"), Luminance: tr("Luminance"),
+						// Hex、RGB、HSL、CSS、Alpha 留默认：那五个是两边同写的缩写，
+						// 过一遍钩子只会多出为「原样」而立的词条（口径同 BCD、CRC）。
+						Copy: tr("Copy"), Bad: tr("not a color I can read"),
+						Hint: tr("Accepts #rgb, #rgba, #rrggbb, #rrggbbaa and rgb()/rgba()."),
+					})
+				},
+			},
 		},
 	}
 }
 
-// textSection 是「文本与模式」那一节的三件：正则测试、大小写互转、中文大写金额。
+// textSection 是「文本与模式」那一节的四件：正则测试、大小写互转、ASCII 表、中文大写金额。
 func textSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "text", Name: tr("Text & pattern"),
@@ -90,6 +108,27 @@ func textSection(tr translate) tmaitools.Section {
 						Input: tr("Text"), Upper: tr("UPPER"), Lower: tr("lower"),
 						Swap: tr("Swap"), Title: tr("Title"), Sentence: tr("Sentence"),
 						Copy: tr("Copy"),
+					})
+				},
+			},
+			// ASCII 表紧跟大小写那件：一件讲字母怎么写，一件讲字符是哪一号——查线路上的
+			// 那颗字节的人，往往刚从上一件那串字里抬起头。名字不过钩子：ASCII 中英同写。
+			{
+				ID: "ascii", Name: "ASCII",
+				Description: tr("Spread one code point into decimal, hex, its bits, glyph and abbreviation."),
+				Icon:        "type",
+				Keywords:    []string{"ascii", "character", "code point", "control char", "caret", "escape", "ctrl", "table"},
+				Build: func() {
+					tmaitools.AsciiTool("ASCII", &draft.ascii, &draft.asciiMode, tmaitools.AsciiToolOptions{
+						Input: tr("Code"), CharInput: tr("Character"), Mode: tr("Read as"),
+						ByCode: tr("Number → character"), ByChar: tr("Character → number"),
+						Decimal: tr("Dec"), Hex: tr("Hex"), Binary: tr("Bin"),
+						Character: tr("Char"), Name: tr("Name"), Printable: tr("printable"),
+						Grid: tr("Control codes"), Copy: tr("Copy"),
+						Bad:  tr("not a code (0–127, or 0x 0b 0o)"),
+						Many: tr("one character only"),
+						Wide: tr("beyond ASCII (0–127)"),
+						Hint: tr("The number box takes 27, 0x1B or U+001B; the character box takes one glyph."),
 					})
 				},
 			},

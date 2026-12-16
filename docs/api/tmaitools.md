@@ -4,6 +4,10 @@
 
 ## 组件
 
+### `AsciiTool(label string; code *int; mode *int; o AsciiToolOptions) ui.Element`
+
+AsciiTool 把一个 ASCII 码位摊成十进制、十六进制、位串、字形与缩写。
+
 ### `BCDTool(label string; text *string; mode *int; o BCDToolOptions) ui.Element`
 
 BCDTool 在压缩 BCD 的字节与十进制串之间来回。
@@ -27,6 +31,10 @@ CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、�
 ### `CaseTool(label string; text *string; o CaseToolOptions) ui.Element`
 
 CaseTool 把一段字同时摆成全大写、全小写、大小写互换、标题与句首五种写法。
+
+### `ColorTool(label string; value *s.Color; o ColorToolOptions) ui.Element`
+
+ColorTool 把一个颜色同时摆成十六进制、RGB、HSL、CSS 与相对亮度。
 
 ### `EndianTool(label string; value *uint64; width *int; o EndianToolOptions) ui.Element`
 
@@ -81,6 +89,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ## 类型
 
+### `type AsciiToolOptions { Input, CharInput, Mode, ByCode, ByChar string (Input 是「按码位读」那一档的输入框标题，CharInput 是「按字符读」那一档的；); Decimal, Hex, Binary, Character, Name, Printable string (Decimal/Hex/Binary/Character/Name 是五行读数的标签；Printable 是 Name 那行); Grid string (Grid 是那一排控制码方格的小标题；每格自己的无障碍名是「27 ESC」那一种。); Copy, Bad, Many, Wide string (Copy 是每行末尾那颗钮的字；Bad 是数读不出来，Many 是敲了不止一个字，); Hint string (Hint 是那一句「两档各吃什么」的说明，留空就不摆。) }`
+
 ### `type BCDToolOptions { Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Digits, Bytes string (Digits 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Copy, Bad, Illegal, NotDigits string (Copy 是每行末尾那颗钮的字。三句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「每字节两位、高半字节在前」的交代：整句由宿主给，留空就不画。) }`
 
 ### `type BitmaskToolOptions { Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。) }`
@@ -92,6 +102,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type CRCToolOptions { Input, Plain, Use string (Input 是十六进制输入框的标题，Plain 是那串原文的标题，Use 是把原文转成十六进制的钮。); Choice, Hex, Decimal, Wire string (Choice 是档位那一排的标题，Hex/Decimal/Wire 是三行读数的标签。); Copy, Bad, Empty string (Copy 是每行末尾那颗钮的字，Bad 是「这串读不出字节」，Empty 是一个字节都没有那句。) }`
 
 ### `type CaseToolOptions { Input, Upper, Lower, Swap, Title, Sentence string (Input 是输入框的标题；五个标签是五行读数的标签，同时也是那一种写法的名字。); Copy string (Copy 是每行末尾那颗钮的字。) }`
+
+### `type ColorToolOptions { Input, Swatch string (Input 是那一格输入框的标题；Swatch 是色块的无障碍名——块上没有字，那一句是它); Hex, RGB, HSL, CSS, Luminance, Alpha string (Hex/RGB/HSL/CSS/Luminance 是五行读数的标签；Alpha 是那一行透明读数，只在真透明时出现。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写不是一个颜色」。); Hint string (Hint 是那一句「认哪些写法」的说明，留空就不摆。) }`
 
 ### `type EndianToolOptions { Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。) }`
 

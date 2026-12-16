@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 18 {
-		t.Errorf("Builtin has %d tools, want the eighteen panels it ships with", n)
+	if n < 20 {
+		t.Errorf("Builtin has %d tools, want the twenty panels it ships with", n)
 	}
 }
 
@@ -56,9 +56,9 @@ func TestBuiltinAsksHost(t *testing.T) {
 		}
 		check := func(tools []tmaitools.Tool, section string) {
 			for _, tl := range tools {
-				// 六件的名字本来就是专名，两桌写的是同一串，故不过钩子（见 Builtin 的注释）。
+				// 七件的名字本来就是专名，两桌写的是同一串，故不过钩子（见 Builtin 的注释）。
 				switch tl.Name {
-				case "IEEE 754", "CRC", "Base64", "SHA-256", "BCD", "Varint":
+				case "IEEE 754", "CRC", "Base64", "SHA-256", "BCD", "Varint", "ASCII":
 				default:
 					if tl.Name != "◼" {
 						t.Errorf("tool %q (in %s) keeps the library's name: %q", tl.ID, section, tl.Name)
@@ -105,6 +105,16 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"varint → number", "number → varint", "%d bytes", "%d left over",
 		`the last byte still says "more coming"`, "that number needs more than 64 bits",
 		"The low seven bits are the number; the high bit says more bytes follow.",
+		// 再后两件同样只钉字段与报错：ASCII 的名字是专名，色值那件里 Hex、RGB、HSL
+		// 三颗读数名也留默认，光看 Name 抓不到漏接钩子的那一句。
+		"Color", "Hex or rgb()", "Luminance", "not a color I can read",
+		"Accepts #rgb, #rgba, #rrggbb, #rrggbbaa and rgb()/rgba().",
+		"Read one color as hex, rgb(), hsl() and relative luminance.",
+		"Code", "Character", "Number → character", "Character → number",
+		"Char", "Name", "printable", "Control codes",
+		"not a code (0–127, or 0x 0b 0o)", "one character only", "beyond ASCII (0–127)",
+		"The number box takes 27, 0x1B or U+001B; the character box takes one glyph.",
+		"Spread one code point into decimal, hex, its bits, glyph and abbreviation.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)

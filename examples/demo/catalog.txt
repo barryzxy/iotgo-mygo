@@ -1544,12 +1544,14 @@ C	social	Verified	label string; o VerifiedOptions	Verified shows a check badge w
 C	social	VoteArrows	score *int; vote *int; o VoteArrowsOptions	VoteArrows changes scores; cue Tick.	*int
 C	social	WhoToFollow	users []User; following *map[string]bool; o WhoToFollowOptions	WhoToFollow follows suggested people; cue Toggle.	[]User
 C	theme	Paint	el ui.Element; layer Layer	Paint 把某层投影画到元素上，按从低到高的顺序叠加。	ui.Element
+C	tmaitools	AsciiTool	label string; code *int; mode *int; o AsciiToolOptions	AsciiTool 把一个 ASCII 码位摊成十进制、十六进制、位串、字形与缩写。	string
 C	tmaitools	BCDTool	label string; text *string; mode *int; o BCDToolOptions	BCDTool 在压缩 BCD 的字节与十进制串之间来回。	string
 C	tmaitools	BitmaskTool	label string; value *uint32; width int; names []string; o BitmaskToolOptions	BitmaskTool 摆一枚掩码的每一位，点一格翻一格。	string
 C	tmaitools	CIDRTool	label string; ip *string; bits *int; o CIDRToolOptions	CIDRTool 由一个地址与前缀长度算出整个网段。	string
 C	tmaitools	CNAmountTool	label string; text *string; o CNAmountToolOptions	CNAmountTool 把一段数字写成中文大写：一行金额（元角分），一行逐位。	string
 C	tmaitools	CRCTool	label string; hex *string; plain *string; choice *int; o CRCToolOptions	CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、线上的字节」各摆一行。	string
 C	tmaitools	CaseTool	label string; text *string; o CaseToolOptions	CaseTool 把一段字同时摆成全大写、全小写、大小写互换、标题与句首五种写法。	string
+C	tmaitools	ColorTool	label string; value *s.Color; o ColorToolOptions	ColorTool 把一个颜色同时摆成十六进制、RGB、HSL、CSS 与相对亮度。	string
 C	tmaitools	EndianTool	label string; value *uint64; width *int; o EndianToolOptions	EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。	string
 C	tmaitools	HexDumpTool	label string; text *string; o HexDumpToolOptions	HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。	string
 C	tmaitools	IEEE754Tool	label string; value *float32; o IEEE754ToolOptions	IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。	string
@@ -1927,7 +1929,7 @@ F	tonal	LightNamed	name string; → *ui.Theme, bool	LightNamed builds a light th
 F	tonal	Palette	seed s.Color; chroma float64; → []s.Color	Palette returns the ramp for a seed hue.	[]s.Color
 F	tonal	Presets	→ []Preset	Presets returns the built-in seeds in display order.	[]Preset
 F	tonal	Scheme	base *ui.Theme; seed s.Color; → *ui.Theme	Scheme returns a theme seeded from a color.	*ui.Theme
-F	toolkit	Builtin	o Options; → []tmaitools.Group	Builtin 返回目录里自带的那十八件，可直接喂给 tmaitools.Page。目录拼在这一层，	[]tmaitools.Group
+F	toolkit	Builtin	o Options; → []tmaitools.Group	Builtin 返回目录里自带的那二十件，可直接喂给 tmaitools.Page。目录拼在这一层，	[]tmaitools.Group
 K	account	AuditBilling			
 K	account	AuditChange			
 K	account	AuditSecurity			
@@ -4312,12 +4314,14 @@ T	theme	Tokens	Dark bool; Radius map[string]float32; Space map[string]float32; H
 T	theme	TypeToken	Size float32; Line float32; Weight int; Font string		
 T	theme	TypeTokens	Sans, Heading, Mono string (Sans 是正文字体栈，Heading 是标题字体栈（空则跟随 Sans），); Roles map[Role]TextStyle (Roles 是未缩放的字阶角色，以 RoleBody 为基准；Style 按主题字号缩放它们。)		
 T	tileproj	Cell	X, Y, Z int; Left, Top int		
+T	tmaitools	AsciiToolOptions	Input, CharInput, Mode, ByCode, ByChar string (Input 是「按码位读」那一档的输入框标题，CharInput 是「按字符读」那一档的；); Decimal, Hex, Binary, Character, Name, Printable string (Decimal/Hex/Binary/Character/Name 是五行读数的标签；Printable 是 Name 那行); Grid string (Grid 是那一排控制码方格的小标题；每格自己的无障碍名是「27 ESC」那一种。); Copy, Bad, Many, Wide string (Copy 是每行末尾那颗钮的字；Bad 是数读不出来，Many 是敲了不止一个字，); Hint string (Hint 是那一句「两档各吃什么」的说明，留空就不摆。)		
 T	tmaitools	BCDToolOptions	Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Digits, Bytes string (Digits 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Copy, Bad, Illegal, NotDigits string (Copy 是每行末尾那颗钮的字。三句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「每字节两位、高半字节在前」的交代：整句由宿主给，留空就不画。)		
 T	tmaitools	BitmaskToolOptions	Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。)		
 T	tmaitools	CIDRToolOptions	Input, Prefix string (Input 是地址框的标题，Prefix 是前缀框的标题（那一格前面画着一个 /）。); Notation, Mask, Network, Broadcast, Wildcard, First, Last string (Notation 是「这个段写成 CIDR」那行，Mask/Network/Broadcast/Wildcard 各指一行。); Hosts string (Hosts 说总数与可用数，须含两个 %d——两个数都摆着，因为「/24 有几个可用地址」); Small string (Small 是 /31 与 /32 那两句的说明，只在前缀到这两位时画出来。); Copy, Bad, Split, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个 IPv4 地址」，); Hint string (Hint 是那句「地址落在段外也会先取网络地址」的交代：整句由宿主给，留空就不画。)		
 T	tmaitools	CNAmountToolOptions	Input, Amount, Digits string (Input 是输入框的标题；Amount 是「大写金额」那行的标签，Digits 是「逐位大写」那行。); Copy, Bad, Hint string (Copy 是每行末尾那颗钮的字，Bad 是「这串数读不出来」，Hint 是那句四舍五入的说明。)		
 T	tmaitools	CRCToolOptions	Input, Plain, Use string (Input 是十六进制输入框的标题，Plain 是那串原文的标题，Use 是把原文转成十六进制的钮。); Choice, Hex, Decimal, Wire string (Choice 是档位那一排的标题，Hex/Decimal/Wire 是三行读数的标签。); Copy, Bad, Empty string (Copy 是每行末尾那颗钮的字，Bad 是「这串读不出字节」，Empty 是一个字节都没有那句。)		
 T	tmaitools	CaseToolOptions	Input, Upper, Lower, Swap, Title, Sentence string (Input 是输入框的标题；五个标签是五行读数的标签，同时也是那一种写法的名字。); Copy string (Copy 是每行末尾那颗钮的字。)		
+T	tmaitools	ColorToolOptions	Input, Swatch string (Input 是那一格输入框的标题；Swatch 是色块的无障碍名——块上没有字，那一句是它); Hex, RGB, HSL, CSS, Luminance, Alpha string (Hex/RGB/HSL/CSS/Luminance 是五行读数的标签；Alpha 是那一行透明读数，只在真透明时出现。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写不是一个颜色」。); Hint string (Hint 是那一句「认哪些写法」的说明，留空就不摆。)		
 T	tmaitools	EndianToolOptions	Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。)		
 T	tmaitools	Group	ID, Name string; Sections []Section; Tools []Tool		
 T	tmaitools	HexDumpToolOptions	Input, Rows string (Input 是输入框的标题，Rows 是那一叠行的标题。); Bytes, Frame, ASCII string (Bytes/Frame/ASCII 是三行读数的标签，Frame 抄的是整份字节，ASCII 抄的是正文。); Copy, Empty, Bad string (Copy 是每行末尾那颗钮的字，Empty 是还没抠出字节那句，Bad 是「这串读不出字节」。); Columns int (Columns 是每行几个字节，留空当 16，别的数往上进到 8 的整组。)		

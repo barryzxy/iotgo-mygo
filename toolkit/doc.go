@@ -1,6 +1,6 @@
-// Package toolkit 是内置的那份小工具目录：它把 tmaitools 自摆的十三件计算面板与
+// Package toolkit 是内置的那份小工具目录：它把 tmaitools 自摆的十五件计算面板与
 // code 现成的五件面板拼成一份 Builtin(Options{})，喂给 tmaitools.Page 就是一页工具箱。
-// 页面、目录数据结构、那十三件面板本身都在 tmaitools——这一包只剩「拼目录」一件事。
+// 页面、目录数据结构、那十五件面板本身都在 tmaitools——这一包只剩「拼目录」一件事。
 //
 // 为什么拼合不能放进 tmaitools：分层严格向下，同层不能互相 import。tmaitools 与
 // code 都在 tier 5，彼此够不到，能把两边摆进同一份目录的只有 tier 6 的这一包。

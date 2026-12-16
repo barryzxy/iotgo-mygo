@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/tmaitools"
+	s "github.com/egoist/mygo/style"
 )
 
 // translate 是 Builtin 里那个 tr 的类型：把一句英文换成当前语言，答出空字就退回原文。
@@ -37,6 +38,9 @@ var draft = struct {
 	varintMode int
 	ip         string
 	prefix     int
+	color      s.Color
+	ascii      int
+	asciiMode  int
 }{
 	text:   "Hello, toolbox!",
 	encode: true,
@@ -66,6 +70,12 @@ var draft = struct {
 	// 「我这个地址属于哪一段」，前缀 26 又能把首尾主机地址都点出来。
 	ip:     "192.168.1.100",
 	prefix: 26,
+	// 色值挑 #FF8800：三通道各不相同又不带透明，五行读数一眼对得出那串十六进制
+	// 是从哪三个数来的——零值只会给一整块黑，看不出这一件在算什么。
+	color: s.RGB(255, 136, 0),
+	// ASCII 挑 27：那颗既有缩写（ESC）又有 caret 写法（^[），位串也不是整片零。
+	// 档位的零值就是「按码位读」，与 BCD、varint 同样不必写出来。
+	ascii: 27,
 }
 
 // nums 是「数字与位」那几件共用的草稿值。
@@ -115,13 +125,13 @@ type Options struct {
 	Since    func(now, at time.Time) string
 }
 
-// Builtin 返回目录里自带的那十八件，可直接喂给 tmaitools.Page。目录拼在这一层，
+// Builtin 返回目录里自带的那二十件，可直接喂给 tmaitools.Page。目录拼在这一层，
 // 是因为它要把两处的件放在一起：
 //
 // Numbers & bits 那十件（进制、程序员计算、位掩码、网段、字节序、IEEE 754、BCD、
-// varint、hex dump、CRC）连同 URL 百分号编码、大小写互转、中文大写金额，转调
-// tmaitools 里那些自摆的计算面板；Base64、JSON、SHA-256、Unix 时间、正则测试直接接
-// code 包的现成件，一行胶水不写——值绑定都是它们的既有参数。
+// varint、hex dump、CRC）连同 URL 百分号编码、色值写法、大小写互转、ASCII 表、
+// 中文大写金额，转调 tmaitools 里那些自摆的计算面板；Base64、JSON、SHA-256、Unix 时间、
+// 正则测试直接接 code 包的现成件，一行胶水不写——值绑定都是它们的既有参数。
 // tmaitools 与 code 同层，彼此够不到，所以这份拼合只能站在 tier 6 的这一包里；
 // 宿主只想要页面的那三栏，直接 import tmaitools 自己拼 Group 也可以。
 // 值住在上面的 draft 与 nums 里——hex dump 与 CRC 共用 draft.frame：前者把那串字节
@@ -130,7 +140,8 @@ type Options struct {
 // 进去的原话。大写金额另用 draft.amount：它吃的是数，喂进一句 Hello 只会读到报错。
 // 正则那一件是 code 的 RegexTester，它把两个框都写回宿主，所以配了独立的草稿字。
 // 会写回宿主的几件各立自己的格子：程序员计算占 nums 那三格，BCD 与 varint 各占一串
-// draft，网段另用 draft.ip 与 draft.prefix——让它们共用进制或共用草稿字，都会出现
+// draft，网段另用 draft.ip 与 draft.prefix，色值占 draft.color，ASCII 占 draft.ascii
+// 与 draft.asciiMode——让它们共用进制或共用草稿字，都会出现
 // 「算到一半被另一页改掉」那种说不清是谁干的歪。
 //
 // 每一句话都过一遍 o.T，所以宿主只要递进自己的 T() 就不必再遍历字段补翻译。两处例外
