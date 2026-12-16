@@ -5,7 +5,7 @@
 
 分层上属 tier 5，与 `code` 同层：它向下 import 各叶子类目（`button`、`layout`、
 `feedback`、`kit`），但够不到同层的 `code`，所以把 Base64、JSON 那些现成面板收进
-一份内置目录是上一层 `toolkit` 的活；本包只给页面与三十七件自摆的计算面板。
+一份内置目录是上一层 `toolkit` 的活；本包只给页面与四十二件自摆的计算面板。
 工具箱要的是一扇已经开好的窗，不是开窗的活，因此也不 import `shell`。
 
 ## 本层提供
@@ -54,6 +54,11 @@
 | `OpAmpTool` | 运放增益：同相与反相两档，给倍数、分贝、输出与输入阻抗（后者那一只由芯片自己定） |
 | `BuckTool` | 降压电感：输入输出电压配负载电流与开关频率，给占空比、感量、纹波电流与峰值电流 |
 | `BatteryTool` | 电池续航：活动与休眠电流按占比摊成平均，给还能撑多久与纯休眠那一档 |
+| `ModbusFcTool` | Modbus 功能码：一个字节读成规范名、它的数据区与一次请求能带几个对象；置了高位就点破那是异常响应 |
+| `ModbusExTool` | Modbus 异常码：失败的功能码配异常字节，摆出回帧那三个字节与规范名、常见成因 |
+| `ModbusLrcTool` | ASCII 帧的 LRC：给载荷算校验并连补好的整帧与带 CRLF 的一行一起抄，或反过来验一帧自带的 LRC |
+| `MqttTopicTool` | MQTT 主题与过滤器：数层数与字节数，判过滤器能否命中主题，通配符写错位置各报一句 |
+| `OpcuaNidTool` | OPC UA 节点 ID：拆开 `ns`/`nsu`/`svr` 与前缀标识，认得 `i=`/`s=`/`g=`/`b=` 四种 |
 
 ## 加一件工具
 
@@ -74,7 +79,7 @@ groups := []tmaitools.Group{{
 page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOptions{})
 ```
 
-想要一份现成的目录（三十七件面板连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
+想要一份现成的目录（四十二件面板连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
 测试一起摆好），取 `toolkit.Builtin(toolkit.Options{T: i18n.T})`，它返回的就是本包的
 `[]Group`——那一份把每句给人看的字都过一遍宿主的 `T`，本包的 `PageWords` 只管页面自己的
 那十来句。
@@ -92,13 +97,14 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
 - 工具的输入值住在你自己的 `Build` 闭包里：本包不藏任何状态，件只认宿主给的指针。
   `toolkit.Builtin` 那几件共用它包级的 `draft`（文本）、`nums`（数字）、`parts`
   （色环、限流、串并联、分压、贴片码、取档、晶振、运放各自的格子）、`signals`（回路、
-  波特率、RC、PWM 各自的格子）、`heat`（功率、结温、降压、电池各自的格子）与 `copper`
-  （线规、压降、走线、过孔、反查、单位各自的格子），为的是页面随换页重装时不把人算到
+  波特率、RC、PWM 各自的格子）、`heat`（功率、结温、降压、电池各自的格子）、`copper`
+  （线规、压降、走线、过孔、反查、单位各自的格子）与 `proto`（功能码、异常码、载荷与
+  整帧、主题与过滤器、节点 ID 各自的格子），为的是页面随换页重装时不把人算到
   一半的东西清掉；要各窗独立或落盘，就在自己的 `Group` 里绑宿主自己的变量。
 
 ## 写一件计算件
 
-`panel.go` 那几颗私有件是那三十七件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
+`panel.go` 那几颗私有件是那四十二件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
 等宽值 + 复制钮）、`wideReadout`（同上一行，但值允许折三行——大写金额、六十四位那串二进制
 与转好的一段文，截断即失效）、`badNote`（那一行「这么写解不出来」）、`cell`（一格方格）、
 `picker`（宿主存值、按钮组要下标的那一排开关）、`paneColumn`（面板自己的竖轴）。

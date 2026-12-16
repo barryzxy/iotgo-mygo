@@ -1,7 +1,7 @@
 # toolkit：内置的那份小工具目录
 
 一页工具箱的「开箱即用」那一层：`Builtin(Options{})` 返回一份摆好的目录，把它交给
-`tmaitools.Page` 就有左栏分节、中栏列表、右边面板。页面本身、目录数据结构、那三十七件
+`tmaitools.Page` 就有左栏分节、中栏列表、右边面板。页面本身、目录数据结构、那四十二件
 自摆的计算面板都在 [`tmaitools`](../tmaitools/README.md)，本包只剩拼合。
 
 分层上属 tier 6，与 `shell` 同层、彼此不 import。它站在这儿的唯一理由是拼合：
@@ -16,7 +16,7 @@
 | `Builtin` | 一份内置目录，返回 `[]tmaitools.Group`，可直接喂给 `tmaitools.Page` |
 | `Options` | 拼这份目录时要宿主交回来的几样：`T` 是译法钩子，另两样管 Unix 时间的日期排版 |
 
-`Builtin` 里那八节四十二件：
+`Builtin` 里那九节四十七件：
 
 | 分节 | 工具 | 面板来自 |
 |---|---|---|
@@ -28,6 +28,7 @@
 | Signals & timing | 4-20 mA 回路、UART 波特率分频、一级 RC 定时、PWM 占空比 | `tmaitools` |
 | Power & heat | 电阻额定功率、结温余量、降压电感、电池续航 | `tmaitools` |
 | Wire & PCB | AWG 线规、铜线压降、PCB 走线宽度、过孔载流、走线载流反查、板上单位 | `tmaitools` |
+| Protocols & buses | Modbus 功能码、Modbus 异常码、ASCII 帧的 LRC、MQTT 主题过滤器、OPC UA 节点 ID | `tmaitools` |
 
 ## 用法
 
@@ -60,7 +61,8 @@ groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 波特率那四格、RC 那三格、PWM 那三格）与 `heat`（额定那三格与电压阻值、结温那四格、
 降压那四格与纹波档、电池那五格），
 外加 `copper`（线规那一档号数、压降那四格、走线的电流温升铜厚层号、过孔的孔径镀铜与温升、
-反查与单位那一串带单位的字）里，整应用共用一份。
+反查与单位那一串带单位的字）与 `proto`（功能码与异常那一对字节、LRC 那两格载荷与整帧、
+MQTT 的主题与过滤器、OPC UA 那一串节点 ID）里，整应用共用一份。
 放在包级而不是页面里，是因为页面随宿主换页重装，人敲进去的半截文本与算到一半的数不该被抹掉；
 代价是同仓开两页工具箱会读到同一串字。
 
@@ -70,7 +72,7 @@ groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 ## 话说哪一种语言
 
 库没有自己的翻译器，但也不必让宿主逐字段补词：`Options.T` 会收到目录里每一句给人看的
-话——分组名、分节名、工具名与说明，以及四十二件面板里的字段标题、按钮字、报错句。递一句
+话——分组名、分节名、工具名与说明，以及四十七件面板里的字段标题、按钮字、报错句。递一句
 `i18n.T` 进去，整扇工具箱就跟着语言走；换语言时重建那一页即可（与 `tmaitools.PageWords`
 同一条口径）。有意不过钩子的有几处：`Keywords` 只喂搜索，中英两边都该按英文别名搜得着；
 Base64、JSON、CRC、URL、IEEE 754、SHA-256、BCD、Varint、ASCII 这些专名两桌写的是同一串，没进钩子。
@@ -101,6 +103,13 @@ Base64、JSON、CRC、URL、IEEE 754、SHA-256、BCD、Varint、ASCII 这些专�
 贴在格子后面的单位，而是嵌在整句读数里的词，中文要读成「3.49 天」而不是「3.49 d」。`Series`、
 `Standard`、`Needed`、`Copy` 与那两句「读不出正数」「读不出阻值」都沿用已有词条，一张词表答一次；
 运放的输出行写成 `Output (V)`，同 `Divider output` 一条理由——太泛的 `Output` 不单独立一个键。
+
+协议那一节的五件里，Modbus、MQTT、OPC UA、RTU、ASCII、LRC、CRC、ACK 与 `i=`/`s=`/`g=`/`b=`
+那几种标识符是规范术语，与上面那串专名同列，不过钩子。两张表是个例外：功能码的规范名与
+异常码的成因住在 `tmaitools` 的表里，摊不进 Options 那几十格，于是另走 `Terms`——键是库内
+那一句原话，值是宿主给的说法，缺的档退回原文。三十来句写成一串 `tr("…")` 字面量而不是
+遍历表，是因为宿主那张词表扫的就是字面量，`tr(row.Name)` 这种调用它看不见，中文词条永远
+补不上去；代价是表与词表会漂，`builtin_test.go` 里那条遍历两张表的用例正是钉这个的。
 
 中文大写金额那一件算出来的「壹佰贰拾叁元」是答案不是文案，所以它也不进钩子：换成英文界面，
 要抄进单据的还是那串字，面板上只有「Amount」「Digits」这两行标签跟着语言走。
