@@ -55,6 +55,28 @@ func readout(caption string, get func() string, copyLabel string) {
 	})
 }
 
+// wideReadout 是一行能折几行的读数：定宽的标签、等宽可折行的值、末尾一颗复制钮。
+//
+// 与 readout 的分别只在值的换行。算出来的那串字若是一整句——大写金额、转好的一段文——
+// 单行加省略号就把它截在读不到的地方，抄的人只能看见「壹佰贰拾叁元肆…」；而进制、CRC
+// 那些读数本来就是几个字符，折行只会白占高度。所以两种各留一件，由调用方按要抄的是
+// 一个数还是一句话来挑。
+//
+// 值最多三行（MaxLines），再多就顶到面板边界了：真要抄的长文靠末尾那颗钮，
+// 它复制的是 get 给的完整一份，与屏上截没截无关。整行改成顶端对齐而不是居中：
+// 值一旦折起来，居中的标签与钮会各自漂到中间去，三行读数就对不上标签。
+func wideReadout(caption string, get func() string, copyLabel string) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Start)).Children(func() {
+		ui.Text(caption).Style(s.Width(t.Space(11)), s.Shrink(0), s.SingleLine(true), s.Ellipsis("…"),
+			s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
+		ui.Text(get).Style(s.Grow(1), s.MinWidth(0), s.MaxLines(3), s.Ellipsis("…"),
+			s.Font("monospace"), s.TextColor(s.Palette.Text))
+		button.CopyButton(copyLabel, get).Style(s.Shrink(0)).Label(caption + " " + copyLabel)
+	})
+}
+
 // badNote 是那一行「这么写解不出来」。
 //
 // 只在有错时出现，且带 .Key("bad")：它随输入进出，没有身份就会让下面那行读数认错
