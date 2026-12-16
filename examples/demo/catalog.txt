@@ -1545,6 +1545,7 @@ C	social	VoteArrows	score *int; vote *int; o VoteArrowsOptions	VoteArrows change
 C	social	WhoToFollow	users []User; following *map[string]bool; o WhoToFollowOptions	WhoToFollow follows suggested people; cue Toggle.	[]User
 C	theme	Paint	el ui.Element; layer Layer	Paint 把某层投影画到元素上，按从低到高的顺序叠加。	ui.Element
 C	tmaitools	AsciiTool	label string; code *int; mode *int; o AsciiToolOptions	AsciiTool 把一个 ASCII 码位摊成十进制、十六进制、位串、字形与缩写。	string
+C	tmaitools	AwgTool	label string; awg *int; o AwgToolOptions	AwgTool 把宿主存的 AWG 号摊成线径、截面、圆密耳、每米电阻与就近的公制截面。	string
 C	tmaitools	BCDTool	label string; text *string; mode *int; o BCDToolOptions	BCDTool 在压缩 BCD 的字节与十进制串之间来回。	string
 C	tmaitools	BaudTool	label string; clockMHz *float64; target *float64; overs *int; bits *int; o BaudToolOptions	BaudTool 按时钟、目标波特率与每位采样数算最接近的整数分频，并摊开它带来的误差。	string
 C	tmaitools	BitmaskTool	label string; value *uint32; width int; names []string; o BitmaskToolOptions	BitmaskTool 摆一枚掩码的每一位，点一格翻一格。	string
@@ -1568,8 +1569,11 @@ C	tmaitools	RCTool	label string; ohms *float64; cap *float64; unit *int; o RCToo
 C	tmaitools	RadixTool	label string; value *uint64; base *int; o RadixToolOptions	RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。	string
 C	tmaitools	ResistorPowerTool	label string; volts *float64; ohms *float64; pkg *int; o ResistorPowerToolOptions	ResistorPowerTool 按电压与阻值算耗散功率，并把它对着所选封装的额定点比一比。	string
 C	tmaitools	ResistorTool	label string; value *float64; rings *int; o ResistorToolOptions	ResistorTool 把一个阻值摆成一排色环，并给出容差与它摊成的区间。	string
+C	tmaitools	TraceWidthTool	label string; amps *float64; rise *int; copper *int; layer *int; o TraceWidthToolOptions	TraceWidthTool 按 IPC-2221 把电流与温升摊成所需截面积与线宽。	string
 C	tmaitools	URLTool	label string; text *string; mode *int; o URLToolOptions	URLTool 把一段字做百分号编码，或把它解回来。	string
 C	tmaitools	VarintTool	label string; text *string; mode *int; o VarintToolOptions	VarintTool 在字节串的 LEB128 varint 与一个十进制数之间来回。	string
+C	tmaitools	ViaCurrentTool	label string; hole *float64; plating *float64; rise *int; o ViaCurrentToolOptions	ViaCurrentTool 按孔径与镀铜厚把一个过孔摊成等效线宽、截面与载流。	string
+C	tmaitools	WireDropTool	label string; amps *float64; metres *float64; area *float64; supply *float64; o WireDropToolOptions	WireDropTool 按电流、米数与截面算回路的电阻、压降、占比与损耗。	string
 C	typography	Abbr	abbr string; full string	Abbr 是自绘点线下划线的文字，tooltip 给全词。	string
 C	typography	AnchorHeading	text string; anchor string	AnchorHeading adds a hover anchor that copies its fragment.	string
 C	typography	Blockquote	quote string	Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。	string
@@ -1939,7 +1943,7 @@ F	tonal	LightNamed	name string; → *ui.Theme, bool	LightNamed builds a light th
 F	tonal	Palette	seed s.Color; chroma float64; → []s.Color	Palette returns the ramp for a seed hue.	[]s.Color
 F	tonal	Presets	→ []Preset	Presets returns the built-in seeds in display order.	[]Preset
 F	tonal	Scheme	base *ui.Theme; seed s.Color; → *ui.Theme	Scheme returns a theme seeded from a color.	*ui.Theme
-F	toolkit	Builtin	o Options; → []tmaitools.Group	Builtin 返回目录里自带的那三十件，可直接喂给 tmaitools.Page。目录拼在这一层，	[]tmaitools.Group
+F	toolkit	Builtin	o Options; → []tmaitools.Group	Builtin 返回目录里自带的那三十四件，可直接喂给 tmaitools.Page。目录拼在这一层，	[]tmaitools.Group
 K	account	AuditBilling			
 K	account	AuditChange			
 K	account	AuditSecurity			
@@ -4325,6 +4329,7 @@ T	theme	TypeToken	Size float32; Line float32; Weight int; Font string
 T	theme	TypeTokens	Sans, Heading, Mono string (Sans 是正文字体栈，Heading 是标题字体栈（空则跟随 Sans），); Roles map[Role]TextStyle (Roles 是未缩放的字阶角色，以 RoleBody 为基准；Style 按主题字号缩放它们。)		
 T	tileproj	Cell	X, Y, Z int; Left, Top int		
 T	tmaitools	AsciiToolOptions	Input, CharInput, Mode, ByCode, ByChar string (Input 是「按码位读」那一档的输入框标题，CharInput 是「按字符读」那一档的；); Decimal, Hex, Binary, Character, Name, Printable string (Decimal/Hex/Binary/Character/Name 是五行读数的标签；Printable 是 Name 那行); Grid string (Grid 是那一排控制码方格的小标题；每格自己的无障碍名是「27 ESC」那一种。); Copy, Bad, Many, Wide string (Copy 是每行末尾那颗钮的字；Bad 是数读不出来，Many 是敲了不止一个字，); Hint string (Hint 是那一句「两档各吃什么」的说明，留空就不摆。)		
+T	tmaitools	AwgToolOptions	Sizes string (Sizes 是那一排号钮的名字；钮上的 26/24/22 是型号，不在说法位里。); Diameter, Section, Mils, PerMetre, Metric string (Diameter 是线径，Section 是截面，Mils 是圆密耳，PerMetre 是每米电阻，); Copy string (Copy 是每行末尾那颗钮的字。); Hint string (Hint 是那句「按 20 °C 退火铜算」的交代，整句由宿主给，留空就不画。)		
 T	tmaitools	BCDToolOptions	Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Digits, Bytes string (Digits 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Copy, Bad, Illegal, NotDigits string (Copy 是每行末尾那颗钮的字。三句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「每字节两位、高半字节在前」的交代：整句由宿主给，留空就不画。)		
 T	tmaitools	BaudToolOptions	Clock, Target, Oversampling, Bits string (Clock 与 Target 是两格输入的标题（MHz 与 bps 写在标题里），Oversampling 是采样档位); Divider, Actual, Error, Drift string (Divider 是取到的整数分频，Actual 是它真正给出的波特率，Error 是相对目标的偏差，); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个正数」，); Hint string (Hint 是那句「误差按整帧累积」的交代，整句由宿主给，留空就不画。)		
 T	tmaitools	BitmaskToolOptions	Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。)		
@@ -4354,8 +4359,11 @@ T	tmaitools	ResistorPowerToolOptions	Volt, Ohms, Packages string (Volt 与 Ohms 
 T	tmaitools	ResistorToolOptions	Input, Rings string (Input 是输入框的标题；Rings 两用——既是环数那一排的小标题，也是每道环无障碍名的开头。); Four, Five string (Four 与 Five 是两档环数钮的脸。); Value, Tolerance, Range string (Value 是阻值那行读数的标签，Tolerance 与 Range 分别是容差与它摊成的区间。); Copy, Bad, Small, Big string (Copy 是每行末尾那颗钮的字。报错分三处：Bad 是「这串读不出数」，); Hint string (Hint 是那句「字母站在小数点上，m 与 M 分毫兆」的交代，整句由宿主给，留空就不画。)		
 T	tmaitools	Section	ID, Name string; Tools []Tool		
 T	tmaitools	Tool	ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。)		
+T	tmaitools	TraceWidthToolOptions	Amps, Rise, Copper, Layers string (Amps 是要带的电流，Rise 是那一排温升钮的名字，Copper 是那一排铜厚钮的名字，); External, Internal string (External 与 Internal 是层那两颗钮的脸，是这一件唯一要翻译的钮字。); Area, WidthMil, WidthMM string (Area 是算出来的截面积，WidthMil 与 WidthMM 是同一条线宽的两种单位。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「IPC-2221 是经验曲线、不是认证」的交代，整句由宿主给，留空就不画。)		
 T	tmaitools	URLToolOptions	Input, Mode, Encode, Decode string (Input 是输入框的标题，Mode 是方向那一排的标题，Encode/Decode 是那颗钮的字。); Component, Whole, Decoded string (Component 是「按一段值编」那行读数的标签，Whole 是「按整串 URL 编」那行，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串解不开」。); Hint string (Hint 是那句「空格写成 %20、表单里才写 +」的说明：整句话由宿主给，留空就不画。)		
 T	tmaitools	VarintToolOptions	Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Value, Bytes string (Value 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Used, Left string (Used 说这个数的 varint 占了几字节，须含一个 %d；Left 说解码时字节串里还剩几字节); Copy, Bad, NotNumber, Truncated, Overflow string (Copy 是每行末尾那颗钮的字。四句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「低七位是数、最高位是续位」的交代：整句由宿主给，留空就不画。)		
+T	tmaitools	ViaCurrentToolOptions	Hole, Plating, Rise string (Hole 是成孔直径，Plating 是孔壁镀铜厚，Rise 是那一排温升钮的名字——); Width, Area, Amps string (Width 是摊平之后的等效线宽，Area 是孔壁截面，Amps 是那一孔带得了几安。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「这是把孔壁当走线估的」的交代，整句由宿主给，留空就不画。)		
+T	tmaitools	WireDropToolOptions	Amps, Length, Area, Supply string (Amps 是负载电流，Length 是单程米数，Area 是导体截面，Supply 是源端电压——); Loop, Drop, Share, Loss string (Loop 是来回两根的总电阻，Drop 是线上掉的电压，Share 是它占供电几成，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「按 20 °C 铜算、常见口径是压降不超过 5 %」的交代，整句由宿主给。)		
 T	tonal	Preset	Name string; Seed s.Color		
 T	toolkit	Options	T func(text string) string; LongDate func(t time.Time) string; Since func(now at time.Time) string		
 T	typography	ClampOptions	More, Less string (More and Less label the toggle.)		
