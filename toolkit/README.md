@@ -2,7 +2,7 @@
 
 一页工具箱的「开箱即用」那一层：`Builtin(Options{})` 返回一份摆好的目录，把它交给
 `tmaitools.Page` 就有左栏分节、中栏列表、右边面板。页面本身、目录数据结构、
-那二十九件自摆的计算面板都在 [`tmaitools`](../tmaitools/README.md)，本包只剩拼合。
+那三十三件自摆的计算面板都在 [`tmaitools`](../tmaitools/README.md)，本包只剩拼合。
 
 分层上属 tier 6，与 `shell` 同层、彼此不 import。它站在这儿的唯一理由是拼合：
 `tmaitools` 与 `code` 都在 tier 5，严格向下的分层里同层够不到同层，能把两边的
@@ -16,7 +16,7 @@
 | `Builtin` | 一份内置目录，返回 `[]tmaitools.Group`，可直接喂给 `tmaitools.Page` |
 | `Options` | 拼这份目录时要宿主交回来的几样：`T` 是译法钩子，另两样管 Unix 时间的日期排版 |
 
-`Builtin` 里那八节三十四件：
+`Builtin` 里那八节三十八件：
 
 | 分节 | 工具 | 面板来自 |
 |---|---|---|
@@ -24,10 +24,10 @@
 | Encoding | Base64、URL 编解码、JSON 格式化、色值写法 | `code`（URL 与色值那两件是 `tmaitools`） |
 | Text & pattern | 正则测试、大小写互转、ASCII 表、中文大写金额 | `code`（后三件是 `tmaitools`） |
 | Digest & time | SHA-256、Unix 时间 | `code` |
-| Circuits & parts | 色环电阻、LED 限流电阻、电阻串并联、电阻分压器 | `tmaitools` |
+| Circuits & parts | 色环电阻、LED 限流电阻、电阻串并联、电阻分压器、贴片丝印码、E 系列取档 | `tmaitools` |
 | Signals & timing | 4-20 mA 回路、UART 波特率分频、一级 RC 定时、PWM 占空比 | `tmaitools` |
 | Power & heat | 电阻额定功率、结温余量 | `tmaitools` |
-| Wire & PCB | AWG 线规、铜线压降、PCB 走线宽度、过孔载流 | `tmaitools` |
+| Wire & PCB | AWG 线规、铜线压降、PCB 走线宽度、过孔载流、走线载流反查、板上单位 | `tmaitools` |
 
 ## 用法
 
@@ -68,7 +68,7 @@ groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 ## 话说哪一种语言
 
 库没有自己的翻译器，但也不必让宿主逐字段补词：`Options.T` 会收到目录里每一句给人看的
-话——分组名、分节名、工具名与说明，以及三十四件面板里的字段标题、按钮字、报错句。递一句
+话——分组名、分节名、工具名与说明，以及三十八件面板里的字段标题、按钮字、报错句。递一句
 `i18n.T` 进去，整扇工具箱就跟着语言走；换语言时重建那一页即可（与 `tmaitools.PageWords`
 同一条口径）。有意不过钩子的有几处：`Keywords` 只喂搜索，中英两边都该按英文别名搜得着；
 Base64、JSON、CRC、URL、IEEE 754、SHA-256、BCD、Varint、ASCII 这些专名两桌写的是同一串，没进钩子。
