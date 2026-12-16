@@ -1,6 +1,7 @@
 package account
 
 import (
+	"image"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -74,4 +75,62 @@ func TestTwoFactorVerifiedFollowsHost(t *testing.T) {
 	if !tt.HasText("Verified") {
 		t.Errorf("the banner never heard the host: %q", tt.Texts())
 	}
+}
+
+// The ErrorLive branch mirrors a plain field, so it has to be polled; the
+// ErrorSignal counterpart in account_test.go rides ui.Watch and was never sick.
+func TestSignInLiveErrorFollowsHost(t *testing.T) {
+	value := Credentials{}
+	action, message := "", ""
+	tt := ui.NewTester(padded(func() {
+		SignIn(&value, nil, &action, SignInOptions{ErrorLive: &message})
+	}), 500, 400)
+	settles(t, tt)
+	message = "Invalid credentials"
+	settles(t, tt)
+	if !tt.HasText("Invalid credentials") {
+		t.Errorf("the live banner never heard the host: %q", tt.Texts())
+	}
+}
+
+// Dropping the picture elsewhere has to take the face back to the placeholder,
+// which is what the Remove button's disabled state reads off the mirror.
+func TestAvatarFaceFollowsHost(t *testing.T) {
+	var image ui.ImageSource = ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
+	change := false
+	tt := ui.NewTester(padded(func() { AvatarEditor(&image, &change, AvatarEditorOptions{}) }), 500, 250)
+	settles(t, tt)
+	a := hush(t, tt)
+	image = nil
+	moved(t, tt, a)
+}
+
+// The note reads the address signal, so a host swap hides it either way;
+// only the poll forgets the send, and writing the old address back shows that.
+func TestChangeEmailForgetSendFollowsHost(t *testing.T) {
+	email := "maya@kiln.studio"
+	tt := ui.NewTester(padded(func() { ChangeEmail(&email, ChangeEmailOptions{}) }), 500, 400)
+	settles(t, tt)
+	click(t, tt, "Verify")
+	if !exact(tt, "We sent a confirmation link to maya@kiln.studio.") {
+		t.Fatalf("no sent note: %q", tt.Texts())
+	}
+	email = "maya@kiln.shop"
+	settles(t, tt)
+	email = "maya@kiln.studio"
+	settles(t, tt)
+	if tt.HasText("We sent a confirmation link") {
+		t.Errorf("the old send came back for a swapped address: %q", tt.Texts())
+	}
+}
+
+// The bio box is seeded from the profile, so a bio rewritten elsewhere
+// only reaches it through the poll - and only the picture shows that.
+func TestProfileBioFollowsHost(t *testing.T) {
+	profile := Profile{Name: "Ana", Handle: "@ana", Bio: "ships kernels"}
+	tt := ui.NewTester(padded(func() { ProfileSettings(&profile, ProfileSettingsOptions{}) }), 500, 400)
+	settles(t, tt)
+	a := hush(t, tt)
+	profile.Bio = "ships kernels and keeps the lights on"
+	moved(t, tt, a)
 }

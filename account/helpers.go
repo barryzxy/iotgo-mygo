@@ -94,17 +94,21 @@ func listGen() *ui.Signal[int] { return ui.NewSignal(0) }
 func bumpList(gen *ui.Signal[int]) { gen.Set(gen.Get() + 1) }
 
 // onFrame calls fn when read() changes each frame (external app state).
+//
+// 轮询交给 kit.EveryTick，不走 ui.OnFrame：后者的返回值是「我还要不要帧」，
+// 把「值没变」当成答案 return false，监听就在装配后的第一帧被摘掉了——起手无错的
+// 登录页正是这样把这条链交回去，宿主后来写的错误文案压根没人读。EveryTick 自带
+// OnCleanup，链随组件卸载停手，也不占帧预算。
 func onFrame[T comparable](read func() T, fn func(v, was T)) {
 	var last T
-	ui.OnFrame(func(ui.Frame) bool {
+	kit.EveryTick(func() {
 		v := read()
 		if v == last {
-			return false
+			return
 		}
 		was := last
 		last = v
 		fn(v, was)
-		return true
 	})
 }
 
