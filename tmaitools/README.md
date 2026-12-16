@@ -5,7 +5,7 @@
 
 分层上属 tier 5，与 `code` 同层：它向下 import 各叶子类目（`button`、`layout`、
 `feedback`、`kit`），但够不到同层的 `code`，所以把 Base64、JSON 那些现成面板收进
-一份内置目录是上一层 `toolkit` 的活；本包只给页面与十三件自摆的计算面板。
+一份内置目录是上一层 `toolkit` 的活；本包只给页面与十五件自摆的计算面板。
 工具箱要的是一扇已经开好的窗，不是开窗的活，因此也不 import `shell`。
 
 ## 本层提供
@@ -28,7 +28,9 @@
 | `HexDumpTool` | 一串十六进制摆成「偏移 \| 字节 \| 正文」的老式 dump，每行只抄那几位字节 |
 | `CRCTool` | CRC：六档参数（CRC-8/ARC/CCITT/Modbus/XMODEM/CRC-32）算同一串字节，另给十进制与线上字节序 |
 | `URLTool` | 百分号编码：按一段值与按整串 URL 两档并排，反向严格解、解不开只报前半 |
+| `ColorTool` | 色值：一处输入，一块色样加 Hex/RGB/HSL/CSS/亮度五行读数，只在真带透明时多一行 Alpha |
 | `CaseTool` | 大小写：同一段字并排五份读数（全大、全小、互换、标题、句首），只读不写回 |
+| `AsciiTool` | ASCII：一个码位摊成十进制、十六进制、位串、字形与缩写，附一排控制码方格可直接点选 |
 | `CNAmountTool` | 数字转中文大写：一行票据上的大写金额（元角分、四舍五入），一行逐位大写 |
 
 ## 加一件工具
@@ -50,7 +52,7 @@ groups := []tmaitools.Group{{
 page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOptions{})
 ```
 
-想要一份现成的目录（把这十三件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
+想要一份现成的目录（把这十五件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
 测试一起摆好），取 `toolkit.Builtin(toolkit.Options{T: i18n.T})`，它返回的就是本包的
 `[]Group`——那一份把每句给人看的字都过一遍宿主的 `T`，本包的 `PageWords` 只管页面自己的
 那十来句。
@@ -72,7 +74,7 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
 
 ## 写一件计算件
 
-`panel.go` 那几颗私有件是这十三件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
+`panel.go` 那几颗私有件是这十五件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
 等宽值 + 复制钮）、`wideReadout`（同上一行，但值允许折三行——大写金额、六十四位那串二进制
 与转好的一段文，截断即失效）、`badNote`（那一行「这么写解不出来」）、`cell`（一格方格）、
 `picker`（宿主存值、按钮组要下标的那一排开关）、`paneColumn`（面板自己的竖轴）。
