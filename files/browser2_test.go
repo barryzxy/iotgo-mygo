@@ -60,11 +60,24 @@ func TestFileTagsAndThumbsMove(t *testing.T) {
 	if !moves(tags, 100*time.Millisecond) {
 		t.Error("the tag check does not pop")
 	}
+	// 宿主从别处批量打标（一键全选、从存档恢复）：直接把切片那一格改真，对勾也得跟上来。
+	// 先拿刚点过的 Urgent 对照一下，证明 Checked 找对了人：每枚标签都带同名 Tooltip，
+	// Tester.find 自最上层往下走，指针停在按钮上时命中的是那条提示文字。
+	tags.MoveTo(ui.Point{X: 2, Y: 2})
+	tags.Advance(time.Second)
+	tags.Frame()
+	popped := tags.Checked("Urgent")
+	flags[0] = true
+	tags.Advance(3 * time.Second)
+	tags.Frame()
+	if !popped || !tags.Checked("Invoices") {
+		t.Errorf("宿主写 flags[0]=true 后 Invoices=%v，点过的 Urgent=%v（写前 %v）", tags.Checked("Invoices"), tags.Checked("Urgent"), popped)
+	}
 	zoom, chosen := 1.0, -1
 	thumbs := ui.NewTester(padded(func() { Thumbs("Thumbs", sampleFiles(), &zoom, &chosen, ThumbsOptions{}) }), 500, 400)
 	settles(t, thumbs)
 	before := find(t, thumbs, "a.go")
-	// 宿主直接写 zoom 推不动 1.0 的视图，拖滑块才是用户走的那条路。
+	// 拖滑块推的是信号本身；宿主从别处写 *zoom 得靠桥的轮询那一头才进得来。
 	track := find(t, thumbs, "Zoom")
 	at := ui.Point{X: track.X + track.W*0.9, Y: track.Y + track.H/2}
 	thumbs.Press(at, 0)
@@ -75,5 +88,17 @@ func TestFileTagsAndThumbsMove(t *testing.T) {
 	settles(t, thumbs)
 	if after := find(t, thumbs, "a.go"); after.W <= before.W {
 		t.Errorf("tile did not grow: %v -> %v", before.W, after.W)
+	}
+	// 缩放同理：宿主把 zoom 从别处拨到 1 与 2（存档恢复、按档位的热键），瓦片宽度得成
+	// 比例，而不是停在装配那一轮按当时的值算好了就不再动。
+	zoom = 1
+	settles(t, thumbs)
+	thumbs.Frame()
+	one := find(t, thumbs, "a.go").W
+	zoom = 2
+	settles(t, thumbs)
+	thumbs.Frame()
+	if two := find(t, thumbs, "a.go").W; two < one*2-2 || two > one*2+2 {
+		t.Errorf("宿主写 zoom=2 后瓦片宽 %v, 应是 zoom=1 时 %v 的两倍", two, one)
 	}
 }

@@ -115,6 +115,15 @@ func TestFileSearch(t *testing.T) {
 		t.Errorf("selected %d", selected)
 	}
 	cues(t, before, sound.Select, sound.Select)
+	// 宿主从别处填查询词（粘贴、快捷键、从历史恢复）：命中列表得跟着过滤。桥只有
+	// 写回那一头时 hits memo 听不见这次改动，a.go 仍挂在结果里。
+	kind = ""
+	query = "z"
+	settles(t, tt)
+	tt.Frame()
+	if !tt.HasText("z.txt") || tt.HasText("a.go") {
+		t.Errorf("宿主写 query=%q 后: %q", query, tt.Texts())
+	}
 }
 
 func TestFileSearchNoopFilter(t *testing.T) {
@@ -300,4 +309,12 @@ func TestThumbs(t *testing.T) {
 		t.Errorf("selected %d", selected)
 	}
 	cues(t, before, sound.Tick, sound.Select)
+	// 宿主从别处换选中（键盘走位、从存档恢复）：亮的那格得跟着换。桥只挂
+	// ui.Watch 那一头的写回时，信号听不见，Checked 停在装配那一刻。
+	selected = 0
+	settles(t, tt)
+	tt.Frame()
+	if !tt.Checked("z.txt") || tt.Checked("a.go") {
+		t.Errorf("宿主写 selected=0 后: z.txt=%v a.go=%v", tt.Checked("z.txt"), tt.Checked("a.go"))
+	}
 }

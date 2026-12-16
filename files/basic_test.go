@@ -33,6 +33,18 @@ func TestFileList(t *testing.T) {
 		t.Errorf("selected %d changed %d", selected, changed)
 	}
 	cues(t, before, sound.Select, sound.Select)
+	// 宿主从别处换排序（工具条、从存档恢复）：行序得跟着重排。桥只挂了把信号抄回
+	// 宿主那一头时，信号听不见这次改动，ordered 停在装配那一刻算好的 Size 序。
+	sort = SortName
+	settles(t, tt)
+	tt.Frame()
+	if texts := tt.Texts(); slices.Index(texts, "z.txt") < slices.Index(texts, "a.go") {
+		t.Errorf("宿主写 sort=SortName 后行序 %q", texts)
+	}
+	// 外写是程序改的状态，不算用户改动：OnChange 只该由点击推。
+	if changed != 2 {
+		t.Errorf("宿主换排序不该算成用户改动: changed %d", changed)
+	}
 }
 
 func TestFileGrid(t *testing.T) {
@@ -40,7 +52,7 @@ func TestFileGrid(t *testing.T) {
 	selected := 0
 	tt := ui.NewTester(padded(func() { FileGrid("Grid", list, &selected, FileGridOptions{}) }), 500, 300)
 	settles(t, tt)
-	// 选中要经点击：宿主写 selected 在 1.0 里推不动视图，画面上看不出变化。
+	// 点一下要看得见的变化：底色与描边绑的是镜像信号的取值函数。
 	beforeImage := bytes.Clone(tt.Image().Pix)
 	before := baseline()
 	click(t, tt, "a.go")
@@ -49,6 +61,14 @@ func TestFileGrid(t *testing.T) {
 		t.Errorf("selected %d, selection has no visible change", selected)
 	}
 	cues(t, before, sound.Select)
+	// 宿主从别处改选中（键盘走位、从存档恢复）：亮的那格得跟着换。原先这里写着
+	// 「宿主写 selected 推不动视图」，正是这座桥少了轮询那一头的自供。
+	selected = 0
+	settles(t, tt)
+	tt.Frame()
+	if !tt.Checked("z.txt") || tt.Checked("a.go") {
+		t.Errorf("宿主写 selected=0 后: z.txt=%v a.go=%v", tt.Checked("z.txt"), tt.Checked("a.go"))
+	}
 }
 
 func TestFileIcon(t *testing.T) {
@@ -118,6 +138,14 @@ func TestUploadList(t *testing.T) {
 		t.Errorf("empty uploads %v texts %q", uploads, tt.Texts())
 	}
 	cues(t, before, sound.Close)
+	// 宿主从别处加一项（后台任务排队、断点续传恢复）：行与卡头的平均完成度都得跟着
+	// 出来。切片换的是底层数组，桥不轮询宿主那一头就看不见，空态一直挂着「No uploads」。
+	uploads = append(uploads, UploadItem{Name: "c.md", Size: 3000, Progress: 0.5})
+	settles(t, tt)
+	tt.Frame()
+	if !tt.HasText("c.md") || !tt.HasText("50%") || tt.HasText("No uploads") {
+		t.Errorf("宿主 append 一项后: %q", tt.Texts())
+	}
 
 	// 已完成的一项自己不给取消键，只有宿主能把它移走：完成态另挂一棵看。
 	done := []UploadItem{{Name: "c.md", Size: 10, Progress: 1}}

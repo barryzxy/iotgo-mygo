@@ -35,17 +35,16 @@ func def(s *string, d string) {
 // ptrValue 把宿主的 *T 镜像成一根信号，绑上去的控件因此保持反应。信号归件自己
 // 持有，宿主指针只是它的一个视图——1.0 要的就是这个：控件读信号，不读普通地址。
 //
-// 本包的件多为「宿主给一个指针，界面跟着它变」，而 1.0 的视图体只跑一轮：直接读
-// *ptr 只会被读一次，之后再变也不会重画。镜像成信号后，属性绑的是信号，写入信号
-// 才会推动界面，同时把新值回灌宿主，让调用方仍能在回调之外看到自己的状态。
-// 可比较的类型走这条；切片要另配判等，见 ptrIntSlice 那些。
+// 桥得是双向的：排序从工具条另一头拨过来、选中项从存档里恢复、缩放跟着快捷键换档，
+// 这些都不会重装已经装配好的那一格；少了轮询那一头，行序、高亮与瓦片宽度就一直停在
+// 装配那一刻，这正是本包原先的病。轮询与写回本是一套固定搭配，在包里各抄一遍就会
+// 抄出不带轮询的那半，所以桥收在 kit.MirrorPtr，与 overlay.hostValue 同一写法；
+// 本包只留下带包名的那句 panic。可比较的类型走这条；切片要另配判等，见 ptrSlice。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("files: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString 把宿主的 *string 镜像成一根信号。
@@ -64,9 +63,10 @@ func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float6
 // 判等；宿主换掉底层数组（append、slices.Delete）因此算一次变更，穿过旧数组就地
 // 改不算——这正是下面那些件先克隆再 Set 的理由。
 //
-// 与 input/choice 里的 ptr* 同一用意，只是这里的多是「选中项集合」：宿主直接
-// (*sel)[i] = j 就地改数组，信号看不见，所以件一律先克隆再 Set，回灌时整个换掉
-// 宿主指针指向的切片。判等用 slices.Equal，让「填了个一样的值」不再白重画一轮。
+// 轮询那一头不能省：上传队列由后台 goroutine 往里 append，路径栏由宿主整段换掉，
+// 这些都不重装已经画好的那一棵。轮询与回灌都用 slices.Equal，所以「宿主重填了一个
+// 一样的列表」既不会白重画一轮，也不会反过来把信号里的值再灌一遍。这座桥交不给
+// kit.MirrorPtr，那里的泛型约束是 comparable，切片进不去；轮询本体仍是 kit.EveryTick。
 func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	if ptr == nil {
 		panic("files: nil " + what + " state")
@@ -74,6 +74,7 @@ func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	// 判等要写成闭包：slices.Equal 还带着「任何切片元素类型」那一层泛型，直接传函数值
 	// 时 Go 推不出接收的是 []T，包一层就把类型钉死了。
 	sig := ui.NewSignalFunc(slices.Clone(*ptr), func(a, b []T) bool { return slices.Equal(a, b) })
+	kit.EveryTick(func() { sig.Set(slices.Clone(*ptr)) })
 	// 回灌也要按元素比：ui.Watch 只收可比较的类型，切片走 WatchFunc。
 	ui.WatchFunc(sig.Get, func(v, _ []T) { *ptr = slices.Clone(v) }, func(a, b []T) bool { return slices.Equal(a, b) })
 	return sig
