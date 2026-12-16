@@ -156,13 +156,23 @@ func (b *Book) noteFlush(id string) bool {
 	return true
 }
 
-// noteAutosave 每帧调用一次：认「还在打字」与「停下了」，停下满 debounce 就落盘。
+// noteAutosave 两步一起走：先记下「谁还在写」，再看谁已经停下满 debounce 该落盘。
 //
-// 为什么不用 time.Timer：这一档要在帧的时钟上说话——测试里推帧就该看见它存了，而
-// 挂一个墙上的定时器会让界面测试取决于跑它的时间。编辑器光标本身就一直在要帧，所以
-// 在编辑与双栏那两态里它自然走到；只预览那一态没有可存的东西（切走时已经 flush 过）。
+// 这一条如今只是兜底：rev 变化时跑一次，接住那些没有编辑器可跟踪的改动（改标签、把接回的
+// 正文并进 buffer、别的窗口动了同一篇）。手正在敲的那一篇由 followText 直接接——见下。
 func (b *Book) noteAutosave(now time.Time) {
-	for id, d := range b.noteDrafts {
+	b.noteMarkTyping(now)
+	b.noteSaveIdle(now)
+}
+
+// noteMarkTyping 只更新基线：哪一篇的版本号或标题动了，就把「最后一次有人在写」记成 now。
+//
+// 为什么与落盘拆开：noteDebounce 量的是「停下多久」，而基线必须由改动的那一刻写下。以前这两
+// 件在同一趟里做，而那趟只在 rev 变化时跑——1.0 的视图只装配一轮，打字既不推 rev 也不再每帧
+// 重画正文（旧注释说的「编辑器光标本身就一直在要帧」不再成立），于是一直写下去基线根本没人记，
+// 自动保存形同不存在：写满一整篇而盘上还是空的那一版。
+func (b *Book) noteMarkTyping(now time.Time) {
+	for _, d := range b.noteDrafts {
 		if d.state == nil || d.state.Buffer == nil {
 			continue
 		}
@@ -170,6 +180,19 @@ func (b *Book) noteAutosave(now time.Time) {
 		v := d.state.Buffer.Version()
 		if v != d.seen || d.title != d.seenTitle {
 			d.seen, d.seenTitle, d.changed = v, d.title, now
+		}
+	}
+}
+
+// noteSaveIdle 到点检查：停下满 noteDebounce 的那一篇落盘。真存了东西就推一格——状态栏那句
+// 「还没存 / 几点存的」、左边的树与反向链接都读的是库里那一版，不推就各自停在旧话。
+//
+// 存不进去（只读的盘、写坏的库）时不再自己重排定时器：那一条路会变成每 300ms 重试一次写盘，
+// 而失败通常不会因为重试消失。那一版先留在 .drafts/ 里，下一次手势走 rev 时再试。
+func (b *Book) noteSaveIdle(now time.Time) {
+	flushed := false
+	for id, d := range b.noteDrafts {
+		if d.state == nil || d.state.Buffer == nil {
 			continue
 		}
 		if d.changed.IsZero() || now.Sub(d.changed) < noteDebounce {
@@ -180,11 +203,15 @@ func (b *Book) noteAutosave(now time.Time) {
 			continue
 		}
 		b.noteFlush(id)
+		flushed = true
 		if b.noteDraftDirty(id) {
 			// flush 没把它存进库（写盘失败、或那一支是只读的）：把这一版留在 .drafts/ 里。
 			// 与自动保存同一个节拍，不再加一个定时器——这一趟本来就在帧的时钟上跑。
 			b.noteKeepDraft(id, now)
 		}
+	}
+	if flushed {
+		b.redraw()
 	}
 }
 

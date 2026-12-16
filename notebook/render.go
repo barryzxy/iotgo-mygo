@@ -159,9 +159,72 @@ func (nw *Window) viewBodyChanged() {
 
 // ---------------------------------------------------------------- 正文那一格的画法
 
-// applyView 把 settings 里那一挡「怎么看」写给编辑器，顺手挂上块手柄、斜杠菜单与就地
-// 显示的双链。它在每一帧画正文之前走一次（而不是在事件里）：那几样都是「编辑器当前的
-// 样子」，而窗口大小、主题、三态任何一样动了都得重给一遍。
+// noteTextSeen 是「编辑器那一格」的可比较快照：正文版本与光标所在那一行。打字、走键盘、
+// 输入法提交都会动它，静止时一格也不动——挂它的那一块因此不空转。
+//
+// 为什么要自己拼一个数而不是直接挂 rev：编辑器把那些变化报在它自己那一格信号上，而宿主那一格
+// （rev）只在手势上推。两笔都得当 key：只跟版本的话，方向键挪光标时「当前是哪一节」就会停在旧那条。
+type noteTextSeen struct {
+	version uint64
+	line    int
+}
+
+// noteTextNow 读那一格。两笔读数都是跟踪的（State.Version 与 CursorPos 订阅的是编辑器那一格
+// 「文本 + 选区 + 输入法」的信号），所以只能在 DynamicOn 的取值函数或 Effect 体里调，挪到装配
+// 那一趟去读就会被开发模式报成 untracked。
+func noteTextNow(d *noteDraft) noteTextSeen {
+	if d == nil || d.state == nil || d.state.Buffer == nil {
+		return noteTextSeen{}
+	}
+	return noteTextSeen{version: d.state.Version(), line: d.state.CursorPos().Line}
+}
+
+// refreshText 重算「随正文漂移的那几样」：块切分是它们的根——行号槽上的手柄、标题字号、专注
+// 那一块与就地显示的双链都从 nw.blocks 出发，所以五样一起重算，不给哪一样留一份过期行号。
+//
+// 成本：一次全文分行加一遍 [[…]] 扫描。后者自己按版本号缓存（见 noteWikiReplacements），而
+// 前者正是内核建议的节奏——LineBackgrounds 与行样式都说的是「Buffer 版本变了再重算」，不是每帧。
+// 标题那一行的字号设回同一个值不花钱（只有样式真变了的那几行才重新排版）。
+func (nw *Window) refreshText(st *editor.State) {
+	if st == nil || st.Buffer == nil {
+		return
+	}
+	body := st.Buffer.String()
+	nw.blocks = notes.Blocks(body)
+	nw.blockHandles(st, nw.blocks)
+	nw.noteHeadingStyles(st)
+	nw.noteFocusBlock(st)
+	nw.noteWikiReplacements(st, body)
+}
+
+// followText 是「编辑器这一格又动了」这一声的落点：把上面那几样重算，再把自动保存的节拍排上。
+//
+// 为什么必须挂 Effect 而不是留在装配那一趟：1.0 的视图只装配一轮，而打字不推 rev——挂在装配里的
+// 那几样只能等下一次手势（切三态、点标题、开弹窗）才重算一遍。「刚打的 # 没变大」「底栏字数停在
+// 旧那一版」「写了半天一次也没落盘」与已经修掉的大纲不更新，说的是同一条缺口的几张面孔。
+//
+// 落盘那一个定时器交给 ui.OnCleanup：Effect 再跑之前先把它收掉，于是 noteDebounce 始终从最后一次
+// 改动算起（而不是第一次敲键），窗口关了也不会留下一个没人应答的定时器。只预览那一态直接不挂：
+// 编辑器根本没画出来，applyView 已经把那几样清干净，而那一案也没有可存的改动。
+func (nw *Window) followText(d *noteDraft) {
+	if d == nil || d.state == nil || d.state.Buffer == nil || nw.view.Mode == noteModePreview {
+		return
+	}
+	st := d.state
+	a := nw.a
+	ui.Effect(func() {
+		c := ui.Current()
+		// 这一读把编辑器那一格信号订阅上：不接返回值也要读，重算要的正是「现在这一版」。
+		noteTextNow(d)
+		nw.refreshText(st)
+		a.noteMarkTyping(c.Now())
+		ui.OnCleanup(c.After(noteDebounce, func() { a.noteSaveIdle(c.Now()) }))
+	})
+}
+
+// applyView 把 settings 里那一挡「怎么看」写给编辑器，挂上斜杠菜单与块菜单的入口。
+// 它在每一轮装配正文之前走一次（而不是在事件里）：那几样都是「编辑器当前的样子」，而窗口大小、
+// 主题、三态任何一样动了都得重给一遍。随正文漂移的那五样不在这里——它们跟着编辑走（followText）。
 func (nw *Window) applyView(d *noteDraft) {
 	v := nw.view
 	// 没选中任何一篇就没有草稿（noteDraftOf 对空 ID 返回 nil），而那一列块也就没东西可指：
@@ -196,9 +259,6 @@ func (nw *Window) applyView(d *noteDraft) {
 		nw.blocks = nil
 		return
 	}
-	body := st.Buffer.String()
-	nw.blocks = notes.Blocks(body)
-	nw.blockHandles(st, nw.blocks)
 	st.OnCompletion = func(req editor.CompletionRequest) { nw.noteSlashAsk(st, req) }
 	st.RenderCompletions = nw.noteRenderCompletions
 	// 那一下「/」得自己记下：内核不为它请求补全（见 note_slash.go 开头）。这里只记一句话，
@@ -227,9 +287,6 @@ func (nw *Window) applyView(d *noteDraft) {
 		nw.slashAsk = false
 		nw.noteSlashTyped(st)
 	}
-	nw.noteHeadingStyles(st)
-	nw.noteFocusBlock(st)
-	nw.noteWikiReplacements(st, body)
 	if nw.jumpLine >= 0 {
 		// 搜索那一排里点的「第 N 行」：切到编辑态之后编辑器才画得出来，所以跳行落在这一帧。
 		line := min(nw.jumpLine, max(0, st.Buffer.LineCount()-1))

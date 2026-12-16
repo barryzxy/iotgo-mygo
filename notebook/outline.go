@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/barryzxy/iotgo-mygo/typography"
@@ -40,12 +41,11 @@ func noteOutlineIsAncestor(path, chain string) bool {
 	return chain != "" && path != chain && strings.HasPrefix(chain, path+"/")
 }
 
-// outline 是正文右边那一列标题，形状是一棵树：每一节按它的级别缩进，底下压着更深一节的
-// 带一枚三角，点三角收拢那一节的子树，点标题跳过去。宽度定死（与树同一理由：它是这一篇的
-// 索引，不是另一篇正文），整列可滚——几十个标题的长文不然就把正文顶出窗口。
+// outline 是正文右边那一列标题。它挂在自己那一格 key（noteTextSeen，见 render.go）上重装，不跟着
+// 正文那一块等 rev：1.0 的视图只装配一轮，而人打字只动编辑器的 buffer——把这一列留在 rev 那一块里，
+// 刚写下的「# 一级 / ## 二级」就要切一次三态（切三态才推 rev）才出现在列上。挂上版本之后重装只
+// 发生在这 180 DIP 宽的一列里，正文那一半（编辑器自己的脸、焦点、滚动）一步也不动。
 func (nw *Window) outline(d *noteDraft) {
-	a := nw.a
-	p := nw.ink()
 	if nw.outlineFor != nw.view.Selected {
 		// 换了一篇先清账：上一版的 Path 压在这一篇的某一行上，那几节就会看起来凭空少了。
 		// 这一笔放在「这一篇能不能画大纲」之前：绕去一篇没有草稿的笔记再回来，早退那一趟
@@ -57,6 +57,20 @@ func (nw *Window) outline(d *noteDraft) {
 	if !nw.view.outline() || d == nil || d.state == nil || d.state.Buffer == nil {
 		return
 	}
+	// kit.Hold 那一层照旧要：弹层开着时（斜杠菜单也在内）不拆这一列，等层收了 key 自己补一跳。
+	// 光标行从 key 里接过来用，不在重装的这一趟里再读一次 State：那是个要跟踪的读数。
+	ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(d) }), func(seen noteTextSeen) {
+		nw.outlineColumn(d, seen.line)
+	})
+}
+
+// outlineColumn 是那一列的脸，形状是一棵树：每一节按它的级别缩进，底下压着更深一节的带一枚
+// 三角，点三角收拢那一节的子树，点标题跳过去。宽度定死（与树同一理由：它是这一篇的索引，
+// 不是另一篇正文），整列可滚——几十个标题的长文不然就把正文顶出窗口。抽出来只为了上面那一格
+// key 能把重装圈在这一列里。
+func (nw *Window) outlineColumn(d *noteDraft, cursorLine int) {
+	a := nw.a
+	p := nw.ink()
 	all := notes.OutlineTree(notes.Outline(d.state.Buffer.String()))
 	items := notes.CollapseOutline(all, nw.outlineCollapsed)
 	ui.Column().Key("note-outline").Style(style.Overflow(style.Clip), style.Radius(4), style.BorderColor(p.hairline), style.BorderWidth(1), style.MinHeight(0), style.Height(style.Fill), style.NoShrink(true), style.Width(noteOutlineWidth)).Children(func() {
@@ -68,9 +82,9 @@ func (nw *Window) outline(d *noteDraft) {
 				Size: 11}).Style(style.Padding(0, 8), style.Shrink(0))
 			return
 		}
-		// 高亮哪一条由 noteOutlineCurrent 说：编辑那一态跟光标走（点完光标就落在标题行，
-		// 于是点中的那一条亮），纯阅读那一态没有光标可读，只能认最后点中的那一条。
-		cur := noteOutlineCurrent(items, nw.view.Mode, d.state.CursorPos().Line, nw.outlineChosen)
+		// 高亮哪一条由 noteOutlineCurrent 说：编辑那一态跟光标走（重装这一列的正是那一行），
+		// 纯阅读那一态没有光标可读，只能认最后点中的那一条。
+		cur := noteOutlineCurrent(items, nw.view.Mode, cursorLine, nw.outlineChosen)
 		// 当前那一节的整条 Path：祖先那几行要比同列其他行亮一点点，好让「我现在在哪一节」
 		// 连同它属于谁一起看出来。链本身仍只有一行加粗带底色，不跟着一起亮。
 		var chain string
@@ -78,7 +92,7 @@ func (nw *Window) outline(d *noteDraft) {
 			chain = items[cur].Path
 		}
 		// ScrollArea 的内容只能走第三个参数（闭包），链式 .Children 只会填进它返回的外层 Box。
-		// State 由 app 按 key 存：这一页跟 rev 一起重装配，位置留在格子自己身上就会
+		// State 由 app 按 key 存：这一列每打一个字就重装一次，位置留在格子自己身上就会
 		// 被每次重建忘掉，大纲滚到下半截的人半秒后又回到开头。
 		layout.ScrollArea(layout.ScrollAreaOptions{State: nw.a.innerScrollState("note-outline")}, func() {
 			ui.Column().Key("note-outline-rows").Style(style.Padding(2, 4), style.Gap(1)).Children(func() {

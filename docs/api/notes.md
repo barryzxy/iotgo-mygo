@@ -38,7 +38,7 @@ BlockSpan 返回那一块的字节区间，end 不含行尾换行。给 editor �
 
 ### `Blocks(body string) []Block`
 
-Blocks 把正文切成顶层块。围栏没闭合时那一路跑到正文末尾——半截的 ``` 是正在写代码
+Blocks 把正文切成顶层块：空行断开，标题行也断开且只占自己那一行。围栏没闭合时那一路跑到
 
 ### `BrokenLinks(l Library; idx LinkIndex) []BrokenLink`
 

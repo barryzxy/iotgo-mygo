@@ -200,6 +200,8 @@ func (nw *Window) noteBody(d *noteDraft) {
 		d = fresh
 		nw.applyView(d)
 	}
+	// 把「编辑器又动了」这一声接上：块与它们的派生、与自动保存的节拍，都靠这一趟 Effect 跟随。
+	nw.followText(d)
 	// OnTask/OnLink 每次画都接一遍：回调拿的是「此刻选中的那一篇」，而指针是窗口
 	// 这一份 md，重复赋同一个函数没有代价。
 	nw.md.OnTask = nw.noteTaskToggle
@@ -247,8 +249,12 @@ func (nw *Window) noteBody(d *noteDraft) {
 				nw.outline(d)
 			})
 			ui.Row().Style(style.NoShrink(true), style.Overflow(style.Clip), style.Align(style.Center), style.Gap(6)).Children(func() {
-				nw.noteStatus()
-				nw.linkCount()
+				// 那两句说的都是整篇正文（几行几字、几条断链），而打字不推 rev：留在装配那一趟
+				// 里就会停在「还没打这几个字」的那一版。挂上编辑器那一格，改一版说一句。
+				ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(d) }), func(noteTextSeen) {
+					nw.noteStatus()
+					nw.linkCount()
+				})
 			})
 		})
 }

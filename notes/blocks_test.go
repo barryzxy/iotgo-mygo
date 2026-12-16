@@ -450,6 +450,8 @@ func TestDeleteBlockTakesItsBlankLine(t *testing.T) {
 	}
 }
 
+// 标题自成一块见 heading_block_test.go：那一条守的是切块与列大纲共用同一个判据。
+
 func kindsOf(blocks []Block) []BlockKind {
 	out := make([]BlockKind, len(blocks))
 	for i, b := range blocks {

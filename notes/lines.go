@@ -131,6 +131,13 @@ func headingLevel(trimmed string) (int, bool) {
 	return n, true
 }
 
+// isHeadingLine 认整行（含缩进）是不是一行 ATX 标题。切块与列大纲都走它，两边对
+// 「什么算标题」必须给同一个答案，否则大纲列得出、块却把它并进上一段。
+func isHeadingLine(line string) bool {
+	_, ok := headingLevel(strings.TrimSpace(line))
+	return ok
+}
+
 func headingPrefixLen(line string) int {
 	indent := quoteIndent(line)
 	if indent < 0 {

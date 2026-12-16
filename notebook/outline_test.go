@@ -6,7 +6,68 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/editor"
 )
+
+// 在编辑器里写下一行标题，大纲得当场把它列出来。以前大纲与正文同挂在推 rev 的那一块里，
+// 而打字只动编辑器的 buffer、没人推那一格，于是新写的「一级/二级目录」要切一次三态
+// （切三态会推 rev）才出现在列上。
+func TestNoteOutlineListsAHeadingTypedNow(t *testing.T) {
+	now := time.Now()
+	a := newTestApp(t)
+	lib, one := notes.NewNote(notes.Library{Version: notes.Version}, "", now)
+	lib = notes.SetTitle(lib, one.ID, "边写边看大纲", now)
+	lib = noteTestBody(lib, one.ID, "# 第一题\n\n正文\n")
+	openNoteStore(t, a, lib)
+
+	nw := newNoteWindow(a, View{Selected: one.ID})
+	tt := ui.NewTester(nw.notesView, 900, 600)
+	tt.Frame()
+
+	d := a.noteDrafts[one.ID]
+	if d == nil {
+		t.Fatal("the note has no draft to type in")
+	}
+	// 像人那样写在末尾：光标得先送过去，Type 打的是光标处。
+	d.state.GoTo(editor.Pos{Line: 3, Col: 0})
+	tt.Frame()
+	tt.Type("\n## 第二题")
+	tt.Frame()
+	if _, ok := outlineRowInfo(tt, "第二题"); !ok {
+		t.Errorf("a heading typed into the text is missing from the outline; buffer %q", d.state.Buffer.String())
+	}
+}
+
+// 高亮说「编辑那一态跟光标走」，那就得真的跟：用方向键把光标移到下一节那一行，亮的那条
+// 要跟着换。以前只有推 rev 的手势（点大纲、切三态）才重装这一列，键盘走光标时列停在旧的那条。
+func TestNoteOutlineLightsTheRowTheCaretReaches(t *testing.T) {
+	now := time.Now()
+	a := newTestApp(t)
+	lib, one := notes.NewNote(notes.Library{Version: notes.Version}, "", now)
+	lib = notes.SetTitle(lib, one.ID, "用好几个标题的一篇", now)
+	lib = noteTestBody(lib, one.ID, "# 第一题\n\n## 第二题\n\n正文\n")
+	openNoteStore(t, a, lib)
+
+	nw := newNoteWindow(a, View{Selected: one.ID})
+	tt := ui.NewTester(nw.notesView, 900, 600)
+	tt.Frame()
+
+	d := a.noteDrafts[one.ID]
+	if !outlineChecked(tt, "第一题") {
+		t.Fatal("光标在一级标题那一行，那一条却没亮")
+	}
+	// 两下向下键把光标从一级标题送到「## 第二题」那一行（中间隔一个空行）。
+	tt.Key(0, ui.KeyDown)
+	tt.Frame()
+	tt.Key(0, ui.KeyDown)
+	tt.Frame()
+	if got := d.state.CursorPos().Line; got != 2 {
+		t.Fatalf("光标停在第 %d 行，没到二级标题那一行，下面那句断言就是在测另一件事", got)
+	}
+	if !outlineChecked(tt, "第二题") {
+		t.Error("光标走到二级标题那一行，亮着的还是上一条")
+	}
+}
 
 // 大纲那一行按下要把光标送到那一个标题那一行。只算行号不够：得真的让编辑器动起来，否则
 // 那一列只是一张看着爽的目录。

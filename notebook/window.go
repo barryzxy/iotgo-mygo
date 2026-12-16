@@ -153,7 +153,7 @@ type Window struct {
 	// linksGen 是上一回挂替身时那一本索引的第几版（app.noteGen）。只比版本号会漏掉
 	// 「字没动而库动了」那一次：别人新建了 [[某篇]] 链的那一篇，替身得从「断」变色成「通」。
 	linksGen uint64
-	// blocks 是这一帧切出来的那些块（applyView 里算一次，块手柄与专注模式都读它）。它
+	// blocks 是这一帧切出来的那些块（refreshText 里算一次，块手柄与专注模式都读它）。它
 	// 不跨帧：正文变了那些行号就是错的，而错一帧比留一份会过期的缓存便宜。
 	blocks []notes.Block
 }

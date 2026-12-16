@@ -322,15 +322,15 @@ func (nw *Window) noteInsertSkeleton(st *editor.State, one noteInsert) bool {
 	return true
 }
 
-// afterFormatEdit 是这三步共用的收尾：正文已经变了，就把块、大纲与双链替身都重算一遍，
-// 而不是等下一帧——下一帧之前那一排按钮的高亮、「标题」那颗的名字都还是上一版的，
-// 人刚按下就看到一个旧名字，那比慢一帧更像坏了。
+// afterFormatEdit 是这三步共用的收尾：正文已经变了，就把随正文漂移的那几样（块、标题字号、
+// 专注那一块、双链替身）当场重算一遍，而不是等下一帧——下一帧之前那一排按钮的高亮、「标题」
+// 那颗的名字都还是上一版的，人刚按下就看到一个旧名字，那比慢一帧更像坏了。
+//
+// 它们如今本来就会跟着编辑走（followText），这里保留是因为事件那一趟不等帧：菜单还开着，
+// 而重算只花一次全文分行的钱。
 func (nw *Window) afterFormatEdit(st *editor.State) {
 	a := nw.a
-	nw.blocks = notes.Blocks(st.Buffer.String())
-	nw.noteHeadingStyles(st)
-	nw.noteFocusBlock(st)
-	nw.noteWikiReplacements(st, st.Buffer.String())
+	nw.refreshText(st)
 	a.noteReindex()
 	nw.a.redraw()
 }

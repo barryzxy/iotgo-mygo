@@ -1502,7 +1502,7 @@ var comps = []comp{
 	{"notes", "Backlinks", "l Library; id string", "Backlinks 扫全库，列出引用了 id 那一篇的那些篇。", notes.Backlinks},
 	{"notes", "BlockAt", "blocks []Block; line int", "BlockAt 找包含第 line 行的那一块。找不到（空行上）返回 false：手柄该不出，而不是", notes.BlockAt},
 	{"notes", "BlockSpan", "body string; b Block", "BlockSpan 返回那一块的字节区间，end 不含行尾换行。给 editor 的 Select：块菜单里", notes.BlockSpan},
-	{"notes", "Blocks", "body string", "Blocks 把正文切成顶层块。围栏没闭合时那一路跑到正文末尾——半截的 ``` 是正在写代码", notes.Blocks},
+	{"notes", "Blocks", "body string", "Blocks 把正文切成顶层块：空行断开，标题行也断开且只占自己那一行。围栏没闭合时那一路跑到", notes.Blocks},
 	{"notes", "BrokenLinks", "l Library; idx LinkIndex", "BrokenLinks 列出全库所有解析不到目标的引用（含歧义的那些：多个同名同样算「不知道", notes.BrokenLinks},
 	{"notes", "BuildLinks", "l Library", "BuildLinks 从库里现算索引。每次 Load 与每次写正文之后重建一遍——几千篇也就几毫秒，", notes.BuildLinks},
 	{"notes", "CanConvert", "kind BlockKind", "CanConvert 说这一种能不能被「变成」。表格与分隔线只能新插入，不能从一段文字变出来：", notes.CanConvert},
