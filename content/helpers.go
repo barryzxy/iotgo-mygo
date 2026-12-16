@@ -34,32 +34,15 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// watchBack reads the host's field on the frames right after assembly,
-// storing what it finds in sig: a 1.0 view is made once, so a field
-// the app wrote around the making still reaches every binding. The loop
-// stops the first time a frame finds nothing new: holding one open just to
-// look for writes nobody announced would never let the window idle.
-func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
-	ui.OnFrame(func(ui.Frame) bool {
-		v := read()
-		if same(sig.Peek(), v) {
-			return false
-		}
-		sig.Set(v)
-		return true
-	})
-}
-
 // ptrValue 把宿主的 *T 镜像进信号，信号一动就写回宿主：组件管点击，宿主管字段。
-// 应用自己写进字段的那一份由 watchBack 读回来，赶在首帧落定之前。
+// 宿主自己写进字段的那一份也要逐帧读回来——1.0 的视图只装配一次，同步到达、
+// 从别的页面改过的字段没有第二条路够得着已经摆好的那一行。轮询与写回都在
+// kit.MirrorPtr 里，本包只留 nil 检查与那句带包名的 panic。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("content: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString 把宿主的 *string 镜像进信号，给输入框和下拉用。

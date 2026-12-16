@@ -301,6 +301,23 @@ func TestErrorsGroups(t *testing.T) {
 	})
 }
 
+// 宿主自己选了另一组错误：勾选与高亮跟着换，不必把列表重画一轮。
+func TestErrorsFollowsHost(t *testing.T) {
+	groups := []ErrorGroup{{ID: "a", Type: "TypeError", Message: "x", Count: 1, Users: 1},
+		{ID: "b", Type: "RangeError", Message: "y", Count: 2, Users: 2}}
+	selected := "a"
+	tt := ui.NewTester(padded(func() { Errors(groups, &selected, ErrorsOptions{}) }), 520, 300)
+	settles(t, tt)
+	if !tt.Checked("TypeError: x") || tt.Checked("RangeError: y") {
+		t.Fatalf("起手勾选就不对: a=%v b=%v", tt.Checked("TypeError: x"), tt.Checked("RangeError: y"))
+	}
+	selected = "b"
+	settles(t, tt)
+	if tt.Checked("TypeError: x") || !tt.Checked("RangeError: y") {
+		t.Errorf("宿主写 selected=b 后 a=%v b=%v", tt.Checked("TypeError: x"), tt.Checked("RangeError: y"))
+	}
+}
+
 func TestInspectorProps(t *testing.T) {
 	tree := Node{ID: "app", Tag: "App", Children: []Node{{ID: "btn", Tag: "Button", Props: []Attr{{Key: "label", Value: `"Pay"`}}}, {ID: "box", Tag: "Box"}}}
 	selected := ""

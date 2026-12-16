@@ -96,6 +96,21 @@ func TestBillingSwitchRolls(t *testing.T) {
 	panics(t, "at least 0.01", func() { y := false; BillingSwitch(0, 10, &y, BillingSwitchOptions{}) })
 }
 
+// 宿主自己切到年付（比如从别处恢复了偏好）：价目与那句按年结算的话都得换。
+func TestBillingSwitchFollowsHost(t *testing.T) {
+	yearly := false
+	tt := ui.NewTester(padded(func() { BillingSwitch(24.0, 228.0, &yearly, BillingSwitchOptions{}) }), 420, 300)
+	settles(t, tt)
+	if !exact(tt, "$24") || exact(tt, "$228 billed yearly") {
+		t.Fatalf("月付起手就不对: %q", tt.Texts())
+	}
+	yearly = true
+	settles(t, tt)
+	if !exact(tt, "$19") || !exact(tt, "$228 billed yearly") {
+		t.Errorf("宿主写 yearly=true 后 texts %q", tt.Texts())
+	}
+}
+
 func TestPlanCompareMatrix(t *testing.T) {
 	plans := []string{"Starter", "Studio", "Collective", "Guild", "Campus", "Network"}
 	row := CompareRow{Feature: "Kilns", Cells: []Cell{{Text: "1"}, {Text: "3"}, {Included: true}, {}, {Text: "9"}, {Text: "Unlimited"}}}
@@ -139,6 +154,22 @@ func TestFAQOneOpen(t *testing.T) {
 		t.Errorf("close: %q", open)
 	}
 	panics(t, "needs an answer", func() { o := ""; FAQ([]QA{{"Q", ""}}, &o, FAQOptions{}) })
+}
+
+// 宿主自己打开了另一问（比如从链接里带了个锚点）：那一答现出来，原先那行收起。
+func TestFAQFollowsHost(t *testing.T) {
+	items := []QA{{"Can members book?", "Yes, they can."}, {"Any fees?", "None at all."}}
+	open := "Can members book?"
+	tt := ui.NewTester(padded(func() { FAQ(items, &open, FAQOptions{}) }), 480, 500)
+	settles(t, tt)
+	if !exact(tt, "Yes, they can.") || exact(tt, "None at all.") {
+		t.Fatalf("起手展开就不对: %q", tt.Texts())
+	}
+	open = "Any fees?"
+	settles(t, tt)
+	if exact(tt, "Yes, they can.") || !exact(tt, "None at all.") {
+		t.Errorf("宿主写 open=Any fees? 后 texts %q", tt.Texts())
+	}
 }
 
 func TestCTAAction(t *testing.T) {

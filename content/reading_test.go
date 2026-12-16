@@ -68,6 +68,36 @@ func TestWasHelpfulVotes(t *testing.T) {
 	panics(t, "known vote", func() { v := Helpful(7); WasHelpful(&v, WasHelpfulOptions{}) })
 }
 
+// 宿主自己换了当前页：邻居名要跟着换，而不是停在装配那一刻读下的下标。
+func TestPrevNextFollowsHost(t *testing.T) {
+	pages, current := []string{"Quickstart", "Studio setup", "Book a kiln", "Firing"}, 1
+	tt := ui.NewTester(within(480, func() { PrevNext(pages, &current, PrevNextOptions{}) }), 480, 300)
+	settles(t, tt)
+	if !exact(tt, "Quickstart") || !exact(tt, "Book a kiln") {
+		t.Fatalf("起手的邻居名就不对: %q", tt.Texts())
+	}
+	current = 2
+	settles(t, tt)
+	if !exact(tt, "Studio setup") || !exact(tt, "Firing") || exact(tt, "Quickstart") {
+		t.Errorf("宿主写 current=2 后 texts %q", tt.Texts())
+	}
+}
+
+// 宿主记着别处投过的一票：那颗按钮的勾选与致谢那行都得现出来。
+func TestWasHelpfulFollowsHost(t *testing.T) {
+	vote := Unrated
+	tt := ui.NewTester(padded(func() { WasHelpful(&vote, WasHelpfulOptions{}) }), 480, 300)
+	settles(t, tt)
+	if tt.Checked("Yes") || exact(tt, "Thanks for the feedback.") {
+		t.Fatalf("没投过就已经亮着: checked %v texts %q", tt.Checked("Yes"), tt.Texts())
+	}
+	vote = Helped
+	settles(t, tt)
+	if !tt.Checked("Yes") || !exact(tt, "Thanks for the feedback.") {
+		t.Errorf("宿主写 vote=Helped 后 Yes=%v texts %q", tt.Checked("Yes"), tt.Texts())
+	}
+}
+
 func TestDocCrumbsAndEmbed(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
 		DocCrumbs([]string{"Docs", "API", "Webhooks"})

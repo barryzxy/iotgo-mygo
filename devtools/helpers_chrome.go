@@ -115,32 +115,16 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// watchBack 在装配之后的那几帧里读宿主的字段，
-// 把读到的存进 sig：1.0 的视图只装配一次，所以应用
-// 在装配前后写进字段的那一份仍要够得着每个绑定。这个循环
-// 在某一帧发现没有新东西时就停下：只为盯住没人打招呼
-// 的写入而一直开着它，窗口就永远闲不下来。
-func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
-	ui.OnFrame(func(ui.Frame) bool {
-		v := read()
-		if same(sig.Peek(), v) {
-			return false
-		}
-		sig.Set(v)
-		return true
-	})
-}
-
 // ptrValue 把宿主的 *T 镜像进信号，信号一动就写回宿主：
-// 组件管点击，宿主管字段。
+// 组件管点击，宿主管字段。宿主自己写下的那一份也逐帧读回来，
+// 因为 1.0 的视图只装配一次，同步到达与别处改过的字段
+// 没有第二条路够得着已经摆好的那一行。轮询与写回都在
+// kit.MirrorPtr 里，本包只留 nil 检查与那句带包名的 panic。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("devtools: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString 把宿主的 *string 镜像进信号。

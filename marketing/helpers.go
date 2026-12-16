@@ -35,32 +35,19 @@ func theme() *ui.Theme {
 	return ui.Untrack(c.Theme)
 }
 
-// watchBack follows read each frame and stores what it finds in sig, so a
-// host that writes its own field still reaches every binding: a 1.0 view is
-// assembled once, and only a signal moves what it drew.
-func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
-	ui.OnFrame(func(ui.Frame) bool {
-		v := read()
-		if same(sig.Peek(), v) {
-			return false
-		}
-		sig.Set(v)
-		return true
-	})
-}
-
 // ptrValue mirrors host *T in a signal, writing back as the signal moves: the
 // component owns the click, the host owns the field. It also follows the
-// host's own writes, so a field the app sets from outside reaches what binds
-// to it.
+// host's own writes each frame, so a field the app sets from outside reaches
+// what binds to it. A signal seeded from *ptr cannot see a later host write
+// on its own: a 1.0 view is assembled once.
+//
+// Polling and write-back are kit.MirrorPtr; this wrapper keeps the nil check
+// and the panic that names the field.
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("marketing: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString mirrors host *string in a signal.

@@ -251,6 +251,21 @@ func TestFlagsDeploysPods(t *testing.T) {
 	}
 }
 
+// 宿主从别的窗口翻开了一个开关：这一行的勾选与计数 chip 都得跟上。
+func TestFlagsFollowsHost(t *testing.T) {
+	flags := []Flag{{Key: "new-checkout", Rollout: 25}, {Key: "gift-cards", Rollout: 100}}
+	tt := ui.NewTester(padded(func() { Flags(&flags, FlagsOptions{}) }), 600, 400)
+	settles(t, tt)
+	if tt.Checked("gift-cards") || !exact(tt, "0 of 2 on") {
+		t.Fatalf("起手感就不对: gift=%v texts %q", tt.Checked("gift-cards"), tt.Texts())
+	}
+	flags[1].On = true
+	settles(t, tt)
+	if !tt.Checked("gift-cards") || !exact(tt, "1 of 2 on") {
+		t.Errorf("宿主写 flags[1].On=true 后 gift=%v texts %q", tt.Checked("gift-cards"), tt.Texts())
+	}
+}
+
 func TestDevtoolsRepeatsPanic(t *testing.T) {
 	cases := map[string]func(){
 		"LogView": func() {
