@@ -62,6 +62,23 @@ func TestRevenueKeepsPeriodAcrossReorder(t *testing.T) {
 	}
 }
 
+// 点另一档周期之后卡片自己重建：选中态必须跟上，不该等宿主把 Revenue 再画一遍。
+// 把 at 挪回 root.Children 之外，这条正好红。
+func TestRevenueSegmentFollowsClick(t *testing.T) {
+	period, periods := "Week", []string{"Week", "Month", "Year"}
+	points := []Point{{Label: "Mon", Value: 100}, {Label: "Sun", Value: 150}}
+	tt := ui.NewTester(padded(func() { Revenue(points, "USD", &period, periods, RevenueOptions{}) }), 500, 500)
+	settles(t, tt)
+	if !tt.Checked("Week") {
+		t.Fatalf("装配轮没把当前档位标成选中")
+	}
+	click(t, tt, "Year")
+	settles(t, tt)
+	if period != "Year" || !tt.Checked("Year") || tt.Checked("Week") {
+		t.Errorf("点了 Year 之后: period=%q year=%v week=%v", period, tt.Checked("Year"), tt.Checked("Week"))
+	}
+}
+
 func TestRevenueRejectsBadPeriods(t *testing.T) {
 	points := []Point{{Label: "a", Value: 1}, {Label: "b", Value: 2}}
 	odd, same := "Day", "Week"
