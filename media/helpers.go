@@ -75,17 +75,6 @@ func tracked(component string, k Track) {
 	}
 }
 
-// ptr mirrors a host field in a signal the component owns: every move of the
-// signal lands on the field, so the host reads what the user did.
-func ptr[T comparable](p *T) *ui.Signal[T] {
-	if p == nil {
-		panic("media: nil state")
-	}
-	sig := ui.NewSignal(*p)
-	ui.Watch(sig.Get, func(v, _ T) { *p = v })
-	return sig
-}
-
 // host mirrors a host field two components share, as a play button and a seek
 // bar share a position: writes land on the field at once, and a poll brings
 // back the writes a sibling makes to it, which nothing else would since the

@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -158,13 +159,15 @@ func ptrBool(ptr *bool) *ui.Signal[bool] {
 }
 
 // ptrString mirrors host *string in a signal.
+//
+// 轮询与回写都交给 kit.MirrorPtr，本包只留 nil 检查与那句带包名的 panic：
+// 视图只装配一轮，宿主从别处写进 query 的那一份得有人每 tick 回头读一遍，
+// 不然输入框读到的还是装配那一刻的旧值。
 func ptrString(ptr *string) *ui.Signal[string] {
 	if ptr == nil {
 		panic("motion: nil string state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // finite panics on NaN or infinite v.

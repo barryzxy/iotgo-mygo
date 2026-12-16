@@ -64,3 +64,24 @@ func TestToolbarDynamicControlledOpen(t *testing.T) {
 	quiet(t, tt)
 
 }
+
+// TestToolbarDynamicHostQuery 查宿主在挂载之后写的查询词进不进得了框：视图只装配一轮，
+// 桥不回头读指针的话，输入框读到的还是装配那一刻的空串。
+func TestToolbarDynamicHostQuery(t *testing.T) {
+	q := ""
+	open := true
+	tt := ui.NewTester(func() {
+		ToolbarDynamic(&q, ToolbarDynamicOptions{Open: &open, Placeholder: "Find notes"})
+	}, 320, 60)
+	tt.Frame()
+	q = "drift"
+	hostTick(tt)
+	field, ok := tt.AccessByRole(ui.RoleTextField, "")
+	if !ok {
+		t.Fatalf("the expanded pill draws no text field: %q", tt.Texts())
+	}
+	if field.Value != "drift" {
+		t.Errorf("field reads %q after the host wrote the query", field.Value)
+	}
+	quiet(t, tt)
+}

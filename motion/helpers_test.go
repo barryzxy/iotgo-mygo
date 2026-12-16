@@ -40,6 +40,14 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
+// hostTick 让宿主写进字段的那一份赶上一次轮询：镜像桥每 16ms 读一回指针，
+// 推进 200ms 再画一帧，绑定读到的才是宿主的新值。settles 在这里不管用——
+// 它见没有帧在等就直接返回，而宿主写字段不打招呼。
+func hostTick(tt *ui.Tester) {
+	tt.Advance(200 * time.Millisecond)
+	tt.Frame()
+}
+
 // loops checks that frames keep coming.
 func loops(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
