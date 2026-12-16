@@ -67,32 +67,20 @@ func unique(component string, names []string) {
 	}
 }
 
-// watchBack follows read each frame and stores what it finds in sig, so a host
-// that writes its own field still reaches every binding of the signal: a 1.0
-// view is assembled once, and only a signal moves what it drew.
-func watchBack[T any](sig *ui.Signal[T], read func() T, same func(a, b T) bool) {
-	ui.OnFrame(func(ui.Frame) bool {
-		v := read()
-		if same(sig.Peek(), v) {
-			return false
-		}
-		sig.Set(v)
-		return true
-	})
-}
-
 // ptrValue mirrors host *T in a signal, writing back as the signal moves: the
 // component owns the click, the host owns the field. It also follows the
 // host's own writes each frame, so a field the app sets from outside reaches
 // what binds to it.
+//
+// Polling and write-back are kit.MirrorPtr, the one Notification already
+// uses for openedSig; this wrapper keeps the nil check and the panic that
+// names the field. A signal seeded from *ptr cannot see a later host write
+// on its own: a 1.0 view is assembled once.
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("mail: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	watchBack(sig, func() T { return *ptr }, func(a, b T) bool { return a == b })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString mirrors host *string in a signal.
@@ -108,9 +96,14 @@ func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
 func ptrTime(ptr *time.Time) *ui.Signal[time.Time] { return ptrValue(ptr, "time") }
 
 // ptrSlice mirrors host *[]T in a signal, comparing by element. A slice is not
-// comparable, so the signal brings its own equality; the components here
-// always set a fresh slice, as a write through the old array is invisible to
-// the signal, and a host that replaces the array is followed each frame.
+// comparable, so the signal brings its own equality; kit.MirrorPtr cannot
+// carry it, whose type parameter asks for a comparable value.
+//
+// The value is copied in both directions. A component that flips an entry
+// sets a fresh slice, and the host may also edit the array it already has:
+// reading that in place would compare the slice with itself, so the poll
+// keeps its own copy and the bindings do wake. The poll never stops on its
+// own either - ui.OnFrame used to, on the first frame it found no change.
 func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	if ptr == nil {
 		panic("mail: nil " + what + " state")
@@ -118,14 +111,21 @@ func ptrSlice[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	same := func(a, b []T) bool { return slices.Equal(a, b) }
 	sig := ui.NewSignalFunc(slices.Clone(*ptr), same)
 	ui.WatchFunc(sig.Get, func(v, _ []T) { *ptr = slices.Clone(v) }, same)
-	watchBack(sig, func() []T { return *ptr }, same)
+	kit.EveryTick(func() {
+		if same(sig.Peek(), *ptr) {
+			return
+		}
+		sig.Set(slices.Clone(*ptr))
+	})
 	return sig
 }
 
 // ptrMap mirrors host *map[K]V in a signal. A map is not comparable either,
-// so the signal compares by content and clones on the way in and out: a
-// component that toggles an entry sets a fresh map, and a host that replaces
-// the map is followed each frame.
+// so the signal compares by content, and kit.MirrorPtr cannot carry it.
+//
+// Copied on the way in and out, as in ptrSlice: toggling an entry sets a
+// fresh map, and a host that edits the map it holds is followed, because the
+// poll compares content rather than identity.
 func ptrMap[K, V comparable](ptr *map[K]V, what string) *ui.Signal[map[K]V] {
 	if ptr == nil {
 		panic("mail: nil " + what + " state")
@@ -133,7 +133,12 @@ func ptrMap[K, V comparable](ptr *map[K]V, what string) *ui.Signal[map[K]V] {
 	same := func(a, b map[K]V) bool { return maps.Equal(a, b) }
 	sig := ui.NewSignalFunc(maps.Clone(*ptr), same)
 	ui.WatchFunc(sig.Get, func(v, _ map[K]V) { *ptr = maps.Clone(v) }, same)
-	watchBack(sig, func() map[K]V { return *ptr }, same)
+	kit.EveryTick(func() {
+		if same(sig.Peek(), *ptr) {
+			return
+		}
+		sig.Set(maps.Clone(*ptr))
+	})
 	return sig
 }
 

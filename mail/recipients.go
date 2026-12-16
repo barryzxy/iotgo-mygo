@@ -3,6 +3,7 @@ package mail
 import (
 	"fmt"
 	"net/mail"
+	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -60,7 +61,7 @@ func Recipients(to, cc, bcc *[]string, o RecipientsOptions) ui.Element {
 					// The chips are made once: a removal writes the mirror and marks
 					// the root changed, so read it once on purpose rather than follow
 					// it here.
-					for j, address := range group.people.Peek() {
+					for _, address := range group.people.Peek() {
 						chip := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Remove, address)).Style(s.Padding(t.Space(0.5), t.Space(1.5), t.Space(0.5), t.Space(0.5)), s.Radius(999), s.NoShrink(true))).Key(address)
 						chipHot := kit.Hover(chip)
 
@@ -79,10 +80,16 @@ func Recipients(to, cc, bcc *[]string, o RecipientsOptions) ui.Element {
 						// next pass reads: the view assembles once, so a removal kept
 						// for later would never come.
 						kit.Click(chip, sound.Pop, func() {
+							// The mirror now follows the host, so the group can be
+							// reordered under a chip that was made once. Its place
+							// names the address that sat there at assembly, not the
+							// one there now: drop the address this chip shows, and
+							// let unique's promise stand for it being the only one.
 							people := group.people.Peek()
-							next := make([]string, 0, len(people)-1)
-							next = append(next, people[:j]...)
-							next = append(next, people[j+1:]...)
+							next := slices.DeleteFunc(slices.Clone(people), func(v string) bool { return v == address })
+							if len(next) == len(people) {
+								return
+							}
 							group.people.Set(next)
 							root.SetChanged()
 							kit.Log("Recipients", "removed", "group", i, "count", len(next))

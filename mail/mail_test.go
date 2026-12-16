@@ -1,6 +1,7 @@
 package mail
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -85,6 +86,28 @@ func TestComposeWindowValidation(t *testing.T) {
 	}
 }
 
+// 宿主在外面把草稿填齐，Send 就该点得动：valid() 读的是三根镜像，不是一次快照。
+func TestComposeWindowFollowsHost(t *testing.T) {
+	var value Compose
+	sent := false
+	tt := ui.NewTester(padded(func() {
+		_, send := ComposeWindow(&value, ComposeWindowOptions{})
+		send.OnChange(func() { sent = true })
+	}), 500, 400)
+	settles(t, tt)
+	click(t, tt, "Send")
+	if sent {
+		t.Fatal("空草稿居然发得出去")
+	}
+	value = Compose{To: "ana@example.com", Subject: "Release", Body: "Ready"}
+	tt.Advance(time.Second)
+	click(t, tt, "Send")
+	if !sent {
+		t.Errorf("宿主填齐草稿后 Send 仍点不动（sent=%v）", sent)
+	}
+	quiet(t, tt)
+}
+
 func TestRecipients(t *testing.T) {
 	to := []string{"ana@example.com", "ben@example.com"}
 	cc, bcc := []string{}, []string{}
@@ -138,6 +161,23 @@ func TestMailThread(t *testing.T) {
 		t.Errorf("open %v texts %q", open, tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
+}
+
+// 宿主整张换掉展开表，正文的显隐得跟着调：桥原先只赶得上装配那一帧。
+func TestMailThreadFollowsHost(t *testing.T) {
+	open := map[string]bool{"m2": true}
+	messages := []ThreadMessage{{ID: "m1", Sender: "Ana", Body: "First", Time: "09:00"}, {ID: "m2", Sender: "Ben", Body: "Last", Time: "10:00"}}
+	tt := ui.NewTester(padded(func() { MailThread(messages, &open) }), 500, 300)
+	settles(t, tt)
+	if !tt.HasText("Last") || tt.HasText("First") {
+		t.Fatalf("起手展开 %v texts %q", open, tt.Texts())
+	}
+	open = map[string]bool{"m1": true, "m2": false}
+	tt.Advance(time.Second)
+	if !tt.HasText("First") || tt.HasText("Last") {
+		t.Errorf("宿主换掉 *open 后 texts %q", tt.Texts())
+	}
+	quiet(t, tt)
 }
 
 func TestMailAttachments(t *testing.T) {
@@ -256,6 +296,27 @@ func TestNotificationSettings(t *testing.T) {
 	cues(t, before, sound.Toggle)
 }
 
+// 宿主换掉整片设置表、或就地改一格，那颗开关得亮回来：行只装配一次，靠的是镜像。
+func TestNotificationSettingsFollowsHost(t *testing.T) {
+	settings := []NotificationSetting{{Event: "Replies", Email: true}}
+	tt := ui.NewTester(padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)
+	settles(t, tt)
+	if !tt.Checked("Replies Email") || tt.Checked("Replies Push") {
+		t.Fatalf("起手勾选 %+v checked=%v/%v", settings[0], tt.Checked("Replies Email"), tt.Checked("Replies Push"))
+	}
+	settings = []NotificationSetting{{Event: "Replies", Email: true, Push: true}}
+	tt.Advance(time.Second)
+	if !tt.Checked("Replies Push") {
+		t.Errorf("宿主换整片 settings 后 Push=%v", tt.Checked("Replies Push"))
+	}
+	settings[0].Email = false
+	tt.Advance(time.Second)
+	if tt.Checked("Replies Email") {
+		t.Errorf("宿主就地写 settings[0].Email=false 后 Email=%v", tt.Checked("Replies Email"))
+	}
+	quiet(t, tt)
+}
+
 func TestSignature(t *testing.T) {
 	text := "Ana"
 	tt := ui.NewTester(padded(func() { Signature(&text, SignatureOptions{}) }), 500, 300)
@@ -288,4 +349,33 @@ func TestOutOfOffice(t *testing.T) {
 		t.Error("automatic reply disabled")
 	}
 	cues(t, before, sound.Toggle)
+}
+
+// 宿主在外面改自动回复的开关与日期，视图得跟着换：桥原先只赶得上装配那一帧。
+func TestOutOfOfficeFollowsHost(t *testing.T) {
+	var value AutoReply
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		if value.Start.IsZero() {
+			value = AutoReply{Enabled: true, Start: c.Now(), End: c.Now().AddDate(0, 0, 1), Message: "Away"}
+		}
+		OutOfOffice(&value, OutOfOfficeOptions{})
+	}), 500, 350)
+	settles(t, tt)
+	if !tt.HasText("Replying") {
+		t.Fatalf("起手没画上日期行 texts %q", tt.Texts())
+	}
+	first := fmt.Sprintf("Replying %s – %s", value.Start.Format("Jan 2"), value.End.Format("Jan 2"))
+	value.End = value.Start.AddDate(0, 0, 9)
+	tt.Advance(time.Second)
+	want := fmt.Sprintf("Replying %s – %s", value.Start.Format("Jan 2"), value.End.Format("Jan 2"))
+	if want == first || !tt.HasText(want) || tt.HasText(first) {
+		t.Errorf("宿主写 End 后 texts %q want %q（不再 %q）", tt.Texts(), want, first)
+	}
+	value.Enabled = false
+	tt.Advance(time.Second)
+	if !tt.HasText("Automatic replies are off") {
+		t.Errorf("宿主写 Enabled=false 后 texts %q", tt.Texts())
+	}
+	quiet(t, tt)
 }
