@@ -9,9 +9,9 @@ import (
 
 // translate 是 Builtin 里那个 tr 的类型：把一句英文换成当前语言，答出空字就退回原文。
 //
-// 七个分节摊在五个文件里（builtin_numbers.go 摆「数字与位」，builtin_codec.go 摆编码、
+// 八个分节摊在六个文件里（builtin_numbers.go 摆「数字与位」，builtin_codec.go 摆编码、
 // 文本与摘要三节，builtin_circuit.go 摆「电路与元件」，builtin_signals.go 摆「信号与时序」，
-// builtin_heat.go 摆「功率与发热」），
+// builtin_heat.go 摆「功率与发热」，builtin_wire.go 摆「导线与 PCB」），
 // 靠它把同一个钩子递进去，
 // 所以一节不必再判一次 o.T 是否为 nil。拆文件只为给 builtin.go 留出加件的空间，
 // 条目顺序、图标与措辞仍以 Builtin 的文档注释为准。
@@ -128,20 +128,21 @@ type Options struct {
 	Since    func(now, at time.Time) string
 }
 
-// Builtin 返回目录里自带的那三十件，可直接喂给 tmaitools.Page。目录拼在这一层，
+// Builtin 返回目录里自带的那三十四件，可直接喂给 tmaitools.Page。目录拼在这一层，
 // 是因为它要把两处的件放在一起：
 //
 // Numbers & bits 那十件（进制、程序员计算、位掩码、网段、字节序、IEEE 754、BCD、
 // varint、hex dump、CRC）连同 URL 百分号编码、色值写法、大小写互转、ASCII 表、
 // 中文大写金额、色环电阻、LED 限流电阻、电阻串并联与电阻分压器，连同 4-20 mA 回路、
-// UART 波特率分频、一级 RC 定时与 PWM 占空比，连同电阻额定功率与结温余量，
+// UART 波特率分频、一级 RC 定时与 PWM 占空比，连同电阻额定功率与结温余量，连同 AWG 线规、
+// 铜线压降、PCB 走线宽度与过孔载流，
 // 转调 tmaitools 里那些自摆的计算面板；
 // Base64、JSON、SHA-256、Unix 时间、正则测试直接接 code 包的现成件，一行胶水不写
 // ——值绑定都是它们的既有参数。
 // tmaitools 与 code 同层，彼此够不到，所以这份拼合只能站在 tier 6 的这一包里；
 // 宿主只想要页面的那三栏，直接 import tmaitools 自己拼 Group 也可以。
 // 值住在上面的 draft 与 nums、builtin_circuit.go 的 parts、builtin_signals.go 的 signals、
-// builtin_heat.go 的 heat 里——hex dump 与 CRC 共用
+// builtin_heat.go 的 heat、builtin_wire.go 的 copper 里——hex dump 与 CRC 共用
 // draft.frame：前者把那串字节
 // 摊开给人看，后者给它算一个校验值，两件说的是同一份进料；URL、Base64 与大小写共用
 // draft.text，同一份草稿字换一种编法或一种写法，而这三件都只读不写回，不会改掉人敲
@@ -151,7 +152,8 @@ type Options struct {
 // draft，网段另用 draft.ip 与 draft.prefix，色值占 draft.color，ASCII 占 draft.ascii
 // 与 draft.asciiMode，色环占 parts 的阻值与环数、限流电阻占它自己那三格电压电流、串并联占
 // parts 里那一串字、分压器占它自己那四格电阻与位宽，回路、波特率、RC、PWM 四件同样各占
-// signals 里自己的那几格，额定功率与结温各占 heat 里自己的那几格——让它们共用进制或共用草稿字，都会出现
+// signals 里自己的那几格，额定功率与结温各占 heat 里自己的那几格，线规、压降、走线与过孔
+// 各占 copper 里自己的那几格——让它们共用进制或共用草稿字，都会出现
 // 「算到一半被另一页改掉」那种说不清是谁干的歪。额定功率那件算出的瓦数也不接进结温那件的
 // heat.watts：两件的读数全是推论、一行都不回写，而结温那一格吃的是人自己抄过来的数——
 // 把它接上，就成了上一页的一次改值偷偷挪了下一页的结论。
@@ -180,6 +182,7 @@ func Builtin(o Options) []tmaitools.Group {
 			circuitSection(tr),
 			signalSection(tr),
 			heatSection(tr),
+			wireSection(tr),
 		},
 	}}
 }

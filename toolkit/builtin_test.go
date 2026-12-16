@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 30 {
-		t.Errorf("Builtin has %d tools, want the thirty panels it ships with", n)
+	if n < 34 {
+		t.Errorf("Builtin has %d tools, want the thirty-four panels it ships with", n)
 	}
 }
 
@@ -179,6 +179,25 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"Headroom", "junction is past the limit",
 		"Theta-JA is measured on the datasheet's own board: a copper pour under the part buys most of the margin back.",
 		"Add a dissipated power's rise across the thermal resistance to the ambient.",
+		// 导线与 PCB 是新添的一节，四件里只有三件会报错：线规那件满盘是档位，读不出东西来。
+		// 压降、走线、过孔三件的「读不出正数」与限流那件同字同意，词表里不再钉第二遍，
+		// 但字段名各钉一句——它们只要有一处忘了接钩子，中文界面就留一句英文。
+		"Wire & PCB", "Wire gauge (AWG)", "AWG size", "Wire diameter", "Cross section",
+		"Circular mils", "Resistance per m", "Nearest metric",
+		"Sizes come from the definition, not a table; every three gauges roughly double the resistance.",
+		"Turn an AWG size into its diameter, section, circular mils and resistance per metre.",
+		"Copper wire drop", "Length (m)", "Cross section (mm²)", "Loop resistance", "Voltage drop",
+		"Share of supply", "Power lost",
+		"The loop is there and back, so the run length counts twice; copper at 20 °C.",
+		"Add up the loop resistance of a run and read its voltage drop, share of supply and loss.",
+		"PCB trace width", "Rise (°C)", "Copper (oz)", "Layer", "External", "Internal",
+		"Trace area", "Width (mil)", "Width (mm)",
+		"IPC-2221's own curve: it is a starting point, not a certification — a part that must pass asks the board house.",
+		"Solve IPC-2221 for the trace width a current and an allowed temperature rise need.",
+		"Via current capacity", "Hole (mm)", "Plating (µm)", "Unrolled width", "Barrel area",
+		"Current capacity",
+		"The barrel is read as an unfolded outer-layer trace; the planes it crosses carry some heat away as well.",
+		"Unroll a plated via into an equivalent trace and read how much current it carries.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)
