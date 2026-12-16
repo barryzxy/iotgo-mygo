@@ -31,6 +31,10 @@ var parts = struct {
 //
 // 两件挨着放不是因为算的是同一道题，而是因为它们是同一个人的一次工作：照色环认出手上
 // 那颗是几，再决定该买一颗几的。两件都各占自己的格子，共用的只有那条欧姆定律。
+//
+// 有两处字段标题故意不与面板默认串同名：阻值那一行报的是 Band value、功耗那一行报的是
+// Power dissipated。宿主那张词表是一个键只答得出一个意思，而 Value 在进制那件里是「数值」、
+// Power 在浮点那件里是「幂」——沿用默认串，中文界面上 LED 的功耗就会印成「幂」。
 func circuitSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "circuits", Name: tr("Circuits & parts"),
@@ -46,7 +50,7 @@ func circuitSection(tr translate) tmaitools.Section {
 					tmaitools.ResistorTool(tr("Resistor colour codes"), &parts.ohm, &parts.rings, tmaitools.ResistorToolOptions{
 						Input: tr("Resistance"), Rings: tr("Rings"),
 						Four: tr("4 rings"), Five: tr("5 rings"),
-						Value: tr("Value"), Tolerance: tr("Tolerance"), Range: tr("Range"),
+						Value: tr("Band value"), Tolerance: tr("Tolerance"), Range: tr("Range"),
 						Copy:  tr("Copy"),
 						Bad:   tr("not a resistance (4.7k, 4k7, 10R)"),
 						Small: tr("too small for these rings"),
@@ -67,7 +71,7 @@ func circuitSection(tr translate) tmaitools.Section {
 							Supply: tr("Supply (V)"), Forward: tr("LED drop (V)"), Current: tr("Target (mA)"),
 							Series: tr("Series"),
 							Needed: tr("Needed"), Standard: tr("Standard"),
-							Actual: tr("Actual"), Power: tr("Power"),
+							Actual: tr("Actual"), Power: tr("Power dissipated"),
 							Copy: tr("Copy"),
 							Bad:  tr("not a number above zero"),
 							Low:  tr("supply is not above the LED drop"),

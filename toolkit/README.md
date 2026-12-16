@@ -68,7 +68,9 @@ groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 Base64、JSON、CRC、URL、IEEE 754、SHA-256、BCD、Varint、ASCII 这些专名两桌写的是同一串，没进钩子。
 色值那件里的 Hex、RGB、HSL、CSS、Alpha 五行读数标签同理留原文，只有面板名、输入框与那句报错过钩子。
 限流电阻那件的 E6、E12、E24 三颗钮也一样——那是标准号不是话；但 `Supply (V)`、`Target (mA)`
-是整句过的，单位挂在标题里，宿主想写「供电（V）」就在词条里连着括号一起换。
+是整句过的，单位挂在标题里，宿主想写「供电（V）」就在词条里连着括号一起换。反过来，色环那件的
+`Band value` 与限流那件的 `Power dissipated` 有意不沿用面板默认串：宿主那张词表一个键只答得出
+一个意思，而 `Value` 已被进制那件占走、`Power` 已被浮点那件占走，撞上去中文界面上的功耗就成了「幂」。
 
 中文大写金额那一件算出来的「壹佰贰拾叁元」是答案不是文案，所以它也不进钩子：换成英文界面，
 要抄进单据的还是那串字，面板上只有「Amount」「Digits」这两行标签跟着语言走。

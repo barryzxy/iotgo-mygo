@@ -116,14 +116,16 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"The number box takes 27, 0x1B or U+001B; the character box takes one glyph.",
 		"Spread one code point into decimal, hex, its bits, glyph and abbreviation.",
 		// 最后两件同前：阻值那件的报错分三处（读不出、装不下、太大），限流那件分两处
-		// （读不出、供电不够），少接一处就有一句中文永远出不来。
+		// （读不出、供电不够），少接一处就有一句中文永远出不来。Band value 与
+		// Power dissipated 是有意偏离面板默认串的两句——宿主的词表里 Value 归进制、
+		// Power 归浮点，撞上去中文界面就会把功耗印成「幂」。
 		"Circuits & parts", "Resistor colour codes", "Resistance", "Rings", "4 rings", "5 rings",
-		"Tolerance", "Range", "not a resistance (4.7k, 4k7, 10R)", "too small for these rings",
+		"Band value", "Tolerance", "Range", "not a resistance (4.7k, 4k7, 10R)", "too small for these rings",
 		"too large for these rings",
 		"The letter stands where the point goes: 4k7 is 4.7 kΩ and 0m5 is half a milliohm.",
 		"Write a resistance as colour bands and read the range they allow.",
 		"LED dropping resistor", "Supply (V)", "LED drop (V)", "Target (mA)", "Series",
-		"Needed", "Standard", "Actual", "Power", "not a number above zero",
+		"Needed", "Standard", "Actual", "Power dissipated", "not a number above zero",
 		"supply is not above the LED drop",
 		"Rounds up to a value you can buy: a dimmer LED outlives an overdriven one.",
 		"Size the series resistor for an LED and round it to a stock E series value.",
