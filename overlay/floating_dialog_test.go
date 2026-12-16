@@ -24,6 +24,17 @@ func TestFloatingDialogDrag(t *testing.T) {
 		t.Fatalf("drag did not move panel: at %+v", at)
 	}
 	cues(t, before, sound.Drop)
+	// 宿主把点位挪回靠近原点的一角（恢复记住的位置）：面板要跟着走。旧桥只有
+	// 信号写回宿主那一头，视图对宿主的改动始终听不到。
+	from := find(t, tt, "Body")
+	at = ui.Point{X: 20, Y: 20}
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(300 * time.Millisecond)
+	tt.Frame()
+	settles(t, tt, "host moved")
+	if to := find(t, tt, "Body"); to.X > from.X-60 {
+		t.Errorf("宿主写 at %+v 后面板只从 %v 挪到 %v", at, from, to)
+	}
 }
 
 // 翻开的那一下响一声 open，页面重装配多少轮都不再重响。回归的是史密斯图那个钉住

@@ -3,6 +3,7 @@ package overlay
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/style"
@@ -109,6 +110,22 @@ func TestLockOverlay(t *testing.T) {
 	click(t, tt, "Edit")
 	if hits != 1 {
 		t.Errorf("unlocked content took no click")
+	}
+	// 宿主在别处重新上锁（会话超时、应用切走）：蒙层要再盖回来。旧桥只写回
+	// 宿主的指针，画面听不到这一笔，内容一直点得动。
+	locked = true
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(300 * time.Millisecond)
+	tt.Frame()
+	settles(t, tt, "relocked")
+	if !tt.HasText("Unlock to see notes.") {
+		t.Errorf("宿主写 locked 后没有再上锁: %q", tt.Texts())
+	}
+	r = find(t, tt, "Edit")
+	tt.ClickAt(ui.Point{X: r.X + 4, Y: r.Y + 4})
+	tt.Frame()
+	if hits != 1 {
+		t.Errorf("重新上锁后内容还点得动: hits %d", hits)
 	}
 }
 

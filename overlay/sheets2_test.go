@@ -149,6 +149,17 @@ func TestFloatingPanel(t *testing.T) {
 		t.Errorf("past the edge: at %+v, want x %v", at, edge)
 	}
 	cues(t, before, sound.Drop, sound.Drop)
+	// 宿主把自己的点位挪回左边（恢复记住的位置、程序化对齐）：面板得跟着走。
+	// 桥只有写回没有轮询时，画面冻在拖过的那一点，宿主怎么改都没人听见。
+	from := find(t, tt, "Brush")
+	at = ui.Point{X: 12, Y: 4}
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
+	tt.Advance(300 * time.Millisecond)
+	tt.Frame()
+	settles(t, tt, "host moved")
+	if to := find(t, tt, "Brush"); to.X > from.X-60 {
+		t.Errorf("宿主写 at %+v 后面板只从 %v 挪到 %v", at, from, to)
+	}
 }
 
 func TestPiPBox(t *testing.T) {

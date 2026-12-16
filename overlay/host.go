@@ -28,24 +28,23 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return hostValue(ptr)
 }
 
-// ptrPoint 把宿主的 *ui.Point 镜像进一支信号，给可拖动的面板用。
+// ptrPoint 把宿主的 *ui.Point 镜像进一支信号，给可拖动的面板用。两处拖动都让
+// 信号与指针同为一份，宿主把自己的字段挪到别处（记住的上一次位置、对齐到某个
+// 控件）面板才跟着走；只写回不轮询的话，宿主那一头的写永远进不了视图。
 func ptrPoint(ptr *ui.Point) *ui.Signal[ui.Point] {
 	if ptr == nil {
 		panic("overlay: nil point")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ ui.Point) { *ptr = v })
-	return sig
+	return hostValue(ptr)
 }
 
 // ptrBool 把宿主的 *bool 镜像进一支信号，好让绑定的控件一直保持活性。
+// side 那条路径另有 bindOpen 的轮询兜着，LockOverlay 却没有，故桥自己得双向。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("overlay: nil bool state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	return sig
+	return hostValue(ptr)
 }
 
 // pullHostOpen 在 ui 时钟上把 *open 镜像进 openSig；DrawOver 会错过空的 root。
