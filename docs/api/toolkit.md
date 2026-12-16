@@ -12,6 +12,10 @@ BitmaskTool 摆一枚掩码的每一位，点一格翻一格。
 
 EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。
 
+### `HexDumpTool(label string; text *string; o HexDumpToolOptions) ui.Element`
+
+HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。
+
 ### `IEEE754Tool(label string; value *float32; o IEEE754ToolOptions) ui.Element`
 
 IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。
@@ -54,6 +58,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type EndianToolOptions { Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。) }`
 
 ### `type Group { ID, Name string; Sections []Section; Tools []Tool }`
+
+### `type HexDumpToolOptions { Input, Rows string (Input 是输入框的标题，Rows 是那一叠行的标题。); Bytes, Frame, ASCII string (Bytes/Frame/ASCII 是三行读数的标签，Frame 抄的是整份字节，ASCII 抄的是正文。); Copy, Empty, Bad string (Copy 是每行末尾那颗钮的字，Empty 是还没抠出字节那句，Bad 是「这串读不出字节」。); Columns int (Columns 是每行几个字节，留空当 16，别的数往上进到 8 的整组。) }`
 
 ### `type Hit { Tool Tool; Section Section; Cross bool (Cross 为真说明这一条是搜索跨全目录捞来的，行上要把分节名标出来；) }`
 

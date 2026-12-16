@@ -1546,6 +1546,7 @@ C	social	WhoToFollow	users []User; following *map[string]bool; o WhoToFollowOpti
 C	theme	Paint	el ui.Element; layer Layer	Paint 把某层投影画到元素上，按从低到高的顺序叠加。	ui.Element
 C	toolkit	BitmaskTool	label string; value *uint32; width int; names []string; o BitmaskToolOptions	BitmaskTool 摆一枚掩码的每一位，点一格翻一格。	string
 C	toolkit	EndianTool	label string; value *uint64; width *int; o EndianToolOptions	EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。	string
+C	toolkit	HexDumpTool	label string; text *string; o HexDumpToolOptions	HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。	string
 C	toolkit	IEEE754Tool	label string; value *float32; o IEEE754ToolOptions	IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。	string
 C	toolkit	Page	section *string; tool *string; groups []Group; o PageOptions	Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。	*string
 C	toolkit	RadixTool	label string; value *uint64; base *int; o RadixToolOptions	RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。	string
@@ -4307,6 +4308,7 @@ T	tonal	Preset	Name string; Seed s.Color
 T	toolkit	BitmaskToolOptions	Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。)		
 T	toolkit	EndianToolOptions	Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。)		
 T	toolkit	Group	ID, Name string; Sections []Section; Tools []Tool		
+T	toolkit	HexDumpToolOptions	Input, Rows string (Input 是输入框的标题，Rows 是那一叠行的标题。); Bytes, Frame, ASCII string (Bytes/Frame/ASCII 是三行读数的标签，Frame 抄的是整份字节，ASCII 抄的是正文。); Copy, Empty, Bad string (Copy 是每行末尾那颗钮的字，Empty 是还没抠出字节那句，Bad 是「这串读不出字节」。); Columns int (Columns 是每行几个字节，留空当 16，别的数往上进到 8 的整组。)		
 T	toolkit	Hit	Tool Tool; Section Section; Cross bool (Cross 为真说明这一条是搜索跨全目录捞来的，行上要把分节名标出来；)		
 T	toolkit	IEEE754ToolOptions	Input, Bits string (Input 是十进制输入框的标题，Bits 是那三十二格的标题。); Sign, Exponent, Fraction string (Sign/Exponent/Fraction 是三个段的名字，逐位再挂上序号。); Hex, Power, Value, Class string (Hex/Power/Value 是三行读数的标签，Class 是那一档分类的标签。); Clear, Fill, Copy, Bad string (Clear/Fill 抹掉与置满整串位，Copy 是每行末尾那颗钮的字，Bad 是「这串数读不出来」。); FormatClass func( IEEEClass) string (FormatClass 说出位串属于哪一档，留空退英文（zero/subnormal/…）。)		
 T	toolkit	IEEEClass	int		

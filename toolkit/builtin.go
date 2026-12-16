@@ -16,6 +16,7 @@ var draft = struct {
 	json   string
 	hash   string
 	epoch  int64
+	frame  string
 }{
 	text:   "Hello, toolbox!",
 	encode: true,
@@ -24,9 +25,11 @@ var draft = struct {
 	// 起点是个定值而不是 time.Now()：测试与截图不该因为跑在哪一刻而变脸。
 	// 真要看此刻，面板上有 Now 那颗。
 	epoch: 1700000000,
+	// 那一串正是上面 text 的字节：一眼能对出「dump 的就是这句话」。
+	frame: "48 65 6c 6c 6f 2c 20 74 6f 6f 6c 62 6f 78 21 0a",
 }
 
-// nums 是「数字与位」那四件共用的草稿值。
+// nums 是「数字与位」那几件共用的草稿值。
 //
 // 和 draft 同一条理由放在包级：换页重装不该把用户算到一半的数丢掉。初值挑的都是
 // 一眼能对上的数——4660 是 0x1234，0x12345678 摆成大小端一眼看得出换了几个字节，
@@ -97,6 +100,15 @@ func Builtin() []Group {
 						Keywords:    []string{"float", "single precision", "f32", "exponent", "mantissa", "nan", "ieee"},
 						Build: func() {
 							IEEE754Tool("IEEE 754", &nums.float, IEEE754ToolOptions{})
+						},
+					},
+					{
+						ID: "hex-dump", Name: "Hex dump",
+						Description: "Lay a byte frame out as offset, hex pairs and printable text.",
+						Icon:        "table-2",
+						Keywords:    []string{"hexdump", "hex dump", "bytes", "frame", "raw", "ascii", "offset"},
+						Build: func() {
+							HexDumpTool("Hex dump", &draft.frame, HexDumpToolOptions{})
 						},
 					},
 				},

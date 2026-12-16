@@ -1958,6 +1958,7 @@ var comps = []comp{
 	{"toolkit", "BitmaskTool", "label string; value *uint32; width int; names []string; o BitmaskToolOptions", "BitmaskTool 摆一枚掩码的每一位，点一格翻一格。", toolkit.BitmaskTool},
 	{"toolkit", "Builtin", "", "Builtin 返回目录里自带的那几件，宿主 append 自己的 Group 就能往上加。", toolkit.Builtin},
 	{"toolkit", "EndianTool", "label string; value *uint64; width *int; o EndianToolOptions", "EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。", toolkit.EndianTool},
+	{"toolkit", "HexDumpTool", "label string; text *string; o HexDumpToolOptions", "HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。", toolkit.HexDumpTool},
 	{"toolkit", "IEEE754Tool", "label string; value *float32; o IEEE754ToolOptions", "IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。", toolkit.IEEE754Tool},
 	{"toolkit", "List", "groups []Group; sectionID string; query string", "List 返回中栏此刻该列出的行。", toolkit.List},
 	{"toolkit", "Matches", "needle string; t Tool", "Matches 报告工具是否命中 needle，needle 须已过 NormalizeQuery。", toolkit.Matches},
