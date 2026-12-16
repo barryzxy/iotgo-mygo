@@ -16,21 +16,12 @@ import (
 
 // ---------- Signal-Bridge 实用程序（1.0 迁移）----------
 
-// ptr 以反应式信号的形式双向镜像主机指针。
-// 在组件内读取使用 sig.Get()；从处理程序写入使用 sig.Set()。
-// 16 毫秒的自调度定时器将主机端指针写回信号，
-// 这样，在一次Frame()中就能检测到对*p进行变异的测试和外部goroutine。
+// ptr 以反应式信号的形式双向镜像宿主指针：在组件内读数走 sig.Get，
+// 回调里写走 sig.Set，两头始终是同一个值。
+//
+// 轮询与写回是一套固定搭配，各包各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr。
 func ptr[T comparable](p *T) *ui.Signal[T] {
-	sig := ui.NewSignal(*p)
-	// 信号→主机：立即将组件写入内容传播回指针。
-	ui.Watch(sig.Get, func(v, _ T) { *p = v })
-	// 主机→信号：每 16 毫秒轮询一次指针（60 fps 时为一帧）。
-	kit.EveryTick(func() {
-		if v := *p; v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(p)
 }
 
 // wireHover 使用 1.0 OnHover 回调将悬停状态作为信号进行跟踪。
@@ -40,16 +31,10 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// hostKey 以 16 毫秒的间隔轮询主机派生的可比指纹。
-// 当值发生变化时，信号会触发，唤醒 ui.DynamicOn 以重建子树。
+// hostKey 轮询宿主派生出的可比指纹：宿主那边的值换了（换了区域、换了时段），
+// 信号才醒，被它唤醒的 ui.DynamicOn 才重建子树。只读不回写，所以走 kit.Mirror。
 func hostKey[T comparable](read func() T) *ui.Signal[T] {
-	k := ui.NewSignal(read())
-	kit.EveryTick(func() {
-		if v := read(); v != k.Peek() {
-			k.Set(v)
-		}
-	})
-	return k
+	return kit.Mirror(read)
 }
 
 // ---------- 基本助手 ----------

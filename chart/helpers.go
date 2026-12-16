@@ -107,16 +107,9 @@ func chosen(component, label string, at *int, n int) {
 
 // sel 把宿主 *int 选中桥接为 signal：视图只跑一次，
 // 选中须动 signal 才能让标记墨色绑定重算；
-// Watch 写回宿主指针。轮询让宿主外改选中无需重挂。
+// 轮询与写回是一套固定搭配，桥收在 kit.MirrorPtr（nil 由上面的 chosen 拦）。
 func sel(at *int) *ui.Signal[int] {
-	sig := ui.NewSignal(*at)
-	ui.Watch(sig.Get, func(v, _ int) { *at = v })
-	kit.EveryTick(func() {
-		if v := *at; v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(at)
 }
 
 // choose 在点击时选中 i；经 sel 传到各标记绑定，

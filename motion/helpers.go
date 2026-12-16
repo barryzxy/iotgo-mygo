@@ -143,19 +143,14 @@ var shuffleSlide = style.Of(ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose
 var fadeSwap = crossFade
 
 // ptrBool mirrors host *bool in a signal and writes changes back.
+//
+// 原先这一座拿 ui.OnFrame 每帧问一次：跟得住宿主的写，但回调一直 return true，
+// 窗口没变化也跟着要帧。桥收进 kit.MirrorPtr 后轮询走定时器，没变就不催帧。
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("motion: nil bool state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	ui.OnFrame(func(ui.Frame) bool {
-		if v := *ptr; sig.Peek() != v {
-			sig.Set(v)
-		}
-		return true
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString mirrors host *string in a signal.
