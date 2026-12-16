@@ -8,6 +8,10 @@
 
 BitmaskTool 摆一枚掩码的每一位，点一格翻一格。
 
+### `CRCTool(label string; hex *string; plain *string; choice *int; o CRCToolOptions) ui.Element`
+
+CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、线上的字节」各摆一行。
+
 ### `EndianTool(label string; value *uint64; width *int; o EndianToolOptions) ui.Element`
 
 EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。
@@ -54,6 +58,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ## 类型
 
 ### `type BitmaskToolOptions { Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。) }`
+
+### `type CRCToolOptions { Input, Plain, Use string (Input 是十六进制输入框的标题，Plain 是那串原文的标题，Use 是把原文转成十六进制的钮。); Choice, Hex, Decimal, Wire string (Choice 是档位那一排的标题，Hex/Decimal/Wire 是三行读数的标签。); Copy, Bad, Empty string (Copy 是每行末尾那颗钮的字，Bad 是「这串读不出字节」，Empty 是一个字节都没有那句。) }`
 
 ### `type EndianToolOptions { Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。) }`
 

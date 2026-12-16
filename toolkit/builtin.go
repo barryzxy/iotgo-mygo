@@ -17,6 +17,7 @@ var draft = struct {
 	hash   string
 	epoch  int64
 	frame  string
+	crc    int
 }{
 	text:   "Hello, toolbox!",
 	encode: true,
@@ -27,6 +28,8 @@ var draft = struct {
 	epoch: 1700000000,
 	// 那一串正是上面 text 的字节：一眼能对出「dump 的就是这句话」。
 	frame: "48 65 6c 6c 6f 2c 20 74 6f 6f 6c 62 6f 78 21 0a",
+	// 挑 Modbus 那一档开局：这帧字节本来就是从串口那条线上捞来的东西。
+	crc: 3,
 }
 
 // nums 是「数字与位」那几件共用的草稿值。
@@ -53,9 +56,10 @@ var nums = struct {
 // Builtin 返回目录里自带的那几件，宿主 append 自己的 Group 就能往上加。
 //
 // Codec 那四块面板直接接 code 包的现成件，一行胶水不写：值绑定与英文默认文案都是
-// 它们的既有参数。Numbers & bits 这四件用的是本包自己摆的计算件，值住在上面的
+// 它们的既有参数。Numbers & bits 那几件用的是本包自己摆的计算件，值住在上面的
 // nums 里——它们先是工具箱的一员，某个应用要自己的位定义或自己的初值，就在自己的
-// Group 里再写一条 Tool 调同一件。
+// Group 里再写一条 Tool 调同一件。hex dump 与 CRC 共用 draft.frame：前者把那串字节
+// 摊开给人看，后者给它算一个校验值，两件说的是同一份进料。
 //
 // Name 与 Description 是英文：库没有自己的翻译器（见 PageWords）。宿主换语言时
 // 遍历一遍改字段，或干脆在自己的 Group 里另立同名工具，把 Builtin 整条不要。
@@ -109,6 +113,15 @@ func Builtin() []Group {
 						Keywords:    []string{"hexdump", "hex dump", "bytes", "frame", "raw", "ascii", "offset"},
 						Build: func() {
 							HexDumpTool("Hex dump", &draft.frame, HexDumpToolOptions{})
+						},
+					},
+					{
+						ID: "crc", Name: "CRC",
+						Description: "Checksum a frame with six wired CRC variants, on paper and on wire.",
+						Icon:        "scan-line",
+						Keywords:    []string{"crc", "checksum", "modbus", "ccitt", "crc32", "polynomial", "reflect"},
+						Build: func() {
+							CRCTool("CRC", &draft.frame, &draft.text, &draft.crc, CRCToolOptions{})
 						},
 					},
 				},

@@ -13,7 +13,7 @@
 |---|---|
 | `Page` | 整页三栏（+ 宿主右栏）。签名为 `Page(section, tool *string, groups []Group, o PageOptions)` |
 | `Tool` / `Section` / `Group` | 目录的三层：一件工具、一档可点的分节、一个大分类 |
-| `Builtin` | 库自带的那九件：数字与位五件，加上直接接 `code` 面板的 Base64、JSON、SHA-256、Unix 时间 |
+| `Builtin` | 库自带的那十件：数字与位六件，加上直接接 `code` 面板的 Base64、JSON、SHA-256、Unix 时间 |
 | `PageOptions` | 文案、三根可拖宽度、右栏插槽与开合、选中回调 |
 | `PageWords` | 页面上的每一句话，留空的用英文默认；库不带翻译器 |
 | `List` / `Matches` / `NormalizeQuery` / `Hit` | 中栏该列哪些行、怎么命中，纯函数，宿主可自拼筛选 |
@@ -22,6 +22,7 @@
 | `EndianTool` | 字节序：同一枚数摆成大端、小端与两种半交换 |
 | `IEEE754Tool` | 单精度摊成三十二格，附符号/指数/小数段与那一档分类 |
 | `HexDumpTool` | 一串十六进制摆成「偏移 \| 字节 \| 正文」的老式 dump，每行只抄那几位字节 |
+| `CRCTool` | CRC：六档参数（CRC-8/ARC/CCITT/Modbus/XMODEM/CRC-32）算同一串字节，另给十进制与线上字节序 |
 
 ## 加一件工具
 
@@ -58,7 +59,7 @@ page := toolkit.Page(&a.toolkitSection, &a.toolkitTool, groups, toolkit.PageOpti
 
 ## 写一件计算件
 
-`panel.go` 那几颗私有件是这五件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
+`panel.go` 那几颗私有件是这六件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
 等宽值 + 复制钮）、`badNote`（那一行「这么写解不出来」）、`cell`（一格方格）、
 `picker`（宿主存值、按钮组要下标的那一排开关）、`paneColumn`（面板自己的竖轴）。
 新工具照着它们摆，别另起一套间距与字号。
