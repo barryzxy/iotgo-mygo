@@ -356,9 +356,11 @@ func ResistorTool(label string, value *float64, rings *int, o ResistorToolOption
 			badNote(bad)
 			// 装不进这几道环时整排撤掉而不是画几道错的：色环是这件的正文，摆错颜色比不摆
 			// 更坑——人照它拣料。上面那句红字已经把「为什么没有」说清了。
-			// 环数在这里必须 Get：换档要重画这一排，Peek 不订阅，屏上会停在上一档的环。
+			// 这一排重画由 live 驱动（上面两条 Watch 在阻值与环数任一路变动时都会拨它），
+			// 所以这里只取当前的数而不必再订阅一次：DynamicOn 的 body 里 Get 到的那颗
+			// 不会跟到下一轮，订阅是白订的，还会让人以为换档靠的是 sel。
 			ui.DynamicOn(live.Get, func(int) {
-				if _, bs, err := resistorBands(ohm.Get(), sel.Get()); err == nil {
+				if _, bs, err := resistorBands(ohm.Peek(), sel.Peek()); err == nil {
 					resRingRow(o, bs)
 				}
 			})
