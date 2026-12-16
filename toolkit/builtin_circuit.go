@@ -2,7 +2,7 @@ package toolkit
 
 import "github.com/barryzxy/iotgo-mygo/tmaitools"
 
-// parts 是「电路与元件」那六件共用的草稿值。
+// parts 是「电路与元件」那八件共用的草稿值。
 //
 // 与 draft、nums 同一条理由放在包级：换页重装不该把人算到一半的数丢掉。它单独成一份而
 // 不挤进 nums，是因为 nums 那几格存的是「一个待看的数」（uint64、uint32 各占其位），
@@ -23,22 +23,37 @@ import "github.com/barryzxy/iotgo-mygo/tmaitools"
 // 贴片码那一格也不与色环那一格共用阻值：一个吃数、一个吃丝印上那串字，而「472」被面板
 // 悄悄写成「4700」就把人从料盘上抄下来的那一种写法抹掉了。取档那件的阻值与系列同样另立
 // 两格——它与限流那件问的不是同一颗电阻，共用会让人在这一页换个 E 系列就改掉上面那排灯。
+//
+// 晶振那两格电容不复用上面的任何一格：它们说的是「这两颗瓷片要买几 pF」，与限流那件借的
+// 同一张 E 档表在这里读的是电容。20 pF 配 5 pF 杂散要的正是 30 pF，而 E12 上没有 30 这一档
+// ——开局就把「算出来」与「焊得上去」之间那 1.5 pF 摆在人眼前。
+//
+// 运放那三只电阻另立四格：它们是「这一级放大几倍」的参数，与分压那件的两臂同名不同事，
+// 共用会让人在调增益时把上面那排 ADC 码改掉。10 k 配 100 k 是同相的十一倍，也是反相的
+// 十倍——换一颗钮就看见那个「1 +」值多少，而 0.25 V 进去 2.75 V 出来还在量程里。
 var parts = struct {
-	ohm      float64
-	rings    int
-	supply   float64
-	drop     float64
-	milli    float64
-	series   int
-	vin      float64
-	top      float64
-	bottom   float64
-	scale    float64
-	divBits  int
-	listOhms string
-	smd      string
-	esOhm    float64
-	esSeries int
+	ohm       float64
+	rings     int
+	supply    float64
+	drop      float64
+	milli     float64
+	series    int
+	vin       float64
+	top       float64
+	bottom    float64
+	scale     float64
+	divBits   int
+	listOhms  string
+	smd       string
+	esOhm     float64
+	esSeries  int
+	cryLoad   float64
+	cryStray  float64
+	crySeries int
+	opaMode   int
+	opaRg     float64
+	opaRf     float64
+	opaVin    float64
 }{
 	ohm:    4700,
 	rings:  4,
@@ -59,10 +74,21 @@ var parts = struct {
 	// 差着那 2 %，而换到 E6 时下邻会跳到另一颗。
 	esOhm:    5000,
 	esSeries: 24,
+	// 瓷片九成买 E12，所以档位开局就停在 12 而不是跟着限流那件走 24：那颗 30 pF 要的
+	// 正是「这一档根本没有，得取 33」。
+	cryLoad:   20,
+	cryStray:  5,
+	crySeries: 12,
+	// 接法的零值就是同相，与走线那件的内外层同样不必写出来；输入留 0.25 V 是为了让
+	// 输出那一行在两种接法下都不越出常见的 3.3 V 轨。
+	opaMode: 0,
+	opaRg:   10000,
+	opaRf:   100000,
+	opaVin:  0.25,
 }
 
-// circuitSection 是「电路与元件」那一节的六件：色环电阻、LED 限流电阻、串联合计与并联、
-// 电阻分压器、贴片丝印码与 E 系列取档。
+// circuitSection 是「电路与元件」那一节的八件：色环电阻、LED 限流电阻、串联合计与并联、
+// 电阻分压器、贴片丝印码、E 系列取档、晶振负载电容与运放增益。
 //
 // 前四件挨着放不是因为算的是同一道题，而是因为它们是同一个人的一次工作：照色环认出手上
 // 那颗是几，再决定该买一颗几的，而买不到那个数的时候手上往往有几颗能并起来的——并联那一件
@@ -74,11 +100,18 @@ var parts = struct {
 // 电阻九成没有色环），后者把「要几 k」折成「哪一排买得到」。它们与前面共用的只有那张
 // 档位表和那句「4k7 的写法」，读数各算各的。
 //
+// 晶振那件再往下走一步：E 档表在这里读的是电容而不是电阻，而它要回答的也不只是「两颗几
+// pF」——第四行那句「装上去差了多少」才是频率牵引的账。运放那件收在这节末尾，因为它是
+// 这一节的分水岭：前面七件算的都是无源的一维账，这一件开始要把「芯片自己定的那两样」
+// （带宽与压摆）摆在读数之外，而它借的仍是上面那两只电阻的写法与那张档位表。
+//
 // 有两处字段标题故意不与面板默认串同名：阻值那一行报的是 Band value、功耗那一行报的是
 // Power dissipated。宿主那张词表是一个键只答得出一个意思，而 Value 在进制那件里是「数值」、
 // Power 在浮点那件里是「幂」——沿用默认串，中文界面上 LED 的功耗就会印成「幂」。分压那件的
 // 输出行同样要了 Divider output 而不是 Output，理由见 builtin_signals.go 的分节注释。
-// 贴片那件的读数行倒是敢用 Resistance：它与色环那一格的标题说的是同一个量。
+// 贴片那件的读数行倒是敢用 Resistance：它与色环那一格的标题说的是同一个量。运放那件的
+// 输出行按同一条理由写成 Output (V)——它给的是伏特数，与输入那格 Input (V) 配成一对，
+// 比单挂一个太泛的 Output 更像这一行自己的名字。
 func circuitSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "circuits", Name: tr("Circuits & parts"),
@@ -198,6 +231,56 @@ func circuitSection(tr translate) tmaitools.Section {
 						Bad:  tr("not a resistance (4.7k, 4k7, 10R)"),
 						Hint: tr("The ladder is what a reel comes on: the exact figure is usually the one you cannot order."),
 					})
+				},
+			},
+			// 图标取 gem：石英晶体本是一块切过的晶片，那一枚说的是「晶」，而 square-activity
+			// 已被 PWM 占走（它讲的是波形）、clock 归 Unix 时间那件（它讲的是时刻）。
+			// E6、E12、E24 三颗钮的脸沿用限流那件：标准号不过钩子。
+			{
+				ID: "crystal-load", Name: tr("Crystal load capacitors"),
+				Description: tr("Split a crystal's load capacitance into two chips and read what the stock pair gives back."),
+				Icon:        "gem",
+				Keywords:    []string{"crystal", "oscillator", "load capacitance", "cl", "shunt capacitor", "stray", "pulling", "e12", "np0"},
+				Build: func() {
+					tmaitools.CrystalTool(tr("Crystal load capacitors"), &parts.cryLoad, &parts.cryStray, &parts.crySeries,
+						tmaitools.CrystalToolOptions{
+							Load: tr("Load capacitance (pF)"), Stray: tr("Stray capacitance (pF)"),
+							Series:   tr("Series"),
+							Each:     tr("Each to ground"),
+							Standard: tr("Standard"),
+							Actual:   tr("Actual Cl"),
+							Off:      tr("Off target"),
+							Copy:     tr("Copy"),
+							Bad:      tr("not a number above zero"),
+							Under:    tr("Cl is not above the stray capacitance"),
+							Hint:     tr("The stray figure is an estimate of the board, so round the pair rather than trust it; a C0G/NP0 die holds its value."),
+						})
+				},
+			},
+			// 图标取 triangle-right：运放在图面上就是那个三角形，而它在这节里是唯一的——
+			// play 说的是开始，chevron 说的是翻页，都不该被一次增益借用。
+			// 同相与反相两颗钮的脸过钩子：那是两个要读的词，不是型号。
+			{
+				ID: "opamp-gain", Name: tr("Op amp gain"),
+				Description: tr("Read one resistor pair as a gain, in decibels and at the output, and say which way the input impedance goes."),
+				Icon:        "triangle-right",
+				Keywords:    []string{"op amp", "operational amplifier", "gain", "non-inverting", "inverting", "decibel", "feedback", "input impedance", "virtual ground"},
+				Build: func() {
+					tmaitools.OpAmpTool(tr("Op amp gain"), &parts.opaMode, &parts.opaRg, &parts.opaRf, &parts.opaVin,
+						tmaitools.OpAmpToolOptions{
+							Mode: tr("Configuration"), NonInverting: tr("Non-inverting"),
+							Inverting: tr("Inverting"),
+							Ground:    tr("Rg to ground (Ω)"), Input: tr("Rin from source (Ω)"),
+							Feed: tr("Rf feedback (Ω)"), Signal: tr("Input (V)"),
+							Gain: tr("Gain"), Db: tr("Gain (dB)"),
+							Out:     tr("Output (V)"),
+							Zin:     tr("Input impedance"),
+							ZinHigh: tr("set by the op amp"),
+							Copy:    tr("Copy"),
+							BadOhm:  tr("not a resistance (4.7k, 4k7, 10R)"),
+							BadNum:  tr("not a number"),
+							Hint:    tr("The pair sets the gain; the bandwidth and slew rate are the chip's, and they close the door long before the resistors do."),
+						})
 				},
 			},
 		},

@@ -16,6 +16,10 @@ AwgTool 把宿主存的 AWG 号摊成线径、截面、圆密耳、每米电阻�
 
 BCDTool 在压缩 BCD 的字节与十进制串之间来回。
 
+### `BatteryTool(label string; capacity *float64; active *float64; duty *float64; sleep *float64; eff *float64; o BatteryToolOptions) ui.Element`
+
+BatteryTool 按容量、活动与休眠电流及其占比算续航，并另报纯休眠那一档能撑多久。
+
 ### `BaudTool(label string; clockMHz *float64; target *float64; overs *int; bits *int; o BaudToolOptions) ui.Element`
 
 BaudTool 按时钟、目标波特率与每位采样数算最接近的整数分频，并摊开它带来的误差。
@@ -27,6 +31,10 @@ BitmaskTool 摆一枚掩码的每一位，点一格翻一格。
 ### `BoardUnitsTool(label string; text *string; o BoardUnitsToolOptions) ui.Element`
 
 BoardUnitsTool 把一个板上长度摊成密耳、毫米、微米、英寸与铜厚 oz 五种读法。
+
+### `BuckTool(label string; vin *float64; vout *float64; iout *float64; freq *float64; ripple *int; o BuckToolOptions) ui.Element`
+
+BuckTool 按进出电压、负载电流与开关频率算降压那颗电感，并连着报出占空比、纹波电流
 
 ### `CIDRTool(label string; ip *string; bits *int; o CIDRToolOptions) ui.Element`
 
@@ -47,6 +55,10 @@ CaseTool 把一段字同时摆成全大写、全小写、大小写互换、标�
 ### `ColorTool(label string; value *s.Color; o ColorToolOptions) ui.Element`
 
 ColorTool 把一个颜色同时摆成十六进制、RGB、HSL、CSS 与相对亮度。
+
+### `CrystalTool(label string; load *float64; stray *float64; series *int; o CrystalToolOptions) ui.Element`
+
+CrystalTool 按 datasheet 的负载电容与板上杂散算两颗负载电容，并报出买得到的那档实际
 
 ### `DividerTool(label string; vin *float64; top *float64; bottom *float64; scale *float64; bits *int; o DividerToolOptions) ui.Element`
 
@@ -79,6 +91,10 @@ LedTool 按供电、灯压与目标电流算限流电阻，并在所选的 E 档
 ### `LoopTool(label string; low *float64; high *float64; current *float64; burden *float64; o LoopToolOptions) ui.Element`
 
 LoopTool 把 4-20 mA 的回路电流摊成工程量，另报量程百分比与取样电阻上的电压。
+
+### `OpAmpTool(label string; mode *int; rg *float64; rf *float64; vin *float64; o OpAmpToolOptions) ui.Element`
+
+OpAmpTool 按两只电阻与所选的接法算闭环增益，报出倍数、分贝、输出与输入阻抗。
 
 ### `Page(section *string; tool *string; groups []Group; o PageOptions) ui.Element`
 
@@ -167,11 +183,15 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type BCDToolOptions { Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Digits, Bytes string (Digits 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Copy, Bad, Illegal, NotDigits string (Copy 是每行末尾那颗钮的字。三句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「每字节两位、高半字节在前」的交代：整句由宿主给，留空就不画。) }`
 
+### `type BatteryToolOptions { Capacity, Active, Duty, Sleep, Eff string (五格输入的标题，单位写在标题里，框里只放数字。); Average, Runtime, Standby string (Average 是加权后的平均电流，Runtime 是按它算出的续航，Standby 是「活动占比归零」); Hour, Day, Month, Year string (Hour 与 Day、Month、Year 是续航那四个单位词：中文宿主写「小时/天/月/年」，); Copy, Bad, Pct string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个数」，); Hint string (Hint 是那句「容量按 0.2C/20 °C 标、低温与 Peukert 会打折」的交代，整句由宿主给。) }`
+
 ### `type BaudToolOptions { Clock, Target, Oversampling, Bits string (Clock 与 Target 是两格输入的标题（MHz 与 bps 写在标题里），Oversampling 是采样档位); Divider, Actual, Error, Drift string (Divider 是取到的整数分频，Actual 是它真正给出的波特率，Error 是相对目标的偏差，); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个正数」，); Hint string (Hint 是那句「误差按整帧累积」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type BitmaskToolOptions { Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。) }`
 
 ### `type BoardUnitsToolOptions { Input, Mil, MM, UM, Inch, Oz string (Input 是那一格的标题，五「In」行是同一长度的五种名字。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这一串读不成一个长度」。); Hint string (Hint 是那句「oz 是 35 µm 一层铜」的交代，整句由宿主给，留空就不画。) }`
+
+### `type BuckToolOptions { Vin, Vout, Iout, Freq, Ripple string (四格输入的标题，单位写在标题里，框里只放数字。); Duty, Inductance, RippleCurrent, PeakCurrent string (Duty 是理想占空比，Inductance 是要选的那颗电感，RippleCurrent 是 ΔIL，); Copy, Bad, Under string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个正数」，); Hint string (Hint 是那句「只在连续导通下成立、比的是饱和电流」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type CIDRToolOptions { Input, Prefix string (Input 是地址框的标题，Prefix 是前缀框的标题（那一格前面画着一个 /）。); Notation, Mask, Network, Broadcast, Wildcard, First, Last string (Notation 是「这个段写成 CIDR」那行，Mask/Network/Broadcast/Wildcard 各指一行。); Hosts string (Hosts 说总数与可用数，须含两个 %d——两个数都摆着，因为「/24 有几个可用地址」); Small string (Small 是 /31 与 /32 那两句的说明，只在前缀到这两位时画出来。); Copy, Bad, Split, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个 IPv4 地址」，); Hint string (Hint 是那句「地址落在段外也会先取网络地址」的交代：整句由宿主给，留空就不画。) }`
 
@@ -182,6 +202,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type CaseToolOptions { Input, Upper, Lower, Swap, Title, Sentence string (Input 是输入框的标题；五个标签是五行读数的标签，同时也是那一种写法的名字。); Copy string (Copy 是每行末尾那颗钮的字。) }`
 
 ### `type ColorToolOptions { Input, Swatch string (Input 是那一格输入框的标题；Swatch 是色块的无障碍名——块上没有字，那一句是它); Hex, RGB, HSL, CSS, Luminance, Alpha string (Hex/RGB/HSL/CSS/Luminance 是五行读数的标签；Alpha 是那一行透明读数，只在真透明时出现。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写不是一个颜色」。); Hint string (Hint 是那一句「认哪些写法」的说明，留空就不摆。) }`
+
+### `type CrystalToolOptions { Load, Stray, Series, E6, E12, E24 string (Load 与 Stray 是两格输入的标题（pF 写在标题里，框里只放数字）。Series 与三颗); Each, Standard, Actual, Off string (Each 是要焊的那两颗，Standard 是档位里取到的那颗，Actual 是装上后的实际负载，); Copy, Bad, Under string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个正数」，); Hint string (Hint 是那句「杂散是估的、材质要 NP0」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type DividerToolOptions { Vin, Top, Bottom, Scale, Resolution string (Vin、Top、Bottom 是三格必填输入的标题（单位写在标题里，框里只放数），Scale 是那格); Out, Ratio, Bleeder, Code string (Out 是分下来的电压，Ratio 是它比输入少多少倍，Bleeder 是这一串自己漏掉的电流，); Copy, Bad, Over string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个数」，); Hint string (Hint 是那句「分压器硬则费电、软则被采样拖塌」的交代，整句由宿主给，留空就不画。) }`
 
@@ -204,6 +226,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type LedToolOptions { Supply, Forward, Current, Series, E6, E12, E24 string (Supply、Forward 与 Current 是三格输入的标题（单位写在这三个标题里，框里只放数字）。); Needed, Standard, Actual, Power string (Needed 是要买的那个阻值，Standard 是档位里取到的那颗，Actual 是装上之后的电流，); Copy, Bad, Low string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个正数」，); Hint string (Hint 是那句「往上取，灯暗些但活得久」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type LoopToolOptions { Low, High, Current, Burden string (Low、High 是量程两端，Current 是读到的回路电流，Burden 是取样电阻（单位写在标题里，); Reading, Span, Volts string (Reading 是摊回工程量的那一行，Span 是量程百分比，Volts 是取样电阻两端的电压。); Copy, Bad, Same, Open, Full string (Copy 是每行末尾那颗钮的字。四句各指一处：Bad 改框里的字，Same 改量程那两格，); Hint string (Hint 是那句「0 mA 与 4 mA 不是一回事」的交代，整句由宿主给，留空就不画。) }`
+
+### `type OpAmpToolOptions { Mode, NonInverting, Inverting string (Mode 是那一排钮的标题，NonInverting 与 Inverting 是两颗钮的脸。); Ground, Input, Feed, Signal string (Ground 与 Input 是同一格在两种模式下的名字（Rg 到地 / Rin 从源来），Feed 是那只); Gain, Db, Out, Zin, ZinHigh string (Gain 是倍数，Db 是同一个数的另一种问法，Out 是输出，Zin 是输入阻抗那一行的标题，); Copy, BadOhm, BadNum string (Copy 是每行末尾那颗钮的字。两句报错各指一处：BadOhm 说那两只电阻，BadNum 说输入格。); Hint string (Hint 是那句「增益由电阻定，带宽与压摆由芯片定」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type PageOptions { Words PageWords (Words 是页面上的每一句话，留空的字段用英文默认。); LeftSize, ListSize, CenterSize *float32 (LeftSize 是分节栏宽，ListSize 是工具列表宽，CenterSize 是「列表加面板」); Right func() (Right 是宿主挂在最右的那一栏：本应用的侧栏、笔记、日志。给 nil 就没有第四栏，); RightOpen *bool (RightOpen 绑右栏的开合，默认合上：一进来就摆四栏，操作员先要找的是工具，); OnPick func(tool Tool, section Section) (OnPick 在选中的工具换件时调用，宿主拿它同步路由或记「最近使用」。) }`
 

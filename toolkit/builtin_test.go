@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 38 {
-		t.Errorf("Builtin has %d tools, want the thirty-eight panels it ships with", n)
+	if n < 42 {
+		t.Errorf("Builtin has %d tools, want the forty-two panels it ships with", n)
 	}
 }
 
@@ -219,6 +219,30 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"not a length (15mil, 0.38mm, 2oz)",
 		"One ounce is the 35 µm layer, so the fab's third unit for a length is a thickness too.",
 		"Read one board length as mils, millimetres, microns, inches and copper ounces.",
+		// 晶振与运放接在电路一节的末位：只有「Cl 没高过杂散」那一句是新立的报错，其余两句
+		// 与阻值、读不出正数同字同意，词表里不再钉第二遍。E6/E12/E24 与 8/10/12/16 那几排钮的
+		// 脸是标准号，不过钩子；同相与反相两颗倒是词，得钉。
+		"Crystal load capacitors", "Load capacitance (pF)", "Stray capacitance (pF)",
+		"Each to ground", "Actual Cl", "Off target", "Cl is not above the stray capacitance",
+		"The stray figure is an estimate of the board, so round the pair rather than trust it; a C0G/NP0 die holds its value.",
+		"Split a crystal's load capacitance into two chips and read what the stock pair gives back.",
+		"Op amp gain", "Configuration", "Non-inverting", "Inverting",
+		"Rg to ground (Ω)", "Rin from source (Ω)", "Rf feedback (Ω)",
+		"Gain", "Gain (dB)", "Output (V)", "Input impedance", "set by the op amp",
+		"The pair sets the gain; the bandwidth and slew rate are the chip's, and they close the door long before the resistors do.",
+		"Read one resistor pair as a gain, in decibels and at the output, and say which way the input impedance goes.",
+		// 降压与电池接在功率那一节的末位：那件的三行读数与这四格单位都得跟着语言走，因为
+		// h/d/mo/y 不是贴在格子后面的单位，而是嵌在整句读数里的词——中文要读成「3.49 天」。
+		"Buck inductor size", "Input voltage (V)", "Output voltage (V)", "Load current (A)",
+		"Switching frequency (kHz)", "Current ripple (%)", "Duty cycle",
+		"Inductance", "Ripple current", "Peak current", "input is not above the output",
+		"Continuous conduction only: a light load that drops past half the ripple leaves the figure explaining nothing.",
+		"Size the inductor of a step-down rail and read the peak current its core has to survive.",
+		"Battery runtime", "Capacity (mAh)", "Active current (mA)", "Active share (%)",
+		"Sleep current (mA)", "Efficiency (%)", "Average current", "Runtime", "Sleep only",
+		"h", "d", "mo", "y", "not a percentage from 0 to 100",
+		"Capacity is quoted fresh at a tenth of its rate; cold weather and a short run both take a cut first.",
+		"Average an active and a sleep current over their share of the day and read how long a cell lasts.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)
