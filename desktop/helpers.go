@@ -149,6 +149,8 @@ func tick(at *ui.Signal[time.Time], layout string) func() string {
 }
 
 // bind 把控件正在改的那个值镜像进调用者的字段。
+//
+// 它只管件往宿主这一回，所以这一座不在 kit 里：MirrorPtr 自带轮询，Mirror 又不回写。
 func bind[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("desktop: nil state")

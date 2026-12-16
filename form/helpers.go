@@ -105,7 +105,9 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
 
 // ptrList 镜像调用方切片，表单控件原位改写切片：
-// 每次编辑落回调用方切片，外部写入下一帧进信号。
+// 每次编辑落回调用方切片，外部写入下一拍进信号。
+//
+// 切片不是 comparable，交不进 kit.MirrorPtr：信号按 slices.Equal 建，两头都要克隆。
 func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
 	if ptr == nil {
 		panic("form: nil list state")

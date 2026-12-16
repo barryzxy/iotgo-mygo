@@ -14,6 +14,8 @@ type look struct{ chosen, band, dot func() bool }
 // hostState 镜像一个宿主 *T，组件与应用都往它写：我们选中的值落进指针，应用从
 // 外面设的值也在下一拍传到视图。1.0 的视图只装配一轮，宿主从外面写的值没有
 // 别的路可走。same 可以为 nil，只要这个类型的 == 就比得够准。
+//
+// 这座桥交不进 kit.MirrorPtr：那里的判等写死了 ==，而 time.Time 要的是比时刻。
 func hostState[T comparable](p *T, same func(a, b T) bool) *ui.Signal[T] {
 	if p == nil {
 		panic("datetime: nil state")

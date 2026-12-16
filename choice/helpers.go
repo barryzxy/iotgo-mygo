@@ -18,9 +18,11 @@ var drawIn = ui.Animation{Duration: 160 * time.Millisecond}
 //
 // A 1.0 view is assembled once, so the face follows the signal;
 // ui.Watch writes the signal back into the caller's pointer,
-// and a per-frame poll carries what the host changed elsewhere.
-// The guard keeps our own write-back from topping up the signal,
-// and cleanup stops the poll once the component is gone.
+// and a per-tick poll carries what the host changed elsewhere.
+// The guard keeps our own write-back from topping up the signal.
+//
+// This bridge cannot be kit.MirrorPtr: the poll must note which
+// signal it moved, so fromHost can tell a hand from a host write.
 func ptrValue[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("choice: nil state")

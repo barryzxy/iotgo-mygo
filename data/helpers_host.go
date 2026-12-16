@@ -91,6 +91,9 @@ func toggle[K comparable](s *ui.Set[K], k K) {
 
 // track 镜像应用与件都会改写的那截切片：1.0 的列表从信号取行，所以行在件外
 // 面被挪动或新增时，靠这里的 tick 把改动带进 items 的变更里。
+//
+// 切片不是 comparable，交不进 kit.MirrorPtr：信号按 slices.Equal 建，两头都要
+// 克隆，宿主在原位 append 时才算得出这是一个新值。
 func track[T comparable](p *[]T) *ui.Signal[[]T] {
 	if p == nil {
 		panic("data: nil rows")
@@ -113,7 +116,8 @@ func track[T comparable](p *[]T) *ui.Signal[[]T] {
 
 // bind 把件写进宿主指针的那一手接成信号：勾选框、列表这类件设的是自己拿到的
 // 那颗信号，1.0 的绑定只认信号，件自己的字段得跟着走，才读得到用户刚做的改动。
-// 它只管件往宿主这一回；宿主从外面写的字段得用 host，那边两边都跟。
+// 它只管件往宿主这一回；宿主从外面写的字段得用 host，那边两边都跟。kit 里没这一座：
+// MirrorPtr 自带轮询，Mirror 又不回写。
 func bind[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("data: nil state")

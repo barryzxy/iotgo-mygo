@@ -152,6 +152,7 @@ func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") 
 // a map is not comparable, so it cannot be a signal's
 // value, while a key of it can. The poll reads the key
 // back, so a host flipping membership elsewhere moves the button.
+// kit.MirrorPtr needs a *T, and a map key has no address; this bridge stays.
 func ptrMap(m map[string]bool, id string) *ui.Signal[bool] {
 	if m == nil {
 		panic("social: nil map state")

@@ -40,9 +40,10 @@ func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float6
 
 // ptrList 镜像宿主 *[]T：切片不可比较，所以信号按 slices.Equal 建。
 //
-// 与 ptrValue 同一座桥，只是两头都要克隆：宿主在原位 append / DeleteFunc 时
-// 信号得见到一个新切片才会唤醒读数的人，而写回宿主也不能与信号共用底层数组，
-// 否则下一笔就地改写会把上一帧读到的那个切片也改掉。
+// 与 ptrValue（也就是 kit.MirrorPtr）同一形状，只是泛型约束要的是 comparable，
+// 切片进不去，这座桥只能留在包里：两头都要克隆——宿主在原位 append / DeleteFunc
+// 时信号得见到一个新切片才会唤醒读数的人，而写回宿主也不能与信号共用底层数组，
+// 否则下一笔就地改写会把上一拍读到的那个切片也改掉。
 func ptrList[T comparable](ptr *[]T) *ui.Signal[[]T] {
 	if ptr == nil {
 		panic("input: nil list state")

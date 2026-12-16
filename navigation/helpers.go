@@ -113,7 +113,8 @@ func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 
 // ptrList 镜像宿主的 *[]T：切片不可比较，信号按 slices.Equal 建。
 //
-// 与 ptrValue 同一座桥，只是两头都要克隆：宿主在原位 append 时信号得见到一个新
+// 与 ptrValue（也就是 kit.MirrorPtr）同一形状，只是那道泛型约束要的是
+// comparable，切片进不去；它两头都要克隆：宿主在原位 append 时信号得见到一个新
 // 切片才会唤醒读数的人，写回宿主也不能与信号共用底层数组。
 func ptrList[T comparable](ptr *[]T, what string) *ui.Signal[[]T] {
 	if ptr == nil {
