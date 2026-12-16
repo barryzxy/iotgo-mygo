@@ -120,7 +120,10 @@ func textSection(tr translate) tmaitools.Section {
 				Keywords:    []string{"ascii", "character", "code point", "control char", "caret", "escape", "ctrl", "table"},
 				Build: func() {
 					tmaitools.AsciiTool("ASCII", &draft.ascii, &draft.asciiMode, tmaitools.AsciiToolOptions{
-						Input: tr("Code"), CharInput: tr("Character"), Mode: tr("Read as"),
+						Input: tr("Code"), CharInput: tr("Character"),
+						// 档位标题取「Direction」而不是进制那件的「Read as」：同一个英文键在两处
+						// 要译成两句不同的话（那里是「读取进制」，这里是「方向」），宿主一张词表办不到。
+						Mode:   tr("Direction"),
 						ByCode: tr("Number → character"), ByChar: tr("Character → number"),
 						Decimal: tr("Dec"), Hex: tr("Hex"), Binary: tr("Bin"),
 						Character: tr("Char"), Name: tr("Name"), Printable: tr("printable"),

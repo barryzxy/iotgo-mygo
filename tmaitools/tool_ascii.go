@@ -191,7 +191,9 @@ func AsciiTool(label string, code *int, mode *int, o AsciiToolOptions) ui.Elemen
 	t := ui.Untrack(c.Theme)
 	word(&o.Input, "Code")
 	word(&o.CharInput, "Character")
-	word(&o.Mode, "Read as")
+	// 档位一排的名字与 BCD、varint、URL 同用一个「Direction」：那几件也是两颗之间
+	// 换方向。别另起一句「Read as」——进制那件已经占了它，宿主一张词表译不成两处。
+	word(&o.Mode, "Direction")
 	word(&o.ByCode, "Number → character")
 	word(&o.ByChar, "Character → number")
 	word(&o.Decimal, "Dec")
