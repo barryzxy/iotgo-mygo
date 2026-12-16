@@ -6,7 +6,7 @@
 
 ### `Builtin(o Options) []tmaitools.Group`
 
-Builtin 返回目录里自带的那二十六件，可直接喂给 tmaitools.Page。目录拼在这一层，
+Builtin 返回目录里自带的那三十件，可直接喂给 tmaitools.Page。目录拼在这一层，
 
 ## 类型
 
