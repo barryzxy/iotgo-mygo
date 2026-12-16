@@ -113,7 +113,7 @@
   不再贴成一整块。
 - **`overlay.AnchorMenu`**：锚定菜单，替代原借用的 onevra `MenuButton`/`Menu`。
 - **`choice.SwitchOnly`** 裸开关件与 `form.SettingsItem.Toggle` 快捷字段。
-- **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**。
+- **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**、**`toolkit` 小工具箱页**（新增顶层包：`Page(section, tool, groups, PageOptions)` 画左栏分节、中栏列表、右面板区，最右留给宿主侧栏；`Tool`/`Group` 是注册表，宿主 append 一条即多一件，不必改页面也不必自画列表；`Builtin` 自带 Base64/JSON/SHA-256/Unix 时间四件，面板直接接 `code` 现成那几块。用法见 `toolkit/README.md`）。
 - **`data.VirtualList`** 增加 `State`（滚动与选中交回宿主持有）与
   `VirtualListOptions.RowPadding`（宿主调行间距）。
 - **`data.VirtualList`/`data.Tree` 增加 `Submitted`**：回车或双击一行即提交，与
@@ -243,7 +243,7 @@
   值顺着 `Watch` 落回宿主指针；件内仍写宿主指针的（`TaskRow`、`Notification`），由轮询接回信号，
   两条路都是宿主在外面改指针也能跟上。`TaskRow` 的勾形从装配期的 `if` 改进了 `ui.DynamicOn`，
   删除线与 `Notification` 的字重则并进样式读数；`data.menu` 改为收调用方镜像好的那一路信号，
-  没有在同件里再造第二份轮询。对外签名不变。
+  没有在同件里再造第二份轮询。对外签名不变。同一处病在 `notebook` 的编辑态也有一次：大纲、刚敲的 `#` 的标题字号、底栏的行数字数与自动保存原先都锁在 `DynamicOn(rev)` 里，而打字不推 `rev`，于是一直敲到底既不落盘、也要切一次预览才列出新起的标题；现在这些改由编辑器自己的版本号与光标行驱动（一次 `ui.Effect` 记下，大纲与底栏各挂 `kit.Hold`），`notes.Blocks` 也与 `Outline` 共用 `headingLevel`——标题自成一块、只占自己那一行，切块与列大纲对「什么算标题」不再各说各话。导出签名不变。
 - **`dashboard.RangeBar` 的读数跟上了区间与对比开关**：日期文本、天数 chip 的单复数、
   Compare 的勾选态与图标读的都是装配那一眼的 `*start` / `*end` / `*compare`——翻一页屏上
   仍是旧日期，宿主把区间收成一天 chip 不转单数，按下 Compare 图标不换、无障碍树也不报选中。
@@ -487,7 +487,7 @@
   `(*mygo.Window).Invalidate` 还在，而且是宿主「换了主题请整扇窗口重画」的唯一入口。放行按
   接收者名字的后缀认（`win`/`window`），只比后缀不比包含；元素上写错仍旧编译不过，所以这条
   词法判断就算漏也不放坏。补了三条 `TestRulesCatch` 用例夹住这条边界。
-- `notes`、`notebook`、`software` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。
+- `notes`、`notebook`、`software`、`toolkit` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。`toolkit` 另登记为 tier 6（与 `shell` 同层、互不 import），Makefile 的 `GODIRS` 一并补上——漏进那张表不会报错，只是这个目录从此没人格式化它。
 - `notes/mdhtml.go`、`notes/mdpdf.go`、`feedback/veil_test.go` 三处超限注释按 15 词档重排；
   `form.SettingsSections` 从 `settings_page.go` 拆到自己的文件，满足「一文件一导出件」；
   `notes/mdpdf.go` 挂进行数债（PDF 写出器一族拆开只会把同一段协议写在两处）。

@@ -54,6 +54,10 @@ func init() {
 		// shell 是一扇窗口的壳：它要装主题、摆 header、画窗口按钮、放 toast，
 		// 所以站在类目包之上，向下 import 任何类目包；examples 宿主在它之上。
 		"shell": 6,
+		// toolkit 是小工具箱的那一页：它要把 code（tier 5）现成的 Base64、JSON、
+		// 哈希面板摆进自己的目录里，所以也只能站在类目包之上。它与 shell 同层，
+		// 彼此不 import——工具箱要的是一扇已经开好的窗，不是开窗的活。
+		"toolkit": 6,
 		// notebook 是一扇笔记本窗口：它要开窗（shell）、要表格与弹层（data/overlay），
 		// 所以在 shell 之下、examples 之上。registry_gen.go 会把每个有导出件的包
 		// import 进 examples/demo，demo 因此必须比 notebook 更高一层。
@@ -176,6 +180,9 @@ var migrated1_0 = map[string]bool{
 	"notebook": true,
 	// 货架页：同 notebook，免的是签名规矩，四条守卫本来就该绿。
 	"software": true,
+	// 工具箱页：主题走 Untrack，宿主两根指针经 kit.MirrorPtr 镜像成信号，
+	// 选中与搜索词的联动落在 Watch/WhenMoved 的 apply 里而不是绘制中途。
+	"toolkit": true,
 }
 
 // checkImports enforces downward imports between module packages.

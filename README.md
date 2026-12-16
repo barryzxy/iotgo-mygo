@@ -64,6 +64,7 @@ shell.NewWindow(shell.WindowOptions{
 | [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏、四套印刷/投影配色方案与线型双重编码 | MyGo |
 | [notes](notes/) | 笔记本的真本与算式：`Library`/`Store` 的形状与读写合并、块级编辑、摊平的树、搜索、双链、结构标签、导出；不画界面 | 标准库 + x/image（webp） |
 | [software](software/) | 软件分享货架整页：`New(Options)` 建状态、`Page()` 交给宿主开窗绘制，`Take` 下载/安装；发布服务的会话与三次往返走 `Cloud` 接口由宿主注入（平台的 upgrade 服务可直接用库自带的 `NewPortal(PortalOptions)`），线程跳转 `Post`、落包目录 `PackagesDir`、取字节来源 `Service`、文案 `Words` 同样注入 | MyGo + theme + 各控件包 + 标准库 `net/http` |
+| [toolkit](toolkit/) | 小工具箱那一页：`Page(section, tool, groups, PageOptions)` 画左栏分节／中栏列表／右面板区，最右留给宿主侧栏；`Builtin` 自带 Base64／JSON／SHA-256／Unix 时间，宿主 append 一条 `Tool` 就多加一件 | MyGo + theme + 各叶子类目（面板接 `code`） |
 | 其余 41 个包 | 领域与专用族：account agent ansi brand chat code color content dashboard datetime desktop devtools files finance flag flow formula fuzzy fx game geo health home hotkey learn mail marketing mdstream media motion navigation notebook packager project schedule series shop social sound tileproj tonal | MyGo + theme |
 
 逐包逐件的全量清单不在这里：`docs/api/README.md` 由 `tools/demogen` 从源码生成（`make gen`），
