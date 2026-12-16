@@ -42,8 +42,13 @@ func FloatingPanel(title string, at *ui.Point, o FloatingPanelOptions, content f
 		lim := &ui.Rect{W: inf, H: inf}
 		room := func() []float32 {
 			a, b := root.LayoutBounds(), panel.LayoutBounds()
-			lim.W, lim.H = max(0, a.W-b.W), max(0, a.H-b.H)
-			return []float32{a.W, lim.W, lim.H}
+			// 上一句光靠 +Inf 保不住：装配那一轮 room 先跑一趟，a 与 b 同为 0，
+			// 无门就把 lim 写成 {0,0}，紧接着 Draggable 绑 offset 就把宿主记住的位置夹回
+			// 原点，还把 0 写回它的指针（探针实测 at{60,30} 落回 {0,0}）。量到盒子才改写。
+			if a.W > 0 && a.H > 0 {
+				lim.W, lim.H = max(0, a.W-b.W), max(0, a.H-b.H)
+			}
+			return []float32{a.W, max(0, a.W-b.W), max(0, a.H-b.H)}
 		}
 		used := room()
 		kit.Settle(root, used, room)

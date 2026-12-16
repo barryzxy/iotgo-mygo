@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -40,17 +41,26 @@ func FloatingDialog(title string, open *bool, at *ui.Point, o FloatingDialogOpti
 		ui.Overlay(func() {
 			frame := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0))
 			frame.Children(func() {
-				panel := ui.Column().Style(style.Position(style.Absolute), style.Left(func() float32 { return pos.Get().X }), style.Top(func() float32 { return pos.Get().Y }), style.Width(width), style.MaxHeight(maxH), style.Overflow(style.Clip), style.Padding(theme.InsetSection.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleDialog).Label(title)
+				// Left/Top 钉在 0：位置只有一处来源——Draggable 把偏移当姿态画。再拿同一个
+				// 信号写一遍 Left，面板就走到两倍远（探针实测宿主写 at.X 为 40 时面板坐到
+				// 80），第二次按下的落点也就落到它外面去了。兄弟件 floating_panel 同规矩。
+				panel := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(width), style.MaxHeight(maxH), style.Overflow(style.Clip), style.Padding(theme.InsetSection.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleDialog).Label(title)
+				// 装配那一轮 frame 与 panel 的盒子还量不到，界限先挂着无穷大的盒子给
+				// Draggable（它存的是指针），等绘制时量出父盒与自己的盒子再把值写进去。
+				// 不能一开工就写 {0,0}：Draggable 绑 offset 就发生在装配这一轮，0 会把宿主
+				// 记住的上一次位置夹回原点，还把这个 0 写回它的指针。
+				inf := float32(math.Inf(1))
+				lim := &ui.Rect{W: inf, H: inf}
 				room := func() []float32 {
 					a, b := frame.LayoutBounds(), panel.LayoutBounds()
+					if a.W > 0 && a.H > 0 {
+						lim.W, lim.H = max(0, a.W-b.W), max(0, a.H-b.H)
+					}
 					return []float32{a.W, max(0, a.W-b.W), max(0, a.H-b.H)}
 				}
 				used := room()
 				kit.Settle(root, used, room)
-				drag := ui.DraggableOptions{Animation: ui.Snappy}
-				if used[0] > 0 {
-					drag.Bounds = &ui.Rect{W: used[1], H: used[2]}
-				}
+				drag := ui.DraggableOptions{Animation: ui.Snappy, Bounds: lim}
 				start := pos.Peek()
 				drag.OnSettle = func(p ui.Point) {
 					if p != start {

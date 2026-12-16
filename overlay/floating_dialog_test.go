@@ -16,6 +16,11 @@ func TestFloatingDialogDrag(t *testing.T) {
 		}).OnChange(func() { changed++ })
 	}, 800, 600)
 	settles(t, tt, "dialog")
+	// 位置只有一处来源：宿主给的 at 就是面板的左上角。旧写法既把同一个信号写进 Left
+	// 又交给 Draggable，同一段位移算两遍，40 会坐到 80。
+	if r := find(t, tt, "Match"); r.X != 40 || r.Y != 40 {
+		t.Errorf("面板没坐在宿主给的点位 %+v 上，它在 %+v", at, r)
+	}
 	r := find(t, tt, "Body")
 	before := baseline()
 	pull(tt, r.X-20, r.Y-20, 120, 80, 10)
@@ -24,16 +29,18 @@ func TestFloatingDialogDrag(t *testing.T) {
 		t.Fatalf("drag did not move panel: at %+v", at)
 	}
 	cues(t, before, sound.Drop)
-	// 宿主把点位挪回靠近原点的一角（恢复记住的位置）：面板要跟着走。旧桥只有
-	// 信号写回宿主那一头，视图对宿主的改动始终听不到。
-	from := find(t, tt, "Body")
+	// 宿主把点位挪回靠近原点的一角（恢复记住的位置）：面板要正好走到那一点。旧桥只有
+	// 信号写回宿主那一头，视图对宿主的改动始终听不到；而面板既把同一个信号写进 Left
+	// 又交给 Draggable 时，同一段位移会被算两遍，面板走到两倍远。
+	from, was := find(t, tt, "Body"), at
 	at = ui.Point{X: 20, Y: 20}
 	tt.MoveTo(ui.Point{X: 2, Y: 2})
 	tt.Advance(300 * time.Millisecond)
 	tt.Frame()
 	settles(t, tt, "host moved")
-	if to := find(t, tt, "Body"); to.X > from.X-60 {
-		t.Errorf("宿主写 at %+v 后面板只从 %v 挪到 %v", at, from, to)
+	to := find(t, tt, "Body")
+	if got, want := from.X-to.X, was.X-at.X; got < want-2 || got > want+2 {
+		t.Errorf("宿主把 at 从 %+v 写到 %+v，面板挪了 %v，应挪 %v", was, at, got, want)
 	}
 }
 

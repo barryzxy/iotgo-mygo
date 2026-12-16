@@ -162,6 +162,23 @@ func TestFloatingPanel(t *testing.T) {
 	}
 }
 
+// 宿主记住的上一次位置（非零 at）得坐得住：装配那一轮 room 量不到盒子，界限被写成
+// {0,0}，紧接着 Draggable 绑 offset 就把位置夹回原点，还把这个 0 写回宿主的指针。
+func TestFloatingPanelKeepsPlace(t *testing.T) {
+	at := ui.Point{X: 60, Y: 30}
+	tt := newView(t, func() {
+		FloatingPanel("Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text("Brush") })
+	}, 400, 300)
+	settles(t, tt, "panel")
+	// root 带 1 DIP 边框，所以面板落在 at 外一格；夹回原点时它会在 (1,1)。
+	if r := find(t, tt, "Tools"); r.X < 60 || r.X > 62 || r.Y < 30 || r.Y > 32 {
+		t.Errorf("宿主记住的点位没坐住，面板在 %+v", r)
+	}
+	if at != (ui.Point{X: 60, Y: 30}) {
+		t.Errorf("面板把宿主的指针改成了 %+v", at)
+	}
+}
+
 func TestPiPBox(t *testing.T) {
 	corner, changed := 0, 0
 	tt := newView(t, func() {
