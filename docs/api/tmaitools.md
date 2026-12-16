@@ -92,9 +92,29 @@ LedTool 按供电、灯压与目标电流算限流电阻，并在所选的 E 档
 
 LoopTool 把 4-20 mA 的回路电流摊成工程量，另报量程百分比与取样电阻上的电压。
 
+### `ModbusExTool(label string; fc *int; ex *int; o ModbusExToolOptions) ui.Element`
+
+ModbusExTool 由失败的码与异常码读出这一帧回的是什么、那一码通常为什么撞上。
+
+### `ModbusFcTool(label string; code *int; o ModbusFcToolOptions) ui.Element`
+
+ModbusFcTool 把一个功能码读成它的名字、所在的数据表区与一次能带的对象数。
+
+### `ModbusLrcTool(label string; hex *string; frame *string; o ModbusLrcToolOptions) ui.Element`
+
+ModbusLrcTool 由一帧载荷算出 LRC 与整行，或由一整行反查它的 LRC 对不对。
+
+### `MqttTopicTool(label string; topic *string; filter *string; o MqttTopicToolOptions) ui.Element`
+
+MqttTopicTool 把一个主题与一个订阅过滤器拆开数层、判命中，并说出写错在哪一层。
+
 ### `OpAmpTool(label string; mode *int; rg *float64; rf *float64; vin *float64; o OpAmpToolOptions) ui.Element`
 
 OpAmpTool 按两只电阻与所选的接法算闭环增益，报出倍数、分贝、输出与输入阻抗。
+
+### `OpcuaNidTool(label string; nid *string; o OpcuaNidToolOptions) ui.Element`
+
+OpcuaNidTool 把一串节点 ID 拆成形式、命名空间与值，并给出可以抄回去的那几个字。
 
 ### `Page(section *string; tool *string; groups []Group; o PageOptions) ui.Element`
 
@@ -171,6 +191,14 @@ List 返回中栏此刻该列出的行。
 
 Matches 报告工具是否命中 needle，needle 须已过 NormalizeQuery。
 
+### `ModbusExceptions() []ModbusException`
+
+ModbusExceptions 是那张表，顺序就是面板上那一排的次序。
+
+### `ModbusFunctions() []ModbusFunction`
+
+ModbusFunctions 是那张表，顺序就是面板上那一排的次序。
+
 ### `NormalizeQuery(q string) string`
 
 NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白，转小写。
@@ -227,7 +255,21 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type LoopToolOptions { Low, High, Current, Burden string (Low、High 是量程两端，Current 是读到的回路电流，Burden 是取样电阻（单位写在标题里，); Reading, Span, Volts string (Reading 是摊回工程量的那一行，Span 是量程百分比，Volts 是取样电阻两端的电压。); Copy, Bad, Same, Open, Full string (Copy 是每行末尾那颗钮的字。四句各指一处：Bad 改框里的字，Same 改量程那两格，); Hint string (Hint 是那句「0 mA 与 4 mA 不是一回事」的交代，整句由宿主给，留空就不画。) }`
 
+### `type ModbusExToolOptions { FC, Ex, Common string (FC 是「哪一码失败了」那格的标题，Ex 是异常码那格，Common 是那一排钮的标题。); Byte, Reply, Name, Cause string (Byte 是回帧里那个功能字节（0x83），Reply 是跟在从站地址后面的两个字节，); Echo string (Echo 是那一句「0x05 的回帧与请求一模一样」，只在异常码是 5 时画。); Gateway string (Gateway 是那一句「这两码来自网关而不是从站」，只在 0x0a 与 0x0b 时画。); Terms map[string]string (Terms 换掉表里那些规范名与成因，键就是库内那一份的原句；缺的那句退回原文。); Copy, Bad, Undef string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出一个字节」，); Hint string (Hint 是那句「保留位与厂商扩展」的交代，整句由宿主给，留空就不画。) }`
+
+### `type ModbusException { Code int; Name string; Cause string }`
+
+### `type ModbusFcToolOptions { Code, Common string (Code 是输入框的标题，Common 是那一排常用码的标题。); Decimal, Byte, Name, Area, Limit string (Decimal 是那格数的十进制写法（沿用 CRC 件已有的说法），Byte 是它落进帧里的那两位，); Coils, Discrete, InputRegs, HoldingRegs, BothRegs, Status string (六个区名各一句：记法贴在词后面，所以整句要一起译（Coils (0x) 而不是把 0x 单拆）。); LimitText, BothText string (LimitText 含一个 %d，BothText 含两个（读写那一码的读个数与写个数不同）。); Exception string (Exception 是那一句「高位置着的码是异常响应」，只在码大于 127 时画。); Terms map[string]string (Terms 换掉表里那些规范名，键就是库内那一份的原句；缺的档退回原文。); Copy, Bad, Undef string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出一个字节」，); Hint string (Hint 是那句「自定义段与厂商扩展」的交代，整句由宿主给，留空就不画。) }`
+
+### `type ModbusFunction { Code int; Name string; Area int; Max int; MaxRead int }`
+
+### `type ModbusLrcToolOptions { Input, Verify string (Input 是载荷那一格的标题，Verify 是要校验的那一整行的标题。); LRC, With, Line string (LRC 是算出来的那一个字节，With 是把它接到载荷后面，Line 是 ASCII 那一行。); Tail string (Tail 是那句「CR 与 LF 由驱动补上」，只在画了整行之后跟着画。); Computed, InFrame, Match string (Computed 与 InFrame 是校验那两行的标签，Match 是「对得上」那一句。); Mismatch string (Mismatch 含两个 %02X：算出来的与帧里带的。); Copy, Bad, Short string (Copy 是每行末尾那颗钮的字，Bad 是「这串读不出字节」，); Hint string (Hint 是那句关于 RTU 与 ASCII 各用哪种校验的交代，整句由宿主给，留空就不画。) }`
+
+### `type MqttTopicToolOptions { Topic, Filter string (Topic 是那一格（要发的主题）的标题，Filter 是订阅过滤器那一格。); Levels, Bytes string (Levels 是层数那行，Bytes 是 UTF-8 字节数那行——两者都要抄，所以各带一颗钮。); MatchYes, MatchNo string (MatchYes 与 MatchNo 是命中与否那两句，两格都填了才画其中一句。); EmptyLevel, PlusLevel, HashLevel, HashEnd, Dollar, NoWildcard string (四句通配符的规则与一句「主题里不带通配符」，全按各条错法分开写：); Copy, Hint string (Copy 是每行末尾那颗钮的字，Hint 是那句关于 65535 与保留前缀的交代，留空就不画。) }`
+
 ### `type OpAmpToolOptions { Mode, NonInverting, Inverting string (Mode 是那一排钮的标题，NonInverting 与 Inverting 是两颗钮的脸。); Ground, Input, Feed, Signal string (Ground 与 Input 是同一格在两种模式下的名字（Rg 到地 / Rin 从源来），Feed 是那只); Gain, Db, Out, Zin, ZinHigh string (Gain 是倍数，Db 是同一个数的另一种问法，Out 是输出，Zin 是输入阻抗那一行的标题，); Copy, BadOhm, BadNum string (Copy 是每行末尾那颗钮的字。两句报错各指一处：BadOhm 说那两只电阻，BadNum 说输入格。); Hint string (Hint 是那句「增益由电阻定，带宽与压摆由芯片定」的交代，整句由宿主给，留空就不画。) }`
+
+### `type OpcuaNidToolOptions { Input, Kind, Ns, Id, Svr string (Input 是那一格的标题，Kind/Ns/Id/Svr 是四行读数的标签。); NsZero, NsUri string (NsZero 是那句「没写命名空间就是 0」，只在串里确实没写时画；NsUri 是那句); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串不是节点 ID」。); Hint string (Hint 是那句关于形式与保留命名空间的交代，整句由宿主给，留空就不画。) }`
 
 ### `type PageOptions { Words PageWords (Words 是页面上的每一句话，留空的字段用英文默认。); LeftSize, ListSize, CenterSize *float32 (LeftSize 是分节栏宽，ListSize 是工具列表宽，CenterSize 是「列表加面板」); Right func() (Right 是宿主挂在最右的那一栏：本应用的侧栏、笔记、日志。给 nil 就没有第四栏，); RightOpen *bool (RightOpen 绑右栏的开合，默认合上：一进来就摆四栏，操作员先要找的是工具，); OnPick func(tool Tool, section Section) (OnPick 在选中的工具换件时调用，宿主拿它同步路由或记「最近使用」。) }`
 
