@@ -48,25 +48,15 @@ func unit(v bool) float32 {
 }
 
 // ptrValue 把宿主的 *T 镜像成一支双向信号，绑上去的控件才能保持反应：
-// ui.Watch 把信号写回指针，每 tick 的轮询把宿主在别处的写送进信号。
-// 守卫让自己刚写回的那一笔不反过来顶掉宿主的在途值，卸载后轮询收手。
+// ui.Watch 把信号写回指针，轮询把宿主在别处的写送进信号。
+//
+// 两头是一套固定搭配，各包各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr
+// （与 health / overlay 同一写法）：Set 自比等价，卸载自停。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("shop: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrSlice 镜像宿主的 *[]T：切片不可比较，信号按 slices.Equal 建，

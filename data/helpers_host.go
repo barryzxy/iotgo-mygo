@@ -125,21 +125,11 @@ func bind[T comparable](p *T) *ui.Signal[T] {
 
 // host 双向镜像宿主的一个字段，让绑定与宿主合为一个值：件改动落在指针里，
 // 应用从视图外面隔一会儿写的也进得来。视图只装配一轮，没别人再扛这次写入。
+//
+// 轮询与写回是一套固定搭配，各包各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("data: nil state")
 	}
-	sig := ui.NewSignal(*p)
-	last, alive := *p, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *p; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(p)
 }

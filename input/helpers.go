@@ -16,26 +16,14 @@ import (
 // 组件持有 signal：宿主指针只是其视图，符合 1.0（控件读 signal 而非裸地址）。
 //
 // 这座桥是双向的：编辑落回指针，应用从外部写的值也要进视图——1.0 的视图只装配
-// 一轮，指针被别处改了（取色器写好一串色号、重置按钮清空草稿）而这一格没有重装,
-// 少了回写通道它就会一直显示装配那一刻的旧值。轮询与 form.ptrValue、data.host 同
-// 一座桥，组件卸载即停；`v != last` 保证自己刚写回的那次不会反过来顶掉用户正在打的字。
+// 一轮，指针被别处改了（取色器写好一串色号、重置按钮清空草稿）而这一格没有重装，
+// 少了回写通道它就会一直显示装配那一刻的旧值。轮询与写回本是一套固定搭配，各包
+// 各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr：Set 自比等价，卸载自停。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("input: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString 镜像宿主 *string。

@@ -97,30 +97,18 @@ func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick fun
 }
 
 // ptrValue 用一支信号镜像宿主的 *T，两头都通：件内的改动经 ui.Watch 落回指针，
-// 宿主从别处写的值经每帧轮询进视图。
+// 宿主从别处写的值经定时轮询进视图。
 //
 // 本包的视图只装配一轮，各件的读数大多住在 ui.Dynamic 岛里——岛只随它自己读到的
 // 信号重建。少了宿主这一头的轮询，指针被别处改了而信号全不知情，岛就永不重跑：
 // 探针实测 NavRail 外写 *active 后 Checked 仍指首行，CollapsibleNav 外写 *open 后
-// 文字与 Expanded 一动不动。与 input.ptrValue、form.ptrValue、data.host 同一座桥，
-// 组件卸载即停；`v != last` 保证自己刚写回的那一笔不会反过来顶掉宿主的在途值。
+// 文字与 Expanded 一动不动。轮询与写回本是一套固定搭配，各包各写一遍就会漏掉半座，
+// 所以桥收在 kit.MirrorPtr（与 health / overlay 同一写法）：Set 自比等价，卸载自停。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("navigation: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrList 镜像宿主的 *[]T：切片不可比较，信号按 slices.Equal 建。

@@ -46,26 +46,15 @@ func moneyText(value float64, currency string) string {
 	return currency + " " + i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), value, o)
 }
 
-// ptrValue 把宿主的 *T 镜像成一支双向信号，绑上去的控件才能保持反应：
-// ui.Watch 把信号写回指针，每 tick 的轮询把宿主在别处的写送进信号。
-// 守卫让自己刚写回的那一笔不反过来顶掉宿主的在途值，卸载后轮询收手。
+// ptrValue 把宿主的 *T 镜像成一支双向信号，绑上去的控件才能保持反应。
+//
+// 轮询与写回是一套固定搭配，在包里各抄一遍就会抄出只含半座的桥，所以桥收进
+// kit.MirrorPtr，与 health / overlay 同一写法；本包只留下 nil 检查与带包名的 panic。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("finance: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrBool 是把 ptrValue 用在开关上：一按下去当场就有反应，不必让视图再跑一轮。

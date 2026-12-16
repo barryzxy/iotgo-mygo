@@ -129,28 +129,14 @@ func grouped(locale string, n any) string {
 
 // ptrValue mirrors *ptr in a signal, both ways.
 //
-// The view is assembled once, so the face follows the signal;
-// ui.Watch writes the signal back into the caller's pointer,
-// and a per-frame poll carries what the host changed elsewhere.
-// The guard keeps our own write-back from topping up the signal,
-// and cleanup stops the poll once the component is gone.
+// The view is assembled once, so the face follows the signal, and the
+// host's own writes arrive through the poll. Both halves belong together,
+// so the bridge lives in kit.MirrorPtr: Set compares, cleanup stops it.
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("social: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrBool mirrors *ptr in a signal, as ptrValue does for any type.

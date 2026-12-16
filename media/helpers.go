@@ -78,21 +78,13 @@ func tracked(component string, k Track) {
 // host mirrors a host field two components share, as a play button and a seek
 // bar share a position: writes land on the field at once, and a poll brings
 // back the writes a sibling makes to it, which nothing else would since the
-// view runs once. last keeps the poll from mistaking the mirror's own write
-// for a sibling's, and from undoing one that has not run yet.
+// view runs once. The pair lives in kit.MirrorPtr: Set compares, so the
+// mirror's own write-back never looks like a sibling's.
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("media: nil state")
 	}
-	sig := ui.NewSignal(*p)
-	last := *p
-	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	kit.EveryTick(func() {
-		if v := *p; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(p)
 }
 
 // cover is a track's art, or a music glyph.

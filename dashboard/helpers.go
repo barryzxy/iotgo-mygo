@@ -204,25 +204,14 @@ func card() ui.Element {
 //
 // 桥是双向的：除了写回指针，还要把宿主从别处写的值读回来——1.0 的视图只装配一轮，
 // 导出在后台完成、状态从存档里恢复这类改动不会重装这一格，少了轮询那一头，横幅与
-// 勾选就一直停在装配那一刻。轮询与 input.ptrValue、form.ptrValue 同座桥，组件卸载
-// 即停；`v != last` 保证自己刚写回的那次不会反过来顶掉用户正在点的值。
+// 勾选就一直停在装配那一刻。轮询与写回本是一套固定搭配，各包各写一遍就会漏掉半座，
+// 所以桥收在 kit.MirrorPtr（与 health / overlay 同一写法）：信号的 Set 已经比过等价，
+// 自己刚写回的那一笔不会反过来顶掉用户正在点的值，卸载也自停。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("dashboard: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrBool 是开关版的 ptrValue。

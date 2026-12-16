@@ -91,25 +91,14 @@ func when(bad bool, msg string) string {
 
 // ptrValue 把调用方指针镜像成控件可写的信号：
 // 编辑落回指针，应用在外部的写入稍后也会进视图，因 1.0 视图只装配一次。
+//
+// 轮询与写回是一套固定搭配，各包各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr：
+// Set 自比等价，卸载自停。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("form: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	// 轮询是回写通道：已装配视图收不到应用自己的写入，
-	// 表单销毁时轮询停止。
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrString 镜像调用方字符串，供文本输入与选择器使用。

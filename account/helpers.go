@@ -142,26 +142,14 @@ func field(caption, mark string, value *string, password bool) ui.Element {
 // ptrValue mirrors host *T in a signal, both ways: the component owns the
 // click and the host owns the field.
 //
-// ui.Watch writes the signal back into the caller's pointer, and a per-tick
-// poll carries what the host changed elsewhere. The guard keeps our own
-// write-back from topping up the signal, and cleanup stops the poll.
+// 轮询与写回是一套固定搭配，在包里各抄一遍就会抄出只含半座的桥——本包那四处
+// onFrame 正是同一病（见上面的 onFrame）。桥收进 kit.MirrorPtr，与 health /
+// overlay 同一写法；本包只留下 nil 检查与那句带包名的 panic。
 func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
 		panic("account: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	last, alive := *ptr, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *ptr; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrInt mirrors host *int in a signal, as ptrValue does for any type.

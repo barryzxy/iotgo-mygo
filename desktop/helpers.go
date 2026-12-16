@@ -158,23 +158,13 @@ func bind[T comparable](p *T) *ui.Signal[T] {
 	return sig
 }
 
-// host 镜像一个两头都在写的字段：控件改的值落进指针，app 从外面置的值也隔一拍回到视图。1.0 的视图只装配一次，
-// 没有别的东西能把这次写入带过去。
+// host 镜像一个两头都在写的字段：控件改的值落进指针，app 从外面置的值也隔一拍回到
+// 视图。1.0 的视图只装配一次，没有别的东西能把这次写入带过去。
+//
+// 轮询与写回是一套固定搭配，各包各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("desktop: nil state")
 	}
-	sig := ui.NewSignal(*p)
-	last, alive := *p, true
-	ui.OnCleanup(func() { alive = false })
-	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	kit.EveryTick(func() {
-		if !alive {
-			return
-		}
-		if v := *p; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(p)
 }

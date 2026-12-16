@@ -59,19 +59,13 @@ func repaintOn(el ui.Element, xs ...*ui.Animated) {
 
 // host 镜像一个由应用写的字段，绑定与绘制便都读得到它：1.0 的
 // 绑定要读得到变化，宿主字段换了值得推进信号，视图才跟着走。
+//
+// 轮询与写回是一套固定搭配，各包各写一遍就会漏掉半座，所以桥收在 kit.MirrorPtr。
 func host[T comparable](p *T) *ui.Signal[T] {
 	if p == nil {
 		panic("chat: nil state")
 	}
-	sig := ui.NewSignal(*p)
-	last := *p
-	ui.Watch(sig.Get, func(v, _ T) { *p, last = v, v })
-	kit.EveryTick(func() {
-		if v := *p; v != last && v != sig.Peek() {
-			sig.Set(v)
-		}
-	})
-	return sig
+	return kit.MirrorPtr(p)
 }
 
 // finite reports whether v is a usable size.
