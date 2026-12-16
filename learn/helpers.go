@@ -169,13 +169,14 @@ func rating(score float64, size float32) {
 
 // ptrState 把宿主的指针镜像成信号：视图只装配一次，所以宿主留着、组件又会改的值，
 // 得活在绑定读得到的地方，而答案仍归宿主所有。
+//
+// 轮询与回写都交给 kit.MirrorPtr，本包只留 nil 检查与那句带包名的 panic：
+// 宿主从别处写的值也要进得来视图，不然绑定读到的还是装配那一刻的旧值。
 func ptrState[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("learn: nil state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrBool 像 ptrState 那样，镜像宿主的 *bool。

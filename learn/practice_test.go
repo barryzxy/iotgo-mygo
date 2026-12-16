@@ -134,6 +134,13 @@ func TestTrueFalseOnce(t *testing.T) {
 	if said != SaidFalse || !exact(tt, "Not quite") || !exact(tt, "Cone 10 against cone 06.") {
 		t.Errorf("said %d: %q", said, tt.Texts())
 	}
+	// 宿主把这一题重置重做（比如进度回滚）：两枚按钮得重新点得动，判词重出一遍。
+	said = Unsaid
+	hosted(t, tt)
+	click(t, tt, "True")
+	if said != SaidTrue || !exact(tt, "Correct") {
+		t.Errorf("host reset: said %d %q", said, tt.Texts())
+	}
 	panics(t, "answer state", func() { s := Said(7); TrueFalse("x", true, &s, TrueFalseOptions{}) })
 }
 
@@ -172,6 +179,12 @@ func TestHintRevealOpens(t *testing.T) {
 	cues(t, before, sound.Open)
 	if !shown || !exact(tt, "Brace your elbows.") {
 		t.Errorf("shown %v: %q", shown, tt.Texts())
+	}
+	// 宿主自己把这一条收回去（比如切走题目）：藏与露读的是镜像，正文得下来。
+	shown = false
+	hosted(t, tt)
+	if exact(tt, "Brace your elbows.") {
+		t.Errorf("宿主把 shown 写成 false 后提示还在: %q", tt.Texts())
 	}
 }
 
@@ -287,6 +300,12 @@ func TestInstructorFollows(t *testing.T) {
 	cues(t, before, sound.Toggle)
 	if !followed || !exact(tt, "Following") {
 		t.Errorf("followed %v: %q", followed, tt.Texts())
+	}
+	// 宿主从别处取消了关注（比如服务端回话说没跟）：脸上那个词得换回来。
+	followed = false
+	hosted(t, tt)
+	if exact(tt, "Following") || !exact(tt, "Follow") {
+		t.Errorf("宿主写 followed=false 后: %q", tt.Texts())
 	}
 	panics(t, "rating of 0 to 5", func() {
 		f := false

@@ -47,6 +47,12 @@ func TestFlashcardFlips(t *testing.T) {
 	if !exact(tt, "Question") {
 		t.Error("with Reduce Motion the question waits")
 	}
+	// 宿主自己把卡片翻到背面（比如从进度里恢复）：按钮的 Checked 读的是镜像，得跟上。
+	up = true
+	hosted(t, tt)
+	if !tt.Checked("Cone 6 reaches?") {
+		t.Errorf("宿主写 up=true 后 checked %v", tt.Checked("Cone 6 reaches?"))
+	}
 	panics(t, "needs a front", func() { Flashcard(" ", "b", &up, FlashcardOptions{}) })
 }
 
@@ -72,7 +78,14 @@ func TestQuizChecks(t *testing.T) {
 	if picked != 1 {
 		t.Error("a checked quiz took a new pick")
 	}
-	// 判过的题只装配一次：重开一局要换新宿主与新窗口。
+	// 宿主重置并换选正确答案（比如从草稿里恢复）：判卷读的是镜像，判词得重出。
+	picked, checked = 0, false
+	hosted(t, tt)
+	click(t, tt, "Check")
+	if !checked || !exact(tt, "Correct") {
+		t.Errorf("宿主重置后: checked %v %q", checked, tt.Texts())
+	}
+	// 换一局仍得换新宿主与新窗口：题面与选项是按值递进来的。
 	picked, checked = -1, false
 	tt = ui.NewTester(padded(func() { Quiz(clayQuestion(), &picked, &checked, QuizOptions{}) }), 420, 500)
 	settles(t, tt)
@@ -275,5 +288,12 @@ func TestFillBlankChecks(t *testing.T) {
 	cues(t, before, sound.Success)
 	if !checked || !exact(tt, "Correct") {
 		t.Errorf("Enter on the right word: %q", tt.Texts())
+	}
+	// 宿主把答案写进字段（比如从草稿里恢复）：判定读的是镜像，Check 这才不再被空串关着。
+	checked, text = false, "glaze"
+	hosted(t, tt)
+	click(t, tt, "Check")
+	if !checked || !exact(tt, "Correct") {
+		t.Errorf("宿主写字后: checked %v %q", checked, tt.Texts())
 	}
 }

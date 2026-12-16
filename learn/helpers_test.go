@@ -57,6 +57,14 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
+// hosted 让宿主写进字段的那一份赶上一次轮询：镜像桥每 16ms 读一回指针，
+// 走完 settles 再画一帧，绑定读到的才是宿主的新值而不是装配那一刻的旧值。
+func hosted(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	settles(t, tt)
+	tt.Frame()
+}
+
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
 func panics(t *testing.T, want string, view func()) {
