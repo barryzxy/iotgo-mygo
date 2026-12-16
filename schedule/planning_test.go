@@ -156,7 +156,7 @@ func TestFocusTime(t *testing.T) {
 
 func TestScheduleSend(t *testing.T) {
 	choice := time.Time{}
-	options := []time.Time{time.Date(2026, 10, 24, 9, 0, 0, 0, time.UTC)}
+	options := []time.Time{time.Date(2026, 10, 24, 9, 0, 0, 0, time.UTC), time.Date(2026, 10, 25, 8, 0, 0, 0, time.UTC)}
 	tt := ui.NewTester(padded(func() { ScheduleSend(&choice, options, ScheduleSendOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -165,4 +165,13 @@ func TestScheduleSend(t *testing.T) {
 		t.Errorf("choice %v", choice)
 	}
 	cues(t, before, sound.Select)
+	// 宿主从别处改发送时刻（另一个窗口选了、定时任务推后一天）：亮的那一行得换。ptrTime
+	// 镜像的是带单调时钟读数的 time.Time，轮询拿 == 比，所以同一瞬间重写不会白重画。
+	clicked := tt.Checked("Oct 24 09:00")
+	choice = options[1]
+	settles(t, tt)
+	tt.Frame()
+	if !clicked || !tt.Checked("Oct 25 08:00") || tt.Checked("Oct 24 09:00") {
+		t.Errorf("宿主写 choice=次日 08:00 后: 点过的 09:00=%v 现在的 08:00=%v", clicked, tt.Checked("Oct 25 08:00"))
+	}
 }

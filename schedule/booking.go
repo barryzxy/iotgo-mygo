@@ -41,7 +41,15 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 	// being the chosen day or slot on every frame and the banner can appear when
 	// the booking lands, with no pass asked to rebuild the card.
 	dayBy, slotBy, booked := ptrInt(day), ptrString(slot), ptrBool(confirmed)
-	ready := func() bool { return dayBy.Get() >= 0 && slices.Contains(slots, slotBy.Get()) }
+	// The bound belongs in the reading, not only in the check the card passed
+	// when it was built: the mirror now carries whatever the host writes later,
+	// and the banner below indexes days with it. An index outside the week is
+	// "no day chosen", the same answer -1 gives, so the button stays shut
+	// instead of panicking.
+	ready := func() bool {
+		i := dayBy.Get()
+		return i >= 0 && i < len(days) && slices.Contains(slots, slotBy.Get())
+	}
 	root = card()
 	root.Children(func() {
 		kit.CardHead("calendar-check", o.Title, nil)

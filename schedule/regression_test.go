@@ -102,6 +102,29 @@ func TestBookingInvalidSlot(t *testing.T) {
 	}
 }
 
+// TestBookingHostDayOutOfRange 钉的是双向桥带来的一处新输入面：轮询把宿主写的越界下标
+// 也搬进了信号，而横幅那句 `days[dayBy.Peek()]` 只比过 `>= 0`，踩空就是 panic。修桥之前
+// 这次写根本进不了视图，所以只有轮询装上去才可能崩——越界得算「没选中」，不是崩。
+func TestBookingHostDayOutOfRange(t *testing.T) {
+	day, slot, confirmed := 0, "10:00", false
+	tt := ui.NewTester(padded(func() {
+		Booking(testDays(), []string{"10:00"}, &day, &slot, &confirmed, BookingOptions{})
+	}), 600, 350)
+	settles(t, tt)
+	day = 99
+	settles(t, tt)
+	tt.Frame()
+	click(t, tt, "Book")
+	if confirmed {
+		t.Error("越界下标仍算选中，预订成功了")
+	}
+	for _, name := range []string{"Mon 19", "Tue 20", "Wed 21", "Thu 22", "Fri 23", "Sat 24", "Sun 25"} {
+		if tt.Checked(name) {
+			t.Errorf("越界下标点亮了 %q", name)
+		}
+	}
+}
+
 // TestResourceRowsAxis checks the mapping from an event's hours to its place on
 // a room track. It builds two windows rather than editing one room's events in
 // place: the block's position is read once while building, and a plain slice

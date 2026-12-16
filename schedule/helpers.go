@@ -249,13 +249,21 @@ func hover(el ui.Element) func() bool {
 // ptrState mirrors *ptr in a signal for reactive UI: the view is assembled once, so
 // the face follows the signal while the signal writes the host pointer back, leaving
 // callers' *T API untouched. The four named wrappers below are this one, typed.
+//
+// The mirror has to run both ways. A pill lights up from a click, but
+// the host also changes the same state somewhere else: a sync arrives, a
+// draft is restored, a shortcut picks the next day. None of that rebuilds the
+// row already on screen. Read only at assembly, the face keeps the value the
+// frame was built with forever, which was this package's bug. Polling and
+// write-back belong together, so the bridge lives in kit.MirrorPtr - the same
+// one overlay.hostValue delegates to - and this wrapper keeps only the nil
+// check and the panic naming this package. Slices need an equality of their
+// own; see ptrFlag.
 func ptrState[T comparable](ptr *T) *ui.Signal[T] {
 	if ptr == nil {
 		panic("schedule: nil state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ T) { *ptr = v })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
 // ptrBool mirrors a host *bool, as ptrState does.
@@ -271,11 +279,17 @@ func ptrString(ptr *string) *ui.Signal[string] { return ptrState(ptr) }
 // ptrTime mirrors a host *time.Time, as ptrState does.
 func ptrTime(ptr *time.Time) *ui.Signal[time.Time] { return ptrState(ptr) }
 
-// ptrFlag mirrors one entry of a host bool slice. A slice is not comparable,
-// so it
-// cannot be a signal's value while an entry of it can; the components that
-// show a
-// grid or a list of switches keep their *[]bool API through this.
+// ptrFlag mirrors one entry of a host bool slice. A slice is not comparable, so
+// it cannot be a signal's value while an entry of it can; the components that
+// show a grid or a list of switches keep their *[]bool API through this.
+//
+// This bridge cannot move to kit.MirrorPtr, whose type parameter asks for a
+// comparable value, so the polling side is written here. kit.EveryTick - the
+// same one Mirror uses - asks for no extra frame while nothing changed. Both
+// directions index the slice as it is now: the host may grow or shrink it
+// (append a cell, drop a calendar), and the old blind write-back would panic
+// there. Once the entry is gone the signal simply stops following it; the rows
+// already resolve their calendar by name and hide themselves.
 func ptrFlag(list *[]bool, i int) *ui.Signal[bool] {
 	if list == nil {
 		panic("schedule: nil flag list")
@@ -284,7 +298,16 @@ func ptrFlag(list *[]bool, i int) *ui.Signal[bool] {
 		panic(fmt.Sprintf("schedule: flag list has no entry %d", i))
 	}
 	sig := ui.NewSignal((*list)[i])
-	ui.Watch(sig.Get, func(v, _ bool) { (*list)[i] = v })
+	kit.EveryTick(func() {
+		if i < len(*list) {
+			sig.Set((*list)[i])
+		}
+	})
+	ui.Watch(sig.Get, func(v, _ bool) {
+		if i < len(*list) {
+			(*list)[i] = v
+		}
+	})
 	return sig
 }
 
