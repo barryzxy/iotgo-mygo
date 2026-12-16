@@ -59,7 +59,7 @@ func (nw *Window) outline(d *noteDraft) {
 	}
 	// kit.Hold 那一层照旧要：弹层开着时（斜杠菜单也在内）不拆这一列，等层收了 key 自己补一跳。
 	// 光标行从 key 里接过来用，不在重装的这一趟里再读一次 State：那是个要跟踪的读数。
-	ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(d) }), func(seen noteTextSeen) {
+	ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(d.state) }), func(seen noteTextSeen) {
 		nw.outlineColumn(d, seen.line)
 	})
 }

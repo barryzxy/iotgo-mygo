@@ -47,9 +47,19 @@ func (nw *Window) blockOpenSig() *ui.Signal[bool] {
 // blockOf 认这一趟菜单要操作哪一块：先是点行号槽记住的那一行，没有就认光标停着的那一行
 // （从工具条上那枚按钮打开时，人要的显然是自己正在写的那一块）。落在空行上就没有块。
 func (nw *Window) blockOf(st *editor.State, blocks []notes.Block) (notes.Block, bool) {
-	line := nw.blockLine
-	if line < 0 && st != nil && st.Buffer != nil {
+	line := -1
+	if st != nil && st.Buffer != nil {
 		line = st.CursorPos().Line
+	}
+	return nw.blockOfLine(line, blocks)
+}
+
+// blockOfLine 是同一件事、行号已经给定那一种：装配那一趟里 CursorPos 是要跟踪的读数，所以
+// 挂在编辑器那一格上的重装（工具条上那颗「标题」）把行号从 key 里接过来走这一条，不在重装的
+// 那一趟里再读一次 State。
+func (nw *Window) blockOfLine(line int, blocks []notes.Block) (notes.Block, bool) {
+	if nw.blockLine >= 0 {
+		line = nw.blockLine
 	}
 	return notes.BlockAt(blocks, line)
 }

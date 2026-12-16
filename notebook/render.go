@@ -172,11 +172,14 @@ type noteTextSeen struct {
 // noteTextNow 读那一格。两笔读数都是跟踪的（State.Version 与 CursorPos 订阅的是编辑器那一格
 // 「文本 + 选区 + 输入法」的信号），所以只能在 DynamicOn 的取值函数或 Effect 体里调，挪到装配
 // 那一趟去读就会被开发模式报成 untracked。
-func noteTextNow(d *noteDraft) noteTextSeen {
-	if d == nil || d.state == nil || d.state.Buffer == nil {
+//
+// 收的是 editor.State 而不是草稿：要挂这一格的既有正文、大纲、底栏，也有工具条上那颗「标题」
+// （它手里只有编辑器）。
+func noteTextNow(st *editor.State) noteTextSeen {
+	if st == nil || st.Buffer == nil {
 		return noteTextSeen{}
 	}
-	return noteTextSeen{version: d.state.Version(), line: d.state.CursorPos().Line}
+	return noteTextSeen{version: st.Version(), line: st.CursorPos().Line}
 }
 
 // refreshText 重算「随正文漂移的那几样」：块切分是它们的根——行号槽上的手柄、标题字号、专注
@@ -215,7 +218,7 @@ func (nw *Window) followText(d *noteDraft) {
 	ui.Effect(func() {
 		c := ui.Current()
 		// 这一读把编辑器那一格信号订阅上：不接返回值也要读，重算要的正是「现在这一版」。
-		noteTextNow(d)
+		noteTextNow(st)
 		nw.refreshText(st)
 		a.noteMarkTyping(c.Now())
 		ui.OnCleanup(c.After(noteDebounce, func() { a.noteSaveIdle(c.Now()) }))

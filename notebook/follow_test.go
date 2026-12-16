@@ -84,3 +84,44 @@ func TestNoteHeadingSizeFollowsTyping(t *testing.T) {
 	}
 	t.Errorf("第 %d 行是一级标题，行样式里却没有比正文更大的字号：%+v", headingLine, st.LineStyles())
 }
+
+// 敲完「## 」那一行，工具条上那颗「标题」就得跟着改口。
+//
+// 那颗的名字（以及菜单里的对勾）原先与大纲、字号同锁在 rev 那一块里，于是刚把二级标题打完，
+// 按钮还写着上一块的 Heading 1，要等一次推 rev 的手势才改口——与本批修掉的几条同一条缺口。
+// 读的是屏幕上那行字，不是宿主自己记的块：只有「端出来的名字」改了才算跟上。
+func TestNoteHeadingButtonRenamedByTyping(t *testing.T) {
+	now := time.Now()
+	a := newTestApp(t)
+	lib, one := notes.NewNote(notes.Library{Version: notes.Version}, "", now)
+	lib = notes.SetTitle(lib, one.ID, "边写边看块名", now)
+	lib = noteTestBody(lib, one.ID, "# 第一题\n\n正文\n")
+	openNoteStore(t, a, lib)
+	nw := newNoteWindow(a, View{Selected: one.ID})
+	tt := ui.NewTester(nw.notesView, 900, 600)
+	tt.Frame()
+
+	// 光标开局落在第 0 行那一节上：这一条若不是「Heading 1」，下面那句就成了测另一件事。
+	if !tt.HasExactText("Heading 1") {
+		t.Fatalf("开场那颗没按光标所在的一级标题命名：%v", headingTriggerNames(tt))
+	}
+	d := a.noteDrafts[one.ID]
+	d.state.GoTo(editor.Pos{Line: 3, Col: 0})
+	tt.Frame()
+	tt.Type("\n## 第二题")
+	if !tt.HasExactText("Heading 2") {
+		t.Errorf("打完一行二级标题，那颗还写着旧名字：%v", headingTriggerNames(tt))
+	}
+}
+
+// headingTriggerNames 把这一帧里所有「Heading n」与「Plain Text」抄出来，只为让上面那条失败时
+// 说得清屏幕上到底是什么，而不是空喊一句「没改口」。
+func headingTriggerNames(tt *ui.Tester) []string {
+	var out []string
+	for _, s := range tt.Texts() {
+		if s == "Plain Text" || strings.HasPrefix(s, "Heading ") {
+			out = append(out, s)
+		}
+	}
+	return out
+}

@@ -3,8 +3,10 @@ package notebook
 import (
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/notes"
 	"github.com/barryzxy/iotgo-mygo/overlay"
+	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
 
@@ -159,13 +161,31 @@ func (nw *Window) insertMenu(st *editor.State, disabled bool) {
 // headingMenu 是「标题」那一列：正文与六级。它改的是光标所在那一块，与左边那四颗列表
 // 同一算法（notes.ConvertBlock），所以这一列与块菜单里的「转为」永远说同一句话。
 //
+// 名字与对勾说的是「光标所在那一块现在是什么」，而打字与方向键只动编辑器那一格、不推 rev：
+// 留在装配那一趟里，刚敲完「## 」那一颗还写着上一块的 Heading 1，要等下一次推 rev 的手势才改口
+// ——与本批修掉的大纲不更新是同一条缺口的第四张面孔。挂上同一格 key 重装，只重装这一颗，
+// 整排按钮不跟着拆建。kit.Hold 照旧：菜单开着时不拆，等层收了再补一跳，否则点一项就把正开着的
+// 弹层拆在自己手里。
+func (nw *Window) headingMenu(st *editor.State, disabled bool) {
+	ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(st) }), func(seen noteTextSeen) {
+		nw.headingTrigger(seen, st, disabled)
+	})
+}
+
+// headingTrigger 是那一颗下拉与它的菜单，从上面那一格 key 的重装里抽出来。
+//
+// 块名单现算而不取 nw.blocks：重算那一份的 Effect 与这一格 key 是同一声触发，谁先跑不保证——
+// 读缓存就会拿到「上一版正文的块」，那颗名字反而慢一版。Buffer.String() 与 notes.Blocks 都不是
+// 跟踪读数（见 noteTextNow 那一段），所以这一趟不会给这一格多挂上什么；代价是一次全文分行，
+// 与重算那一份同一节奏，只在改一版或挪光标时发生。
+//
 // 对勾靠下标说：第 0 项是正文，1..6 是六级标题，正好与 noteTurnBlockAt 的 level 同一个数。
 // 光标落在列表或引用上时这一列里没有对应行（那两样各有自己的按钮），所以 active 取 -1，
 // 一个也不勾。
-func (nw *Window) headingMenu(st *editor.State, disabled bool) {
+func (nw *Window) headingTrigger(seen noteTextSeen, st *editor.State, disabled bool) {
 	a := nw.a
 	p := nw.ink()
-	block, has := nw.blockOf(st, nw.blocks)
+	block, has := nw.blockOfLine(seen.line, notes.Blocks(st.Buffer.String()))
 	label := a.tr("Plain Text")
 	switch {
 	case has && block.Kind == notes.BlockHeading:

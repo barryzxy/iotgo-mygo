@@ -251,7 +251,7 @@ func (nw *Window) noteBody(d *noteDraft) {
 			ui.Row().Style(style.NoShrink(true), style.Overflow(style.Clip), style.Align(style.Center), style.Gap(6)).Children(func() {
 				// 那两句说的都是整篇正文（几行几字、几条断链），而打字不推 rev：留在装配那一趟
 				// 里就会停在「还没打这几个字」的那一版。挂上编辑器那一格，改一版说一句。
-				ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(d) }), func(noteTextSeen) {
+				ui.DynamicOn(kit.Hold(func() noteTextSeen { return noteTextNow(d.state) }), func(noteTextSeen) {
 					nw.noteStatus()
 					nw.linkCount()
 				})
