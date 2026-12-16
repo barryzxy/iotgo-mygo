@@ -1967,7 +1967,7 @@ var comps = []comp{
 	{"tonal", "Palette", "seed s.Color; chroma float64", "Palette returns the ramp for a seed hue.", tonal.Palette},
 	{"tonal", "Presets", "", "Presets returns the built-in seeds in display order.", tonal.Presets},
 	{"tonal", "Scheme", "base *ui.Theme; seed s.Color", "Scheme returns a theme seeded from a color.", tonal.Scheme},
-	{"toolkit", "Builtin", "", "Builtin 返回目录里自带的那十二件，可直接喂给 tmaitools.Page。目录拼在这一层，", toolkit.Builtin},
+	{"toolkit", "Builtin", "o Options", "Builtin 返回目录里自带的那十二件，可直接喂给 tmaitools.Page。目录拼在这一层，", toolkit.Builtin},
 	{"typography", "Abbr", "abbr string; full string", "Abbr 是自绘点线下划线的文字，tooltip 给全词。", typography.Abbr},
 	{"typography", "AnchorHeading", "text string; anchor string", "AnchorHeading adds a hover anchor that copies its fragment.", typography.AnchorHeading},
 	{"typography", "Blockquote", "quote string", "Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。", typography.Blockquote},

@@ -45,7 +45,9 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
 ```
 
 想要一份现成的目录（把这七件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
-测试一起摆好），取 `toolkit.Builtin()`，它返回的就是本包的 `[]Group`。
+测试一起摆好），取 `toolkit.Builtin(toolkit.Options{T: i18n.T})`，它返回的就是本包的
+`[]Group`——那一份把每句给人看的字都过一遍宿主的 `T`，本包的 `PageWords` 只管页面自己的
+那十来句。
 
 `ID` 全目录唯一（它是路由标识，不是本节内的序号），`Icon` 必须是 `icon.Must`
 认得的 kebab 名。这两条连同缺 id、缺名称、分节撞号，都在 `Page` 装配那一趟
@@ -58,7 +60,7 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
   页面自己补齐的默认选中也写回这两根指针。
 - 搜索词不是宿主的状态：它是这一页的临时输入，页面拆掉它就没了。
 - 工具的输入值住在你自己的 `Build` 闭包里：本包不藏任何状态，件只认宿主给的指针。
-  `toolkit.Builtin()` 那几件共用它包级的 `draft`（文本）与 `nums`（数字），为的是页面
+  `toolkit.Builtin` 那几件共用它包级的 `draft`（文本）与 `nums`（数字），为的是页面
   随换页重装时不把人算到一半的东西清掉；要各窗独立或落盘，就在自己的 `Group` 里绑
   宿主自己的变量。
 

@@ -487,7 +487,7 @@
   `(*mygo.Window).Invalidate` 还在，而且是宿主「换了主题请整扇窗口重画」的唯一入口。放行按
   接收者名字的后缀认（`win`/`window`），只比后缀不比包含；元素上写错仍旧编译不过，所以这条
   词法判断就算漏也不放坏。补了三条 `TestRulesCatch` 用例夹住这条边界。
-- `notes`、`notebook`、`software`、`toolkit` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。`toolkit` 另登记为 tier 6（与 `shell` 同层、互不 import），Makefile 的 `GODIRS` 一并补上——漏进那张表不会报错，只是这个目录从此没人格式化它。那一页后来拆到 `tmaitools`：它登记为 tier 5（与 `code` 同层，所以彼此够不到，拼目录仍归 `toolkit`）并进 `ours`（公开面是 `Page` 与目录数据，「一文件一导出件」与签名规矩在这里是假命题），`GODIRS` 与 `migrated1_0` 两份名单同步补上它。
+- `notes`、`notebook`、`software`、`toolkit` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。`toolkit` 另登记为 tier 6（与 `shell` 同层、互不 import），Makefile 的 `GODIRS` 一并补上——漏进那张表不会报错，只是这个目录从此没人格式化它。那一页后来拆到 `tmaitools`：它登记为 tier 5（与 `code` 同层，所以彼此够不到，拼目录仍归 `toolkit`）并进 `ours`（公开面是 `Page` 与目录数据，「一文件一导出件」与签名规矩在这里是假命题），`GODIRS` 与 `migrated1_0` 两份名单同步补上它。这一包随后把 `Builtin()` 改成 `Builtin(Options{})`（破坏性，但仓外尚无调用点）：目录里每一句给人看的字——分组名、分节名、工具名与说明，连同十二件面板的字段标题、按钮字与报错句——都过一遍宿主的 `Options.T`，宿主递自己的 `i18n.T` 就能整扇跟着语言走，不必再逐字段补词；Unix 时间那件的长日期与「距今多久」是排版而非查词，另立 `LongDate`/`Since` 两个字段。留 `Options{}` 即英文原样，钩子答出空串也当作没译而用回原文。`Keywords` 与 Base64、JSON、CRC、URL、IEEE 754、SHA-256 那些专名有意不过钩子。
 - `notes/mdhtml.go`、`notes/mdpdf.go`、`feedback/veil_test.go` 三处超限注释按 15 词档重排；
   `form.SettingsSections` 从 `settings_page.go` 拆到自己的文件，满足「一文件一导出件」；
   `notes/mdpdf.go` 挂进行数债（PDF 写出器一族拆开只会把同一段协议写在两处）。

@@ -1,6 +1,6 @@
 # toolkit：内置的那份小工具目录
 
-一页工具箱的「开箱即用」那一层：`Builtin()` 返回一份摆好的目录，把它交给
+一页工具箱的「开箱即用」那一层：`Builtin(Options{})` 返回一份摆好的目录，把它交给
 `tmaitools.Page` 就有左栏分节、中栏列表、右边面板。页面本身、目录数据结构、
 那七件自摆的计算面板都在 [`tmaitools`](../tmaitools/README.md)，本包只剩拼合。
 
@@ -14,6 +14,7 @@
 | 入口 | 说明 |
 |---|---|
 | `Builtin` | 一份内置目录，返回 `[]tmaitools.Group`，可直接喂给 `tmaitools.Page` |
+| `Options` | 拼这份目录时要宿主交回来的几样：`T` 是译法钩子，另两样管 Unix 时间的日期排版 |
 
 `Builtin` 里那四节十二件：
 
@@ -27,9 +28,9 @@
 ## 用法
 
 ```go
-groups := toolkit.Builtin()
+groups := toolkit.Builtin(toolkit.Options{T: i18n.T})
 page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOptions{
-	Words: tmaitools.PageWords{Title: "Toolbox"},
+	Words: tmaitools.PageWords{Title: i18n.T("Toolbox")},
 })
 ```
 
@@ -37,7 +38,7 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
 `Page` 会替你校验 id 撞号与图标名（装配那一轮 `panic`，不等人点到那行）。
 
 ```go
-groups := append(toolkit.Builtin(), tmaitools.Group{
+groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 	ID: "modbus", Name: "Modbus", Tools: []tmaitools.Tool{{
 		ID: "lrc", Name: "LRC checksum", Icon: "calculator",
 		Build: func() { a.modbusLRC() },
@@ -55,9 +56,18 @@ groups := append(toolkit.Builtin(), tmaitools.Group{
 要各窗独立、或要把值存进配置，就别用 `Builtin`——在自己的 `Group` 里把 `Build`
 绑宿主自己的变量，`tmaitools` 那几件与 `code` 那几件都只认宿主给的指针。
 
-`Name` 与 `Description` 是英文：库没有自己的翻译器（见 `tmaitools.PageWords`）。
-宿主换语言时遍历一遍改字段，或干脆在自己的 `Group` 里另立同名工具，整条 `Builtin`
-不要。
+## 话说哪一种语言
+
+库没有自己的翻译器，但也不必让宿主逐字段补词：`Options.T` 会收到目录里每一句给人看的
+话——分组名、分节名、工具名与说明，以及十二件面板里的字段标题、按钮字、报错句。递一句
+`i18n.T` 进去，整扇工具箱就跟着语言走；换语言时重建那一页即可（与 `tmaitools.PageWords`
+同一条口径）。两处例外是有意留白：`Keywords` 只喂搜索，中英两边都该按英文别名搜得着；
+Base64、JSON、CRC、URL、IEEE 754、SHA-256 这些专名两桌写的是同一串，没进钩子。
+
+Unix 时间那一件的「长日期」与「距今多久」不是查词而是排版，所以另有 `LongDate` 与
+`Since` 两个字段：Go 的 layout 认得 `Monday`，认不得「星期一」。都不填就用库的英文排版。
+
+要换掉整份说法而不是补翻译，就在自己的 `Group` 里另立同名工具，整条 `Builtin` 不要。
 
 ```go
 import "github.com/barryzxy/iotgo-mygo/toolkit"

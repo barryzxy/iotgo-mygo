@@ -12,7 +12,7 @@ import (
 // 不等人选到那一行才露馅。逐件再各画一遍，是因为签名记错属于编译期，把 label 传空、
 // 把宿主指针传成 nil 这一类只在真画的那一趟才炸。
 func TestBuiltinDraws(t *testing.T) {
-	groups := Builtin()
+	groups := Builtin(Options{})
 	var section, tool string
 	ui.Render(func() {
 		tmaitools.Page(&section, &tool, groups, tmaitools.PageOptions{})
@@ -39,4 +39,68 @@ func TestBuiltinDraws(t *testing.T) {
 	if n < 12 {
 		t.Errorf("Builtin has %d tools, want the twelve panels it ships with", n)
 	}
+}
+
+// TestBuiltinAsksHost 钉「换语言就整扇换语言」这条承诺：钩子把每句换成一个记号，目录
+// 里给人看的字就得全是那个记号，且每一句都确实经过钩子。会漏的是各件 Options 里那些字
+// ——它们只在 Build 画那一趟才要，忘了接钩子的话页面照画、英文照留，测试不看一眼就发现不了。
+func TestBuiltinAsksHost(t *testing.T) {
+	seen := map[string]bool{}
+	groups := Builtin(Options{T: func(text string) string {
+		seen[text] = true
+		return "◼"
+	}})
+	for _, g := range groups {
+		if g.Name != "◼" {
+			t.Errorf("group %q is the library's own words: %q", g.ID, g.Name)
+		}
+		check := func(tools []tmaitools.Tool, section string) {
+			for _, tl := range tools {
+				// 四件的名字本来就是专名，两桌写的是同一串，故不过钩子（见 Builtin 的注释）。
+				switch tl.Name {
+				case "IEEE 754", "CRC", "Base64", "SHA-256":
+				default:
+					if tl.Name != "◼" {
+						t.Errorf("tool %q (in %s) keeps the library's name: %q", tl.ID, section, tl.Name)
+					}
+				}
+				if tl.Description != "◼" {
+					t.Errorf("tool %q (in %s) keeps the library's words: %q", tl.ID, section, tl.Description)
+				}
+				build := tl.Build
+				ui.Render(func() { build() }, 420, 620, 1)
+			}
+		}
+		check(g.Tools, g.Name)
+		for _, sec := range g.Sections {
+			if sec.Name != "◼" {
+				t.Errorf("section %q keeps the library's words: %q", sec.ID, sec.Name)
+			}
+			check(sec.Tools, sec.Name)
+		}
+	}
+	// 每类挑几句代表性的：分节标题、面板里的字段名、按钮、报错句，各有一处接不上就红。
+	for _, want := range []string{
+		"Codec", "Numbers & bits", "Encoding", "Text & pattern", "Digest & time",
+		"Base converter", "Bit mask", "Byte order", "Hex dump", "URL escape", "JSON format", "Regex tester", "Unix time",
+		"Value", "Read as", "Dec", "Copy", "bit", "Fill", "Width", "Bytes", "Byte",
+		"not a hex number", "Exp", "Frac", "Class", "normalized", "Dump", "Frame",
+		"Nothing to dump yet", "Algorithm", "On wire", "Type bytes to checksum",
+		"Encode", "Decode", "Query value", "Whole URL", "Direction", "Minify", "Valid",
+		"Pattern", "%d matches", "Text to hash", "Unix seconds", "Date (UTC)", "Now", "use %s",
+	} {
+		if !seen[want] {
+			t.Errorf("Builtin never asked the host to word %q", want)
+		}
+	}
+}
+
+// TestBuiltinKeepsEnglishOnEmpty 钉那句「钩子答空就用原文」：demo 的构造器给函数字段塞的是
+// 反射来的桩，它一句也不答。空字当译文用会把 label 抹掉，而那几个件对空 label 是 panic。
+func TestBuiltinKeepsEnglishOnEmpty(t *testing.T) {
+	groups := Builtin(Options{T: func(string) string { return "" }})
+	if groups[0].Name != "Codec" {
+		t.Errorf("an empty answer replaced the name: %q", groups[0].Name)
+	}
+	ui.Render(func() { groups[0].Sections[0].Tools[0].Build() }, 420, 620, 1)
 }

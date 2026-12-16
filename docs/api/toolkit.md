@@ -4,7 +4,11 @@
 
 ## 函数
 
-### `Builtin() []tmaitools.Group`
+### `Builtin(o Options) []tmaitools.Group`
 
 Builtin 返回目录里自带的那十二件，可直接喂给 tmaitools.Page。目录拼在这一层，
+
+## 类型
+
+### `type Options { T func(text string) string; LongDate func(t time.Time) string; Since func(now at time.Time) string }`
 
