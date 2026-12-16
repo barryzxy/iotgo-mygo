@@ -246,8 +246,10 @@ func TestBuiltinAsksHost(t *testing.T) {
 		// 协议与总线是新添的一节：功能码与异常码两件共用「读不出一个字节」那一句，词表里
 		// 不再钉第二遍；两张表里的规范名与成因由 TestBuiltinWordsEveryTableTerm 兜住，
 		// 这里各钉几句字段、报错与整句说明——少接一处就是那一格在中文界面上留英文。
-		"Protocols & buses", "Modbus function code", "Function code", "Common", "Data area",
-		"Per request", "Coils (0x)", "Holding registers (4x)", "%d read, %d written",
+		// 两排钮的标题各叫 Common codes 与 Common exceptions：裸的 Common 在宿主词表里
+		// 已归网段那件，一个键答不出两个意思。
+		"Protocols & buses", "Modbus function code", "Function code", "Common codes", "Data area",
+		"Common exceptions", "Per request", "Coils (0x)", "Holding registers (4x)", "%d read, %d written",
 		"the high bit is set, so this is the exception response of that code",
 		"no such function code in the standard",
 		"65 to 72 and 100 to 110 belong to the manufacturer: the device's own manual outranks this table.",

@@ -103,6 +103,10 @@ func mbTerms(tr translate) map[string]string {
 // 会把 Options 撑成第二张表（见 mbTerm 上那段）。图标的分工：book-text 说「这是一张表」，
 // triangle-alert 说「这是回错的那一帧」，shield-check 说的是校验而不是安全，
 // inbox 是订阅那一格收信的地方，list-tree 是浏览树——节点 ID 就是从那里带出来的。
+//
+// 两排常用钮的标题各写全（Common codes、Common exceptions）而不是共用一个 Common：
+// 宿主那张词表一个键只答得出一个意思，而 Common 早被网段那件答成了「常用网段」，
+// 撞上去中文界面里功能码那一排就成了常用网段。
 func protocolSection(tr translate) tmaitools.Section {
 	terms := mbTerms(tr)
 	return tmaitools.Section{
@@ -116,7 +120,7 @@ func protocolSection(tr translate) tmaitools.Section {
 				Build: func() {
 					tmaitools.ModbusFcTool(tr("Modbus function code"), &proto.fc,
 						tmaitools.ModbusFcToolOptions{
-							Code: tr("Function code"), Common: tr("Common"),
+							Code: tr("Function code"), Common: tr("Common codes"),
 							Decimal: tr("Decimal"), Byte: tr("Byte"), Name: tr("Name"),
 							Area: tr("Data area"), Limit: tr("Per request"),
 							Coils: tr("Coils (0x)"), Discrete: tr("Discrete inputs (1x)"),
@@ -140,7 +144,7 @@ func protocolSection(tr translate) tmaitools.Section {
 				Build: func() {
 					tmaitools.ModbusExTool(tr("Modbus exception code"), &proto.exFC, &proto.ex,
 						tmaitools.ModbusExToolOptions{
-							FC: tr("Failed function code"), Ex: tr("Exception code"), Common: tr("Common"),
+							FC: tr("Failed function code"), Ex: tr("Exception code"), Common: tr("Common exceptions"),
 							Byte: tr("Byte"), Reply: tr("Reply bytes"), Name: tr("Name"),
 							Cause:   tr("Typical cause"),
 							Echo:    tr("an ACK comes back as the request itself, same code and same data"),
