@@ -163,7 +163,11 @@ func TriPane(o TriPaneOptions) ui.Element {
 			}
 		})
 	}
-	return ui.Row().Style(s.Grow(1), s.MinWidth(0), s.MinHeight(0), s.Align(s.Stretch), s.Overflow(s.Clip)).Children(func() {
+	// 高度得自己报：内核不把子件沿交叉轴拉满（实测 Row(Height Fill) 里一颗裸 Row
+	// 只拿到内容高并被竖着居中），所以 Grow(1) 只在纵列的父级里管用——把它放进一根
+	// Row（tmaitools.Page 的 root 便是）时，三栏会塌成中间一条。补上 Height(Fill)
+	// 两轴都有了着落，而纵列里它与 Grow(1) 并存，不会盖掉兄弟件占的那几 DIP。
+	return ui.Row().Style(s.Grow(1), s.MinWidth(0), s.MinHeight(0), s.Height(s.Fill), s.Align(s.Stretch), s.Overflow(s.Clip)).Children(func() {
 		if o.LeftRail != nil {
 			strip(o.LeftRail)
 			VDivider()

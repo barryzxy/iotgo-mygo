@@ -210,6 +210,9 @@
 
 ### 修复
 
+- **`layout.TriPane` 在横排父级里塌成中间一条**：根 Row 只自报了 `Grow(1)`，而内核不把子件沿交叉轴拉
+  满——放进一根 Row（`tmaitools.Page` 的根便是）时格内 `Height(Fill)` 解析不出来，三栏缩成中间一条。
+  现另自报 `Height(Fill)`；实测它与 `Grow(1)` 并存时仍让出兄弟件占的那几 DIP，宿主不必跟着改。
 - **`navigation` / `data` 把恒目标补间换成了跟随的样式绑定**：`Sitemap` 原先把宿主的
   `*picked` 抄成 `shown := *picked`，再用 `ui.AnimateColorTo` 把它涂成行色——那条读数里一个信号
   都没读到，宿主从外面换页时 `Checked` 与字色一起冻在装配那一眼。现在先经 `kit.MirrorPtr`
@@ -320,17 +323,14 @@
   `last` 守卫保证自己刚写回的那次不会反过来顶掉用户正在打的字，`alive` 加 `OnCleanup` 让组件
   卸载即停轮询。导出签名不变，包内五十余处调用点一字不改即受益。
 
-- **`layout.TriPane` 在右面板合着时不再让右侧工具条脱离窗口缘**：旧实现于装配那一刻把中栏
-  钉成「窗口宽 − 条宽 − 左栏宽」的 DIP 数，并把这个数同时当成 `FirstMin`。MyGo 的
-  `SplitLimits.fit` 里「a minimum wins over the room」，于是拖过左栏手柄之后那个数就成了陈值：
-  中栏抱着旧宽不放，多出来（或不够）的一段全落进第二格，而工具条是定宽、`NoShrink` 的一列，
-  只贴在那一格的头里——条与窗口缘之间因此空出一条带，看到的就是「拖左栏，工具条不跟着走」。
-  拖动只改布局不重装配，所以任何装配期算出的定值拖完都是陈值。现改为合着时手柄量的是工具条
-  那一格（`SplitElement.Second()`，内核正是为「贴在窗口末端的面板」准备这个模式）：条钉在
-  `RailWidth`（下限等于上限，仍拖不动，视觉上还是那条 1 DIP 的线），中栏拿剩余，地板交给
-  `CenterMin`。右面板打开、以及没有 `RightRail` 的两条分支未动，导出签名也不变。
-  `TriPaneOptions.CenterSize` 的文档补写了这一条例外。宿主侧「面板合着时不要按剩余反推面板宽」
-  仍要自己守卫——那是各 app 仓 `OnChange` 里的事，库不替它记账。
+- **`layout.TriPane` 在右面板合着时不再让右侧工具条脱离窗口缘**：旧实现于装配那一刻把中栏钉成
+  「窗口宽 − 条宽 − 左栏宽」的 DIP 数并当成 `FirstMin`，而 `SplitLimits.fit` 里「a minimum wins over
+  the room」——拖动只改布局不重装配，装配期的定值拖完便是陈值：中栏抱着旧宽不放，多出来（或不够）的
+  一段全落进定宽、`NoShrink` 的工具条那一格，条与窗口缘之间空出一条带。现改为合着时手柄量的是工具条
+  那一格（`SplitElement.Second()`，内核正是为「贴在窗口末端的面板」备此模式）：条钉在 `RailWidth`
+  （下限等于上限，拖不动，视觉上仍是那条 1 DIP 的线），中栏拿剩余、地板交给 `CenterMin`；右面板打开
+  与没有 `RightRail` 的两条分支未动，导出签名也不变。`TriPaneOptions.CenterSize` 的文档补写了这一条
+  例外。宿主侧「面板合着时不要按剩余反推面板宽」仍要自己守卫，那是各 app 仓 `OnChange` 里的事。
 
 - **认得自己的下拉不再「点开一闪就关」**：宿主把整页包在 `ui.DynamicOn` 里重装配时（串口那台
   机器连着端口每半秒推一格 rev），`choice.Select` 自己造的 `open` 随旧作用域一起没了，下一趟
@@ -444,8 +444,8 @@
   根作前缀，并加一条 `runtime.Caller` 自检——前缀再判不中就直接报错，不许静默空转。这两条
   今天才真正开始生效，本轮量到本库的 untracked 读数与越界写均为 0。
 
-- `layout.TestTriPaneFoldedRailStaysAtTheEdge` 锁住「右栏合着时拖左柄，工具条仍贴住窗口缘、
-  让出宽度的是中栏」：断言的是条的 X 与中栏右缘这两个几何量，不依赖任何文案。
+- `layout` 的两支 TriPane 几何测试：`TestTriPaneFoldedRailStaysAtTheEdge` 锁住「右栏合着时拖左柄，
+  工具条仍贴住窗口缘、让出宽度的是中栏」，`TestTriPaneFillsItsRow` 锁住「放进横排父级时三栏铺满窗口高」；断言的都是几何量，不依赖文案。
 - `layout.ControlStack` 锁定竖排默认间距等于 `theme.ControlGap`，防默认档被抹平。
 - `internal/archtest` 新增图标尺寸守卫：非测试的图标行不得再写裸 `.Size(16, 16)`/`.Size(14, 14)`，须取 `theme` token。
 - `components` 的脸等高契约按密度档参数化：文字脸（`TextBox`/`ChooseFixed`/`Button`）

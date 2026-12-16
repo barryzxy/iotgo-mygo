@@ -47,6 +47,37 @@ func TestTriPaneDragsBothHandles(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 三栏要自己报满高。曾只报了 Grow(1)，而内核不把子件沿交叉轴拉满：放进一根 Row
+// （工具箱页的 root 便是）时格子的父高不定，栏里 Height(Fill) 解析不出来，三栏塌成
+// 内容高并被竖着居中——整页缩成中间一条。上面几支都自己链了 Height(Fill)，量不到这条。
+func TestTriPaneFillsItsRow(t *testing.T) {
+	left, center := float32(200), float32(0)
+	tt := ui.NewTester(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+			TriPane(TriPaneOptions{
+				Left: func() {
+					ui.Column().Label("Left").Style(s.Width(s.Fill), s.Height(s.Fill), s.MinHeight(0)).
+						Children(func() { ui.Text("a") })
+				},
+				Center: func() {
+					ui.Column().Label("Center").Style(s.Width(s.Fill), s.Height(s.Fill), s.MinHeight(0)).
+						Children(func() { ui.Text("b") })
+				},
+				LeftSize:   &left,
+				CenterSize: &center,
+				LeftOpen:   true,
+			})
+		})
+	}, 900, 680)
+	if h := find(t, tt, "Left").H; h < 679 {
+		t.Errorf("left pane %v DIP tall in a 680 DIP row, want it filled", h)
+	}
+	if h := find(t, tt, "Center").H; h < 679 {
+		t.Errorf("center pane %v DIP tall in a 680 DIP row, want it filled", h)
+	}
+	quiet(t, tt)
+}
+
 // 右栏合着时拖左柄：工具条得贴住窗口缘，让出宽度的是中栏。
 //
 // 中栏一度按装配那一刻的窗口宽钉成一个 DIP 数，左柄一拖它就过期：中栏抱着
