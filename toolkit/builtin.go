@@ -2,6 +2,7 @@ package toolkit
 
 import (
 	"github.com/barryzxy/iotgo-mygo/code"
+	"github.com/barryzxy/iotgo-mygo/tmaitools"
 )
 
 // draft 是内置这几件共用的输入台。
@@ -60,32 +61,36 @@ var nums = struct {
 	float:  10,
 }
 
-// Builtin 返回目录里自带的那几件，宿主 append 自己的 Group 就能往上加。
+// Builtin 返回目录里自带的那十二件，可直接喂给 tmaitools.Page。目录拼在这一层，
+// 是因为它要把两处的件放在一起：
 //
-// Codec 那五块面板直接接 code 包的现成件，一行胶水不写：值绑定与英文默认文案都是
-// 它们的既有参数。Numbers & bits 那几件用的是本包自己摆的计算件，值住在上面的
-// nums 里——它们先是工具箱的一员，某个应用要自己的位定义或自己的初值，就在自己的
-// Group 里再写一条 Tool 调同一件。hex dump 与 CRC 共用 draft.frame：前者把那串字节
+// Numbers & bits 那六件（进制、位掩码、字节序、IEEE 754、hex dump、CRC）连同
+// URL 百分号编码，转调 tmaitools 里那些自摆的计算面板；Base64、JSON、SHA-256、
+// Unix 时间、正则测试直接接 code 包的现成件，一行胶水不写——值绑定与英文默认文案
+// 都是它们的既有参数。
+// tmaitools 与 code 同层，彼此够不到，所以这份拼合只能站在 tier 6 的这一包里；
+// 宿主只想要页面的那三栏，直接 import tmaitools 自己拼 Group 也可以。
+// 值住在上面的 draft 与 nums 里——hex dump 与 CRC 共用 draft.frame：前者把那串字节
 // 摊开给人看，后者给它算一个校验值，两件说的是同一份进料；URL 与 Base64 共用
 // draft.text，同一份草稿字换一种编法，而 URL 件只读不写回，不会改掉人敲进去的原话。
 // 正则那一件是 code 的 RegexTester，它把两个框都写回宿主，所以配了独立的草稿字。
 //
-// Name 与 Description 是英文：库没有自己的翻译器（见 PageWords）。宿主换语言时
-// 遍历一遍改字段，或干脆在自己的 Group 里另立同名工具，把 Builtin 整条不要。
-func Builtin() []Group {
-	return []Group{{
+// Name 与 Description 是英文：库没有自己的翻译器（见 tmaitools.PageWords）。宿主换
+// 语言时遍历一遍改字段，或干脆在自己的 Group 里另立同名工具，把 Builtin 整条不要。
+func Builtin() []tmaitools.Group {
+	return []tmaitools.Group{{
 		ID: "grp-codec", Name: "Codec",
-		Sections: []Section{
+		Sections: []tmaitools.Section{
 			{
 				ID: "numbers", Name: "Numbers & bits",
-				Tools: []Tool{
+				Tools: []tmaitools.Tool{
 					{
 						ID: "radix", Name: "Base converter",
 						Description: "Type a number in any radix and read it back in the other three.",
 						Icon:        "calculator",
 						Keywords:    []string{"radix", "hex", "decimal", "binary", "octal", "base 16", "number system"},
 						Build: func() {
-							RadixTool("Radix", &nums.radix, &nums.base, RadixToolOptions{})
+							tmaitools.RadixTool("Radix", &nums.radix, &nums.base, tmaitools.RadixToolOptions{})
 						},
 					},
 					{
@@ -94,7 +99,7 @@ func Builtin() []Group {
 						Icon:        "list-checks",
 						Keywords:    []string{"mask", "flags", "bits", "bit field", "register", "and or"},
 						Build: func() {
-							BitmaskTool("Mask", &nums.mask, 16, nil, BitmaskToolOptions{})
+							tmaitools.BitmaskTool("Mask", &nums.mask, 16, nil, tmaitools.BitmaskToolOptions{})
 						},
 					},
 					{
@@ -103,7 +108,7 @@ func Builtin() []Group {
 						Icon:        "arrow-right-left",
 						Keywords:    []string{"endianness", "big endian", "little endian", "byte swap", "word swap", "ntohl"},
 						Build: func() {
-							EndianTool("Endian", &nums.endian, &nums.width, EndianToolOptions{})
+							tmaitools.EndianTool("Endian", &nums.endian, &nums.width, tmaitools.EndianToolOptions{})
 						},
 					},
 					{
@@ -112,7 +117,7 @@ func Builtin() []Group {
 						Icon:        "superscript",
 						Keywords:    []string{"float", "single precision", "f32", "exponent", "mantissa", "nan", "ieee"},
 						Build: func() {
-							IEEE754Tool("IEEE 754", &nums.float, IEEE754ToolOptions{})
+							tmaitools.IEEE754Tool("IEEE 754", &nums.float, tmaitools.IEEE754ToolOptions{})
 						},
 					},
 					{
@@ -121,7 +126,7 @@ func Builtin() []Group {
 						Icon:        "table-2",
 						Keywords:    []string{"hexdump", "hex dump", "bytes", "frame", "raw", "ascii", "offset"},
 						Build: func() {
-							HexDumpTool("Hex dump", &draft.frame, HexDumpToolOptions{})
+							tmaitools.HexDumpTool("Hex dump", &draft.frame, tmaitools.HexDumpToolOptions{})
 						},
 					},
 					{
@@ -130,14 +135,14 @@ func Builtin() []Group {
 						Icon:        "scan-line",
 						Keywords:    []string{"crc", "checksum", "modbus", "ccitt", "crc32", "polynomial", "reflect"},
 						Build: func() {
-							CRCTool("CRC", &draft.frame, &draft.text, &draft.crc, CRCToolOptions{})
+							tmaitools.CRCTool("CRC", &draft.frame, &draft.text, &draft.crc, tmaitools.CRCToolOptions{})
 						},
 					},
 				},
 			},
 			{
 				ID: "encoding", Name: "Encoding",
-				Tools: []Tool{
+				Tools: []tmaitools.Tool{
 					{
 						ID: "base64", Name: "Base64",
 						Description: "Turn text into base64 and back, with the standard alphabet.",
@@ -153,7 +158,7 @@ func Builtin() []Group {
 						Icon:        "globe",
 						Keywords:    []string{"url", "percent", "escape", "uri", "query string", "encodeuri"},
 						Build: func() {
-							URLTool("URL", &draft.text, &draft.url, URLToolOptions{})
+							tmaitools.URLTool("URL", &draft.text, &draft.url, tmaitools.URLToolOptions{})
 						},
 					},
 					{
@@ -169,7 +174,7 @@ func Builtin() []Group {
 			},
 			{
 				ID: "text", Name: "Text & pattern",
-				Tools: []Tool{
+				Tools: []tmaitools.Tool{
 					{
 						ID: "regex", Name: "Regex tester",
 						Description: "Type a pattern over a sample and read the spans and capture groups.",
@@ -183,7 +188,7 @@ func Builtin() []Group {
 			},
 			{
 				ID: "digest-time", Name: "Digest & time",
-				Tools: []Tool{
+				Tools: []tmaitools.Tool{
 					{
 						ID: "sha256", Name: "SHA-256",
 						Description: "Hash the text and show the digest in readable blocks.",

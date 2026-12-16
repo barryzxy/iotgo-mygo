@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -41,7 +41,7 @@ func sectionButton(sec Section, on bool, choose func()) {
 			return
 		}
 		choose()
-		kit.Log("ToolkitPage", "section", sec.ID)
+		kit.Log("TmaiToolsPage", "section", sec.ID)
 	})
 }
 
@@ -103,7 +103,7 @@ func toolRow(hit Hit, on bool, choose func()) {
 			return
 		}
 		choose()
-		kit.Log("ToolkitPage", "tool", tl.ID)
+		kit.Log("TmaiToolsPage", "tool", tl.ID)
 	})
 }
 
@@ -114,7 +114,7 @@ func toolRow(hit Hit, on bool, choose func()) {
 func railToggle(w PageWords, open bool, toggle func()) {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	b := kit.Press(ui.ButtonBase().Key("toolkit-side-toggle").Label(w.ToggleSide).Tooltip(w.ToggleSide).
+	b := kit.Press(ui.ButtonBase().Key("tmaitools-side-toggle").Label(w.ToggleSide).Tooltip(w.ToggleSide).
 		Style(s.Width(t.Space(9)), s.Height(t.Space(9)), s.Shrink(0), s.Radius(t.Radius),
 			s.Justify(s.Center), s.Align(s.Center), s.Background(s.Transparent)).Checked(open))
 	hot := kit.Hover(b)

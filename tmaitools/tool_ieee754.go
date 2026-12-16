@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -116,7 +116,7 @@ type IEEE754ToolOptions struct {
 // 只覆盖单精度：双精度的小数段有 52 位，摆成格子会挤满一整屏，那是另一件工具的事。
 func IEEE754Tool(label string, value *float32, o IEEE754ToolOptions) ui.Element {
 	if label == "" || value == nil {
-		panic(fmt.Sprintf("toolkit: IEEE754Tool %q needs a label and a bound number", label))
+		panic(fmt.Sprintf("tmaitools: IEEE754Tool %q needs a label and a bound number", label))
 	}
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -169,7 +169,7 @@ func IEEE754Tool(label string, value *float32, o IEEE754ToolOptions) ui.Element 
 				ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
 					for row := 3; row >= 0; row-- {
 						hi, lo := row*8+7, row*8
-						ui.Row().Key(fmt.Sprintf("toolkit-ieee-%d", row)).
+						ui.Row().Key(fmt.Sprintf("tmaitools-ieee-%d", row)).
 							Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center)).
 							Children(func() {
 								kit.Muted(fmt.Sprintf("%d–%d", hi, lo)).Style(

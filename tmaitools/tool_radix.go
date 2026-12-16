@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -91,7 +91,7 @@ func parseRadix(text string, base int) (uint64, error) {
 		}
 	}
 	if t == "" {
-		return 0, fmt.Errorf("toolkit: no digits")
+		return 0, fmt.Errorf("tmaitools: no digits")
 	}
 	return strconv.ParseUint(t, b, 64)
 }
@@ -103,7 +103,7 @@ func parseRadix(text string, base int) (uint64, error) {
 // 读数四行则永远把四种写法都摆出来——它们与当前基数无关，切换基数只改输入框。
 func RadixTool(label string, value *uint64, base *int, o RadixToolOptions) ui.Element {
 	if label == "" || value == nil || base == nil {
-		panic(fmt.Sprintf("toolkit: RadixTool %q needs a label and both bound pointers", label))
+		panic(fmt.Sprintf("tmaitools: RadixTool %q needs a label and both bound pointers", label))
 	}
 	word(&o.Input, "Value")
 	word(&o.Choice, "Read as")
@@ -153,7 +153,7 @@ func RadixTool(label string, value *uint64, base *int, o RadixToolOptions) ui.El
 			face(o.Choice, func() {
 				// picker 管的就是这里那两件事：把宿主存的基数换成按钮组要的下标，
 				// 以及让宿主自己改基数时这一排的高亮跟着重写。
-				picker("toolkit-radix-choice", []string{o.Decimal, o.Hex, o.Binary, o.Octal},
+				picker("tmaitools-radix-choice", []string{o.Decimal, o.Hex, o.Binary, o.Octal},
 					radixBases, radix, func(b int) { radix.Set(b) })
 			})
 			badNote(bad)

@@ -62,6 +62,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/tileproj"
+	"github.com/barryzxy/iotgo-mygo/tmaitools"
 	"github.com/barryzxy/iotgo-mygo/tonal"
 	"github.com/barryzxy/iotgo-mygo/toolkit"
 	"github.com/barryzxy/iotgo-mygo/typography"
@@ -1946,6 +1947,17 @@ var comps = []comp{
 	{"tileproj", "LatLng", "tx int; ty int; z int", "LatLng gives the top-left corner of a tile.", tileproj.LatLng},
 	{"tileproj", "URL", "template string; x int; y int; z int", "URL fills a {z}/{x}/{y} tile template.", tileproj.URL},
 	{"tileproj", "XY", "lat float64; lng float64; z int", "XY gives the fractional tile at zoom z.", tileproj.XY},
+	{"tmaitools", "BitmaskTool", "label string; value *uint32; width int; names []string; o BitmaskToolOptions", "BitmaskTool 摆一枚掩码的每一位，点一格翻一格。", tmaitools.BitmaskTool},
+	{"tmaitools", "CRCTool", "label string; hex *string; plain *string; choice *int; o CRCToolOptions", "CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、线上的字节」各摆一行。", tmaitools.CRCTool},
+	{"tmaitools", "EndianTool", "label string; value *uint64; width *int; o EndianToolOptions", "EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。", tmaitools.EndianTool},
+	{"tmaitools", "HexDumpTool", "label string; text *string; o HexDumpToolOptions", "HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。", tmaitools.HexDumpTool},
+	{"tmaitools", "IEEE754Tool", "label string; value *float32; o IEEE754ToolOptions", "IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。", tmaitools.IEEE754Tool},
+	{"tmaitools", "List", "groups []Group; sectionID string; query string", "List 返回中栏此刻该列出的行。", tmaitools.List},
+	{"tmaitools", "Matches", "needle string; t Tool", "Matches 报告工具是否命中 needle，needle 须已过 NormalizeQuery。", tmaitools.Matches},
+	{"tmaitools", "NormalizeQuery", "q string", "NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白，转小写。", tmaitools.NormalizeQuery},
+	{"tmaitools", "Page", "section *string; tool *string; groups []Group; o PageOptions", "Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。", tmaitools.Page},
+	{"tmaitools", "RadixTool", "label string; value *uint64; base *int; o RadixToolOptions", "RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。", tmaitools.RadixTool},
+	{"tmaitools", "URLTool", "label string; text *string; mode *int; o URLToolOptions", "URLTool 把一段字做百分号编码，或把它解回来。", tmaitools.URLTool},
 	{"tonal", "At", "seed s.Color; chroma float64; tone float64", "At returns the seed-hue color at a tone.", tonal.At},
 	{"tonal", "ByName", "name string", "ByName finds a preset by its id.", tonal.ByName},
 	{"tonal", "Dark", "seed s.Color", "Dark returns a dark theme seeded from a color.", tonal.Dark},
@@ -1955,18 +1967,7 @@ var comps = []comp{
 	{"tonal", "Palette", "seed s.Color; chroma float64", "Palette returns the ramp for a seed hue.", tonal.Palette},
 	{"tonal", "Presets", "", "Presets returns the built-in seeds in display order.", tonal.Presets},
 	{"tonal", "Scheme", "base *ui.Theme; seed s.Color", "Scheme returns a theme seeded from a color.", tonal.Scheme},
-	{"toolkit", "BitmaskTool", "label string; value *uint32; width int; names []string; o BitmaskToolOptions", "BitmaskTool 摆一枚掩码的每一位，点一格翻一格。", toolkit.BitmaskTool},
-	{"toolkit", "Builtin", "", "Builtin 返回目录里自带的那几件，宿主 append 自己的 Group 就能往上加。", toolkit.Builtin},
-	{"toolkit", "CRCTool", "label string; hex *string; plain *string; choice *int; o CRCToolOptions", "CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、线上的字节」各摆一行。", toolkit.CRCTool},
-	{"toolkit", "EndianTool", "label string; value *uint64; width *int; o EndianToolOptions", "EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。", toolkit.EndianTool},
-	{"toolkit", "HexDumpTool", "label string; text *string; o HexDumpToolOptions", "HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。", toolkit.HexDumpTool},
-	{"toolkit", "IEEE754Tool", "label string; value *float32; o IEEE754ToolOptions", "IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。", toolkit.IEEE754Tool},
-	{"toolkit", "List", "groups []Group; sectionID string; query string", "List 返回中栏此刻该列出的行。", toolkit.List},
-	{"toolkit", "Matches", "needle string; t Tool", "Matches 报告工具是否命中 needle，needle 须已过 NormalizeQuery。", toolkit.Matches},
-	{"toolkit", "NormalizeQuery", "q string", "NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白，转小写。", toolkit.NormalizeQuery},
-	{"toolkit", "Page", "section *string; tool *string; groups []Group; o PageOptions", "Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。", toolkit.Page},
-	{"toolkit", "RadixTool", "label string; value *uint64; base *int; o RadixToolOptions", "RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。", toolkit.RadixTool},
-	{"toolkit", "URLTool", "label string; text *string; mode *int; o URLToolOptions", "URLTool 把一段字做百分号编码，或把它解回来。", toolkit.URLTool},
+	{"toolkit", "Builtin", "", "Builtin 返回目录里自带的那十二件，可直接喂给 tmaitools.Page。目录拼在这一层，", toolkit.Builtin},
 	{"typography", "Abbr", "abbr string; full string", "Abbr 是自绘点线下划线的文字，tooltip 给全词。", typography.Abbr},
 	{"typography", "AnchorHeading", "text string; anchor string", "AnchorHeading adds a hover anchor that copies its fragment.", typography.AnchorHeading},
 	{"typography", "Blockquote", "quote string", "Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。", typography.Blockquote},

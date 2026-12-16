@@ -61,6 +61,7 @@
 - [sound](sound.md) · 35 个导出件
 - [theme](theme.md) · 148 个导出件
 - [tileproj](tileproj.md) · 6 个导出件
+- [tmaitools](tmaitools.md) · 30 个导出件
 - [tonal](tonal.md) · 11 个导出件
-- [toolkit](toolkit.md) · 31 个导出件
+- [toolkit](toolkit.md) · 1 个导出件
 - [typography](typography.md) · 32 个导出件

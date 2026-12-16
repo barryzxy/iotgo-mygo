@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"github.com/barryzxy/iotgo-mygo/button"

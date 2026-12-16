@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -96,30 +96,30 @@ func (t Tool) glyph() string {
 // 提前到这一趟是为了让报错指向目录而不是某个绘制回调。
 func check(groups []Group) {
 	if len(groups) == 0 {
-		panic("toolkit: Page needs a catalog")
+		panic("tmaitools: Page needs a catalog")
 	}
 	sections := map[string]bool{}
 	tools := map[string]bool{}
 	for _, g := range groups {
 		if g.ID == "" || g.Name == "" {
-			panic(fmt.Sprintf("toolkit: group %q needs an id and a name", g.ID))
+			panic(fmt.Sprintf("tmaitools: group %q needs an id and a name", g.ID))
 		}
 		for _, sec := range g.sections() {
 			if sec.ID == "" || sec.Name == "" {
-				panic(fmt.Sprintf("toolkit: section %q needs an id and a name", sec.ID))
+				panic(fmt.Sprintf("tmaitools: section %q needs an id and a name", sec.ID))
 			}
 			if sections[sec.ID] {
-				panic(fmt.Sprintf("toolkit: duplicate section id %q", sec.ID))
+				panic(fmt.Sprintf("tmaitools: duplicate section id %q", sec.ID))
 			}
 			sections[sec.ID] = true
 			for _, tl := range sec.Tools {
 				switch {
 				case tl.ID == "":
-					panic(fmt.Sprintf("toolkit: tool in section %q has no id", sec.ID))
+					panic(fmt.Sprintf("tmaitools: tool in section %q has no id", sec.ID))
 				case tl.Name == "":
-					panic(fmt.Sprintf("toolkit: tool %q has no name", tl.ID))
+					panic(fmt.Sprintf("tmaitools: tool %q has no name", tl.ID))
 				case tools[tl.ID]:
-					panic(fmt.Sprintf("toolkit: duplicate tool id %q", tl.ID))
+					panic(fmt.Sprintf("tmaitools: duplicate tool id %q", tl.ID))
 				}
 				tools[tl.ID] = true
 				if tl.Icon != "" {

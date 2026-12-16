@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"testing"
@@ -91,6 +91,6 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 func page(t *testing.T, section, tool *string, groups []Group, o PageOptions) *ui.Tester {
 	t.Helper()
 	tt := ui.NewTester(func() { Page(section, tool, groups, o) }, 1200, 760)
-	settles(t, tt, "toolkit page")
+	settles(t, tt, "tmaitools page")
 	return tt
 }

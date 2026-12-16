@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"github.com/barryzxy/iotgo-mygo/feedback"
@@ -34,8 +34,11 @@ type PageOptions struct {
 //
 // Usage:
 //
-//	page := toolkit.Page(&a.toolkitSection, &a.toolkitTool, append(toolkit.Builtin(), mine),
-//		toolkit.PageOptions{Words: toolkit.PageWords{Title: "Toolbox"}})
+//	page := tmaitools.Page(&a.toolSection, &a.toolName, groups,
+//		tmaitools.PageOptions{Words: tmaitools.PageWords{Title: "Toolbox"}})
+//
+// groups 是宿主的目录：本包不自带目录（那要接同层够不到的 code 面板），宿主
+// 自己拼 Group，或取 toolkit.Builtin() 那份现成的。
 //
 // section 与 tool 是宿主的两根指针：「在看哪一节」「在用哪件」是路由状态，
 // 页面重装配、宿主存档、从别处跳进来都要读同一个数，所以不归库管。空着的
@@ -48,7 +51,7 @@ type PageOptions struct {
 func Page(section *string, tool *string, groups []Group, o PageOptions) ui.Element {
 	c := ui.Current()
 	if section == nil || tool == nil {
-		panic("toolkit: Page needs the section and tool pointers to bind")
+		panic("tmaitools: Page needs the section and tool pointers to bind")
 	}
 	check(groups)
 	if *section == "" {
@@ -197,10 +200,10 @@ func catPane(w PageWords, groups []Group, pick *ui.Signal[string], choose func(S
 		}
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
 			ui.DynamicOn(pick.Get, func(id string) {
-				ui.Column().Key("toolkit-sections").Style(s.Width(s.Fill), s.Gap(t.Space(3))).
+				ui.Column().Key("tmaitools-sections").Style(s.Width(s.Fill), s.Gap(t.Space(3))).
 					FocusGroup(ui.Vertical).Label(w.NavLabel).Children(func() {
 					for _, g := range groups {
-						ui.Column().Key("toolkit-group-"+g.ID).Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).
+						ui.Column().Key("tmaitools-group-"+g.ID).Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).
 							Label(g.Name).Children(func() {
 							if len(g.Sections) > 0 {
 								ui.Text(g.Name).Style(s.Width(s.Fill), s.SingleLine(true), s.Ellipsis("…"),
@@ -224,7 +227,7 @@ func centerPane(w PageWords, groups []Group, pick, query, chosen *ui.Signal[stri
 		func() { mainPane(w, groups, chosen) })
 	// 参考实现把列表栏钉在 200 到 420 DIP：窄了工具名整行截断，宽了面板区还没
 	// 起步就被挤掉。下限另受内核那条「每格至少 40 DIP」兜底，写再小也不生效。
-	split.Limits(ui.SplitLimits{FirstMin: 200, FirstMax: 420}).Key("toolkit-list-split")
+	split.Limits(ui.SplitLimits{FirstMin: 200, FirstMax: 420}).Key("tmaitools-list-split")
 	split.Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill))
 }
 
@@ -240,7 +243,7 @@ func listPane(w PageWords, groups []Group, pick, query, chosen *ui.Signal[string
 			ui.DynamicOn(pick.Get, func(id string) {
 				hits := List(groups, id, q)
 				searching := NormalizeQuery(q) != ""
-				ui.Column().Key("toolkit-list-head").Style(s.Width(s.Fill), s.Shrink(0),
+				ui.Column().Key("tmaitools-list-head").Style(s.Width(s.Fill), s.Shrink(0),
 					s.Gap(t.Space(1.5))).Children(func() {
 					ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Align(s.Center), s.Gap(t.Space(2))).
 						Children(func() {
@@ -265,7 +268,7 @@ func listPane(w PageWords, groups []Group, pick, query, chosen *ui.Signal[string
 					ui.DynamicOn(chosen.Get, func(sel string) {
 						switch {
 						case len(hits) > 0:
-							ui.Column().Key("toolkit-tools").Style(s.Width(s.Fill)).
+							ui.Column().Key("tmaitools-tools").Style(s.Width(s.Fill)).
 								FocusGroup(ui.Vertical).Label(w.ListTitle).Children(func() {
 								for _, hit := range hits {
 									toolRow(hit, hit.Tool.ID == sel, func() { choose(hit) })

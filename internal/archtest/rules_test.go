@@ -39,6 +39,11 @@ var ours = map[string]bool{".": true, "theme": true,
 	// ParseApps 这样的纯函数，正文按「数据、取包、页面、文案」分文件，一文件一导出件
 	// 与签名规矩对它没有意义；分层（第 5 层，向下够不到 shell 开窗）照样守。
 	"software": true,
+	// tmaitools 同例：它是一页工具箱而不是一族件——公开面是 Page 与目录数据
+	// （Group、Section、Tool、PageWords），一页里多个导出件、List 这种返回 []Hit 的
+	// 纯函数按签名规则必判红；正文按「目录、页面、列表、绘制件、每件工具」分文件，
+	// 也不是一文件一导出件。分层（tier 5，向下只 import 类目包）照样守。
+	"tmaitools": true,
 	// notebook 同例，而且更极端：它公开的是 New/Book/Window 与 Window.Open，一个
 	// 状态机加一扇窗口，两百来个顶层声明绝大多数是 (b *Book)/(w *Window) 上的方法，
 	// 「一文件一导出件」与「导出函数必返 ui.Element」在这里都是假命题。正文按
@@ -54,9 +59,10 @@ func init() {
 		// shell 是一扇窗口的壳：它要装主题、摆 header、画窗口按钮、放 toast，
 		// 所以站在类目包之上，向下 import 任何类目包；examples 宿主在它之上。
 		"shell": 6,
-		// toolkit 是小工具箱的那一页：它要把 code（tier 5）现成的 Base64、JSON、
-		// 哈希面板摆进自己的目录里，所以也只能站在类目包之上。它与 shell 同层，
-		// 彼此不 import——工具箱要的是一扇已经开好的窗，不是开窗的活。
+		// toolkit 如今只是内置目录：它要把 code（tier 5）现成的 Base64、JSON、哈希
+		// 面板与 tmaitools 的自摆面板拼成一份 Builtin，同层够不到同层，所以这份拼合
+		// 只能站在 tier 6。它与 shell 同层，彼此不 import——工具箱要的是一扇已经
+		// 开好的窗，不是开窗的活。
 		"toolkit": 6,
 		// notebook 是一扇笔记本窗口：它要开窗（shell）、要表格与弹层（data/overlay），
 		// 所以在 shell 之下、examples 之上。registry_gen.go 会把每个有导出件的包
@@ -68,8 +74,10 @@ func init() {
 		2: "layout typography button display",
 		3: "input choice feedback motion fx",
 		4: "form datetime color navigation overlay data chart media diagram smithchart flow",
+		// tmaitools 是那一页本身：页面、目录数据与七件自摆面板，最深只向下够到
+		// feedback（tier 3），所以与各叶子类目平级；接 code 现成面板的那份拼合留给 toolkit。
 		5: "chat agent code files shop finance dashboard schedule project mail social account devtools game " +
-			"learn health home marketing content desktop geo software",
+			"learn health home marketing content desktop geo software tmaitools",
 	} {
 		for _, p := range strings.Fields(pkgs) {
 			tiers[p] = t
@@ -182,6 +190,8 @@ var migrated1_0 = map[string]bool{
 	"software": true,
 	// 工具箱页：主题走 Untrack，宿主两根指针经 kit.MirrorPtr 镜像成信号，
 	// 选中与搜索词的联动落在 Watch/WhenMoved 的 apply 里而不是绘制中途。
+	"tmaitools": true,
+	// 内置目录：只剩拼数据的一份 Builtin，没有 UI 代码，四条守卫本来就是零。
 	"toolkit": true,
 }
 

@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"slices"
@@ -81,30 +81,5 @@ func TestGroupSections(t *testing.T) {
 	tl, sec, ok := toolByID(groups, "loose")
 	if !ok || tl.Name != "Bravo pane" || sec.ID != "grp-b" {
 		t.Errorf("toolByID returned %+v/%+v/%v", tl, sec, ok)
-	}
-}
-
-// TestBuiltinDraws 钉内置目录接得上：它能过 check（图标名都在库内、id 不撞），
-// 每件都有面板，且面板真画得出来。签名记错是编译期的事，但把 label 传空、
-// 把宿主指针传 nil 这一类只在画的那一趟才炸。
-func TestBuiltinDraws(t *testing.T) {
-	groups := Builtin()
-	check(groups)
-	n := 0
-	for _, g := range groups {
-		for _, sec := range g.sections() {
-			for _, tl := range sec.Tools {
-				n++
-				if tl.Build == nil {
-					t.Errorf("builtin tool %q has no panel", tl.ID)
-					continue
-				}
-				build := tl.Build
-				t.Run(tl.ID, func(t *testing.T) { render(build) })
-			}
-		}
-	}
-	if n < 4 {
-		t.Errorf("Builtin has %d tools, want at least the four code panels", n)
 	}
 }

@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -136,7 +136,7 @@ type CRCToolOptions struct {
 // 记的也是这个数。
 func CRCTool(label string, hex, plain *string, choice *int, o CRCToolOptions) ui.Element {
 	if label == "" || hex == nil || plain == nil || choice == nil {
-		panic(fmt.Sprintf("toolkit: CRCTool %q needs a label and three bound pointers", label))
+		panic(fmt.Sprintf("tmaitools: CRCTool %q needs a label and three bound pointers", label))
 	}
 	t := ui.Untrack(ui.Current().Theme)
 	word(&o.Input, "Hex")
@@ -188,7 +188,7 @@ func CRCTool(label string, hex, plain *string, choice *int, o CRCToolOptions) ui
 					words = append(words, sp.name)
 					values = append(values, i)
 				}
-				picker("toolkit-crc-choice", words, values, sel, func(i int) { sel.Set(i) })
+				picker("tmaitools-crc-choice", words, values, sel, func(i int) { sel.Set(i) })
 			})
 			// 三行读数各自现算：字节串与档位两条信号谁动了都跟得上，
 			// 不必在点击里手动重写谁。

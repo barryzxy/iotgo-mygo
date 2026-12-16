@@ -113,7 +113,7 @@
   不再贴成一整块。
 - **`overlay.AnchorMenu`**：锚定菜单，替代原借用的 onevra `MenuButton`/`Menu`。
 - **`choice.SwitchOnly`** 裸开关件与 `form.SettingsItem.Toggle` 快捷字段。
-- **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**、**`toolkit` 小工具箱页**（新增顶层包：`Page(section, tool, groups, PageOptions)` 画左栏分节、中栏列表、右面板区，最右留给宿主侧栏；`Tool`/`Group` 是注册表，宿主 append 一条即多一件，不必改页面也不必自画列表；`Builtin` 自带十二件：`RadixTool`/`BitmaskTool`/`EndianTool`/`IEEE754Tool`/`HexDumpTool`/`CRCTool`/`URLTool` 七块本包自摆的计算面板（值绑宿主指针，格子与读数随值重写，浮点那件镜像的是位串而不是 `float32`；dump 那件把一串十六进制摆成偏移、字节与正文三栏，每行只抄那几位字节；CRC 那件认六档 Rocksoft 参数，同一串字节另给十进制与「线上低字节在前」两行，一个字节都解不出来时不报数；URL 那件按浏览器那两档口径编百分号，一段值与整串地址并排摆出，反向严格解、解不开只把已解出的前半交回），加上面板直接接 `code` 现成那几块的 Base64/JSON/SHA-256/Unix 时间/正则测试。用法见 `toolkit/README.md`）。
+- **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**、**`tmaitools` 小工具箱页与 `toolkit` 内置目录**（新增两个顶层包：`tmaitools.Page(section, tool, groups, PageOptions)` 画左栏分节、中栏列表、右面板区，最右留给宿主侧栏；`Tool`/`Group` 是注册表，宿主 append 一条即多一件，不必改页面也不必自画列表；`Builtin` 自带十二件：`RadixTool`/`BitmaskTool`/`EndianTool`/`IEEE754Tool`/`HexDumpTool`/`CRCTool`/`URLTool` 七块自摆的计算面板（值绑宿主指针，格子与读数随值重写，浮点那件镜像的是位串而不是 `float32`；dump 那件把一串十六进制摆成偏移、字节与正文三栏，每行只抄那几位字节；CRC 那件认六档 Rocksoft 参数，同一串字节另给十进制与「线上低字节在前」两行，一个字节都解不出来时不报数；URL 那件按浏览器那两档口径编百分号，一段值与整串地址并排摆出，反向严格解、解不开只把已解出的前半交回），加上面板直接接 `code` 现成那几块的 Base64/JSON/SHA-256/Unix 时间/正则测试。页面与那七件在 `tmaitools`（tier 5，与 `code` 同层），把两边拼成一份目录的 `toolkit.Builtin()` 在上一层（tier 6）——同层不许互相 import，拼合因此站不进 `tmaitools`；只要页面不要内置目录的宿主直接 `tmaitools.Page` 自己拼 `Group`。用法见 `tmaitools/README.md` 与 `toolkit/README.md`）。
 - **`data.VirtualList`** 增加 `State`（滚动与选中交回宿主持有）与
   `VirtualListOptions.RowPadding`（宿主调行间距）。
 - **`data.VirtualList`/`data.Tree` 增加 `Submitted`**：回车或双击一行即提交，与
@@ -487,7 +487,7 @@
   `(*mygo.Window).Invalidate` 还在，而且是宿主「换了主题请整扇窗口重画」的唯一入口。放行按
   接收者名字的后缀认（`win`/`window`），只比后缀不比包含；元素上写错仍旧编译不过，所以这条
   词法判断就算漏也不放坏。补了三条 `TestRulesCatch` 用例夹住这条边界。
-- `notes`、`notebook`、`software`、`toolkit` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。`toolkit` 另登记为 tier 6（与 `shell` 同层、互不 import），Makefile 的 `GODIRS` 一并补上——漏进那张表不会报错，只是这个目录从此没人格式化它。
+- `notes`、`notebook`、`software`、`toolkit` 进 `migrated1_0`，四条 1.0 守卫从此管着它们。`toolkit` 另登记为 tier 6（与 `shell` 同层、互不 import），Makefile 的 `GODIRS` 一并补上——漏进那张表不会报错，只是这个目录从此没人格式化它。那一页后来拆到 `tmaitools`：它登记为 tier 5（与 `code` 同层，所以彼此够不到，拼目录仍归 `toolkit`）并进 `ours`（公开面是 `Page` 与目录数据，「一文件一导出件」与签名规矩在这里是假命题），`GODIRS` 与 `migrated1_0` 两份名单同步补上它。
 - `notes/mdhtml.go`、`notes/mdpdf.go`、`feedback/veil_test.go` 三处超限注释按 15 词档重排；
   `form.SettingsSections` 从 `settings_page.go` 拆到自己的文件，满足「一文件一导出件」；
   `notes/mdpdf.go` 挂进行数债（PDF 写出器一族拆开只会把同一段协议写在两处）。

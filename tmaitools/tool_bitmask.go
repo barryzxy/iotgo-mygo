@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -94,7 +94,7 @@ func bitName(bit string, names []string, i int) string {
 // 宿主的其余标志不会因为这里点了一颗钮就没。
 func BitmaskTool(label string, value *uint32, width int, names []string, o BitmaskToolOptions) ui.Element {
 	if label == "" || value == nil {
-		panic(fmt.Sprintf("toolkit: BitmaskTool %q needs a label and a bound mask", label))
+		panic(fmt.Sprintf("tmaitools: BitmaskTool %q needs a label and a bound mask", label))
 	}
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -118,7 +118,7 @@ func BitmaskTool(label string, value *uint32, width int, names []string, o Bitma
 				ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
 					for row := w/8 - 1; row >= 0; row-- {
 						hi, lo := row*8+7, row*8
-						ui.Row().Key(fmt.Sprintf("toolkit-bits-%d", row)).
+						ui.Row().Key(fmt.Sprintf("tmaitools-bits-%d", row)).
 							Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center)).
 							Children(func() {
 								kit.Muted(fmt.Sprintf("%d–%d", hi, lo)).Style(

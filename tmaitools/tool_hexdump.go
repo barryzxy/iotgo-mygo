@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -78,9 +78,9 @@ func parseHexBytes(text string) ([]byte, error) {
 	}
 	switch {
 	case sawBad:
-		return out, fmt.Errorf("toolkit: %q is not a hex digit", bad)
+		return out, fmt.Errorf("tmaitools: %q is not a hex digit", bad)
 	case odd:
-		return out, fmt.Errorf("toolkit: %d hex digits, want pairs", len(out)*2+1)
+		return out, fmt.Errorf("tmaitools: %d hex digits, want pairs", len(out)*2+1)
 	}
 	return out, nil
 }
@@ -185,7 +185,7 @@ type HexDumpToolOptions struct {
 // 整行（带着 ASCII 栏）粘回来是解不开的，所以不承诺那个。
 func HexDumpTool(label string, text *string, o HexDumpToolOptions) ui.Element {
 	if label == "" || text == nil {
-		panic(fmt.Sprintf("toolkit: HexDumpTool %q needs a label and a bound string", label))
+		panic(fmt.Sprintf("tmaitools: HexDumpTool %q needs a label and a bound string", label))
 	}
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)

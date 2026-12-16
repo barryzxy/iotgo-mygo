@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -68,13 +68,13 @@ func pctDecode(text string) (string, error) {
 			if end > len(text) {
 				end = len(text)
 			}
-			return string(out), fmt.Errorf("toolkit: %q is not a percent escape", text[i:end])
+			return string(out), fmt.Errorf("tmaitools: %q is not a percent escape", text[i:end])
 		}
 		out = append(out, byte(hexVal(rune(text[i+1]))<<4|hexVal(rune(text[i+2]))))
 		i += 2
 	}
 	if !utf8.Valid(out) {
-		return string(out), fmt.Errorf("toolkit: %q is not UTF-8 once unescaped", string(out))
+		return string(out), fmt.Errorf("tmaitools: %q is not UTF-8 once unescaped", string(out))
 	}
 	return string(out), nil
 }
@@ -106,7 +106,7 @@ type URLToolOptions struct {
 // 解只有一种解法，所以解档只留一行。方向绑一个下标，与 CRC 的档位同一条口径。
 func URLTool(label string, text *string, mode *int, o URLToolOptions) ui.Element {
 	if label == "" || text == nil || mode == nil {
-		panic(fmt.Sprintf("toolkit: URLTool %q needs a label and two bound pointers", label))
+		panic(fmt.Sprintf("tmaitools: URLTool %q needs a label and two bound pointers", label))
 	}
 	t := ui.Untrack(ui.Current().Theme)
 	word(&o.Input, "Text")
@@ -139,7 +139,7 @@ func URLTool(label string, text *string, mode *int, o URLToolOptions) ui.Element
 		paneColumn(3, func() {
 			face(o.Input, func() { fieldText(src, o.Input) })
 			face(o.Mode, func() {
-				picker("toolkit-url-mode", []string{o.Encode, o.Decode},
+				picker("tmaitools-url-mode", []string{o.Encode, o.Decode},
 					[]int{urlEncode, urlDecode}, sel, func(m int) { sel.Set(m) })
 			})
 			if o.Hint != "" {
@@ -149,7 +149,7 @@ func URLTool(label string, text *string, mode *int, o URLToolOptions) ui.Element
 			// 两档还是那一行、要不要那句报错，都随方向换：行数变了就整块重装，
 			// 留着旧的会让人对着一行「Query value」读数不知在看什么。
 			ui.DynamicOn(sel.Get, func(m int) {
-				ui.Column().Key("toolkit-url-body").
+				ui.Column().Key("tmaitools-url-body").
 					Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
 					if urlModeClamp(m) == urlDecode {
 						badNote(bad)

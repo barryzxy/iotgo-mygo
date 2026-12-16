@@ -1,4 +1,4 @@
-package toolkit
+package tmaitools
 
 import (
 	"fmt"
@@ -147,7 +147,7 @@ type EndianToolOptions struct {
 // 装不下的字是报错而不是截断；排列名由字节数算出，字宽一变行数也跟着变。
 func EndianTool(label string, value *uint64, width *int, o EndianToolOptions) ui.Element {
 	if label == "" || value == nil || width == nil {
-		panic(fmt.Sprintf("toolkit: EndianTool %q needs a label and both bound pointers", label))
+		panic(fmt.Sprintf("tmaitools: EndianTool %q needs a label and both bound pointers", label))
 	}
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -199,7 +199,7 @@ func EndianTool(label string, value *uint64, width *int, o EndianToolOptions) ui
 				})
 			})
 			face(o.Width, func() {
-				picker("toolkit-endian-width", []string{"16", "32", "64"}, endianWidths, bits,
+				picker("tmaitools-endian-width", []string{"16", "32", "64"}, endianWidths, bits,
 					func(w int) { bits.Set(endianWidth(w)) })
 			})
 			badNote(bad)
@@ -211,7 +211,7 @@ func EndianTool(label string, value *uint64, width *int, o EndianToolOptions) ui
 			// 已经不在这个字里的名字。
 			ui.DynamicOn(bits.Get, func(w int) {
 				n := endianWidth(w) / 8
-				ui.Column().Key("toolkit-endian-body").
+				ui.Column().Key("tmaitools-endian-body").
 					Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
 					face(o.Bytes, func() {
 						// 只读的一排（tap 传 nil）：字节序这件是把字节摆出来给你看，

@@ -1,0 +1,99 @@
+# tmaitools
+
+> 由 `go run ./tools/demogen -api docs/api` 生成，请勿手改。
+
+## 组件
+
+### `BitmaskTool(label string; value *uint32; width int; names []string; o BitmaskToolOptions) ui.Element`
+
+BitmaskTool 摆一枚掩码的每一位，点一格翻一格。
+
+### `CRCTool(label string; hex *string; plain *string; choice *int; o CRCToolOptions) ui.Element`
+
+CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、线上的字节」各摆一行。
+
+### `EndianTool(label string; value *uint64; width *int; o EndianToolOptions) ui.Element`
+
+EndianTool 把一颗字摆成字节，再把同样的字节按几种排列各读一遍。
+
+### `HexDumpTool(label string; text *string; o HexDumpToolOptions) ui.Element`
+
+HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老式 dump。
+
+### `IEEE754Tool(label string; value *float32; o IEEE754ToolOptions) ui.Element`
+
+IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。
+
+### `Page(section *string; tool *string; groups []Group; o PageOptions) ui.Element`
+
+Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。
+
+```go
+page := tmaitools.Page(&a.toolSection, &a.toolName, groups,
+	tmaitools.PageOptions{Words: tmaitools.PageWords{Title: "Toolbox"}})
+```
+
+### `RadixTool(label string; value *uint64; base *int; o RadixToolOptions) ui.Element`
+
+RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。
+
+### `URLTool(label string; text *string; mode *int; o URLToolOptions) ui.Element`
+
+URLTool 把一段字做百分号编码，或把它解回来。
+
+## 函数
+
+### `List(groups []Group; sectionID string; query string) []Hit`
+
+List 返回中栏此刻该列出的行。
+
+### `Matches(needle string; t Tool) bool`
+
+Matches 报告工具是否命中 needle，needle 须已过 NormalizeQuery。
+
+### `NormalizeQuery(q string) string`
+
+NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白，转小写。
+
+## 类型
+
+### `type BitmaskToolOptions { Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。) }`
+
+### `type CRCToolOptions { Input, Plain, Use string (Input 是十六进制输入框的标题，Plain 是那串原文的标题，Use 是把原文转成十六进制的钮。); Choice, Hex, Decimal, Wire string (Choice 是档位那一排的标题，Hex/Decimal/Wire 是三行读数的标签。); Copy, Bad, Empty string (Copy 是每行末尾那颗钮的字，Bad 是「这串读不出字节」，Empty 是一个字节都没有那句。) }`
+
+### `type EndianToolOptions { Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。) }`
+
+### `type Group { ID, Name string; Sections []Section; Tools []Tool }`
+
+### `type HexDumpToolOptions { Input, Rows string (Input 是输入框的标题，Rows 是那一叠行的标题。); Bytes, Frame, ASCII string (Bytes/Frame/ASCII 是三行读数的标签，Frame 抄的是整份字节，ASCII 抄的是正文。); Copy, Empty, Bad string (Copy 是每行末尾那颗钮的字，Empty 是还没抠出字节那句，Bad 是「这串读不出字节」。); Columns int (Columns 是每行几个字节，留空当 16，别的数往上进到 8 的整组。) }`
+
+### `type Hit { Tool Tool; Section Section; Cross bool (Cross 为真说明这一条是搜索跨全目录捞来的，行上要把分节名标出来；) }`
+
+### `type IEEE754ToolOptions { Input, Bits string (Input 是十进制输入框的标题，Bits 是那三十二格的标题。); Sign, Exponent, Fraction string (Sign/Exponent/Fraction 是三个段的名字，逐位再挂上序号。); Hex, Power, Value, Class string (Hex/Power/Value 是三行读数的标签，Class 是那一档分类的标签。); Clear, Fill, Copy, Bad string (Clear/Fill 抹掉与置满整串位，Copy 是每行末尾那颗钮的字，Bad 是「这串数读不出来」。); FormatClass func( IEEEClass) string (FormatClass 说出位串属于哪一档，留空退英文（zero/subnormal/…）。) }`
+
+### `type IEEEClass { int }`
+
+### `type PageOptions { Words PageWords (Words 是页面上的每一句话，留空的字段用英文默认。); LeftSize, ListSize, CenterSize *float32 (LeftSize 是分节栏宽，ListSize 是工具列表宽，CenterSize 是「列表加面板」); Right func() (Right 是宿主挂在最右的那一栏：本应用的侧栏、笔记、日志。给 nil 就没有第四栏，); RightOpen *bool (RightOpen 绑右栏的开合，默认合上：一进来就摆四栏，操作员先要找的是工具，); OnPick func(tool Tool, section Section) (OnPick 在选中的工具换件时调用，宿主拿它同步路由或记「最近使用」。) }`
+
+### `type PageWords { Title string (Title 是左栏顶上的页名，留空就不占一行。); NavLabel string (NavLabel 给左栏整栏当无障碍名。); ListTitle string (ListTitle 是中栏列表的抬头。); Count string (Count 跟着列表条数，须含一个 %d。); SearchLabel, SearchPlaceholder string (SearchLabel 与 SearchPlaceholder 是搜索框自己的说法。); SearchSub string (SearchSub 是搜索态下替掉分节名的那一行副标。); SectionEmpty string (SectionEmpty 用于分节里一件工具都没有。); SearchEmpty string (SearchEmpty 用于一个命中都没有。); MainEmpty string (MainEmpty 用于选中的工具没有 Build，面板区空着。); ToggleSide string (ToggleSide 是右栏工具条那颗的无障碍名与 tooltip。) }`
+
+### `type RadixToolOptions { Input, Choice string (Input 是那一格输入框的标题；Choice 是「按哪一进制读」那一排的名字。); Binary, Octal, Decimal, Hex string (Binary/Octal/Decimal/Hex 既当读数的标签，也当按钮组那四颗的脸。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写解不出来」。) }`
+
+### `type Section { ID, Name string; Tools []Tool }`
+
+### `type Tool { ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。) }`
+
+### `type URLToolOptions { Input, Mode, Encode, Decode string (Input 是输入框的标题，Mode 是方向那一排的标题，Encode/Decode 是那颗钮的字。); Component, Whole, Decoded string (Component 是「按一段值编」那行读数的标签，Whole 是「按整串 URL 编」那行，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串解不开」。); Hint string (Hint 是那句「空格写成 %20、表单里才写 +」的说明：整句话由宿主给，留空就不画。) }`
+
+## 常量
+
+### `IEEEInfinite `
+
+### `IEEENaN `
+
+### `IEEENormal `
+
+### `IEEESubnormal `
+
+### `IEEEZero IEEEClass`
+
