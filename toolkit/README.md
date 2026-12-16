@@ -13,7 +13,7 @@
 |---|---|
 | `Page` | 整页三栏（+ 宿主右栏）。签名为 `Page(section, tool *string, groups []Group, o PageOptions)` |
 | `Tool` / `Section` / `Group` | 目录的三层：一件工具、一档可点的分节、一个大分类 |
-| `Builtin` | 库自带的那十一件：数字与位六件，加上 URL 百分号编码，再加直接接 `code` 面板的 Base64、JSON、SHA-256、Unix 时间 |
+| `Builtin` | 库自带的那十二件：数字与位六件，加上 URL 百分号编码，再加直接接 `code` 面板的 Base64、JSON、SHA-256、Unix 时间、正则测试 |
 | `PageOptions` | 文案、三根可拖宽度、右栏插槽与开合、选中回调 |
 | `PageWords` | 页面上的每一句话，留空的用英文默认；库不带翻译器 |
 | `List` / `Matches` / `NormalizeQuery` / `Hit` | 中栏该列哪些行、怎么命中，纯函数，宿主可自拼筛选 |

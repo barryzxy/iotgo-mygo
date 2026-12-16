@@ -11,14 +11,16 @@ import (
 // 存进配置，就在自己的 Group 里重挂 Build 绑宿主自己的变量；包注释讲的
 // 「状态住在目录里」说的就是这件事。
 var draft = struct {
-	text   string
-	encode bool
-	json   string
-	hash   string
-	epoch  int64
-	frame  string
-	crc    int
-	url    int
+	text    string
+	encode  bool
+	json    string
+	hash    string
+	epoch   int64
+	frame   string
+	crc     int
+	url     int
+	pattern string
+	subject string
 }{
 	text:   "Hello, toolbox!",
 	encode: true,
@@ -31,6 +33,10 @@ var draft = struct {
 	frame: "48 65 6c 6c 6f 2c 20 74 6f 6f 6c 62 6f 78 21 0a",
 	// 挑 Modbus 那一档开局：这帧字节本来就是从串口那条线上捞来的东西。
 	crc: 3,
+	// 正则那两样不借 draft.text：RegexTester 把两个框的编辑写回宿主，共用一份草稿
+	// 就等于让人试个正则改掉原话。初值挑的是能显出两个捕获组的串。
+	pattern: `(\w+)=(\w+)`,
+	subject: "vendor=tmai port=502 nodes=3",
 }
 
 // nums 是「数字与位」那几件共用的草稿值。
@@ -56,12 +62,13 @@ var nums = struct {
 
 // Builtin 返回目录里自带的那几件，宿主 append 自己的 Group 就能往上加。
 //
-// Codec 那四块面板直接接 code 包的现成件，一行胶水不写：值绑定与英文默认文案都是
+// Codec 那五块面板直接接 code 包的现成件，一行胶水不写：值绑定与英文默认文案都是
 // 它们的既有参数。Numbers & bits 那几件用的是本包自己摆的计算件，值住在上面的
 // nums 里——它们先是工具箱的一员，某个应用要自己的位定义或自己的初值，就在自己的
 // Group 里再写一条 Tool 调同一件。hex dump 与 CRC 共用 draft.frame：前者把那串字节
 // 摊开给人看，后者给它算一个校验值，两件说的是同一份进料；URL 与 Base64 共用
 // draft.text，同一份草稿字换一种编法，而 URL 件只读不写回，不会改掉人敲进去的原话。
+// 正则那一件是 code 的 RegexTester，它把两个框都写回宿主，所以配了独立的草稿字。
 //
 // Name 与 Description 是英文：库没有自己的翻译器（见 PageWords）。宿主换语言时
 // 遍历一遍改字段，或干脆在自己的 Group 里另立同名工具，把 Builtin 整条不要。
@@ -156,6 +163,20 @@ func Builtin() []Group {
 						Keywords:    []string{"json", "pretty", "indent", "minify", "validate", "beautify"},
 						Build: func() {
 							code.JSONFormat("JSON", &draft.json, code.JSONFormatOptions{})
+						},
+					},
+				},
+			},
+			{
+				ID: "text", Name: "Text & pattern",
+				Tools: []Tool{
+					{
+						ID: "regex", Name: "Regex tester",
+						Description: "Type a pattern over a sample and read the spans and capture groups.",
+						Icon:        "regex",
+						Keywords:    []string{"regex", "regexp", "pattern", "match", "capture group", "grep"},
+						Build: func() {
+							code.RegexTester("Regex", &draft.pattern, &draft.subject, code.RegexTesterOptions{})
 						},
 					},
 				},

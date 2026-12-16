@@ -113,7 +113,7 @@
   不再贴成一整块。
 - **`overlay.AnchorMenu`**：锚定菜单，替代原借用的 onevra `MenuButton`/`Menu`。
 - **`choice.SwitchOnly`** 裸开关件与 `form.SettingsItem.Toggle` 快捷字段。
-- **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**、**`toolkit` 小工具箱页**（新增顶层包：`Page(section, tool, groups, PageOptions)` 画左栏分节、中栏列表、右面板区，最右留给宿主侧栏；`Tool`/`Group` 是注册表，宿主 append 一条即多一件，不必改页面也不必自画列表；`Builtin` 自带十一件：`RadixTool`/`BitmaskTool`/`EndianTool`/`IEEE754Tool`/`HexDumpTool`/`CRCTool`/`URLTool` 七块本包自摆的计算面板（值绑宿主指针，格子与读数随值重写，浮点那件镜像的是位串而不是 `float32`；dump 那件把一串十六进制摆成偏移、字节与正文三栏，每行只抄那几位字节；CRC 那件认六档 Rocksoft 参数，同一串字节另给十进制与「线上低字节在前」两行，一个字节都解不出来时不报数；URL 那件按浏览器那两档口径编百分号，一段值与整串地址并排摆出，反向严格解、解不开只把已解出的前半交回），加上面板直接接 `code` 现成那几块的 Base64/JSON/SHA-256/Unix 时间。用法见 `toolkit/README.md`）。
+- **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**、**`toolkit` 小工具箱页**（新增顶层包：`Page(section, tool, groups, PageOptions)` 画左栏分节、中栏列表、右面板区，最右留给宿主侧栏；`Tool`/`Group` 是注册表，宿主 append 一条即多一件，不必改页面也不必自画列表；`Builtin` 自带十二件：`RadixTool`/`BitmaskTool`/`EndianTool`/`IEEE754Tool`/`HexDumpTool`/`CRCTool`/`URLTool` 七块本包自摆的计算面板（值绑宿主指针，格子与读数随值重写，浮点那件镜像的是位串而不是 `float32`；dump 那件把一串十六进制摆成偏移、字节与正文三栏，每行只抄那几位字节；CRC 那件认六档 Rocksoft 参数，同一串字节另给十进制与「线上低字节在前」两行，一个字节都解不出来时不报数；URL 那件按浏览器那两档口径编百分号，一段值与整串地址并排摆出，反向严格解、解不开只把已解出的前半交回），加上面板直接接 `code` 现成那几块的 Base64/JSON/SHA-256/Unix 时间/正则测试。用法见 `toolkit/README.md`）。
 - **`data.VirtualList`** 增加 `State`（滚动与选中交回宿主持有）与
   `VirtualListOptions.RowPadding`（宿主调行间距）。
 - **`data.VirtualList`/`data.Tree` 增加 `Submitted`**：回车或双击一行即提交，与
