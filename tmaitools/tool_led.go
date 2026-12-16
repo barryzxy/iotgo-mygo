@@ -121,10 +121,20 @@ func twoText(v float64) string {
 
 // siText 按 SI 前缀把一个数写成带单位的字，让尾数落在 1 到 1000 之间。
 //
-// 只用这一件会用到的那几档（µ、m、原值、k、M）：阻值另有一套带 Ω 的写法，走 ohmText，
-// 两处共用一个函数反而会把「470 mΩ」与「470 mA」这种同形不同义的字混到一起。
+// 只用这几件会用到的那几档（p、n、µ、m、原值、k、M、G）：阻值另有一套带 Ω 的写法，走 ohmText，
+// 两处共用一个函数反而会把「470 mΩ」与「470 mA」这种同形不同义的字混到一起。G 与 n 两档是
+// RC 那件要的——1 kΩ 配 0.1 pF 的拐角是 1.6 GHz，缺了 G 会印成「1591.55 MHz」；而 10 kΩ 配
+// 10 pF 的时间常数是 100 ns，缺了 n 就只剩「0 s」，那说的是没接电容。
+//
+// 负号先摘掉再挑档：4-20 mA 那件读到反向电流时该写「-1 V」，而按大小挑档会把负数一路落到
+// 末行、报成「0 V」——那说的是取样电阻上没电压，与「读到的是负数」完全两件事。
 func siText(v float64, unit string) string {
+	if v < 0 {
+		return "-" + siText(-v, unit)
+	}
 	switch {
+	case v >= 1e9:
+		return twoText(v/1e9) + " G" + unit
 	case v >= 1e6:
 		return twoText(v/1e6) + " M" + unit
 	case v >= 1e3:
@@ -133,8 +143,12 @@ func siText(v float64, unit string) string {
 		return twoText(v) + " " + unit
 	case v >= 1e-3:
 		return twoText(v*1e3) + " m" + unit
-	case v > 0:
+	case v >= 1e-6:
 		return twoText(v*1e6) + " µ" + unit
+	case v >= 1e-9:
+		return twoText(v*1e9) + " n" + unit
+	case v > 0:
+		return twoText(v*1e12) + " p" + unit
 	}
 	return "0 " + unit
 }
