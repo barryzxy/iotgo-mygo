@@ -199,33 +199,37 @@ func card() ui.Element {
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
-// ptrBool 把宿主的 bool 镜像成一根信号：控件绑的是信号，宿主的字段跟着它回写，
+// ptrValue 把宿主的 *T 镜像成一根信号：控件绑的是信号，宿主的字段跟着它回写，
 // 所以点一下会重画视图，而不是停在装配时的样子。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
+//
+// 桥是双向的：除了写回指针，还要把宿主从别处写的值读回来——1.0 的视图只装配一轮，
+// 导出在后台完成、状态从存档里恢复这类改动不会重装这一格，少了轮询那一头，横幅与
+// 勾选就一直停在装配那一刻。轮询与 input.ptrValue、form.ptrValue 同座桥，组件卸载
+// 即停；`v != last` 保证自己刚写回的那次不会反过来顶掉用户正在点的值。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("dashboard: nil bool state")
+		panic("dashboard: nil " + what + " state")
 	}
 	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	last, alive := *ptr, true
+	ui.OnCleanup(func() { alive = false })
+	ui.Watch(sig.Get, func(v, _ T) { *ptr, last = v, v })
+	kit.EveryTick(func() {
+		if !alive {
+			return
+		}
+		if v := *ptr; v != last && v != sig.Peek() {
+			sig.Set(v)
+		}
+	})
 	return sig
 }
 
-// ptrString 是文字版的 ptrBool。
-func ptrString(ptr *string) *ui.Signal[string] {
-	if ptr == nil {
-		panic("dashboard: nil string state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
-	return sig
-}
+// ptrBool 是开关版的 ptrValue。
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrInt 是序号与计数版的 ptrBool。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("dashboard: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+// ptrString 是文字版的 ptrValue。
+func ptrString(ptr *string) *ui.Signal[string] { return ptrValue(ptr, "string") }
+
+// ptrInt 是序号与计数版的 ptrValue。
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }

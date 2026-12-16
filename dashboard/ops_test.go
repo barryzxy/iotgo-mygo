@@ -75,6 +75,23 @@ func TestReportExportDoneState(t *testing.T) {
 	if exported || tt.HasText("report ready") {
 		t.Errorf("a new format kept the old done state: %q", tt.Texts())
 	}
+	// 宿主从别处把 exported 拨真（导出在后台完成、状态从存档里恢复）：横幅得自己出现。
+	// 桥只挂了 ui.Watch 那一头的写回时，信号听不见这次改动，画面停在装配那一刻。
+	exported = true
+	tt.Advance(300 * time.Millisecond)
+	tt.Frame()
+	settles(t, tt)
+	if !tt.HasText("CSV report ready") {
+		t.Errorf("宿主写 exported=true 后横幅没出来: %q", tt.Texts())
+	}
+	// 宿主再从别处换格式：横幅里的格式名与那颗勾选都得跟着挪。
+	format = "PDF"
+	tt.Advance(300 * time.Millisecond)
+	tt.Frame()
+	settles(t, tt)
+	if !tt.HasText("PDF report ready") || !tt.Checked("PDF") || tt.Checked("CSV") {
+		t.Errorf("宿主写 format=PDF 后: texts %q, PDF=%v CSV=%v", tt.Texts(), tt.Checked("PDF"), tt.Checked("CSV"))
+	}
 	cues(t, before, sound.Success, sound.Select)
 	odd := "DOCX"
 	panicsSaying(t, `format "DOCX"`, func() { ReportExport(&odd, []string{"PDF"}, &exported, ReportExportOptions{}) })
