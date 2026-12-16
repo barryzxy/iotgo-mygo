@@ -5,7 +5,7 @@
 
 分层上属 tier 5，与 `code` 同层：它向下 import 各叶子类目（`button`、`layout`、
 `feedback`、`kit`），但够不到同层的 `code`，所以把 Base64、JSON 那些现成面板收进
-一份内置目录是上一层 `toolkit` 的活；本包只给页面与二十五件自摆的计算面板。
+一份内置目录是上一层 `toolkit` 的活；本包只给页面与二十九件自摆的计算面板。
 工具箱要的是一扇已经开好的窗，不是开窗的活，因此也不 import `shell`。
 
 ## 本层提供
@@ -42,6 +42,10 @@
 | `PwmTool` | PWM 占空比：供电配占空比摊平后的平均电压，填了频率再多三行——一拍多长、通断各多长 |
 | `ResistorPowerTool` | 电阻额定功率：U²/R 算吃掉几瓦，对着一档封装的额定点比一比，另给占比与这个阻值上的最大电压 |
 | `JunctionTool` | 结温：耗散功率乘热阻加到环境上，报结温与离上限还剩几度（超了保留负号，不抹成 0） |
+| `AwgTool` | AWG 线规：一档号数给线径、截面、圆密耳、每米电阻与就近的公制截面，全按定义算，不查表 |
+| `WireDropTool` | 铜线压降：电流、单程米数、截面与供电，算出去回的回路电阻、压降、占供电几成与损耗 |
+| `TraceWidthTool` | PCB 走线：按 IPC-2221 由电流与允许温升反解截面积与线宽，外层内层与 0.5–3 oz 各一档 |
+| `ViaCurrentTool` | 过孔载流：把孔壁剪开摊平成一段走线，给等效线宽、孔壁截面积与它带得了几安 |
 
 ## 加一件工具
 
@@ -62,7 +66,7 @@ groups := []tmaitools.Group{{
 page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOptions{})
 ```
 
-想要一份现成的目录（把这二十五件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
+想要一份现成的目录（把这二十九件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
 测试一起摆好），取 `toolkit.Builtin(toolkit.Options{T: i18n.T})`，它返回的就是本包的
 `[]Group`——那一份把每句给人看的字都过一遍宿主的 `T`，本包的 `PageWords` 只管页面自己的
 那十来句。
@@ -79,14 +83,14 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
 - 搜索词不是宿主的状态：它是这一页的临时输入，页面拆掉它就没了。
 - 工具的输入值住在你自己的 `Build` 闭包里：本包不藏任何状态，件只认宿主给的指针。
   `toolkit.Builtin` 那几件共用它包级的 `draft`（文本）、`nums`（数字）、`parts`
-  （元件参数）、`signals`（回路、波特率、RC、PWM 各自的格子）与 `heat`（功率与结温
-  各自的格子），为的是页面随换页重装时
+  （元件参数）、`signals`（回路、波特率、RC、PWM 各自的格子）、`heat`（功率与结温
+  各自的格子）与 `copper`（线规、压降、走线、过孔各自的格子），为的是页面随换页重装时
   不把人算到一半的东西清掉；要各窗独立或落盘，
   就在自己的 `Group` 里绑宿主自己的变量。
 
 ## 写一件计算件
 
-`panel.go` 那几颗私有件是这二十五件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
+`panel.go` 那几颗私有件是这二十九件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
 等宽值 + 复制钮）、`wideReadout`（同上一行，但值允许折三行——大写金额、六十四位那串二进制
 与转好的一段文，截断即失效）、`badNote`（那一行「这么写解不出来」）、`cell`（一格方格）、
 `picker`（宿主存值、按钮组要下标的那一排开关）、`paneColumn`（面板自己的竖轴）。

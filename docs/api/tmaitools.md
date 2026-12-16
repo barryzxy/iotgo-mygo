@@ -8,6 +8,10 @@
 
 AsciiTool 把一个 ASCII 码位摊成十进制、十六进制、位串、字形与缩写。
 
+### `AwgTool(label string; awg *int; o AwgToolOptions) ui.Element`
+
+AwgTool 把宿主存的 AWG 号摊成线径、截面、圆密耳、每米电阻与就近的公制截面。
+
 ### `BCDTool(label string; text *string; mode *int; o BCDToolOptions) ui.Element`
 
 BCDTool 在压缩 BCD 的字节与十进制串之间来回。
@@ -105,6 +109,10 @@ ResistorPowerTool 按电压与阻值算耗散功率，并把它对着所选封�
 
 ResistorTool 把一个阻值摆成一排色环，并给出容差与它摊成的区间。
 
+### `TraceWidthTool(label string; amps *float64; rise *int; copper *int; layer *int; o TraceWidthToolOptions) ui.Element`
+
+TraceWidthTool 按 IPC-2221 把电流与温升摊成所需截面积与线宽。
+
 ### `URLTool(label string; text *string; mode *int; o URLToolOptions) ui.Element`
 
 URLTool 把一段字做百分号编码，或把它解回来。
@@ -112,6 +120,14 @@ URLTool 把一段字做百分号编码，或把它解回来。
 ### `VarintTool(label string; text *string; mode *int; o VarintToolOptions) ui.Element`
 
 VarintTool 在字节串的 LEB128 varint 与一个十进制数之间来回。
+
+### `ViaCurrentTool(label string; hole *float64; plating *float64; rise *int; o ViaCurrentToolOptions) ui.Element`
+
+ViaCurrentTool 按孔径与镀铜厚把一个过孔摊成等效线宽、截面与载流。
+
+### `WireDropTool(label string; amps *float64; metres *float64; area *float64; supply *float64; o WireDropToolOptions) ui.Element`
+
+WireDropTool 按电流、米数与截面算回路的电阻、压降、占比与损耗。
 
 ## 函数
 
@@ -130,6 +146,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ## 类型
 
 ### `type AsciiToolOptions { Input, CharInput, Mode, ByCode, ByChar string (Input 是「按码位读」那一档的输入框标题，CharInput 是「按字符读」那一档的；); Decimal, Hex, Binary, Character, Name, Printable string (Decimal/Hex/Binary/Character/Name 是五行读数的标签；Printable 是 Name 那行); Grid string (Grid 是那一排控制码方格的小标题；每格自己的无障碍名是「27 ESC」那一种。); Copy, Bad, Many, Wide string (Copy 是每行末尾那颗钮的字；Bad 是数读不出来，Many 是敲了不止一个字，); Hint string (Hint 是那一句「两档各吃什么」的说明，留空就不摆。) }`
+
+### `type AwgToolOptions { Sizes string (Sizes 是那一排号钮的名字；钮上的 26/24/22 是型号，不在说法位里。); Diameter, Section, Mils, PerMetre, Metric string (Diameter 是线径，Section 是截面，Mils 是圆密耳，PerMetre 是每米电阻，); Copy string (Copy 是每行末尾那颗钮的字。); Hint string (Hint 是那句「按 20 °C 退火铜算」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type BCDToolOptions { Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Digits, Bytes string (Digits 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Copy, Bad, Illegal, NotDigits string (Copy 是每行末尾那颗钮的字。三句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「每字节两位、高半字节在前」的交代：整句由宿主给，留空就不画。) }`
 
@@ -189,9 +207,15 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type Tool { ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。) }`
 
+### `type TraceWidthToolOptions { Amps, Rise, Copper, Layers string (Amps 是要带的电流，Rise 是那一排温升钮的名字，Copper 是那一排铜厚钮的名字，); External, Internal string (External 与 Internal 是层那两颗钮的脸，是这一件唯一要翻译的钮字。); Area, WidthMil, WidthMM string (Area 是算出来的截面积，WidthMil 与 WidthMM 是同一条线宽的两种单位。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「IPC-2221 是经验曲线、不是认证」的交代，整句由宿主给，留空就不画。) }`
+
 ### `type URLToolOptions { Input, Mode, Encode, Decode string (Input 是输入框的标题，Mode 是方向那一排的标题，Encode/Decode 是那颗钮的字。); Component, Whole, Decoded string (Component 是「按一段值编」那行读数的标签，Whole 是「按整串 URL 编」那行，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串解不开」。); Hint string (Hint 是那句「空格写成 %20、表单里才写 +」的说明：整句话由宿主给，留空就不画。) }`
 
 ### `type VarintToolOptions { Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Value, Bytes string (Value 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Used, Left string (Used 说这个数的 varint 占了几字节，须含一个 %d；Left 说解码时字节串里还剩几字节); Copy, Bad, NotNumber, Truncated, Overflow string (Copy 是每行末尾那颗钮的字。四句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「低七位是数、最高位是续位」的交代：整句由宿主给，留空就不画。) }`
+
+### `type ViaCurrentToolOptions { Hole, Plating, Rise string (Hole 是成孔直径，Plating 是孔壁镀铜厚，Rise 是那一排温升钮的名字——); Width, Area, Amps string (Width 是摊平之后的等效线宽，Area 是孔壁截面，Amps 是那一孔带得了几安。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「这是把孔壁当走线估的」的交代，整句由宿主给，留空就不画。) }`
+
+### `type WireDropToolOptions { Amps, Length, Area, Supply string (Amps 是负载电流，Length 是单程米数，Area 是导体截面，Supply 是源端电压——); Loop, Drop, Share, Loss string (Loop 是来回两根的总电阻，Drop 是线上掉的电压，Share 是它占供电几成，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「按 20 °C 铜算、常见口径是压降不超过 5 %」的交代，整句由宿主给。) }`
 
 ## 常量
 
