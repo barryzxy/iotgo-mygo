@@ -90,6 +90,25 @@ func TestToggleButton(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 宿主自己把字段拨成 true（比如从偏好里恢复）：按钮的亮态得跟上，
+// 不能停在装配那一轮读到的 false。
+func TestToggleFollowsHost(t *testing.T) {
+	on := false
+	tt := ui.NewTester(func() {
+		Toggle("Bold", &on)
+	}, 300, 200)
+	hostTick(tt)
+	if tt.Checked("Bold") {
+		t.Fatalf("起手就亮着: %v", on)
+	}
+	on = true
+	hostTick(tt)
+	if !tt.Checked("Bold") {
+		t.Errorf("宿主写 on=true 后 Checked %v", tt.Checked("Bold"))
+	}
+	quiet(t, tt)
+}
+
 func TestLoadingButton(t *testing.T) {
 	busy := ui.NewSignal(false)
 	clicks := 0

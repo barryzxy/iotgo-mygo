@@ -76,6 +76,25 @@ func TestFollowButton(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 后台告知关注成了（宿主自己写 following=true）：脸上那个词得换，
+// 而不是停在装配那一轮取到的 Follow。
+func TestFollowButtonFollowsHost(t *testing.T) {
+	following := false
+	tt := ui.NewTester(func() {
+		FollowButton(&following, FollowButtonOptions{})
+	}, 300, 200)
+	hostTick(tt)
+	if tt.HasText("Following") {
+		t.Fatalf("起手就写着 Following: %v", following)
+	}
+	following = true
+	hostTick(tt)
+	if !tt.HasText("Following") {
+		t.Errorf("宿主写 following=true 后 texts %q", tt.Texts())
+	}
+	quiet(t, tt)
+}
+
 func TestCounterButton(t *testing.T) {
 	n := 2
 	tt := ui.NewTester(func() {
@@ -179,6 +198,25 @@ func TestSpeedDial(t *testing.T) {
 	}
 	if open || !appended(closes, sound.Close) {
 		t.Error("dial did not close")
+	}
+	quiet(t, tt)
+}
+
+// 宿主自己把拨盘打开（比如从快捷键里走了一手）：那一排动作要现出来。
+func TestSpeedDialFollowsHost(t *testing.T) {
+	open, selected := false, -1
+	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}, {Label: "Share", Icon: "share-2"}}
+	tt := ui.NewTester(func() {
+		SpeedDial(&open, actions, &selected, SpeedDialOptions{})
+	}, 300, 300)
+	hostTick(tt)
+	if tt.HasText("Edit") {
+		t.Fatalf("起手就开着: %v", open)
+	}
+	open = true
+	hostTick(tt)
+	if !tt.HasText("Edit") || !tt.HasText("Share") {
+		t.Errorf("宿主写 open=true 后 texts %q", tt.Texts())
 	}
 	quiet(t, tt)
 }

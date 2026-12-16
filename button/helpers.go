@@ -140,14 +140,23 @@ func readFloat(v any) float64 {
 	return 0
 }
 
-// ptrBool mirrors *ptr in a signal for reactive UI.
+// ptrBool mirrors host *bool in a signal: the component owns the click, the
+// host owns the field. It also follows the host's own writes each frame, so a
+// field set from elsewhere reaches the button already on screen - a 1.0 view
+// is assembled once.
+//
+// Polling and write-back are kit.MirrorPtr; this wrapper keeps the nil check
+// and the panic that names the package.
 func ptrBool(ptr *bool) *ui.Signal[bool] {
 	if ptr == nil {
 		panic("button: nil bool state")
 	}
-	return ui.NewSignal(*ptr)
+	return kit.MirrorPtr(ptr)
 }
 
+// togglePtr flips the signal and the field in the same breath. kit.MirrorPtr
+// also writes back, but only on its next tick: code running inside the click
+// must read the new value from *ptr at once.
 func togglePtr(sig *ui.Signal[bool], ptr *bool) {
 	sig.Set(!sig.Get())
 	*ptr = sig.Get()

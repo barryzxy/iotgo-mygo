@@ -53,6 +53,43 @@ func TestBinaryIconButtons(t *testing.T) {
 	}
 }
 
+// 宿主自己开始播放（比如从通知里点了一手）：按钮得按下去、图标得换成暂停。
+func TestPlayButtonFollowsHost(t *testing.T) {
+	playing := false
+	tt := ui.NewTester(func() {
+		PlayButton(&playing, PlayButtonOptions{})
+	}, 300, 200)
+	hostTick(tt)
+	if tt.Checked("Play") {
+		t.Fatalf("起手就按着: %v", playing)
+	}
+	playing = true
+	hostTick(tt)
+	if !tt.Checked("Play") {
+		t.Errorf("宿主写 playing=true 后 Checked %v", tt.Checked("Play"))
+	}
+	quiet(t, tt)
+}
+
+// 宿主自己撑开了面板：Expanded 得跟着置上，不能还停在装配那一刻。
+func TestExpandButtonFollowsHost(t *testing.T) {
+	expanded := false
+	tt := ui.NewTester(func() {
+		ExpandButton(&expanded, ExpandButtonOptions{})
+	}, 300, 200)
+	hostTick(tt)
+	if info, ok := tt.AccessNamed("Expand"); ok && info.Expanded {
+		t.Fatalf("起手就开着: %v", expanded)
+	}
+	expanded = true
+	hostTick(tt)
+	info, ok := tt.AccessNamed("Expand")
+	if !ok || !info.Expanded {
+		t.Errorf("宿主写 expanded=true 后 ok=%v expanded=%v", ok, info.Expanded)
+	}
+	quiet(t, tt)
+}
+
 func TestSortButton(t *testing.T) {
 	direction := SortNone
 	tt := ui.NewTester(func() {

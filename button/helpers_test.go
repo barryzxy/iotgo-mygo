@@ -40,6 +40,14 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
+// hostTick 让宿主写进字段的那一份赶上一次轮询：镜像桥每 16ms 读一回指针，
+// 走完 200ms 再画一帧，绑定读到的就是宿主的新值而不是装配那一刻的旧值。
+// settles 在这里不管用——它见没有帧在等就直接返回，而宿主写字段不打招呼。
+func hostTick(tt *ui.Tester) {
+	tt.Advance(200 * time.Millisecond)
+	tt.Frame()
+}
+
 // quiet guards what a 1.0 UI test must never leak: a read no watcher
 // follows, an effect that can run no more, or a write to a signal the
 // component was not handed. They only turn up once a window has been

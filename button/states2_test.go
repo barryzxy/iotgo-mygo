@@ -25,6 +25,25 @@ func TestChipButton(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 宿主在别处把这一格拨成 true（比如一键全选把这一项也勾上了）：药丸得亮起来，
+// 不能停在装配那一次读到的 false。
+func TestChipButtonFollowsHost(t *testing.T) {
+	on := false
+	tt := ui.NewTester(func() {
+		ChipButton("Active", &on)
+	}, 300, 200)
+	hostTick(tt)
+	if tt.Checked("Active") {
+		t.Fatalf("起手就亮着: %v", on)
+	}
+	on = true
+	hostTick(tt)
+	if !tt.Checked("Active") {
+		t.Errorf("宿主写 on=true 后 Checked %v", tt.Checked("Active"))
+	}
+	quiet(t, tt)
+}
+
 func TestCloseButton(t *testing.T) {
 	tt := ui.NewTester(func() { CloseButton("Close") }, 300, 200)
 	r := find(t, tt, "Close")
