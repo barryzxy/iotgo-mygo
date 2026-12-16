@@ -4,13 +4,29 @@
 
 ## 组件
 
+### `BCDTool(label string; text *string; mode *int; o BCDToolOptions) ui.Element`
+
+BCDTool 在压缩 BCD 的字节与十进制串之间来回。
+
 ### `BitmaskTool(label string; value *uint32; width int; names []string; o BitmaskToolOptions) ui.Element`
 
 BitmaskTool 摆一枚掩码的每一位，点一格翻一格。
 
+### `CIDRTool(label string; ip *string; bits *int; o CIDRToolOptions) ui.Element`
+
+CIDRTool 由一个地址与前缀长度算出整个网段。
+
+### `CNAmountTool(label string; text *string; o CNAmountToolOptions) ui.Element`
+
+CNAmountTool 把一段数字写成中文大写：一行金额（元角分），一行逐位。
+
 ### `CRCTool(label string; hex *string; plain *string; choice *int; o CRCToolOptions) ui.Element`
 
 CRCTool 对一串字节算 CRC，并把结果按「屏上的字、十进制、线上的字节」各摆一行。
+
+### `CaseTool(label string; text *string; o CaseToolOptions) ui.Element`
+
+CaseTool 把一段字同时摆成全大写、全小写、大小写互换、标题与句首五种写法。
 
 ### `EndianTool(label string; value *uint64; width *int; o EndianToolOptions) ui.Element`
 
@@ -33,6 +49,10 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups,
 	tmaitools.PageOptions{Words: tmaitools.PageWords{Title: "Toolbox"}})
 ```
 
+### `ProgTool(label string; value *uint64; width *int; op *int; o ProgToolOptions) ui.Element`
+
+ProgTool 是一台按位宽算的程序员计算器。
+
 ### `RadixTool(label string; value *uint64; base *int; o RadixToolOptions) ui.Element`
 
 RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。
@@ -40,6 +60,10 @@ RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。
 ### `URLTool(label string; text *string; mode *int; o URLToolOptions) ui.Element`
 
 URLTool 把一段字做百分号编码，或把它解回来。
+
+### `VarintTool(label string; text *string; mode *int; o VarintToolOptions) ui.Element`
+
+VarintTool 在字节串的 LEB128 varint 与一个十进制数之间来回。
 
 ## 函数
 
@@ -57,9 +81,17 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ## 类型
 
+### `type BCDToolOptions { Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Digits, Bytes string (Digits 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Copy, Bad, Illegal, NotDigits string (Copy 是每行末尾那颗钮的字。三句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「每字节两位、高半字节在前」的交代：整句由宿主给，留空就不画。) }`
+
 ### `type BitmaskToolOptions { Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。) }`
 
+### `type CIDRToolOptions { Input, Prefix string (Input 是地址框的标题，Prefix 是前缀框的标题（那一格前面画着一个 /）。); Notation, Mask, Network, Broadcast, Wildcard, First, Last string (Notation 是「这个段写成 CIDR」那行，Mask/Network/Broadcast/Wildcard 各指一行。); Hosts string (Hosts 说总数与可用数，须含两个 %d——两个数都摆着，因为「/24 有几个可用地址」); Small string (Small 是 /31 与 /32 那两句的说明，只在前缀到这两位时画出来。); Copy, Bad, Split, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个 IPv4 地址」，); Hint string (Hint 是那句「地址落在段外也会先取网络地址」的交代：整句由宿主给，留空就不画。) }`
+
+### `type CNAmountToolOptions { Input, Amount, Digits string (Input 是输入框的标题；Amount 是「大写金额」那行的标签，Digits 是「逐位大写」那行。); Copy, Bad, Hint string (Copy 是每行末尾那颗钮的字，Bad 是「这串数读不出来」，Hint 是那句四舍五入的说明。) }`
+
 ### `type CRCToolOptions { Input, Plain, Use string (Input 是十六进制输入框的标题，Plain 是那串原文的标题，Use 是把原文转成十六进制的钮。); Choice, Hex, Decimal, Wire string (Choice 是档位那一排的标题，Hex/Decimal/Wire 是三行读数的标签。); Copy, Bad, Empty string (Copy 是每行末尾那颗钮的字，Bad 是「这串读不出字节」，Empty 是一个字节都没有那句。) }`
+
+### `type CaseToolOptions { Input, Upper, Lower, Swap, Title, Sentence string (Input 是输入框的标题；五个标签是五行读数的标签，同时也是那一种写法的名字。); Copy string (Copy 是每行末尾那颗钮的字。) }`
 
 ### `type EndianToolOptions { Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。) }`
 
@@ -77,6 +109,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type PageWords { Title string (Title 是左栏顶上的页名，留空就不占一行。); NavLabel string (NavLabel 给左栏整栏当无障碍名。); ListTitle string (ListTitle 是中栏列表的抬头。); Count string (Count 跟着列表条数，须含一个 %d。); SearchLabel, SearchPlaceholder string (SearchLabel 与 SearchPlaceholder 是搜索框自己的说法。); SearchSub string (SearchSub 是搜索态下替掉分节名的那一行副标。); SectionEmpty string (SectionEmpty 用于分节里一件工具都没有。); SearchEmpty string (SearchEmpty 用于一个命中都没有。); MainEmpty string (MainEmpty 用于选中的工具没有 Build，面板区空着。); ToggleSide string (ToggleSide 是右栏工具条那颗的无障碍名与 tooltip。) }`
 
+### `type ProgToolOptions { Input, Width, Operation, Operand, ShiftBy string (Input 是主输入框的标题，Width 是位宽那一排的名字，Operation 是运算那一排的名字。); Hex, Decimal, Binary, Signed, Result, Pop string (Hex/Decimal/Binary/Signed 是四行常规读数，Result 是那一次运算的结果，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个数」。); Hint string (Hint 是那句「0x 十六进制、0b 二进制、负数按补码」的交代：整句由宿主给，留空就不画。) }`
+
 ### `type RadixToolOptions { Input, Choice string (Input 是那一格输入框的标题；Choice 是「按哪一进制读」那一排的名字。); Binary, Octal, Decimal, Hex string (Binary/Octal/Decimal/Hex 既当读数的标签，也当按钮组那四颗的脸。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写解不出来」。) }`
 
 ### `type Section { ID, Name string; Tools []Tool }`
@@ -84,6 +118,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type Tool { ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。) }`
 
 ### `type URLToolOptions { Input, Mode, Encode, Decode string (Input 是输入框的标题，Mode 是方向那一排的标题，Encode/Decode 是那颗钮的字。); Component, Whole, Decoded string (Component 是「按一段值编」那行读数的标签，Whole 是「按整串 URL 编」那行，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串解不开」。); Hint string (Hint 是那句「空格写成 %20、表单里才写 +」的说明：整句话由宿主给，留空就不画。) }`
+
+### `type VarintToolOptions { Input, Numbers, Mode, Decode, Encode string (Input 是解码方向上输入框的标题（那一格吃的是 hex），Numbers 是编码方向上替掉它的); Value, Bytes string (Value 是十进制那一行读数的标签，Bytes 是十六进制那一行的。); Used, Left string (Used 说这个数的 varint 占了几字节，须含一个 %d；Left 说解码时字节串里还剩几字节); Copy, Bad, NotNumber, Truncated, Overflow string (Copy 是每行末尾那颗钮的字。四句报错各指一处：Bad 是「这串抠不出字节」，); Hint string (Hint 是那句「低七位是数、最高位是续位」的交代：整句由宿主给，留空就不画。) }`
 
 ## 常量
 

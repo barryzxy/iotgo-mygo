@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 12 {
-		t.Errorf("Builtin has %d tools, want the twelve panels it ships with", n)
+	if n < 18 {
+		t.Errorf("Builtin has %d tools, want the eighteen panels it ships with", n)
 	}
 }
 
@@ -56,9 +56,9 @@ func TestBuiltinAsksHost(t *testing.T) {
 		}
 		check := func(tools []tmaitools.Tool, section string) {
 			for _, tl := range tools {
-				// 四件的名字本来就是专名，两桌写的是同一串，故不过钩子（见 Builtin 的注释）。
+				// 六件的名字本来就是专名，两桌写的是同一串，故不过钩子（见 Builtin 的注释）。
 				switch tl.Name {
-				case "IEEE 754", "CRC", "Base64", "SHA-256":
+				case "IEEE 754", "CRC", "Base64", "SHA-256", "BCD", "Varint":
 				default:
 					if tl.Name != "◼" {
 						t.Errorf("tool %q (in %s) keeps the library's name: %q", tl.ID, section, tl.Name)
@@ -83,11 +83,28 @@ func TestBuiltinAsksHost(t *testing.T) {
 	for _, want := range []string{
 		"Codec", "Numbers & bits", "Encoding", "Text & pattern", "Digest & time",
 		"Base converter", "Bit mask", "Byte order", "Hex dump", "URL escape", "JSON format", "Regex tester", "Unix time",
+		"Letter case", "Chinese uppercase figures", "UPPER", "lower", "Swap", "Title", "Sentence",
+		"Number", "Amount", "Digits", "not a number to read",
+		"Rounded to the fen; up to 12 digits before the point.",
 		"Value", "Read as", "Dec", "Copy", "bit", "Fill", "Width", "Bytes", "Byte",
 		"not a hex number", "Exp", "Frac", "Class", "normalized", "Dump", "Frame",
 		"Nothing to dump yet", "Algorithm", "On wire", "Type bytes to checksum",
 		"Encode", "Decode", "Query value", "Whole URL", "Direction", "Minify", "Valid",
 		"Pattern", "%d matches", "Text to hash", "Unix seconds", "Date (UTC)", "Now", "use %s",
+		// 后四件各挑几句：它们的名字有不过钩子的（BCD、Varint），所以更要钉字段与报错。
+		"Programmer calculator", "Programmer", "Operation", "Operand", "Shift by", "Signed", "Result",
+		"%d bits set", "not a number (0x hex, 0b binary, 0o octal)",
+		"Shifts are masked on both ends; a negative goes in as two's complement.",
+		"CIDR block", "IPv4 address", "Prefix", "Netmask", "Broadcast", "Wildcard", "First host",
+		"Last host", "%d addresses, %d usable", "put the /prefix in its own box",
+		"a /31 links two hosts, a /32 is the one address",
+		"Pack decimal digits into bytes and read packed bytes back as digits.",
+		"BCD → decimal", "decimal → BCD", "a BCD digit is above 9", "only decimal digits here",
+		"Two digits to a byte, the high half first; an odd count is padded on the left.",
+		"Read a variable length integer out of a byte string, or write one into it.",
+		"varint → number", "number → varint", "%d bytes", "%d left over",
+		`the last byte still says "more coming"`, "that number needs more than 64 bits",
+		"The low seven bits are the number; the high bit says more bytes follow.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)
