@@ -34,6 +34,10 @@
 | `CNAmountTool` | 数字转中文大写：一行票据上的大写金额（元角分、四舍五入），一行逐位大写 |
 | `ResistorTool` | 色环电阻：一个阻值摆成四环或五环，另给容差与它摊成的区间；`4k7`、`R47`、`0m5` 那几种写法都认 |
 | `LedTool` | LED 限流电阻：供电、灯压与目标电流算该要几欧，再到 E6/E12/E24 里往上取一颗买得到的，另报实际电流与功耗 |
+| `DividerTool` | 电阻分压：上下臂分出的电压、分压比与这一串的漏流，给了满量程就多一行 ADC 码（越界照报不裁） |
+| `LoopTool` | 4-20 mA 回路：量程两端配读到的电流，摊成工程量与量程百分比，另给取样电阻上的电压；0 mA 与 4 mA 不是一回事 |
+| `BaudTool` | 波特率分频：时钟配目标波特率与过采档位，给整数分频、实际速率、百分比误差，以及摊到整帧末位的偏移 |
+| `RCTool` | 一级 RC：电阻配电容（pF/nF/µF 三档），给时间常数、拐角与「进到 1 % 以内」要多久 |
 
 ## 加一件工具
 
@@ -54,7 +58,7 @@ groups := []tmaitools.Group{{
 page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOptions{})
 ```
 
-想要一份现成的目录（把这十七件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
+想要一份现成的目录（把这二十一件连同 `code` 的 Base64、JSON、哈希、Unix 时间、正则
 测试一起摆好），取 `toolkit.Builtin(toolkit.Options{T: i18n.T})`，它返回的就是本包的
 `[]Group`——那一份把每句给人看的字都过一遍宿主的 `T`，本包的 `PageWords` 只管页面自己的
 那十来句。
@@ -70,13 +74,14 @@ page := tmaitools.Page(&a.toolSection, &a.toolName, groups, tmaitools.PageOption
   页面自己补齐的默认选中也写回这两根指针。
 - 搜索词不是宿主的状态：它是这一页的临时输入，页面拆掉它就没了。
 - 工具的输入值住在你自己的 `Build` 闭包里：本包不藏任何状态，件只认宿主给的指针。
-  `toolkit.Builtin` 那几件共用它包级的 `draft`（文本）、`nums`（数字）与 `parts`
-  （元件参数），为的是页面随换页重装时不把人算到一半的东西清掉；要各窗独立或落盘，
+  `toolkit.Builtin` 那几件共用它包级的 `draft`（文本）、`nums`（数字）、`parts`
+  （元件参数）与 `signals`（回路、波特率、RC 各自的格子），为的是页面随换页重装时
+  不把人算到一半的东西清掉；要各窗独立或落盘，
   就在自己的 `Group` 里绑宿主自己的变量。
 
 ## 写一件计算件
 
-`panel.go` 那几颗私有件是这十七件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
+`panel.go` 那几颗私有件是这二十一件工具的同一张脸：`face`（小标题在上）、`readout`（定宽标签 +
 等宽值 + 复制钮）、`wideReadout`（同上一行，但值允许折三行——大写金额、六十四位那串二进制
 与转好的一段文，截断即失效）、`badNote`（那一行「这么写解不出来」）、`cell`（一格方格）、
 `picker`（宿主存值、按钮组要下标的那一排开关）、`paneColumn`（面板自己的竖轴）。
