@@ -26,11 +26,33 @@ var draft = struct {
 	epoch: 1700000000,
 }
 
+// nums 是「数字与位」那四件共用的草稿值。
+//
+// 和 draft 同一条理由放在包级：换页重装不该把用户算到一半的数丢掉。初值挑的都是
+// 一眼能对上的数——4660 是 0x1234，0x12345678 摆成大小端一眼看得出换了几个字节，
+// 10 的单精度位串是 41200000。定值而不是随机或当前时间，测试与截图才不会变脸。
+var nums = struct {
+	radix  uint64
+	base   int
+	mask   uint32
+	endian uint64
+	width  int
+	float  float32
+}{
+	radix:  4660,
+	base:   10,
+	mask:   0x2A00,
+	endian: 0x12345678,
+	width:  32,
+	float:  10,
+}
+
 // Builtin 返回目录里自带的那几件，宿主 append 自己的 Group 就能往上加。
 //
-// 这四块面板直接接 code 包的现成件，一行胶水不写：值绑定与英文默认文案都是它们的
-// 既有参数。进制、位掩码、字节序、IEEE754 那些要自己摆控件的计算件不在这里——
-// 它们先是某个类目包的一个导出件，接进来只是给它写一条 Tool。
+// Codec 那四块面板直接接 code 包的现成件，一行胶水不写：值绑定与英文默认文案都是
+// 它们的既有参数。Numbers & bits 这四件用的是本包自己摆的计算件，值住在上面的
+// nums 里——它们先是工具箱的一员，某个应用要自己的位定义或自己的初值，就在自己的
+// Group 里再写一条 Tool 调同一件。
 //
 // Name 与 Description 是英文：库没有自己的翻译器（见 PageWords）。宿主换语言时
 // 遍历一遍改字段，或干脆在自己的 Group 里另立同名工具，把 Builtin 整条不要。
@@ -38,6 +60,47 @@ func Builtin() []Group {
 	return []Group{{
 		ID: "grp-codec", Name: "Codec",
 		Sections: []Section{
+			{
+				ID: "numbers", Name: "Numbers & bits",
+				Tools: []Tool{
+					{
+						ID: "radix", Name: "Base converter",
+						Description: "Type a number in any radix and read it back in the other three.",
+						Icon:        "calculator",
+						Keywords:    []string{"radix", "hex", "decimal", "binary", "octal", "base 16", "number system"},
+						Build: func() {
+							RadixTool("Radix", &nums.radix, &nums.base, RadixToolOptions{})
+						},
+					},
+					{
+						ID: "bitmask", Name: "Bit mask",
+						Description: "Flip single bits of a mask and read the whole thing as hex or decimal.",
+						Icon:        "list-checks",
+						Keywords:    []string{"mask", "flags", "bits", "bit field", "register", "and or"},
+						Build: func() {
+							BitmaskTool("Mask", &nums.mask, 16, nil, BitmaskToolOptions{})
+						},
+					},
+					{
+						ID: "endian", Name: "Byte order",
+						Description: "Lay a word's bytes out big, little, and the two middle-order swaps.",
+						Icon:        "arrow-right-left",
+						Keywords:    []string{"endianness", "big endian", "little endian", "byte swap", "word swap", "ntohl"},
+						Build: func() {
+							EndianTool("Endian", &nums.endian, &nums.width, EndianToolOptions{})
+						},
+					},
+					{
+						ID: "ieee754", Name: "IEEE 754",
+						Description: "Spread a float32 into its sign, exponent and fraction bits.",
+						Icon:        "superscript",
+						Keywords:    []string{"float", "single precision", "f32", "exponent", "mantissa", "nan", "ieee"},
+						Build: func() {
+							IEEE754Tool("IEEE 754", &nums.float, IEEE754ToolOptions{})
+						},
+					},
+				},
+			},
 			{
 				ID: "encoding", Name: "Encoding",
 				Tools: []Tool{
