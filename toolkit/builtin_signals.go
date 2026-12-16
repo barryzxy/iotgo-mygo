@@ -45,10 +45,12 @@ var signals = struct {
 // 回路那件把电流摊回工程量，波特率那件把时钟摊成位时间，RC 那件把电阻电容摊成秒。三件都只算不记，
 // 读数一律不写回输入格。
 //
-// 这一节里有四处说法位是有意偏离面板默认串的，为的都是宿主那张「一个键只答得出一个意思」的词表：
-// Actual 已被 LED 那件答成「实际电流」、Divider 是通用词、Error 更像「错误」、Output 归终端、
-// Span 单看不知是档距还是跨度，于是波特率那两行要了 Actual rate 与 Clock divider，误差那行要了
-// Rate error，分压那行要了 Divider output，量程百分比那行要了 Span percent。
+// 这一节里有几处说法位是有意偏离面板默认串的，为的都是宿主那张「一个键只答得出一个意思」的词表。
+// 两处是真撞车：Actual 在样板宿主里已被限流那件答成「实际电流」，于是波特率那行要了 Actual
+// rate；Bits 已被位掩码那件答成「位串」，所以分压那件（见 builtin_circuit.go）把那一格叫 ADC
+// resolution。另四处是防患：Divider、Error、Output、
+// Span 单看都太泛，谁都可能再拿它指别的事，索性一起起成 Clock divider、Rate error、Divider output、
+// Span percent 这样带主语的复合名。
 func signalSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "signals", Name: tr("Signals & timing"),
