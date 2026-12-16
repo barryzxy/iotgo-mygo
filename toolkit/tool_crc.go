@@ -41,7 +41,10 @@ func crcSpecs() []crcSpec {
 	}
 }
 
-// crcMask 是那位宽下的全 1；32 位单独走一条，因为 uint32 移位超过宽度得 0。
+// crcMask 是那位宽下的全 1。
+//
+// 32 位单独走一条并不是必须的——Go 里 uint32(1)<<32 得 0，减 1 绕回全 1，恰好是要的
+// 数。显式写出来是因为那依赖的是移位语义，读者不该为了一行掩码去查规范。
 func crcMask(width int) uint32 {
 	if width >= 32 {
 		return ^uint32(0)

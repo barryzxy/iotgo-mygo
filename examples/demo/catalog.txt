@@ -1551,6 +1551,7 @@ C	toolkit	HexDumpTool	label string; text *string; o HexDumpToolOptions	HexDumpTo
 C	toolkit	IEEE754Tool	label string; value *float32; o IEEE754ToolOptions	IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。	string
 C	toolkit	Page	section *string; tool *string; groups []Group; o PageOptions	Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。	*string
 C	toolkit	RadixTool	label string; value *uint64; base *int; o RadixToolOptions	RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。	string
+C	toolkit	URLTool	label string; text *string; mode *int; o URLToolOptions	URLTool 把一段字做百分号编码，或把它解回来。	string
 C	typography	Abbr	abbr string; full string	Abbr 是自绘点线下划线的文字，tooltip 给全词。	string
 C	typography	AnchorHeading	text string; anchor string	AnchorHeading adds a hover anchor that copies its fragment.	string
 C	typography	Blockquote	quote string	Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。	string
@@ -4319,6 +4320,7 @@ T	toolkit	PageWords	Title string (Title 是左栏顶上的页名，留空就不�
 T	toolkit	RadixToolOptions	Input, Choice string (Input 是那一格输入框的标题；Choice 是「按哪一进制读」那一排的名字。); Binary, Octal, Decimal, Hex string (Binary/Octal/Decimal/Hex 既当读数的标签，也当按钮组那四颗的脸。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写解不出来」。)		
 T	toolkit	Section	ID, Name string; Tools []Tool		
 T	toolkit	Tool	ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。)		
+T	toolkit	URLToolOptions	Input, Mode, Encode, Decode string (Input 是输入框的标题，Mode 是方向那一排的标题，Encode/Decode 是那颗钮的字。); Component, Whole, Decoded string (Component 是「按一段值编」那行读数的标签，Whole 是「按整串 URL 编」那行，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串解不开」。); Hint string (Hint 是那句「空格写成 %20、表单里才写 +」的说明：整句话由宿主给，留空就不画。)		
 T	typography	ClampOptions	More, Less string (More and Less label the toggle.)		
 T	typography	Definition	Term, Description string		
 T	typography	LabelOptions	Required bool (Required shows a danger mark.)		

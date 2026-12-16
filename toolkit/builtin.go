@@ -18,6 +18,7 @@ var draft = struct {
 	epoch  int64
 	frame  string
 	crc    int
+	url    int
 }{
 	text:   "Hello, toolbox!",
 	encode: true,
@@ -59,7 +60,8 @@ var nums = struct {
 // 它们的既有参数。Numbers & bits 那几件用的是本包自己摆的计算件，值住在上面的
 // nums 里——它们先是工具箱的一员，某个应用要自己的位定义或自己的初值，就在自己的
 // Group 里再写一条 Tool 调同一件。hex dump 与 CRC 共用 draft.frame：前者把那串字节
-// 摊开给人看，后者给它算一个校验值，两件说的是同一份进料。
+// 摊开给人看，后者给它算一个校验值，两件说的是同一份进料；URL 与 Base64 共用
+// draft.text，同一份草稿字换一种编法，而 URL 件只读不写回，不会改掉人敲进去的原话。
 //
 // Name 与 Description 是英文：库没有自己的翻译器（见 PageWords）。宿主换语言时
 // 遍历一遍改字段，或干脆在自己的 Group 里另立同名工具，把 Builtin 整条不要。
@@ -136,6 +138,15 @@ func Builtin() []Group {
 						Keywords:    []string{"b64", "encode", "decode", "string to base64"},
 						Build: func() {
 							code.Base64Tool("Base64", &draft.text, &draft.encode, code.Base64ToolOptions{})
+						},
+					},
+					{
+						ID: "url-encode", Name: "URL escape",
+						Description: "Percent-escape a query value or a whole URL, and read an escaped one back.",
+						Icon:        "globe",
+						Keywords:    []string{"url", "percent", "escape", "uri", "query string", "encodeuri"},
+						Build: func() {
+							URLTool("URL", &draft.text, &draft.url, URLToolOptions{})
 						},
 					},
 					{

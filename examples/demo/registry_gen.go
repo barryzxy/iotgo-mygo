@@ -1966,6 +1966,7 @@ var comps = []comp{
 	{"toolkit", "NormalizeQuery", "q string", "NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白，转小写。", toolkit.NormalizeQuery},
 	{"toolkit", "Page", "section *string; tool *string; groups []Group; o PageOptions", "Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。", toolkit.Page},
 	{"toolkit", "RadixTool", "label string; value *uint64; base *int; o RadixToolOptions", "RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。", toolkit.RadixTool},
+	{"toolkit", "URLTool", "label string; text *string; mode *int; o URLToolOptions", "URLTool 把一段字做百分号编码，或把它解回来。", toolkit.URLTool},
 	{"typography", "Abbr", "abbr string; full string", "Abbr 是自绘点线下划线的文字，tooltip 给全词。", typography.Abbr},
 	{"typography", "AnchorHeading", "text string; anchor string", "AnchorHeading adds a hover anchor that copies its fragment.", typography.AnchorHeading},
 	{"typography", "Blockquote", "quote string", "Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。", typography.Blockquote},

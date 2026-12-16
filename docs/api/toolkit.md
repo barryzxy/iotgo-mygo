@@ -37,6 +37,10 @@ page := toolkit.Page(&a.toolkitSection, &a.toolkitTool, append(toolkit.Builtin()
 
 RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。
 
+### `URLTool(label string; text *string; mode *int; o URLToolOptions) ui.Element`
+
+URLTool 把一段字做百分号编码，或把它解回来。
+
 ## 函数
 
 ### `Builtin() []Group`
@@ -82,6 +86,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type Section { ID, Name string; Tools []Tool }`
 
 ### `type Tool { ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。) }`
+
+### `type URLToolOptions { Input, Mode, Encode, Decode string (Input 是输入框的标题，Mode 是方向那一排的标题，Encode/Decode 是那颗钮的字。); Component, Whole, Decoded string (Component 是「按一段值编」那行读数的标签，Whole 是「按整串 URL 编」那行，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这串解不开」。); Hint string (Hint 是那句「空格写成 %20、表单里才写 +」的说明：整句话由宿主给，留空就不画。) }`
 
 ## 常量
 
