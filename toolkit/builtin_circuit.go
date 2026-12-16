@@ -2,7 +2,7 @@ package toolkit
 
 import "github.com/barryzxy/iotgo-mygo/tmaitools"
 
-// parts 是「电路与元件」那两件共用的草稿值。
+// parts 是「电路与元件」那三件共用的草稿值。
 //
 // 与 draft、nums 同一条理由放在包级：换页重装不该把人算到一半的数丢掉。它单独成一份而
 // 不挤进 nums，是因为 nums 那几格存的是「一个待看的数」（uint64、uint32 各占其位），
@@ -11,13 +11,22 @@ import "github.com/barryzxy/iotgo-mygo/tmaitools"
 // 初值挑一眼能读出故事的那一组：4.7 kΩ 四环是五道色各不相同的最短一串；12 V 串一只 2 V
 // 的灯要 20 mA 正是 500 Ω，而 E24 上没有 500——开局就让人看见「该要多少」与「买得到哪颗」
 // 不是一回事，那才是这一件存在的理由。
+//
+// 分压那三格不复用 ohm：30 k 与 10 k 是分压比的两臂，与色环那件的「手上这颗是几」同名不同
+// 事，共用一格就会在人调分压比时把上面那排颜色改掉。10 V 分进 5 V 满量程的 ADC，落点正好
+// 是码值中间，四行读数一眼对得上。
 var parts = struct {
-	ohm    float64
-	rings  int
-	supply float64
-	drop   float64
-	milli  float64
-	series int
+	ohm     float64
+	rings   int
+	supply  float64
+	drop    float64
+	milli   float64
+	series  int
+	vin     float64
+	top     float64
+	bottom  float64
+	scale   float64
+	divBits int
 }{
 	ohm:    4700,
 	rings:  4,
@@ -25,16 +34,25 @@ var parts = struct {
 	drop:   2,
 	milli:  20,
 	series: 24,
+	vin:    10,
+	top:    30000,
+	bottom: 10000,
+	scale:  5,
+	// 12 位是这一串最常被问到的那一档：2048 那个中点码值能让人一眼看出分压落在全量程哪儿。
+	divBits: 12,
 }
 
-// circuitSection 是「电路与元件」那一节的两件：色环电阻与 LED 限流电阻。
+// circuitSection 是「电路与元件」那一节的三件：色环电阻、LED 限流电阻、电阻分压器。
 //
-// 两件挨着放不是因为算的是同一道题，而是因为它们是同一个人的一次工作：照色环认出手上
-// 那颗是几，再决定该买一颗几的。两件都各占自己的格子，共用的只有那条欧姆定律。
+// 前两件挨着放不是因为算的是同一道题，而是因为它们是同一个人的一次工作：照色环认出手上
+// 那颗是几，再决定该买一颗几的。分压那件排在末位，因为它要的是同一双手的下一步——两颗电阻
+// 已经焊上，现在要读的是它分出来的那个电压会被 ADC 看成几。三件都各占自己的格子，
+// 共用的只有那条欧姆定律。
 //
 // 有两处字段标题故意不与面板默认串同名：阻值那一行报的是 Band value、功耗那一行报的是
 // Power dissipated。宿主那张词表是一个键只答得出一个意思，而 Value 在进制那件里是「数值」、
-// Power 在浮点那件里是「幂」——沿用默认串，中文界面上 LED 的功耗就会印成「幂」。
+// Power 在浮点那件里是「幂」——沿用默认串，中文界面上 LED 的功耗就会印成「幂」。分压那件的
+// 输出行同样要了 Divider output 而不是 Output，理由见 builtin_signals.go 的分节注释。
 func circuitSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "circuits", Name: tr("Circuits & parts"),
@@ -76,6 +94,29 @@ func circuitSection(tr translate) tmaitools.Section {
 							Bad:  tr("not a number above zero"),
 							Low:  tr("supply is not above the LED drop"),
 							Hint: tr("Rounds up to a value you can buy: a dimmer LED outlives an overdriven one."),
+						})
+				},
+			},
+			// 图标取 split 而不是 trending-down：那一排要讲的是「一条轨被两臂分在中间」，
+			// 往下走的那条曲线是 builtin_signals.go 里 RC 那件的意思，两枚图标各管一件事。
+			// 8/10/12/16 那四颗钮的脸是纯数字，不占说法位（同 E6/E12/E24）。
+			{
+				ID: "voltage-divider", Name: tr("Resistor voltage divider"),
+				Description: tr("Read what two resistors divide down to, and the ADC code that voltage lands on."),
+				Icon:        "split",
+				Keywords:    []string{"voltage divider", "divider", "bleeder", "adc", "scale", "ratiometric", "pull down"},
+				Build: func() {
+					tmaitools.DividerTool(tr("Resistor voltage divider"), &parts.vin, &parts.top, &parts.bottom,
+						&parts.scale, &parts.divBits, tmaitools.DividerToolOptions{
+							Vin: tr("Input (V)"), Top: tr("Top R1 (Ω)"), Bottom: tr("Bottom R2 (Ω)"),
+							Scale:      tr("Full scale (V)"),
+							Resolution: tr("ADC resolution"),
+							Out:        tr("Divider output"), Ratio: tr("Divider ratio"),
+							Bleeder: tr("Bleeder current"), Code: tr("ADC code"),
+							Copy: tr("Copy"),
+							Bad:  tr("not a number or resistance"),
+							Over: tr("output is above the ADC full scale"),
+							Hint: tr("A stiff divider wastes current, a lazy one sags under the sampling input: read the bleeder against both."),
 						})
 				},
 			},

@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 22 {
-		t.Errorf("Builtin has %d tools, want the twenty-two panels it ships with", n)
+	if n < 26 {
+		t.Errorf("Builtin has %d tools, want the twenty-six panels it ships with", n)
 	}
 }
 
@@ -129,6 +129,32 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"supply is not above the LED drop",
 		"Rounds up to a value you can buy: a dimmer LED outlives an overdriven one.",
 		"Size the series resistor for an LED and round it to a stock E series value.",
+		// 分压那件接在电路一节的末位：它的报错分两处（读不出、超过满量程），读数四行各有各的
+		// 说法位，其中 Divider output 与 Divider ratio 是有意偏离默认串 Output/Ratio 的。
+		"Resistor voltage divider", "Input (V)", "Top R1 (Ω)", "Bottom R2 (Ω)", "Full scale (V)",
+		"ADC resolution", "Divider output", "Divider ratio", "Bleeder current", "ADC code",
+		"not a number or resistance", "output is above the ADC full scale",
+		"A stiff divider wastes current, a lazy one sags under the sampling input: read the bleeder against both.",
+		"Read what two resistors divide down to, and the ADC code that voltage lands on.",
+		// 信号那三件是一整个新分节，少接一句就是那一格在中文界面上留英文。回路那件的三句
+		// 报错各指一处（改字、量程两端相同、像断线、超量程），波特率把误差摊到「位」所以有
+		// 两句，RC 只有一句——它的三行读数全从同一个式子来，读不出时无话可分。
+		"Signals & timing",
+		"4-20 mA loop", "Range low", "Range high", "Loop (mA)", "Shunt (Ω)",
+		"Engineering value", "Span percent", "Shunt (V)", "not a number",
+		"range low and high are the same", "below 3.6 mA, the loop reads as open",
+		"above 21 mA, the loop is past full scale",
+		"0 mA and 4 mA are different answers: a dead loop still reads a voltage across the shunt.",
+		"Turn a loop current into percent of span and into the volts across the shunt.",
+		"UART baud divider", "Clock (MHz)", "Target (bps)", "Oversampling", "Bits per frame",
+		"Clock divider", "Actual rate", "Rate error", "End-of-frame drift",
+		"the last bit would land past half a bit",
+		"A percentage says nothing about which frame breaks: the receiver samples the last bit mid-way.",
+		"Divide a clock down to a baud rate and read the error across a whole frame.",
+		"RC filter timing", "Resistance (Ω)", "Capacitance", "Unit", "Time constant",
+		"Cut-off frequency", "Within 1 %",
+		"One stage rolls off at 6 dB an octave; a debounce wants the settling time, not the cut-off.",
+		"Read the time constant, cut-off and settling time of one resistor-capacitor stage.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)
