@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 26 {
-		t.Errorf("Builtin has %d tools, want the twenty-six panels it ships with", n)
+	if n < 30 {
+		t.Errorf("Builtin has %d tools, want the thirty panels it ships with", n)
 	}
 }
 
@@ -156,6 +156,29 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"Cut-off frequency", "Within 1 %",
 		"One stage rolls off at 6 dB an octave; a debounce wants the settling time, not the cut-off.",
 		"Read the time constant, cut-off and settling time of one resistor-capacitor stage.",
+		// 并联合计插在电路那一节：它吃的是一串字而不是一个数，所以除了「这项读不成阻值」还有
+		// 「只读到一颗」那一句——小数逗号被写成两颗时，那是唯一看得见的证据。
+		"Resistors in parallel", "Resistances", "Parallel", "Series total", "Resistors read",
+		"write at least two resistances",
+		"Points divide, commas separate: 4.7k is one resistor and 4,7k is two.",
+		"Add a list of resistors up in parallel and in series, and read how many were counted.",
+		// PWM 是信号那节的第四件：它比前三件多一句报错——占空比敲到 150 仍读得出一个数，
+		// 越界得由这一件自己说；那三行时长则要填了频率才画得出来。
+		"PWM duty cycle", "Voltage (V)", "Duty (%)", "Frequency (Hz)", "Average (V)",
+		"Period", "On time", "Off time", "duty is above 100 %",
+		"The average only holds where the load filters it itself; a switching loss sees the shape, not the mean.",
+		"Average a duty cycle over its amplitude and split one period into on and off time.",
+		// 功率与发热是新添的一节，两件是一对：额定那件的报错分三处（读不出、不是阻值、超了
+		// 额定），结温那件分两处（读不出、顶到上限）——环境那一格认负数是本件读法的差别，
+		// 读不出时仍归那一句「不是数」，不为它另立一词。
+		"Power & heat", "Resistor power rating", "Package", "Rated power", "Share of rating",
+		"Max voltage", "above the rated power",
+		"Ratings are quoted free air at 70 °C; a packed board and a hot track both cut them down.",
+		"Read the watts a resistor burns and compare them with its package rating.",
+		"Junction temperature", "Theta (°C/W)", "Ambient (°C)", "Limit (°C)", "Junction (°C)",
+		"Headroom", "junction is past the limit",
+		"Theta-JA is measured on the datasheet's own board: a copper pour under the part buys most of the margin back.",
+		"Add a dissipated power's rise across the thermal resistance to the ambient.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)
