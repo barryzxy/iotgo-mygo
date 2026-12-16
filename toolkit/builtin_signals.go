@@ -70,7 +70,7 @@ func signalSection(tr translate) tmaitools.Section {
 							Same: tr("range low and high are the same"),
 							Open: tr("below 3.6 mA, the loop reads as open"),
 							Full: tr("above 21 mA, the loop is past full scale"),
-							Hint: tr("0 mA and 4 mA are different answers: a dead loop still reads a voltage across the shunt."),
+							Hint: tr("0 mA and 4 mA are different answers: a loop sitting at zero span still puts a voltage across the shunt."),
 						})
 				},
 			},
@@ -91,7 +91,7 @@ func signalSection(tr translate) tmaitools.Section {
 							// 那一句「not a number above zero」与 LED 那件同字同意，直接共用宿主已有的词条。
 							Bad:  tr("not a number above zero"),
 							Wide: tr("the last bit would land past half a bit"),
-							Hint: tr("A percentage says nothing about which frame breaks: the receiver samples the last bit mid-way."),
+							Hint: tr("A percentage says nothing about whether a frame breaks: the receiver samples the last bit mid-way."),
 						})
 				},
 			},

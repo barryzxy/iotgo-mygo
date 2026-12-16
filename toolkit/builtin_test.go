@@ -136,20 +136,21 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"not a number or resistance", "output is above the ADC full scale",
 		"A stiff divider wastes current, a lazy one sags under the sampling input: read the bleeder against both.",
 		"Read what two resistors divide down to, and the ADC code that voltage lands on.",
-		// 信号那三件是一整个新分节，少接一句就是那一格在中文界面上留英文。回路那件的三句
-		// 报错各指一处（改字、量程两端相同、像断线、超量程），波特率把误差摊到「位」所以有
-		// 两句，RC 只有一句——它的三行读数全从同一个式子来，读不出时无话可分。
+		// 信号那三件是一整个新分节，少接一句就是那一格在中文界面上留英文。回路那件除了与
+		// 进制那件共用的「not a number」还有三句报错，各指一处（量程两端相同、低到像断线、
+		// 高过满量程）；波特率把误差摊到「位」所以有两句，RC 只有一句——它的三行读数全从
+		// 同一个式子来，读不出时无话可分。
 		"Signals & timing",
 		"4-20 mA loop", "Range low", "Range high", "Loop (mA)", "Shunt (Ω)",
 		"Engineering value", "Span percent", "Shunt (V)", "not a number",
 		"range low and high are the same", "below 3.6 mA, the loop reads as open",
 		"above 21 mA, the loop is past full scale",
-		"0 mA and 4 mA are different answers: a dead loop still reads a voltage across the shunt.",
+		"0 mA and 4 mA are different answers: a loop sitting at zero span still puts a voltage across the shunt.",
 		"Turn a loop current into percent of span and into the volts across the shunt.",
 		"UART baud divider", "Clock (MHz)", "Target (bps)", "Oversampling", "Bits per frame",
 		"Clock divider", "Actual rate", "Rate error", "End-of-frame drift",
 		"the last bit would land past half a bit",
-		"A percentage says nothing about which frame breaks: the receiver samples the last bit mid-way.",
+		"A percentage says nothing about whether a frame breaks: the receiver samples the last bit mid-way.",
 		"Divide a clock down to a baud rate and read the error across a whole frame.",
 		"RC filter timing", "Resistance (Ω)", "Capacitance", "Unit", "Time constant",
 		"Cut-off frequency", "Within 1 %",

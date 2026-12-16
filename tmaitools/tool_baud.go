@@ -90,8 +90,8 @@ func baudError(clockMHz, target float64, overs, div int) float64 {
 // baudDrift 是把那点比例误差摊到整帧末位之后的相位偏移，单位是「位」。
 //
 // 量到 bits-0.5 而不是 bits：接收器采的是最后一位的中间，那已经是第 bits-0.5 个位边界。
-// 这一句是这一件存在的理由——2 % 的误差在 10 位帧上会摊成 0.19 位（还收得住），
-// 在 8N1 之外再加两个停止位就摊成更小的数（更收得住），只看百分比说不清哪一帧会出错。
+// 这一句是这一件存在的理由——2 % 的误差在 10 位帧上摊成 0.19 位（还收得住），帧拉到
+// 11 位就摊成 0.21 位：同一个百分比，越长的帧越吃不住，只看那一个数说不清这一档会不会破帧。
 func baudDrift(errPct float64, bits int) float64 {
 	return math.Abs(errPct) / 100 * (float64(baudBitsClamp(bits)) - 0.5)
 }
