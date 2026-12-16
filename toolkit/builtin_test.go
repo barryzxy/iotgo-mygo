@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 34 {
-		t.Errorf("Builtin has %d tools, want the thirty-four panels it ships with", n)
+	if n < 38 {
+		t.Errorf("Builtin has %d tools, want the thirty-eight panels it ships with", n)
 	}
 }
 
@@ -136,6 +136,16 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"not a number or resistance", "output is above the ADC full scale",
 		"A stiff divider wastes current, a lazy one sags under the sampling input: read the bleeder against both.",
 		"Read what two resistors divide down to, and the ADC code that voltage lands on.",
+		// 贴片码与取档那两件接在电路一节的末位：两者的报错句式不同（一个认丝印、一个认阻值），
+		// 所以各钉一句。阻值、Needed、Standard 与 Copy 都沿用前面已有词条，不再钉第二遍；
+		// E6/E12/E24 三颗钮的脸是标准号，不过钩子。
+		"SMD resistance code", "SMD code", "3 digit", "4 digit", "R marking",
+		"not a code (472, 4R7, 000)",
+		"Two figures plus a multiplier: 472 is 47 with two zeros after it, and 000 is a jumper.",
+		"Turn an SMD mark into a resistance and a resistance into the code that fits on it.",
+		"E series stock value", "One step below", "One step above", "Deviation",
+		"The ladder is what a reel comes on: the exact figure is usually the one you cannot order.",
+		"Round the resistance you need to the closest one a series actually sells.",
 		// 信号那三件是一整个新分节，少接一句就是那一格在中文界面上留英文。回路那件除了与
 		// 进制那件共用的「not a number」还有三句报错，各指一处（量程两端相同、低到像断线、
 		// 高过满量程）；波特率把误差摊到「位」所以有两句，RC 只有一句——它的三行读数全从
@@ -198,6 +208,17 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"Current capacity",
 		"The barrel is read as an unfolded outer-layer trace; the planes it crosses carry some heat away as well.",
 		"Unroll a plated via into an equivalent trace and read how much current it carries.",
+		// 反查与单位那两件接在导线一节的末位：两件共用同一句「读不出长度」，故只钉一遍；
+		// 反查那件的层名、铜厚、温升与三行读数名全部沿用走线那件已有的词条，字段里只剩
+		// 输入框那一句要问宿主——它说的是「一串带单位的字」，与上面「读不出正数」不是一回事。
+		"Trace current by width", "Trace width (mil or mm)",
+		"Same curve, other direction: the width is a fact on the board, the amps are still an estimate.",
+		"Read an existing trace width back into the current it carries at an allowed rise.",
+		"Board length units", "Length (mil, mm, µm, in or oz)", "In mil", "In millimetres",
+		"In micrometres", "In inches", "In copper ounces",
+		"not a length (15mil, 0.38mm, 2oz)",
+		"One ounce is the 35 µm layer, so the fab's third unit for a length is a thickness too.",
+		"Read one board length as mils, millimetres, microns, inches and copper ounces.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)

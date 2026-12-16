@@ -24,6 +24,10 @@ BaudTool 按时钟、目标波特率与每位采样数算最接近的整数分�
 
 BitmaskTool 摆一枚掩码的每一位，点一格翻一格。
 
+### `BoardUnitsTool(label string; text *string; o BoardUnitsToolOptions) ui.Element`
+
+BoardUnitsTool 把一个板上长度摊成密耳、毫米、微米、英寸与铜厚 oz 五种读法。
+
 ### `CIDRTool(label string; ip *string; bits *int; o CIDRToolOptions) ui.Element`
 
 CIDRTool 由一个地址与前缀长度算出整个网段。
@@ -47,6 +51,10 @@ ColorTool 把一个颜色同时摆成十六进制、RGB、HSL、CSS 与相对亮
 ### `DividerTool(label string; vin *float64; top *float64; bottom *float64; scale *float64; bits *int; o DividerToolOptions) ui.Element`
 
 DividerTool 按输入与上下臂算分压输出，并在给了满量程时把它换算成 ADC 码。
+
+### `ESeriesTool(label string; value *float64; series *int; o ESeriesToolOptions) ui.Element`
+
+ESeriesTool 把一个阻值放到所选的 E 档里，报出它左右那一档、就近的那颗与差了多少。
 
 ### `EndianTool(label string; value *uint64; width *int; o EndianToolOptions) ui.Element`
 
@@ -109,6 +117,14 @@ ResistorPowerTool 按电压与阻值算耗散功率，并把它对着所选封�
 
 ResistorTool 把一个阻值摆成一排色环，并给出容差与它摊成的区间。
 
+### `SmdCodeTool(label string; code *string; o SmdCodeToolOptions) ui.Element`
+
+SmdCodeTool 把贴片丝印码读成阻值，并把一个阻值写成它剩下的那几种码。
+
+### `TraceAmpsTool(label string; width *float64; rise *int; copper *int; layer *int; o TraceAmpsToolOptions) ui.Element`
+
+TraceAmpsTool 按 IPC-2221 把一条已经画好的走线读成它能带的电流。
+
 ### `TraceWidthTool(label string; amps *float64; rise *int; copper *int; layer *int; o TraceWidthToolOptions) ui.Element`
 
 TraceWidthTool 按 IPC-2221 把电流与温升摊成所需截面积与线宽。
@@ -155,6 +171,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type BitmaskToolOptions { Grid, Bit string (Grid 是那一格位阵的标题，Bit 是「第 N 位」里的那个「位」——每一位都靠它做无障碍名。); Clear, Fill, Copy string (Clear/Fill 是把整枚掩码清零与全置的两颗，Copy 是每行读数末尾那颗。); Binary, Hex, Decimal string (Binary/Hex/Decimal 是三行读数的标签。) }`
 
+### `type BoardUnitsToolOptions { Input, Mil, MM, UM, Inch, Oz string (Input 是那一格的标题，五「In」行是同一长度的五种名字。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这一串读不成一个长度」。); Hint string (Hint 是那句「oz 是 35 µm 一层铜」的交代，整句由宿主给，留空就不画。) }`
+
 ### `type CIDRToolOptions { Input, Prefix string (Input 是地址框的标题，Prefix 是前缀框的标题（那一格前面画着一个 /）。); Notation, Mask, Network, Broadcast, Wildcard, First, Last string (Notation 是「这个段写成 CIDR」那行，Mask/Network/Broadcast/Wildcard 各指一行。); Hosts string (Hosts 说总数与可用数，须含两个 %d——两个数都摆着，因为「/24 有几个可用地址」); Small string (Small 是 /31 与 /32 那两句的说明，只在前缀到这两位时画出来。); Copy, Bad, Split, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个 IPv4 地址」，); Hint string (Hint 是那句「地址落在段外也会先取网络地址」的交代：整句由宿主给，留空就不画。) }`
 
 ### `type CNAmountToolOptions { Input, Amount, Digits string (Input 是输入框的标题；Amount 是「大写金额」那行的标签，Digits 是「逐位大写」那行。); Copy, Bad, Hint string (Copy 是每行末尾那颗钮的字，Bad 是「这串数读不出来」，Hint 是那句四舍五入的说明。) }`
@@ -166,6 +184,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type ColorToolOptions { Input, Swatch string (Input 是那一格输入框的标题；Swatch 是色块的无障碍名——块上没有字，那一句是它); Hex, RGB, HSL, CSS, Luminance, Alpha string (Hex/RGB/HSL/CSS/Luminance 是五行读数的标签；Alpha 是那一行透明读数，只在真透明时出现。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写不是一个颜色」。); Hint string (Hint 是那一句「认哪些写法」的说明，留空就不摆。) }`
 
 ### `type DividerToolOptions { Vin, Top, Bottom, Scale, Resolution string (Vin、Top、Bottom 是三格必填输入的标题（单位写在标题里，框里只放数），Scale 是那格); Out, Ratio, Bleeder, Code string (Out 是分下来的电压，Ratio 是它比输入少多少倍，Bleeder 是这一串自己漏掉的电流，); Copy, Bad, Over string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个数」，); Hint string (Hint 是那句「分压器硬则费电、软则被采样拖塌」的交代，整句由宿主给，留空就不画。) }`
+
+### `type ESeriesToolOptions { Input, Series, E6, E12, E24 string (Input 是要的那个阻值，Series 是档位那排钮的标题。E6、E12、E24 是标准号，); Standard, Below, Above, Dev string (Standard 是就近取到的那颗，Below 与 Above 是它左右那一档，Dev 是那颗的偏差。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这一格读不出阻值」。); Hint string (Hint 是那句「每一档按十倍重复」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type EndianToolOptions { Input, Width, Bytes string (Input 是输入框的标题，Width 是位宽开关那排的标题，Bytes 是字节排的标题。); Byte string (Byte 是「字节 A」里的那个「字节」——每一格都靠它做无障碍名。); Hint string (Hint 是那句「A 是最高位字节」的说明：整句话由宿主给，留空就不画。); Copy, Bad, Wide string (Copy 是每行末尾那颗钮的字，Bad 是「这串十六进制读不出来」，Wide 是「装不进这一档字」。) }`
 
@@ -205,7 +225,11 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type Section { ID, Name string; Tools []Tool }`
 
+### `type SmdCodeToolOptions { Input, Value, Three, Four, RMark string (Input 是那一格码的标题，Value 是读出的阻值，三种码各占一行。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这一串读不成丝印码」。); Hint string (Hint 是那句「三位是 5%、四位是 1%、000 是跳线」的交代，整句由宿主给，留空就不画。) }`
+
 ### `type Tool { ID string (ID 既是路由标识也是搜索字段，须在本页目录里唯一。); Name string (Name 是列表行的标题，同时用作无障碍名。); Description string (Description 说明这件能算什么，排在名称下面。); Icon string (Icon 是列表行图标的 kebab 名，留空退成 toolbox。); Keywords []string (Keywords 收别名与缩写（endianness、IEEE754 这类），只喂搜索。); Fill bool (Fill 把面板区整个交给工具，外面不再套滚动条：); Build func() (Build 画工具面板，在页面的绘制轮里调用。留空面板区显示占位文案。) }`
+
+### `type TraceAmpsToolOptions { Width, Rise, Copper, Layers string (Width 是那一格线宽的标题，Rise、Copper、Layers 是三排钮的标题。); External, Internal string (External 与 Internal 是层那两颗钮的脸，与走线宽度那一件同字同意。); Amps, Area, WidthMil, WidthMM string (Amps 是这条线带得了的电流，Area 是它的截面，两行 Width 是同一条线的两种单位。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这一格读不出一个长度」。); Hint string (Hint 是那句「曲线是起点不是认证」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type TraceWidthToolOptions { Amps, Rise, Copper, Layers string (Amps 是要带的电流，Rise 是那一排温升钮的名字，Copper 是那一排铜厚钮的名字，); External, Internal string (External 与 Internal 是层那两颗钮的脸，是这一件唯一要翻译的钮字。); Area, WidthMil, WidthMM string (Area 是算出来的截面积，WidthMil 与 WidthMM 是同一条线宽的两种单位。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出正数」。); Hint string (Hint 是那句「IPC-2221 是经验曲线、不是认证」的交代，整句由宿主给，留空就不画。) }`
 

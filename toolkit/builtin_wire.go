@@ -2,13 +2,18 @@ package toolkit
 
 import "github.com/barryzxy/iotgo-mygo/tmaitools"
 
-// copper 是「导线与 PCB」那四件共用的草稿值。
+// copper 是「导线与 PCB」那六件共用的草稿值。
 //
 // 与 draft、nums、parts、signals、heat 同一条理由放在包级：换页重装不该把人算到一半的数丢掉。
 //
-// 四件各占自己的格子，谁也不跟谁共用——它们吃的都是电流，但问的是四件事：买线要问号数，
-// 布线要问压降，画板要问线宽，打孔要问载流。把「线径那件的安培」接到「压降那件的安培」上，
+// 各件各占自己的格子，谁也不跟谁共用——它们吃的都是电流，但问的是六件事：买线要问号数，
+// 布线要问压降，画板要问线宽，打孔要问载流，对着已画好的线要问它扛得住几安，递工艺文件时
+// 要问这一段到底是多长。把「线径那件的安培」接到「压降那件的安培」上，
 // 就会出现「在上一页试了个极限电流，下一页的压降跟着变」那种说不清是谁干的歪。
+//
+// 反查那件也不接走线那件的三排钮：两页问的是同一条曲线的两头，但人很可能在画新板的一页
+// 试完 100 °C，再翻到对着旧板量的一页——那里该按他自己抄下来的工艺档算，而不是被上一趟
+// 试探带着走。
 //
 // 初值挑的是同一次活计：14 号线（2.08 平方）配 5 A 走 10 米，是手上有线规表的人真会去比的
 // 一组数；走线那件用 1 A、10 °C、外层 1 oz——那条曲线在每一本应用笔记里都写成「大约 0.3 毫米」，
@@ -27,6 +32,11 @@ var copper = struct {
 	hole       float64
 	plating    float64
 	viaRise    int
+	revWidth   float64
+	revRise    int
+	revOz      int
+	revLayer   int
+	length     string
 }{
 	awg: 14,
 	// 5 A / 10 米 / 1.5 平方 / 12 V：那一个来回是 0.23 Ω，压降近一伏、占比快十成，
@@ -43,14 +53,26 @@ var copper = struct {
 	hole:    0.3,
 	plating: 25,
 	viaRise: 10,
+	// 反查那件开局 15 mil：那是制板厂工艺文件上最常写着的一档（0.38 mm），
+	// 按外层 1 oz、允许热 10 度算下来是一安出头，与走线那件的答案刚好咬合。
+	revWidth: 15,
+	revRise:  10,
+	revOz:    1,
+	// 单位那件开局留毫米那一串：这一格吃的是人从邮件里抄来的写法，而不是一个纯数。
+	length: "0.38mm",
 }
 
-// wireSection 是「导线与 PCB」那四件：买多粗的线、这根线亏多少伏、板上要画多宽的线、
-// 打一个孔过得去几安。
+// wireSection 是「导线与 PCB」那六件：买多粗的线、这根线亏多少伏、板上要画多宽的线、
+// 打一个孔过得去几安、已画好的那条带得了几安，以及那一段到底是多长。
 //
-// 四件是一条链而不是四道题：线规那件把号数换成截面，压降那件拿截面算损耗，走线那件反过来
-// 由电流要截面，过孔那件把孔壁摊平再交给同一条曲线。前两件讲「线」，后两件讲「板」，
+// 前四件是一条链而不是四道题：线规那件把号数换成截面，压降那件拿截面算损耗，走线那件反过来
+// 由电流要截面，过孔那件把孔壁摊平再交给同一条曲线。前两件讲「线」，后四件讲「板」，
 // 但用的是同一根物理线索——铜的截面决定它能带多少电、又吃掉多少电压。
+//
+// 反查与单位那两件接在最后，是活计的下半场：板子画完了、工艺文件回来了，人手上的东西
+// 从「要几安」变成「这条多宽、那行字是几密耳」。它们各自补一节上说不通的地方——走线那件
+// 只能由电流问宽度，反着问就得再算一遍；而制板厂写 0.2 mm、应用笔记写 8 mil，
+// 同一句话在两份文件里对不上，缺的正是那一次换算。
 //
 // 两处口径要说明。一是单位与型号不进说法位：AWG 号、°C、oz、mil、mm、µm 这些在两桌语言里
 // 写的是同一串（同 pF/nF/µF、0402/0603/0805）。二是过孔那件用的不是某厂商手册那条经验式，
@@ -136,6 +158,46 @@ func wireSection(tr translate) tmaitools.Section {
 							Bad:  tr("not a number above zero"),
 							Hint: tr("The barrel is read as an unfolded outer-layer trace; the planes it crosses carry some heat away as well."),
 						})
+				},
+			},
+			// 图标取 scale：这一件是把已经画好的那条线放上秤，问它扛得住几安；
+			// circuit-board 说的是「要画多宽」那一次正问，两问一条曲线，得有两枚脸。
+			{
+				ID: "trace-amps", Name: tr("Trace current by width"),
+				Description: tr("Read an existing trace width back into the current it carries at an allowed rise."),
+				Icon:        "scale",
+				Keywords:    []string{"trace width", "current capacity", "ipc-2221", "reverse", "existing board", "mil", "oz"},
+				Build: func() {
+					tmaitools.TraceAmpsTool(tr("Trace current by width"), &copper.revWidth, &copper.revRise, &copper.revOz, &copper.revLayer,
+						tmaitools.TraceAmpsToolOptions{
+							Width: tr("Trace width (mil or mm)"), Rise: tr("Rise (°C)"),
+							Copper: tr("Copper (oz)"), Layers: tr("Layer"),
+							External: tr("External"), Internal: tr("Internal"),
+							Amps: tr("Current capacity"), Area: tr("Trace area"),
+							WidthMil: tr("Width (mil)"), WidthMM: tr("Width (mm)"),
+							Copy: tr("Copy"),
+							// 那一句与下面单位那件同字同意：两处说的都是「这一串读不出一个长度」。
+							Bad:  tr("not a length (15mil, 0.38mm, 2oz)"),
+							Hint: tr("Same curve, other direction: the width is a fact on the board, the amps are still an estimate."),
+						})
+				},
+			},
+			// 图标取 ruler：五种名字量的是同一段距离。mm、µm、mil、in、oz 这些后缀不进说法位
+			//（同 AWG 号与 °C），只有五行读数的「In …」那五句要过钩子。
+			{
+				ID: "board-units", Name: tr("Board length units"),
+				Description: tr("Read one board length as mils, millimetres, microns, inches and copper ounces."),
+				Icon:        "ruler",
+				Keywords:    []string{"mil", "thou", "mm", "um", "micron", "inch", "oz", "convert", "fab", "geometry"},
+				Build: func() {
+					tmaitools.BoardUnitsTool(tr("Board length units"), &copper.length, tmaitools.BoardUnitsToolOptions{
+						Input: tr("Length (mil, mm, µm, in or oz)"),
+						Mil:   tr("In mil"), MM: tr("In millimetres"), UM: tr("In micrometres"),
+						Inch: tr("In inches"), Oz: tr("In copper ounces"),
+						Copy: tr("Copy"),
+						Bad:  tr("not a length (15mil, 0.38mm, 2oz)"),
+						Hint: tr("One ounce is the 35 µm layer, so the fab's third unit for a length is a thickness too."),
+					})
 				},
 			},
 		},

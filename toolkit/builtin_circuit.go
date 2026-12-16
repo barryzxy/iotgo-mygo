@@ -2,7 +2,7 @@ package toolkit
 
 import "github.com/barryzxy/iotgo-mygo/tmaitools"
 
-// parts 是「电路与元件」那四件共用的草稿值。
+// parts 是「电路与元件」那六件共用的草稿值。
 //
 // 与 draft、nums 同一条理由放在包级：换页重装不该把人算到一半的数丢掉。它单独成一份而
 // 不挤进 nums，是因为 nums 那几格存的是「一个待看的数」（uint64、uint32 各占其位），
@@ -19,6 +19,10 @@ import "github.com/barryzxy/iotgo-mygo/tmaitools"
 // 串并联那一格是一串字而不是一个数，所以它不与任何一格共用：并联那件吃的是「手上这一列」，
 // 把它塞进 draft.text 会让人一调并联合计就把上面大小写、URL 那几页的字改掉。初值挑两颗
 // 10 k 配一颗 5 k：并成 2.5 k、串成 25 k，两头都是不用计算器也能对上的数。
+//
+// 贴片码那一格也不与色环那一格共用阻值：一个吃数、一个吃丝印上那串字，而「472」被面板
+// 悄悄写成「4700」就把人从料盘上抄下来的那一种写法抹掉了。取档那件的阻值与系列同样另立
+// 两格——它与限流那件问的不是同一颗电阻，共用会让人在这一页换个 E 系列就改掉上面那排灯。
 var parts = struct {
 	ohm      float64
 	rings    int
@@ -32,6 +36,9 @@ var parts = struct {
 	scale    float64
 	divBits  int
 	listOhms string
+	smd      string
+	esOhm    float64
+	esSeries int
 }{
 	ohm:    4700,
 	rings:  4,
@@ -46,20 +53,32 @@ var parts = struct {
 	// 12 位是这一串最常被问到的那一档：2048 那个中点码值能让人一眼看出分压落在全量程哪儿。
 	divBits:  12,
 	listOhms: "10k, 10k, 5k",
+	// 472 是料盘上最常见的那一位：47 后面补两个零，一眼就能核对上「倍率是最后一位」。
+	smd: "472",
+	// 5 k 落在 E24 的 4.7 k 与 5.1 k 之间且偏上：开局就让人看见「要的」与「买得到的」
+	// 差着那 2 %，而换到 E6 时下邻会跳到另一颗。
+	esOhm:    5000,
+	esSeries: 24,
 }
 
-// circuitSection 是「电路与元件」那一节的四件：色环电阻、LED 限流电阻、串联合计与并联、电阻分压器。
+// circuitSection 是「电路与元件」那一节的六件：色环电阻、LED 限流电阻、串联合计与并联、
+// 电阻分压器、贴片丝印码与 E 系列取档。
 //
-// 前三件挨着放不是因为算的是同一道题，而是因为它们是同一个人的一次工作：照色环认出手上
+// 前四件挨着放不是因为算的是同一道题，而是因为它们是同一个人的一次工作：照色环认出手上
 // 那颗是几，再决定该买一颗几的，而买不到那个数的时候手上往往有几颗能并起来的——并联那一件
 // 正是「Needed 与 Standard 不是一回事」的下一步。分压那件排在末位，因为它要的是同一双手的
 // 下一步——两颗电阻已经焊上，现在要读的是它分出来的那个电压会被 ADC 看成几。四件都各占自己
 // 的格子，共用的只有那条欧姆定律。
 //
+// 贴片码与取档那两件接在最后，是这双手换了一张表：前者把料盘上那三位数读成阻值（板上的
+// 电阻九成没有色环），后者把「要几 k」折成「哪一排买得到」。它们与前面共用的只有那张
+// 档位表和那句「4k7 的写法」，读数各算各的。
+//
 // 有两处字段标题故意不与面板默认串同名：阻值那一行报的是 Band value、功耗那一行报的是
 // Power dissipated。宿主那张词表是一个键只答得出一个意思，而 Value 在进制那件里是「数值」、
 // Power 在浮点那件里是「幂」——沿用默认串，中文界面上 LED 的功耗就会印成「幂」。分压那件的
 // 输出行同样要了 Divider output 而不是 Output，理由见 builtin_signals.go 的分节注释。
+// 贴片那件的读数行倒是敢用 Resistance：它与色环那一格的标题说的是同一个量。
 func circuitSection(tr translate) tmaitools.Section {
 	return tmaitools.Section{
 		ID: "circuits", Name: tr("Circuits & parts"),
@@ -143,6 +162,42 @@ func circuitSection(tr translate) tmaitools.Section {
 							Over: tr("output is above the ADC full scale"),
 							Hint: tr("A stiff divider wastes current, a lazy one sags under the sampling input: read the bleeder against both."),
 						})
+				},
+			},
+			// 图标取 square-code 而不是 waypoints：色环那一排讲的是「几段依次排开的环」，
+			// 这一排讲的是芯片丝印上刻着的那一串字——同一颗电阻的两个名字得有两枚脸。
+			{
+				ID: "smd-code", Name: tr("SMD resistance code"),
+				Description: tr("Turn an SMD mark into a resistance and a resistance into the code that fits on it."),
+				Icon:        "square-code",
+				Keywords:    []string{"smd", "marking", "code", "resistor", "472", "r marking", "eia-96", "jumper"},
+				Build: func() {
+					tmaitools.SmdCodeTool(tr("SMD resistance code"), &parts.smd, tmaitools.SmdCodeToolOptions{
+						Input: tr("SMD code"), Value: tr("Resistance"),
+						Three: tr("3 digit"), Four: tr("4 digit"), RMark: tr("R marking"),
+						Copy: tr("Copy"),
+						Bad:  tr("not a code (472, 4R7, 000)"),
+						Hint: tr("Two figures plus a multiplier: 472 is 47 with two zeros after it, and 000 is a jumper."),
+					})
+				},
+			},
+			// E6、E12、E24 三颗钮的脸与限流那件同样不过钩子：那是标准号，两桌写的是同一串。
+			// 图标取 rows-3：那一排是买得到的档位表，取的是最近的一行；list-ordered 说的是
+			// BCD 那两个数位一组，merge 说的是并起来，都不能再借一次。
+			{
+				ID: "e-series", Name: tr("E series stock value"),
+				Description: tr("Round the resistance you need to the closest one a series actually sells."),
+				Icon:        "rows-3",
+				Keywords:    []string{"e series", "e6", "e12", "e24", "preferred number", "stock", "round", "deviation"},
+				Build: func() {
+					tmaitools.ESeriesTool(tr("E series stock value"), &parts.esOhm, &parts.esSeries, tmaitools.ESeriesToolOptions{
+						Input: tr("Needed"), Series: tr("Series"),
+						Standard: tr("Standard"), Below: tr("One step below"),
+						Above: tr("One step above"), Dev: tr("Deviation"),
+						Copy: tr("Copy"),
+						Bad:  tr("not a resistance (4.7k, 4k7, 10R)"),
+						Hint: tr("The ladder is what a reel comes on: the exact figure is usually the one you cannot order."),
+					})
 				},
 			},
 		},
