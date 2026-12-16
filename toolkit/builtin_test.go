@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 42 {
-		t.Errorf("Builtin has %d tools, want the forty-two panels it ships with", n)
+	if n < 47 {
+		t.Errorf("Builtin has %d tools, want the forty-seven panels it ships with", n)
 	}
 }
 
@@ -243,6 +243,33 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"h", "d", "mo", "y", "not a percentage from 0 to 100",
 		"Capacity is quoted fresh at a tenth of its rate; cold weather and a short run both take a cut first.",
 		"Average an active and a sleep current over their share of the day and read how long a cell lasts.",
+		// 协议与总线是新添的一节：功能码与异常码两件共用「读不出一个字节」那一句，词表里
+		// 不再钉第二遍；两张表里的规范名与成因由 TestBuiltinWordsEveryTableTerm 兜住，
+		// 这里各钉几句字段、报错与整句说明——少接一处就是那一格在中文界面上留英文。
+		"Protocols & buses", "Modbus function code", "Function code", "Common", "Data area",
+		"Per request", "Coils (0x)", "Holding registers (4x)", "%d read, %d written",
+		"the high bit is set, so this is the exception response of that code",
+		"no such function code in the standard",
+		"65 to 72 and 100 to 110 belong to the manufacturer: the device's own manual outranks this table.",
+		"Read a function byte as its name, its data area and how many objects one request carries.",
+		"Modbus exception code", "Failed function code", "Exception code", "Reply bytes",
+		"Typical cause", "an ACK comes back as the request itself, same code and same data",
+		"these two come from the gateway, not from the slave behind it",
+		"no such exception code in the standard",
+		"Read a failed code and an exception byte as the reply frame and what usually causes it.",
+		"Modbus ASCII LRC", "Payload bytes", "Frame to check", "Bytes with LRC", "ASCII line",
+		"Computed LRC", "LRC in the frame", "%02X computed, %02X in the frame",
+		"the ASCII driver ends the line with CR and LF",
+		"a frame needs at least an address and an LRC",
+		"Compute the LRC of a payload, or check the one an ASCII frame already carries.",
+		"MQTT topic filter", "Topic", "Filter", "Levels", "+ has to fill a whole level",
+		"# has to be the last level", "the filter matches that topic",
+		"topics starting with $ are reserved; use $SYS/ for broker stats",
+		"Split a topic into levels and check whether a subscription filter would match it.",
+		"OPC UA node id", "Node id", "Namespace", "Identifier", "Server index",
+		"nsu= gives a URI, not an index; the server's namespace array holds the number",
+		"not a node id (ns=2;i=42)",
+		"Split a node id into its form, its namespace and the identifier to copy back.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)
@@ -258,4 +285,24 @@ func TestBuiltinKeepsEnglishOnEmpty(t *testing.T) {
 		t.Errorf("an empty answer replaced the name: %q", groups[0].Name)
 	}
 	ui.Render(func() { groups[0].Sections[0].Tools[0].Build() }, 420, 620, 1)
+}
+
+// TestBuiltinWordsEveryTableTerm 钉两张表里的每一句都过了钩子。表住在 tmaitools 那边、
+// 词表这边是三十来句写死的字面量（宿主的翻译目录只认字面量，遍历表的调用它看不见），
+// 两边漂了不会崩，只会让中文界面夹出一句英文——没人会为此回去改词表，所以由测试来追。
+func TestBuiltinWordsEveryTableTerm(t *testing.T) {
+	terms := mbTerms(func(text string) string { return text })
+	for _, row := range tmaitools.ModbusFunctions() {
+		if _, ok := terms[row.Name]; !ok {
+			t.Errorf("function code %02d is named %q, which the word map never asks about", row.Code, row.Name)
+		}
+	}
+	for _, row := range tmaitools.ModbusExceptions() {
+		if _, ok := terms[row.Name]; !ok {
+			t.Errorf("exception %02d is named %q, which the word map never asks about", row.Code, row.Name)
+		}
+		if _, ok := terms[row.Cause]; !ok {
+			t.Errorf("exception %02d says %q, which the word map never asks about", row.Code, row.Cause)
+		}
+	}
 }
