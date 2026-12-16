@@ -77,6 +77,14 @@ func TestBreathePhases(t *testing.T) {
 	if running || !exact(tt, "Ready when you are") || tt.FrameRequested() {
 		t.Errorf("stopped: %q", tt.Texts())
 	}
+	// 宿主从别处拨到运行（计时器到点、状态从存档里恢复）：文案与那颗按钮得自己开始呼吸。
+	// 桥只挂 ui.Watch 那一头的写回时，信号听不见这次改动，画面停在装配那一刻。
+	running = true
+	settles(t, tt)
+	tt.Frame()
+	if !exact(tt, "Breathe in") || !exact(tt, "Stop") {
+		t.Errorf("宿主写 running=true 后: %q", tt.Texts())
+	}
 	panics(t, "1 to 60 s", func() { r := false; Breathe(&r, BreatheOptions{Hold: 500 * time.Millisecond}) })
 }
 
@@ -93,6 +101,13 @@ func TestMoodPicks(t *testing.T) {
 	cues(t, before, sound.Select)
 	if mood != 3 || changed != 1 {
 		t.Errorf("mood %d changed %d", mood, changed)
+	}
+	// 宿主从别处换一格（从存档恢复、别处也改着同一个状态）：那颗选项得自己亮过来。
+	mood = 1
+	settles(t, tt)
+	tt.Frame()
+	if !tt.Checked("Low") || tt.Checked("Good") {
+		t.Errorf("宿主写 mood=1 后: Low=%v Good=%v", tt.Checked("Low"), tt.Checked("Good"))
 	}
 	panics(t, "mood of -1 to 4", func() { m := 5; Mood(nil, &m, MoodOptions{}) })
 }
@@ -212,6 +227,13 @@ func TestBodyMapPicks(t *testing.T) {
 	r, l := rectOf(t, tt, "Right arm"), rectOf(t, tt, "Left arm")
 	if r.X >= l.X {
 		t.Error("the right arm should sit on the viewer's left")
+	}
+	// 宿主从别处换一块区域：芯片与那颗 radio 都得跟着挪，不能停在点过的那一块。
+	region = 1
+	settles(t, tt)
+	tt.Frame()
+	if !tt.Checked("Chest") || tt.Checked("Left arm") {
+		t.Errorf("宿主写 region=1 后: Chest=%v Left arm=%v", tt.Checked("Chest"), tt.Checked("Left arm"))
 	}
 	panics(t, "region of -1 to 6", func() { r := 7; BodyMap(&r, BodyMapOptions{}) })
 }

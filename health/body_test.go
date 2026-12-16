@@ -94,8 +94,8 @@ func TestWaterGlasses(t *testing.T) {
 	if glasses != 7 || changed != 3 || !exact(tt, "1,750 of 2,000 ml") {
 		t.Errorf("glasses %d changed %d: %q", glasses, changed, tt.Texts())
 	}
-	// 上限得由点满来验：ptrInt 只把信号抄给宿主，直接写 glasses 到不了按钮的夹取。点到 12
-	// 之后加号进 Disabled，再点会返回错误，那一下只用来确认杯数不再往上走。
+	// 上限得由点满来验：夹取写在按钮自己的 set 里，直接从宿主改数字绕得过它，验不出这个上限。
+	// 点到 12 之后加号进 Disabled，再点会返回错误，那一下只用来确认杯数不再往上走。
 	for range 5 {
 		click(t, tt, "Add a glass")
 	}
@@ -103,6 +103,18 @@ func TestWaterGlasses(t *testing.T) {
 	tt.Frame()
 	if glasses != 12 {
 		t.Errorf("added past 12: %d", glasses)
+	}
+	// 宿主从别处把杯数改掉（同步来的记录、撤销回上一格）：水量文本与格子都得跟着挪。
+	// 桥只挂 ui.Watch 那一头的写回时，信号听不见这次改动，画面停在装配那一刻。
+	seen := changed
+	glasses = 3
+	settles(t, tt)
+	tt.Frame()
+	if !exact(tt, "750 of 2,000 ml") || !tt.Checked("Glass 3") || tt.Checked("Glass 4") {
+		t.Errorf("宿主写 glasses=3 后: %q glass3=%v glass4=%v", tt.Texts(), tt.Checked("Glass 3"), tt.Checked("Glass 4"))
+	}
+	if changed != seen {
+		t.Errorf("宿主写杯数不该算成用户改动: changed %d, 写之前 %d", changed, seen)
 	}
 	panics(t, "goal and glasses of 0 to 12", func() { g := 0; Water(&g, 13, WaterOptions{}) })
 }

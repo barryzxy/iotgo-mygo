@@ -37,38 +37,28 @@ func wireHover(e ui.Element) *ui.Signal[bool] {
 	return h
 }
 
-// ptrBool 把宿主的 *bool 镜像进信号，绑上去的控件因此一直跟着走。
+// ptrValue 把宿主的 *T 镜像成一根信号：控件绑的是信号，宿主的字段跟着它回写，
+// 所以点一下会重画视图，而不是停在装配时的样子。
 //
-// 组件内部一律读写信号：1.0 装配一轮，直接改 *bool 既不会让界面重画，也不会让
-// 「跑完了没」这类判断跟着变。信号是这些件唯一的事实来源，Watch 只负责把它抄回宿主。
-func ptrBool(ptr *bool) *ui.Signal[bool] {
+// 桥得是双向的：杯数从另一处记账同步过来、呼吸被计时器拨开、区域由表单恢复，这些都不会
+// 重装已经装配好的那一格，少了轮询那一头，水量文本、radio 与按钮字样就一直停在装配那一刻。
+// 轮询与写回本是一套固定搭配，在包里各抄一遍就会抄出不带轮询的那半——正是这里原先的病。
+// 桥收在 kit.MirrorPtr，与 overlay.hostValue 同一写法；本包只留下带包名的那句 panic。
+func ptrValue[T comparable](ptr *T, what string) *ui.Signal[T] {
 	if ptr == nil {
-		panic("health: nil bool state")
+		panic("health: nil " + what + " state")
 	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
-	return sig
+	return kit.MirrorPtr(ptr)
 }
 
-// ptrInt 把宿主的 *int 镜像进信号。
-func ptrInt(ptr *int) *ui.Signal[int] {
-	if ptr == nil {
-		panic("health: nil int state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
-	return sig
-}
+// ptrBool 是开关版的 ptrValue。
+func ptrBool(ptr *bool) *ui.Signal[bool] { return ptrValue(ptr, "bool") }
 
-// ptrFloat64 把宿主的 *float64 镜像进信号。
-func ptrFloat64(ptr *float64) *ui.Signal[float64] {
-	if ptr == nil {
-		panic("health: nil float64 state")
-	}
-	sig := ui.NewSignal(*ptr)
-	ui.Watch(sig.Get, func(v, _ float64) { *ptr = v })
-	return sig
-}
+// ptrInt 是序号与计数版的 ptrValue。
+func ptrInt(ptr *int) *ui.Signal[int] { return ptrValue(ptr, "int") }
+
+// ptrFloat64 是公里数、体重那类小数版的 ptrValue。
+func ptrFloat64(ptr *float64) *ui.Signal[float64] { return ptrValue(ptr, "float64") }
 
 // listGen drives ui.DynamicOn so mutable slices can rebuild rows.
 //
