@@ -18,6 +18,12 @@ type ScrollAreaOptions struct {
 	Pad s.Edges
 	// KeepBars leaves the scrollbar on screen.
 	KeepBars bool
+	// HideBars drops the scroll bars and, with them, their pointer target: the
+	// wheel, a trackpad swipe, ScrollTo and the keyboard still move the content.
+	// A bar's track is a dozen DIP thick and floats over the content it scrolls,
+	// so a strip shorter than that — a toolbar row — would lose the presses
+	// landing on its lower half to a drag it never meant to start.
+	HideBars bool
 	// State keeps the offset outside the frame, e.g. across routes. Build it with
 	// ui.NewScrollState: the zero value holds nil signals and panics when bound.
 	State *ui.ScrollState
@@ -67,6 +73,9 @@ func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 		}
 		if o.KeepBars {
 			view = view.KeepScrollbars(true)
+		}
+		if o.HideBars {
+			view = view.Scrollbars(false)
 		}
 		view.Children(func() {
 			if o.Pad.IsSet() {

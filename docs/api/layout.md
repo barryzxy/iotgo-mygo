@@ -286,7 +286,7 @@ Well is a sunken box; its content fades in.
 
 ### `type RailItem { Icon, Label string }`
 
-### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); Pad s.Edges (Pad insets the scrolled content inside the view. Prefer this over); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes. Build it with); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as) }`
+### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); Pad s.Edges (Pad insets the scrolled content inside the view. Prefer this over); KeepBars bool (KeepBars leaves the scrollbar on screen.); HideBars bool (HideBars drops the scroll bars and, with them, their pointer target: the); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes. Build it with); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as) }`
 
 ### `type ScrollBothOptions { Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes. Build it with) }`
 
