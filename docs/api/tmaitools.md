@@ -48,6 +48,10 @@ HexDumpTool 把一串十六进制摆成「偏移 | 字节 | 正文」那种老�
 
 IEEE754Tool 把一颗单精度浮点数摊成三十二位，点一格翻一格。
 
+### `LedTool(label string; supply *float64; forward *float64; current *float64; series *int; o LedToolOptions) ui.Element`
+
+LedTool 按供电、灯压与目标电流算限流电阻，并在所选的 E 档里取一颗买得到的标准值。
+
 ### `Page(section *string; tool *string; groups []Group; o PageOptions) ui.Element`
 
 Page 画一整页工具箱：左栏分节、中栏工具列表、右边面板区，最右是宿主自己的侧栏。
@@ -64,6 +68,10 @@ ProgTool 是一台按位宽算的程序员计算器。
 ### `RadixTool(label string; value *uint64; base *int; o RadixToolOptions) ui.Element`
 
 RadixTool 把一颗整数同时摆成十、十六、二、八四种写法。
+
+### `ResistorTool(label string; value *float64; rings *int; o ResistorToolOptions) ui.Element`
+
+ResistorTool 把一个阻值摆成一排色环，并给出容差与它摊成的区间。
 
 ### `URLTool(label string; text *string; mode *int; o URLToolOptions) ui.Element`
 
@@ -117,6 +125,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 
 ### `type IEEEClass { int }`
 
+### `type LedToolOptions { Supply, Forward, Current, Series, E6, E12, E24 string (Supply、Forward 与 Current 是三格输入的标题（单位写在这三个标题里，框里只放数字）。); Needed, Standard, Actual, Power string (Needed 是要买的那个阻值，Standard 是档位里取到的那颗，Actual 是装上之后的电流，); Copy, Bad, Low string (Copy 是每行末尾那颗钮的字。两句报错各指一处：Bad 是「这格读不出一个正数」，); Hint string (Hint 是那句「往上取，灯暗些但活得久」的交代，整句由宿主给，留空就不画。) }`
+
 ### `type PageOptions { Words PageWords (Words 是页面上的每一句话，留空的字段用英文默认。); LeftSize, ListSize, CenterSize *float32 (LeftSize 是分节栏宽，ListSize 是工具列表宽，CenterSize 是「列表加面板」); Right func() (Right 是宿主挂在最右的那一栏：本应用的侧栏、笔记、日志。给 nil 就没有第四栏，); RightOpen *bool (RightOpen 绑右栏的开合，默认合上：一进来就摆四栏，操作员先要找的是工具，); OnPick func(tool Tool, section Section) (OnPick 在选中的工具换件时调用，宿主拿它同步路由或记「最近使用」。) }`
 
 ### `type PageWords { Title string (Title 是左栏顶上的页名，留空就不占一行。); NavLabel string (NavLabel 给左栏整栏当无障碍名。); ListTitle string (ListTitle 是中栏列表的抬头。); Count string (Count 跟着列表条数，须含一个 %d。); SearchLabel, SearchPlaceholder string (SearchLabel 与 SearchPlaceholder 是搜索框自己的说法。); SearchSub string (SearchSub 是搜索态下替掉分节名的那一行副标。); SectionEmpty string (SectionEmpty 用于分节里一件工具都没有。); SearchEmpty string (SearchEmpty 用于一个命中都没有。); MainEmpty string (MainEmpty 用于选中的工具没有 Build，面板区空着。); ToggleSide string (ToggleSide 是右栏工具条那颗的无障碍名与 tooltip。) }`
@@ -124,6 +134,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type ProgToolOptions { Input, Width, Operation, Operand, ShiftBy string (Input 是主输入框的标题，Width 是位宽那一排的名字，Operation 是运算那一排的名字。); Hex, Decimal, Binary, Signed, Result, Pop string (Hex/Decimal/Binary/Signed 是四行常规读数，Result 是那一次运算的结果，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个数」。); Hint string (Hint 是那句「0x 十六进制、0b 二进制、负数按补码」的交代：整句由宿主给，留空就不画。) }`
 
 ### `type RadixToolOptions { Input, Choice string (Input 是那一格输入框的标题；Choice 是「按哪一进制读」那一排的名字。); Binary, Octal, Decimal, Hex string (Binary/Octal/Decimal/Hex 既当读数的标签，也当按钮组那四颗的脸。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这么写解不出来」。) }`
+
+### `type ResistorToolOptions { Input, Rings string (Input 是输入框的标题；Rings 两用——既是环数那一排的小标题，也是每道环无障碍名的开头。); Four, Five string (Four 与 Five 是两档环数钮的脸。); Value, Tolerance, Range string (Value 是阻值那行读数的标签，Tolerance 与 Range 分别是容差与它摊成的区间。); Copy, Bad, Small, Big string (Copy 是每行末尾那颗钮的字。报错分三处：Bad 是「这串读不出数」，); Hint string (Hint 是那句「字母站在小数点上，m 与 M 分毫兆」的交代，整句由宿主给，留空就不画。) }`
 
 ### `type Section { ID, Name string; Tools []Tool }`
 

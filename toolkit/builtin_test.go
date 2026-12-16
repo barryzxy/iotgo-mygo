@@ -36,8 +36,8 @@ func TestBuiltinDraws(t *testing.T) {
 		}
 	}
 	// 少一件多半是拼接时漏了一整个 Section：页面不会报错，只是那一档点不出东西。
-	if n < 20 {
-		t.Errorf("Builtin has %d tools, want the twenty panels it ships with", n)
+	if n < 22 {
+		t.Errorf("Builtin has %d tools, want the twenty-two panels it ships with", n)
 	}
 }
 
@@ -115,6 +115,18 @@ func TestBuiltinAsksHost(t *testing.T) {
 		"not a code (0–127, or 0x 0b 0o)", "one character only", "beyond ASCII (0–127)",
 		"The number box takes 27, 0x1B or U+001B; the character box takes one glyph.",
 		"Spread one code point into decimal, hex, its bits, glyph and abbreviation.",
+		// 最后两件同前：阻值那件的报错分三处（读不出、装不下、太大），限流那件分两处
+		// （读不出、供电不够），少接一处就有一句中文永远出不来。
+		"Circuits & parts", "Resistor colour codes", "Resistance", "Rings", "4 rings", "5 rings",
+		"Tolerance", "Range", "not a resistance (4.7k, 4k7, 10R)", "too small for these rings",
+		"too large for these rings",
+		"The letter stands where the point goes: 4k7 is 4.7 kΩ and 0m5 is half a milliohm.",
+		"Write a resistance as colour bands and read the range they allow.",
+		"LED dropping resistor", "Supply (V)", "LED drop (V)", "Target (mA)", "Series",
+		"Needed", "Standard", "Actual", "Power", "not a number above zero",
+		"supply is not above the LED drop",
+		"Rounds up to a value you can buy: a dimmer LED outlives an overdriven one.",
+		"Size the series resistor for an LED and round it to a stock E series value.",
 	} {
 		if !seen[want] {
 			t.Errorf("Builtin never asked the host to word %q", want)

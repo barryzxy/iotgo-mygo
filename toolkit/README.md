@@ -2,7 +2,7 @@
 
 一页工具箱的「开箱即用」那一层：`Builtin(Options{})` 返回一份摆好的目录，把它交给
 `tmaitools.Page` 就有左栏分节、中栏列表、右边面板。页面本身、目录数据结构、
-那十五件自摆的计算面板都在 [`tmaitools`](../tmaitools/README.md)，本包只剩拼合。
+那十七件自摆的计算面板都在 [`tmaitools`](../tmaitools/README.md)，本包只剩拼合。
 
 分层上属 tier 6，与 `shell` 同层、彼此不 import。它站在这儿的唯一理由是拼合：
 `tmaitools` 与 `code` 都在 tier 5，严格向下的分层里同层够不到同层，能把两边的
@@ -16,7 +16,7 @@
 | `Builtin` | 一份内置目录，返回 `[]tmaitools.Group`，可直接喂给 `tmaitools.Page` |
 | `Options` | 拼这份目录时要宿主交回来的几样：`T` 是译法钩子，另两样管 Unix 时间的日期排版 |
 
-`Builtin` 里那四节二十件：
+`Builtin` 里那五节二十二件：
 
 | 分节 | 工具 | 面板来自 |
 |---|---|---|
@@ -24,6 +24,7 @@
 | Encoding | Base64、URL 编解码、JSON 格式化、色值写法 | `code`（URL 与色值那两件是 `tmaitools`） |
 | Text & pattern | 正则测试、大小写互转、ASCII 表、中文大写金额 | `code`（后三件是 `tmaitools`） |
 | Digest & time | SHA-256、Unix 时间 | `code` |
+| Circuits & parts | 色环电阻、LED 限流电阻 | `tmaitools` |
 
 ## 用法
 
@@ -49,8 +50,9 @@ groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 ## 状态住在哪儿
 
 内置这几件的输入值住在包级的 `draft`（文本、Base64、JSON、哈希、帧字节、正则
-两框、大写金额、BCD、varint、地址与前缀、色值、ASCII 的码位与读法）与 `nums`
-（进制、掩码、字节序、位宽、单精度、程序员计算的那三样）里，整应用共用一份。
+两框、大写金额、BCD、varint、地址与前缀、色值、ASCII 的码位与读法）、`nums`
+（进制、掩码、字节序、位宽、单精度、程序员计算的那三样）与 `parts`（色环的阻值与环数、
+限流那三格电压电流）里，整应用共用一份。
 放在包级而不是页面里，是因为页面随宿主换页重装，人敲进去的半截文本与算到一半的数不该被抹掉；
 代价是同仓开两页工具箱会读到同一串字。
 
@@ -60,11 +62,13 @@ groups := append(toolkit.Builtin(toolkit.Options{T: i18n.T}), tmaitools.Group{
 ## 话说哪一种语言
 
 库没有自己的翻译器，但也不必让宿主逐字段补词：`Options.T` 会收到目录里每一句给人看的
-话——分组名、分节名、工具名与说明，以及二十件面板里的字段标题、按钮字、报错句。递一句
+话——分组名、分节名、工具名与说明，以及二十二件面板里的字段标题、按钮字、报错句。递一句
 `i18n.T` 进去，整扇工具箱就跟着语言走；换语言时重建那一页即可（与 `tmaitools.PageWords`
 同一条口径）。有意不过钩子的有几处：`Keywords` 只喂搜索，中英两边都该按英文别名搜得着；
 Base64、JSON、CRC、URL、IEEE 754、SHA-256、BCD、Varint、ASCII 这些专名两桌写的是同一串，没进钩子。
 色值那件里的 Hex、RGB、HSL、CSS、Alpha 五行读数标签同理留原文，只有面板名、输入框与那句报错过钩子。
+限流电阻那件的 E6、E12、E24 三颗钮也一样——那是标准号不是话；但 `Supply (V)`、`Target (mA)`
+是整句过的，单位挂在标题里，宿主想写「供电（V）」就在词条里连着括号一起换。
 
 中文大写金额那一件算出来的「壹佰贰拾叁元」是答案不是文案，所以它也不进钩子：换成英文界面，
 要抄进单据的还是那串字，面板上只有「Amount」「Digits」这两行标签跟着语言走。
