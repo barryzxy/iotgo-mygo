@@ -76,8 +76,14 @@ deb 家族额外挂上 `DEBIAN_FRONTEND=noninteractive`，免得 apt 在一个�
 
 `PackagesDir` 由宿主给（库不引 xdg 依赖，也不管应用把文件放哪儿），本包只在那个数不存在
 时按 0755 建目录、按系统默认权限（umask 022 下 0644）写包。注意 Ubuntu 默认把家目录设成
-0750，`apt install ./xxx.deb` 因此仍会补一句 `_apt` 读不到文件、已提权下载的通知
-（`N:`，不是错误）——那是家目录的权限，与本包无关。
+0750，直接 `apt install ./xxx.deb` 会补一句 `_apt` 读不到文件、已提权下载的通知
+（`N:`，不是错误）。货架自己调 apt/apt-get 时带 `-o APT::Sandbox::User=root`，把这次回退写明，
+那句通知就不再出现；`InstallError` 给人粘贴的命令也带着这个选项。
+
+另一句 `GDBus.Error:...packagekit.service is masked` 来自系统的
+`/etc/apt/apt.conf.d/20packagekit` 钩子（带 `|| true`，不影响安装结果），库不去清空
+`DPkg::Post-Invoke`——那会连带清掉别的包注册的钩子。货架无终端启动 apt 时输出本就丢弃，看不到它；
+在终端手敲 apt 想去掉，需要在那台机器上 `sudo systemctl unmask packagekit`。
 
 `CacheDir` 可选，给了才会把读过的一页留到下次（`shelf-cache.json`，换服务地址即作废，同一
 天才算数），让下次开窗先有脸。`Logf` 只用来记失败的取数与装包，库自己不写日志文件。

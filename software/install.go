@@ -51,9 +51,16 @@ type linuxInstaller struct {
 // resolve dependencies, so they answer a machine that has no front end, not one that
 // does. Arch's pacman is left out entirely - a PKGBUILD on this shelf is not a package
 // pacman can install (see familyIDs), so offering it would be promising a run that fails.
+//
+// apt and apt-get are told to read the file as root. A landed package sits under the
+// user's home, which Ubuntu creates 0750, and apt's download sandbox user _apt cannot
+// open it there: apt then falls back to root anyway and prints a "N: ... unsandboxed as
+// root" notice that reads like a failure to whoever sees it. Naming root as the sandbox
+// user is that same fallback written down, without the notice. It only concerns the
+// local file - the manager already runs as root to install it.
 var linuxInstallers = []linuxInstaller{
-	{familyDeb, "apt", []string{"install", "--yes", "%s"}},
-	{familyDeb, "apt-get", []string{"install", "--yes", "%s"}},
+	{familyDeb, "apt", []string{"-o", "APT::Sandbox::User=root", "install", "--yes", "%s"}},
+	{familyDeb, "apt-get", []string{"-o", "APT::Sandbox::User=root", "install", "--yes", "%s"}},
 	{familyDeb, "dpkg", []string{"-i", "%s"}},
 	{familyRpm, "dnf", []string{"install", "--assumeyes", "%s"}},
 	{familyRpm, "yum", []string{"install", "--assumeyes", "%s"}},

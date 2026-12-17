@@ -31,7 +31,7 @@ func hasProgs(have ...string) func(string) (string, error) {
 // a machine has both, and that the low-level tool is still used when it is all there is -
 // a container has dpkg but no apt.
 func TestInstallArgvPicksWhatIsInstalled(t *testing.T) {
-	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt", "dpkg", "pkexec"), false, false), " "); got != "pkexec apt install --yes /tmp/a.deb" {
+	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt", "dpkg", "pkexec"), false, false), " "); got != "pkexec apt -o APT::Sandbox::User=root install --yes /tmp/a.deb" {
 		t.Errorf("argv = %q, want apt rather than dpkg when both are on the machine", got)
 	}
 	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("dpkg", "sudo"), false, true), " "); got != "sudo dpkg -i /tmp/a.deb" {
@@ -58,10 +58,10 @@ func TestInstallArgvNeedsAWayToBecomeRoot(t *testing.T) {
 	if got := installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt", "sudo"), false, false); got != nil {
 		t.Errorf("argv = %v, want none when the only helper has no terminal to prompt on", got)
 	}
-	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt", "sudo"), false, true), " "); got != "sudo apt install --yes /tmp/a.deb" {
+	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt", "sudo"), false, true), " "); got != "sudo apt -o APT::Sandbox::User=root install --yes /tmp/a.deb" {
 		t.Errorf("argv = %q, want sudo used when a terminal can answer it", got)
 	}
-	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt"), true, false), " "); got != "apt install --yes /tmp/a.deb" {
+	if got := strings.Join(installArgv("linux", familyDeb, "/tmp/a.deb", hasProgs("apt"), true, false), " "); got != "apt -o APT::Sandbox::User=root install --yes /tmp/a.deb" {
 		t.Errorf("argv = %q, want a root process to run the manager directly", got)
 	}
 }
@@ -83,9 +83,10 @@ func TestInstallArgvIgnoresWhatIsNotALinuxPackage(t *testing.T) {
 
 // TestInstallHintQuotesThePath: the hint is meant to be pasted, so a folder with a space in
 // it has to survive the paste, and a family with no manager must not be given one that is
-// not installed.
+// not installed. The pasted apt line keeps the sandbox option too: without it a package in
+// a 0750 home prints apt's "unsandboxed as root" notice, which is the line that was reported.
 func TestInstallHintQuotesThePath(t *testing.T) {
-	if got := installHint("linux", familyDeb, "/home/me/My Packages/a.deb"); got != "sudo apt install --yes '/home/me/My Packages/a.deb'" {
+	if got := installHint("linux", familyDeb, "/home/me/My Packages/a.deb"); got != "sudo apt -o APT::Sandbox::User=root install --yes '/home/me/My Packages/a.deb'" {
 		t.Errorf("hint = %q, want the path quoted after a manager this family has", got)
 	}
 	if got := installHint("linux", familyRpm, "/tmp/a.rpm"); !strings.HasPrefix(got, "sudo dnf ") {
