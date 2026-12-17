@@ -218,6 +218,22 @@ func TestConflict(t *testing.T) {
 	cues(t, before, sound.Select)
 }
 
+// 点另一种处理办法后，按钮排的选中态跟着挪过去；把 sel.Set 摘回 root.SetChanged()，这条正好红。
+func TestConflictFollowsClick(t *testing.T) {
+	choice := KeepMine
+	mine, theirs := sampleFiles()[0], sampleFiles()[1]
+	tt := ui.NewTester(padded(func() { Conflict("Conflict", mine, theirs, &choice, ConflictOptions{}) }), 500, 300)
+	settles(t, tt)
+	if !tt.Checked("Keep mine") {
+		t.Fatalf("装配轮没把当前办法标成选中")
+	}
+	click(t, tt, "Keep theirs")
+	settles(t, tt)
+	if choice != KeepTheirs || !tt.Checked("Keep theirs") || tt.Checked("Keep mine") {
+		t.Errorf("点了 Keep theirs 之后: choice=%v theirs=%v mine=%v", choice, tt.Checked("Keep theirs"), tt.Checked("Keep mine"))
+	}
+}
+
 func TestSelectBar(t *testing.T) {
 	action := SelectNone
 	tt := ui.NewTester(padded(func() { SelectBar(3, &action, SelectBarOptions{}) }), 500, 180)
@@ -279,6 +295,24 @@ func TestFileTypeFilter(t *testing.T) {
 		t.Errorf("selected %d", selected)
 	}
 	cues(t, before, sound.Toggle)
+}
+
+// 点一颗 chip 亮起、再点同一颗取消；把 sel.Set 摘回 root.SetChanged()，第二下就取消不掉，这条正好红。
+func TestFileTypeFilterTogglesOff(t *testing.T) {
+	selected := -1
+	types := []TypeCount{{Kind: "Text", Sample: "a.txt", Count: 2}, {Kind: "Go", Sample: "a.go", Count: 1}}
+	tt := ui.NewTester(padded(func() { FileTypeFilter("Types", types, &selected) }), 500, 180)
+	settles(t, tt)
+	click(t, tt, "Go 1")
+	settles(t, tt)
+	if selected != 1 || !tt.Checked("Go 1") {
+		t.Fatalf("点了 Go 之后: selected=%d checked=%v", selected, tt.Checked("Go 1"))
+	}
+	click(t, tt, "Go 1")
+	settles(t, tt)
+	if selected != -1 || tt.Checked("Go 1") {
+		t.Errorf("再点 Go 之后: selected=%d checked=%v", selected, tt.Checked("Go 1"))
+	}
 }
 
 func TestThumbsCopy(t *testing.T) {

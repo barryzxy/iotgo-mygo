@@ -252,7 +252,7 @@
   仍是旧日期，宿主把区间收成一天 chip 不转单数，按下 Compare 图标不换、无障碍树也不报选中。
   三只指针各经 `kit.MirrorPtr` 接成信号（点击写镜像，值顺着 `Watch` 落回指针），跨度与步长
   改为随信号现算（原先是装配期定死的 `span` / `step` 常量），Compare 的图标改用
-  `ui.Icon(func() *ui.SVG{…})` 绑定，两个名字仍先过 `icon.Must`，缺图照样当场 panic。对外签名不变。
+  `ui.Icon(func() *ui.SVG{…})` 绑定，两个名字仍先过 `icon.Must`，缺图照样当场 panic。对外签名不变。同病的还有 `dashboard.Revenue` 的档位、`files.Conflict` 的三选一、`files.FileTypeFilter` 的类型 chip 与 `game.LevelPick` 的关卡格：点击写完宿主指针后调 `root.SetChanged()`，可内核的 `SetChanged` 只跑该元素登记的 `OnChange`、不重建子树，`Checked` 与亮色补间便一直停在装配那一眼（`FileTypeFilter` 再点同一颗也取消不掉）；现在选中态各进一只信号，依赖它的那一节包进 `ui.DynamicOn` 重画，`LevelPick` 点击时按关卡名重找位子，按下后关卡被重排也不会选错格。对外签名不变。
 - **`overlay` 仅剩的两笔巡检报告改成了本该的写法**：`NotificationPanel` 行首小红点的底色原先包在
   `AnimateColorTo` 里，可 `n.Unread` 是随 `groups` 传进来的快照、根本没有要跟的信号，补间只会把它
   记成「跑过一轮就再不跑」的效应；`WhatsNew` 取正文页码由 `at.Get()` 改成 `at.Peek()`——跟上翻页的

@@ -129,6 +129,22 @@ func TestLevelPickPicks(t *testing.T) {
 	})
 }
 
+// 点另一格关卡后选中态跟过去、旧格熄掉；把 sel.Set 摘回 root.SetChanged()，这条正好红。
+func TestLevelPickFollowsClick(t *testing.T) {
+	levels := []Level{{Name: "1-1", Stars: 3}, {Name: "1-2", Stars: 1}}
+	picked := 0
+	tt := ui.NewTester(padded(func() { LevelPick(levels, &picked, LevelPickOptions{}) }), 420, 300)
+	settles(t, tt)
+	if !tt.Checked("Level 1-1") {
+		t.Fatalf("装配轮没把当前关卡标成选中")
+	}
+	click(t, tt, "Level 1-2")
+	settles(t, tt)
+	if picked != 1 || !tt.Checked("Level 1-2") || tt.Checked("Level 1-1") {
+		t.Errorf("点了 1-2 之后: picked=%d new=%v old=%v", picked, tt.Checked("Level 1-2"), tt.Checked("Level 1-1"))
+	}
+}
+
 func TestCharacterCard(t *testing.T) {
 	h := Hero{Name: "Priya Nair", Class: "Ember mage", Level: 14, HP: 84, MaxHP: 120, MP: 62, MaxMP: 90,
 		Stats: []Stat{{Name: "Intellect", Value: 22}}}

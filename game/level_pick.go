@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -49,6 +50,9 @@ func LevelPick(levels []Level, picked *int, o LevelPickOptions) ui.Element {
 		o.Columns = 4
 	}
 	t := ui.Untrack(c.Theme)
+	// 关卡格的亮态读这只信号：SetChanged 只触发 OnChange、不重建子树，
+	// 装配轮算出的 on 会一直僵在初值，点了别的关卡也还亮着旧的那格。
+	sel := ui.NewSignal(*picked)
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		kit.CardHead("map", o.Title, func() {
@@ -57,41 +61,45 @@ func LevelPick(levels []Level, picked *int, o LevelPickOptions) ui.Element {
 				kit.Muted(fmt.Sprintf(o.Total, total, 3*len(levels))).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		grid := ui.Box().Style(s.Columns(s.Repeat(o.Columns, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)))
-		grid.Children(func() {
-			for i, l := range levels {
-				on := *picked == i
-				label := fmt.Sprintf(o.Label, l.Name)
-				if l.Locked {
-					label = fmt.Sprintf(o.Locked, l.Name)
-				}
-				b := kit.Press(ui.ButtonBase().Label(label).Style(s.AspectRatio(1), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius*1.2)).
-					Disabled(l.Locked).Checked(on)).Key(l.Name)
-				bHot := kit.
-					Hover(b)
-
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return s.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(bHot.Get())).
-						Mix(s.Palette.Accent.Alpha(0.12), unit(on))
-				}, ui.Snappy).Get))
-				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-				kit.Stagger(grid, b, i).Children(func() {
+		ui.DynamicOn(sel.Get, func(cur int) {
+			grid := ui.Box().Style(s.Columns(s.Repeat(o.Columns, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)))
+			grid.Children(func() {
+				for i, l := range levels {
+					on := cur == i
+					label := fmt.Sprintf(o.Label, l.Name)
 					if l.Locked {
-						glyph("lock", 18).Style(s.TextColor(s.Palette.TextMuted))
-						return
+						label = fmt.Sprintf(o.Locked, l.Name)
 					}
-					ui.Text(l.Name).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(on))), s.MaxWidth(t.Space(16)), s.SingleLine(true))
-					stars(l.Stars, t.Space(2.5), s.Palette.Warning)
-				})
-				b.OnClick(func() {
-					if !on && !l.Locked {
-						*picked = i
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("LevelPick", "picked", "index", i)
-					}
-				})
-			}
+					b := kit.Press(ui.ButtonBase().Label(label).Style(s.AspectRatio(1), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius*1.2)).
+						Disabled(l.Locked).Checked(on)).Key(l.Name)
+					bHot := kit.
+						Hover(b)
+
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return s.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(bHot.Get())).
+							Mix(s.Palette.Accent.Alpha(0.12), unit(on))
+					}, ui.Snappy).Get))
+					b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+					kit.Stagger(grid, b, i).Children(func() {
+						if l.Locked {
+							glyph("lock", 18).Style(s.TextColor(s.Palette.TextMuted))
+							return
+						}
+						ui.Text(l.Name).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(on))), s.MaxWidth(t.Space(16)), s.SingleLine(true))
+						stars(l.Stars, t.Space(2.5), s.Palette.Warning)
+					})
+					b.OnClick(func() {
+						// 按关卡名（不是建格时的下标）找现在的位子：按下之后关卡可能被重排过。
+						at := slices.IndexFunc(levels, func(x Level) bool { return x.Name == l.Name })
+						if at >= 0 && at != sel.Peek() && !levels[at].Locked {
+							*picked = at
+							sel.Set(at)
+							sound.Play(sound.Select)
+							kit.Log("LevelPick", "picked", "index", at)
+						}
+					})
+				}
+			})
 		})
 	})
 	return root
