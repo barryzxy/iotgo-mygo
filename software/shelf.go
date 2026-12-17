@@ -92,12 +92,16 @@ type Options struct {
 	Logf func(format string, args ...any)
 
 	// Launch hands a landed package to the operating system, which is what runs
-	// an installer; Reveal shows a path in the file manager. Both go to the shell
-	// rather than to exec because the shell is what knows that an .exe, a .deb and
-	// a .pkg each mean something different, and because an installer that wants to
-	// elevate asks the desktop and not this process. Left nil they are filled with
-	// the shell calls in New; a host passes its own when it wants to press Install
-	// in a test without a setup program starting on the machine it runs on.
+	// an installer; Reveal shows a path in the file manager. Reveal goes to the
+	// shell because the shell is what knows where this machine keeps its files.
+	// Launch does not: on Linux the shell only knows what program was registered
+	// for the extension, and a desktop without one answers about a missing
+	// application instead of installing the file, so the default names the
+	// package manager itself (see InstallPackage). On the other two systems the
+	// shell is right, and an installer that wants to elevate asks the desktop and
+	// not this process. Left nil they are filled in New; a host passes its own
+	// when it wants to press Install in a test without a setup program starting
+	// on the machine it runs on.
 	Launch func(path string) error
 	Reveal func(path string)
 }
@@ -168,6 +172,12 @@ type Shelf struct {
 	// allFilter.
 	app, target string
 
+	// targetIsDefault says the platform filter is still the shelf's own opening choice
+	// rather than one the operator made. It is what lets a machine the service
+	// publishes nothing for open onto the whole shelf instead of onto an empty page,
+	// while a platform somebody picked by hand is never quietly taken away from them.
+	targetIsDefault bool
+
 	// notes remembers which release notes were opened; files, which packages this
 	// run landed. Both are memory only, for the reasons given at their methods.
 	notes map[uint]bool
@@ -192,19 +202,27 @@ func New(o Options) *Shelf {
 		panic("software: New needs Options.PackagesDir to write packages into")
 	}
 	if o.Launch == nil {
-		o.Launch = func(path string) error { return mygo.Shell.OpenPath(path) }
+		o.Launch = InstallPackage
 	}
 	if o.Reveal == nil {
 		o.Reveal = func(path string) { mygo.Shell.ShowItemInFolder(path) }
 	}
 	sw := &Shelf{
-		o:      o,
-		w:      o.Words.withDefaults(),
-		rev:    ui.NewSignal(0),
-		open:   ui.NewSignal(false),
-		app:    allFilter,
-		target: allFilter,
-		aside:  asideDefault,
+		o:    o,
+		w:    o.Words.withDefaults(),
+		rev:  ui.NewSignal(0),
+		open: ui.NewSignal(false),
+		app:  allFilter,
+		// The window opens narrowed to the platform standing in front of it. A shelf
+		// that listed every platform alike asks the operator to recognise "darwin-arm64"
+		// as not-their-machine before they can see the software they can install, and the
+		// releases for other systems were never the answer to the question they came with.
+		// The drop-down still offers the no-filter choice and every other platform, and a
+		// machine the service ships nothing for is widened back out by the read - see
+		// Reload.
+		target:          LocalTarget(),
+		targetIsDefault: true,
+		aside:           asideDefault,
 		// The two scroll states are made with NewScrollState rather than taken as
 		// zero values: a ScrollState carries reactive signals inside it, and a bare
 		// &ui.ScrollState{} panics the first time a view tracks it.
@@ -250,6 +268,11 @@ func (sw *Shelf) Reload(withApps bool) {
 		return
 	}
 	appCode, target := filterCode(sw.app), filterCode(sw.target)
+	// wasDefault and known are read along with the filters for the same reason: they
+	// decide whether this read may widen them, and all three belong to the main thread.
+	// The list is taken as a snapshot, which is safe to read here because a new answer
+	// replaces the slice rather than writing into the one already handed out.
+	wasDefault, known := sw.targetIsDefault, sw.apps
 	sw.set(func() { sw.loading, sw.err, sw.msg = true, "", "" })
 
 	cloud := sw.o.Cloud
@@ -280,6 +303,27 @@ func (sw *Shelf) Reload(withApps bool) {
 			if len(apps) > 0 {
 				sw.set(func() { sw.apps, sw.siteTotal = apps, site })
 			}
+		}
+		// The platform the window opened on is this machine, and nobody chose it. Where the
+		// service publishes nothing for that machine the page would open onto an empty
+		// shelf and be blamed on the network, so the default gives way to the whole stream
+		// before the first round is asked for - one comparison against the list the filter
+		// would have offered. That list is the one this read just brought back, or the one
+		// the column is already showing when the read had no reason to ask again, which is
+		// how pressing an application name is checked too. A platform somebody picked by
+		// hand is left alone: an empty answer to a question they asked is the answer, and
+		// targets() keeps it offered so they can see what they asked for.
+		published := apps
+		if len(published) == 0 {
+			published = known
+		}
+		if target != "" && wasDefault && len(published) > 0 && !contains(TargetsFor(published, appCode), target) {
+			target = ""
+			sw.set(func() { sw.target, sw.targetIsDefault = allFilter, false })
+			// The memory holds the whole stream, which is what the page is now asking for,
+			// so it gets looked at again: recall keeps the file it already read, and
+			// restore fills only what is still missing.
+			sw.restore(appCode, target, withApps)
 		}
 		// The stream is read to its end rather than one page at a time, because
 		// the page has no pager to turn. Each round asks for the next hundred
@@ -324,9 +368,12 @@ func (sw *Shelf) Reload(withApps bool) {
 		// The file goes in before the page settles, so the read's last act is the post
 		// that clears its spinner: a host whose window closes the moment the stream
 		// lands cannot leave a goroutine still writing into its data folder, and
-		// whoever waited for that post knows the memory is already on disk.
-		if err == nil && !partial && appCode == "" && target == "" {
-			sw.remember(at, apps, site, all, total)
+		// whoever waited for that post knows the memory is already on disk. It is kept
+		// for a shelf with no application picked, under whichever platform the read
+		// actually ran on - the file says whose stream it holds, which is what lets a
+		// window that opens narrowed to this machine open onto an answer. See cache.go.
+		if err == nil && !partial && appCode == "" {
+			sw.remember(at, target, apps, site, all, total)
 		}
 		sw.set(func() {
 			sw.loading = false
@@ -362,23 +409,29 @@ func (sw *Shelf) Loading() bool { return sw.loading }
 // the shelf's own - treat it as read-only.
 func (sw *Shelf) Releases() []Release { return sw.releases }
 
-// PickApp narrows the shelf to one application, which is what pressing a name in
-// the left column does. The platform filter is reset rather than kept: an
-// application may not ship for the platform that was selected, and a page that
-// answers with nothing while the filter reads a plausible word is the kind of
-// empty that gets blamed on the network.
+// PickApp narrows the shelf to one application, which is what pressing a name in the
+// left column does. The platform filter goes back to the shelf's own opening choice -
+// this machine - rather than keeping whatever was selected: an application may not ship
+// for the platform that was showing, and a page that answers with nothing while the
+// filter reads a plausible word is the kind of empty that gets blamed on the network.
+// Reload then widens that default to every platform when the picked application has
+// nothing for this machine, so pressing a name never costs the shelf.
 func (sw *Shelf) PickApp(name string) {
 	if sw.app == name {
 		return
 	}
 	sw.app = name
-	sw.target = allFilter
+	sw.target, sw.targetIsDefault = LocalTarget(), true
 	sw.Reload(false)
 }
 
 // PickTarget narrows the stream to one platform. The picker calls it after it has
-// written the new value into sw.target.
-func (sw *Shelf) PickTarget() { sw.Reload(false) }
+// written the new value into sw.target. Pressing it is a choice, which is why the read
+// stops treating the filter as the shelf's own default - see targetIsDefault.
+func (sw *Shelf) PickTarget() {
+	sw.targetIsDefault = false
+	sw.Reload(false)
+}
 
 // ToggleNotes folds or opens one release's notes. The choice is kept by release id
 // rather than by version string because a stream can carry the same version twice

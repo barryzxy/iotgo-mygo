@@ -157,14 +157,17 @@ func readCache(t *testing.T, dir string) (shelfCache, bool) {
 }
 
 // twoReleases is a stream the service says it has in full, so a read that lands it is
-// whole and a page that shows it has nothing to warn about.
-const twoReleases = `{"items":[` +
-	`{"id":1,"app":"a","target":"windows-amd64","version":"1.1","files":[{"id":11,"kind":"installer","name":"a-1.1.exe","size":10}]},` +
-	`{"id":2,"app":"a","target":"windows-amd64","version":"1.0","files":[{"id":12,"kind":"installer","name":"a-1.0.exe","size":9}]}` +
-	`],"total":2,"page":1,"pageSize":100}`
+// whole and a page that shows it has nothing to warn about. The cards carry the platform
+// the test is running on because the window opens narrowed to it: a fixture naming
+// another would have the read widen the filter halfway through, and the tests counting a
+// read's posts would be counting a step that only happens on some machines.
+var twoReleases = fmt.Sprintf(`{"items":[`+
+	`{"id":1,"app":"a","target":"%s","version":"1.1","files":[{"id":11,"kind":"installer","name":"a-1.1.exe","size":10}]},`+
+	`{"id":2,"app":"a","target":"%s","version":"1.0","files":[{"id":12,"kind":"installer","name":"a-1.0.exe","size":9}]}`+
+	`],"total":2,"page":1,"pageSize":100}`, LocalTarget(), LocalTarget())
 
-// oneApp is the application list that came back with it.
-const oneApp = `{"apps":[{"app":"a","targets":["windows-amd64"],"downloadTotal":7}],"downloadTotal":7}`
+// oneApp is the application list that came back with it, shipping this machine.
+var oneApp = fmt.Sprintf(`{"apps":[{"app":"a","targets":["%s"],"downloadTotal":7}],"downloadTotal":7}`, LocalTarget())
 
 // noApps and noCatalog are a service answering cleanly that it has nothing. Tests that
 // count a read's posts want one that lands rather than one that holds, since a remembered
@@ -181,10 +184,13 @@ func TestReloadOpensWithTheRememberedShelf(t *testing.T) {
 	dir := t.TempDir()
 	when := time.Now().Add(-3 * time.Hour).Truncate(time.Second)
 	putCache(t, dir, shelfCache{
-		Service: "https://u.test", ReadAt: when,
-		Apps: []App{{Name: "a", Targets: []string{"windows-amd64"}, DownloadTotal: 7}}, SiteTotal: 7,
-		Releases: []Release{{ID: 9, App: "a", Version: "0.9"}, {ID: 8, App: "a", Version: "0.8"}},
-		Total:    5, Partial: true,
+		Service: "https://u.test", ReadAt: when, Target: LocalTarget(),
+		Apps: []App{{Name: "a", Targets: []string{LocalTarget()}, DownloadTotal: 7}}, SiteTotal: 7,
+		Releases: []Release{
+			{ID: 9, App: "a", Target: LocalTarget(), Version: "0.9"},
+			{ID: 8, App: "a", Target: LocalTarget(), Version: "0.8"},
+		},
+		Total: 5, Partial: true,
 	})
 	hold := newHeld(oneApp, twoReleases)
 	defer hold.letGo()
@@ -243,13 +249,13 @@ func TestCacheFromAnotherServiceIsNotShown(t *testing.T) {
 	settled(t, posted, 2)
 }
 
-// A cached stream is the unfiltered shelf, so a page already narrowed by a filter was
-// never answered by it and must not be filled with those releases.
+// A remembered stream says which shelf it holds, so a page narrowed to one application -
+// which the memory never answers for - must not be filled from it.
 func TestFiltersDoNotWearTheCachedStream(t *testing.T) {
 	dir := t.TempDir()
 	putCache(t, dir, shelfCache{
-		Service: "https://u.test", ReadAt: time.Now(),
-		Releases: []Release{{ID: 9, App: "a", Version: "0.9"}}, Total: 1,
+		Service: "https://u.test", ReadAt: time.Now(), Target: LocalTarget(),
+		Releases: []Release{{ID: 9, App: "a", Target: LocalTarget(), Version: "0.9"}}, Total: 1,
 	})
 	hold := newHeld(noApps, noCatalog)
 	defer hold.letGo()
@@ -267,6 +273,84 @@ func TestFiltersDoNotWearTheCachedStream(t *testing.T) {
 	if again, ok := readCache(t, dir); !ok || len(again.Releases) != 1 || again.Releases[0].ID != 9 {
 		t.Errorf("带筛选的一趟改掉了记忆：%+v ok=%v", again, ok)
 	}
+}
+
+// The window opens narrowed to this machine, so a stream remembered for another platform
+// is not an answer for it: the page would open onto releases it cannot install and label
+// them what the shelf has. The platform the file names is the only platform it speaks for.
+func TestCacheForAnotherPlatformIsNotShown(t *testing.T) {
+	dir := t.TempDir()
+	putCache(t, dir, shelfCache{
+		Service: "https://u.test", ReadAt: time.Now(), Target: "plan9-amd64",
+		Releases: []Release{{ID: 9, App: "a", Target: "plan9-amd64", Version: "0.9"}}, Total: 1,
+	})
+	// The read is parked at the service, and the answer it eventually gives says the shelf
+	// is empty: anything on screen while it stands there came out of the file.
+	hold := newHeld(noApps, noCatalog)
+	defer hold.letGo()
+	sw, posted := newRememberingShelf(t, hold.cloud(), dir)
+	sw.Reload(true)
+	hold.parked(t)
+	if len(sw.releases) != 0 {
+		t.Errorf("别的平台记住的流摆上了屏：%v", sw.releases)
+	}
+	hold.letGo()
+	settled(t, posted, 2)
+}
+
+// A file holding the whole shelf does answer a window narrowed to one platform, by keeping
+// the cards that stand under it: the same releases the filter would have asked the service
+// for, without the wait. That is arithmetic rather than a new promise, and only honest
+// while the file is the whole stream - a cut one cannot say how many a platform has, so it
+// says nothing about one.
+func TestWholeShelfNarrowsToThePlatform(t *testing.T) {
+	whole := shelfCache{
+		Service: "https://u.test", ReadAt: time.Now(),
+		Releases: []Release{
+			{ID: 9, App: "a", Target: LocalTarget(), Version: "0.9"},
+			{ID: 8, App: "a", Target: "plan9-amd64", Version: "0.8"},
+		},
+		Total: 2,
+	}
+	dir := t.TempDir()
+	whole.ReadAt = whole.ReadAt.Truncate(time.Second)
+	putCache(t, dir, whole)
+	hold := newHeld(noApps, noCatalog)
+	defer hold.letGo()
+	sw, posted := newRememberingShelf(t, hold.cloud(), dir)
+	sw.Reload(true)
+	hold.parked(t)
+	if len(sw.releases) != 1 || sw.releases[0].ID != 9 {
+		t.Fatalf("整架的记忆没裁出本机那一条：%v", sw.releases)
+	}
+	// Counting the cards it kept is the whole of what the narrowed shelf claims, so the
+	// figure comes off the arithmetic and the page stops saying the stream is short of
+	// itself: it has everything there is under this filter.
+	if sw.total != 1 || sw.partial {
+		t.Errorf("裁剪后 total=%d、partial=%v，想要 1 与不是截短", sw.total, sw.partial)
+	}
+	if !sw.readAt.Equal(whole.ReadAt) {
+		t.Errorf("读取时间是 %v，应当还是写盘那次的 %v", sw.readAt, whole.ReadAt)
+	}
+	// The mark, the remembered shelf, the answer.
+	hold.letGo()
+	settled(t, posted, 3)
+
+	// The same cards cut short, which is the one shape of file that may not be narrowed.
+	short := whole
+	short.Total, short.Partial = 400, true
+	dir2 := t.TempDir()
+	putCache(t, dir2, short)
+	other := newHeld(noApps, noCatalog)
+	defer other.letGo()
+	sw2, posted2 := newRememberingShelf(t, other.cloud(), dir2)
+	sw2.Reload(true)
+	other.parked(t)
+	if len(sw2.releases) != 0 {
+		t.Errorf("截短过的整架裁给了本机：%v", sw2.releases)
+	}
+	other.letGo()
+	settled(t, posted2, 2)
 }
 
 // A read that came back broken is not what the memory is for: the file keeps the last
@@ -325,7 +409,7 @@ func manyReleases(n int) json.RawMessage {
 		if i > 1 {
 			b.WriteByte(',')
 		}
-		fmt.Fprintf(&b, `{"id":%d,"app":"a","target":"windows-amd64","version":"1.0.%d"}`, i, i)
+		fmt.Fprintf(&b, `{"id":%d,"app":"a","target":%q,"version":"1.0.%d"}`, i, LocalTarget(), i)
 	}
 	fmt.Fprintf(&b, `],"total":%d,"page":1,"pageSize":100}`, n)
 	return json.RawMessage(b.String())

@@ -74,11 +74,23 @@ func (sw *Shelf) Take(appCode string, art Artifact, install bool) {
 		// main thread and waits for it, so asking from inside a closure already running
 		// there would leave the program waiting on itself.
 		if err := sw.o.Launch(dst); err != nil {
-			sw.set(func() { sw.err = err.Error() })
+			sw.set(func() { sw.err = sw.launchWord(err) })
 			return
 		}
 		sw.set(func() { sw.msg = sw.w.Started })
 	}()
+}
+
+// launchWord is a failed hand-over as the page says it. An InstallError carries the command
+// that would have installed the file, and the shelf's own words wrap it, because the
+// sentence the desktop answers with - no application is registered for this file - tells a
+// person what is missing rather than what to type.
+func (sw *Shelf) launchWord(err error) string {
+	var ie *InstallError
+	if errors.As(err, &ie) {
+		return say(sw.w.InstallHint, ie.Command)
+	}
+	return err.Error()
 }
 
 // takePackage returns the path of the artifact on this machine, fetching it if held
@@ -106,7 +118,12 @@ func (sw *Shelf) takePackage(cloud Cloud, appCode string, art Artifact, held str
 		return "", err
 	}
 	dir := sw.o.PackagesDir()
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	// 0755 rather than a private 0700: the package manager reads this file as another
+	// user (apt drops to _apt even for a path handed to it), and a folder nobody else may
+	// enter makes that install print a warning about permissions for bytes that are
+	// published on a download page anyway. The parent stays the host's data folder, which
+	// is where the privacy was decided.
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
 	dst := filepath.Join(dir, SafeName(art.Name))

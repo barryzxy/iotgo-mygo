@@ -7,8 +7,10 @@ package software
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -128,6 +130,7 @@ func TestDownloadsQuotesTheRightFigure(t *testing.T) {
 // the other is this page's filter, and only the second can name what to loosen.
 func TestEmptyWordsBlameTheRightSide(t *testing.T) {
 	sw := New(Options{Post: func(fn func()) { fn() }, PackagesDir: func() string { return t.TempDir() }})
+	sw.app, sw.target = allFilter, allFilter
 	if got := sw.emptyWords(); got != sw.w.EmptyNone {
 		t.Errorf("unfiltered = %q", got)
 	}
@@ -135,17 +138,24 @@ func TestEmptyWordsBlameTheRightSide(t *testing.T) {
 	if got := sw.emptyWords(); got != sw.w.EmptyFilter {
 		t.Errorf("filtered by application = %q", got)
 	}
+	// The platform a window opens on is one of these filters: nobody picked it, but the
+	// page is still holding back every other platform, so an empty there has to name the
+	// filter rather than blame a service that answered exactly what was asked.
 	sw2 := New(Options{Post: func(fn func()) { fn() }, PackagesDir: func() string { return t.TempDir() }})
-	sw2.target = "linux-amd64"
+	if sw2.target != LocalTarget() {
+		t.Fatalf("opening platform = %q, want this machine", sw2.target)
+	}
 	if got := sw2.emptyWords(); got != sw2.w.EmptyFilter {
 		t.Errorf("filtered by platform = %q", got)
 	}
 }
 
 // Picking the name that is already picked must not spend a round trip, and picking
-// another must drop the platform: an application may not ship for it, and a page
-// that answers with nothing while the filter reads a plausible word gets blamed on
-// the network.
+// another must put the platform back to this machine: an application may not ship for
+// the platform that was showing, and a page that answers with nothing while the filter
+// reads a plausible word gets blamed on the network. Reload then widens that opening
+// choice to the whole stream when the application has nothing for this machine, so
+// pressing a name never costs the shelf.
 func TestPickAppMovesTheFiltersTogether(t *testing.T) {
 	cloud := &gateCloud{gate: make(chan struct{}), posted: make(chan struct{}, 4)}
 	sw := New(Options{
@@ -168,14 +178,118 @@ func TestPickAppMovesTheFiltersTogether(t *testing.T) {
 	sw.PickApp("a")
 	// The filters are settled before the read goes out, so they can be read here;
 	// the two posts are the loading mark and the answer landing.
-	if sw.app != "a" || sw.target != allFilter {
-		t.Errorf("filters = %q, %q, want the new application with no platform", sw.app, sw.target)
+	if sw.app != "a" || sw.target != LocalTarget() {
+		t.Errorf("filters = %q, %q, want the new application with this machine's platform", sw.app, sw.target)
+	}
+	if !sw.targetIsDefault {
+		t.Error("picking an application left the platform reading as somebody's own choice")
 	}
 	<-cloud.posted
 	close(cloud.gate)
 	<-cloud.posted
 	if sw.loading {
 		t.Error("the page still reads loading after the stream came back")
+	}
+}
+
+// noted is a release service that keeps the platform each stream read was asked about.
+// Which platform a window opens on is a claim about the question it puts to the service,
+// so a test has to see the question and not only the answer.
+type noted struct {
+	testCloud
+	targets []string
+}
+
+func (c *noted) Catalog(app, target string, page, pageSize int) (json.RawMessage, error) {
+	c.targets = append(c.targets, target)
+	return c.testCloud.Catalog(app, target, page, pageSize)
+}
+
+// newNotedShelf stands a shelf talking to one of those and returns the channel its posts
+// come down. No CacheDir: these tests are about the question the read asked, so nothing
+// may answer it out of a file.
+func newNotedShelf(t *testing.T, cloud *noted) (*Shelf, chan struct{}) {
+	t.Helper()
+	posted := make(chan struct{}, 16)
+	sw := New(Options{
+		Cloud:       cloud,
+		Service:     "https://u.test",
+		PackagesDir: func() string { return t.TempDir() },
+		Post:        func(fn func()) { fn(); posted <- struct{}{} },
+	})
+	return sw, posted
+}
+
+// appsPublishing is an application list naming the platforms the service ships, which is
+// what the opening platform is checked against.
+func appsPublishing(targets ...string) json.RawMessage {
+	list := make([]string, len(targets))
+	for i, one := range targets {
+		list[i] = fmt.Sprintf("%q", one)
+	}
+	return json.RawMessage(fmt.Sprintf(`{"apps":[{"app":"a","targets":[%s]}],"downloadTotal":0}`,
+		strings.Join(list, ",")))
+}
+
+// The window opens narrowed to the platform it runs on: the shelf's first question is
+// about the software this machine can install, not a list of names the operator has to
+// rule out one by one before they can see anything.
+func TestShelfOpensOnItsOwnPlatform(t *testing.T) {
+	cloud := &noted{}
+	cloud.apps = appsPublishing(LocalTarget(), "plan9-amd64")
+	sw, posted := newNotedShelf(t, cloud)
+	if sw.target != LocalTarget() || !sw.targetIsDefault {
+		t.Fatalf("opening platform = %q, default=%v, want this machine, nobody's choice", sw.target, sw.targetIsDefault)
+	}
+
+	sw.Reload(true)
+	// Three posts - the mark, the applications, the answer - because the platform it opened
+	// on is one the service ships, so the read had no reason to widen it.
+	settled(t, posted, 3)
+	if len(cloud.targets) != 1 || cloud.targets[0] != LocalTarget() {
+		t.Errorf("the stream was read for %v, want this machine alone", cloud.targets)
+	}
+	if sw.target != LocalTarget() {
+		t.Errorf("the read moved the opening platform to %q", sw.target)
+	}
+}
+
+// An opening choice is not a promise. A machine the service publishes nothing for would
+// open onto an empty page and be blamed on the network, so the default gives way to the
+// whole shelf - but a platform somebody picked by hand is not taken off them by a read
+// they did not ask to be widened, and an empty answer to their question is the answer.
+func TestOnlyTheOpeningPlatformGivesWay(t *testing.T) {
+	cloud := &noted{}
+	cloud.apps = appsPublishing("plan9-amd64")
+	sw, posted := newNotedShelf(t, cloud)
+
+	sw.Reload(true)
+	// Four rather than three: widening the filter costs the page one more redraw before the
+	// answer lands, and that is the post a test counting them must not lose.
+	settled(t, posted, 4)
+	// The widening is decided off the application list the same read just brought back, so it
+	// happens before the first round is asked for: one read, for the whole stream, rather than
+	// a round trip for a platform this read already knows the service has nothing on. %q and
+	// not %v because a filter that went empty prints as nothing at all.
+	if len(cloud.targets) != 1 || cloud.targets[0] != "" {
+		t.Errorf("the stream was read for %q, want the whole shelf asked for once", cloud.targets)
+	}
+	if sw.target != allFilter || sw.targetIsDefault {
+		t.Errorf("after widening = %q, default=%v, want the no-filter choice read as settled", sw.target, sw.targetIsDefault)
+	}
+
+	// The same service, the same platform, one difference: this time somebody asked for it.
+	hand := &noted{}
+	hand.apps = appsPublishing("plan9-amd64")
+	sw2, posted2 := newNotedShelf(t, hand)
+	sw2.target, sw2.targetIsDefault = LocalTarget(), false
+	sw2.Reload(true)
+	settled(t, posted2, 3)
+	if len(hand.targets) != 1 || hand.targets[0] != LocalTarget() {
+		t.Errorf("a platform picked by hand was read as %v", hand.targets)
+	}
+	if sw2.target != LocalTarget() {
+		t.Errorf("the page took the choice away: %q", sw2.target)
 	}
 }
 

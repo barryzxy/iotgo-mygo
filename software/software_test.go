@@ -133,24 +133,146 @@ func TestTargetsForUnionsAndNarrows(t *testing.T) {
 	}
 }
 
-// What the install button promises is a package the operating system can run, so
-// both halves of that judgement are the service's, not a guess at an extension.
-func TestInstallable(t *testing.T) {
+// What the install button promises is a package this machine can run, so the judgement
+// is checked per machine rather than per extension: one Linux release carries a .deb and
+// an .rpm, and the row that cannot be installed here must not offer to. The machine is
+// handed in so the suite says the same thing wherever it runs.
+func TestInstallableOnEachMachine(t *testing.T) {
 	for _, c := range []struct {
-		kind, name string
-		want       bool
+		goos, family, kind, name string
+		want                     bool
 	}{
-		{KindInstaller, "setup.exe", true},
-		{KindArchive, "iotgo-serial-1.0-windows-amd64.msi", true},
-		{KindArchive, "iotgo-serial-1.0-windows-amd64.zip", false},
-		{KindScript, "install.ps1", false},
-		{KindDelta, "1.0-to-1.1-windows-amd64.delta", false},
-		{KindSums, "SHA256SUMS", false},
-		{"", "no-extension", false},
+		// The pair that started this: the same version, two families, one machine.
+		{"linux", familyDeb, KindInstaller, "iotgo-mqttbroker_0.6.5_amd64.deb", true},
+		{"linux", familyDeb, KindInstaller, "iotgo-mqttbroker-0.6.5-1.x86_64.rpm", false},
+		{"linux", familyRpm, KindInstaller, "iotgo-mqttbroker_0.6.5_amd64.deb", false},
+		{"linux", familyRpm, KindInstaller, "iotgo-mqttbroker-0.6.5-1.x86_64.rpm", true},
+		// A machine the shelf cannot place gets neither: an absent button is a smaller
+		// claim than a download that cannot be installed.
+		{"linux", "", KindInstaller, "app_1.0_amd64.deb", false},
+		// A package is only offered where its own operating system is running.
+		{"windows", familyWin, KindInstaller, "setup.exe", true},
+		{"windows", familyWin, KindArchive, "iotgo-serial-1.0-windows-amd64.msi", true},
+		{"windows", familyWin, KindInstaller, "app_1.0_amd64.deb", false},
+		{"darwin", familyMac, KindInstaller, "app-1.0.pkg", true},
+		{"darwin", familyMac, KindInstaller, "setup.exe", false},
+		// An AppImage is run rather than installed, so any Linux takes it and nothing
+		// else does.
+		{"linux", familyDeb, KindInstaller, "app-1.0-x86_64.AppImage", true},
+		{"linux", "", KindInstaller, "app-1.0-x86_64.AppImage", true},
+		{"windows", familyWin, KindInstaller, "app-1.0-x86_64.AppImage", false},
+		// An unusual name leaves the service the last word, since it is the only one
+		// that knows what the file is.
+		{"linux", familyDeb, KindInstaller, "installer", true},
+		{"linux", familyDeb, KindArchive, "installer", false},
+		// And the kinds nobody should press install for stay that way.
+		{"linux", familyDeb, KindScript, "install.sh", false},
+		{"linux", familyDeb, KindArchive, "app-linux-amd64.tar.gz", false},
+		{"linux", familyDeb, KindDelta, "1.0-to-1.1-linux-amd64.delta", false},
+		{"linux", familyDeb, KindSums, "SHA256SUMS", false},
+		{"windows", familyWin, KindArchive, "app-windows-amd64.zip", false},
 	} {
-		if got := Installable(c.kind, c.name); got != c.want {
-			t.Errorf("Installable(%q, %q) = %v", c.kind, c.name, got)
+		if got := installableOn(c.goos, c.family, c.kind, c.name); got != c.want {
+			t.Errorf("installableOn(%s, %s, %s, %s) = %v, want %v",
+				c.goos, c.family, c.kind, c.name, got, c.want)
 		}
+	}
+}
+
+// The shelf learns its machine from /etc/os-release, so the reading is checked against
+// text rather than against whatever the test host has installed: a derivative names
+// itself in ID and its ancestor in ID_LIKE, and the two great families arrive with both.
+func TestFamilyFromOSRelease(t *testing.T) {
+	for _, c := range []struct{ name, content, want string }{
+		{"ubuntu", "NAME=\"Ubuntu\"\nID=ubuntu\n", familyDeb},
+		{"mint names itself, ubuntu is the ancestor", "ID=linuxmint\nID_LIKE=\"ubuntu debian\"\n", familyDeb},
+		{"an ancestor alone still names the family", "ID=somebrandnew\nID_LIKE=\"debian\"\n", familyDeb},
+		{"fedora", "ID=fedora\nVERSION_ID=41\n", familyRpm},
+		{"suse writes its ancestors in order", "ID=opensuse-leap\nID_LIKE=\"suse fedora\"\n", familyRpm},
+		{"alpine", "ID=alpine\n", familyApk},
+		{"arch builds its packages locally, so there is nothing to hand over", "ID=arch\n", ""},
+		// A distro with no name on the list is still placed by an ancestor that does —
+		// which is what ID_LIKE is for.
+		{"an unnamed distro is placed by its ancestor", "ID=kylin\nID_LIKE=\"rhel centos fedora\"\n", familyRpm},
+		{"an unknown id with no ancestor", "ID=somethingsmall\n", ""},
+		{"quotes, carriage returns and a stray space", "ID = \"ubuntu\"\r\n", familyDeb},
+		{"no ids at all", "NAME=\"Nothing\"\nPRETTY_NAME=\"Nothing 1.0\"\n", ""},
+		{"empty", "", ""},
+	} {
+		if got := familyFromOSRelease(c.content); got != c.want {
+			t.Errorf("%s: familyFromOSRelease = %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+// A name in the table is matched against a lower-cased id, so one written with a capital
+// sits there doing nothing: the shelf would call the machine unknown and hide a button it
+// means to show. Listing a name against no family is the same silence in another spelling.
+func TestPlacedIDsReachWhatTheyClaim(t *testing.T) {
+	for id, family := range familyIDs {
+		if id != strings.ToLower(id) {
+			t.Errorf("familyIDs has %q, which no lower-cased id can reach", id)
+		}
+		if family == "" {
+			t.Errorf("familyIDs maps %q to no family; leave an unknown one out instead", id)
+		}
+	}
+}
+
+// The file is what a release is read from on Linux, so a machine whose os-release is
+// missing or unreadable reports an unknown family instead of failing the page — and the
+// systems that name themselves need no file at all, which is why they answer even when
+// the path points at nothing.
+func TestReadLocalFamilyTakesWhatItCan(t *testing.T) {
+	for _, goos := range []string{"windows", "darwin", "android"} {
+		if readLocalFamily(goos, filepath.Join(t.TempDir(), "absent")) == "" {
+			t.Errorf("%s read an os-release file it should not need", goos)
+		}
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "os-release")
+	if got := readLocalFamily("linux", path); got != "" {
+		t.Errorf("a Linux with no os-release = %q, want unknown", got)
+	}
+	if err := os.WriteFile(path, []byte("ID=ubuntu\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := readLocalFamily("linux", path); got != familyDeb {
+		t.Errorf("ubuntu = %q, want %q", got, familyDeb)
+	}
+}
+
+// A Linux that cannot name its distribution names it by what it installed, and one with
+// neither answer stays unknown instead of being placed by a guess.
+func TestFamilyFromPathsTakesTheToolThatExists(t *testing.T) {
+	there := filepath.Join(t.TempDir(), "dpkg")
+	if err := os.WriteFile(there, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gone := filepath.Join(t.TempDir(), "dpkg")
+	if got := familyFromPaths([]string{gone, there}); got != familyDeb {
+		t.Errorf("dpkg on disk = %q, want %q", got, familyDeb)
+	}
+	if got := familyFromPaths([]string{gone}); got != "" {
+		t.Errorf("nothing on disk = %q, want unknown", got)
+	}
+}
+
+// Two installer rows under one release have to be told apart by the badge alone, since
+// the service names both kinds the same way and that is where a person decides which one
+// to press.
+func TestKindWordSeparatesTwoInstallers(t *testing.T) {
+	sw := newTestShelf(&testCloud{}, "https://u.test", func() string { return t.TempDir() })
+	deb, rpm := sw.kindWord(KindInstaller, "app_0.6.5_amd64.deb"), sw.kindWord(KindInstaller, "app-0.6.5-1.x86_64.rpm")
+	if deb == rpm {
+		t.Errorf("two installer rows share the badge %q", deb)
+	}
+	if !strings.HasSuffix(deb, "deb") || !strings.HasSuffix(rpm, "rpm") {
+		t.Errorf("badges = %q, %q, want each to end with its own format", deb, rpm)
+	}
+	// A kind with no format to name says only what the service said.
+	if got := sw.kindWord(KindArchive, "app-linux-amd64.tar.gz"); got != sw.w.KindArchive {
+		t.Errorf("an archive's badge = %q, want the kind's word alone", got)
 	}
 }
 

@@ -41,23 +41,35 @@ func TargetsFor(apps []App, appCode string) []string {
 	return out
 }
 
-// Installable answers whether an artifact is a package the operating system can
-// be asked to run. The service's kind is the word for it; a name ending in an
-// installer extension counts too, because a release published by hand may
-// carry its setup program under the archive kind.
+// Installable answers whether this machine can be asked to run an artifact. Two
+// things have to hold: the file is a package a manager takes — the service's kind, or
+// an extension that is one — and its family is the family this machine installs from.
+//
+// The second half is what a release published for "linux-amd64" needs, because the
+// target says Linux and nothing in the service says Debian or Red Hat while the same
+// version ships a .deb and an .rpm under it. Promising an install for both hands an rpm
+// to Ubuntu's software centre, which answers with an error page nobody can act on. When
+// neither os-release nor the tools on disk name this machine's family the press is
+// withheld rather than guessed: a row left with only its download button is a smaller
+// claim than an install that cannot work.
 func Installable(kind, name string) bool {
-	if kind == KindInstaller {
-		return true
+	return installableOn(runtime.GOOS, localPackageFamily(), kind, name)
+}
+
+// installableOn is the same judgement with the machine handed in, so it can be tested
+// across every family instead of the one the machine running the suite happens to be.
+// A file whose extension names no format falls back to the service's word, since a
+// hand-published setup program with an unusual name is still what its publisher
+// called it, and this shelf has no better evidence about it than the service has.
+func installableOn(goos, family, kind, name string) bool {
+	switch fam := packageFamily(name); fam {
+	case "":
+		return kind == KindInstaller
+	case familyPort:
+		return goos == "linux"
+	default:
+		return fam == family
 	}
-	ext := ""
-	if i := strings.LastIndexByte(name, '.'); i >= 0 {
-		ext = strings.ToLower(name[i:])
-	}
-	switch ext {
-	case ".exe", ".msi", ".msp", ".pkg", ".dmg", ".deb", ".rpm", ".apk", ".appimage":
-		return true
-	}
-	return false
 }
 
 // SafeName is an artifact's name as a file this app is willing to write: the

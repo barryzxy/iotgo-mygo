@@ -125,7 +125,7 @@ func (sw *Shelf) artifactRow(rel Release, art Artifact) {
 		// The kind is spelled out because the service's kinds are its own words, and a
 		// row's file name does not always say: "update.json" is a manifest nobody would
 		// install, and the badge is where the page says so.
-		sw.badge(sw.kindWord(art.Kind), display.BadgeNeutral, "")
+		sw.badge(sw.kindWord(art.Kind, art.Name), display.BadgeNeutral, "")
 		ui.Show(func() bool { return art.Size > 0 }, func() {
 			line(FormatBytes(art.Size), 0.8, s.Palette.TextMuted, s.NoShrink(true))
 		})
@@ -198,7 +198,24 @@ func kindGlyph(kind string) string {
 // kindWord is a kind as the page names it. The service's own words are kept for
 // anything this shelf has no name for, because inventing one would be the page
 // describing a file it has not been told about.
-func (sw *Shelf) kindWord(kind string) string {
+//
+// An installer also says its format, because one Linux release carries two rows the
+// service both calls "installer" and a person cannot tell a .deb from an .rpm by that
+// word — which is how a shelf ends up handing an rpm to the software centre. The format
+// is spelled as the file name spells it, so the badge repeats something the row already
+// shows instead of naming a category it made up.
+func (sw *Shelf) kindWord(kind, name string) string {
+	word := sw.kindName(kind)
+	if kind == KindInstaller {
+		if f := formatLabel(name); f != "" {
+			return word + " " + f
+		}
+	}
+	return word
+}
+
+// kindName is the kind's word on its own, before a row adds anything to it.
+func (sw *Shelf) kindName(kind string) string {
 	switch kind {
 	case KindInstaller:
 		return sw.w.KindInstaller

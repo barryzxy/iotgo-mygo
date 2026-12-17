@@ -60,6 +60,7 @@ type Words struct {
 	SavedTo       string // "Saved to %s"
 	ProgressOf    string // "%s of %s"
 	Started       string // the installer was handed to the system
+	InstallHint   string // the command to type when the shelf could not start it
 	NothingTaken  string // the folder does not exist yet
 	NotTakeable   string // a row the page cannot offer a press for
 	NotReady      string // the host has no session to ask of
@@ -113,6 +114,7 @@ func (w Words) withDefaults() Words {
 	def(&w.SavedTo, "Saved to %s")
 	def(&w.ProgressOf, "%s of %s")
 	def(&w.Started, "The installer was started")
+	def(&w.InstallHint, "Could not start an installer. Run this in a terminal: %s")
 	def(&w.NothingTaken, "No package has been taken yet")
 	def(&w.NotTakeable, "This file cannot be taken from the shelf")
 	def(&w.NotReady, "Release service not ready")

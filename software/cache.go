@@ -12,10 +12,12 @@ package software
 // keeping one would turn the operator's press into the failure rather than the
 // shelf's own read into a retry.
 //
-// And only the unfiltered stream. A cached answer taken under a filter is a shorter
-// shelf than one line in the file can explain, and it would be restored under a
-// filter that has since moved. The filtered reads are one application's few pages,
-// which is the part of the wait nobody complains about.
+// And only what the whole page can stand behind. The window opens narrowed to the
+// platform it runs on, so the file carries that platform and is only taken back as the
+// stream under it: a cached answer read for one filter and shown under another is a
+// shorter shelf than one line in the file can explain. An application filter is still
+// never remembered, since the filtered reads are one application's few pages, which is
+// the part of the wait nobody complains about.
 //
 // Every failure here is silent and answers with nothing. A file that cannot be read,
 // was written by another service, or came out of a truncated run is no answer at all:
@@ -42,13 +44,19 @@ const cacheFile = "shelf-cache.json"
 // first few hundred cards pass for the shelf.
 const cacheReleases = 300
 
-// shelfCache is the file: one stream, the unfiltered one, along with the application
-// list that the same read brought back with it.
+// shelfCache is the file: one platform's stream, along with the application list that
+// the same read brought back with it.
 type shelfCache struct {
 	// Service is the origin the answer came from. The shelf is opened against
 	// whatever the host's update address says today, and an operator who points it
 	// at another server must not be shown the previous one's software.
 	Service string `json:"service"`
+
+	// Target is the platform the stream was read for, empty for the whole shelf. Since
+	// the window opens narrowed to this machine, a file that did not say whose releases
+	// it holds would answer for another system and be shown as this one's. A file
+	// written before the field existed reads as the whole shelf, which is what it is.
+	Target string `json:"target,omitempty"`
 
 	// ReadAt is when the service answered, not when the file was written: a copy
 	// moved between machines still says how old the shelf standing on it is.
@@ -118,14 +126,31 @@ func (sw *Shelf) recall() *shelfCache {
 
 // restore puts the remembered shelf on the page before the service is heard from. It
 // only ever fills what is missing: a shelf already carrying an answer is showing
-// something fresher than the file, and a page narrowed by a filter was never answered
-// by it.
+// something fresher than the file, and a page narrowed to an application was never
+// answered by it.
 func (sw *Shelf) restore(appCode, target string, withApps bool) {
 	c := sw.recall()
-	if c == nil || appCode != "" || target != "" {
+	if c == nil || appCode != "" {
 		return
 	}
-	stream := len(c.Releases) > 0 && len(sw.releases) == 0
+	// A remembered stream says which shelf it holds. Read for one platform, it answers
+	// that platform and no other. Read for the whole shelf, it answers any single platform
+	// by keeping the cards that stand under it - arithmetic rather than a new promise, and
+	// honest only while the file is the whole shelf rather than its first cacheReleases,
+	// since a cut one cannot say how many a platform has when it cannot say how many there
+	// are. The application list says nothing about a platform, so the left column comes
+	// from the file whichever filter the window opened under.
+	list, exact, total, partial := c.Releases, c.Target == target, c.Total, c.Partial
+	if !exact {
+		switch {
+		case c.Target != "" || c.Partial:
+			list = nil
+		default:
+			list = onTarget(c.Releases, target)
+			total, partial = int64(len(list)), false
+		}
+	}
+	stream := len(list) > 0 && len(sw.releases) == 0
 	apps := withApps && len(c.Apps) > 0 && len(sw.apps) == 0
 	if !stream && !apps {
 		return
@@ -135,17 +160,29 @@ func (sw *Shelf) restore(appCode, target string, withApps bool) {
 			sw.apps, sw.siteTotal = c.Apps, c.SiteTotal
 		}
 		if stream {
-			sw.releases, sw.total, sw.partial = c.Releases, c.Total, c.Partial
+			sw.releases, sw.total, sw.partial = list, total, partial
 			sw.readAt = c.ReadAt
 		}
 	})
 }
 
-// remember writes what a clean read landed, and is not called for one that failed or
-// stopped short: the file should keep the last whole answer rather than be overwritten
-// by the outage that followed it. It runs on the read's goroutine, so the write never
-// holds up the frame.
-func (sw *Shelf) remember(at time.Time, apps []App, site int64, all []Release, total int64) {
+// onTarget is one platform's share of a stream that holds several, which is what the
+// shelf's filter would have asked the service for.
+func onTarget(list []Release, target string) []Release {
+	out := make([]Release, 0, len(list))
+	for _, rel := range list {
+		if rel.Target == target {
+			out = append(out, rel)
+		}
+	}
+	return out
+}
+
+// remember writes what a clean read landed, under the platform that read ran on, and is
+// not called for one that failed or stopped short: the file should keep the last whole
+// answer rather than be overwritten by the outage that followed it. It runs on the read's
+// goroutine, so the write never holds up the frame.
+func (sw *Shelf) remember(at time.Time, target string, apps []App, site int64, all []Release, total int64) {
 	path := sw.cachePath()
 	if path == "" {
 		return
@@ -159,6 +196,7 @@ func (sw *Shelf) remember(at time.Time, apps []App, site int64, all []Release, t
 	}
 	c := shelfCache{
 		Service:   sw.o.Service,
+		Target:    target,
 		ReadAt:    at,
 		Apps:      apps,
 		SiteTotal: site,
