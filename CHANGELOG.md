@@ -15,7 +15,6 @@
   （平台判定、修饰键序、键名本地化都在此）。`button.ShortcutButton` 的入参由
   「修饰键 + 主键分离」改为单一 `keys string`（如 `"mod+s"`），格式化交回 `hotkey`
   按平台渲染。宿主原先手拼修饰键文本的调用点需改传规范串。
-- **移除 `icon/view_test.go`** 等随 API 演进过期的旧测；`icon.View` 文档已校订。
 - **六个件名对齐 MyGo 原生名**：`input.TextBox`→`input.TextInput`、
   `input.AutoTextArea`→`input.TextArea`、`input.Suggest`→`input.Autocomplete`、
   `form.FieldBox`→`form.Fieldset`、`choice.OptionGroup`→`choice.RadioGroup`、
@@ -82,25 +81,20 @@
   宿主接线后可删掉自己的 `internal/notes`、`notes.sum` 与 `make notes-check`/`sync-notes`
   那条通道；界面层（窗口、编辑器、渲染）另有一个 `notebook` 包在拆。
 
-- **`software` 软件分享货架包**：把原本住在 `tmai-iotgo-modbus` 里的「平台软件
-  展示 + 下载 + 安装」整页上收到库，六个宿主仓共用一份。公开面为
-  `New(Options) *Shelf` / `(*Shelf).Page()` / `(*Shelf).Take()`，外加
-  `ParseApps`/`ParseCatalog`/`SafeName`/`Fetch`/`VerifySHA256` 等纯函数，与只读访问器
-  `Loading()`/`Releases()`/`Held()`（宿主的帧测试与接线测试要用，不必猜内部状态）。
-  库不做
-  的事一律注入：发布服务的会话与三次 HTTP 往返走 `Cloud` 接口——本包同时给出
-  `NewPortal(PortalOptions)`，它就是把 `Cloud` 那四个问题直接打到平台 upgrade 服务上
-  的实现，会话以 `Token func() string` 在发出的那一刻取用、库自身不持有凭据，六桌共用
-  这一份而不再各写一遍；`Origin(raw)` 把更新端点截成服务自己的源，与取字节时的同源比对
-  同一套截法。工作线程回主线程走 `Post`，落包目录走 `PackagesDir`（库不引 xdg 依赖），取字节的唯一可信
-  地址走 `Service`，界面文案走 `Words`（默认英文，宿主传 `T()` 覆盖），日志走
-  `Logf`，把包交给系统运行与在文件夹里显示走 `Launch`/`Reveal`（不传则退到
-  `mygo.Shell`，宿主测试可递一个假的进去）。开窗、标题、主题与 toast 仍归宿主：
-  本包定在第 5 层，够不到 `shell`。
-  货架为左右分栏（左软件列表、右版本流），发布说明默认折叠三行可展开，本机
-  平台高亮描边；Download 只落包，Install 落包后交给系统运行。两栏的滚动位置由
-  `ui.NewScrollState()` 造而不是取零值——零值的 `ScrollState` 里那两个响应式 signal
-  是 nil，第二帧一 `TrackScroll` 就崩。
+- **`software` 软件分享货架包**：把原本住在 `tmai-iotgo-modbus` 里的「平台软件展示 + 下载 + 安装」整页
+  上收到库，六个宿主仓共用一份。公开面为 `New(Options) *Shelf` / `(*Shelf).Page()` / `(*Shelf).Take()` /
+  `InstallPackage(path)`，外加 `ParseApps`/`ParseCatalog`/`SafeName`/`Fetch`/`VerifySHA256` 等纯函数与
+  `Loading()`/`Releases()`/`Held()` 只读访问器（宿主的帧测试与接线测试要用，不必猜内部状态）。库不做的事
+  一律注入：会话与三次 HTTP 往返走 `Cloud`——本包给出把 `Cloud` 那四个问题直接打到平台 upgrade 服务上的
+  `NewPortal(PortalOptions)`，凭据只在发出那一刻经 `Token func() string` 取用，库自身不持有；`Origin(raw)`
+  把更新端点截成服务自己的源，与取字节时的同源比对同一套截法；回主线程走 `Post`，落包目录走 `PackagesDir`
+  （库不引 xdg 依赖），可信地址走 `Service`，文案走 `Words`（默认英文，宿主传 `T()` 覆盖），日志走 `Logf`，
+  在文件夹里显示走 `Reveal`。把包交出去走 `Launch`，不传即 `InstallPackage`——它按 `LookPath` 现挑这台机器
+  真装着的包管理器（apt/dnf/zypper/apk），向 pkexec 或有终端时的 sudo/doas 要权限，装不起来就回一句能抄进
+  终端的命令，那句的模板是新字段 `Words.InstallHint`（宿主需补译）。开窗、标题、主题与 toast 仍归宿主：
+  本包定在第 5 层，够不到 `shell`。货架左右分栏（左软件列表、右版本流），发布说明默认折叠三行，本机平台
+  高亮描边，开口先按 `LocalTarget()` 筛一档、那一档没有发布就自己放宽成全部平台；Download 只落包，Install
+  落包后交给上面那一条。两栏滚动位置由 `ui.NewScrollState()` 造而不是取零值——零值里那两个 signal 是 nil。
 
 - **控件统一度量源**（`theme/control.go`）：`ControlPadY`/`ControlPadX`/
   `ControlMinHeight`/`ControlGap` 四档，把按钮、输入框、下拉触发框的内衬、最小高
@@ -210,6 +204,12 @@
 
 ### 修复
 
+- **`software` 的一次 Linux 发布不再摆出这台机器装不了的行**：一次 `linux-amd64` 同时挂着 `.deb` 与
+  `.rpm`，两行都叫 `installer`，而 `Installable` 原先只看 kind 与扩展名、服务端又按 `kind, id` 排序，于是
+  Ubuntu 的第一颗「安装」把一个 `.rpm` 丢给桌面，只回「没有应用程序注册为处理此文件」。现在它改为「这台
+  机器能不能装」：`local.go` 读 `/etc/os-release` 的 `ID`/`ID_LIKE` 定家族（认不出再看 `dpkg` 在不在），不合
+  就只给「下载」，徽标写明格式，AppImage 仍对任何 Linux 开放；落包目录由 0700 放到 0755，家目录可进入的机器
+  上 apt 的 `_apt` 沙箱才读得到那个文件（Ubuntu 默认把家目录设成 0750，那条提权提示属系统设置，与本包无关）。
 - **`layout.TriPane` 在横排父级里塌成中间一条**：根 Row 只自报了 `Grow(1)`，而内核不把子件沿交叉轴拉
   满——放进一根 Row（`tmaitools.Page` 的根便是）时格内 `Height(Fill)` 解析不出来，三栏缩成中间一条。
   现另自报 `Height(Fill)`；实测它与 `Grow(1)` 并存时仍让出兄弟件占的那几 DIP，宿主不必跟着改。
