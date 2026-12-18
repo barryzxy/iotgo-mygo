@@ -82,6 +82,7 @@ func TestRGBFields(t *testing.T) {
 	cues(t, before, sound.Tick)
 }
 
+// 灰色没有可回算的色相，镜像轮询后仍须保留用户的色相并在恢复饱和度时使用它。
 func TestHSLFieldsKeepHue(t *testing.T) {
 	value := style.RGB(0, 128, 255)
 	tt := ui.NewTester(func() { HSLFields("Color", &value, HSLFieldsOptions{}) }, 600, 200)
@@ -90,12 +91,19 @@ func TestHSLFieldsKeepHue(t *testing.T) {
 	if value.R != value.G || value.G != value.B {
 		t.Fatalf("saturation 0 is not gray: %v", value)
 	}
+	gray := value
+	tt.Advance(100 * time.Millisecond)
+	info, ok := tt.AccessByRole(ui.RoleTextField, "H")
+	if !ok || math.Abs(info.Now-210) > 1 || value != gray {
+		t.Errorf("轮询后灰色=%v 色相=%v 存在=%v", value, info.Now, ok)
+	}
 	retype(tt, "100")
 	if h, _, _ := hsl(value); math.Abs(h-210) > 2 {
 		t.Errorf("hue lost through gray: %v (hue %v)", value, h)
 	}
 }
 
+// 越界色度不能被合成颜色的 sRGB 回读值磨掉，轮询后仍须显示输入的 0.37。
 func TestOklchFieldsGamut(t *testing.T) {
 	value := style.RGB(0, 128, 255)
 	tt := ui.NewTester(func() { OklchFields("Color", &value, OklchFieldsOptions{}) }, 600, 200)
@@ -105,6 +113,12 @@ func TestOklchFieldsGamut(t *testing.T) {
 	}
 	click(t, tt, "C")
 	retype(tt, "0.37")
+	chosen := value
+	tt.Advance(100 * time.Millisecond)
+	info, ok := tt.AccessByRole(ui.RoleTextField, "C")
+	if !ok || math.Abs(info.Now-0.37) > 1e-9 || value != chosen {
+		t.Errorf("轮询后颜色=%v 色度=%v 存在=%v", value, info.Now, ok)
+	}
 	if !tt.HasText(note) {
 		t.Errorf("chroma 0.37 shows no note: %q", tt.Texts())
 	}

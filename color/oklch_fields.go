@@ -28,7 +28,7 @@ func OklchFields(label string, value *s.Color, o OklchFieldsOptions) ui.Element 
 	def(&o.Gamut, "Outside sRGB; most screens show the nearest color")
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5))).Label(label)
-	col := tracked(root, value, "OklchFields")
+	col, changed := tracked(root, value, "OklchFields")
 	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算 —— sRGB 之外的色度
 	// 只在数字里活得下来，回算就等于把它夹到边界上，提示也就没了。
 	build := func(v [3]float64) s.Color {
@@ -41,7 +41,7 @@ func OklchFields(label string, value *s.Color, o OklchFieldsOptions) ui.Element 
 	return root.Children(func() {
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
 			swatchOf(col.Get, hexOf(*value), t.Space(9), t.Space(9))
-			triple(o.Names, col, vals, [3]float64{100, 0.4, 360}, [3]float64{1, 0.001, 1}, build)
+			triple(o.Names, col, vals, [3]float64{100, 0.4, 360}, [3]float64{1, 0.001, 1}, build, changed)
 		})
 		// 落在 sRGB 之外才提示：这是绑定，不是建件时算一次的分支。
 		ui.Show(func() bool {

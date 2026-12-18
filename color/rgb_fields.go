@@ -22,7 +22,7 @@ func RGBFields(label string, value *s.Color, o RGBFieldsOptions) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.End)).Label(label)
-	col := tracked(root, value, "RGBFields")
+	col, changed := tracked(root, value, "RGBFields")
 	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算。
 	build := func(v [3]float64) s.Color {
 		b := func(x float64) uint8 { return uint8(x + 0.5) }
@@ -31,6 +31,6 @@ func RGBFields(label string, value *s.Color, o RGBFieldsOptions) ui.Element {
 	vals := kept(col, func(v s.Color) [3]float64 { return [3]float64{float64(v.R), float64(v.G), float64(v.B)} }, build)
 	return root.Children(func() {
 		swatchOf(col.Get, hexOf(*value), t.Space(9), t.Space(9))
-		triple(o.Names, col, vals, [3]float64{255, 255, 255}, [3]float64{1, 1, 1}, build)
+		triple(o.Names, col, vals, [3]float64{255, 255, 255}, [3]float64{1, 1, 1}, build, changed)
 	})
 }

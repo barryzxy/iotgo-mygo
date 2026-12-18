@@ -21,8 +21,8 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 	hot := kit.Hover(b)
 	open := ui.NewSignal(false)
 	kit.TrackOpen(open)
-	// 颜色住进信号：弹层里改的是它，外面这块色块与十六进制跟着变。
-	col := ui.NewSignal(*value)
+	// 镜像接回宿主换色，弹层、色样与十六进制共享同一份颜色。
+	col := kit.MirrorPtr(value)
 	edge := ui.AnimateColorTo(func() s.Color {
 		if open.Get() || hot.Get() {
 			return s.Palette.Accent
@@ -37,21 +37,19 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 			Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Rotate(chev.Get))
 	})
 	b.OnClick(func() { open.Set(!open.Peek()) })
-	// 关掉弹层时，颜色真变过才响一声并记一条：开着的时候每次拖动都响太吵。
-	// open 是件内信号，装配那一趟它必为 false，旧写法靠 wasOpen 刚建好也是 false 才没
-	// 误响——比上一趟是不靠这个巧合：WhenMoved 只认真正的翻动，翻到关就说明刚才开着过，
-	// 那份 wasOpen 记账因此多余，撤掉后少一个跨帧状态要维护。
-	from := ui.NewSignal(*value)
+	// 只记弹层里最后一次用户选择；宿主换色或覆盖用户选择，关闭时都不能响成一次取色。
+	// 仍与打开时的颜色比较，所以改回原色不响，拖动期间也保持静默。
+	from, picked := *value, *value
 	kit.WhenMoved(open.Get, func(now, _ bool) {
 		if now {
-			from.Set(col.Peek())
+			from, picked = *value, *value
 			return
 		}
-		if col.Peek() != from.Peek() {
+		if picked != from && *value == picked {
 			sound.Play(sound.Select)
 			kit.Log("ColorPicker", "picked")
 		}
 	})
-	popover(b, open, col, value)
+	popover(b, open, col, value, func() { picked = col.Peek() })
 	return b
 }

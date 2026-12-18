@@ -20,8 +20,8 @@ func ColorWell(label string, value *s.Color) ui.Element {
 	hot := kit.Hover(b)
 	open := ui.NewSignal(false)
 	kit.TrackOpen(open)
-	// 颜色住进信号：弹层里改的是它，外面这块色块跟着变。
-	col := ui.NewSignal(*value)
+	// 镜像接回宿主换色；弹层编辑仍由自己的 OnChange 通知，外写只更新色样。
+	col := kit.MirrorPtr(value)
 	// 边框在悬停或展开时亮起，用动画色免得一帧跳过去。
 	edge := ui.AnimateColorTo(func() s.Color {
 		if open.Get() || hot.Get() {
@@ -39,6 +39,6 @@ func ColorWell(label string, value *s.Color) ui.Element {
 			kit.Log("ColorWell", "open")
 		}
 	})
-	popover(b, open, col, value)
+	popover(b, open, col, value, nil)
 	return b
 }

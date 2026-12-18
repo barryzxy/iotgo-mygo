@@ -22,7 +22,7 @@ func HSLFields(label string, value *style.Color, o HSLFieldsOptions) ui.Element 
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(2)), style.Align(style.End)).Label(label)
-	col := tracked(root, value, "HSLFields")
+	col, changed := tracked(root, value, "HSLFields")
 	// 三格是权威：改一格由它们合成颜色，颜色从别处变才回算。
 	build := func(v [3]float64) style.Color {
 		return fromHSL(v[0], v[1]/100, v[2]/100, col.Peek().A)
@@ -33,6 +33,6 @@ func HSLFields(label string, value *style.Color, o HSLFieldsOptions) ui.Element 
 	}, build)
 	return root.Children(func() {
 		swatchOf(col.Get, hexOf(*value), t.Space(9), t.Space(9))
-		triple(o.Names, col, vals, [3]float64{360, 100, 100}, [3]float64{1, 1, 1}, build)
+		triple(o.Names, col, vals, [3]float64{360, 100, 100}, [3]float64{1, 1, 1}, build, changed)
 	})
 }

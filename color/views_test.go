@@ -1,11 +1,178 @@
 package color
 
 import (
+	"math"
 	"testing"
+	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+// 十六进制字段原先只读起始颜色；宿主换色应更新输入，但不能抹掉尚未提交的非法草稿。
+func TestHexFieldFollowsHost(t *testing.T) {
+	value, seen, changed := s.RGB(10, 20, 30), s.Color{}, 0
+	tt := ui.NewTester(func() {
+		HexField("Hex color", &value, HexFieldOptions{}).OnChange(func() { changed++; seen = value })
+	}, 500, 200)
+	before := baseline()
+	want := func(text string, color s.Color, notifications int) {
+		t.Helper()
+		tt.Advance(100 * time.Millisecond)
+		info, ok := tt.AccessByRole(ui.RoleTextField, "Hex color")
+		if !ok || info.Value != text || value != color || changed != notifications {
+			t.Errorf("文本=%q 存在=%v 颜色=%v 通知=%d，期望 %q/%v/%d", info.Value, ok, value, changed, text, color, notifications)
+		}
+	}
+	want("#0A141E", value, 0)
+	value = s.RGBA(40, 50, 60, 0.5)
+	want(hexOf(value), value, 0)
+	click(t, tt, "Hex color")
+	retype(tt, "#zz")
+	want("#zz", value, 0)
+	cues(t, before)
+	value = s.RGB(70, 80, 90)
+	want(hexOf(value), value, 0)
+	retype(tt, "#00ff0080")
+	want("#00ff0080", s.RGBA(0, 255, 0, 128.0/255), 1)
+	if seen != value {
+		t.Errorf("通知读到旧颜色 %v，宿主为 %v", seen, value)
+	}
+	cues(t, before, sound.Tick)
+	colorDiagnostics(t, tt)
+}
+
+// 三格字段原先没有接回宿主换色；外写必须刷新数字且静默，键盘编辑须当场写回新颜色。
+func TestColorFieldsFollowHost(t *testing.T) {
+	cases := []struct {
+		name  string
+		view  func(*s.Color) ui.Element
+		names [3]string
+		split func(s.Color) [3]float64
+	}{
+		{"RGB", func(v *s.Color) ui.Element { return RGBFields("Color", v, RGBFieldsOptions{}) }, [3]string{"R", "G", "B"},
+			func(v s.Color) [3]float64 { return [3]float64{float64(v.R), float64(v.G), float64(v.B)} }},
+		{"HSL", func(v *s.Color) ui.Element { return HSLFields("Color", v, HSLFieldsOptions{}) }, [3]string{"H", "S", "L"},
+			func(v s.Color) [3]float64 { h, sat, l := hsl(v); return [3]float64{h, sat * 100, l * 100} }},
+		{"Oklch", func(v *s.Color) ui.Element { return OklchFields("Color", v, OklchFieldsOptions{}) }, [3]string{"L", "C", "H"},
+			func(v s.Color) [3]float64 { l, ch, h := oklch(v); return [3]float64{l * 100, ch, h} }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			initial := s.RGB(10, 20, 30)
+			value, seen, changed := initial, s.Color{}, 0
+			before := baseline()
+			tt := ui.NewTester(func() { tc.view(&value).OnChange(func() { changed++; seen = value }) }, 600, 240)
+			want := func(color s.Color) {
+				t.Helper()
+				tt.Advance(100 * time.Millisecond)
+				for i, number := range tc.split(color) {
+					// 显示遵从每格步长的小数位，不能因此改写原始颜色。
+					scale := 1.0
+					if tc.name == "Oklch" && i == 1 {
+						scale = 1000
+					}
+					number = math.Round(number*scale) / scale
+					info, ok := tt.AccessByRole(ui.RoleTextField, tc.names[i])
+					if !ok || math.Abs(info.Now-number) > 1e-9 {
+						t.Errorf("%s 数字=%v 存在=%v，期望 %v", tc.names[i], info.Now, ok, number)
+					}
+				}
+				if value != color || changed != 0 {
+					t.Errorf("外写颜色=%v 通知=%d，期望 %v/0", value, changed, color)
+				}
+			}
+			want(initial)
+			value = s.RGBA(40, 100, 180, 0.5)
+			want(value)
+			value = s.RGB(180, 90, 40)
+			want(value)
+			cues(t, before)
+			was := value
+			click(t, tt, tc.names[0])
+			tt.Key(0, ui.KeyUp)
+			tt.Frame()
+			tt.Advance(100 * time.Millisecond)
+			if value == was || changed != 1 || seen != value {
+				t.Errorf("编辑颜色=%v 通知=%d 回调读数=%v，原色=%v", value, changed, seen, was)
+			}
+			cues(t, before, sound.Tick)
+			colorDiagnostics(t, tt)
+		})
+	}
+}
+
+// 取色按钮原先只显示初始颜色；打开期间的宿主换色也须跟随，关闭不能冒充用户选择。
+func TestColorButtonsFollowHost(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		view func(string, *s.Color) ui.Element
+		open []sound.Cue
+	}{{"Picker", ColorPicker, nil}, {"Well", ColorWell, []sound.Cue{sound.Open}}} {
+		t.Run(tc.name, func(t *testing.T) {
+			value, seen, changed := s.RGB(10, 20, 30), s.Color{}, 0
+			tt := ui.NewTester(func() { tc.view("Brand", &value).OnChange(func() { changed++; seen = value }) }, 500, 600)
+			before := baseline()
+			value = s.RGB(40, 100, 180)
+			tt.Advance(100 * time.Millisecond)
+			// 色样中心是实色覆盖；这里检查的是换色覆盖，不固定按钮的排版像素。
+			r := find(t, tt, "#0A141E")
+			px := tt.Image().RGBAAt(int(r.X+r.W/2), int(r.Y+r.H/2))
+			if px.R != value.R || px.G != value.G || px.B != value.B {
+				t.Errorf("关闭时色样=%v，期望 %v", px, value)
+			}
+			if changed != 0 {
+				t.Errorf("关闭时外写发出 %d 次通知", changed)
+			}
+			cues(t, before)
+			click(t, tt, "Brand")
+			value = s.RGB(70, 80, 90)
+			tt.Advance(100 * time.Millisecond)
+			info, ok := tt.AccessByRole(ui.RoleTextField, "Hex")
+			parsed, valid := parseHex(info.Value)
+			if !ok || !valid || parsed != value {
+				t.Errorf("打开时 Hex=%q 存在=%v，期望 %v", info.Value, ok, value)
+			}
+			tt.Key(0, ui.KeyEscape)
+			tt.Frame()
+			if changed != 0 {
+				t.Errorf("打开时外写发出 %d 次通知", changed)
+			}
+			cues(t, before, tc.open...)
+			click(t, tt, "Brand")
+			click(t, tt, "Hex")
+			retype(tt, "00FF00")
+			tt.Key(0, ui.KeyEnter)
+			tt.Frame()
+			if value != s.RGB(0, 255, 0) || seen != value || changed != 1 {
+				t.Errorf("取色=%v 回调读数=%v 通知=%d", value, seen, changed)
+			}
+			// 已经改过色也不能把随后宿主覆盖的颜色算成这一轮用户选择。
+			value = s.RGB(90, 80, 70)
+			tt.Advance(100 * time.Millisecond)
+			tt.Key(0, ui.KeyEscape)
+			tt.Frame()
+			want := append(append([]sound.Cue{}, tc.open...), tc.open...)
+			cues(t, before, want...)
+			colorDiagnostics(t, tt)
+		})
+	}
+}
+
+// 回归顺带核实新绑定没有读一次即冻结或越过响应式所有权。
+func colorDiagnostics(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("未跟踪读数: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("不再运行的效应: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("越界信号写入: %v", got)
+	}
+}
 
 func TestPaletteGrowsLightToDark(t *testing.T) {
 	base := s.RGB(40, 110, 220)
