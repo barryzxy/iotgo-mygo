@@ -179,6 +179,7 @@ func TestGoRules(t *testing.T) {
 				bad = append(bad, checkGoneAPIs(fset, f)...)
 				bad = append(bad, checkSilent(fset, f)...)
 				bad = append(bad, checkCueWatch(fset, f)...)
+				bad = append(bad, checkSetChangedSnapshot(fset, f)...)
 			}
 		}
 		for _, b := range bad {
