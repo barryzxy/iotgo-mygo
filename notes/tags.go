@@ -49,6 +49,40 @@ func (h HostRef) DisplayName() string {
 // 可认。范围筛选与那一挡该不该露面都走这一句，别让这条判断在 UI 里各写一遍。
 func (h HostRef) Known() bool { return h.ID != "" || h.Address != "" }
 
+// HostKeep 是一篇说的是不是这台机器：它挂的 host 标签里任一条与同一台就算。
+//
+// ID 在时只认 ID——配置档改了名、换了地址，那一台还是那一台，拿地址比会把旧笔记筛掉。
+// ID 空（宿主持有的是一台只认得地址的机器，台账里没登记过它）才退回 Address+User 一起比：
+// 同一地址不同用户是两台机器，只比地址会把别人的那几篇端过来。标签那一路的 ID 不会是空
+// （ParseHostTag 认不出没有身份的串），所以要比的总是「有身份的标签」对「可能没有身份的问句」。
+//
+// 认不出机器时给 nil，而不是「一篇都不留」的那一个函数：调用方把 nil 当作「这一挡不筛」，
+// 与 TreeOptions.Keep 的零值同义。选「全部笔记」那一挡本就不该拿标签筛人，把判词接在非
+// 已的 HostRef 上，没挂机的笔记会在选「全部」时也一起消失。
+func HostKeep(h HostRef) func(Note) bool {
+	if !h.Known() {
+		return nil
+	}
+	return func(n Note) bool {
+		for _, tag := range n.Tags {
+			got, ok := ParseHostTag(tag)
+			if !ok {
+				continue
+			}
+			if h.ID != "" {
+				if got.ID == h.ID {
+					return true
+				}
+				continue
+			}
+			if got.Address == h.Address && got.User == h.User {
+				return true
+			}
+		}
+		return false
+	}
+}
+
 // unreserved 是 RFC 3986 里不用转义的那一批。为什么不用 url.PathEscape 凑：它留下
 // 的字符集与这里不同（`/`、`:`、`@` 都原样放行），而那些字符正是这套编码的分隔符。
 func unreserved(ch byte) bool {

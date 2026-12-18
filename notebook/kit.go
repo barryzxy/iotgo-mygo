@@ -67,6 +67,33 @@ func textBtn(label string, variant button.ButtonVariant) ui.Element {
 	return button.Button(label, button.ButtonOptions{Variant: variant})
 }
 
+// segmented 画一排互斥的按钮：选中那颗 Solid，其余 Ghost。它在调用点那一行里画自己那几颗，
+// 不另起一行——那一排常与别的件同坐（范围那一挡右边还挂着一个机器名）。
+//
+// 不借 appkit 的分段件：那一个带着重排动画，读的是上一帧的元素句柄，而这里要的是「整排会
+// 因为一个条件而有无」的那一种（认不出机器就不画），拆掉它的那一帧会读到过期的那一个。
+// 按钮自身不给 key，key 交给外面那一行——库按钮的交互态在构造期解析。
+//
+// 只在索引真的挪了时才汇报 onPick：在同一颗上再点一次不该留下一笔空的变更记录。
+func segmented(sel *int, onPick func(), labels ...string) {
+	for i, one := range labels {
+		variant := button.ButtonGhost
+		if *sel == i {
+			variant = button.ButtonSolid
+		}
+		btn := textBtn(one, variant)
+		btn.OnClick(func() {
+			if *sel == i {
+				return
+			}
+			*sel = i
+			if onPick != nil {
+				onPick()
+			}
+		})
+	}
+}
+
 // labeledBtn 是弹窗底部的写法：保留文字，前面叠一个和动作对应的 glyph。库的 Button
 // 直接收 kebab 图标名，所以这里不再自绘 Children；Shrink(0) 是它坐在工具条里不被挤扁
 // 的那一道——库给的是 AlignSelf(Start)，不管横向收缩。

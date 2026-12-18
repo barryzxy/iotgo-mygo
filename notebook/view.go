@@ -25,7 +25,8 @@ const (
 	noteModeSplit   = 1
 	noteModePreview = 2
 
-	// 范围的两种：全部，还是只看这台机器（靠 host 标签筛，见 notes.HostRef）。
+	// 范围的两种：全部，还是只看这台机器（靠 host 标签筛，判词在 notes.HostKeep，
+	// 什么时候真按它筛在 Book.scopeOn——宿主没接 Host 钩子时这一格是死字）。
 	noteScopeAll  = ""
 	noteScopeHost = "host"
 )
@@ -48,7 +49,11 @@ type View struct {
 	// 的那一档补一笔展开，第二回不再替人把他折掉的那一档顶开。
 	Parts []string `json:"parts,omitempty"`
 	Query string   `json:"query,omitempty"`
-	Scope string   `json:"scope,omitempty"`
+	// Scope 是「全部笔记」还是「只看这台机器」（noteScopeHost）。它跟着 settings 走而不是
+	// 跟着机器走：人从某一行开了一次、切回全部，那一选择下次开窗口还在。宿主要让它生效得
+	// 接上 Options.Host——没接或认不出机器时它一律按「全部」处理（Book.scopeOn），所以老
+	// 配置里残留的那一条不会把人锁在一棵空树里。
+	Scope string `json:"scope,omitempty"`
 	// Source（「只看哪个 app 写的」）随左栏那个下拉一起撤了：分区那一层把「谁写的」
 	// 摊在树顶，再来一挡筛选只是把同一件事问两遍。老配置里那一条读回来自然被
 	// 忽略，不碍事。

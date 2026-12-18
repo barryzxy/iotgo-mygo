@@ -25,6 +25,45 @@ func TestHasHostLinked(t *testing.T) {
 	}
 }
 
+// TestHostKeep 钉的是「只看这台机器」那一挡的判词。三条各自对应一种会静出错的比法：
+// 一、认身份而不是认那串编码——配置档改了名、换了地址，那一台还是那一台，拿地址比会把
+// 人自己的旧笔记筛掉；二、身份缺席时地址与用户要一起比——同一地址不同用户是两台，
+// 只比地址会把别人的那几篇端过来；三、认不出机器时给 nil 而不是一个永假的判词——调用方
+// 把 nil 读成「这一挡不筛」，接一个永假的，没挂机的笔记会在选「全部」时也一起消失。
+func TestHostKeep(t *testing.T) {
+	if HostKeep(HostRef{}) != nil {
+		t.Fatal("认不出机器就该不筛，而不是给一个一篇都不留的判词")
+	}
+	byID := HostKeep(HostRef{ID: "ab12", Address: "10.0.0.8", User: "root"})
+	// 同一身份，地址与用户都已经换了（配置档改过）。
+	moved := Note{ID: "a", Tags: []string{"运维", EncodeHostTag(HostRef{ID: "ab12", Address: "10.0.0.99", User: "admin"})}}
+	other := Note{ID: "b", Tags: []string{EncodeHostTag(HostRef{ID: "cd34", Address: "10.0.0.8", User: "root"})}}
+	plain := Note{ID: "c", Tags: []string{"运维", "{@App:iotgo-test@}"}}
+	two := Note{ID: "d", Tags: []string{EncodeHostTag(HostRef{ID: "cd34", Address: "10.0.0.9", User: "root"}), EncodeHostTag(HostRef{ID: "ab12"})}}
+	if !byID(moved) {
+		t.Error("改了地址还是同一台，那几篇不该被筛掉")
+	}
+	if byID(other) {
+		t.Error("同一地址不同身份是另一台，别机的笔记漏进来了")
+	}
+	if byID(plain) {
+		t.Error("没挂机器的一篇不该出现在「这台机器」那一挡里")
+	}
+	if !byID(two) {
+		t.Error("挂了两台的一篇，任一条对得上就算")
+	}
+
+	// 只认得地址的那一台：台账里没登记过它（宿主手上只有地址与用户），而笔记当初是挂着
+	// 配置档身份写下的。这一挡要还能把那些篇端回来，否则换了一次入口就像笔记丢了。
+	byAddr := HostKeep(HostRef{Address: "10.0.0.8", User: "root"})
+	if !byAddr(Note{ID: "e", Tags: []string{EncodeHostTag(HostRef{ID: "ab12", Address: "10.0.0.8", User: "root"})}}) {
+		t.Error("地址与用户对得上就该留着")
+	}
+	if byAddr(Note{ID: "f", Tags: []string{EncodeHostTag(HostRef{ID: "ab12", Address: "10.0.0.8", User: "admin"})}}) {
+		t.Error("同一地址不同用户是两台，只比地址会把别人的端过来")
+	}
+}
+
 // TestHostTagRoundTrip 钉那一段编码：地址、用户名与配置档名里什么都可能出现（中文、
 // 百分号、@、斜杠、冒号），编出去还得读得回同一个四格。读不回就意味着人挂好的机器
 // 在某一天会变成一台陌生的机器。

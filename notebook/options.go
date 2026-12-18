@@ -97,6 +97,16 @@ type Options struct {
 	Log   func(level Level, msg string, kv ...any)
 	KV    KV
 	Refs  RefHooks
+	// Host 是「现在说的是哪一台机器」：从台账某一行打开笔记本就给那一台，从菜单、托盘
+	// 或顶栏那颗图标开就返回零值 HostRef。留空钩子等于这个 app 没有机器可认。
+	//
+	// 它只开一挡筛选，不改数据：认得出机器时左边那一列多出「全部笔记 / 这台机器」那一排
+	// （按 host 标签筛，见 notes.HostKeep），认不出时那一排整块不画。为什么要问宿主而不是
+	// 让本包记住当前窗口：笔记本只有一扇，而它是从哪一行叫出来的只有那边知道。
+	//
+	// 这个钩子每一帧都会现问，所以换了那台不必重建这一本；但要打一声 Book.HostChanged——
+	// 左边那一列整个坐在 treeRev 上，不推那一格就还是旧那台的名字与旧那一棵行。
+	Host func() notes.HostRef
 	// SeedBody 是第一次绑定库时要种进去的那一篇「更新说明」的正文。各支应用要种的
 	// 字不一样，所以正文留在宿主自己 embed；本包只管「种过没有」那一格 flag 与按正文
 	// 哈希查重（库里已经有同一篇就不再种第二份）。留空就是不种。标题不给宿主挑：种的
@@ -192,6 +202,15 @@ func (b *Book) log(level Level, msg string, kv ...any) {
 
 // noteDir 是共享库目录。没接（纯单测）就是空串，notes 包那一路自然退化成内存。
 func (b *Book) noteDir() string { return b.o.Dir() }
+
+// host 问这一本此刻说的是哪台机器。没接钩子就是零值 HostRef——Known 为假，于是「这台
+// 机器」那一排不露面、范围筛选也就是 nil，与本包没有这一挡时一字不差。
+func (b *Book) host() notes.HostRef {
+	if b.o.Host == nil {
+		return notes.HostRef{}
+	}
+	return b.o.Host()
+}
 
 // draftsDirOf 是那一批未存草稿的目录。notes 包拼的是同一个路径，这里再拼一遍
 // 只是为了把「写不进去」那句话里的目录名说清楚。

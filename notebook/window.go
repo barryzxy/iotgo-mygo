@@ -274,6 +274,14 @@ func (b *Book) InvalidateWindow() {
 	}
 }
 
+// HostChanged 是宿主把「现在说的是哪一台机器」换掉那一格时要打的招呼。
+//
+// 为什么必须有这一句而 InvalidateWindow 顶不上：Options.Host 是每帧现问的，可左边那一列
+// 整个坐在 ui.DynamicOn(treeRev) 上——只把窗口弄脏不会重跑装配，屏幕上就还是旧那一台的名字
+// 与旧那一棵行。也不必修什么额外的账：换机器不改库，改的只是那一挡筛选，走的正是窗口回到
+// 台前那一路（OnShow 里的 redraw）。必须在 UI 线程上打，理由与 Update 同。
+func (b *Book) HostChanged() { b.redraw() }
+
 // RecolorWindow 把原生窗口的底色换成当下那一份。shell 每帧装的是绘制层的主题，而窗口
 // 自己的地面色是系统那一层的，切换外观不会自动带上它；漏掉这一句，深色主题下窗口边缘
 // 会露出一条白边。错误不报也不提示：开窗口那一路同样只记一行日志，而这里是人在设置页里

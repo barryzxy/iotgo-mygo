@@ -1,6 +1,7 @@
 package notebook
 
 import (
+	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
@@ -97,16 +98,14 @@ func (nw *Window) asideToggle() {
 	})
 }
 
-// asideHead 是那两排：上面一排是整本的动作（新建一篇、新建一层，右端贴看盘上与导出），
-// 下面一排是搜索与「全部展开 / 全部折回」。为什么拆成两排而不是撑成一行：那一列只有
+// asideHead 是那几排：上面一排是整本的动作（新建一篇、新建一层，右端贴看盘上与导出），
+// 下面一排是搜索与「全部展开 / 全部折回」，最后那一排范围（scopeRow）只在宿主认得出
+// 「从哪台机器进来」时才有。为什么拆成几排而不是撑成一行：那一列只有
 // 280 DIP，六颗摆一行再加上搜索框一定摸不到右边那几个（同一个窗口里已经坏过一次）。按
 // 项目的硬规矩每排自己包进 ui.Row，散写进 Column 会被纵向撑高。
 //
 // 折不折那一颗不在这里：它画在标题那一行的最左边（asideToggle），因为这一列折起来时
 // 这里整块都不画了，开关跟着一起没就等于一次单向门。
-//
-// 这一版没有「这台机器」那一挡，所以范围那一格换成了「谁写的」——库是共享的一本，
-// 认来路比认机器要紧。
 func (nw *Window) asideHead() {
 	a := nw.a
 	v := &nw.view
@@ -171,6 +170,38 @@ func (nw *Window) asideHead() {
 			// 行站在哪一档说清，再放一个下拉是同一句话问两遍，还多养一份能筛空整棵的
 			// 状态。这一排剩下搜索框与右边那两颗。
 		})
+		nw.scopeRow()
+	})
+}
+
+// scopeRow 是「全部笔记 / 这台机器」那一排。露面与筛人共用 Book.scopeShown 那一个判据
+// （见 tree.go）：认不出机器或库里一篇没挂机时整排不画，画出来就一定是按得动的。
+//
+// 它单独占一排而不是挤进搜索那一排：那一列只有 noteTreeWidth 宽，搜索框加两颗展开按钮
+// 已经到头了，再塞一个机器名就摸不到右边那几个。
+func (nw *Window) scopeRow() {
+	a := nw.a
+	v := &nw.view
+	if !a.scopeShown() {
+		return
+	}
+	scope := 0
+	if v.Scope == noteScopeHost {
+		scope = 1
+	}
+	ui.Row().Key("note-scope-row").Style(style.NoShrink(true), style.Overflow(style.Clip), style.Align(style.Center), style.Gap(4)).Children(func() {
+		segmented(&scope, func() {
+			v.Scope = noteScopeAll
+			if scope == 1 {
+				v.Scope = noteScopeHost
+			}
+			nw.viewChanged()
+		}, a.tr("All Notes"), a.tr("This Machine"))
+		// 那一挡认的是「从哪儿进来的」那台机器，所以把名字标出来：一扇不属于任何
+		// 台账行的窗口说「这台机器」，不说清楚是哪台就等于没说。
+		if v.Scope == noteScopeHost {
+			badge(a.host().DisplayName(), display.BadgeOptions{Variant: display.BadgeNeutral})
+		}
 	})
 }
 

@@ -31,6 +31,16 @@ func (nw *Window) tree() {
 	if nw.seedParts(rows) {
 		rows = notes.Flatten(a.noteLib, a.noteTreeOptions(&nw.view))
 	}
+	// 空不空要按「这一棵里到底还有没有东西」判，不能交给 data.Tree 那个 len(items)==0：
+	// 给了 opts.App，本 app 那一档分区就永远有一行（tree_scan.partitions 的规矩——刚建库、
+	// 一篇还没有时那一档也得看得见），于是列表永远非空，treeEmpty 那三档一句都轮不到。
+	// 也不能只看本帧有没有摊出内容行：把人唯一那一档折掉以后就只剩分区行了，那一判会把
+	// 整棵换成一句「没有笔记」。所以认的是分区行自己带来的那句 Kids（hasIn 按筛过的账算）：
+	// 塌着的档里还有东西，这一棵就照画。
+	if !slices.ContainsFunc(rows, func(r notes.Row) bool { return !r.IsPartition() || r.Kids }) {
+		nw.treeEmpty()
+		return
+	}
 	items := nw.treeItems(rows)
 	// 光标跟着选中走：选中只有一处（view.Selected），它可能因为新建、删除或另一台
 	// 机器上的窗口而变；反过来说，人在树里按方向键时库会先把那一行写成 chosen，所以
@@ -98,15 +108,21 @@ func (nw *Window) noteRowOf(id string) (notes.Row, bool) {
 	return row, ok
 }
 
-// treeEmpty 是空列那一句：搜索没命中与一本还没动笔，是两件事。库在没有行的话只画
-// 这一句、不画列表（列表自己会 Grow(1) 把那一格占满，空状态就被顶到底下去了），所以
-// 这两档就是这一棵的全部话。「那个 app 没写过」那一档随来源筛选一起撤了：分区那一层
+// treeEmpty 是空列那一句：搜索没命中与一本还没动笔，是两件事。tree 在这一棵里真没有
+// 东西时只画这一句、不画列表（列表自己会 Grow(1) 把那一格占满，空状态就被顶到底下去了），
+// 所以这几档就是这一棵的全部话。「那个 app 没写过」那一档随来源筛选一起撤了：分区那一层
 // 在场，哪一档是空的肉眼就看得见，不用再替人说一遍。
+//
+// 范围那一挡要单说一句：它是唯一一个「肉眼看不见原因」的空——那一挡露面过、人按下去了，
+// 而这台机器一篇没有（库里挂的是别的机器）。只说「没有笔记」会把人引向再建一篇，
+// 而该拨的是上面那一排。
 func (nw *Window) treeEmpty() {
 	a := nw.a
 	title, desc := a.tr("No Notes"), a.tr("Write one with the plus above.")
 	if nw.view.Query != "" {
 		title, desc = a.tr("Nothing Found"), a.tr("No note matches what you typed.")
+	} else if a.scopeOn(&nw.view) {
+		title, desc = a.tr("Nothing Found"), a.tr("Nothing here is tagged with this machine.")
 	}
 	empty(emptyProps{icon: "notebook-text", title: title, desc: desc, page: true})
 }
@@ -355,11 +371,15 @@ func noteKeyList(set map[string]bool) []string {
 // IO）：notes/ 下面刚建好还空着的目录也上树——这一档说的是磁盘上有什么，光从篇倒推
 // 会漏掉文件管理器里明明看得见的那一层。来源那一挡随它一起撤了：分区行已经站在树顶，
 // 「谁写的」由行站在哪一档说清，不必再有一个能筛空整棵的下拉。
+//
+// Keep 只剩范围那一挡（「只看这台机器」），它不看 Query、与搜索各管一头；没接 Host 钩子
+// 或那一挡没被按下去时是 nil，也就是全都要。
 func (b *Book) noteTreeOptions(v *View) notes.TreeOptions {
 	return notes.TreeOptions{
 		App:      b.o.App,
 		Expanded: noteExpandedSet(v.Expanded),
 		Query:    v.Query,
+		Keep:     b.scopeKeep(v),
 		Parts:    b.noteParts,
 		Draft: func(id string) (string, string, []string, bool) {
 			d := b.noteDrafts[id]
@@ -369,4 +389,29 @@ func (b *Book) noteTreeOptions(v *View) notes.TreeOptions {
 			return d.title, d.state.Buffer.String(), d.tags, true
 		},
 	}
+}
+
+// scopeShown 说「这台机器」那一排此刻该不该露面。两个条件缺一不可：认不出从哪台机器
+// 进来的（宿主没接钩子，或人是从菜单开的窗口），以及库里一篇都没挂机器——后者是
+// notes.HasHostLinked 那句 doc 说的现实：挂接标签只有迁移那一路会写，绝大多数库里
+// 那一挡画出来只会把人筛进一句空状态。
+func (b *Book) scopeShown() bool {
+	return b.host().Known() && notes.HasHostLinked(b.noteLib)
+}
+
+// scopeOn 说这一棵现在是不是真的在按机器筛。画那一排与筛那些行共用这一个判词，分成
+// 两处写迟早会不一致：只藏控件不筛人，是一棵出不来的满树；只筛人不藏控件，是一挡
+// 没人看得见、又按不回去的按钮。settings 里那句 scope 在宿主换了机器或撤了钩子之后
+// 仍然读得回来，靠的就是这一句把它按回「全都要」。
+func (b *Book) scopeOn(v *View) bool {
+	return v.Scope == noteScopeHost && b.scopeShown()
+}
+
+// scopeKeep 是把 view 与当前那台机器折成算式输入的那一步。不在这一挡就给 nil——
+// TreeOptions 把 nil 读成「没有范围筛选」，文件夹要不要下钻算的就是这一格。
+func (b *Book) scopeKeep(v *View) func(notes.Note) bool {
+	if !b.scopeOn(v) {
+		return nil
+	}
+	return notes.HostKeep(b.host())
 }
