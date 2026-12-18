@@ -27,6 +27,8 @@ func ToggleSet(label string, items []string, selected *[]string) ui.Element {
 		for _, item := range items {
 			opt := item
 			state := ui.NewSignal(slices.Contains(*selected, opt))
+			// 切片不能直接做 comparable 镜像；每项只接回成员资格，外写不发用户通知。
+			kit.EveryTick(func() { state.Set(slices.Contains(*selected, opt)) })
 			b := ui.ToggleBase(state).Label(opt).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(t.Radius-t.Space(0.5))).Key(opt)
 			// 抬起的那面跟着选中变色：动画建一次，compute 里读 state，别在 Dynamic 里现造。
 			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {

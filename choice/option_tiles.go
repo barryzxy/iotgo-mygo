@@ -34,6 +34,8 @@ func OptionTiles(label string, tiles []Tile, selected *[]string) ui.Element {
 		for _, tl := range tiles {
 			tile := tl
 			state := ui.NewSignal(slices.Contains(*selected, tile.Label))
+			// 回填或原地改切片也要接进选中态；轮询只同步信号，不冒充点按。
+			kit.EveryTick(func() { state.Set(slices.Contains(*selected, tile.Label)) })
 			b := ui.ToggleBase(state).Label(tile.Label).Style(s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Radius(t.Radius+2)).Style(s.Width(t.Space(24)), s.Height(t.Space(20))).Key(tile.Label)
 			bHot := wireHover(b)
 			// 三种颜色都跟着选中与悬停变：动画建一次，compute 里读信号，别在 Dynamic 现造。

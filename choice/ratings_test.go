@@ -105,9 +105,12 @@ func TestNPS(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 点按与宿主外写都驱动同一只镜像，外写不能冒充用户回答。
 func TestLikert(t *testing.T) {
-	v := -1
-	tt := ui.NewTester(func() { Likert("The docs are clear.", &v, LikertOptions{}) }, 600, 160)
+	v, changed := -1, 0
+	tt := ui.NewTester(func() {
+		Likert("The docs are clear.", &v, LikertOptions{}).OnChange(func() { changed++ })
+	}, 600, 160)
 	before := baseline()
 	click(t, tt, "Agree")
 	if v != 3 {
@@ -115,6 +118,12 @@ func TestLikert(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "Likert dot")
+	v = 1
+	tt.Advance(2 * time.Second)
+	if !tt.Checked("Disagree") || tt.Checked("Agree") || changed != 1 {
+		t.Errorf("宿主外写后 Disagree=%v Agree=%v 通知=%d", tt.Checked("Disagree"), tt.Checked("Agree"), changed)
+	}
+	cues(t, before, sound.Select)
 	quiet(t, tt)
 }
 

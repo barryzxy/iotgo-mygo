@@ -3,6 +3,7 @@ package choice
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -176,6 +177,63 @@ func TestChips(t *testing.T) {
 		t.Errorf("filter count missing: %q", tt.Texts())
 	}
 	quiet(t, tt)
+}
+
+// 多选信号原先只取装配时的切片，宿主替换或原地修改后，下一次点按也会沿用旧勾选态。
+func TestMultiChoiceFollowsHost(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		view func(*[]string) ui.Element
+	}{
+		{"ToggleSet", func(p *[]string) ui.Element { return ToggleSet("Style", []string{"Bold", "Italic"}, p) }},
+		{"OptionTiles", func(p *[]string) ui.Element {
+			return OptionTiles("Style", []Tile{{"Bold", "bold"}, {"Italic", "italic"}}, p)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var selected, seen []string
+			changed := 0
+			tt := ui.NewTester(func() {
+				tc.view(&selected).OnChange(func() { changed++; seen = slices.Clone(selected) })
+			}, 400, 200)
+			want := func(values []string, notifications int) {
+				t.Helper()
+				tt.MoveTo(ui.Point{X: 2, Y: 180})
+				tt.Advance(2 * time.Second)
+				for _, label := range []string{"Bold", "Italic"} {
+					info, ok := tt.AccessByRole(ui.RoleToggleButton, label)
+					if !ok || info.Checked != slices.Contains(values, label) {
+						t.Errorf("%s: Checked=%v 存在=%v，期望选择 %v", label, info.Checked, ok, values)
+					}
+				}
+				if !slices.Equal(selected, values) || changed != notifications {
+					t.Errorf("宿主=%v 通知=%d，期望 %v/%d", selected, changed, values, notifications)
+				}
+			}
+			before := baseline()
+			want(nil, 0)
+			selected = []string{"Bold"}
+			want([]string{"Bold"}, 0)
+			selected = []string{"Italic"}
+			want([]string{"Italic"}, 0)
+			selected[0] = "Bold"
+			want([]string{"Bold"}, 0)
+			cues(t, before)
+			click(t, tt, "Italic")
+			want([]string{"Bold", "Italic"}, 1)
+			if !slices.Equal(seen, selected) {
+				t.Errorf("通知当场读到 %v，宿主已是 %v", seen, selected)
+			}
+			click(t, tt, "Bold")
+			want([]string{"Italic"}, 2)
+			selected = nil
+			want(nil, 2)
+			click(t, tt, "Bold")
+			want([]string{"Bold"}, 3)
+			cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle)
+			quiet(t, tt)
+		})
+	}
 }
 
 func TestSegmentsLabelOverThumb(t *testing.T) {
