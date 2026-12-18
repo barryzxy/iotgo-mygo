@@ -2,6 +2,7 @@ package account
 
 import (
 	"image"
+	"slices"
 	"strings"
 	"testing"
 
@@ -151,6 +152,55 @@ func TestPasskey(t *testing.T) {
 		t.Error("passkey not added")
 	}
 	cues(t, before, sound.Success)
+}
+
+// 添加后原先只写宿主值：按钮文字与禁用态不换；外写要能复原，且不冒充用户的 OnChange。
+func TestPasskeyFollowsAdded(t *testing.T) {
+	added, seen, changed := false, false, 0
+	o := PasskeyOptions{Add: "Register", Added: "Registered"}
+	tt := ui.NewTester(padded(func() {
+		Passkey(&added, o).OnChange(func() { changed++; seen = added })
+	}), 500, 300)
+	want := func(on bool, notifications int) {
+		t.Helper()
+		settles(t, tt)
+		label, old := o.Add, o.Added
+		if on {
+			label, old = old, label
+		}
+		info, ok := tt.AccessByRole(ui.RoleButton, label)
+		// HasText 是子串匹配，Register 也会命中 Registered；这里检查旧按钮是否真的退场。
+		texts := tt.Texts()
+		if added != on || !slices.Contains(texts, label) || slices.Contains(texts, old) || !ok || info.Disabled != on || changed != notifications {
+			t.Errorf("added=%v texts=%q Disabled=%v 存在=%v 通知=%d，期望 %v/%d", added, tt.Texts(), info.Disabled, ok, changed, on, notifications)
+		}
+	}
+	click(t, tt, o.Add)
+	want(true, 1)
+	if !seen {
+		t.Error("通知读到添加前的宿主值")
+	}
+	if _, ok := tt.Find(o.Added); ok {
+		click(t, tt, o.Added)
+		want(true, 1)
+	}
+	added = false
+	want(false, 1)
+	added = true
+	want(true, 1)
+	added = false
+	want(false, 1)
+	click(t, tt, o.Add)
+	want(true, 2)
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("未跟踪读数: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("无信号效应: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("越界信号写入: %v", got)
+	}
 }
 
 func TestSessions(t *testing.T) {
