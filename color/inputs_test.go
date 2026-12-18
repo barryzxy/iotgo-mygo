@@ -202,6 +202,56 @@ func TestSwatchGrid(t *testing.T) {
 	})
 }
 
+// 色块原先只在装配时把颜色换成下标，宿主换色与清空选择不会改变 Checked。
+func TestSwatchGridFollowsHost(t *testing.T) {
+	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255)}
+	labels := []string{"Red", "Green", "Blue"}
+	value, seen, changed := colors[0], colors[0], 0
+	tt := ui.NewTester(func() {
+		SwatchGrid("Swatches", colors, &value, SwatchGridOptions{Names: labels}).OnChange(func() { changed++; seen = value })
+	}, 400, 200)
+	want := func(color style.Color, notifications int) {
+		t.Helper()
+		tt.MoveTo(ui.Point{X: 2, Y: 180})
+		tt.Advance(2 * time.Second)
+		for i, label := range labels {
+			info, ok := tt.AccessByRole(ui.RoleRadio, label)
+			if !ok || info.Checked != (color == colors[i]) {
+				t.Errorf("%s: Checked=%v 存在=%v，期望颜色 %v", label, info.Checked, ok, color)
+			}
+		}
+		if value != color || changed != notifications {
+			t.Errorf("宿主=%v 通知=%d，期望 %v/%d", value, changed, color, notifications)
+		}
+	}
+	before := baseline()
+	want(colors[0], 0)
+	value = colors[2]
+	want(colors[2], 0)
+	value = style.RGB(10, 20, 30)
+	want(value, 0)
+	cues(t, before)
+	click(t, tt, "Green")
+	want(colors[1], 1)
+	if seen != colors[1] {
+		t.Errorf("通知读到旧颜色 %v", seen)
+	}
+	value = colors[0]
+	want(colors[0], 1)
+	click(t, tt, "Blue")
+	want(colors[2], 2)
+	cues(t, before, sound.Select, sound.Select)
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("未跟踪读数: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("不再运行的效应: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("越界信号写入: %v", got)
+	}
+}
+
 func TestGradientEditor(t *testing.T) {
 	stops := []ui.GradientStop{{Color: style.RGB(255, 0, 0), At: 0}, {Color: style.RGB(0, 0, 255), At: 1}}
 	tt := ui.NewTester(func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) }, 500, 200)

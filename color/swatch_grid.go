@@ -31,6 +31,14 @@ func SwatchGrid(label string, colors []s.Color, value *s.Color, o SwatchGridOpti
 	size, gap := t.Space(8), t.Space(1.5)
 	// 选中的下标住进信号：RadioBase 在 1.0 吃信号，环也读它画。
 	sel := ui.NewSignal(slices.Index(colors, *value))
+	// 只接回宿主换色，点击仍由 RadioBase 报告；列表外的颜色表示没有选中色块。
+	last := *value
+	kit.EveryTick(func() {
+		if v := *value; v != last {
+			last = v
+			sel.Set(slices.Index(colors, v))
+		}
+	})
 	var root ui.Element
 	root = ui.RadioGroup(func() {
 		for i, col := range colors {
@@ -57,6 +65,7 @@ func SwatchGrid(label string, colors []s.Color, value *s.Color, o SwatchGridOpti
 			// 点按与方向键都走 RadioBase 的选值：OnChange 里写回调用方的颜色。
 			b.OnChange(func() {
 				*value = colors[sel.Peek()]
+				last = *value
 				root.SetChanged()
 				sound.Play(sound.Select)
 				kit.Log("SwatchGrid", "picked", "index", sel.Peek())

@@ -175,9 +175,13 @@ func checker(p *ui.Painter, r ui.Rect, t *ui.Theme) {
 	}
 }
 
-// swatch 是一块垫在棋盘格上的色样，颜色是定死的。
+// swatch 是一块垫在棋盘格上的色样，定死的颜色不登记永远不会再运行的 Effect。
 func swatch(col style.Color, w, h float32) ui.Element {
-	return swatchOf(func() style.Color { return col }, hexOf(col), w, h)
+	b, t := swatchFace(hexOf(col), w, h)
+	return b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		checker(p, r, t)
+		p.Fill(r, col, 0)
+	}))
 }
 
 // swatchOf 是一块色样，底色跟着 get 走。
@@ -185,11 +189,7 @@ func swatch(col style.Color, w, h float32) ui.Element {
 // 1.0 的 Draw 不订阅绑定，「颜色变了就重画」得另走一条通道：Effect 里读 get，
 // 读到变化就 Repaint，绘制只吃这份缓存下来的值，不在 Draw 里读信号。
 func swatchOf(get func() style.Color, label string, w, h float32) ui.Element {
-	c := ui.Current()
-	t := ui.Untrack(c.Theme)
-	b := ui.Box().Style(style.Width(w), style.Height(h), style.NoShrink(true),
-		style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
-		Role(ui.RoleImage).Label(label)
+	b, t := swatchFace(label, w, h)
 	// The chip starts on the colour it is given and follows it from the
 	// effect below; reading get here is a one-shot, so it is taken untracked
 	// rather than reported as a read that never updates.
@@ -199,6 +199,15 @@ func swatchOf(get func() style.Color, label string, w, h float32) ui.Element {
 		checker(p, r, t)
 		p.Fill(r, shown, 0)
 	}))
+}
+
+// swatchFace 让静态与绑定色样共用同一块底座，只有绑定那条需要登记重画效应。
+func swatchFace(label string, w, h float32) (ui.Element, *ui.Theme) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	return ui.Box().Style(style.Width(w), style.Height(h), style.NoShrink(true),
+		style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+		Role(ui.RoleImage).Label(label), t
 }
 
 // def sets an empty copy field to its English default.
