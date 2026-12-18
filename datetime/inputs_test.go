@@ -83,6 +83,54 @@ func TestBirthdayPickerClamps(t *testing.T) {
 	})
 }
 
+// 生日日期虽已有宿主镜像，三个下拉仍是初始快照；外写须同步并让后续选择按新日期夹到月末。
+func TestBirthdayPickerFollowsHost(t *testing.T) {
+	zone := time.FixedZone("Birthday", 8*3600)
+	date := time.Date(2000, 1, 31, 8, 9, 10, 11, zone)
+	seen, changed := time.Time{}, 0
+	now := time.Date(2004, 3, 4, 9, 0, 0, 0, zone)
+	tt := ui.NewTesterWith(func() {
+		BirthdayPicker("Birthday", &date, BirthdayPickerOptions{Years: 5}).OnChange(func() { changed++; seen = date })
+	}, 600, 500, ui.TesterOptions{Now: now})
+	before := baseline()
+	want := func(d time.Time, month, year, day string, notifications int) {
+		t.Helper()
+		tt.Advance(100 * time.Millisecond)
+		for label, text := range map[string]string{"Month": month, "Year": year, "Day": day} {
+			info, ok := tt.AccessByRole(ui.RolePopUpButton, label)
+			if !ok || info.Value != text {
+				t.Errorf("%s=%q 存在=%v，期望 %q", label, info.Value, ok, text)
+			}
+		}
+		if date != d || changed != notifications {
+			t.Errorf("日期=%v 通知=%d，期望 %v/%d", date, changed, d, notifications)
+		}
+	}
+	// 同样有 31 天也必须同步，不能依赖天数变化来重装日下拉。
+	date = time.Date(2004, 3, 7, 8, 9, 10, 11, zone)
+	want(date, "March", "2004", "7", 0)
+	date = time.Date(2000, 2, 29, 8, 9, 10, 11, zone)
+	want(date, "February", "2000", "29", 0)
+	cues(t, before)
+	click(t, tt, "Year")
+	click(t, tt, "2001")
+	expected := time.Date(2001, 2, 28, 8, 9, 10, 11, zone)
+	want(expected, "February", "2001", "28", 1)
+	if seen != expected {
+		t.Errorf("通知读到旧日期 %v，期望 %v", seen, expected)
+	}
+	cues(t, before, sound.Open, sound.Select, sound.Close)
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("未跟踪读数: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("不再运行的效应: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("越界信号写入: %v", got)
+	}
+}
+
 func TestDateWheelClamps(t *testing.T) {
 	date := time.Date(2026, 1, 31, 8, 0, 0, 0, time.Local)
 	// 年份窗默认从「今年」往回数一百年，钟停在 1970 的测试起跑点上就包不住

@@ -41,6 +41,10 @@ func BirthdayPicker(label string, date *time.Time, o BirthdayPickerOptions) ui.E
 	day, month, year := strconv.Itoa(date.Day()), months[date.Month()-1], strconv.Itoa(date.Year())
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
 	held := dateState(date)
+	// 日期镜像变化时三格也要接回；同样天数的月份互换不会重装日下拉，不能只等天数变化。
+	ui.Watch(held.Get, func(d, _ time.Time) {
+		day, month, year = strconv.Itoa(d.Day()), months[d.Month()-1], strconv.Itoa(d.Year())
+	})
 	// 三个下拉各写自己那格，任一改动都从三格重新拼出日期；日子超了当月
 	// 的天数就压到月末，不然 2 月会拿到 31。通报来的时候下拉刚写完自己的
 	// 信号，三格还是镜像过来的上一档，所以拼日期的活推到下一拍再做，
@@ -59,6 +63,8 @@ func BirthdayPicker(label string, date *time.Time, o BirthdayPickerOptions) ui.E
 			}
 			cur := held.Peek()
 			held.Set(time.Date(y, time.Month(mo), d, cur.Hour(), cur.Minute(), cur.Second(), cur.Nanosecond(), cur.Location()))
+			// 日期先落回宿主再通知，宿主的联动回调才不会读到上一轮生日。
+			ui.Flush()
 			root.SetChanged()
 			kit.Log("BirthdayPicker", "picked")
 		})
