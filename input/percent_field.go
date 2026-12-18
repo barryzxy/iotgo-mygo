@@ -22,6 +22,15 @@ func PercentField(label string, value *float64) ui.Element {
 	// 敲到 100 以上或干脆删空的那几个字得活着跨过宿主的重装配，否则这一格「删不动」（见 keepDraft）。
 	keep := keepDraft(value, func() string { return strconv.FormatFloat(*value, 'f', -1, 64) })
 	text := keep.text
+	// 草稿不等于数值：只在宿主换值时替换它，自己的合法写回也保留输入的原始写法。
+	last := *value
+	kit.EveryTick(func() {
+		if now := *value; now != last {
+			last = now
+			text.Set(strconv.FormatFloat(now, 'f', -1, 64))
+			keep.note()
+		}
+	})
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		row := ui.Row()
@@ -36,7 +45,7 @@ func PercentField(label string, value *float64) ui.Element {
 				if next == *value {
 					return
 				}
-				*value = next
+				*value, last = next, next
 				text.Set(strconv.FormatFloat(*value, 'f', -1, 64))
 				keep.note()
 				root.SetChanged()
@@ -58,7 +67,7 @@ func PercentField(label string, value *float64) ui.Element {
 				if err == nil && finite(parsed) {
 					next := min(100, max(0, parsed))
 					if next != *value {
-						*value = next
+						*value, last = next, next
 						root.SetChanged()
 						sound.Play(sound.Tick)
 					}

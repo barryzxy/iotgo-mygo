@@ -2,6 +2,7 @@ package input
 
 import (
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -22,6 +23,50 @@ func TestPercentFieldClampsTypedText(t *testing.T) {
 	if value != 100 || !appended(before) {
 		t.Errorf("value %v, cues %v", value, sound.Recent())
 	}
+}
+
+// 百分比字段只同步了自己的编辑；宿主换值须刷新文本，轮询不能抹掉非法草稿或冒充用户通知。
+func TestPercentFieldFollowsHost(t *testing.T) {
+	value, seen, changed := 42.0, 0.0, 0
+	tt := ui.NewTester(func() {
+		PercentField("Progress", &value).OnChange(func() { changed++; seen = value })
+	}, 300, 200)
+	before := baseline()
+	want := func(text string, number float64, notifications int) {
+		t.Helper()
+		tt.Advance(100 * time.Millisecond)
+		info, ok := tt.AccessByRole(ui.RoleTextField, "Progress")
+		if !ok || info.Value != text || value != number || changed != notifications {
+			t.Errorf("文本=%q 存在=%v 数值=%v 通知=%d，期望 %q/%v/%d", info.Value, ok, value, changed, text, number, notifications)
+		}
+	}
+	value = 12.5
+	want("12.5", value, 0)
+	if err := tt.Click("Progress"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Command("selectAll")
+	tt.Type("NaN")
+	want("NaN", value, 0)
+	if !appended(before) {
+		t.Errorf("外写或非法草稿触发音效: %v", sound.Recent())
+	}
+	value = 8
+	want("8", value, 0)
+	tt.Command("selectAll")
+	tt.Type("075")
+	want("075", 75, 1)
+	if seen != 75 {
+		t.Errorf("回调读到旧值 %v", seen)
+	}
+	value = 90
+	want("90", value, 1)
+	tt.Key(0, ui.KeyUp)
+	want("91", 91, 2)
+	if seen != 91 || !appended(before, sound.Tick, sound.Tick) {
+		t.Errorf("回调数值=%v 音效=%v", seen, sound.Recent())
+	}
+	quiet(t, tt)
 }
 
 func TestAutocompleteStaysDismissed(t *testing.T) {
