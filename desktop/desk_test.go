@@ -69,6 +69,31 @@ func TestUnifiedToolbarActions(t *testing.T) {
 	panics(t, "a title and a query", func() { UnifiedToolbar(" ", new(string), UnifiedToolbarOptions{}) })
 }
 
+func TestUnifiedToolbarFollowsHost(t *testing.T) {
+	// 宿主从别处换查询时，输入框的脸要跟着换；bind 只管件往宿主这一回，
+	// 外写落在 *query 上却没人推 typed，输入框仍显装配那一刻的旧字。
+	query, changes := "kiln", 0
+	tt := ui.NewTester(within(520, func() {
+		r, _, _ := UnifiedToolbar("Kiln calendar", &query, UnifiedToolbarOptions{})
+		r.OnChange(func() { changes++ })
+	}), 600, 200)
+	settles(t, tt)
+	info, ok := tt.AccessByRole(ui.RoleTextField, "Search")
+	if !ok || info.Value != "kiln" {
+		t.Fatalf("起手输入框=%q 存在=%v", info.Value, ok)
+	}
+	before := baseline()
+	query = "cone 6"
+	tt.Advance(200 * time.Millisecond)
+	if info, ok = tt.AccessByRole(ui.RoleTextField, "Search"); !ok || info.Value != "cone 6" {
+		t.Errorf("宿主换查询后=%q 存在=%v，期望 \"cone 6\"", info.Value, ok)
+	}
+	if changes != 0 {
+		t.Errorf("宿主外写冒充用户编辑，通知 %d 次", changes)
+	}
+	cues(t, before)
+}
+
 func TestSourceListPicksByName(t *testing.T) {
 	groups := []SourceGroup{{Title: "Library", Items: []SourceItem{{Name: "Today", Icon: "sun"}, {Name: "Waitlist", Icon: "clock", Count: 5}, {Name: "Inbox", Icon: "mail"}}}}
 	current := "Inbox"

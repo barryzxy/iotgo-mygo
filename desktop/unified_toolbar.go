@@ -23,8 +23,9 @@ func UnifiedToolbar(title string, query *string, o UnifiedToolbarOptions) (root,
 		panic(fmt.Sprintf("desktop: UnifiedToolbar %q needs a title and a query", title))
 	}
 	t := theme()
-	// 查询框只往里写：输入的事件改信号，Watch 再把值落到调用者的字段上。
-	typed := bind(query)
+	// 查询框两头都跟：用户敲键盘把值落到 *query，宿主从别处换 *query 时输入框的脸也要接住。
+	// bind 只管件往宿主这一回，外写会停在装配那一刻的旧字；host 走 kit.MirrorPtr 的双向桥。
+	typed := host(query)
 	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)), s.Background(t.
 		SurfaceHover), s.BorderColor(t.
 		Border), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleToolbar)
