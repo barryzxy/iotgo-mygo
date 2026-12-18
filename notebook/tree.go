@@ -404,7 +404,7 @@ func (b *Book) scopeShown() bool {
 // 没人看得见、又按不回去的按钮。settings 里那句 scope 在宿主换了机器或撤了钩子之后
 // 仍然读得回来，靠的就是这一句把它按回「全都要」。
 func (b *Book) scopeOn(v *View) bool {
-	return v.Scope == noteScopeHost && b.scopeShown()
+	return v.Scope == ScopeHost && b.scopeShown()
 }
 
 // scopeKeep 是把 view 与当前那台机器折成算式输入的那一步。不在这一挡就给 nil——

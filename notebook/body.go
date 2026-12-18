@@ -186,20 +186,20 @@ func (nw *Window) scopeRow() {
 		return
 	}
 	scope := 0
-	if v.Scope == noteScopeHost {
+	if v.Scope == ScopeHost {
 		scope = 1
 	}
 	ui.Row().Key("note-scope-row").Style(style.NoShrink(true), style.Overflow(style.Clip), style.Align(style.Center), style.Gap(4)).Children(func() {
 		segmented(&scope, func() {
-			v.Scope = noteScopeAll
+			v.Scope = ScopeAll
 			if scope == 1 {
-				v.Scope = noteScopeHost
+				v.Scope = ScopeHost
 			}
 			nw.viewChanged()
 		}, a.tr("All Notes"), a.tr("This Machine"))
 		// 那一挡认的是「从哪儿进来的」那台机器，所以把名字标出来：一扇不属于任何
 		// 台账行的窗口说「这台机器」，不说清楚是哪台就等于没说。
-		if v.Scope == noteScopeHost {
+		if v.Scope == ScopeHost {
 			badge(a.host().DisplayName(), display.BadgeOptions{Variant: display.BadgeNeutral})
 		}
 	})

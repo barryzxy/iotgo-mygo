@@ -19,8 +19,9 @@ var scopeTestHost = notes.HostRef{ID: "ab12", Address: "10.0.0.8", User: "root"}
 // scopeOther 是另一台：同网段、不同身份，用来验「屏幕上那个名字跟着当前那台换」。
 var scopeOther = notes.HostRef{ID: "cd34", Address: "10.0.0.9", User: "root"}
 
-// noteTestTags 给一篇换标签。notes 包没有 SetTags（标签是编辑与迁移那一路顺手写进去的），
-// 测试只能自己重那一列。先复制 Notes 再改：直接写 l.Notes[i] 会动到调用方手里那一份。
+// noteTestTags 给一篇换标签，只动 Tags 那一列。不用 notes.SetTags：它会把标签按前缀分流
+// 重排（NormalizeTags）并给那一篇重发 Updated，而这一组测试要的是「恰好摆在这儿的这两枚」
+// 与一个不动的时间戳。先复制 Notes 再改：直接写 l.Notes[i] 会动到调用方手里那一份。
 func noteTestTags(l notes.Library, id string, tags ...string) notes.Library {
 	out := l
 	out.Notes = append([]notes.Note(nil), l.Notes...)
@@ -113,10 +114,10 @@ func TestScopeThisMachineFiltersTheTree(t *testing.T) {
 	}
 	tt.Frame()
 
-	if nw.view.Scope != noteScopeHost {
-		t.Errorf("view.Scope = %q，想要 %q", nw.view.Scope, noteScopeHost)
+	if nw.view.Scope != ScopeHost {
+		t.Errorf("view.Scope = %q，想要 %q", nw.view.Scope, ScopeHost)
 	}
-	if testStoredView.Scope != noteScopeHost {
+	if testStoredView.Scope != ScopeHost {
 		t.Errorf("那一挡没写回 settings：存的是 %q", testStoredView.Scope)
 	}
 	if counted(tt, "这台机器的一篇") != 1 {
@@ -134,7 +135,7 @@ func TestScopeThisMachineFiltersTheTree(t *testing.T) {
 		t.Fatalf("按不动「全部笔记」：%v", err)
 	}
 	tt.Frame()
-	if nw.view.Scope != noteScopeAll {
+	if nw.view.Scope != ScopeAll {
 		t.Errorf("切回去以后 view.Scope = %q，想要空串", nw.view.Scope)
 	}
 	if counted(tt, "没挂机器的一篇") != 1 {
@@ -153,7 +154,7 @@ func TestScopeFollowsTheCurrentHost(t *testing.T) {
 	// 钩子读的是那一个变量：后面改 current 就是换了那一台，不必重建这一本。
 	a.o.Host = func() notes.HostRef { return current }
 
-	nw, tt := scopeFrame(t, a, View{Scope: noteScopeHost})
+	nw, tt := scopeFrame(t, a, View{Scope: ScopeHost})
 	if counted(tt, scopeTestHost.Address) != 1 {
 		t.Fatal("第一台的名字没标出来")
 	}
@@ -169,7 +170,7 @@ func TestScopeFollowsTheCurrentHost(t *testing.T) {
 		t.Error("没跟着标出新那台的名字")
 	}
 	// 换机器不把那一挡顶回「全部」：人筛着的是「我点的这一台」，换一台还是筛。
-	if nw.view.Scope != noteScopeHost {
+	if nw.view.Scope != ScopeHost {
 		t.Errorf("换机器把那一挡改了：%q", nw.view.Scope)
 	}
 }
@@ -177,7 +178,7 @@ func TestScopeFollowsTheCurrentHost(t *testing.T) {
 // 那一挡露面过、人按下去了，而这台机器一篇没有（库里挂的是别的机器）：空列要说清是
 // 「标着这台机器的」没有，而不是「笔记」没有——只说后者会把人引向再建一篇。
 func TestScopeEmptySaysItIsTheMachineThatHasNone(t *testing.T) {
-	_, tt := scopeFrame(t, scopeBook(t, &scopeTestHost, scopeLib(t, scopeOther)), View{Scope: noteScopeHost})
+	_, tt := scopeFrame(t, scopeBook(t, &scopeTestHost, scopeLib(t, scopeOther)), View{Scope: ScopeHost})
 	if counted(tt, "这台机器的一篇") != 0 {
 		t.Error("另一台的那一篇没被筛掉")
 	}

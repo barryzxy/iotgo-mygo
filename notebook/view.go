@@ -26,9 +26,11 @@ const (
 	noteModePreview = 2
 
 	// 范围的两种：全部，还是只看这台机器（靠 host 标签筛，判词在 notes.HostKeep，
-	// 什么时候真按它筛在 Book.scopeOn——宿主没接 Host 钩子时这一格是死字）。
-	noteScopeAll  = ""
-	noteScopeHost = "host"
+	// 什么时候真按它筛在 Book.scopeOn——宿主没接 Host 钩子时这一格是死字）。导出是因为
+	// 从台账某一行点开笔记本的宿主要把那一挡直接设成「这台机器」（Book.ShowScope），而它
+	// 得说得清自己设的是哪一格；值一个都没动，老配置里那一条照读。
+	ScopeAll  = ""
+	ScopeHost = "host"
 )
 
 // View 是笔记本那一扇窗口的样子。分割线、展开的文件夹、搜索串、范围、当前文件夹与
@@ -49,7 +51,7 @@ type View struct {
 	// 的那一档补一笔展开，第二回不再替人把他折掉的那一档顶开。
 	Parts []string `json:"parts,omitempty"`
 	Query string   `json:"query,omitempty"`
-	// Scope 是「全部笔记」还是「只看这台机器」（noteScopeHost）。它跟着 settings 走而不是
+	// Scope 是「全部笔记」还是「只看这台机器」（ScopeHost）。它跟着 settings 走而不是
 	// 跟着机器走：人从某一行开了一次、切回全部，那一选择下次开窗口还在。宿主要让它生效得
 	// 接上 Options.Host——没接或认不出机器时它一律按「全部」处理（Book.scopeOn），所以老
 	// 配置里残留的那一条不会把人锁在一棵空树里。
