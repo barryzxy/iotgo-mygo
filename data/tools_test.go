@@ -3,6 +3,7 @@ package data
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -56,6 +57,17 @@ func TestColumnMapper(t *testing.T) {
 	mapping[0] = ""
 	moved(t, tt, a, "mapper")
 	settles(t, tt, "unmapped")
+	// trigger 的脸读的是 pick 那一份局部字符串；只把箭头接上 track 不够，
+	// 下拉停在旧映射就等于宿主写进来了但件里没接住。
+	info, ok := tt.AccessByRole(ui.RolePopUpButton, "Map full name")
+	if !ok || info.Value != "Skip" {
+		t.Errorf("宿主清空映射后 trigger=%q 存在=%v，期望 \"Skip\"", info.Value, ok)
+	}
+	mapping[0] = "Name"
+	tt.Advance(200 * time.Millisecond)
+	if info, ok = tt.AccessByRole(ui.RolePopUpButton, "Map full name"); !ok || info.Value != "Name" {
+		t.Errorf("宿主换映射后 trigger=%q 存在=%v，期望 \"Name\"", info.Value, ok)
+	}
 	panics(t, "unknown field", func() {
 		render(func() {
 			m := []string{"Phone"}

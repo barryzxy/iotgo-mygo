@@ -56,6 +56,15 @@ func ColumnMapper(label string, sources, fields []string, mapping *[]string, o C
 				if pick == "" {
 					pick = o.Skip
 				}
+				// 下拉的脸读的是 pick 这个局部变量：宿主从别处换 mapping 时 track 会把切片
+				// 灌进 maps，但 pick 停在装配那一刻，箭头已经变色、trigger 却仍显旧字。
+				// 让 pick 跟着 maps 走，ptrString 的 EveryTick 才推得动 choice 内部信号。
+				ui.Watch(func() string {
+					if m := maps.Get()[i]; m != "" {
+						return m
+					}
+					return o.Skip
+				}, func(v, _ string) { pick = v })
 				// 箭头跟写入的映射；选中报告选择，
 				// 同步写的指针在 handler 后一 tick 落地。
 				choice.Select(fmt.Sprintf(o.Map, src), choice.SelectOptions[string]{Items: options, Selected: &pick, Changed: func(v string) {
