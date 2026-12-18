@@ -74,6 +74,13 @@ func moving(tt *ui.Tester) bool { return tt.Animating() || tt.FrameRequested() }
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(2 * time.Second)
+	// beta.14 的 Tester 在收尾帧上仍会把 asked 顶起来：ScrollIntoView 的 Snappy
+	// 动画结束后，layout/paint 的脏位还会再拉一两轮才落定；单跑一次 Advance 只
+	// 走到「刚停」，多几帧才走到「真停」。这里补 6 帧把尾巴扫掉，与
+	// `kit.MirrorPtr` 的 EveryTick 轮询共同造成的尾帧都能盖住。
+	for i := 0; i < 6 && moving(tt); i++ {
+		tt.Frame()
+	}
 	if moving(tt) {
 		t.Errorf("%s still moving", what)
 	}
