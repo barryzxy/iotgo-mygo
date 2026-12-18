@@ -1,6 +1,7 @@
 package button
 
 import (
+	"strconv"
 	"testing"
 	"time"
 
@@ -107,6 +108,32 @@ func TestCounterButton(t *testing.T) {
 	settles(t, tt, "CounterButton")
 	if n != 3 || !appended(ticks, sound.Tick) {
 		t.Errorf("count %d", n)
+	}
+	quiet(t, tt)
+}
+
+// 计数原先只在装配时取一次：连点要更新数字，宿主外写也要跟随，且 OnChange 只报用户点击。
+func TestCounterButtonFollowsCount(t *testing.T) {
+	n, changed, seen := 2, 0, 0
+	tt := ui.NewTester(func() {
+		CounterButton("Notifications", &n).OnChange(func() {
+			changed++
+			seen = n
+		})
+	}, 300, 200)
+	for want := 3; want <= 4; want++ {
+		if err := tt.Click("Notifications"); err != nil {
+			t.Fatal(err)
+		}
+		hostTick(tt)
+		if n != want || !tt.HasText(strconv.Itoa(want)) || changed != want-2 || seen != want {
+			t.Fatalf("点击后 count=%d texts=%q changes=%d seen=%d，期望 %d", n, tt.Texts(), changed, seen, want)
+		}
+	}
+	n = 9
+	hostTick(tt)
+	if !tt.HasText("9") || changed != 2 {
+		t.Errorf("宿主外写后 texts=%q changes=%d", tt.Texts(), changed)
 	}
 	quiet(t, tt)
 }

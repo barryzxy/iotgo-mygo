@@ -16,13 +16,16 @@ func CounterButton(label string, count *int) ui.Element {
 		panic("button: CounterButton needs a non-negative count")
 	}
 	t := ui.Untrack(c.Theme)
+	// 数字要读镜像而非装配快照；SetChanged 只通知宿主，不会重建这颗计数徽章。
+	value := kit.MirrorPtr(count)
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true))
-		kit.Numeric(strconv.Itoa(*count)).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)))
+		kit.Numeric(func() string { return strconv.Itoa(value.Get()) }).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)))
 	})
 	root.OnClick(func() {
 		(*count)++
+		value.Set(*count)
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("CounterButton", "incremented", "count", *count)
