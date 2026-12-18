@@ -166,6 +166,40 @@ func TestStopButton(t *testing.T) {
 	}
 }
 
+// running 原先只被轮询却没接进属性读数：停下后禁用态冻结，重新运行也不能恢复。
+func TestStopButtonFollowsRunning(t *testing.T) {
+	running, changed := false, 0
+	const label = "Cancel run"
+	tt := ui.NewTester(padded(func() {
+		StopButton(func() bool { return running }, StopButtonOptions{Label: label}).OnChange(func() { changed++ })
+	}), 300, 200)
+	want := func(on bool, notifications int) {
+		t.Helper()
+		tt.MoveTo(ui.Point{X: 2, Y: 2})
+		tt.Advance(time.Second)
+		info, ok := tt.AccessByRole(ui.RoleButton, label)
+		if !ok || info.Disabled != !on || changed != notifications {
+			t.Errorf("running=%v Disabled=%v 存在=%v 通知=%d，期望 %v/%d", running, info.Disabled, ok, changed, on, notifications)
+		}
+	}
+	want(false, 0)
+	click(t, tt, label)
+	want(false, 0)
+	running = true
+	want(true, 0)
+	click(t, tt, label)
+	want(true, 1)
+	running = false
+	want(false, 1)
+	click(t, tt, label)
+	want(false, 1)
+	running = true
+	want(true, 1)
+	click(t, tt, label)
+	want(true, 2)
+	quiet(t, tt)
+}
+
 func TestPromptHistory(t *testing.T) {
 	entries := []string{"Draft the deck", "Review the brief", "Plan the sprint"}
 	at, changed := 0, 0
