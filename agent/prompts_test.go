@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -201,6 +202,60 @@ func TestBranches(t *testing.T) {
 		n := 1
 		render(func() { Branches(&n, 0, BranchesOptions{}) })
 	})
+}
+
+// 翻页原先只改宿主值，数字、无障碍名与 Disabled 都冻在初值；外写也不能伪造用户通知。
+func TestBranchesFollowsPosition(t *testing.T) {
+	current, changed, seen := 2, 0, 0
+	const total = 3
+	o := BranchesOptions{Format: "Branch %d of %d", Back: "Back", Forth: "Forward"}
+	tt := ui.NewTester(padded(func() {
+		root, _, _ := Branches(&current, total, o)
+		root.OnChange(func() {
+			changed++
+			seen = current
+		})
+	}), 400, 200)
+	want := func(n, notifications int) {
+		t.Helper()
+		tt.MoveTo(ui.Point{X: 2, Y: 2})
+		tt.Advance(200 * time.Millisecond)
+		label := fmt.Sprintf(o.Format, n, total)
+		if current != n || !tt.HasText(label) || changed != notifications {
+			t.Errorf("位次=%d texts=%q 通知=%d，期望 %d/%d", current, tt.Texts(), changed, n, notifications)
+		}
+		if _, ok := tt.AccessByRole(ui.RoleGroup, label); !ok {
+			t.Errorf("位次 %d 的无障碍名未更新", n)
+		}
+		for _, b := range []struct {
+			label    string
+			disabled bool
+		}{{o.Back, n == 1}, {o.Forth, n == total}} {
+			info, ok := tt.AccessByRole(ui.RoleButton, b.label)
+			if !ok || info.Disabled != b.disabled {
+				t.Errorf("%s Disabled=%v 存在=%v，期望 %v", b.label, info.Disabled, ok, b.disabled)
+			}
+		}
+	}
+	for i, step := range []struct {
+		label string
+		n     int
+	}{{o.Forth, 3}, {o.Back, 2}, {o.Back, 1}, {o.Forth, 2}, {o.Forth, 3}} {
+		click(t, tt, step.label)
+		want(step.n, i+1)
+		if seen != step.n {
+			t.Errorf("通知读到 %d，期望 %d", seen, step.n)
+		}
+	}
+	click(t, tt, o.Forth)
+	want(3, 5)
+	current = 1
+	want(1, 5)
+	click(t, tt, o.Back)
+	want(1, 5)
+	click(t, tt, o.Forth)
+	want(2, 6)
+	quiet(t, tt)
 }
 
 func TestAnswerActions(t *testing.T) {

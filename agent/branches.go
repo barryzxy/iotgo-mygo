@@ -26,15 +26,19 @@ func Branches(current *int, total int, o BranchesOptions) (root, back, forth ui.
 	def(&o.Forth, "Next")
 	t := ui.Untrack(c.Theme)
 	backGlyph, forthGlyph := ends()
+	// 文字、无障碍名与两端的禁用态共读镜像；SetChanged 只上报，不会重算装配快照。
+	position := kit.MirrorPtr(current)
+	label := func() string { return fmt.Sprintf(o.Format, position.Get(), total) }
 	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleGroup).
-		Label(fmt.Sprintf(o.Format, *current, total))
+		Label(label)
 	root.Children(func() {
-		back = round(o.Back, backGlyph).Disabled(*current == 1)
-		kit.Numeric(fmt.Sprintf(o.Format, *current, total)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
-		forth = round(o.Forth, forthGlyph).Disabled(*current == total)
+		back = round(o.Back, backGlyph).Disabled(func() bool { return position.Get() == 1 })
+		kit.Numeric(label).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
+		forth = round(o.Forth, forthGlyph).Disabled(func() bool { return position.Get() == total })
 	})
 	turn := func(d int) {
 		*current += d
+		position.Set(*current)
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("Branches", "at", "index", *current)
