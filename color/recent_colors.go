@@ -50,8 +50,8 @@ func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColors
 		}),
 	)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.MinHeight(size), s.Align(s.Center), slide).Label(label)
-	// 选中的颜色住进信号：点一个色块时它会变，环跟着亮。
-	chosen := ui.NewSignal(*value)
+	// 选中环也接回宿主换色，列表外的颜色会灭掉所有环；通知仍只由点按发出。
+	chosen := kit.MirrorPtr(value)
 	return root.Children(func() {
 		if len(shown) == 0 {
 			kit.Muted(o.Empty).Key("empty").Style(kit.Enter)

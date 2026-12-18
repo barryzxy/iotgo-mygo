@@ -25,7 +25,8 @@ func Temperature(value *float64, o TemperatureOptions) ui.Element {
 	def(&o.Creative, "Creative")
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	val := ui.NewSignal(*value)
+	// 初值信号接不到宿主回填；镜像让滑块、档位与数值共用同一路状态，通知仍只来自用户输入。
+	val := kit.MirrorPtr(value)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleGroup).Label(o.Label)
 	return root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

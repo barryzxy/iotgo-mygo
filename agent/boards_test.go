@@ -210,6 +210,39 @@ func TestSystemPrompt(t *testing.T) {
 	}
 }
 
+// 温度滑块原先只读初始值；宿主外写须同步滑块与档位，随后键盘操作仍只报一次新值。
+func TestTemperatureFollowsHost(t *testing.T) {
+	value, seen, changed := 0.5, -1.0, 0
+	before := baseline()
+	tt := ui.NewTester(padded(func() {
+		Temperature(&value, TemperatureOptions{}).OnChange(func() { changed++; seen = value })
+	}), 500, 200)
+	want := func(number float64, text, mood string, notifications int) {
+		t.Helper()
+		tt.Advance(2 * time.Second)
+		info, ok := tt.AccessByRole(ui.RoleSlider, "Temperature")
+		if !ok || info.Now != number || value != number || changed != notifications || !tt.HasExactText(text) || !tt.HasExactText(mood) {
+			t.Errorf("滑块=%v 存在=%v 宿主=%v 通知=%d 文本=%q，期望 %v/%d/%q/%q", info.Now, ok, value, changed, tt.Texts(), number, notifications, text, mood)
+		}
+	}
+	value = 0.1
+	want(0.1, "0.10", "Precise", 0)
+	value = 0.9
+	want(0.9, "0.90", "Creative", 0)
+	if tt.HasExactText("Balanced") {
+		t.Errorf("档位仍停在初值: %q", tt.Texts())
+	}
+	cues(t, before)
+	tt.Key(0, ui.KeyTab)
+	tt.Key(0, ui.KeyHome)
+	want(0, "0.00", "Precise", 1)
+	if seen != 0 {
+		t.Errorf("通知读到旧值 %v", seen)
+	}
+	cues(t, before, sound.Tick)
+	quiet(t, tt)
+}
+
 func TestTemperature(t *testing.T) {
 	value, changed := 0.5, 0
 	tt := ui.NewTester(padded(func() {

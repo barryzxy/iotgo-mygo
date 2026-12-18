@@ -160,6 +160,48 @@ func TestColorButtonsFollowHost(t *testing.T) {
 	}
 }
 
+// 最近色原先只在点按时更新选中环；宿主换色或改到列表外也须跟随，外写不能冒充点按。
+func TestRecentColorsFollowsHost(t *testing.T) {
+	colors := []s.Color{s.RGB(255, 0, 0), s.RGB(0, 255, 0)}
+	value, seen, changed := colors[0], s.Color{}, 0
+	var accent s.Color
+	before := baseline()
+	tt := ui.NewTester(func() {
+		accent = ui.Untrack(ui.Current().Theme).Accent
+		RecentColors("Recent", colors, &value, RecentColorsOptions{}).OnChange(func() { changed++; seen = value })
+	}, 400, 120)
+	want := func(color s.Color, notifications int) {
+		t.Helper()
+		tt.MoveTo(ui.Point{X: 300, Y: 100})
+		tt.Advance(2 * time.Second)
+		for _, col := range colors {
+			r := find(t, tt, hexOf(col))
+			// 用色块中段的边线检查选中覆盖，不钉死版式尺寸或圆角。
+			p := tt.Image().RGBAAt(int(r.X+r.W/2), int(r.Y+1))
+			on := close(s.RGB(p.R, p.G, p.B), accent)
+			if on != (col == color) {
+				t.Errorf("色块 %s 选中=%v 边线=%v，宿主颜色=%v", hexOf(col), on, p, color)
+			}
+		}
+		if value != color || changed != notifications {
+			t.Errorf("宿主=%v 通知=%d，期望 %v/%d", value, changed, color, notifications)
+		}
+	}
+	want(value, 0)
+	value = colors[1]
+	want(value, 0)
+	value = s.RGB(40, 50, 60)
+	want(value, 0)
+	cues(t, before)
+	click(t, tt, hexOf(colors[0]))
+	want(colors[0], 1)
+	if seen != colors[0] {
+		t.Errorf("通知读到旧色 %v", seen)
+	}
+	cues(t, before, sound.Select)
+	colorDiagnostics(t, tt)
+}
+
 // 回归顺带核实新绑定没有读一次即冻结或越过响应式所有权。
 func colorDiagnostics(t *testing.T, tt *ui.Tester) {
 	t.Helper()
