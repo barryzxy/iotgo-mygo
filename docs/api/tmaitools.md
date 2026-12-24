@@ -137,6 +137,10 @@ ProgTool 是一台按位宽算的程序员计算器。
 
 PwmTool 按供电、占空比与频率算平均电压，以及那一拍的高、低电平各有多长。
 
+### `QRTool(label string; text *string; level *int; o QRToolOptions) ui.Element`
+
+QRTool 把 text 编成二维码画出来，并按 level 那一档读出版本、模块数与字节数。
+
 ### `RCTool(label string; ohms *float64; cap *float64; unit *int; o RCToolOptions) ui.Element`
 
 RCTool 按电阻与电容算一阶 RC 的时间常数、-3 dB 拐角与稳定所需的时间。
@@ -280,6 +284,8 @@ NormalizeQuery 把输入框里的词收成可比对的形态：去首尾空白�
 ### `type ProgToolOptions { Input, Width, Operation, Operand, ShiftBy string (Input 是主输入框的标题，Width 是位宽那一排的名字，Operation 是运算那一排的名字。); Hex, Decimal, Binary, Signed, Result, Pop string (Hex/Decimal/Binary/Signed 是四行常规读数，Result 是那一次运算的结果，); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这读不出一个数」。); Hint string (Hint 是那句「0x 十六进制、0b 二进制、负数按补码」的交代：整句由宿主给，留空就不画。) }`
 
 ### `type PwmToolOptions { Volt, Duty, Freq string (Volt、Duty 与 Freq 是三格输入的标题，单位写在标题里，框里只放数字。); Avg, Period, On, Off string (Avg 是摊平后的电压，Period/On/Off 是一拍的三段时长。); Copy, Bad, Over string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出一个数」，Over 是「占空比过了 100」。); Hint string (Hint 是那句「平均电压只在负载自己滤波时才成立」的交代，整句由宿主给，留空就不画。) }`
+
+### `type QRToolOptions { Input, Level, Alt string (Input 是文本格的标题，Level 是那排档位上方的标题，Alt 是图块自己的无障碍名。); Version, Modules, Bytes string (Version、Modules、Bytes 是三行读数的标签；模块数与字节数的值是纯数与); Copy string (Copy 是每行末尾那颗钮的字。); TooLong, Hint string (TooLong 是编不下那一句，Hint 是那句关于留白与扫描的交代。) }`
 
 ### `type RCToolOptions { Resistor, Capacitor, Unit string (Resistor 与 Capacitor 是两格输入的标题，Unit 是那一排档位钮的名字。三档字面是 pF/nF/µF，); Tau, Cut, Settle string (Tau 是时间常数，Cut 是 -3 dB 拐角，Settle 是「走进 1 % 以内」那一段时间。); Copy, Bad string (Copy 是每行末尾那颗钮的字，Bad 是「这格读不出一个正数」。); Hint string (Hint 是那句「电容翻倍、拐角降十倍」的交代，整句由宿主给，留空就不画。) }`
 

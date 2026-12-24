@@ -68,6 +68,19 @@ func (b *Book) HostNoteNew(h notes.HostRef, title, body string) (notes.Note, boo
 	if !h.Known() {
 		return notes.Note{}, false
 	}
+	return b.noteNewDoc(h, title, body)
+}
+
+// NoteNew 新写一篇不挂机器的笔记：标题与正文照旧是写进来之前就算好的，来源标签照本 app 补上，
+// 唯独不挂 host 标签——那是没有机器台账的宿主（串口台架把测试结果记成一篇）要的形状。
+// 与 HostNoteNew 共用同一条闸门与同一个 commit，区别只在不 SetTags。
+func (b *Book) NoteNew(title, body string) (notes.Note, bool) {
+	return b.noteNewDoc(notes.HostRef{}, title, body)
+}
+
+// noteNewDoc 是两条建笔记路的公共躯体：h 认得出机器才挂 host 标签，认不出就只写
+// 来源、标题、正文三笔。标题空着顶一句「未命名」——树里那行不能是空白（noteFlush 同一条兜法）。
+func (b *Book) noteNewDoc(h notes.HostRef, title, body string) (notes.Note, bool) {
 	now := time.Now()
 	v := b.loadView()
 	if b.noteWin != nil {
@@ -83,9 +96,10 @@ func (b *Book) HostNoteNew(h notes.HostRef, title, body string) (notes.Note, boo
 		id = one.ID
 		// 先挂机器再补来源：SetTags 是整列替换，反过来写的话来源那一句会被自己抹掉，
 		// 而「看不出这句话是在哪里写下的」正是这一句要防的事（见 noteNew 的同一条讲究）。
-		next = notes.SetTags(next, id, []string{notes.EncodeHostTag(h)}, now)
+		if h.Known() {
+			next = notes.SetTags(next, id, []string{notes.EncodeHostTag(h)}, now)
+		}
 		next = notes.SetAppSource(next, id, b.o.App, now)
-		// 标题空着就顶一句「未命名」：树里那行不能是空白，noteFlush 也是这么兜的。
 		if strings.TrimSpace(title) != "" {
 			next = notes.SetTitle(next, id, title, now)
 		} else {

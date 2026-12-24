@@ -43,6 +43,11 @@
 
 ### 新增
 
+- **`notebook.Book.NoteNew(title, body)`**：程序化新写一篇不挂宿主机的笔记——与
+  `HostNoteNew` 共用同一条闸门与同一次 commit（NewNote / 来源 / 标题 / 正文四笔同落，
+  中途关窗不留孤儿篇），区别只在不挂 host 标签。给没有台账的宿主用：串口台架的 MCP
+  `save_note` 把测试结果记成一篇，那不是哪台设备的话而是这一趟测试的话。守卫
+  `TestNoteNewWritesWithoutHostTag` 钉住「来源照写、host 标签一颗不挂」。
 - **`SidebarOptions.ContentBehindHeader`**：与 `WindowOptions` 上那颗同名开关同一个作用，侧栏壳的
   内容也能要整页高度（封面、启动页那种要顶到窗口最上的页面）。从前只能靠「换一种壳」意外得到，
   现在想要就明说。

@@ -63,6 +63,35 @@ func TestHostNoteNewTagsMachineAndSourceTogether(t *testing.T) {
 	}
 }
 
+// NoteNew 写一篇不挂机器：那是没有台账的宿主（串口台架把测试结果记成一篇）的路——
+// 来源标签与正文照写，host 标签一颗不挂；与 HostNoteNew 的差别就只有这一项。
+func TestNoteNewWritesWithoutHostTag(t *testing.T) {
+	a := hostBook(t, nil, notes.Library{Version: notes.Version})
+	n, ok := a.NoteNew("测试结果", "## 发出\nAT\r\n\n## 收到\nOK")
+	if !ok {
+		t.Fatal("一篇都没写进去")
+	}
+	if n.Title != "测试结果" || n.Body == "" {
+		t.Errorf("标题或正文没带上：%q / %q", n.Title, n.Body)
+	}
+	if !slices.Contains(n.Tags, notes.EncodeAppTag(testAppName)) {
+		t.Errorf("来源标签丢了，实际 %v", n.Tags)
+	}
+	for _, tag := range n.Tags {
+		if h, isHost := notes.ParseHostTag(tag); isHost && h.Known() {
+			t.Errorf("没点过机器却挂上了 host 标签 %q", tag)
+		}
+	}
+	// 标题空着的兜法与 HostNoteNew 同一条：树里那行不能是空白。
+	blank, ok := a.NoteNew("", "只有正文")
+	if !ok {
+		t.Fatal("第二篇没写进去")
+	}
+	if blank.Title != notes.UntitledLabel {
+		t.Errorf("空标题落成了 %q，想要 %q", blank.Title, notes.UntitledLabel)
+	}
+}
+
 // 台账某一行上要的是「几篇」与「点开最新那篇」。一台机器常常先记现象、后记处置，人从那一行
 // 回来找的是他最后写下的那一段，所以比的是 Updated 而不是树里排下来的顺序。
 func TestHostNotesCountsAndTakesTheNewest(t *testing.T) {

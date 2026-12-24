@@ -2,8 +2,9 @@ package navigation
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
