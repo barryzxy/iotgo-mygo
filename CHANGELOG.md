@@ -11,35 +11,15 @@
 
 ### 破坏性变更
 
-- **快捷键引擎提层**：快捷键解析从 `components`/`button` 抽出为顶层包 `hotkey`
-  （平台判定、修饰键序、键名本地化都在此）。`button.ShortcutButton` 的入参由
-  「修饰键 + 主键分离」改为单一 `keys string`（如 `"mod+s"`），格式化交回 `hotkey`
-  按平台渲染。宿主原先手拼修饰键文本的调用点需改传规范串。
-- **六个件名对齐 MyGo 原生名**：`input.TextBox`→`input.TextInput`、
-  `input.AutoTextArea`→`input.TextArea`、`input.Suggest`→`input.Autocomplete`、
-  `form.FieldBox`→`form.Fieldset`、`choice.OptionGroup`→`choice.RadioGroup`、
-  `data.GridList`→`data.GridView`。只改确证的薄封装：语义不同的领域件
-  （`input.MultiCombo`、`navigation.AccordionNav`、`layout.Scroller`、
-  `layout.ScrollArea`、`data.PropertyGrid` 与各 `input.*_field`）一律不改。
-  旧名不留别名也不留委托，`Options` 类型名随件名同改，宿主需跟着改调用点。
-- **`button.ShortcutButtonOptions.Variant` 移除**：本件改为委托 `button.Button` 绘制，
-  键帽样式由键形决定（裸键贴左上角、组合键不占脸），调用方不再选档。`Disabled`/
-  `Platform` 不变，点击与听键的行为也不变。
-- **`hotkey.Bindings.Dispatch()` 不再返回触发的动作 ID**：MyGo 1.0 的快捷键是注册式的
-  （`ui.Shortcut(mods, key, fn)`），键在输入事件里回调而不在绘制轮里轮询，派发那一刻
-  根视图早已画完，没有值可回。宿主原先 `if b.Dispatch() != "" { … }` 的写法要改成把
-  通知放进 `Action.Run` 自己发。注册随包住 `Dispatch()` 的组件一起失效，`Bindings` 内部
-  加了键位表版本信号并在 `Set`/`SetKeys`/`ApplyOverrides`/`RestoreDefault`/`RestoreDefaults`
-  时自增，所以设置页改键会自动带着宿主重建、把注册换新；宿主不需要为此自己做刷新。
-- **`overlay.MiniPlayer` 的 `progress` 由 `float32` 改成 `*float32`**：进度原先是装配那一眼的
-  数，进度条那条 `ui.AnimateTo` 的读数里一个信号都没有，登记一趟就定住——后台把歌放到九成，
-  屏上仍是装配那一刻的比例。改成绑定宿主指针后与同件的 `playing` 同一口径（内部走 `hostValue`
-  轮询镜像，越界夹在 0..1）。库内与八个宿主仓都没有别的调用点；挂过它的宿主把变量取址传入即可。
-- **`shell` 的内容顶部让位不再看用哪个壳**：`Frame.inset()` 原先在 `Side != nil` 时直接返回 0，
-  于是「plain 窗壳自动垫一段头部高、侧栏壳要宿主自己 `shell.Header()`、`SetPage` 的覆盖页也要自己垫」
-  三套规矩并存。现在三种内容的顶部都由壳垫，`SetPage` 换上的整页也一样。已经自己垫过的宿主必须撤掉
-  那一句，否则内容会被压低两倍头部高（tpm 的 `ui_main.go`、`tmai-iotgo-mygo` 同处，以及六桌
-  `routing.go` 的 `insets()`——后者本就在垫过一次的壳里又垫一次，用户中心顶上白空了约 100 DIP）。
+- **快捷键引擎提层**：快捷键解析从 `components`/`button` 抽出为顶层包 `hotkey`（平台判定、修饰键序、键名本地化都在此）。`button.ShortcutButton` 的入参由「修饰键 + 主键分离」改为单一 `keys string`（如 `"mod+s"`），格式化交回 `hotkey` 按平台渲染。宿主原先手拼修饰键文本的调用点需改传规范串。
+- **六个件名对齐 MyGo 原生名**：`input.TextBox`→`input.TextInput`、`input.AutoTextArea`→`input.TextArea`、`input.Suggest`→`input.Autocomplete`、`form.FieldBox`→`form.Fieldset`、`choice.OptionGroup`→`choice.RadioGroup`、`data.GridList`→`data.GridView`。只改确证的薄封装：语义不同的领域件（`input.MultiCombo`、`navigation.AccordionNav`、`layout.Scroller`、`layout.ScrollArea`、`data.PropertyGrid` 与各 `input.*_field`）一律不改。旧名不留别名也不留委托，`Options` 类型名随件名同改，宿主需跟着改调用点。
+- **`button.ShortcutButtonOptions.Variant` 移除**：本件改为委托 `button.Button` 绘制，键帽样式由键形决定（裸键贴左上角、组合键不占脸），调用方不再选档。`Disabled`/`Platform` 不变，点击与听键的行为也不变。
+- **`hotkey.Bindings.Dispatch()` 不再返回触发的动作 ID**：MyGo 1.0 的快捷键是注册式的（`ui.Shortcut(mods, key, fn)`），键在输入事件里回调而不在绘制轮里轮询，派发那一刻根视图早已画完，没有值可回。宿主原先 `if b.Dispatch() != "" { … }` 的写法要改成把通知放进 `Action.Run` 自己发。注册随包住 `Dispatch()` 的组件一起失效，`Bindings` 内部加了键位表版本信号并在 `Set`/`SetKeys`/`ApplyOverrides`/`RestoreDefault`/`RestoreDefaults` 时自增，所以设置页改键会自动带着宿主重建、把注册换新；宿主不需要为此自己做刷新。
+- **`overlay.MiniPlayer` 的 `progress` 由 `float32` 改成 `*float32`**：进度原先是装配那一眼的数，进度条那条 `ui.AnimateTo` 的读数里一个信号都没有，登记一趟就定住——后台把歌放到九成，屏上仍是装配那一刻的比例。改成绑定宿主指针后与同件的 `playing` 同一口径（内部走 `hostValue` 轮询镜像，越界夹在 0..1）。库内与八个宿主仓都没有别的调用点；挂过它的宿主把变量取址传入即可。
+- **`shell` 的内容顶部让位不再看用哪个壳**：`Frame.inset()` 原先在 `Side != nil` 时直接返回 0，于是「plain 窗壳自动垫一段头部高、侧栏壳要宿主自己 `shell.Header()`、`SetPage` 的覆盖页也要自己垫」三套规矩并存。现在三种内容的顶部都由壳垫，`SetPage` 换上的整页也一样。已经自己垫过的宿主必须撤掉那一句，否则内容会被压低两倍头部高（tpm 的 `ui_main.go`、`tmai-iotgo-mygo` 同处，以及六桌 `routing.go` 的 `insets()`——后者本就在垫过一次的壳里又垫一次，用户中心顶上白空了约 100 DIP）。
+- **markdown 的链接回调改回收布尔**（随 MyGo 1.0.0-beta.15）：`content.MarkdownOptions.OnLink`、`chat` 的两处消息件、`notebook` 转调的那一族由 `func(url string)` 改成 `func(url string) bool`——上游把「非空即独占」改成了「答 true 才独占」（beta.14 的 `follow()` 是 `case st.o.OnLink != nil:`，beta.15 是 `case st.o.OnLink != nil && st.o.OnLink(dest)`，回 false 才走内建那三条回退：滚 `#锚点`、开 `http/https/mailto`、其余忽略）。库里原有的适配器一律回 `true`，把 beta.14 的行为原样搬过来，不多做内建动作。**宿主必须跟着改签名**：自建 `*markdown.View` 并直接赋 `OnLink` 的那几处不走库的封装，`tmai-iotgo-network`/`-atcmd`/`-issh` 的 `noteOpenLink` 就是这一类；那里也该一律回 `true`，否则一条 `#锚点` 会被内建再滚一次，自造协议更可能被 `SafeToOpen` 放行到系统里。
+- **本库 pin 抬到 MyGo 1.0.0-beta.15**：`go.mod` 的 `require` 抬了就行——`tool github.com/egoist/mygo/cmd/mygo` 那一句不带版本，跟着 require 走。宿主十五仓全部 `replace => ../iotgo-mygo`，所以抬自己那一行 `github.com/egoist/mygo` 就够了；没有 `replace` 的宿主要记住 MVS 取高者——库在 beta.15 而宿主仍 pin beta.14 时，编译用的是新版、本仓却按旧版期望写，两边对不上也不报错。beta.15 的破坏性变更共五条，逐条对本库与十五个宿主仓过了一遍，除上一条外只剩测试要动：`Element.Access` 与 `Tester.Access` 那棵内部树收成公开的 `Element.AccessText`/`Element.AccessChildren` 与几个查询，读无障碍树的测试改走本来就有的 `tt.AccessNamed(name)`（只有库内 `appkit.action_button_test.go` 的 `describe` 一处，宿主的帧测试早已用它）。其余三条本家族没有调用点，不需要改代码：自定义协议与 updater 的 HTTP 从 `mygo` 搬进 `protocol`/`plugins/updater`（没人注册过 `Protocol`/`ProtocolModule`/`FileServer`，也没人调 `UpdaterModule.SetHTTPClient`）、`NewEngineVideoPlayer` 改收 `ui.VideoEngine`（没人自建播放器）、`TreeElement` 的 `EstimatedRowHeight`/`MoveAnimation`/`Overscan`/`RowStyle` 改回 `*TreeElement[T, K]` 与 `NumberInput` 尾部追加可选 `...NumberInputOptions`（`color.Fields` 与 `form.NumberRange` 那四处仍是 `(信号, 下界, 上界, 步进)` 四个位置参数）。
+- **`Tester` 的两处口径变了（随 MyGo 1.0.0-beta.15）**：不是签名破坏，却会让原本绿着的断言改口。一是 `Texts()` 现在把输入框里的内容也算一条文本（#3411），于是 `input.Autocomplete` 那个「选中之后列表该收起来」的测试恒红——选中的那条建议正躺在框里，`HasText("Apple")` 问的已经不是列表；改按名字点一下，点不到才算列表真没了。二是 `Tester.Now` 统一了测试时钟（#3414），`kit.Transitions` 的入场从信号落下那一刻就走，第一帧画出来时已经过了起点那一格；断言因此从「精确等于背景色」改成「还没到终点色」，问的是「入场是动起来的、不是一帧拍上去」。宿主若有靠 `HasText` 断弹层是否收起、或靠首帧断动画起点的测试，同一处要跟着改。
 
 ### 新增
 
@@ -209,6 +189,7 @@
 
 ### 修复
 
+- **`tmaitools` 二维码那块白底是真写上了**：`qrFigure` 给容器写的 `s.Background(s.Color{R: 255, G: 255, B: 255, A: 255})` 是一个 `style.Color` 字面量，而 style 的属性只认构造函数置过 set 标志的值——字段填得再满也等于「没设」，那句底色从未生效（`internal/archtest/guard10_test.go` 守的正是这一形）。之所以看不出来：留白是位图自己逐格涂的（`qrEncode` 里 `img.Set(x, y, white)`），图铺满整块，白底由图供给而不是容器。改成 `s.RGB(255, 255, 255)`，容器这一层从此与注释说的一致——深色主题下把那块图缩到小于容器时，垫着的也是白而不是面板底色。
 - **`software` 的一次 Linux 发布不再摆出这台机器装不了的行**：一次 `linux-amd64` 同时挂着 `.deb` 与
   `.rpm`，两行都叫 `installer`，而 `Installable` 原先只看 kind 与扩展名、服务端又按 `kind, id` 排序，于是
   Ubuntu 的第一颗「安装」把一个 `.rpm` 丢给桌面，只回「没有应用程序注册为处理此文件」。现在它改为「这台
