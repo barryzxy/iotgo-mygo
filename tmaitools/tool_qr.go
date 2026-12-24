@@ -233,9 +233,8 @@ func qrFigure(plate *qrPlate, o QRToolOptions) {
 	t := ui.Untrack(ui.Current().Theme)
 	side := float32((plate.modules + 2*qrMargin) * plate.scale)
 	ui.Box().Key("qr").Label(o.Alt).Tooltip(o.Alt).
-		Style(s.Width(side), s.Height(side), s.Shrink(0), s.Background(s.Color{
-			R: 255, G: 255, B: 255, A: 255,
-		}), s.BorderWidth(1), s.BorderColor(t.Border)).
+		Style(s.Width(side), s.Height(side), s.Shrink(0), s.Background(s.RGB(255, 255, 255)),
+			s.BorderWidth(1), s.BorderColor(t.Border)).
 		Children(func() {
 			ui.Image(ui.NewBitmap(plate.img))
 		})
