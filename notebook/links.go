@@ -20,29 +20,34 @@ import (
 // mailto links open externally; anchors scroll (handled by markdown.View
 // internally); anything else is ignored.
 //
+// 1.0.0-beta.15 起这个回调要回布尔：true 表示这一条已由它处理，false 才让视图去做
+// 内建回退（滚 #锚点、开 http/https/mailto、其余忽略）。这里恒回 true，因为 beta.14
+// 的 follow 是「OnLink 非空即独占」——回 false 等于在升级后凭空多出一次内建动作：
+// 那一条 #锚点会被内建再滚一次，一个自造协议可能被 SafeToOpen 放行到系统里。
+//
 // 双链那两式是 RenderLinks 写进去的（iotgo-note:<id> 与 iotgo-missing:<标题>）：前者
 // 直接跳那一篇，后者只能说到「没有」为止——真正那一句「就这个名字新建一篇」要留成
 // 一个能答的动作，因为一条点击只有一次机会，而建一篇是他的内容决定。
-func (nw *Window) noteOpenLink(url string) {
+func (nw *Window) noteOpenLink(url string) bool {
 	a := nw.a
 	if strings.HasPrefix(url, "#") {
 		// 滚到那一锚：markdown.Options.Anchor 要的是取值函数，所以锚点住在信号里。
 		nw.noteAnchor(url)
-		return
+		return true
 	}
 	if strings.HasPrefix(url, notes.NoteLinkScheme) {
 		nw.noteGoToNote(strings.TrimPrefix(url, notes.NoteLinkScheme))
-		return
+		return true
 	}
 	if strings.HasPrefix(url, notes.MissingLinkScheme) {
 		title, ok := notes.DecodeMissingTitle(strings.TrimPrefix(url, notes.MissingLinkScheme))
 		if !ok {
-			return
+			return true
 		}
 		nw.missing = title
 		nw.toast = a.tr("That note has no match.")
 		nw.a.redraw()
-		return
+		return true
 	}
 	// 现场那两式（@从站 / #寄存器）归宿主判：它们不去库里的一篇，而是把另一扇窗口
 	// 翻到那一页上，说出去的是一句「落到了哪里」。接得住就到此为止；那一句仍由这一扇
@@ -51,13 +56,14 @@ func (nw *Window) noteOpenLink(url string) {
 		if handled, toast := a.o.Refs.Open(url); handled {
 			nw.toast = toast
 			a.redraw()
-			return
+			return true
 		}
 	}
 	if strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://") ||
 		strings.HasPrefix(url, "mailto:") {
 		mygo.Shell.OpenExternal(url)
 	}
+	return true
 }
 
 // noteRefStyle 是双链替身量字用的那一个字体描述，必须与落笔那一边同源：可点的那支走

@@ -22,10 +22,14 @@ func StreamingMarkdown(m Message) ui.Element {
 		}
 	}
 	var md markdown.Options
-	md.OnLink = func(url string) {
+	md.OnLink = func(url string) bool {
 		if ui.SafeToOpen(url) {
 			c.OpenURL(url)
 		}
+		// 恒返回 true：beta.15 起 false 会把这条链接交回视图做内建回退，而这一份
+		// 回调在 beta.14 是唯一入口（它没开的那条链接原本就什么都不发生）。流式那
+		// 一段不该因为升级就多滚一次锚点，所以到此为止。
+		return true
 	}
 	md.CodeBlock = func(b *markdown.CodeBlockView) {
 		box := ui.Column().Style(s.AlignSelf(s.Stretch), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))

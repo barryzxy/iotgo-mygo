@@ -63,7 +63,22 @@ func styleMarkdown(opts *markdown.Options, o MarkdownOptions) {
 	if o.Frontmatter {
 		opts.EnableFrontmatter()
 	}
-	opts.OnLink = o.OnLink
+	// OnLink 从 1.0.0-beta.15 起要回布尔：true 表示这条链接我接下了，false 才让
+	// 视图去做内建那三条回退（滚 #锚点、开 http/https/mailto、其余忽略）。而 beta.14
+	// 的 follow 是「OnLink 非空即由它处理，回退一条都不走」——所以这里把库自己的
+	// func(url string) 包成恒返回 true，宿主看到的行为与升级前逐字相同；库不把原生
+	// 的新签名透出去，是要宿主为一次链接点击改一遍回调，不值。
+	// 必须显式写 else 分支清成 nil：styleMarkdown 写的是那一份跨帧缓存的结构，
+	// 上一帧设过的闭包不抹掉就会留在这一帧上，替宿主多接一条它没打算接的链接。
+	if o.OnLink != nil {
+		onLink := o.OnLink
+		opts.OnLink = func(url string) bool {
+			onLink(url)
+			return true
+		}
+	} else {
+		opts.OnLink = nil
+	}
 	opts.LinkMenu = o.LinkMenu
 	opts.LinkIcon = o.LinkIcon
 	opts.LinkColor = o.LinkColor

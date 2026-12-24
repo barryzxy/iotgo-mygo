@@ -146,7 +146,10 @@ func TestAutocomplete(t *testing.T) {
 		t.Errorf("value %q", value)
 	}
 	tt.Frame()
-	if tt.HasText("Apple") {
+	// 断的是「列表已经收起来」，不是「屏幕上没有 Apple 这几个字」：1.0.0-beta.15 起
+	// Texts() 把输入框里的内容也算作一条文本（#3411），选中的那条建议正躺在框里，
+	// HasText 于是恒真。按名字点一下才算问到列表本身——点不到才说明它真的没了。
+	if err := tt.Click("Apple"); err == nil {
 		t.Error("selected suggestion reopened")
 	}
 }

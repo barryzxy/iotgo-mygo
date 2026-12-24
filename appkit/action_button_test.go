@@ -120,12 +120,11 @@ func TestActionButtonRejectsUnknownAction(t *testing.T) {
 // describe reads what a control tells a screen reader.
 func describe(t *testing.T, tt *ui.Tester, name string) string {
 	t.Helper()
-	// 描述在整棵树的节点上，按名字找一遍就够，不必再自带一个查询器。
-	for _, n := range tt.Access().Nodes {
-		if n.Label == name {
-			return n.Description
-		}
+	// 描述在无障碍树上，按名字取一条就够：beta.15 把 Tester.Access() 那棵内部树
+	// 收成了公开的几个查询，AccessNamed 匹配的仍是同一个 Label。
+	info, ok := tt.AccessNamed(name)
+	if !ok {
+		t.Fatalf("%s is not in the tree: %v", name, tt.Texts())
 	}
-	t.Fatalf("%s is not in the tree: %v", name, tt.Texts())
-	return ""
+	return info.Description
 }

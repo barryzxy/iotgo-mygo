@@ -101,8 +101,12 @@ func TestTransitionsEnterAndExit(t *testing.T) {
 			tt.Frame()
 			show.Set(true)
 			tt.Frame()
-			if !tt.FrameRequested() || !near(tt.Image(), 2, 2, bg) {
-				t.Fatal("entry did not start hidden")
+			// 1.0.0-beta.15 起这一段从信号落下那一刻就走，第一帧画出来时已经过了
+			// 一小截（Tester.Now 把测试时钟统一了，#3414）：那一格既不是背景色也不
+			// 是终点色。这个测试要问的是「入场是真的动起来的、不是一帧拍上去」，
+			// 所以断「仍在路上」，不再断「精确等于背景色」。
+			if !tt.FrameRequested() || near(tt.Image(), 2, 2, fill) {
+				t.Fatal("entry did not animate")
 			}
 			tt.Advance(time.Second)
 			if tt.FrameRequested() || !near(tt.Image(), 2, 2, fill) {
@@ -121,36 +125,44 @@ func TestTransitionsEnterAndExit(t *testing.T) {
 	}
 }
 
+// quiet 把发声历史清成安静的一格，让下面的计数从 0 起算。
+//
+// sound.Recent 是张 recentCap=32 的环：整包跑（尤其 -count=5）时前面的测试早把它灌满，
+// 于是「播一条」会同时挤掉最老的一条，测试里 before/after 的差值就不再等于本轮真正播了几次
+// ——响过的被当成没响。这条坑只在整包跑时露头（单独跑这两个测试永远绿），所以判据不能是
+// 差值，只能先把环清空再数绝对条数。包内没有并行测试，清空不会串台。
+func quiet() { sound.ResetRecent() }
+
 func TestClickPlaysOnce(t *testing.T) {
 	// 1.0 的点击是回调，不再是装配时的一次询问，所以计数只能长在回调里。
+	quiet()
 	n := 0
-	before := count(sound.Tap)
 	tt := ui.NewTester(func() {
 		Click(ui.Button("Go"), sound.Tap, func() { n++ })
 	}, 200, 100)
-	if count(sound.Tap) != before {
+	if count(sound.Tap) != 0 {
 		t.Fatal("cue played without a click")
 	}
 	if err := tt.Click("Go"); err != nil {
 		t.Fatal(err)
 	}
-	if n != 1 || count(sound.Tap) != before+1 {
-		t.Errorf("clicks %d, taps %d, want 1 and %d", n, count(sound.Tap), before+1)
+	if n != 1 || count(sound.Tap) != 1 {
+		t.Errorf("clicks %d, taps %d, want 1 and 1", n, count(sound.Tap))
 	}
 }
 
 func TestChangePlaysOnce(t *testing.T) {
+	quiet()
 	n := 0
 	on := ui.NewSignal(false)
-	before := count(sound.Toggle)
 	tt := ui.NewTester(func() {
 		Change(ui.Checkbox(on, "Box"), sound.Toggle, func() { n++ })
 	}, 200, 100)
 	if err := tt.Click("Box"); err != nil {
 		t.Fatal(err)
 	}
-	if !on.Get() || n != 1 || count(sound.Toggle) != before+1 {
-		t.Errorf("on %v, changes %d, toggles %d", on.Get(), n, count(sound.Toggle)-before)
+	if !on.Get() || n != 1 || count(sound.Toggle) != 1 {
+		t.Errorf("on %v, changes %d, toggles %d", on.Get(), n, count(sound.Toggle))
 	}
 }
 

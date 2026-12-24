@@ -25,7 +25,7 @@ func MarkdownMessage(m Message) ui.Element {
 	// 同名的标题它也只认最靠前的那个。
 	anchor := ui.NewSignal("")
 	md.Anchor = anchor.Get
-	md.OnLink = func(url string) {
+	md.OnLink = func(url string) bool {
 		switch {
 		case strings.HasPrefix(url, "#"):
 			anchor.Set(url)
@@ -36,6 +36,10 @@ func MarkdownMessage(m Message) ui.Element {
 			sound.Play(sound.Open)
 			kit.Log("MarkdownMessage", "link")
 		}
+		// 两个分支已经把「滚锚点」与「开外链」做完了，而且比内建多播一声、多记一条：
+		// 回 false 会让视图再滚一次、再开一次，所以这里一律说「我接住了」。beta.14
+		// 里 OnLink 非空本就独占这条链接，恒 true 才是升级前的行为。
+		return true
 	}
 	md.CodeBlock = func(b *markdown.CodeBlockView) {
 		box := ui.Column().Style(s.AlignSelf(s.Stretch), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
