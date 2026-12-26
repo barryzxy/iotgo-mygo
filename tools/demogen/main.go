@@ -40,8 +40,12 @@ import (
 const module = "github.com/barryzxy/iotgo-mygo"
 
 // skip 是不进目录的顶层目录：校验器、示例自身与生成器。
+// uitest 也在其列：它是测试助手而不是组件——catalog 与 registry 会被 examples/demo
+// 的**非测试**文件 import（registry_gen.go 逐包拼 import），把一个拖着 testing 的包
+// 塞进去，等于让 demo 二进制依赖 testing，demo 也会给它渲染出一张点开没反应的卡片。
+// 它的接口面由 go doc 与包注释讲，宿主从源码读。
 var skip = map[string]bool{
-	"internal": true, "examples": true, "tools": true,
+	"internal": true, "examples": true, "tools": true, "uitest": true,
 	"node_modules": true, "dist": true, "build": true, "tmp": true,
 }
 

@@ -159,7 +159,7 @@ func TestGoRules(t *testing.T) {
 			bad = append(bad, checkComments(fset, f)...)
 		}
 		if dir != "internal/archtest" {
-			bad = append(bad, checkImports(dir, f)...)
+			bad = append(bad, checkImports(dir, rel, f)...)
 			// 掉进 import 块的说明既编得过又跑得对，但对宿主不可见，所以对全部目录生效
 			// （ours 也不例外：它同样在 docs/api 之外靠 godoc 讲自己）。
 			bad = append(bad, checkImportComments(fset, f)...)
@@ -215,6 +215,11 @@ func TestRulesCatch(t *testing.T) {
 		{"downward", "", "package button\nimport _ \"" + module + "/kit\"\n", imports("button"), 0},
 		{"audio outside sound", "", "package media\nimport _ \"github.com/egoist/mygo/audio\"\n", imports("media"), 1},
 		{"audio in sound", "", "package sound\nimport _ \"github.com/egoist/mygo/audio\"\n", imports("sound"), 0},
+		// uitest 只对测试开放，但不受分层评判：包内测试（package button）也得用得上助手。
+		{"uitest from a test", "button/a_test.go", "package button\nimport _ \"" + module + "/uitest\"\n", imports("button"), 0},
+		{"uitest from source", "button/a.go", "package button\nimport _ \"" + module + "/uitest\"\n", imports("button"), 1},
+		// 同层的 kit 也能在测试里 import 它：走的是 uitest 那条口子，不是分层放行。
+		{"uitest same tier", "kit/kit_test.go", "package kit\nimport _ \"" + module + "/uitest\"\n", imports("kit"), 0},
 		{"long comment", "", "package x\n// one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen\n", comments, 1},
 		{"two lines ok", "", "package x\n// one\n// two\n", comments, 0},
 		{"block", "", "package x\n/* one\ntwo */\n", comments, 1},
@@ -327,7 +332,7 @@ func TestRulesCatch(t *testing.T) {
 }
 
 func imports(dir string) func(*token.FileSet, *ast.File, string) []string {
-	return func(_ *token.FileSet, f *ast.File, _ string) []string { return checkImports(dir, f) }
+	return func(_ *token.FileSet, f *ast.File, file string) []string { return checkImports(dir, file, f) }
 }
 
 func comments(fset *token.FileSet, f *ast.File, _ string) []string { return checkComments(fset, f) }

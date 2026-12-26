@@ -16,7 +16,11 @@ const module = "github.com/barryzxy/iotgo-mygo"
 var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "hotkey": 1, "packager": 1,
 	// notes 是笔记本的真本与算式（库形状、存储合并、树、标签），不碰 UI：它没有
 	// 组件面，所以与 mdstream、packager 同层，notebook 与宿主都从下面够它。
-	"notes": 1}
+	"notes": 1,
+	// uitest 是测试助手，站在 kit 那一层：它向下只 import sound。放在第 1 层而
+	// 不是更高，是为了让组件包的**包内**测试也能够到它——分层卡的是生产构建的依赖
+	// 方向，而测试助手不进生产，所以 checkImports 对它另开一道口子。
+	"uitest": 1}
 
 // ours 是本仓自研目录：theme 是强调色引擎。
 // 图标只留 icon，函数表那一份已撤。examples 是 demo 宿主，tools/demogen 是给它生成
@@ -196,7 +200,8 @@ var migrated1_0 = map[string]bool{
 }
 
 // checkImports enforces downward imports between module packages.
-func checkImports(dir string, f *ast.File) []string {
+// file 只为一件事而传进来：uitest 允许任何一层 import 它，但只限测试文件。
+func checkImports(dir, file string, f *ast.File) []string {
 	from, ok := tiers[dir]
 	if !ok {
 		return []string{fmt.Sprintf("%s: package not in a tier", dir)}
@@ -215,6 +220,15 @@ func checkImports(dir string, f *ast.File) []string {
 		}
 		rel, ok := strings.CutPrefix(p, module+"/")
 		if !ok {
+			continue
+		}
+		// uitest 拖着一个 testing 包，只对测试开放，但不受分层评判：测试 import 谁
+		// 都不会把依赖带进生产构建（与下面 consumer 那一条同理），拿分层卡它只会把
+		// 助手挡在它最该被用的那些包外。非测试文件 import 它就是往库里塞 testing。
+		if rel == "uitest" {
+			if !strings.HasSuffix(file, "_test.go") {
+				bad = append(bad, fmt.Sprintf("%s imports uitest outside a test", dir))
+			}
 			continue
 		}
 		to, known := tiers[rel]
