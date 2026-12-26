@@ -1543,6 +1543,7 @@ var comps = []comp{
 	{"notes", "HasImageExt", "name string", "HasImageExt 说一个文件名字面上像不像那几种图。到底收不收仍以内容为准（SniffImage 读", notes.HasImageExt},
 	{"notes", "Hash", "text string", "Hash 是外部能用的那一层文本指纹（磁盘比对与 baseline 都拿它）。", notes.Hash},
 	{"notes", "HitLines", "query string; body string", "HitLines 列出正文里命中查询的那些行，**0 起**。", notes.HitLines},
+	{"notes", "HostKeep", "h HostRef", "HostKeep 是一篇说的是不是这台机器：它挂的 host 标签里任一条与同一台就算。", notes.HostKeep},
 	{"notes", "HostsInGroup", "hosts []HostRef; groupPaths func( HostRef) string; prefix string", "HostsInGroup 从机器名单里挑出落在某个分组（含子孙分组）之下的那几台。给「只看", notes.HostsInGroup},
 	{"notes", "ImageExts", "", "ImageExts 给那份清单的一份拷贝——导出的得是值，否则谁都能往里加一项或抹掉一项。", notes.ImageExts},
 	{"notes", "ImageRef", "l Layout; title string; id string; data []byte; ext string", "ImageRef 算一张图该落的相对引用与库内路径：正文里写的就是 ref（相对 .md：", notes.ImageRef},

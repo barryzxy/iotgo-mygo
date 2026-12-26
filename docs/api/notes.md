@@ -196,6 +196,10 @@ Hash 是外部能用的那一层文本指纹（磁盘比对与 baseline 都拿�
 
 HitLines 列出正文里命中查询的那些行，**0 起**。
 
+### `HostKeep(h HostRef) func( Note) bool`
+
+HostKeep 是一篇说的是不是这台机器：它挂的 host 标签里任一条与同一台就算。
+
 ### `HostsInGroup(hosts []HostRef; groupPaths func( HostRef) string; prefix string) []HostRef`
 
 HostsInGroup 从机器名单里挑出落在某个分组（含子孙分组）之下的那几台。给「只看
