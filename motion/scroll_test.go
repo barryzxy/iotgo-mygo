@@ -8,13 +8,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestScrollProgress(t *testing.T) {
 	st := ui.NewScrollState()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollProgress("Read", st, ScrollProgressOptions{}).Style(style.Width(200))
 		ui.ScrollView().TrackScroll(st).Style(style.Height(1)).Children(func() {
 			ui.Box().Style(style.Height(100))
@@ -44,7 +45,7 @@ func TestScrollProgress(t *testing.T) {
 func TestScrollProgressOptions(t *testing.T) {
 	st := ui.NewScrollState()
 	red := style.RGB(220, 40, 40)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollProgress("Read", st, ScrollProgressOptions{Color: red}).Style(style.Width(200))
 		ui.ScrollView().TrackScroll(st).Style(style.Height(1)).Children(func() {
 			ui.Box().Style(style.Height(200))
@@ -65,7 +66,7 @@ func TestScrollProgressOptions(t *testing.T) {
 
 func TestScrollProgressFollowsTheWheel(t *testing.T) {
 	st := ui.NewScrollState()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollProgress("Read", st, ScrollProgressOptions{}).Style(style.Width(200))
 		ui.ScrollView().TrackScroll(st).Style(style.Height(100)).Children(func() {
 			for i := range 20 {
@@ -85,7 +86,7 @@ func TestScrollProgressFollowsTheWheel(t *testing.T) {
 func TestScrollProgressFollowsContent(t *testing.T) {
 	st := ui.NewScrollState()
 	n := ui.NewSignal(20)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollProgress("Read", st, ScrollProgressOptions{}).Style(style.Width(200))
 		ui.ScrollView().TrackScroll(st).Style(style.Height(100)).Children(func() {
 			ui.DynamicOn(n.Get, func(rows int) {
@@ -112,7 +113,7 @@ func TestScrollProgressFollowsContent(t *testing.T) {
 
 func TestScrollFade(t *testing.T) {
 	st := ui.NewScrollState()
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ui.ScrollView().TrackScroll(st).Style(style.Height(200)).Children(func() {
 			ScrollFade(st, ScrollFadeOptions{}, func() { dot() })
 			ui.Box().Style(style.Height(400))
@@ -137,7 +138,7 @@ func TestScrollFade(t *testing.T) {
 
 func TestScrollReveal(t *testing.T) {
 	st := ui.NewScrollState()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.ScrollView().TrackScroll(st).Style(style.Height(120)).Children(func() {
 			ScrollReveal(10, func(i int) {
 				ui.Box().Style(style.Width(100), style.Height(30), style.Background(style.Palette.Accent)).Label(fmt.Sprint("Row ", i))
@@ -166,7 +167,7 @@ func TestScrollReveal(t *testing.T) {
 
 func TestSequence(t *testing.T) {
 	run := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Sequence(run, "Welcome", "Three steps to start.", SequenceOptions{})
 	}), 400, 300)
 	title, act := find(t, tt, "Welcome").Y, find(t, tt, "Continue").Y
@@ -191,7 +192,7 @@ func TestSequence(t *testing.T) {
 }
 
 func TestKeyPath(t *testing.T) {
-	tt := ui.NewTester(padded(func() { KeyPath() }), 300, 200)
+	tt := uitest.Open(t, padded(func() { KeyPath() }), 300, 200)
 	th := ui.LightTheme()
 	moves(t, tt, "key path", func() float32 { x, y := spot(tt, th.Accent); return x + 1000*y })
 	stillUnderReduceMotion(t, tt, "key path")
@@ -201,7 +202,7 @@ func TestKeyPath(t *testing.T) {
 
 func TestArcCounter(t *testing.T) {
 	v := 75.0
-	tt := ui.NewTester(padded(func() { ArcCounter("Score", v, 100, ArcCounterOptions{}) }), 300, 300)
+	tt := uitest.Open(t, padded(func() { ArcCounter("Score", v, 100, ArcCounterOptions{}) }), 300, 300)
 	th := ui.LightTheme()
 	r := find(t, tt, "Score")
 	arc := func() int { return pixels(tt, r, th.Accent) }

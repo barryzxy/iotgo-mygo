@@ -3,12 +3,13 @@ package motion
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestProgressiveBlur(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ProgressiveBlur(func() {
 			ui.Box().Style(s.Width(s.Fill), s.Height(120), s.Background(s.Palette.Accent)).Label("media")
 		}, func() {
@@ -30,7 +31,7 @@ func TestProgressiveBlurDirections(t *testing.T) {
 	// Each edge variant must build and paint without a panic or a nil overlay.
 	for _, d := range []BlurDirection{BlurTop, BlurBottom, BlurLeft, BlurRight} {
 		dir := d
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			ProgressiveBlur(func() {
 				ui.Box().Style(s.Width(s.Fill), s.Height(90), s.Background(s.Palette.Surface))
 			}, nil, ProgressiveBlurOptions{Direction: dir, Layers: 3})

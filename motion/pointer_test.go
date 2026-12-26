@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -14,7 +15,7 @@ func nan() float64 { return math.NaN() }
 
 func TestFlipCard(t *testing.T) {
 	flipped := ui.NewSignal(false)
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		FlipCard("Card", flipped, func() { ui.Text("Front") }, func() { ui.Text("Back") })
 	}), 300, 200)
 	before := baseline()
@@ -33,7 +34,7 @@ func TestFlipCard(t *testing.T) {
 		t.Errorf("after the turn: pending %v, texts %q", tt.FrameRequested(), tt.Texts())
 	}
 	tall := ui.NewSignal(false)
-	tt2 := ui.NewTester(padded(func() {
+	tt2 := uitest.Open(t, padded(func() {
 		FlipCard("Tall", tall, func() { ui.Text("One") }, func() {
 			ui.Text("A")
 			ui.Text("B")
@@ -60,7 +61,7 @@ func TestFlipCard(t *testing.T) {
 }
 
 func TestTiltCard(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		TiltCard(func() { ui.Box().Style(s.Width(120), s.Height(80)).Label("face") }, TiltCardOptions{})
 	}), 300, 220)
 	flat := find(t, tt, "face")
@@ -82,7 +83,7 @@ func TestTiltCard(t *testing.T) {
 // TestTiltCardHoverScale checks a hover pop widens the face, and a reduced
 // motion host keeps it at its resting size.
 func TestTiltCardHoverScale(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		TiltCard(func() { ui.Box().Style(s.Width(100), s.Height(60)).Label("face") }, TiltCardOptions{HoverScale: 1.2})
 	}), 300, 220)
 	flat := find(t, tt, "face")
@@ -101,7 +102,7 @@ func TestTiltCardHoverScale(t *testing.T) {
 }
 
 func TestHoverZoom(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		HoverZoom(func() {
 			ui.Box().Style(s.Width(100), s.Height(60)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Style(s.Width(50), s.Height(30)).Label("pic") })
 		})
@@ -124,7 +125,7 @@ func TestHoverZoom(t *testing.T) {
 }
 
 func TestParallax(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Parallax([]float32{0, 1}, func(i int) {
 			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Style(s.Width(20), s.Height(20)).Label([]string{"far", "near"}[i]) })
 		}, ParallaxOptions{})
@@ -147,7 +148,7 @@ func TestParallax(t *testing.T) {
 }
 
 func TestMarquee(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Marquee(MarqueeOptions{}, func() { ui.Text("News") }).Style(s.Width(200))
 	}, 300, 80)
 	// Find gives the posed box, which no clip cuts: scrolling shows in x.
@@ -171,7 +172,7 @@ func TestMarquee(t *testing.T) {
 	if shown() == paused {
 		t.Error("did not resume after hover")
 	}
-	wide := ui.NewTester(func() {
+	wide := uitest.Open(t, func() {
 		Marquee(MarqueeOptions{}, func() { ui.Text("Hi") }).Style(s.Width(300))
 	}, 300, 40)
 	for range 12 {
@@ -181,7 +182,7 @@ func TestMarquee(t *testing.T) {
 		}
 	}
 	for _, rm := range []bool{false, true} {
-		odd := ui.NewTester(func() {
+		odd := uitest.Open(t, func() {
 			Marquee(MarqueeOptions{}, func() { ui.Box().Style(s.Width(24.4), s.Height(24.4)).Style(s.Background(s.Palette.Accent)) }).Style(s.Width(112.8))
 		}, 200, 60)
 		odd.SetPreferences(ui.Preferences{ReduceMotion: rm})
@@ -199,7 +200,7 @@ func TestMarquee(t *testing.T) {
 }
 
 func TestVerticalMarquee(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		VerticalMarquee(VerticalMarqueeOptions{Height: 60}, func() { ui.Text("Line") })
 	}, 300, 120)
 	tt.Advance(50 * time.Millisecond)

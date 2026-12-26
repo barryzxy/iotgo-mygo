@@ -14,7 +14,7 @@ func TestSweepChevronStandsOnTheLastReading(t *testing.T) {
 	inks := func(arrows bool) int {
 		pal := flatPalette()
 		pal.TraceWidth = 6
-		tt, _, _ := chartTester(320, 320, Props{
+		tt, _, _ := chartTester(t, 320, 320, Props{
 			Palette: &pal,
 			Traces:  []Trace{{Points: sweep, Arrows: arrows, ArrowEvery: len(sweep)}},
 		})

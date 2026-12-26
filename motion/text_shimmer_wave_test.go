@@ -4,11 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTextShimmerWave(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TextShimmer("CRYCHIC", TextShimmerOptions{Variant: ShimmerWave})
 	}, 300, 80)
 	tt.Frame()
@@ -18,7 +19,7 @@ func TestTextShimmerWave(t *testing.T) {
 		t.Error("wave variant did not animate between frames")
 	}
 	// The band default must still move too (no regression on the original path).
-	band := ui.NewTester(func() {
+	band := uitest.Open(t, func() {
 		TextShimmer("CRYCHIC", TextShimmerOptions{})
 	}, 300, 80)
 	band.Frame()
@@ -34,7 +35,7 @@ func TestTextShimmerWave(t *testing.T) {
 }
 
 func TestTextShimmerWaveReduceMotion(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TextShimmer("CRYCHIC", TextShimmerOptions{Variant: ShimmerWave})
 	}, 300, 80)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})

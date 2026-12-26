@@ -114,7 +114,7 @@ func TestWaveEnvelopeRunsAlongTheDiameter(t *testing.T) {
 // TestStandingWaveIsPaintedAlongTheAxis 驻波用专色画在圆内，关于所沿轴镜像；
 // 悬出圆外会被误读。
 func TestStandingWaveIsPaintedAlongTheAxis(t *testing.T) {
-	tt, pal, _ := chartTester(320, 320, Props{
+	tt, pal, _ := chartTester(t, 320, 320, Props{
 		Points: []Point{{Z: Z{R: 0.4, X: 0.8}}},
 		Labels: Labels{StandingWave: true},
 	})
@@ -157,14 +157,14 @@ func TestATurnedChartLaysItsWaveAlongItsOwnDiameter(t *testing.T) {
 		Points: []Point{{Z: Z{R: 0.4, X: 0.8}}},
 		Labels: Labels{StandingWave: true},
 	}
-	tt, pal, _ := chartTester(320, 320, props)
+	tt, pal, _ := chartTester(t, 320, 320, props)
 	w, h := waveBounds(tt.Image(), pal.Wave)
 	if w <= h {
 		t.Errorf("a straight chart's wave covers %d x %d, want a band across the disk", w, h)
 	}
 	// 转 90° 后带应沿竖直径，而非仍横贯窗口。
 	props.Rotate = 90
-	tt, pal, _ = chartTester(320, 320, props)
+	tt, pal, _ = chartTester(t, 320, 320, props)
 	w, h = waveBounds(tt.Image(), pal.Wave)
 	if h <= w {
 		t.Errorf("a turned chart's wave covers %d x %d, want it running down its own diameter", w, h)
@@ -172,7 +172,7 @@ func TestATurnedChartLaysItsWaveAlongItsOwnDiameter(t *testing.T) {
 	// 像素量相近，读数未变。
 	turned := painted(tt.Image(), 0, 0, 320, 320, pal.Wave)
 	props.Rotate = 0
-	straight, _, _ := chartTester(320, 320, props)
+	straight, _, _ := chartTester(t, 320, 320, props)
 	if b := painted(straight.Image(), 0, 0, 320, 320, pal.Wave); turned < b*9/10 || turned > b*11/10 {
 		t.Errorf("the turned chart painted %d pixels of wave against the straight one's %d", turned, b)
 	}
@@ -180,12 +180,12 @@ func TestATurnedChartLaysItsWaveAlongItsOwnDiameter(t *testing.T) {
 
 // TestStandingWaveSaysNothingWithoutAReading 无有效读数则不画驻波带。
 func TestStandingWaveSaysNothingWithoutAReading(t *testing.T) {
-	tt, pal, _ := chartTester(320, 320, Props{Labels: Labels{StandingWave: true}})
+	tt, pal, _ := chartTester(t, 320, 320, Props{Labels: Labels{StandingWave: true}})
 	if n := painted(tt.Image(), 0, 0, 320, 320, pal.Wave); n != 0 {
 		t.Errorf("%d pixels of standing wave were painted with no measurement on the chart", n)
 	}
 	// 圆外点虽列出亦不算读数。
-	tt, pal, _ = chartTester(320, 320, Props{
+	tt, pal, _ = chartTester(t, 320, 320, Props{
 		Points: []Point{{Z: Z{R: -0.5, X: 2}}},
 		Labels: Labels{StandingWave: true},
 	})

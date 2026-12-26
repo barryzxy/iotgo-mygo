@@ -7,11 +7,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestRings(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Rings(RingsOptions{}).Label("rings") }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Rings(RingsOptions{}).Label("rings") }), 200, 200)
 	r := find(t, tt, "rings")
 	moves(t, tt, "rings", func() float32 { return float32(inked(tt, r)) })
 	panics(t, "negative count", func() { render(func() { Rings(RingsOptions{Count: -1}) }) })
@@ -21,7 +22,7 @@ func TestRings(t *testing.T) {
 
 func TestMorph(t *testing.T) {
 	open := false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Morph("Panel", &open, func() { ui.Text("Inside") })
 	}), 400, 300)
 	w0 := find(t, tt, "Panel").W
@@ -46,7 +47,7 @@ func TestMorph(t *testing.T) {
 
 func TestSharedMove(t *testing.T) {
 	open := ui.NewSignal(-1)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SharedMove([]string{"Alpha", "Beta"}, open, func(i int) { ui.Text(fmt.Sprint("Details ", i)) }, SharedMoveOptions{})
 	}, 400, 300)
 	row := find(t, tt, "Beta")
@@ -75,7 +76,7 @@ func TestSharedMove(t *testing.T) {
 
 func TestShuffle(t *testing.T) {
 	items := []string{"a", "b", "c", "d", "e"}
-	tt := ui.NewTester(func() { Shuffle(items, ShuffleOptions{}) }, 300, 400)
+	tt := uitest.Open(t, func() { Shuffle(items, ShuffleOptions{}) }, 300, 400)
 	ys := func() []float32 {
 		var out []float32
 		for _, s := range items {
@@ -100,7 +101,7 @@ func TestArriveList(t *testing.T) {
 	items := []string{"b", "c"}
 	tick := ui.NewSignal(uint64(0))
 	before := baseline()
-	tt := ui.NewTester(func() { ArriveList(func() []string { tick.Get(); return items }) }, 300, 300)
+	tt := uitest.Open(t, func() { ArriveList(func() []string { tick.Get(); return items }) }, 300, 300)
 	cues(t, before)
 	y0 := find(t, tt, "b").Y
 	items = []string{"a", "b", "c"}
@@ -119,7 +120,7 @@ func TestArriveList(t *testing.T) {
 
 func TestPresence(t *testing.T) {
 	shown := ui.NewSignal(true)
-	tt := ui.NewTester(padded(func() { Presence(shown, func() { ui.Text("Hi") }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Presence(shown, func() { ui.Text("Hi") }) }), 200, 200)
 	find(t, tt, "Hi")
 	shown.Set(false)
 	tt.Frame()
@@ -138,7 +139,7 @@ func TestPresence(t *testing.T) {
 func TestExpand(t *testing.T) {
 	n := 1
 	lines := ui.NewSignal(n)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Box().Label("box").Children(func() {
 			Expand(func() {
 				ui.DynamicOn(lines.Get, func(n int) {
@@ -164,7 +165,7 @@ func TestExpand(t *testing.T) {
 
 func TestCrossFade(t *testing.T) {
 	b := ui.NewSignal(false)
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		CrossFade(b, func() { dot() }, func() { ui.Text("Second") })
 	}), 200, 200)
 	th := ui.LightTheme()

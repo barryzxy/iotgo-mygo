@@ -12,6 +12,7 @@ import (
 	"time"
 
 	pele "github.com/Broderick-Westrope/pele-go"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,15 +21,18 @@ const flow = "flowchart LR\n  accTitle: Order flow\n  Cart[Cart] --> Pay{Paid?}\
 	"  Pay -- no --> Cart\n  style Ship fill:#0a7,stroke:#064,color:#fff"
 
 // show opens a window holding one Mermaid of *src.
-func show(src *string, o MermaidOptions, w int, theme *ui.Theme) *ui.Tester {
-	tt := ui.NewTester(func() {
+//
+// 收 t 才能走 uitest.Open：这一局要测的就是「改源、改主题、出错」三类重画，一个永不
+// 重跑的 DynamicOn 或一次未跟踪的主题读，正该在这上面红而不是藏在图里看不出来。
+func show(t *testing.T, src *string, o MermaidOptions, w int, theme *ui.Theme) *ui.Tester {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(func() string {
-			t := ui.Current().Theme()
+			th := ui.Current().Theme()
 			p := ui.Current().Preferences()
 			if theme != nil {
-				*theme = *t
+				*theme = *th
 			}
-			return *src + "|" + strconv.FormatBool(t.Dark) + "|" + strconv.FormatFloat(float64(p.TextScale), 'g', -1, 32)
+			return *src + "|" + strconv.FormatBool(th.Dark) + "|" + strconv.FormatFloat(float64(p.TextScale), 'g', -1, 32)
 		}, func(string) {
 			Mermaid(*src, o)
 		})
@@ -95,7 +99,7 @@ func spots(t *testing.T, theme *ui.Theme) (nodes map[string][2]float32, heads []
 
 func TestMermaidDrawsWherePeleDraws(t *testing.T) {
 	src, theme := flow, ui.Theme{}
-	tt := show(&src, MermaidOptions{}, 700, &theme)
+	tt := show(t, &src, MermaidOptions{}, 700, &theme)
 	nodes, heads, w := spots(t, &theme)
 	if box := picture(t, tt, "Order flow"); box.X != 0 || box.Y != 0 || box.W != w {
 		t.Fatalf("picture %+v, want Pele's width %v at the corner", box, w)
@@ -140,7 +144,7 @@ func ink(img *image.RGBA, x, y, w, h float32) int {
 
 func TestMermaidFitsItsWidth(t *testing.T) {
 	src, theme := flow, ui.Theme{}
-	tt := show(&src, MermaidOptions{}, 260, &theme)
+	tt := show(t, &src, MermaidOptions{}, 260, &theme)
 	nodes, _, w := spots(t, &theme)
 	sc, err := render(flow, themed(&theme), theme.Rem(1), theme.Font)
 	if err != nil {
@@ -160,7 +164,7 @@ func TestMermaidFitsItsWidth(t *testing.T) {
 func TestMermaidFollowsThemeAndTextScale(t *testing.T) {
 	count := logged(t)
 	src, theme := flow, ui.Theme{}
-	tt := show(&src, MermaidOptions{}, 900, &theme)
+	tt := show(t, &src, MermaidOptions{}, 900, &theme)
 	for range 5 {
 		tt.Frame()
 	}
@@ -197,7 +201,7 @@ func TestMermaidFollowsThemeAndTextScale(t *testing.T) {
 func TestMermaidShowsPelesError(t *testing.T) {
 	count := logged(t)
 	src := "flowchart LR\n  Cart -->"
-	tt := show(&src, MermaidOptions{}, 500, nil)
+	tt := show(t, &src, MermaidOptions{}, 500, nil)
 	for range 3 {
 		tt.Frame()
 	}
@@ -219,13 +223,13 @@ func TestMermaidShowsPelesError(t *testing.T) {
 	}
 	good := "flowchart LR\n  Cart --> Pay"
 	drew := logged(t)
-	fixed := show(&good, MermaidOptions{}, 500, nil)
+	fixed := show(t, &good, MermaidOptions{}, 500, nil)
 	picture(t, fixed, "Diagram")
 	if drew("Mermaid drew") != 1 {
 		t.Errorf("after the fix: drew %d", drew("Mermaid drew"))
 	}
 	strange := "no such diagram"
-	odd := show(&strange, MermaidOptions{}, 500, nil)
+	odd := show(t, &strange, MermaidOptions{}, 500, nil)
 	if !odd.HasText("No diagram type detected for the given text.") {
 		t.Errorf("texts %q", odd.Texts())
 	}
@@ -236,13 +240,13 @@ func TestMermaidShowsPelesError(t *testing.T) {
 
 func TestMermaidLabels(t *testing.T) {
 	src := flow
-	checkout := show(&src, MermaidOptions{Label: "Checkout"}, 500, nil)
+	checkout := show(t, &src, MermaidOptions{Label: "Checkout"}, 500, nil)
 	picture(t, checkout, "Checkout")
 	src = "pie\n  \"Tea\" : 3\n  \"Coffee\" : 5"
-	pie := show(&src, MermaidOptions{}, 500, nil)
+	pie := show(t, &src, MermaidOptions{}, 500, nil)
 	picture(t, pie, "Diagram")
 	src = "not a diagram"
-	tt := show(&src, MermaidOptions{Failed: "图表出错"}, 500, nil)
+	tt := show(t, &src, MermaidOptions{Failed: "图表出错"}, 500, nil)
 	if !tt.HasText("图表出错") {
 		t.Errorf("texts %q", tt.Texts())
 	}

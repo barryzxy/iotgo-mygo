@@ -4,12 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestKbd(t *testing.T) {
 	pressed := ui.NewSignal(false)
-	tt := ui.NewTester(func() { Kbd("S", pressed) }, 300, 200)
+	tt := uitest.Open(t, func() { Kbd("S", pressed) }, 300, 200)
 	before := find(t, tt, "S").Y
 	// 按下是一次事件而不是每帧的询问：写信号，键帽自己跑完那一趟行程。
 	pressed.Set(true)
@@ -31,7 +32,7 @@ func TestKbd(t *testing.T) {
 func TestKeyboardHintsAllowShortcuts(t *testing.T) {
 	// 计数器只给测试自己读，视图里没人看它，所以不必换成信号。
 	s, combo := 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Kbd("S", nil)
 		KeyCombo([]string{"Ctrl", "K"}, nil)
 		ui.Shortcut(0, ui.KeyS, func() {
@@ -51,7 +52,7 @@ func TestKeyboardHintsAllowShortcuts(t *testing.T) {
 
 func TestKeyCombo(t *testing.T) {
 	matched := ui.NewSignal(false)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		KeyCombo([]string{"Ctrl", "K"}, matched)
 	}, 300, 200)
 	ctrl, k := find(t, tt, "Ctrl").Y, find(t, tt, "K").Y

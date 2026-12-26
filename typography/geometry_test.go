@@ -3,12 +3,12 @@ package typography
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 func TestInlineCodeHugsText(t *testing.T) {
 	width := float32(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		width = InlineCode("x").LayoutBounds().W
 	}, 300, 200)
 	tt.Frame()
@@ -20,7 +20,7 @@ func TestInlineCodeHugsText(t *testing.T) {
 
 func TestHighlightHugsText(t *testing.T) {
 	width := float32(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		width = Highlight("mm").LayoutBounds().W
 	}, 300, 200)
 	tt.Frame()
@@ -32,7 +32,7 @@ func TestHighlightHugsText(t *testing.T) {
 
 func TestAbbrHugsText(t *testing.T) {
 	width := float32(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		width = Abbr("API", "Application Programming Interface").LayoutBounds().W
 	}, 300, 200)
 	tt.Frame()

@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTextMorph(t *testing.T) {
 	text := "ab"
 	rev := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TextMorph(func() string { rev.Get(); return text }, TextMorphOptions{})
 	}, 300, 60)
 	tt.Frame()
@@ -38,7 +39,7 @@ func TestTextMorph(t *testing.T) {
 func TestTextMorphSharedStays(t *testing.T) {
 	text := "cat"
 	rev := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TextMorph(func() string { rev.Get(); return text }, TextMorphOptions{})
 	}, 300, 60)
 	tt.Frame()
@@ -62,7 +63,7 @@ func TestTextMorphSharedStays(t *testing.T) {
 func TestTextMorphReduceMotion(t *testing.T) {
 	text := "ab"
 	rev := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TextMorph(func() string { rev.Get(); return text }, TextMorphOptions{})
 	}, 300, 60)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})

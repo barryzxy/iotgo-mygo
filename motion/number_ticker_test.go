@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ func TestRenderNumberGroup(t *testing.T) {
 // TestNumberTickerGroupedLabel checks a grouped ticker exposes a comma label.
 func TestNumberTickerGroupedLabel(t *testing.T) {
 	val := ui.NewSignal(2500000.0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		NumberTicker(val.Get, NumberTickerOptions{Group: true})
 	}, 240, 60)
 	tt.Frame()

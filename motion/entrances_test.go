@@ -5,13 +5,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestFadeIn(t *testing.T) {
 	run := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(func() { FadeIn(run, func() { dot() }) }, 200, 100)
+	tt := uitest.Open(t, func() { FadeIn(run, func() { dot() }) }, 200, 100)
 	th := ui.LightTheme()
 	r := find(t, tt, "dot")
 	cx, cy := int(r.X+20), int(r.Y+20)
@@ -35,7 +36,7 @@ func TestFadeIn(t *testing.T) {
 
 func TestSlideIn(t *testing.T) {
 	side := ui.NewSignal(int(Bottom))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(40)).Children(func() {
 			ui.DynamicOn(side.Get, func(v int) {
 				slideFrom(func() Side { return Side(v) }, func() { dot() })
@@ -61,7 +62,7 @@ func TestSlideIn(t *testing.T) {
 }
 
 func TestScaleIn(t *testing.T) {
-	tt := ui.NewTester(func() { ScaleIn(func() { dot() }) }, 200, 100)
+	tt := uitest.Open(t, func() { ScaleIn(func() { dot() }) }, 200, 100)
 	if w := find(t, tt, "dot").W; w > 37 {
 		t.Errorf("starts at %v wide, want 36", w)
 	}
@@ -74,7 +75,7 @@ func TestScaleIn(t *testing.T) {
 }
 
 func TestBlurIn(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(40)).Children(func() { BlurIn(func() { dot() }) })
 	}, 200, 200)
 	bg := ui.LightTheme().Background
@@ -92,7 +93,7 @@ func TestBlurIn(t *testing.T) {
 }
 
 func TestFlipIn(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(40)).Children(func() { FlipIn(func() { dot() }) })
 	}, 200, 200)
 	if h := find(t, tt, "dot").H; h > 10 {
@@ -108,12 +109,12 @@ func TestFlipIn(t *testing.T) {
 
 func TestStagger(t *testing.T) {
 	n := 3
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Stagger(n, func(i int) { ui.Text(fmt.Sprint("Item ", i)) }, StaggerOptions{})
 	}, 300, 300)
 	tt.Advance(2 * time.Second)
 	rest := []float32{find(t, tt, "Item 0").Y, find(t, tt, "Item 2").Y}
-	tt2 := ui.NewTester(func() {
+	tt2 := uitest.Open(t, func() {
 		Stagger(3, func(i int) { ui.Text(fmt.Sprint("Item ", i)) }, StaggerOptions{})
 	}, 300, 300)
 	tt2.Advance(120 * time.Millisecond)

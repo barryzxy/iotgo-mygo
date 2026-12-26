@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +14,7 @@ const words = "Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliet Ki
 
 // TestTextRoleScale checks a role actually moves the type size.
 func TestTextRoleScale(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(240), style.Gap(8)).Children(func() {
 			Text("small", TextOptions{Role: theme.RoleXS})
 			Text("head", TextOptions{Role: theme.RoleH1})
@@ -52,7 +53,7 @@ func TestTextLines(t *testing.T) {
 // rowHeight renders one Text in a narrow column and reads back its height.
 func rowHeight(t *testing.T, o TextOptions) float32 {
 	t.Helper()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Box().Style(style.Width(140)).Children(func() {
 			Text(words, o)
 		})
@@ -72,7 +73,7 @@ func height(t *testing.T, tt *ui.Tester, s string) float32 {
 
 // TestTextPlain keeps an unknown role on the body scale rather than failing.
 func TestTextPlain(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(200)).Children(func() {
 			Text("body", TextOptions{Role: theme.Role(99)})
 			Text("", TextOptions{})

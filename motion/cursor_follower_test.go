@@ -3,6 +3,7 @@ package motion
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -18,7 +19,7 @@ func badgeStage(o CursorFollowerOptions) {
 func TestCursorFollower(t *testing.T) {
 	// A short stage so a pointer at y=160 is clearly outside its hover area.
 	build := func() { badgeStage(CursorFollowerOptions{Height: 80}) }
-	tt := ui.NewTester(build, 300, 200)
+	tt := uitest.Open(t, build, 300, 200)
 	tt.Frame()
 	if _, ok := tt.Find("badge"); ok {
 		t.Error("badge drawn before any hover")
@@ -46,7 +47,7 @@ func TestCursorFollower(t *testing.T) {
 }
 
 func TestCursorFollowerReduceMotion(t *testing.T) {
-	tt := ui.NewTester(func() { badgeStage(CursorFollowerOptions{}) }, 300, 200)
+	tt := uitest.Open(t, func() { badgeStage(CursorFollowerOptions{}) }, 300, 200)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.MoveTo(ui.Point{X: 120, Y: 24})
 	tt.Frame()

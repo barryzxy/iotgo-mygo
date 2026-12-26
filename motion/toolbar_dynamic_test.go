@@ -5,13 +5,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestToolbarDynamicExpand checks the search tap morphs the pill into a field.
 func TestToolbarDynamicExpand(t *testing.T) {
 	q := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ToolbarDynamic(&q, ToolbarDynamicOptions{Placeholder: "Find notes"})
 	}, 320, 60)
 	tt.Frame()
@@ -49,7 +50,7 @@ func TestToolbarDynamicExpand(t *testing.T) {
 // TestToolbarDynamicControlledOpen checks a host-owned Open drives the state.
 func TestToolbarDynamicControlledOpen(t *testing.T) {
 	open := true
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ToolbarDynamic(nil, ToolbarDynamicOptions{Open: &open})
 	}, 320, 60)
 	tt.Frame()
@@ -70,7 +71,7 @@ func TestToolbarDynamicControlledOpen(t *testing.T) {
 func TestToolbarDynamicHostQuery(t *testing.T) {
 	q := ""
 	open := true
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ToolbarDynamic(&q, ToolbarDynamicOptions{Open: &open, Placeholder: "Find notes"})
 	}, 320, 60)
 	tt.Frame()

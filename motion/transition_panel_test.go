@@ -3,12 +3,13 @@ package motion
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTransitionPanel(t *testing.T) {
 	active := ui.NewSignal(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TransitionPanel(active, []func(){
 			func() { ui.Text("one").Label("one") },
 			func() { ui.Text("two").Label("two") },

@@ -5,11 +5,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTextLink(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TextLink("Documentation", "https://example.com/docs")
 	}, 400, 200)
 	r := find(t, tt, "Documentation")
@@ -27,7 +28,7 @@ func TestTextLink(t *testing.T) {
 }
 
 func TestExternalLink(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ExternalLink("Repository", "https://example.com/repo")
 	}, 400, 200)
 	r := find(t, tt, "Repository")
@@ -47,7 +48,7 @@ func TestExternalLink(t *testing.T) {
 func TestAnchorHeading(t *testing.T) {
 	// 不在测试里再挂一次 OnClick：OnClick 是一个字段而不是列表，挂上去会把组件自己
 	// 那份写剪贴板的处理器顶掉。剪贴板与音效本身就证明那一下走到了。
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		AnchorHeading("Introduction", "intro")
 	}, 400, 200)
 	r := find(t, tt, "Introduction")
@@ -67,7 +68,7 @@ func TestAnchorHeading(t *testing.T) {
 func TestFootnote(t *testing.T) {
 	open := ui.NewSignal(false)
 	changed := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Footnote(1, "A supporting note", open).OnChange(func() { changed++ })
 	}, 400, 200)
 	opens := fresh(sound.Open)

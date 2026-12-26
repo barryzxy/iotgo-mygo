@@ -5,22 +5,23 @@ import (
 	"os"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestAdmittanceNetIsTheImpedanceOneTurnedOver 导纳网为阻抗网半转，专用色区分并联读法。
 func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
-	off, pal, _ := chartTester(320, 320, Props{
+	off, pal, _ := chartTester(t, 320, 320, Props{
 		Grid: Grid{Density: DensityCoarse},
 	})
 	if n := painted(off.Image(), 0, 0, 320, 320, pal.Admittance); n != 0 {
 		t.Errorf("%d pixels of the second net were painted while it was off", n)
 	}
 	// 两阶梯分两张图计数，避免交叉处像素只属第二网。
-	series, pal, _ := chartTester(320, 320, Props{Grid: Grid{Density: DensityCoarse}})
+	series, pal, _ := chartTester(t, 320, 320, Props{Grid: Grid{Density: DensityCoarse}})
 	rings := painted(series.Image(), 0, 0, 320, 320, pal.Ring)
-	only, pal, _ := chartTester(320, 320, Props{
+	only, pal, _ := chartTester(t, 320, 320, Props{
 		Grid: Grid{Density: DensityOff, Admittance: true, AdmittanceDensity: DensityCoarse},
 	})
 	img := only.Image()
@@ -31,7 +32,7 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 		t.Errorf("the second net painted %d pixels against the first's %d, at the same ladder", n, rings)
 	}
 	// 同开时各网占半盘：r=1 环与 g=1 曲线相对中心对称。
-	both, pal, _ := chartTester(320, 320, Props{
+	both, pal, _ := chartTester(t, 320, 320, Props{
 		Grid: Grid{Resistance: []float64{1}, Reactance: []float64{},
 			Admittance: true, AdmittanceDensity: DensityCoarse},
 	})
@@ -43,14 +44,14 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 		t.Error("the conductance net is not the impedance one a half turn round")
 	}
 	// 第二网数字用专色且仅在有网时绘制。
-	net, pal, _ := chartTester(320, 320, Props{
+	net, pal, _ := chartTester(t, 320, 320, Props{
 		Grid:   Grid{Density: DensityCoarse, Admittance: true, AdmittanceDensity: DensityCoarse},
 		Labels: Labels{Conductance: true, Susceptance: true},
 	})
 	if painted(net.Image(), 0, 0, 320, 320, pal.Admittance) <= rings {
 		t.Error("the second net's figures were not painted in its own colour")
 	}
-	solo, pal, _ := chartTester(320, 320, Props{
+	solo, pal, _ := chartTester(t, 320, 320, Props{
 		Grid:   Grid{Density: DensityCoarse},
 		Labels: Labels{Conductance: true, Susceptance: true},
 	})
@@ -69,7 +70,7 @@ func TestAdmittanceFamiliesAreDrawnOneAtATime(t *testing.T) {
 		case "rings":
 			g.Conductance = []float64{}
 		}
-		ch, pal, _ := chartTester(320, 320, Props{Grid: g})
+		ch, pal, _ := chartTester(t, 320, 320, Props{Grid: g})
 		return painted(ch.Image(), 0, 0, 320, 320, pal.Admittance)
 	}
 	whole, rings, arcs := asked(""), asked("arcs"), asked("rings")
@@ -88,11 +89,11 @@ func TestAdmittanceFamiliesAreDrawnOneAtATime(t *testing.T) {
 // TestQualityArcsStandOnBothSidesOfTheAxis Q 弧族：|X|/R 恒定，过短路开路，轴上下对称。
 func TestQualityArcsStandOnBothSidesOfTheAxis(t *testing.T) {
 	bare := Grid{Resistance: []float64{}, Reactance: []float64{}}
-	plain, pal, _ := chartTester(320, 320, Props{Grid: bare})
+	plain, pal, _ := chartTester(t, 320, 320, Props{Grid: bare})
 	if n := painted(plain.Image(), 0, 0, 320, 320, pal.Quality); n != 0 {
 		t.Errorf("%d pixels of the Q arcs were painted while they were off", n)
 	}
-	q, pal, _ := chartTester(320, 320, Props{Grid: bare, Labels: Labels{Quality: true}})
+	q, pal, _ := chartTester(t, 320, 320, Props{Grid: bare, Labels: Labels{Quality: true}})
 	img := q.Image()
 	if n := painted(img, 0, 0, 320, 320, pal.Quality); n < 500 {
 		t.Errorf("the Q arcs gave %d pixels, want a family of them across the disk", n)
@@ -115,7 +116,7 @@ func TestQualityArcsStandOnBothSidesOfTheAxis(t *testing.T) {
 // TestCoordinateLinesAreDrawnEachOnItsOwn 轴线与正交线各按需单独绘制。
 func TestCoordinateLinesAreDrawnEachOnItsOwn(t *testing.T) {
 	bare := Grid{Resistance: []float64{}, Reactance: []float64{}}
-	axis, pal, _ := chartTester(320, 320, Props{Grid: bare, Labels: Labels{Axis: true}})
+	axis, pal, _ := chartTester(t, 320, 320, Props{Grid: bare, Labels: Labels{Axis: true}})
 	img := axis.Image()
 	// 320 盒内 r=160 圆，轴横贯中部且仅轴色。
 	if n := painted(img, 40, 157, 240, 6, pal.Axis); n < 200 {
@@ -124,7 +125,7 @@ func TestCoordinateLinesAreDrawnEachOnItsOwn(t *testing.T) {
 	if n := painted(img, 157, 20, 6, 120, pal.Axis); n != 0 {
 		t.Errorf("%d pixels of the other coordinate line were painted for the axis alone", n)
 	}
-	cross, pal, _ := chartTester(320, 320, Props{Grid: bare, Labels: Labels{Coordinates: true}})
+	cross, pal, _ := chartTester(t, 320, 320, Props{Grid: bare, Labels: Labels{Coordinates: true}})
 	img = cross.Image()
 	if n := painted(img, 157, 40, 6, 240, pal.Axis); n < 200 {
 		t.Errorf("the coordinate line square across the axis gave %d pixels", n)
@@ -133,7 +134,7 @@ func TestCoordinateLinesAreDrawnEachOnItsOwn(t *testing.T) {
 		t.Errorf("%d pixels of the axis were painted for the coordinate line alone", n)
 	}
 	// 都不要则保留网格、不画辅助线。
-	plain, pal, _ := chartTester(320, 320, Props{Grid: bare})
+	plain, pal, _ := chartTester(t, 320, 320, Props{Grid: bare})
 	if n := painted(plain.Image(), 0, 0, 320, 320, pal.Axis); n != 0 {
 		t.Errorf("%d pixels of coordinate lines were painted on a chart that asked for none", n)
 	}
@@ -142,7 +143,7 @@ func TestCoordinateLinesAreDrawnEachOnItsOwn(t *testing.T) {
 // TestScaleShrinksTheDiskAndNotTheReading Scale 缩小绘制，读数仍按物理阻抗。
 func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	var view View
-	tt, pal, got := chartTester(320, 320, Props{View: &view, Scale: 0.5, Label: "Feeder"})
+	tt, pal, got := chartTester(t, 320, 320, Props{View: &view, Scale: 0.5, Label: "Feeder"})
 	img := tt.Image()
 	// 半尺寸盘面止于全尺寸 r=5 附近，远处应为未画面非缘色。
 	if n := painted(img, 200, 156, 40, 8, pal.Disk); n == 0 {
@@ -164,7 +165,7 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	}
 	// 同像素全尺寸图读数不同，证明非仅缩像素。
 	var full View
-	tt, pal, _ = chartTester(320, 320, Props{View: &full, Label: "Feeder"})
+	tt, pal, _ = chartTester(t, 320, 320, Props{View: &full, Label: "Feeder"})
 	img = tt.Image()
 	// 全尺寸盘应覆盖缩盘放弃的外带。
 	if n := painted(img, 250, 156, 40, 8, pal.Disk); n == 0 {
@@ -181,7 +182,7 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 	pal := flatPalette()
 	// 不设 rim 留小边，靠面色检外溢而非白边。
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(50)).Children(func() {
 			ui.Box().Style(s.Width(200), s.Height(200)).Children(func() {
 				Chart(Props{
@@ -248,7 +249,7 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 	} {
 		var view View
 		var pal Palette
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 			Chart(Props{
 				View:    &view,
@@ -273,7 +274,7 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 	}
 	// 最简图仅 sweep，证关网格非关整块 Chart。
 	var pal Palette
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 		Chart(Props{
 			Palette: &pal,

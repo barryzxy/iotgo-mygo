@@ -12,11 +12,11 @@ import (
 func onPlane(re, im float64) Z { return Gamma{Re: re, Im: im}.Z() }
 
 // snapAt 在 320 盒展示 Chart，圆半径 160，拉拽阈约为平面 1/12。
-func snapAt(props Props, x, y float32) View {
+func snapAt(t *testing.T, props Props, x, y float32) View {
 	var v View
 	props.View = &v
 	props.Label = "Feeder"
-	tt, _, _ := chartTester(320, 320, props)
+	tt, _, _ := chartTester(t, 320, 320, props)
 	tt.MoveTo(ui.Point{X: x, Y: y})
 	tt.Frame()
 	return v
@@ -28,15 +28,15 @@ func TestPointerSnapsToTheCrossingItStandsNear(t *testing.T) {
 	// 网格自交 1+j1 画在 192,96。
 	snap := Props{Snap: Snap{Grid: true}}
 	// 交点下 3 DIP 仍应吸附。
-	if v := snapAt(snap, 192, 99); !nearly(v.Picked.R, 1) || !nearly(v.Picked.X, 1) {
+	if v := snapAt(t, snap, 192, 99); !nearly(v.Picked.R, 1) || !nearly(v.Picked.X, 1) {
 		t.Errorf("3 DIP off the 1 + j1 crossing reads %v, want the crossing", v.Picked)
 	}
 	// 离交点 14 DIP 超出约 12 DIP 标度，电抗恢复指针值。
-	if v := snapAt(snap, 192, 110); nearly(v.Picked.X, 1) || math.Abs(v.Picked.X-1) < 0.01 {
+	if v := snapAt(t, snap, 192, 110); nearly(v.Picked.X, 1) || math.Abs(v.Picked.X-1) < 0.01 {
 		t.Errorf("14 DIP off the crossing still reads %v, want the place it stands on", v.Picked)
 	}
 	// 无 snap 时同像素约为 0.97，非交点值。
-	if v := snapAt(Props{}, 192, 99); nearly(v.Picked.X, 1) {
+	if v := snapAt(t, Props{}, 192, 99); nearly(v.Picked.X, 1) {
 		t.Errorf("a chart with no snap asked for rounded its own place to %v", v.Picked)
 	} else if math.Abs(v.Picked.X-0.971) > 1e-3 {
 		t.Errorf("3 DIP under the crossing reads %v, want the plain 0.97 or so", v.Picked)
@@ -47,17 +47,17 @@ func TestPointerSnapsToTheCrossingItStandsNear(t *testing.T) {
 func TestOnlyTheCurvesOnTheDiskSnap(t *testing.T) {
 	// 0.2 环与轴交附近约 53,166。
 	const x, y = 53, 166
-	with := snapAt(Props{Snap: Snap{Grid: true}, Labels: Labels{Axis: true}}, x, y)
+	with := snapAt(t, Props{Snap: Snap{Grid: true}, Labels: Labels{Axis: true}}, x, y)
 	if !nearly(with.Picked.R, 0.2) || !nearly(with.Picked.X, 0) {
 		t.Errorf("the drawn axis gave %v, want the 0.2 it is crossed at", with.Picked)
 	}
 	// 无轴则零电抗无落点，保持指针读数。
-	without := snapAt(Props{Snap: Snap{Grid: true}}, x, y)
+	without := snapAt(t, Props{Snap: Snap{Grid: true}}, x, y)
 	if math.Abs(without.Picked.X) < 1e-3 {
 		t.Errorf("a chart that draws no axis read %v, pulled onto a line that is not there", without.Picked)
 	}
 	// 未画该环的 coarse 网不应吸附到 0.2。
-	coarse := snapAt(Props{
+	coarse := snapAt(t, Props{
 		Snap:   Snap{Grid: true},
 		Labels: Labels{Axis: true},
 		Grid:   Grid{Density: DensityCoarse},
@@ -82,7 +82,7 @@ func TestThinGivesUpTheCrossingsItCut(t *testing.T) {
 			continue
 		}
 		cut++
-		v := snapAt(props, 160+float32((r-1)/(r+1))*reach, 153)
+		v := snapAt(t, props, 160+float32((r-1)/(r+1))*reach, 153)
 		if !v.Shown {
 			continue
 		}
@@ -107,16 +107,16 @@ func TestPointerSnapsToTheSweepItPassesOver(t *testing.T) {
 	sweep := Trace{Name: "Feeder", Points: []Z{onPlane(-0.2, 0.2), onPlane(0.6, 0.2)}}
 	props := Props{Snap: Snap{Trace: true}, Traces: []Trace{sweep}}
 	// Im=0.2 在 y=128，下偏 5 DIP 应贴线。
-	if v := snapAt(props, 192, 133); !nearly(v.Place().Re, 0.2) || !nearly(v.Place().Im, 0.2) {
+	if v := snapAt(t, props, 192, 133); !nearly(v.Place().Re, 0.2) || !nearly(v.Place().Im, 0.2) {
 		t.Errorf("5 DIP under the sweep reads the place %+v, want the line it is under", v.Place())
 	}
 	// 远 20 DIP 不应仍贴线。
-	if v := snapAt(props, 192, 148); math.Abs(v.Place().Im-0.2) < 0.01 {
+	if v := snapAt(t, props, 192, 148); math.Abs(v.Place().Im-0.2) < 0.01 {
 		t.Errorf("20 DIP under the sweep still pulls to %+v", v.Place())
 	}
 	// 松手应上报吸附后的平面点。
 	var view View
-	tt, _, got := chartTester(320, 320, Props{
+	tt, _, got := chartTester(t, 320, 320, Props{
 		View: &view, Snap: Snap{Trace: true}, Traces: []Trace{sweep}, Label: "Feeder",
 	})
 	tt.ClickAt(ui.Point{X: 192, Y: 133})
@@ -131,7 +131,7 @@ func TestPointerSnapsToTheSweepItPassesOver(t *testing.T) {
 func TestNoSnapAcrossWhereASweepRunsOff(t *testing.T) {
 	sweep := Trace{Points: []Z{onPlane(-0.5, 0.3), {R: -0.5}, onPlane(0.5, 0.3), onPlane(0.5, -0.3)}}
 	// 首末点若直连会过 160,107，实际仅有远处 0.5 段。
-	v := snapAt(Props{Snap: Snap{Trace: true}, Traces: []Trace{sweep}}, 160, 107)
+	v := snapAt(t, Props{Snap: Snap{Trace: true}, Traces: []Trace{sweep}}, 160, 107)
 	if math.Abs(v.Place().Im-0.3) < 0.01 {
 		t.Errorf("the sweep's gap was bridged for the pointer, reading %+v", v.Place())
 	}
@@ -141,12 +141,12 @@ func TestNoSnapAcrossWhereASweepRunsOff(t *testing.T) {
 func TestTheSweepOutPullsBeforeTheGridDoes(t *testing.T) {
 	// 1+j1 交点在 192,96，本线在其下约 3 DIP。
 	sweep := Trace{Points: []Z{onPlane(0.1, 0.43), onPlane(0.3, 0.43)}}
-	line := snapAt(Props{Snap: Snap{Trace: true, Grid: true}, Traces: []Trace{sweep}}, 192, 96)
+	line := snapAt(t, Props{Snap: Snap{Trace: true, Grid: true}, Traces: []Trace{sweep}}, 192, 96)
 	if !nearly(line.Place().Im, 0.43) {
 		t.Errorf("near both, the pointer read %+v, want the sweep it is under rather than the crossing", line.Place())
 	}
 	// 仅网格 snap 时同点应读交点。
-	net := snapAt(Props{Snap: Snap{Grid: true}, Traces: []Trace{sweep}}, 192, 96)
+	net := snapAt(t, Props{Snap: Snap{Grid: true}, Traces: []Trace{sweep}}, 192, 96)
 	if !nearly(net.Picked.R, 1) || !nearly(net.Picked.X, 1) {
 		t.Errorf("with only the net asked for, the crossing reads %v", net.Picked)
 	}
@@ -156,11 +156,11 @@ func TestTheSweepOutPullsBeforeTheGridDoes(t *testing.T) {
 func TestSnapFollowsTheTurnedAndZoomedDisk(t *testing.T) {
 	props := Props{Snap: Snap{Grid: true}, Rotate: 180, Scale: 2}
 	// 转 180° 且 2× 后 1+j1 交点在 96,288；偏 6 DIP 仍吸附。
-	if v := snapAt(props, 96, 294); !nearly(v.Picked.R, 1) || !nearly(v.Picked.X, 1) {
+	if v := snapAt(t, props, 96, 294); !nearly(v.Picked.R, 1) || !nearly(v.Picked.X, 1) {
 		t.Errorf("6 DIP off the crossing a turned chart paints there reads %v", v.Picked)
 	}
 	// 偏 15 DIP 超出对半径 320 圆盘的 12 DIP 阈。
-	if v := snapAt(props, 96, 303); nearly(v.Place().Im, 0.4) {
+	if v := snapAt(t, props, 96, 303); nearly(v.Place().Im, 0.4) {
 		t.Error("the pull was sized to the box the chart was measured in, not the disk it is drawn on")
 	}
 }
@@ -170,7 +170,7 @@ func TestAdmittanceCrossingsPullToo(t *testing.T) {
 	// 0.2 电导与 0.2 电纳交点对应阻抗 2.5-j2.5；
 	// 阻抗网最近交点约远 9 DIP。
 	at := func(admittance bool) View {
-		return snapAt(Props{
+		return snapAt(t, Props{
 			Snap: Snap{Grid: true},
 			Grid: Grid{Density: DensityCoarse, Admittance: admittance, AdmittanceDensity: DensityStandard},
 		}, 259, 203)
@@ -186,7 +186,7 @@ func TestAdmittanceCrossingsPullToo(t *testing.T) {
 // TestArrowsWalkPastWhatThePointerSnapsTo 开 snap 时方向键仍逐步移动平面点。
 func TestArrowsWalkPastWhatThePointerSnapsTo(t *testing.T) {
 	var view View
-	tt, _, _ := chartTester(320, 320, Props{
+	tt, _, _ := chartTester(t, 320, 320, Props{
 		View: &view, Snap: Snap{Trace: true, Grid: true}, Label: "Feeder",
 	})
 	tt.Key(0, ui.KeyTab)

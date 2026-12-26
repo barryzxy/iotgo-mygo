@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
 )
 
 // TestSpinningTextRenders checks glyphs appear and frames keep the ring alive.
 func TestSpinningTextRenders(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SpinningText("AB CD", SpinningTextOptions{})
 	}, 200, 200)
 	tt.Frame()
@@ -25,7 +25,7 @@ func TestSpinningTextRenders(t *testing.T) {
 
 // TestSpinningTextReverseEmpty checks knobs and an empty string never panic.
 func TestSpinningTextReverseEmpty(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SpinningText("Z", SpinningTextOptions{Reverse: true, Duration: time.Second,
 			Radius: 30, FontSize: 16, FontWeight: 700, Color: s.Hex("#123456")})
 		SpinningText("", SpinningTextOptions{})

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -43,7 +44,7 @@ func stillUnderReduceMotion(t *testing.T, tt *ui.Tester, what string) {
 }
 
 func TestBob(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Bob(func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Bob(func() { dot() }) }), 200, 200)
 	moves(t, tt, "bob", func() float32 { return find(t, tt, "dot").Y })
 	stillUnderReduceMotion(t, tt, "bob")
 	quiet(t, tt)
@@ -51,7 +52,7 @@ func TestBob(t *testing.T) {
 }
 
 func TestBreathe(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Breathe(func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Breathe(func() { dot() }) }), 200, 200)
 	r := find(t, tt, "dot")
 	moves(t, tt, "breathe", func() float32 { return float32(tt.Image().RGBAAt(int(r.X+20), int(r.Y+20)).G) })
 	stillUnderReduceMotion(t, tt, "breathe")
@@ -60,7 +61,7 @@ func TestBreathe(t *testing.T) {
 }
 
 func TestBeat(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Beat(func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Beat(func() { dot() }) }), 200, 200)
 	moves(t, tt, "beat", func() float32 { return find(t, tt, "dot").W })
 	stillUnderReduceMotion(t, tt, "beat")
 	quiet(t, tt)
@@ -68,14 +69,14 @@ func TestBeat(t *testing.T) {
 }
 
 func TestSpinning(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Spinning(func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Spinning(func() { dot() }) }), 200, 200)
 	moves(t, tt, "spin", func() float32 { return find(t, tt, "dot").W })
 	quiet(t, tt)
 
 }
 
 func TestOrbit(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Orbit(3, func(i int) { ui.Text(fmt.Sprint("p", i)) }, OrbitOptions{})
 	}, 200, 200)
 	moves(t, tt, "orbit", func() float32 { return find(t, tt, "p0").X })
@@ -112,7 +113,7 @@ func kicks(t *testing.T, run *ui.Signal[uint64], tt *ui.Tester, what string, mea
 
 func TestShake(t *testing.T) {
 	run := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(padded(func() { Shake(run, func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Shake(run, func() { dot() }) }), 200, 200)
 	kicks(t, run, tt, "shake", func() float32 { return find(t, tt, "dot").X })
 	quiet(t, tt)
 
@@ -120,7 +121,7 @@ func TestShake(t *testing.T) {
 
 func TestWiggle(t *testing.T) {
 	run := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(padded(func() { Wiggle(run, func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Wiggle(run, func() { dot() }) }), 200, 200)
 	kicks(t, run, tt, "wiggle", func() float32 { return find(t, tt, "dot").W })
 	quiet(t, tt)
 
@@ -128,7 +129,7 @@ func TestWiggle(t *testing.T) {
 
 func TestJump(t *testing.T) {
 	run := ui.NewSignal(uint64(0))
-	tt := ui.NewTester(padded(func() { Jump(run, func() { dot() }) }), 200, 200)
+	tt := uitest.Open(t, padded(func() { Jump(run, func() { dot() }) }), 200, 200)
 	kicks(t, run, tt, "jump", func() float32 { return find(t, tt, "dot").Y })
 	quiet(t, tt)
 

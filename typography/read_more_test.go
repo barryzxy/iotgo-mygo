@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ func TestReadMore(t *testing.T) {
 	changed := 0
 	height := float32(0)
 	text := strings.Repeat("many wrapping words ", 20)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		root := ReadMore(text, 2, open, ReadMoreOptions{})
 		// 同 Clamp：装配一轮读不到展开途中的高度，改在绘制回调里逐帧取。
 		root.DrawOver(func(_ *ui.Painter, r ui.Rect) { height = r.H })

@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -46,7 +47,7 @@ func TestScenesMove(t *testing.T) {
 // checkScene 检查循环、方框和减少动画效果。
 func checkScene(t *testing.T, name, box string, view func() ui.Element) {
 	t.Helper()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			if e := view(); box == "scene" {
 				e.Label("scene")
@@ -67,14 +68,14 @@ func checkScene(t *testing.T, name, box string, view func() ui.Element) {
 }
 
 func TestGridBackdropDrawsHairlines(t *testing.T) {
-	tt := ui.NewTester(func() { GridBackdrop(func() {}) }, 300, 200)
+	tt := uitest.Open(t, func() { GridBackdrop(func() {}) }, 300, 200)
 	if n := count(tt, ui.Rect{W: 300, H: 160}, ui.LightTheme().Border); n < 300 {
 		t.Errorf("grid lines: %d border pixels", n)
 	}
 }
 
 func TestGradientBackdropBlends(t *testing.T) {
-	tt := ui.NewTester(func() { GradientBackdrop(func() {}) }, 300, 200)
+	tt := uitest.Open(t, func() { GradientBackdrop(func() {}) }, 300, 200)
 	img, bg := tt.Image(), ui.LightTheme().Background
 	a, b := img.RGBAAt(4, 4), img.RGBAAt(296, 156)
 	if a == b || (a.R == bg.R && a.G == bg.G && a.B == bg.B) {
@@ -83,7 +84,7 @@ func TestGradientBackdropBlends(t *testing.T) {
 }
 
 func TestRetroGridBelowHorizon(t *testing.T) {
-	tt := ui.NewTester(func() { RetroGrid(func() {}) }, 300, 200)
+	tt := uitest.Open(t, func() { RetroGrid(func() {}) }, 300, 200)
 	bg := ui.LightTheme().Background
 	if count(tt, ui.Rect{W: 300, H: 60}, bg) != 300*60 || count(tt, ui.Rect{Y: 80, W: 300, H: 80}, bg) == 300*80 {
 		t.Error("grid not confined below the horizon")

@@ -3,6 +3,7 @@ package smithchart
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -12,7 +13,7 @@ import (
 func shownPalette(t *testing.T) Palette {
 	t.Helper()
 	var pal Palette
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 	}, 40, 40)
 	tt.Frame()
@@ -75,7 +76,7 @@ func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	var theme Palette
 	given := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		theme = DefaultPalette(ui.Untrack(ui.Current().Theme))
 		Chart(Props{
 			Label:   "Feeder",
@@ -116,12 +117,12 @@ func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 		pal := flatPalette()
 		pal.RingWidth = 1
 		pal.AdmittanceWidth = width
-		one, _, _ := chartTester(320, 320, Props{
+		one, _, _ := chartTester(t, 320, 320, Props{
 			Palette: &pal,
 			Grid:    Grid{Density: DensityCoarse},
 		})
 		ring = painted(one.Image(), 0, 0, 320, 320, pal.Ring)
-		two, _, _ := chartTester(320, 320, Props{
+		two, _, _ := chartTester(t, 320, 320, Props{
 			Palette: &pal,
 			Grid:    Grid{Density: DensityOff, Admittance: true, AdmittanceDensity: DensityCoarse},
 		})
@@ -158,7 +159,7 @@ func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 	var th *ui.Theme
 	var d Palette
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		theme := *ui.Untrack(ui.Current().Theme)
 		th, d = &theme, DefaultPalette(&theme)
 	}, 40, 40)

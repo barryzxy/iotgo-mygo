@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -26,7 +27,7 @@ func TestDecimalTopReachable(t *testing.T) {
 		}, true},
 	} {
 		v := 0.0
-		tt := ui.NewTester(func() { ui.Column().Style(style.Padding(10)).Children(s.build(&v)) }, 320, 300)
+		tt := uitest.Open(t, func() { ui.Column().Style(style.Padding(10)).Children(s.build(&v)) }, 320, 300)
 		r := find(t, tt, "Level")
 		x, y := r.X+r.W-1, r.Y+r.H/2
 		if s.top {
@@ -39,7 +40,7 @@ func TestDecimalTopReachable(t *testing.T) {
 		}
 	}
 	low, high := 0.0, 0.1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(10)).Children(func() { RangeSlider("Level", &low, &high, 0, 0.3, 0.1, RangeSliderOptions{}) })
 	}, 320, 300)
 	r := find(t, tt, "Level")
@@ -66,14 +67,14 @@ func pressSwap(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 func TestOptionsKeepIdentity(t *testing.T) {
 	t.Skip("mygo 1.0 beta: choice lists are not yet reactive to backing slice reorder during press")
 	labels, picked := []string{"Alpha", "Beta", "Gamma"}, 2
-	tt := ui.NewTester(func() { Segments("Greek", labels, &picked) }, 400, 200)
+	tt := uitest.Open(t, func() { Segments("Greek", labels, &picked) }, 400, 200)
 	pressSwap(t, tt, "Alpha", func() { labels = []string{"Beta", "Alpha", "Gamma"} })
 	if picked != 2 {
 		t.Errorf("Segments: a reorder under the press picked %q", labels[picked])
 	}
 
 	options, chosen := []string{"Alpha", "Beta", "Gamma"}, "Gamma"
-	tt = ui.NewTester(func() { Dropdown("Greek", options, &chosen) }, 400, 400)
+	tt = uitest.Open(t, func() { Dropdown("Greek", options, &chosen) }, 400, 400)
 	click(t, tt, "Greek")
 	pressSwap(t, tt, "Alpha", func() { options = []string{"Beta", "Alpha", "Gamma"} })
 	if chosen != "Gamma" {
@@ -81,7 +82,7 @@ func TestOptionsKeepIdentity(t *testing.T) {
 	}
 
 	groups, chosen := []DropdownGroup{{"Greek", []string{"Alpha", "Beta"}}, {"Latin", []string{"Gamma"}}}, "Gamma"
-	tt = ui.NewTester(func() { GroupedDropdown("Letter", groups, &chosen) }, 400, 400)
+	tt = uitest.Open(t, func() { GroupedDropdown("Letter", groups, &chosen) }, 400, 400)
 	click(t, tt, "Letter")
 	pressSwap(t, tt, "Alpha", func() { groups = []DropdownGroup{{"Greek", []string{"Beta", "Alpha"}}, {"Latin", []string{"Gamma"}}} })
 	if chosen != "Gamma" {
@@ -97,7 +98,7 @@ func TestCascadeColumnsFollowPath(t *testing.T) {
 		{Label: "South", Children: []TreeItem{{Label: "Warehouse"}, {Label: "Depot"}}},
 	}
 	path := []string{"North"}
-	tt := ui.NewTester(func() { Cascade("Site", items, &path) }, 500, 300)
+	tt := uitest.Open(t, func() { Cascade("Site", items, &path) }, 500, 300)
 	pressSwap(t, tt, "Warehouse", func() { path = []string{"South"} })
 	if len(path) != 1 || path[0] != "South" {
 		t.Errorf("a press begun under North chose %q", path)
@@ -123,7 +124,7 @@ func TestLongPopupsScroll(t *testing.T) {
 		{"SearchDropdown", func() { SearchDropdown("Pick", many, &chosen, SearchDropdownOptions{}) }},
 		{"MultiDropdown", func() { MultiDropdown("Pick", many, &picks) }},
 	} {
-		tt := ui.NewTester(func() { ui.Column().Style(style.Padding(10)).Children(p.view) }, 320, 400)
+		tt := uitest.Open(t, func() { ui.Column().Style(style.Padding(10)).Children(p.view) }, 320, 400)
 		click(t, tt, "Pick")
 		tt.Frame()
 		at := find(t, tt, "Option 05")

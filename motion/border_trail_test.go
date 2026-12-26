@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestBorderTrailRenders checks the card shows its content and survives frames.
 func TestBorderTrailRenders(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		BorderTrail(BorderTrailOptions{}, func() {
 			ui.Text("trail-body")
 		})
@@ -29,7 +30,7 @@ func TestBorderTrailRenders(t *testing.T) {
 
 // TestBorderTrailReverseDefaults checks the non-default knobs render too.
 func TestBorderTrailReverseDefaults(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		BorderTrail(BorderTrailOptions{
 			Reverse: true, Duration: time.Second, BorderWidth: 3, Radius: 20,
 			TrailColor: s.Hex("#123456"), PeakColor: s.Hex("#abcdef"),
@@ -51,7 +52,7 @@ func TestBorderTrailNeedsContent(t *testing.T) {
 			t.Error("nil content did not panic")
 		}
 	}()
-	ui.NewTester(func() {
+	uitest.Open(t, func() {
 		BorderTrail(BorderTrailOptions{}, nil)
 	}, 100, 100).Frame()
 }

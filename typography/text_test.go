@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ func TestTextTransitions(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			text := ui.NewSignal("first")
-			tt := ui.NewTester(func() { tc.build(text) }, 300, 200)
+			tt := uitest.Open(t, func() { tc.build(text) }, 300, 200)
 			text.Set("second")
 			tt.Frame()
 			settles(t, tt, tc.name)
@@ -37,7 +38,7 @@ func TestTextTransitions(t *testing.T) {
 }
 
 func TestHeading(t *testing.T) {
-	tt := appears(func() {
+	tt := appears(t, func() {
 		ui.Column().Children(func() {
 			Heading("Highest", 1)
 			Heading("Lowest", 6)
@@ -64,7 +65,7 @@ func TestTextArrivals(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			// 这三件都是 kit.Arrive 的入场件，1.0 只在件「出现」时播，所以要 appears。
-			tt := appears(func() { tc.build("Words") }, 300, 200)
+			tt := appears(t, func() { tc.build("Words") }, 300, 200)
 			settles(t, tt, tc.name)
 			find(t, tt, "Words")
 		})
@@ -73,7 +74,7 @@ func TestTextArrivals(t *testing.T) {
 
 func TestLabel(t *testing.T) {
 	text := ui.NewSignal("Email")
-	tt := appears(func() {
+	tt := appears(t, func() {
 		Label(text, LabelOptions{Required: true})
 	}, 300, 200)
 	tt.Advance(300 * time.Millisecond)

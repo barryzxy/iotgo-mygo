@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,7 +23,7 @@ func TestSelectPopupStaysOpenOnRebuild(t *testing.T) {
 	size := 10
 	rev := ui.NewSignal(0)
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			ui.DynamicOn(rev.Get, func(int) {
 				Select("Size", SelectOptions[int]{
@@ -59,7 +60,7 @@ func TestSelectPopupStaysOpenOnRebuild(t *testing.T) {
 func TestSelectPopupForgottenWhenThePageGoes(t *testing.T) {
 	size := 10
 	on := ui.NewSignal(true)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			ui.Show(on.Get, func() {
 				Select("Size", SelectOptions[int]{
@@ -90,7 +91,7 @@ func TestSelectFilterSurvivesRebuild(t *testing.T) {
 	size := 10
 	rev := ui.NewSignal(0)
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			ui.DynamicOn(rev.Get, func(int) {
 				Select("Size", SelectOptions[int]{

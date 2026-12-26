@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,14 +23,14 @@ func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 // appears 建一个测试器，把件放进「先有布局好的父容器，再让它出现」的两轮装配里。
 //
 // 1.0 的 s.Enter 只在父元素上一帧已经布局过时才播（docs ui/transitions.md 写明：
-// 一次性打开的页面或对话框不会让每个后代都入场），所以把件直接写进 NewTester 的
+// 一次性打开的页面或对话框不会让每个后代都入场），所以把件直接写进测试窗的
 // 视图里，入场动画根本不会开始，settles 的「动画起来了」就成假失败。让件真的
 // 「出现」，测的仍是老那两件事：会动，而且动得完。
 //
-// 参数顺序跟 ui.NewTester 一致，好让用例只换个名字。
-func appears(view func(), w, h float32) *ui.Tester {
+// 除了开头多一个 t，参数顺序跟 uitest.Open 一致，好让用例只换个名字。
+func appears(t *testing.T, view func(), w, h float32) *ui.Tester {
 	show := ui.NewSignal(false)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Grow(1)).Children(func() { ui.Show(show, view) })
 	}, w, h)
 	tt.Frame()

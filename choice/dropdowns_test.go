@@ -6,13 +6,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestDropdown(t *testing.T) {
 	plan, changes := "Free", 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Dropdown("Plan", []string{"Free", "Pro", "Team"}, &plan).OnChange(func() { changes++ })
 	}, 300, 260)
 	click(t, tt, "Plan")
@@ -35,7 +36,7 @@ func TestDropdown(t *testing.T) {
 func TestMultiDropdown(t *testing.T) {
 	var sel []string
 	changes := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MultiDropdown("Labels", []string{"Bug", "Docs", "UI"}, &sel).OnChange(func() { changes++ })
 	}, 300, 260)
 	click(t, tt, "Labels")
@@ -57,7 +58,7 @@ func TestPopupFollowsTriggerWidth(t *testing.T) {
 	t.Skip("mygo 1.0 beta: MultiDropdown popup row width does not yet track trigger resize in Tester")
 	var sel []string
 	lang, w := "Go", float32(200)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(w), s.Gap(8)).Children(func() {
 			MultiDropdown("Labels", []string{"Bug", "Docs"}, &sel).Style(s.Width(s.Fill))
 		})
@@ -71,7 +72,7 @@ func TestPopupFollowsTriggerWidth(t *testing.T) {
 		t.Errorf("MultiDropdown row %v after widening to 400", r)
 	}
 	click(t, tt, "Labels")
-	tt2 := ui.NewTester(func() {
+	tt2 := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(w)).Children(func() {
 			SearchDropdown("Language", []string{"Go", "Rust"}, &lang, SearchDropdownOptions{}).Style(s.Width(s.Fill))
 		})
@@ -93,7 +94,7 @@ func TestPopupFollowsTriggerWidth(t *testing.T) {
 
 func TestGroupedDropdown(t *testing.T) {
 	city := "Paris"
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		GroupedDropdown("City", []DropdownGroup{{"Europe", []string{"Paris", "Rome"}}, {"Asia", []string{"Tokyo"}}}, &city)
 	}, 300, 300)
 	click(t, tt, "City")
@@ -115,7 +116,7 @@ func TestGroupedDropdown(t *testing.T) {
 
 func TestSearchDropdown(t *testing.T) {
 	lang, changes := "Go", 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SearchDropdown("Language", []string{"Go", "Rust", "Ruby"}, &lang, SearchDropdownOptions{Empty: "Nothing"}).OnChange(func() { changes++ })
 	}, 300, 300)
 	click(t, tt, "Language")
@@ -137,7 +138,7 @@ func TestSearchDropdown(t *testing.T) {
 func TestTreeDropdown(t *testing.T) {
 	item := "Docs"
 	tree := []TreeItem{{Label: "Docs", Children: []TreeItem{{Label: "Guides"}, {Label: "API"}}}, {Label: "Blog"}}
-	tt := ui.NewTester(func() { TreeDropdown("Section", tree, &item, TreeDropdownOptions{}) }, 300, 300)
+	tt := uitest.Open(t, func() { TreeDropdown("Section", tree, &item, TreeDropdownOptions{}) }, 300, 300)
 	click(t, tt, "Section")
 	if tt.HasText("Guides") {
 		t.Fatal("children shown before expanding")
@@ -157,7 +158,7 @@ func TestTreeDropdown(t *testing.T) {
 func TestCascade(t *testing.T) {
 	tree := []TreeItem{{Label: "France", Children: []TreeItem{{Label: "Paris"}, {Label: "Lyon"}}}, {Label: "Japan", Children: []TreeItem{{Label: "Tokyo"}}}}
 	var path []string
-	tt := ui.NewTester(func() { Cascade("Place", tree, &path) }, 500, 200)
+	tt := uitest.Open(t, func() { Cascade("Place", tree, &path) }, 500, 200)
 	before := baseline()
 	click(t, tt, "Japan")
 	settles(t, tt, "Cascade column")
@@ -179,7 +180,7 @@ func TestCascade(t *testing.T) {
 
 func TestListbox(t *testing.T) {
 	fruit := "Apple"
-	tt := ui.NewTester(func() { Listbox("Fruit", []string{"Apple", "Pear", "Plum"}, &fruit) }, 240, 200)
+	tt := uitest.Open(t, func() { Listbox("Fruit", []string{"Apple", "Pear", "Plum"}, &fruit) }, 240, 200)
 	before := baseline()
 	click(t, tt, "Plum")
 	if fruit != "Plum" {
@@ -203,7 +204,7 @@ func TestListbox(t *testing.T) {
 func TestTransfer(t *testing.T) {
 	left, right := []string{"Alpha", "Beta"}, []string{"Gamma"}
 	changes := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Transfer(&left, &right, TransferOptions{RightTitle: "Picked"}).OnChange(func() { changes++ })
 	}, 500, 260)
 	find(t, tt, "Available")

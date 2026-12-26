@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 )
@@ -14,8 +15,7 @@ var clockBase = time.Unix(1700000000, 0)
 
 func newClockView(t *testing.T, when time.Time, o RelativeTimeOptions) *ui.Tester {
 	t.Helper()
-	return ui.NewTesterWith(func() { RelativeTime(when, o) }, 300, 200,
-		ui.TesterOptions{Now: clockBase})
+	return uitest.OpenAt(t, clockBase, func() { RelativeTime(when, o) }, 300, 200)
 }
 
 func TestRelativeTime(t *testing.T) {
@@ -57,7 +57,7 @@ func TestTimestamp(t *testing.T) {
 	// 1.0 的视图只装配一轮，所以「时间变了要重排」这一步必须把 when 做成信号，
 	// 改普通变量到不了元素。
 	when := ui.NewSignal(time.Date(2026, time.January, 5, 13, 7, 0, 0, time.UTC))
-	tt := ui.NewTester(func() { Timestamp(when) }, 500, 200)
+	tt := uitest.Open(t, func() { Timestamp(when) }, 500, 200)
 	display := func() string {
 		return i18n.FormatDate("en", when.Get(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle})
 	}

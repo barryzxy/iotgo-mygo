@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ func TestClamp(t *testing.T) {
 	changed := 0
 	height := float32(0)
 	text := strings.Repeat("many wrapping words ", 20)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		root := Clamp(text, 2, open, ClampOptions{})
 		// 视图只装配一轮，LayoutBounds 在那里读一次就定格了；要逐帧看高度怎么弹，
 		// 得把读数挂进绘制回调——它每帧都跑，拿到的是当前盒子。

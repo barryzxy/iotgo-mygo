@@ -8,13 +8,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestYesNo(t *testing.T) {
 	v := -1
-	tt := ui.NewTester(func() { YesNo("Attending", &v, YesNoOptions{No: "Nope"}) }, 240, 80)
+	tt := uitest.Open(t, func() { YesNo("Attending", &v, YesNoOptions{No: "Nope"}) }, 240, 80)
 	before := baseline()
 	click(t, tt, "Nope")
 	if v != 0 {
@@ -33,7 +34,7 @@ func TestImageAndColorChoice(t *testing.T) {
 	img := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4)))
 	pic, col := 0, 0
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(s.Gap(8)).Children(func() {
@@ -64,7 +65,7 @@ func TestImageAndColorChoice(t *testing.T) {
 }
 
 func TestSizeChoiceStrikesCornerToCorner(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SizeChoice("Size", []string{"S", "L"}, []string{"L"}, new(string))
 	}, 400, 80)
 	r := find(t, tt, "L")
@@ -77,7 +78,7 @@ func TestSizeChoiceStrikesCornerToCorner(t *testing.T) {
 
 func TestSizeChoice(t *testing.T) {
 	size := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SizeChoice("Size", []string{"S", "M", "L", "XL"}, []string{"L"}, &size)
 	}, 400, 80)
 	before := baseline()
@@ -101,7 +102,7 @@ func TestSizeChoice(t *testing.T) {
 func TestPlanChoice(t *testing.T) {
 	plan := "Free"
 	plans := []Plan{{"Free", "$0", "/mo", "For one."}, {"Pro", "$12", "/mo", "For teams."}}
-	tt := ui.NewTester(func() { PlanChoice("Plan", plans, &plan) }, 600, 200)
+	tt := uitest.Open(t, func() { PlanChoice("Plan", plans, &plan) }, 600, 200)
 	find(t, tt, "$12")
 	before := baseline()
 	click(t, tt, "Pro")
@@ -116,7 +117,7 @@ func TestPlanChoice(t *testing.T) {
 func TestChoiceMatrix(t *testing.T) {
 	sel := []int{-1, -1}
 	var cells []ui.Rect
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ChoiceMatrix([]string{"Speed", "Price"}, []string{"Bad", "Good"}, &sel)
 	}, 500, 200)
 	good := find(t, tt, "Good")
@@ -142,7 +143,7 @@ func TestChoiceMatrix(t *testing.T) {
 
 func TestRanking(t *testing.T) {
 	items := []string{"Speed", "Price", "Support"}
-	tt := ui.NewTester(func() { Ranking("Priorities", &items) }, 300, 200)
+	tt := uitest.Open(t, func() { Ranking("Priorities", &items) }, 300, 200)
 	before := baseline()
 	a, b := find(t, tt, "Speed"), find(t, tt, "Support")
 	pressAt(tt, a.X+a.W/2, a.Y+a.H/2)
@@ -165,7 +166,7 @@ func TestRanking(t *testing.T) {
 
 func TestSlotPicker(t *testing.T) {
 	slot := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SlotPicker("Time", []string{"9:00", "9:30", "10:00"}, []string{"9:30"}, &slot)
 	}, 400, 80)
 	before := baseline()
@@ -181,7 +182,7 @@ func TestSlotPicker(t *testing.T) {
 
 func TestOptionTiles(t *testing.T) {
 	var sel []string
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		OptionTiles("Goals", []Tile{{"Fitness", "dumbbell"}, {"Sleep", "moon"}}, &sel)
 	}, 400, 160)
 	before := baseline()
@@ -200,7 +201,7 @@ func TestPickN(t *testing.T) {
 	sel := []string{"Go"}
 	refused := 0
 	o := PickNOptions{Refused: func() { refused++ }}
-	tt := ui.NewTester(func() { PickN("Languages", []string{"Go", "Rust", "Zig"}, 2, &sel, o) }, 400, 80)
+	tt := uitest.Open(t, func() { PickN("Languages", []string{"Go", "Rust", "Zig"}, 2, &sel, o) }, 400, 80)
 	before := baseline()
 	click(t, tt, "Rust")
 	click(t, tt, "Zig")

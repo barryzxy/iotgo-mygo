@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,7 @@ import (
 
 func TestNumber(t *testing.T) {
 	value := ui.NewSignal(1234.5)
-	tt := ui.NewTester(func() { Number(value) }, 300, 200)
+	tt := uitest.Open(t, func() { Number(value) }, 300, 200)
 	find(t, tt, "1,234.5")
 	value.Set(12345.5)
 	tt.Frame()
@@ -27,7 +28,7 @@ func TestNumber(t *testing.T) {
 
 func TestMoney(t *testing.T) {
 	amount := ui.NewSignal(1234.5)
-	tt := ui.NewTester(func() { Money(amount, "USD") }, 300, 200)
+	tt := uitest.Open(t, func() { Money(amount, "USD") }, 300, 200)
 	find(t, tt, "USD 1,234.50")
 	amount.Set(5)
 	tt.Frame()
@@ -40,7 +41,7 @@ func TestMoney(t *testing.T) {
 
 func TestPercent(t *testing.T) {
 	value := ui.NewSignal(0.25)
-	tt := ui.NewTester(func() { Percent(value) }, 300, 200)
+	tt := uitest.Open(t, func() { Percent(value) }, 300, 200)
 	find(t, tt, "25%")
 	value.Set(-0.5)
 	tt.Frame()
@@ -52,7 +53,7 @@ func TestPercent(t *testing.T) {
 
 func TestBytes(t *testing.T) {
 	n := ui.NewSignal[int64](1500)
-	tt := ui.NewTester(func() { Bytes(n) }, 300, 200)
+	tt := uitest.Open(t, func() { Bytes(n) }, 300, 200)
 	find(t, tt, "1.5 KB")
 	n.Set(2000000)
 	tt.Frame()
@@ -64,7 +65,7 @@ func TestBytes(t *testing.T) {
 
 func TestDuration(t *testing.T) {
 	d := ui.NewSignal(time.Hour + 4*time.Minute)
-	tt := ui.NewTester(func() { Duration(d) }, 300, 200)
+	tt := uitest.Open(t, func() { Duration(d) }, 300, 200)
 	find(t, tt, "1h 4m")
 	d.Set(90 * time.Second)
 	tt.Frame()

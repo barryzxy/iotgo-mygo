@@ -6,12 +6,13 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestOption(t *testing.T) {
 	plan, changes := "free", 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		sel := ptrString(&plan)
 		ui.RadioGroup(func() {
 			for _, v := range []string{"free", "pro"} {

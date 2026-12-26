@@ -7,13 +7,14 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestValueSliderTicksOnRelease(t *testing.T) {
 	v := 20.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(40)).Children(func() {
 			ValueSlider("Volume", &v, 0, 100, ValueSliderOptions{}).Style(style.Width(220))
 		})
@@ -58,7 +59,7 @@ func TestValueSliderStaysQuietOnRebuild(t *testing.T) {
 	v := 40.0
 	rev := ui.NewSignal(0)
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(40)).Children(func() {
 			ui.DynamicOn(rev.Get, func(int) {
 				ValueSlider("Zoom", &v, 0, 100, ValueSliderOptions{}).Key("zoom").Style(style.Width(220))
@@ -107,7 +108,7 @@ func TestSliderArgs(t *testing.T) {
 
 func TestVerticalSlider(t *testing.T) {
 	v := 0.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			VerticalSlider("Level", &v, 0, 10, VerticalSliderOptions{Step: 1})
 		})
@@ -119,7 +120,7 @@ func TestVerticalSlider(t *testing.T) {
 	}
 	th := *ui.LightTheme()
 	th.Spacing = 5
-	if h := heightWith(&th); h != 200 {
+	if h := heightWith(t, &th); h != 200 {
 		t.Errorf("roomy height %v, want 200", h)
 	}
 	before := baseline()
@@ -137,7 +138,7 @@ func TestVerticalSlider(t *testing.T) {
 func TestTickSlider(t *testing.T) {
 	v := 0.0
 	changes := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			StepSlider("Size", &v, 0, 4, 1, StepSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}}).OnChange(func() { changes++ })
 		})
@@ -169,7 +170,7 @@ func TestTickSlider(t *testing.T) {
 func TestRangeSlider(t *testing.T) {
 	low, high := 20.0, 80.0
 	changes := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			RangeSlider("Price", &low, &high, 0, 100, 10, RangeSliderOptions{Format: "$%.0f"}).OnChange(func() { changes++ })
 		})
@@ -192,9 +193,11 @@ func TestRangeSlider(t *testing.T) {
 	quiet(t, tt)
 }
 
-func heightWith(th *ui.Theme) float32 {
+// heightWith 读一扇定了主题的窗里竖直推子的落定高度：把 t 传进来才能走 uitest.Open，
+// 「换一档密度就整扇重建」那件事只在收尾断言跟得上的前提下才成立。
+func heightWith(t *testing.T, th *ui.Theme) float32 {
 	v := 0.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		c.SetTheme(th)
 		ui.Column().Children(func() {
@@ -210,7 +213,7 @@ func heightWith(th *ui.Theme) float32 {
 
 func TestRangeSliderKnobsMeet(t *testing.T) {
 	low, high := 20.0, 30.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RangeSlider("Price", &low, &high, 0, 95, 10, RangeSliderOptions{})
 	}, 360, 120)
 	tt.Key(0, ui.KeyTab)
@@ -226,7 +229,7 @@ func TestRangeSliderKnobsMeet(t *testing.T) {
 
 func TestRangeSliderFineStep(t *testing.T) {
 	low, high := 10000.0, 10001.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RangeSlider("Fine", &low, &high, 10000, 10001, 0.0001, RangeSliderOptions{Format: "%.4f"})
 	}, 360, 120)
 	tt.Key(0, ui.KeyTab)
@@ -244,7 +247,7 @@ func TestRangeSliderNeverCrosses(t *testing.T) {
 	for _, g := range [][3]float64{{0, 1, 0.1}, {0.3, 2.05, 0.25}, {-2.5, 40, 7.5}, {10000, 10001, 0.0001}} {
 		lo, hi, step := g[0], g[1], g[2]
 		low, high := lo, lo+step
-		tt := ui.NewTester(func() { RangeSlider("R", &low, &high, lo, hi, step, RangeSliderOptions{}) }, 360, 120)
+		tt := uitest.Open(t, func() { RangeSlider("R", &low, &high, lo, hi, step, RangeSliderOptions{}) }, 360, 120)
 		tt.Key(0, ui.KeyTab)
 		for range 300 {
 			tt.Key(0, keys[rng.IntN(len(keys))])

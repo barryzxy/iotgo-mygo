@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTrail(t *testing.T) {
-	tt := still(Trail)
+	tt := still(t, Trail)
 	rest := shot(tt)
 	bg := ui.LightTheme().Background
 	for x := float32(40); x <= 200; x += 20 {
@@ -36,7 +37,7 @@ func TestTrail(t *testing.T) {
 }
 
 func TestTrailStopsWhenMotionTurnsOff(t *testing.T) {
-	tt := still(Trail)
+	tt := still(t, Trail)
 	tt.MoveTo(ui.Point{X: 100, Y: 80})
 	tt.Advance(16 * time.Millisecond)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
@@ -50,7 +51,7 @@ func TestTrailStopsWhenMotionTurnsOff(t *testing.T) {
 func TestTapsStopWhenMotionTurnsOff(t *testing.T) {
 	for name, view := range map[string]func(content func()) ui.Element{"ClickBurst": ClickBurst,
 		"WaterRipple": WaterRipple} {
-		tt := still(view)
+		tt := still(t, view)
 		rest := shot(tt)
 		if err := tt.Click("fx-face"); err != nil {
 			t.Fatal(err)
@@ -70,7 +71,7 @@ func TestTapsStopWhenMotionTurnsOff(t *testing.T) {
 func tapped(t *testing.T, view func(content func()) ui.Element, cue sound.Cue, mid time.Duration) {
 	t.Helper()
 	before := baseline()
-	tt := ui.NewTester(func() { view(func() {}) }, 300, 160)
+	tt := uitest.Open(t, func() { view(func() {}) }, 300, 160)
 	rest := shot(tt)
 	p := ui.Point{X: 80, Y: 60}
 	tt.Press(p, 0)
@@ -107,7 +108,7 @@ func TestWaterRipple(t *testing.T) {
 
 func TestCaretBlinks(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func() { ui.Column().Style(s.Padding(10)).Children(func() { Caret() }) }, 60, 60)
+	tt := uitest.Open(t, func() { ui.Column().Style(s.Padding(10)).Children(func() { Caret() }) }, 60, 60)
 	tt.Advance(500 * time.Millisecond)
 	if !near(tt.Image().RGBAAt(11, 20), th.Accent) {
 		t.Fatalf("caret %v not shown", tt.Image().RGBAAt(11, 20))
@@ -123,7 +124,7 @@ func TestCaretBlinks(t *testing.T) {
 }
 
 func TestFlickerDims(t *testing.T) {
-	tt := ui.NewTester(func() { Flicker("OPEN LATE") }, 300, 60)
+	tt := uitest.Open(t, func() { Flicker("OPEN LATE") }, 300, 60)
 	r := find(t, tt, "OPEN LATE")
 	bg := ui.LightTheme().Background
 	full := weight(tt, r, bg)
@@ -145,7 +146,7 @@ func TestFrostedBlursWhatIsBehind(t *testing.T) {
 			p.Fill(ui.Rect{X: r.X + x, Y: r.Y, W: 4, H: r.H}, ui.LightTheme().Danger, 0)
 		}
 	}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(300), s.Height(160)).Children(func() {
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Draw(stripes)
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Padding(40)).Children(func() {

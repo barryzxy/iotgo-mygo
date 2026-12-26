@@ -5,13 +5,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestIconToggles(t *testing.T) {
 	var star, eye, lock, mute bool
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Row().Style(style.Gap(8)).Children(func() {
 			IconToggle("Favorite", "star", "star-off", &star)
 			VisibilityToggle("Show password", &eye)
@@ -37,7 +38,7 @@ func TestIconToggles(t *testing.T) {
 func TestDayToggles(t *testing.T) {
 	var days [7]bool
 	changes := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		DayToggles("Repeat", &days, DayTogglesOptions{}).OnChange(func() { changes++ })
 	}, 400, 80)
 	before := baseline()
@@ -53,7 +54,7 @@ func TestDayToggles(t *testing.T) {
 
 func TestTriCheck(t *testing.T) {
 	s := TriMixed
-	tt := ui.NewTester(func() { TriCheck("All files", &s) }, 200, 80)
+	tt := uitest.Open(t, func() { TriCheck("All files", &s) }, 200, 80)
 	before := baseline()
 	click(t, tt, "All files")
 	if s != TriOn {
@@ -73,7 +74,7 @@ func TestTriCheck(t *testing.T) {
 
 func TestLabeledSwitch(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func() { LabeledSwitch("Autosave", &on, LabeledSwitchOptions{Off: "Nein"}) }, 300, 80)
+	tt := uitest.Open(t, func() { LabeledSwitch("Autosave", &on, LabeledSwitchOptions{Off: "Nein"}) }, 300, 80)
 	find(t, tt, "Nein")
 	before := baseline()
 	click(t, tt, "Autosave")

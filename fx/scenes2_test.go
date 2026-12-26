@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -37,7 +38,7 @@ func TestScenesMove2(t *testing.T) {
 	for _, s := range scenes {
 		t.Run(s.name, func(t *testing.T) {
 			if s.name == "Plasma" {
-				tt := still(Plasma)
+				tt := still(t, Plasma)
 				if !tt.FrameRequested() {
 					t.Error("plasma did not request frames")
 				}
@@ -49,9 +50,12 @@ func TestScenesMove2(t *testing.T) {
 }
 
 // 在静止状态下仍会渲染一个 300 x 160 的空场景。
-func still(view func(content func()) ui.Element) *ui.Tester {
+//
+// 收 t 才能走 uitest.Open：这一扇窗是 fx 那二十几个场景共用的底，静止态里起了一个
+// 永不重跑的 watch 或在装配轮次外读了信号，都该在这儿红一次。
+func still(t *testing.T, view func(content func()) ui.Element) *ui.Tester {
 	fill := func() { ui.Box().Style(style.Width(style.Fill), style.MinHeight(style.Fill)).IgnoreInput(true) }
-	return ui.NewTester(func() {
+	return uitest.Open(t, func() {
 		ui.Column().Style(style.Height(160), style.Width(style.Fill)).Children(func() {
 			view(fill)
 		})
@@ -73,21 +77,21 @@ func weight(tt *ui.Tester, r ui.Rect, bg style.Color) int {
 func abs(v int) int { return max(v, -v) }
 
 func TestWavesSpanTheWidth(t *testing.T) {
-	tt := still(Waves)
+	tt := still(t, Waves)
 	if ink(tt, ui.Rect{W: 6, H: 160}) == 0 || ink(tt, ui.Rect{X: 294, W: 6, H: 160}) == 0 {
 		t.Error("lines do not reach both edges")
 	}
 }
 
 func TestBlobSitsInTheMiddle(t *testing.T) {
-	tt := still(Blob)
+	tt := still(t, Blob)
 	if ink(tt, ui.Rect{X: 145, Y: 75, W: 10, H: 10}) != 100 || ink(tt, ui.Rect{W: 60, H: 30}) != 0 {
 		t.Error("blob not centered")
 	}
 }
 
 func TestOrbitRingsDrawRings(t *testing.T) {
-	tt := still(OrbitRings)
+	tt := still(t, OrbitRings)
 	for i := range 3 {
 		d := 80 * float32(i+1) / 3.5
 		if ink(tt, ui.Rect{X: 150 - d - 1, Y: 79, W: 3, H: 3}) == 0 || ink(tt, ui.Rect{X: 149, Y: 80 + d - 1, W: 3, H: 3}) == 0 {
@@ -100,7 +104,7 @@ func TestOrbitRingsDrawRings(t *testing.T) {
 }
 
 func TestDotGlobeIsRound(t *testing.T) {
-	tt := still(DotGlobe)
+	tt := still(t, DotGlobe)
 	if ink(tt, ui.Rect{W: 80, H: 160}) != 0 || ink(tt, ui.Rect{X: 100, W: 100, H: 160}) == 0 {
 		t.Error("dots fall outside the sphere")
 	}
@@ -108,7 +112,7 @@ func TestDotGlobeIsRound(t *testing.T) {
 
 func TestBeam(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Beam(ui.Point{X: 0.1, Y: 0.8}, ui.Point{X: 0.9, Y: 0.8}, func() {}).Style(style.Height(160))
 	}, 300, 160)
 	if !lit(tt, 30, 128, th.Background) || !lit(tt, 270, 128, th.Background) {
@@ -128,7 +132,7 @@ func TestBeam(t *testing.T) {
 }
 
 func TestShimmerSurfaceSheen(t *testing.T) {
-	tt := still(ShimmerSurface)
+	tt := still(t, ShimmerSurface)
 	s := ui.LightTheme().Surface
 	if !near(tt.Image().RGBAAt(150, 80), s) {
 		t.Fatalf("surface %v at rest", tt.Image().RGBAAt(150, 80))
@@ -150,14 +154,14 @@ func near(p interface{ RGBA() (r, g, b, a uint32) }, k style.Color) bool {
 }
 
 func TestGrainIsFaintAndSparse(t *testing.T) {
-	n := ink(still(Grain), ui.Rect{W: 300, H: 160})
+	n := ink(still(t, Grain), ui.Rect{W: 300, H: 160})
 	if n == 0 || n > 300*160/4 {
 		t.Errorf("%d grain pixels", n)
 	}
 }
 
 func TestVignetteDarkensCorners(t *testing.T) {
-	tt := still(Vignette)
+	tt := still(t, Vignette)
 	bg := ui.LightTheme().Background
 	if !near(tt.Image().RGBAAt(150, 80), bg) || !(weight(tt, ui.Rect{X: 12, Y: 12, W: 4, H: 4}, bg) > 16*30) {
 		t.Error("edges not darker than the middle")
@@ -165,7 +169,7 @@ func TestVignetteDarkensCorners(t *testing.T) {
 }
 
 func TestScanlinesAreLevel(t *testing.T) {
-	tt := still(Scanlines)
+	tt := still(t, Scanlines)
 	tt.Advance(time.Second)
 	img := tt.Image()
 	for y := 10; y < 150; y++ {
@@ -179,15 +183,15 @@ func TestScanlinesAreLevel(t *testing.T) {
 }
 
 func TestHalftoneFollowsItsGradient(t *testing.T) {
-	tt := still(Halftone)
+	tt := still(t, Halftone)
 	if l, r := ink(tt, ui.Rect{W: 75, H: 160}), ink(tt, ui.Rect{X: 225, W: 75, H: 160}); l >= r {
 		t.Errorf("left %d px, right %d px: dots should grow rightward", l, r)
 	}
 }
 
 func TestPatternKinds(t *testing.T) {
-	stripes := still(func(f func()) ui.Element { return Pattern(PatternOptions{}, f) })
-	checks := still(func(f func()) ui.Element { return Pattern(PatternOptions{Kind: Checks}, f) })
+	stripes := still(t, func(f func()) ui.Element { return Pattern(PatternOptions{}, f) })
+	checks := still(t, func(f func()) ui.Element { return Pattern(PatternOptions{Kind: Checks}, f) })
 	if shot(stripes) == shot(checks) || ink(checks, ui.Rect{W: 300, H: 160}) == 0 {
 		t.Error("kinds look alike")
 	}
@@ -197,7 +201,7 @@ func TestPatternKinds(t *testing.T) {
 }
 
 func TestMatrixRainIsGreen(t *testing.T) {
-	tt := still(MatrixRain)
+	tt := still(t, MatrixRain)
 	img, n := tt.Image(), 0
 	for y := range 160 {
 		for x := range 300 {
@@ -212,7 +216,7 @@ func TestMatrixRainIsGreen(t *testing.T) {
 }
 
 func TestLightRaysFanFromTheCorner(t *testing.T) {
-	tt := still(LightRays)
+	tt := still(t, LightRays)
 	bg := ui.LightTheme().Background
 	if a, b := weight(tt, ui.Rect{X: 4, Y: 4, W: 30, H: 30}, bg), weight(tt, ui.Rect{X: 266, Y: 126, W: 30, H: 30}, bg); a <= b {
 		t.Errorf("corner %d, far %d", a, b)
@@ -220,7 +224,7 @@ func TestLightRaysFanFromTheCorner(t *testing.T) {
 }
 
 func TestConicSpinTurns(t *testing.T) {
-	tt := still(ConicSpin)
+	tt := still(t, ConicSpin)
 	a := tt.Image().RGBAAt(150, 20)
 	tt.Advance(2500 * time.Millisecond)
 	if b := tt.Image().RGBAAt(150, 20); a == b {
@@ -229,7 +233,7 @@ func TestConicSpinTurns(t *testing.T) {
 }
 
 func TestPlasmaFillsCells(t *testing.T) {
-	tt := still(Plasma)
+	tt := still(t, Plasma)
 	img := tt.Image()
 	if ink(tt, ui.Rect{W: 300, H: 160}) == 0 {
 		t.Fatal("plasma drew nothing")
@@ -240,7 +244,7 @@ func TestPlasmaFillsCells(t *testing.T) {
 }
 
 func TestMeshCornersDiffer(t *testing.T) {
-	img := still(Mesh).Image()
+	img := still(t, Mesh).Image()
 	tl, br := img.RGBAAt(10, 10), img.RGBAAt(290, 150)
 	if tl == br {
 		t.Errorf("corners both %v", tl)

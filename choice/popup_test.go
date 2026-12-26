@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,7 @@ import (
 // however it left: chosen, or folded by the escape key.
 func TestSelectPopupCues(t *testing.T) {
 	one := "a"
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Select("Letter", SelectOptions[string]{Items: []string{"a", "b", "c"}, Selected: &one})
 	}, 300, 300)
 	before := baseline()
@@ -44,7 +45,7 @@ func TestSelectPopupCues(t *testing.T) {
 // toggle only: the leaving chime waits for the fold, not for the choice.
 func TestMultiDropdownCues(t *testing.T) {
 	two := []string{"a"}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MultiDropdown("Tags", []string{"a", "b"}, &two)
 	}, 300, 300)
 	before := baseline()

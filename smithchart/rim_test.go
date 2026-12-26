@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -264,7 +265,7 @@ func abs(v float32) float32 {
 func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 	pal := flatPalette()
 	labels := Labels{Rings: true, RimLoad: true, RimDegrees: true}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Chart(Props{Labels: labels, Palette: &pal, Label: "Feeder"})
 	}, 400, 400)
 	tt.Frame()

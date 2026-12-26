@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -38,7 +39,7 @@ func spot(tt *ui.Tester, k style.Color) (float32, float32) {
 
 func TestCardStack(t *testing.T) {
 	top := ui.NewSignal(0)
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		CardStack(3, top, func(i int) {
 			ui.Box().Style(style.Width(160), style.Height(80))
 		}, CardStackOptions{})
@@ -69,7 +70,7 @@ func TestCardStack(t *testing.T) {
 
 func TestSwipeActions(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		SwipeActions([]string{"Archive", "Delete"}, &chosen, func() {
 			ui.Box().Style(style.Width(300), style.Height(48), style.Background(style.Palette.Accent))
 		})
@@ -97,7 +98,7 @@ func TestSwipeActions(t *testing.T) {
 
 func TestThrowable(t *testing.T) {
 	slot := ui.NewSignal(0)
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Throwable("Tile", slot, ThrowableOptions{})
 	}), 400, 200)
 	r := find(t, tt, "Tile")
@@ -147,7 +148,7 @@ func spaced(spacing *float32, view func()) func() {
 
 func TestDragsFollowSpacing(t *testing.T) {
 	spacing, slot, chosen := float32(4), ui.NewSignal(2), -1
-	tt := ui.NewTester(spaced(&spacing, func() {
+	tt := uitest.Open(t, spaced(&spacing, func() {
 		Throwable("Tile", slot, ThrowableOptions{})
 		SwipeActions([]string{"A", "B"}, &chosen, func() {
 			ui.Box().Style(style.Width(300), style.Height(48)).Style(style.Background(style.Palette.Accent)).Label("row")
@@ -174,7 +175,7 @@ func TestDragsFollowSpacing(t *testing.T) {
 
 func TestCardStackSpacingMidFlight(t *testing.T) {
 	spacing, top := float32(4), ui.NewSignal(0)
-	tt := ui.NewTester(spaced(&spacing, func() {
+	tt := uitest.Open(t, spaced(&spacing, func() {
 		CardStack(2, top, func(i int) { ui.Box().Style(style.Width(160), style.Height(80)).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{})
 	}), 400, 300)
 	r := find(t, tt, "Card 0")
@@ -194,7 +195,7 @@ func TestCardStackSpacingMidFlight(t *testing.T) {
 
 func TestThrowableDirectionChange(t *testing.T) {
 	slot := ui.NewSignal(2)
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Throwable("Tile", slot, ThrowableOptions{})
 	}), 400, 200)
 	before := baseline()
@@ -221,7 +222,7 @@ func catch(tt *ui.Tester, x, y, dx float32) {
 
 func TestCaughtDragsWait(t *testing.T) {
 	top, chosen, slot := ui.NewSignal(0), -1, ui.NewSignal(0)
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ui.Column().Style(style.Gap(40)).Children(func() {
 			CardStack(2, top, func(i int) { ui.Box().Style(style.Width(160), style.Height(80)) }, CardStackOptions{})
 			SwipeActions([]string{"A", "B"}, &chosen, func() { ui.Box().Style(style.Width(300), style.Height(48)).Label("row") })
@@ -250,7 +251,7 @@ func TestCaughtDragsWait(t *testing.T) {
 }
 func TestPullRefresh(t *testing.T) {
 	busy := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PullRefresh(&busy, PullRefreshOptions{}, func() { ui.Box().Style(style.Width(300), style.Height(200)) })
 	}, 300, 300)
 	r := find(t, tt, "feed")
@@ -285,7 +286,7 @@ func TestPullRefresh(t *testing.T) {
 }
 
 func TestMagnet(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Magnet(func() { dot() }, MagnetOptions{}) }), 300, 300)
+	tt := uitest.Open(t, padded(func() { Magnet(func() { dot() }, MagnetOptions{}) }), 300, 300)
 	r := find(t, tt, "dot")
 	tt.MoveTo(ui.Point{X: r.X - 20, Y: r.Y - 20})
 	tt.Frame()
@@ -304,7 +305,7 @@ func TestMagnet(t *testing.T) {
 }
 
 func TestFollower(t *testing.T) {
-	tt := ui.NewTester(func() { Follower(FollowerOptions{}) }, 300, 200)
+	tt := uitest.Open(t, func() { Follower(FollowerOptions{}) }, 300, 200)
 	th := ui.LightTheme()
 	tt.Advance(time.Second)
 	cx, cy := spot(tt, th.Accent)

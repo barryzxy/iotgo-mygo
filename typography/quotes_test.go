@@ -4,12 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestBlockquote(t *testing.T) {
-	tt := ui.NewTester(func() { Blockquote("Quoted words") }, 300, 200)
+	tt := uitest.Open(t, func() { Blockquote("Quoted words") }, 300, 200)
 	settles(t, tt, "Blockquote bar")
 	find(t, tt, "Quoted words")
 	quiet(t, tt)
@@ -18,14 +19,14 @@ func TestBlockquote(t *testing.T) {
 func TestPullQuote(t *testing.T) {
 	// 引用块靠 kit.Arrive 上浮进场，而 1.0 只在「父容器已布局、件这一轮才出现」时播
 	// 入场动画，所以要用 appears 让它真的出现一次。
-	tt := appears(func() { PullQuote("A quote", "Its author") }, 300, 200)
+	tt := appears(t, func() { PullQuote("A quote", "Its author") }, 300, 200)
 	settles(t, tt, "PullQuote")
 	find(t, tt, "A quote")
 	find(t, tt, "Its author")
 }
 
 func TestHighlight(t *testing.T) {
-	tt := ui.NewTester(func() { Highlight("mm") }, 300, 200)
+	tt := uitest.Open(t, func() { Highlight("mm") }, 300, 200)
 	find(t, tt, "mm")
 	tt.Advance(250 * time.Millisecond)
 	if tt.FrameRequested() {
@@ -36,7 +37,7 @@ func TestHighlight(t *testing.T) {
 
 func TestMark(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		Mark("match")
@@ -51,7 +52,7 @@ func TestMark(t *testing.T) {
 }
 
 func TestAbbr(t *testing.T) {
-	tt := ui.NewTester(func() { Abbr("API", "Application Programming Interface") }, 400, 200)
+	tt := uitest.Open(t, func() { Abbr("API", "Application Programming Interface") }, 400, 200)
 	settles(t, tt, "Abbr dots")
 	r := find(t, tt, "API")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
@@ -64,7 +65,7 @@ func TestAbbr(t *testing.T) {
 
 func TestTruncate(t *testing.T) {
 	const text = "A long title that cannot fit on one line"
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(80)).Children(func() { Truncate(text) })
 	}, 300, 200)
 	r := find(t, tt, text)

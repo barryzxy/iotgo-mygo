@@ -3,13 +3,14 @@ package choice
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestRatingDelegatesToStarRating(t *testing.T) {
 	v := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(20)).Children(func() {
 			Rating("Quality", &v, RatingOptions{})
 		})

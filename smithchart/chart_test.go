@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -45,7 +46,10 @@ func flatPalette() Palette {
 }
 
 // chartTester 在盒内展示 Chart，默认可从 palette 取色，并返回 OnPick 结果。
-func chartTester(w, h int, props Props) (*ui.Tester, Palette, func() []Z) {
+//
+// 收 t 是为了走 uitest.Open：四十几个用例共用这一扇窗，收尾那四项只要窗里有一处
+// 读错了轮次，就红在这里一次而不是红得看不出根由。
+func chartTester(t *testing.T, w, h int, props Props) (*ui.Tester, Palette, func() []Z) {
 	pal := flatPalette()
 	if props.Palette != nil {
 		pal = *props.Palette
@@ -54,14 +58,14 @@ func chartTester(w, h int, props Props) (*ui.Tester, Palette, func() []Z) {
 	}
 	var got []Z
 	props.OnPick = func(z Z) { got = append(got, z) }
-	tt := ui.NewTester(func() { Chart(props) }, float32(w), float32(h))
+	tt := uitest.Open(t, func() { Chart(props) }, float32(w), float32(h))
 	tt.Frame()
 	return tt, pal, func() []Z { return got }
 }
 
 // TestChartPaintsWhereItsMappingPutsIt 按映射落笔；盒内为圆非方；点在反射系数处非镜面对称误位。
 func TestChartPaintsWhereItsMappingPutsIt(t *testing.T) {
-	tt, pal, _ := chartTester(320, 320, Props{
+	tt, pal, _ := chartTester(t, 320, 320, Props{
 		Points: []Point{{Z: Z{R: 2, X: 1}}},
 	})
 	img := tt.Image()
@@ -91,7 +95,7 @@ func TestChartPaintsWhereItsMappingPutsIt(t *testing.T) {
 
 // TestRimScaleIsPaintedOutsideTheEdge rim 刻度在边外空白，不可画在网面上当环。
 func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
-	tt, pal, _ := chartTester(320, 320, Props{Labels: Labels{Rings: true}})
+	tt, pal, _ := chartTester(t, 320, 320, Props{Labels: Labels{Rings: true}})
 	img := tt.Image()
 	// 盒留边空放下刻度与数字；短路刻度自左缘外伸。
 	// 抽检盒左上象限，刻度与数字皆在边区非盘面中部。
@@ -111,9 +115,9 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 
 // TestEveryRimColumnIsWritten 三列 rim 数字须全写且盒够宽；不可裁切或盖住网面。
 func TestEveryRimColumnIsWritten(t *testing.T) {
-	one, pal, _ := chartTester(640, 640, Props{Labels: Labels{Rings: true}})
+	one, pal, _ := chartTester(t, 640, 640, Props{Labels: Labels{Rings: true}})
 	plain := painted(one.Image(), 0, 0, 640, 640, pal.Small)
-	tt, _, _ := chartTester(640, 640, Props{Labels: AllLabels()})
+	tt, _, _ := chartTester(t, 640, 640, Props{Labels: AllLabels()})
 	img := tt.Image()
 	// 两列波长各五十处标数、角度三十六处，全 rim 远超单列字数。
 	if n := painted(img, 0, 0, 640, 640, pal.Small); n <= plain+plain/2 {
@@ -171,7 +175,7 @@ func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
 	}
 
 	var view View
-	tt, _, got := chartTester(320, 320, Props{View: &view, Rotate: 90, Label: "Feeder"})
+	tt, _, got := chartTester(t, 320, 320, Props{View: &view, Rotate: 90, Label: "Feeder"})
 	// 直图 2+j1 在 224,128，转 90° 后到 192,224。
 	view.Show(Z{R: 2, X: 1})
 	tt.Frame()
@@ -190,7 +194,7 @@ func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
 // TestPointerPicksTheImpedanceItIsOver 指针处阻抗与网格同映射；仅点击上报 app。
 func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
 	var view View
-	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
+	tt, _, got := chartTester(t, 320, 320, Props{View: &view, Label: "Feeder"})
 
 	tt.MoveTo(ui.Point{X: 224, Y: 128})
 	tt.Frame()
@@ -214,7 +218,7 @@ func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
 // TestPointerOffTheDiskReadsNothing 盘外无源阻抗可读，移出应清空且不点击上报。
 func TestPointerOffTheDiskReadsNothing(t *testing.T) {
 	var view View
-	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
+	tt, _, got := chartTester(t, 320, 320, Props{View: &view, Label: "Feeder"})
 
 	tt.MoveTo(ui.Point{X: 224, Y: 128})
 	tt.Frame()
@@ -237,7 +241,7 @@ func TestPointerOffTheDiskReadsNothing(t *testing.T) {
 // TestArrowsWalkTheReadingAroundTheChart 方向键移动读数、Enter 确认；开路须保留 Place。
 func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 	var view View
-	tt, _, got := chartTester(320, 320, Props{View: &view, Label: "Feeder"})
+	tt, _, got := chartTester(t, 320, 320, Props{View: &view, Label: "Feeder"})
 
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -291,7 +295,7 @@ func TestArrowsWalkTheReadingAroundTheChart(t *testing.T) {
 
 // TestStillChartAsksNoFrames 静态 Chart 不请求后续帧。
 func TestStillChartAsksNoFrames(t *testing.T) {
-	tt, _, _ := chartTester(320, 320, Props{
+	tt, _, _ := chartTester(t, 320, 320, Props{
 		Points: []Point{{Z: Z{R: 1.92, X: -0.34}, Name: "Input", VSWR: true}},
 		Labels: Labels{Rings: true, Resistance: true, Reactance: true},
 	})
@@ -335,7 +339,7 @@ func TestChartPicture(t *testing.T) {
 		}
 		var view View
 		var pal Palette
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 			Chart(Props{
 				View:    &view,
@@ -359,7 +363,7 @@ func TestChartPicture(t *testing.T) {
 	}
 	// 另存全标注导纳向图供对照印刷图；不断言像素。
 	var pal Palette
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		pal = DefaultPalette(ui.Untrack(ui.Current().Theme))
 		Chart(Props{
 			Palette: &pal,

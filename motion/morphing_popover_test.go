@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +14,7 @@ import (
 // the anchored panel content.
 func TestMorphingPopoverToggle(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MorphingPopover(&open, "Add", func() {
 			ui.Text("panel-body").Style(s.FontSize(12))
 		}, MorphingPopoverOptions{})
@@ -46,7 +47,7 @@ func TestMorphingPopoverToggle(t *testing.T) {
 // per edge rather than once per way of moving the flag.
 func TestMorphingPopoverCues(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MorphingPopover(&open, "Add", func() {
 			ui.Text("panel-body").Style(s.FontSize(12))
 		}, MorphingPopoverOptions{})
@@ -71,7 +72,7 @@ func TestMorphingPopoverCues(t *testing.T) {
 
 // TestMorphingPopoverNilOpen checks a nil host still renders the trigger.
 func TestMorphingPopoverNilOpen(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MorphingPopover(nil, "Menu", func() {}, MorphingPopoverOptions{Width: 200})
 	}, 240, 120)
 	tt.Frame()

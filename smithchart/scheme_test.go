@@ -106,7 +106,7 @@ func TestStylesReachThePaintedLines(t *testing.T) {
 	count := func(style Style) int {
 		pal := flatPalette()
 		pal.QualityStyle = style
-		tt, _, _ := chartTester(320, 320, Props{
+		tt, _, _ := chartTester(t, 320, 320, Props{
 			Palette: &pal,
 			Grid:    Grid{Density: DensityOff},
 			Labels:  Labels{Quality: true},
@@ -126,7 +126,7 @@ func TestStylesReachThePaintedLines(t *testing.T) {
 		pal := flatPalette()
 		pal.AdmittanceWidth = width
 		pal.AdmittanceStyle = style
-		tt, _, _ := chartTester(320, 320, Props{
+		tt, _, _ := chartTester(t, 320, 320, Props{
 			Palette: &pal,
 			Grid:    Grid{Density: DensityOff, Admittance: true, AdmittanceDensity: DensityCoarse},
 		})

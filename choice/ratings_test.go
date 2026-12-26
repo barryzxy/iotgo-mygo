@@ -5,13 +5,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestKnob(t *testing.T) {
 	v, changes := 50.0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			Knob("Gain", &v, 0, 100, KnobOptions{Step: 5}).OnChange(func() { changes++ })
 		})
@@ -46,7 +47,7 @@ func TestKnob(t *testing.T) {
 
 func TestStarRating(t *testing.T) {
 	v := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			StarRating("Rating", &v, StarRatingOptions{})
 		})
@@ -71,7 +72,7 @@ func TestStarRating(t *testing.T) {
 
 func TestEmojiRating(t *testing.T) {
 	v := 0
-	tt := ui.NewTester(func() { EmojiRating("Mood", &v, EmojiRatingOptions{}) }, 300, 120)
+	tt := uitest.Open(t, func() { EmojiRating("Mood", &v, EmojiRatingOptions{}) }, 300, 120)
 	before := baseline()
 	click(t, tt, "Good")
 	if v != 4 {
@@ -88,7 +89,7 @@ func TestEmojiRating(t *testing.T) {
 
 func TestNPS(t *testing.T) {
 	score := -1
-	tt := ui.NewTester(func() { NPS("Recommend", &score, NPSOptions{High: "Surely"}) }, 500, 120)
+	tt := uitest.Open(t, func() { NPS("Recommend", &score, NPSOptions{High: "Surely"}) }, 500, 120)
 	find(t, tt, "Not likely")
 	find(t, tt, "Surely")
 	before := baseline()
@@ -108,7 +109,7 @@ func TestNPS(t *testing.T) {
 // 点按与宿主外写都驱动同一只镜像，外写不能冒充用户回答。
 func TestLikert(t *testing.T) {
 	v, changed := -1, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Likert("The docs are clear.", &v, LikertOptions{}).OnChange(func() { changed++ })
 	}, 600, 160)
 	before := baseline()
@@ -129,7 +130,7 @@ func TestLikert(t *testing.T) {
 
 func TestThumbs(t *testing.T) {
 	v := 0
-	tt := ui.NewTester(func() { Thumbs("Answer", &v, ThumbsOptions{}) }, 200, 80)
+	tt := uitest.Open(t, func() { Thumbs("Answer", &v, ThumbsOptions{}) }, 200, 80)
 	before := baseline()
 	click(t, tt, "Helpful")
 	if v != 1 {
@@ -147,7 +148,7 @@ func TestThumbs(t *testing.T) {
 
 func TestNumberStepper(t *testing.T) {
 	v := 0.8
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Stepper("Opacity", &v, 0, 1, 0.1, StepperOptions{Format: "%.1f"})
 	}, 240, 80)
 	before := baseline()
@@ -176,7 +177,7 @@ func TestWheel(t *testing.T) {
 	sel, changes := 0, 0
 	spacing := float32(4)
 	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th := *ui.Untrack(c.Theme)
 		th.Spacing = spacing

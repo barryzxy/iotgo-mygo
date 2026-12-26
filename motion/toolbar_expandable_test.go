@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func toolbarItems() []ToolbarItem {
 // TestToolbarExpandableToggle checks a tap opens the drawer and a second closes it.
 func TestToolbarExpandableToggle(t *testing.T) {
 	active := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		its := []ToolbarItem{
 			{ID: "a", Label: "one", Glyph: "1", Content: func() { ui.Text("drawer-one") }},
 			{ID: "b", Label: "two", Glyph: "2", Content: func() { ui.Text("drawer-two") }},
@@ -58,7 +59,7 @@ func TestToolbarExpandableToggle(t *testing.T) {
 
 // TestToolbarExpandableNilActive checks a nil selection still renders the bar.
 func TestToolbarExpandableNilActive(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ToolbarExpandable(toolbarItems(), nil, ToolbarExpandableOptions{Width: 200, PanelHeight: 60})
 	}, 240, 120)
 	tt.Frame()

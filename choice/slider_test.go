@@ -3,13 +3,14 @@ package choice
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestSliderDelegatesToValueSlider(t *testing.T) {
 	v := 20.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(40)).Children(func() {
 			Slider("Volume", &v, 0, 100, SliderOptions{}).Style(s.Width(220))
 		})

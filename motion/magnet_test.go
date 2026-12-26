@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestMagnetRangeFalloff checks the pull decays to nothing past Range, so a
 // far pointer leaves the content at rest instead of dragging it.
 func TestMagnetRangeFalloff(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Magnet(func() { dot() }, MagnetOptions{Range: 60, Intensity: 0.9})
 	}), 400, 400)
 	r := find(t, tt, "dot")
@@ -41,7 +42,7 @@ func TestMagnetNilContent(t *testing.T) {
 			t.Error("nil content did not panic")
 		}
 	}()
-	tt := ui.NewTester(func() { Magnet(nil, MagnetOptions{}) }, 100, 100)
+	tt := uitest.Open(t, func() { Magnet(nil, MagnetOptions{}) }, 100, 100)
 	tt.Frame()
 	quiet(t, tt)
 

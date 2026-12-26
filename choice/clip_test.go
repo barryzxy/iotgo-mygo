@@ -3,6 +3,7 @@ package choice
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -30,7 +31,7 @@ func framed(v func()) func() {
 
 func TestSizeChoiceStrikeStaysInside(t *testing.T) {
 	// 留一个可选的码：整组全禁用时没有可聚焦的成员，RadioGroup 的漫游 effect 便再也读不到信号。
-	tt := ui.NewTester(framed(func() { SizeChoice("Size", []string{"M", "L"}, []string{"L"}, new(string)) }), 200, 140)
+	tt := uitest.Open(t, framed(func() { SizeChoice("Size", []string{"M", "L"}, []string{"L"}, new(string)) }), 200, 140)
 	r, bg := find(t, tt, "frame"), ui.LightTheme().Background
 	if n := ring(tt, r, bg); n != 0 {
 		t.Errorf("strike paints %d pixels outside the box", n)

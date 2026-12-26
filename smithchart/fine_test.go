@@ -68,11 +68,11 @@ func has(set []float64, v float64) bool {
 
 // TestFineGridIsDrawnUnderTheChartAndNotPastIt 密网为最静底层：在网格下、圆内、按需显示。
 func TestFineGridIsDrawnUnderTheChartAndNotPastIt(t *testing.T) {
-	off, pal, _ := chartTester(320, 320, Props{})
+	off, pal, _ := chartTester(t, 320, 320, Props{})
 	if n := painted(off.Image(), 0, 0, 320, 320, pal.Fine); n != 0 {
 		t.Errorf("a chart that asked for no dense net painted %d pixels of one", n)
 	}
-	tt, pal, _ := chartTester(320, 320, Props{Labels: Labels{FineGrid: true}})
+	tt, pal, _ := chartTester(t, 320, 320, Props{Labels: Labels{FineGrid: true}})
 	img := tt.Image()
 	if n := painted(img, 60, 60, 200, 200, pal.Fine); n == 0 {
 		t.Error("the dense net left nothing between the rings it is drawn under")
@@ -88,8 +88,8 @@ func TestFineGridIsDrawnUnderTheChartAndNotPastIt(t *testing.T) {
 // TestThinningCutsLinesOutOfThePaintedNet 开关须传到绘制器：开启则稀化阶梯，中心仍有线非空盘。
 func TestThinningCutsLinesOutOfThePaintedNet(t *testing.T) {
 	props := Props{Labels: Labels{FineGrid: true}}
-	full, pal, _ := chartTester(320, 320, props)
-	thin, _, _ := chartTester(320, 320, Props{
+	full, pal, _ := chartTester(t, 320, 320, props)
+	thin, _, _ := chartTester(t, 320, 320, Props{
 		Labels: props.Labels,
 		Grid:   Grid{Thin: true},
 	})

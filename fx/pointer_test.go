@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,7 +18,7 @@ func lit(tt *ui.Tester, x, y int, bg s.Color) bool {
 
 func TestSpotlight(t *testing.T) {
 	t.Skip("mygo 1.0 beta: spotlight hover routing under migration")
-	tt := ui.NewTester(func() { Spotlight(func() {}).Style(s.Height(200)) }, 400, 200)
+	tt := uitest.Open(t, func() { Spotlight(func() {}).Style(s.Height(200)) }, 400, 200)
 	bg := ui.LightTheme().Background
 	if lit(tt, 80, 60, bg) {
 		t.Fatal("lit before the pointer came")
@@ -43,7 +44,7 @@ func TestSpotlight(t *testing.T) {
 }
 
 func TestMagicCard(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(20)).Children(func() {
 			MagicCard(func() { ui.Box().Style(s.Width(240), s.Height(120)).Label("face") })
 		})
@@ -66,7 +67,7 @@ func TestConfetti(t *testing.T) {
 	t.Skip("mygo 1.0 beta: run-triggered burst paint not yet assertable in Tester")
 	run := ui.NewSignal(uint64(0))
 	before := baseline()
-	tt := ui.NewTester(func() { Confetti(run, func() {}).Style(s.Height(200)) }, 300, 200)
+	tt := uitest.Open(t, func() { Confetti(run, func() {}).Style(s.Height(200)) }, 300, 200)
 	rest := shot(tt)
 	if tt.FrameRequested() {
 		t.Error("bursts on first build")
@@ -88,7 +89,7 @@ func TestFireworks(t *testing.T) {
 	t.Skip("mygo 1.0 beta: run-triggered burst paint not yet assertable in Tester")
 	run := ui.NewSignal(uint64(0))
 	before := baseline()
-	tt := ui.NewTester(func() { Fireworks(run, func() {}).Style(s.Height(200)) }, 300, 200)
+	tt := uitest.Open(t, func() { Fireworks(run, func() {}).Style(s.Height(200)) }, 300, 200)
 	rest := shot(tt)
 	run.Set(1)
 	tt.Frame()
@@ -107,7 +108,7 @@ func TestFireworks(t *testing.T) {
 }
 
 func TestGradientText(t *testing.T) {
-	tt := ui.NewTester(func() { GradientText("Gradient headline") }, 400, 80)
+	tt := uitest.Open(t, func() { GradientText("Gradient headline") }, 400, 80)
 	tt.Advance(time.Second)
 	r := find(t, tt, "Gradient headline")
 	left, right := tone(tt, ui.Rect{X: r.X, Y: r.Y, W: r.W / 5, H: r.H}), tone(tt, ui.Rect{X: r.X + r.W*0.8, Y: r.Y, W: r.W / 5, H: r.H})
@@ -132,7 +133,7 @@ func tone(tt *ui.Tester, r ui.Rect) [3]float32 {
 }
 
 func TestFlowingTextShifts(t *testing.T) {
-	tt := ui.NewTester(func() { FlowingText("Flowing headline") }, 400, 80)
+	tt := uitest.Open(t, func() { FlowingText("Flowing headline") }, 400, 80)
 	r := find(t, tt, "Flowing headline")
 	left := ui.Rect{X: r.X, Y: r.Y, W: r.W / 5, H: r.H}
 	a := tone(tt, left)

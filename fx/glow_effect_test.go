@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestGlowEffectKeepsFrame 验动模式持续要帧、static 静帧不空转。
 func TestGlowEffectKeepsFrame(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		GlowEffect(GlowEffectOptions{Mode: GlowRotate}, func() {
 			ui.Box().Style(s.Width(200), s.Height(120)).Label("card")
 		}).Style(s.Height(160))
@@ -23,7 +24,7 @@ func TestGlowEffectKeepsFrame(t *testing.T) {
 		t.Error("turning halo stopped requesting frames")
 	}
 
-	still := ui.NewTester(func() {
+	still := uitest.Open(t, func() {
 		GlowEffect(GlowEffectOptions{Mode: GlowStatic}, func() {
 			ui.Box().Style(s.Width(200), s.Height(120)).Label("card")
 		}).Style(s.Height(160))

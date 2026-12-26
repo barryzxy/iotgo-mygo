@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,7 +18,7 @@ func TestSelectValue(t *testing.T) {
 	}
 	ports := []port{{1, "Serial"}, {2, "Parallel"}}
 	picked, seen := ports[0], []port{}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Select("Port", SelectOptions[port]{
 			Items: ports, Selected: &picked, Text: func(p port) string { return p.name },
 			Changed: func(p port) { seen = append(seen, p) },
@@ -36,7 +37,7 @@ func TestSelectValue(t *testing.T) {
 
 func TestSelectSearchValues(t *testing.T) {
 	sizes, size := []int{10, 20, 200}, 10
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Select("Size", SelectOptions[int]{
 			Items: sizes, Selected: &size, Search: true,
 			Text: func(n int) string { return fmt.Sprintf("%d px", n) },
@@ -65,7 +66,7 @@ func TestSelectSearchValues(t *testing.T) {
 // 一片空白。文档早写了“Search”/“No results”，这里钉住它。
 func TestSelectSearchDefaultWords(t *testing.T) {
 	sizes, size := []int{10, 20}, 10
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Select("Size", SelectOptions[int]{
 			Items: sizes, Selected: &size, Search: true,
 			Text: func(n int) string { return fmt.Sprintf("%d px", n) },
@@ -88,7 +89,7 @@ func TestSelectPinnedFaceIsAPopUpButton(t *testing.T) {
 	sizes := []int{10, 20}
 	for _, search := range []bool{false, true} {
 		size := 10
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			ui.Row().Style(style.Overflow(style.Clip)).Children(func() {
 				Select("Size", SelectOptions[int]{
 					Items: sizes, Selected: &size, Search: search, Width: 46,
