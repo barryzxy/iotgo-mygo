@@ -28,6 +28,12 @@ var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE
 	"registry_gen.go": true, "catalog.txt": true,
 	// cn_names.go 同属 demo 的数据表：一个导出件一行，摊开就是上千行。
 	"cn_names.go": true,
+	// CHANGELOG.md 是一条变更一行的台账，长度只随登记次数增长，与写法好坏无关。
+	// 压在 500 行内的代价已经在历史上出现过：`62b9136d` 把它顶到 504 行让守卫红了一轮，
+	// `61d618e5` 为了加四条把六段无关的老条目并成单行来腾地方——这条规则在这里既拦不
+	// 住坏写法也护不住任何东西，只会逼人重排别人写过的段落。按基名放行不算漏：仓里再
+	// 出现一个 CHANGELOG.md，它也只会是同一类台账。
+	"CHANGELOG.md": true,
 	// wasm_exec.js 由 web/build.mjs 从 GOROOT 原样拷来，同生成物，不受行数规则评判。
 	"wasm_exec.js": true}
 

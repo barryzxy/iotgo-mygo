@@ -398,6 +398,18 @@
 - **`docs/chain-rule.md`：把宿主规则里「控件返回值上链式改轴」那条做成 AST 实测报告**：16 仓 3286 个 `internal` 文件扫出 833 处轴属性链，
   逐档收到「按钮脸在 `ui.Column` 里链 `Grow`/`Height`」这一型存量 0 处（靠父容器定轴，而非按行匹配）；同篇量出各仓那条巡检正则命中 0 行。仅出报告，未改契约、未动任何仓的规则文本。
 
+- **`docs/uitest-cutover.md`：把全库换 `uitest.Open` 的代价量成分档与根因**：50 包 2602 站点机械改写后净新增红
+  302 个测试（HEAD 基线只有 `examples/demo` 一条既有红），但红并不均匀摊开——21 包 0 红，另 3 包独占 113 红，
+  于是按「零红 / 红 ≤5 且帧全本仓 / 中量同根因 / 卡上游」分四档排序（989 + 828 + 634 + 151 = 2602）。
+  两类根因各自量清：**StaticEffects**（284 行）几乎全是 `ui.AnimateTo`/`AnimateColorTo`/`Keyframes` 喂了常量
+  getter，其中入场动画是口径与意图冲突、颜色方块是真冗余，**要不要改得先定口径**；**Untracked**（101 行）的本仓帧
+  只有 76，MyGo 帧 176（`notebook` 一包独占 159，落在 `ui/editor/mount.go` 的 `track()`），本仓改不动。
+  另需说明：StoreWrites 命中 0 行是**没覆盖面**而不是干净——全库 `ui.NewStore` 只有它自己的测试在用一处。
+  A 档 21 包 989 站点已按此落地（173 个 `_test.go`，三个提交），B/C/D 等 StaticEffects 口径定完再说。
+
+- **archtest 的 `TestFileLength` 放行 `CHANGELOG.md`**：这份台账的长度只随登记次数增长，压在 500 行内
+  已经让 `62b9136d` 红过一轮、`61d618e5` 靠并六段无关的老条目腾地方；放行的完整理由写在那张表的注释里。
+
 - **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，编得过却静默丢
   文档；同行尾注（`_ "image/png" // 注册解码器`）按行号放行。规则对全部目录生效，`ours` 也不例外。
 
