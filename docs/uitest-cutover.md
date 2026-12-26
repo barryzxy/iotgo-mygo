@@ -11,9 +11,10 @@
 - 本文只出报告：**不改库的契约，不改四项的口径**。A 档已经落地并单独提交，B/C/D 等
   StaticEffects 口径定完再说。
 
-## 怎么测的（可复现）
+## 怎么测的
 
-一条链路，四步，全在 `.tmp/uitestaudit/` 下（点开头目录，`go` 不做包扫描）：
+一条链路，四步。脚本写在本机 `.tmp/uitestaudit/` 下（点开头目录，`go` 不做包扫描），**这批现场
+目录事后已整体清空、不入库**，所以下面是当时跑的命令形状，重跑得照本节留下的判据重写：
 
 ```powershell
 # 1) 全库机械改写到工作树（先看清单再加 -apply；-pkg 按相对目录精确匹配）
@@ -32,7 +33,8 @@ go run ./.tmp/uitestaudit/parse .tmp/uitestaudit/full.json
 有一处**必须单独走一遍**：`addImport` 是把新 spec 插在 import 块首位的，于是 uitest 落进了
 `"math"`、`"os"`、`"testing"` 那一组。gofmt 只在组内排序、**从不跨组移动**，所以
 `gofmt -l` 空白完全不代表分组是对的——这一点值得单独记住，它不是 gofmt 的 bug，是它的分工。
-修它的是 `.tmp/uitestaudit/impfix`（判据：spec 所在组里还有没有别的模块路径，首段含点号即非标准库）。
+修它的是一个单独跑的小工具 `impfix`（同样随 `.tmp/` 清掉了；判据：spec 所在组里还有没有别的
+模块路径，首段含点号即非标准库）。
 
 ## 结论一览
 

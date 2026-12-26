@@ -95,9 +95,9 @@ gen-check: gen
 # 它不会替你处理 persistent identity、c.Key 与派生绑定值，那三处要人看。
 #
 # 两个目标都按包逐目录展开，不整树跑：migrate-ui 只接一个目录参数，跳过的目录写死了
-# .git/node_modules/vendor/build/.mygo，不认识本库的 .tmp/ 与 tmp/（那边躺着别的库的浅
-# 克隆和一次性扫描件），整树跑会被带崩。逐目录也正好对上 gofmt 那份 GODIRS；根包只有
-# doc.go，没有 UI 代码，不在此列。
+# .git/node_modules/vendor/build/.mygo，不认识本库的 .tmp/ 与 tmp/（那边是本仓自产的一次性
+# 工具、巡检输出与几份带自己 go.mod 的库副本，历史上还放过别的库的浅克隆），整树跑会被带
+# 崩。逐目录也正好对上 gofmt 那份 GODIRS；根包只有 doc.go，没有 UI 代码，不在此列。
 migrate-check: $(addprefix mcheck-,$(GODIRS))
 
 mcheck-%:

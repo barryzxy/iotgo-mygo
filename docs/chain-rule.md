@@ -9,7 +9,7 @@
 
 ## 怎么测的
 
-一次性 AST 巡检（`.tmp/chaincheck/main.go`，`go/ast` 解析，只读、不落任何仓的文件），走两遍：
+一次性 AST 巡检（`go/ast` 解析，只读、不落任何仓的文件），走两遍：
 
 - **库侧**：`iotgo-mygo` 里返回 `ui.Element` 的导出顶层函数，逐个看它有没有在自己的返回值上
   链摆放属性（`Width`/`Height`/`Grow`/`AlignSelf`/`NoShrink`/`Shrink`/`Min*`/`Max*`）。
@@ -158,8 +158,8 @@
    「父容器轴向 + 同排有没有别的控件」，后两句交给 helper 就判不了；最后，库的 archtest 只跑
    在本仓，扫不到 16 个宿主——闸得住在宿主那边，而各仓的 CI 并不跑库的工具。
 2. **把巡检从「断言」改成「清单」。** 想让规则文件里那条命令不再空转，最小改写是放弃 `Btn`
-   这个字面、改认构造器名，并让 `s.` 与 `style.` 两种别名都收；愿意带工具的话，把本次的
-   `.tmp/chaincheck` 落成 `tools/chaincheck`，跑一次出十几行，人读一遍即可——它的价值是
+   这个字面、改认构造器名，并让 `s.` 与 `style.` 两种别名都收；愿意带工具的话，把这份巡检
+   落成 `tools/chaincheck`，跑一次出十几行，人读一遍即可——它的价值是
    「这一轮新引入了几处替控件挑轴的写法」，不是「红不红」。
 3. **若将来非闸不可，唯一站得住的子集**是：「一颗脸在 `ui.Column` 里链 `Grow`/`Height`」
    （只这一条，`Shrink`/`NoShrink`/`Min*`/`Max*` 全放行，因为规则自己建议它们）。它现下 0 命中，
@@ -175,11 +175,14 @@
 
 ## 怎么复跑
 
-本次的巡检程序在 `.tmp/chaincheck/main.go`（`.tmp` 不入库，Go 的工具也不会把它当成包），只读不写：
+**脚本已不在盘上**：本次的巡检程序写在本机 `.tmp/chaincheck/main.go`，而 `.tmp` 既不入库、这批
+现场目录事后又整体清空了——所以「复跑」目前是照上面「怎么测的」重写一遍，不是拉个命令就跑。
+命令形状留在这儿，重写时照它接参：
 
 ```powershell
 go run ./.tmp/chaincheck/main.go -lib . -hosts z:/gocoding/src/mygopro
 ```
 
-它只依赖标准库（`go/ast`/`go/parser`），不进 `go.mod` 的构建对象；若要长期留着，得
-按 `tools/` 的规矩配一个自己的测试（参 `tools/demogen`、`tools/genshots`）。
+它只依赖标准库（`go/ast`/`go/parser`/`go/token`），不进 `go.mod` 的构建对象，只读不写，跑一次出
+十几行。要长期留着就别再放回 `.tmp/`：按 `tools/` 的规矩配一个自己的测试（参 `tools/demogen`、
+`tools/genshots`），那也正是上文建议的第 2 条。
