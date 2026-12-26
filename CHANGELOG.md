@@ -23,6 +23,13 @@
 
 ### 新增
 
+- **`uitest` 公开包（测试助手）**：`uitest.Open(t, view, w, h)` 建的 Tester 在收尾时查 `Untracked` /
+  `OwnedWrites` / `StaticEffects` / `StoreWrites` 四项报告，另有 `Padded`、`Find`（找不到就 Fatalf
+  并列出屏上文字）、`Click`、`Settles` / `Rests`、`Panics`、`Baseline` / `Cues`。库里 2604 次
+  `ui.NewTester` 只配 87 次反应性断言、宿主 1734 次只配 3 次：视图只装配一轮，读错了地方编得过也
+  跑得动，只有这四项报告逼得出来。做成公开包而非 `internal`：二十个宿主经 `replace` 共用本库，
+  藏在内部就各自手写那份收尾，漏的那一项永远不红。它拖着 `testing`，所以只许 `_test.go` import
+  （`checkImports` 守），也不进 demo 目录。
 - **`notebook.Book.NoteNew(title, body)`**：程序化新写一篇不挂宿主机的笔记——与
   `HostNoteNew` 共用同一条闸门与同一次 commit（NewNote / 来源 / 标题 / 正文四笔同落，
   中途关窗不留孤儿篇），区别只在不挂 host 标签。给没有台账的宿主用：串口台架的 MCP
@@ -380,6 +387,12 @@
   建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
+
+- **archtest 的守卫自证**：新增 `guards` 清单，12 条守卫各自登记守卫函数名、用例适配器与它在防
+  什么；`TestGuardsAreListed` 对账「本包每条 `func check*` 都登记了、都还被 `TestGoRules` 调用、适
+  配器没改指向」，`TestRulesCatch` 改走 `t.Run` 并数着 `ran`，整张表跑完再要求每条守卫既有点得红的
+  用例、也有证明不误伤的用例——此前守卫被改名、被摘掉调用点、或改成永远返回 nil，它照样绿。
+  `TestRunPatternBites` 重跑自己，证明 `-run` 拼错时子进程确实失败（go test 只印 warning、退码 0）。
 
 - **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，
   编得过却静默丢文档；同行尾注（`_ "image/png" // 注册解码器`）是本仓讲空导入理由的常规
