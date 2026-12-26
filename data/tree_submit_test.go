@@ -3,6 +3,7 @@ package data
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,7 @@ func TestTreeSubmit(t *testing.T) {
 	open := ui.NewSet[string]()
 	chosen := ""
 	picked, submitted := 0, []string{}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{
 			Picked:    func(string) { picked++ },
 			Submitted: func(k string) { submitted = append(submitted, k) },

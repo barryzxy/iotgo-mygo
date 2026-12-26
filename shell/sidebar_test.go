@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -48,7 +49,7 @@ func TestFrameNativeOptions(t *testing.T) {
 
 func TestFrameRailKeepsSidebar(t *testing.T) {
 	f, _ := fixture(SidebarOptions{SideRailWidth: 48})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	f.SetSideExpanded(false)
 	tt.Frame()
@@ -58,7 +59,7 @@ func TestFrameRailKeepsSidebar(t *testing.T) {
 	}
 	hidden, _ := fixture(SidebarOptions{})
 	hidden.SetSideExpanded(false)
-	tt = ui.NewTester(hidden.view, 820, 600)
+	tt = uitest.Open(t, hidden.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	still(tt)
@@ -86,7 +87,7 @@ func TestFrameMaterialKeepsTheSidebarApart(t *testing.T) {
 			Side:    func() { ui.Spacer() },
 			Content: func() { ui.Spacer() },
 		})
-		tt := ui.NewTester(f.view, 820, 600)
+		tt := uitest.Open(t, f.view, 820, 600)
 		tt.SetDark(dark)
 		tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 		for _, vibrant := range []bool{false, true} {
@@ -152,7 +153,7 @@ func TestFrameWidthBounds(t *testing.T) {
 // 无障碍树里才是能被证伪的事实，所以只断言文本。
 func TestFramePages(t *testing.T) {
 	f, w := fixture(SidebarOptions{})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	f.SetPage(func() { ui.Text("Dashboard") })
 	tt.Frame()
 	still(tt)
@@ -190,7 +191,7 @@ func TestFrameThemeFollowsWhatItReads(t *testing.T) {
 			return theme.Base(dark.Get())
 		},
 	})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	if installed != 1 {
 		t.Fatalf("the theme ran %d times for one frame", installed)
 	}
@@ -231,7 +232,7 @@ func TestFrameThemeRepaintsAssembledColors(t *testing.T) {
 		// 头部那一块浮在两栏之上，只能断言它重跑了：像素被内容盖住。
 		ContentTitle: func() { titled++; ui.Text("Document") },
 	})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	if built != 1 || titled != 1 {
@@ -261,7 +262,7 @@ func TestFrameThemeRepaintsAssembledColors(t *testing.T) {
 
 func TestFrameToggle(t *testing.T) {
 	shown, _ := fixture(SidebarOptions{ShowToggle: true, ToggleLabel: "Fold"})
-	tt := ui.NewTester(shown.view, 820, 600)
+	tt := uitest.Open(t, shown.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	before := baseline()
 	click(t, tt, "Fold")
@@ -271,7 +272,7 @@ func TestFrameToggle(t *testing.T) {
 	// Folding the panel is a flip of one button, so it sounds like a flip.
 	cues(t, before, sound.Toggle)
 	hidden, _ := fixture(SidebarOptions{ToggleLabel: "Fold"})
-	tt = ui.NewTester(hidden.view, 820, 600)
+	tt = uitest.Open(t, hidden.view, 820, 600)
 	if has(tt, "Fold") {
 		t.Fatal("ShowToggle false still drew the shell's toggle")
 	}
@@ -283,7 +284,7 @@ func TestFrameCaptionButtons(t *testing.T) {
 		t.Skip("caption buttons are drawn only where the native ones are hidden")
 	}
 	f, w := fixture(SidebarOptions{})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	before := baseline()
 	click(t, tt, "Minimize")
 	click(t, tt, "Maximize")
@@ -304,7 +305,7 @@ func TestFramePlainWindowTitle(t *testing.T) {
 	f := WindowOptions{Title: "Settings", Content: func() { ui.Text("Document") }}.frame()
 	w := &fakeWindow{}
 	f.host = w
-	tt := ui.NewTester(f.view, 600, 400)
+	tt := uitest.Open(t, f.view, 600, 400)
 	if !has(tt, "Settings") {
 		t.Fatalf("header title %q", tt.Texts())
 	}
@@ -348,7 +349,7 @@ func topOf(t *testing.T, tt *ui.Tester, label string) float32 {
 func TestContentClearsTheHeaderWhicheverShell(t *testing.T) {
 	plain, _ := fixture(SidebarOptions{})
 	plain.options.Side = nil
-	tt := ui.NewTester(plain.view, 1180, 780)
+	tt := uitest.Open(t, plain.view, 1180, 780)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	still(tt)
@@ -359,7 +360,7 @@ func TestContentClearsTheHeaderWhicheverShell(t *testing.T) {
 	quiet(t, tt)
 
 	side, _ := fixture(SidebarOptions{})
-	tt = ui.NewTester(side.view, 1180, 780)
+	tt = uitest.Open(t, side.view, 1180, 780)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	still(tt)
@@ -377,7 +378,7 @@ func TestContentClearsTheHeaderWhicheverShell(t *testing.T) {
 
 	// 要整页高度得明说：说了才顶到窗口最上。
 	behind, _ := fixture(SidebarOptions{ContentBehindHeader: true})
-	tt = ui.NewTester(behind.view, 1180, 780)
+	tt = uitest.Open(t, behind.view, 1180, 780)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	still(tt)
@@ -394,7 +395,7 @@ func TestHeaderTitleSitsOnTheGutter(t *testing.T) {
 		ContentGutter: 40,
 		ContentTitle:  func() { ui.Text("Greeting") },
 	})
-	tt := ui.NewTester(f.view, 1180, 780)
+	tt := uitest.Open(t, f.view, 1180, 780)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	still(tt)
@@ -415,7 +416,7 @@ func TestHeaderTitleSitsOnTheGutter(t *testing.T) {
 }
 
 func TestHeaderClearsNativeControls(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		if Header() < 48 {
 			t.Errorf("header %v is below the floor", Header())
 		}

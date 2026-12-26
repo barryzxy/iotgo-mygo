@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -38,7 +39,7 @@ func TestLineVariantsPick(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func() { k.view(&at) }, 500, 340)
+			tt := uitest.Open(t, func() { k.view(&at) }, 500, 340)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
@@ -61,7 +62,7 @@ func TestLineVariantsPick(t *testing.T) {
 }
 
 func TestCrosshairReads(t *testing.T) {
-	tt := ui.NewTester(func() { Crosshair("x", months, []Series{web, app}, new(-1), CrosshairOptions{}) }, 500, 340)
+	tt := uitest.Open(t, func() { Crosshair("x", months, []Series{web, app}, new(-1), CrosshairOptions{}) }, 500, 340)
 	settles(t, tt, "chart")
 	if slices.Contains(tt.Texts(), "5.5") {
 		t.Fatal("readout shows before hover")
@@ -75,7 +76,7 @@ func TestCrosshairReads(t *testing.T) {
 }
 
 func TestAnnotatedNote(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Annotated("x", months, []Series{web}, []Note{{At: 1, Text: "Launch"}}, new(-1), AnnotatedOptions{})
 	}, 500, 340)
 	tt.Frame()
@@ -94,7 +95,7 @@ func TestThresholdTurnsDanger(t *testing.T) {
 	count := func(t *testing.T, vs []float64) (int, *ui.Tester) {
 		t.Helper()
 		var danger style.Color
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			// s.Palette.Danger is a token the theme fills in as it draws, so the
 			// tester's pixels hold the theme's color and not the token.
 			danger = ui.Untrack(ui.Current().Theme).Danger
@@ -117,7 +118,7 @@ func TestToggleLegendHides(t *testing.T) {
 	hidden := []bool{false, false}
 	changed := 0
 	var green style.Color
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		green = tone(ui.Untrack(c.Theme), 1)
 		ToggleLegend("x", months, []Series{web, app}, &hidden, new(-1), ToggleLegendOptions{}).OnChange(func() { changed++ })
@@ -148,7 +149,7 @@ func TestStreamingScrolls(t *testing.T) {
 	// handed over - the way a ring of readings refills itself - scrolls the line
 	// and moves the readout.
 	vs := []float64{1, 3, 2, 5}
-	tt := ui.NewTester(func() { Streaming("Load", vs, StreamingOptions{Window: 5}) }, 500, 340)
+	tt := uitest.Open(t, func() { Streaming("Load", vs, StreamingOptions{Window: 5}) }, 500, 340)
 	settles(t, tt, "chart")
 	if !slices.Contains(tt.Texts(), "5") {
 		t.Fatalf("readout missing in %q", tt.Texts())
@@ -174,7 +175,7 @@ func TestZoomChart(t *testing.T) {
 	labels := []string{"a", "b", "c", "d", "e"}
 	s := Series{Name: "s", Values: []float64{1, 4, 2, 5, 3}}
 	from, to, changed := 0, 2, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ZoomChart("x", labels, []Series{s}, &from, &to, ZoomChartOptions{}).OnChange(func() { changed++ })
 	}, 500, 400)
 	settles(t, tt, "chart")
@@ -211,7 +212,7 @@ func TestZoomChart(t *testing.T) {
 
 func TestNetworkGraphDrags(t *testing.T) {
 	at, changed := -1, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		NetworkGraph("x", []string{"Ann", "Bo", "Cy"}, []Edge{{0, 1}, {1, 2}}, &at, NetworkGraphOptions{}).OnChange(func() { changed++ })
 	}, 500, 340)
 	settles(t, tt, "chart")
@@ -242,7 +243,7 @@ func TestNetworkGraphDrags(t *testing.T) {
 
 func TestChartCard(t *testing.T) {
 	var danger style.Color
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		// s.Palette.Danger 是 token，画进像素时已被主题填成具体色。
 		danger = ui.Untrack(ui.Current().Theme).Danger
 		ChartCard("Revenue", "$12k", -3.5, ChartCardOptions{}, func() {
@@ -266,7 +267,7 @@ func TestChartCard(t *testing.T) {
 // 每一阶段占首行的比例是数据定下的数，不是要跟的值：把它存成补间，每帧只是
 // 多造一个初值即终值的 Animated 和一条首轮读不到信号的 Watch。
 func TestFunnelWidthIsQuiet(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Funnel("x", []string{"Visit", "Cart", "Buy"}, []float64{100, 40, 10}, new(-1), FunnelOptions{})
 	}, 600, 400)
 	settles(t, tt, "funnel")
@@ -277,7 +278,7 @@ func TestFunnelWidthIsQuiet(t *testing.T) {
 
 func TestComboLinePicks(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Combo("x", months, Series{Name: "Bars", Values: []float64{1, 1, 10}}, Series{Name: "Line", Values: []float64{0, 5, 10}}, &at, ComboOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
@@ -299,7 +300,7 @@ func TestComboLinePicks(t *testing.T) {
 func TestZoomRangeClearsPick(t *testing.T) {
 	labels := []string{"a", "b", "c", "d", "e"}
 	from, to := 0, 4
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ZoomChart("x", labels, []Series{{Name: "s", Values: []float64{1, 4, 2, 5, 3}}}, &from, &to, ZoomChartOptions{})
 	}, 500, 400)
 	settles(t, tt, "chart")
@@ -315,7 +316,7 @@ func TestZoomRangeClearsPick(t *testing.T) {
 }
 
 func TestMarimekkoThinColumn(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Marimekko("x", []string{"a", "b"}, []Series{{Name: "s", Values: []float64{1, 999}}}, new(-1), MarimekkoOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
@@ -343,7 +344,7 @@ func TestC31GrowIn(t *testing.T) {
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
-			tt := ui.NewTester(k.view, 500, 400)
+			tt := uitest.Open(t, k.view, 500, 400)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}

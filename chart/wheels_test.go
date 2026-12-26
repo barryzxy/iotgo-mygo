@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ func TestWheelsPick(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
+			tt := uitest.Open(t, func() { k.view(&at) }, 500, 500)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
@@ -78,7 +79,7 @@ func TestDrawnPick(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func() { k.view(&at) }, 500, 300)
+			tt := uitest.Open(t, func() { k.view(&at) }, 500, 300)
 			settles(t, tt, "chart")
 			feb := find(t, tt, "Feb")
 			tt.MoveTo(ui.Point{X: feb.X + feb.W/2, Y: 120})
@@ -99,7 +100,7 @@ func TestDrawnPick(t *testing.T) {
 
 func TestSingleValueCharts(t *testing.T) {
 	v := 40.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		GaugeChart("Load", v, 0, 100, GaugeChartOptions{Bands: []float64{60, 85}})
 		Bullet("Revenue", v, 50, BulletOptions{Bands: []float64{30, 60, 90}})
 		Sparkline("Trend", []float64{1, 4, 2, v}, SparklineOptions{})

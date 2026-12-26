@@ -3,6 +3,7 @@ package hotkey
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -60,7 +61,7 @@ func TestBindingsDispatchIgnoresAutoRepeat(t *testing.T) {
 		Action{ID: "toggle", Default: "f3", Run: func() { toggles++ }},
 		Action{ID: "step", Default: "f4", Repeat: true, Run: func() { steps++ }},
 	)
-	tt := ui.NewTester(func() { b.Dispatch() }, 300, 200)
+	tt := uitest.Open(t, func() { b.Dispatch() }, 300, 200)
 	tt.Frame()
 	tt.Key(0, ui.KeyF3)
 	tt.Frame()
@@ -86,7 +87,7 @@ func TestBindingsBareKeyYieldsToText(t *testing.T) {
 		Action{ID: "newwin", Default: "mod+n", Run: func() { chorded++ }},
 	)
 	text := ui.NewSignal("")
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Children(func() {
 			ui.TextInput(text).AutoFocus()
 			b.Dispatch()
@@ -115,7 +116,7 @@ func TestBindingsFunctionKeysAnswerWhileTyping(t *testing.T) {
 		Action{ID: "new", Default: "n", Run: func() { letters++ }},
 	)
 	text := ui.NewSignal("")
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Children(func() {
 			ui.TextInput(text).AutoFocus()
 			b.Dispatch()
@@ -137,7 +138,7 @@ func TestBindingsDispatchSkipsDisabled(t *testing.T) {
 	runs := 0
 	on := ui.NewSignal(false)
 	b := NewBindings(Action{ID: "x", Default: "f7", Enabled: func() bool { return on.Get() }, Run: func() { runs++ }})
-	tt := ui.NewTester(func() { b.Dispatch() }, 300, 200)
+	tt := uitest.Open(t, func() { b.Dispatch() }, 300, 200)
 	tt.Frame()
 	tt.Key(0, ui.KeyF7)
 	if runs != 0 {
@@ -157,13 +158,13 @@ func TestRevealedFollowsHeldModifiers(t *testing.T) {
 	SetRevealMods(ui.Alt)
 	blank := ui.NewSignal("")
 	var idle, typing bool
-	ttIdle := ui.NewTester(func() {
+	ttIdle := uitest.Open(t, func() {
 		ui.Text("idle").Style(s.Dynamic(func() s.Attr {
 			idle = Revealed()
 			return s.Attr{}
 		}))
 	}, 300, 200)
-	ttType := ui.NewTester(func() {
+	ttType := uitest.Open(t, func() {
 		ui.Column().Children(func() {
 			ui.TextInput(blank).AutoFocus()
 		})
@@ -202,7 +203,7 @@ func TestRevealedFollowsHeldModifiers(t *testing.T) {
 func TestBindingsDispatchReRegistersOnKeyChange(t *testing.T) {
 	runs := 0
 	b := NewBindings(Action{ID: "save", Default: "f3", Run: func() { runs++ }})
-	tt := ui.NewTester(func() { b.Dispatch() }, 300, 200)
+	tt := uitest.Open(t, func() { b.Dispatch() }, 300, 200)
 	tt.Frame()
 	tt.Key(0, ui.KeyF3)
 	tt.Frame()

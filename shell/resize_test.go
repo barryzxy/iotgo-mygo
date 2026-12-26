@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func TestFrameResizeHandle(t *testing.T) {
 		SideWidth: 232, SideMinWidth: 160, SideMaxWidth: 400,
 		SideResized: func(width float32) { reported = int(width) },
 	})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	pressXY(tt, 232, 300)
@@ -60,7 +61,7 @@ func TestFrameResizeHandle(t *testing.T) {
 // TestFrameNarrowWindow keeps the handle reachable inside a small window.
 func TestFrameNarrowWindow(t *testing.T) {
 	f, _ := fixture(SidebarOptions{SideWidth: 300, SideMinWidth: 160})
-	tt := ui.NewTester(f.view, 340, 600)
+	tt := uitest.Open(t, f.view, 340, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	shown := f.sideWidth(340, 1)

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,7 +21,7 @@ func lines(n int) func() {
 }
 
 func TestScrollAreaEdges(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollArea(ScrollAreaOptions{}, lines(60)).Style(s.Width(300), s.Height(200))
 	}, 300, 200)
 	tt.Advance(time2s)
@@ -38,7 +39,7 @@ func TestScrollAreaEdges(t *testing.T) {
 
 // The plain wheel moves a sideways area along its axis.
 func TestScrollAreaHorizontalWheel(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollArea(ScrollAreaOptions{Horizontal: true}, func() {
 			ui.Row().Children(lines(60))
 		}).Style(s.Width(300), s.Height(200))
@@ -57,7 +58,7 @@ func TestScrollAreaHorizontalWheel(t *testing.T) {
 }
 
 func TestScrollerPages(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Scroller(func() {
 			for i := range 12 {
 				ui.Column().Style(s.Width(90), s.Height(40)).Children(func() { ui.Textf("Tile %d", i) })
@@ -86,7 +87,7 @@ func TestScrollerPages(t *testing.T) {
 }
 
 func TestStickyHeaderStays(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		StickyHeader(func() { ui.Text("Head") }, lines(60)).Style(s.Width(300), s.Height(200))
 	}, 300, 200)
 	tt.Advance(time2s)
@@ -105,7 +106,7 @@ func TestStickyHeaderStays(t *testing.T) {
 
 func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 	n := ui.NewSignal(3)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(n.Get, func(count int) {
 			ScrollArea(ScrollAreaOptions{}, lines(count)).Style(s.Width(300), s.Height(200))
 		})
@@ -123,7 +124,7 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 
 // Pad 垫内容、不垫根：滚动条贴在区域右缘，正文仍有内边距。
 func TestScrollAreaPadInsetsContent(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollArea(ScrollAreaOptions{Pad: s.Pad(12)}, lines(60)).Style(s.Width(300), s.Height(200))
 	}, 300, 200)
 	tt.Advance(time2s)
@@ -145,7 +146,7 @@ func TestScrollAreaExternalState(t *testing.T) {
 	area := func() {
 		ScrollArea(ScrollAreaOptions{State: st}, lines(60)).Style(s.Width(300), s.Height(200))
 	}
-	tt := ui.NewTester(area, 300, 200)
+	tt := uitest.Open(t, area, 300, 200)
 	tt.Scroll(ui.Point{X: 150, Y: 100}, 0, 200)
 	tt.Advance(time2s)
 	if st.Y() <= 0 {
@@ -153,7 +154,7 @@ func TestScrollAreaExternalState(t *testing.T) {
 	}
 	kept := find(t, tt, "Line 40").Y
 	// A fresh frame reuses the state instead of its own local copy.
-	tt2 := ui.NewTester(area, 300, 200)
+	tt2 := uitest.Open(t, area, 300, 200)
 	tt2.Advance(time2s)
 	if got := find(t, tt2, "Line 40").Y; got != kept {
 		t.Errorf("restored offset put Line 40 at %v, was %v", got, kept)
@@ -165,7 +166,7 @@ func TestScrollAreaExternalState(t *testing.T) {
 // ScrollEdgeBar reserves Inset+Height and docks content.
 func TestScrollEdgeBarExtentAndDock(t *testing.T) {
 	var def, custom float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		def = ScrollEdgeBarOptions{}.Extent()
 		custom = ScrollEdgeBarOptions{Height: 60, Inset: 8}.Extent()
 		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip)).Children(func() {

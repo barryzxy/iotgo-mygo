@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -12,7 +13,7 @@ import (
 // editorWith 构建带 Controls 浮层的 NodeEditor，供测试驱动真实浮层。
 func editorWith(t *testing.T, g *FlowGraph, st **EditorState, controls func(*EditorState)) *ui.Tester {
 	t.Helper()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		NodeEditor("画布", g, NodeEditorOptions{
 			Height: 300,
 			Controls: func(s *EditorState) {

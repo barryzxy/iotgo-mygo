@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 func TestHoldDelete(t *testing.T) {
 	fired := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HoldDelete(func() { fired++ }, HoldDeleteOptions{Hold: 200 * time.Millisecond})
 	}, 200, 80)
 	r, ok := tt.Find("Delete")

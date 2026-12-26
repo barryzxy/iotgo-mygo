@@ -5,13 +5,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestContacts(t *testing.T) {
 	selected := ""
 	people := []Contact{{ID: "ana", Name: "Ana", Email: "ana@example.com"}}
-	tt := ui.NewTester(padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Ana")
@@ -24,7 +25,7 @@ func TestContacts(t *testing.T) {
 func TestContactCard(t *testing.T) {
 	action := ""
 	person := Contact{ID: "ana", Name: "Ana", Email: "ana@example.com", Phone: "123"}
-	tt := ui.NewTester(padded(func() { ContactCard(person, &action, ContactCardOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { ContactCard(person, &action, ContactCardOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Call")
@@ -37,7 +38,7 @@ func TestContactCard(t *testing.T) {
 func TestCallScreen(t *testing.T) {
 	ended := false
 	var started time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if started.IsZero() {
 			// The screen is made once, so the start is pinned to the tester's
@@ -63,7 +64,7 @@ func TestCallScreen(t *testing.T) {
 
 func TestIncomingCall(t *testing.T) {
 	accepted, declined := false, false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
 	}), 500, 300)
 	settles(t, tt)
@@ -77,7 +78,7 @@ func TestIncomingCall(t *testing.T) {
 
 func TestCallControls(t *testing.T) {
 	state := CallState{Video: true}
-	tt := ui.NewTester(padded(func() { CallControls(&state, CallControlsOptions{}) }), 600, 180)
+	tt := uitest.Open(t, padded(func() { CallControls(&state, CallControlsOptions{}) }), 600, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Mute")
@@ -90,7 +91,7 @@ func TestCallControls(t *testing.T) {
 
 func TestVideoGrid(t *testing.T) {
 	people := []Participant{{ID: "ana", Name: "Ana", Speaking: true}}
-	tt := ui.NewTester(padded(func() { VideoGrid(people) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { VideoGrid(people) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Ana") {
 		t.Errorf("texts %q", tt.Texts())
@@ -99,7 +100,7 @@ func TestVideoGrid(t *testing.T) {
 
 func TestParticipants(t *testing.T) {
 	people := []Participant{{ID: "ana", Name: "Ana", Muted: true}}
-	tt := ui.NewTester(padded(func() { Participants(people, ParticipantsOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Participants(people, ParticipantsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Ana") {
 		t.Errorf("texts %q", tt.Texts())
@@ -108,7 +109,7 @@ func TestParticipants(t *testing.T) {
 
 func TestScreenShare(t *testing.T) {
 	sharing := true
-	tt := ui.NewTester(padded(func() { ScreenShare(&sharing, ScreenShareOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { ScreenShare(&sharing, ScreenShareOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Stop")
@@ -121,7 +122,7 @@ func TestScreenShare(t *testing.T) {
 func TestVoicemail(t *testing.T) {
 	playing := -1
 	messages := []VoiceMessage{{ID: "v1", Sender: "Ana", Time: "1m", Transcript: "Call me"}}
-	tt := ui.NewTester(padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Play")
@@ -134,7 +135,7 @@ func TestVoicemail(t *testing.T) {
 func TestMessageTemplates(t *testing.T) {
 	selected := -1
 	replies := []SavedReply{{ID: "r1", Title: "Thanks", Body: "Thank you"}}
-	tt := ui.NewTester(padded(func() { MessageTemplates(replies, &selected, MessageTemplatesOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { MessageTemplates(replies, &selected, MessageTemplatesOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Thanks")
@@ -147,7 +148,7 @@ func TestMessageTemplates(t *testing.T) {
 func TestUnsubscribe(t *testing.T) {
 	reason := ""
 	confirmed, reported := false, false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		_, confirm := Unsubscribe([]string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
 		// The card is made once, so its own change event is what reports.
 		confirm.OnChange(func() { reported = true })
@@ -164,7 +165,7 @@ func TestUnsubscribe(t *testing.T) {
 
 func TestSpam(t *testing.T) {
 	spam := true
-	tt := ui.NewTester(padded(func() { Spam(&spam, SpamOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Spam(&spam, SpamOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Not spam")
@@ -177,7 +178,7 @@ func TestSpam(t *testing.T) {
 func TestPriorityInbox(t *testing.T) {
 	other := testMail()
 	other.ID, other.Subject = "m2", "Later"
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		PriorityInbox([]Mail{testMail()}, []Mail{other}, PriorityInboxOptions{})
 	}), 500, 350)
 	settles(t, tt)
@@ -188,7 +189,7 @@ func TestPriorityInbox(t *testing.T) {
 
 func TestMailSearch(t *testing.T) {
 	query := MailQuery{}
-	tt := ui.NewTester(padded(func() { MailSearch(&query, MailSearchOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { MailSearch(&query, MailSearchOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Has attachment")
@@ -200,7 +201,7 @@ func TestMailSearch(t *testing.T) {
 
 func TestUndoSend(t *testing.T) {
 	visible := true
-	tt := ui.NewTester(padded(func() { UndoSend(&visible, UndoSendOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { UndoSend(&visible, UndoSendOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Undo")
@@ -215,7 +216,7 @@ func TestReadingPane(t *testing.T) {
 	second := testMail()
 	second.ID, second.Subject, second.Body = "m2", "Second", "Second body"
 	mails := []Mail{testMail(), second}
-	tt := ui.NewTester(padded(func() { ReadingPane(mails, &selected) }), 700, 350)
+	tt := uitest.Open(t, padded(func() { ReadingPane(mails, &selected) }), 700, 350)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Second")

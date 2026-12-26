@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,7 +29,7 @@ func TestKanban(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A", "B"}}, {"Done", []string{"C"}}}
 	// A move writes the host's lanes in place, so the slice is the whole
 	// report of what changed.
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Kanban("Board", &lanes)
 	}, 900, 500)
 	settles(t, tt, "board")
@@ -63,7 +64,7 @@ func TestKanban(t *testing.T) {
 
 func TestKanbanEdgesAndFlight(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A"}}, {"Done", nil}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Kanban("Board", &lanes)
 	}, 900, 500)
 	settles(t, tt, "board")
@@ -90,7 +91,7 @@ func TestKanbanEdgesAndFlight(t *testing.T) {
 
 func TestMasterDetail(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MasterDetail("Mail", []string{"Alpha", "Beta"}, &chosen, func(i int) { ui.Text("Body " + []string{"A", "B"}[i]) }, MasterDetailOptions{})
 	}, 700, 400)
 	if !tt.HasText("Choose an item") {
@@ -118,7 +119,7 @@ func TestMasterDetail(t *testing.T) {
 
 func TestAccordionList(t *testing.T) {
 	open := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		AccordionList("FAQ", []string{"Shipping", "Returns"}, &open, func(i int) { ui.Text([]string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{})
 	}, 500, 400)
 	before := baseline()
@@ -143,7 +144,7 @@ func TestAccordionList(t *testing.T) {
 
 	// Allowing no collapse keeps exactly one row open on a repeat click.
 	locked, no := 0, false
-	tt2 := ui.NewTester(func() {
+	tt2 := uitest.Open(t, func() {
 		AccordionList("FAQ", []string{"Shipping", "Returns"}, &locked, func(i int) { ui.Text([]string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{AllowCollapse: &no})
 	}, 500, 400)
 	settles(t, tt2, "locked start")
@@ -163,7 +164,7 @@ func TestAccordionList(t *testing.T) {
 
 func TestTagCloud(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TagCloud("Topics", []Tag{{"go", 10}, {"rust", 1}}, &chosen)
 	}, 500, 300)
 	settles(t, tt, "cloud")
@@ -183,7 +184,7 @@ func TestTagCloud(t *testing.T) {
 
 func TestDataCards(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		DataCards("Clients", []Entry{{"Acme", []Pair{{"City", "Oslo"}}}, {"Globex", nil}}, &chosen)
 	}, 700, 400)
 	settles(t, tt, "cards")
@@ -214,7 +215,7 @@ func TestDataCards(t *testing.T) {
 }
 
 func TestRecordViewAndAuditTrail(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RecordView("Order", []Section{{"Buyer", []Pair{{"Name", "Ada"}}}, {"Payment", []Pair{{"Card", "•• 42"}}}})
 		AuditTrail("Changes", []Audit{{"Grace", "Renamed the file", "2 min ago"}})
 	}, 600, 500)
@@ -233,7 +234,7 @@ func TestRecordViewAndAuditTrail(t *testing.T) {
 func TestVersionList(t *testing.T) {
 	current := 1
 	versions := []Version{{"v1", "May 1", "First draft"}, {"v2", "May 3", ""}}
-	tt := ui.NewTester(func() { VersionList("History", versions, &current, VersionListOptions{}) }, 500, 300)
+	tt := uitest.Open(t, func() { VersionList("History", versions, &current, VersionListOptions{}) }, 500, 300)
 	settles(t, tt, "versions")
 	before := baseline()
 	if _, ok := tt.Find("Restore v2"); ok {
@@ -259,7 +260,7 @@ func TestVersionList(t *testing.T) {
 func TestVersionListWashFollows(t *testing.T) {
 	current := 1
 	versions := []Version{{"v1", "May 1", "First draft"}, {"v2", "May 3", ""}}
-	tt := ui.NewTester(func() { VersionList("History", versions, &current, VersionListOptions{}) }, 500, 300)
+	tt := uitest.Open(t, func() { VersionList("History", versions, &current, VersionListOptions{}) }, 500, 300)
 	settles(t, tt, "versions")
 	// 取行左内衬里的一点：那里只有行底色，没有字。
 	px := func(name string) color.RGBA {

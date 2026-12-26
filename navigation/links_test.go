@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestQuickLinks(t *testing.T) {
 	picked := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		QuickLinks("Shortcuts", []NavItem{{"Home", "house"}, {"Docs", "book"}}, &picked)
 	}, 500, 200)
 	r := find(t, tt, "Docs")
@@ -31,7 +32,7 @@ func TestQuickLinks(t *testing.T) {
 func TestFooterNav(t *testing.T) {
 	picked := [2]int{-1, -1}
 	gs := []LinkGroup{{"Product", []string{"Pricing"}}, {"Company", []string{"About", "Careers"}}}
-	tt := ui.NewTester(func() { FooterNav("Footer", gs, &picked) }, 600, 300)
+	tt := uitest.Open(t, func() { FooterNav("Footer", gs, &picked) }, 600, 300)
 	// 1.0 跳过在第一个绘制的帧上输入姿势（应用程序不
 	// 淡入其初始内容），因此到达动画只是
 	// 可以在稍后的揭示中观察到；断言呈现的列。
@@ -49,7 +50,7 @@ func TestFooterNav(t *testing.T) {
 
 func TestSitemap(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func() { Sitemap("Pages", site, &picked) }, 400, 400)
+	tt := uitest.Open(t, func() { Sitemap("Pages", site, &picked) }, 400, 400)
 	if !tt.HasText("Deploy") {
 		t.Fatalf("rows not shown: %q", tt.Texts())
 	}
@@ -67,7 +68,7 @@ func TestSitemap(t *testing.T) {
 // 的快照，而宿主在视图外面换页不会重装配，于是无障碍树的 Checked 与字色全部冻住。
 func TestSitemapPickFollowsHost(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func() { Sitemap("Pages", site, &picked) }, 400, 400)
+	tt := uitest.Open(t, func() { Sitemap("Pages", site, &picked) }, 400, 400)
 	settles(t, tt, "Sitemap")
 	if tt.Checked("Deploy") || tt.Checked("Changelog") {
 		t.Fatal("没选就报了选中")
@@ -86,7 +87,7 @@ func TestSitemapPickFollowsHost(t *testing.T) {
 }
 
 func TestKeyHints(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		KeyHints("Shortcuts", []KeyHint{{[]string{"⌘", "K"}, "Search"}, {[]string{"Esc"}, "Close"}})
 	}, 500, 100)
 	if !tt.HasText("Search") || !tt.HasText("Esc") {
@@ -98,7 +99,7 @@ func TestKeyHints(t *testing.T) {
 
 func TestRelatedNav(t *testing.T) {
 	picked := -1
-	tt := ui.NewTester(func() { RelatedNav("Related", []string{"Install", "Deploy"}, &picked) }, 400, 200)
+	tt := uitest.Open(t, func() { RelatedNav("Related", []string{"Install", "Deploy"}, &picked) }, 400, 200)
 	r := find(t, tt, "Deploy")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
@@ -131,7 +132,7 @@ var mail = []Page{{"Inbox", "/inbox"}, {"Sent", "/sent"}}
 
 func TestRecentNav(t *testing.T) {
 	r, open := ui.NewRouter("/inbox"), false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RecentNav("History", r, &open, RecentNavOptions{})
 		r.View(func(rt *ui.Route) { pages(rt) })
 	}, 500, 300)
@@ -186,7 +187,7 @@ func TestRoutedPicksTheDeepestPage(t *testing.T) {
 
 func TestSegmentNav(t *testing.T) {
 	r := ui.NewRouter("/inbox")
-	tt := ui.NewTester(func() { SegmentNav("Mail", r, mail) }, 400, 100)
+	tt := uitest.Open(t, func() { SegmentNav("Mail", r, mail) }, 400, 100)
 	before := baseline()
 	click(t, tt, "Sent")
 	if r.Path() != "/sent" {
@@ -202,7 +203,7 @@ func TestSegmentNav(t *testing.T) {
 
 func TestRouterTabs(t *testing.T) {
 	r := ui.NewRouter("/inbox")
-	tt := ui.NewTester(func() { RouterTabs("Mail", r, mail, func(rt *ui.Route) { pages(rt) }) }, 500, 300)
+	tt := uitest.Open(t, func() { RouterTabs("Mail", r, mail, func(rt *ui.Route) { pages(rt) }) }, 500, 300)
 	settles(t, tt, "RouterTabs")
 	rest := find(t, tt, "Inbox page")
 	before := baseline()
@@ -219,7 +220,7 @@ func TestRouterTabs(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	rr := ui.NewRouter("/inbox")
-	tr := ui.NewTester(func() { RouterTabs("Mail", rr, mail, func(rt *ui.Route) { pages(rt) }) }, 500, 300)
+	tr := uitest.Open(t, func() { RouterTabs("Mail", rr, mail, func(rt *ui.Route) { pages(rt) }) }, 500, 300)
 	tr.SetDirection(ui.RightToLeft)
 	settles(t, tr, "right to left")
 	rest = find(t, tr, "Inbox page")

@@ -4,13 +4,14 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 // A tall Table builds only the rows in view.
 func TestDataTableVirtual(t *testing.T) {
 	cols := []Column{{Title: "Name"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		cell := func(r, _ int) { ui.Textf("Row %d", r) }
 		Table("Rows", cols, 5000, nil, cell, TableOptions{Height: 240})
 	}, 360, 320)
@@ -30,7 +31,7 @@ func TestTreeTableVirtual(t *testing.T) {
 	// The open set is a ui.Set in 1.0: paths the user folded out.
 	open := ui.NewSet[string]()
 	cols := []Column{{Title: "Name"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TreeTable("Tree", cols, rows, open, TreeTableOptions{Height: 240})
 	}, 360, 320)
 	tt.Frame()

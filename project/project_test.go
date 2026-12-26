@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestBoard(t *testing.T) {
 	lanes := []Lane{{Title: "Todo", Cards: []Task{{ID: "t1", Title: "Task"}}}, {Title: "Doing"}}
-	tt := ui.NewTester(padded(func() { Board(&lanes, BoardOptions{}) }), 700, 400)
+	tt := uitest.Open(t, padded(func() { Board(&lanes, BoardOptions{}) }), 700, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add card")
@@ -30,7 +31,7 @@ func TestBoard(t *testing.T) {
 }
 
 func TestTaskCard(t *testing.T) {
-	tt := ui.NewTester(padded(func() { TaskCard(testTask()) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { TaskCard(testTask()) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Ship UI") || !tt.HasText("Friday") {
 		t.Errorf("texts %q", tt.Texts())
@@ -39,7 +40,7 @@ func TestTaskCard(t *testing.T) {
 
 func TestTaskRow(t *testing.T) {
 	done := false
-	tt := ui.NewTester(padded(func() { TaskRow(testTask(), &done) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { TaskRow(testTask(), &done) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Ship UI")
@@ -54,7 +55,7 @@ func TestTaskRow(t *testing.T) {
 func TestTaskRowCheckFollowsHost(t *testing.T) {
 	th := ui.LightTheme()
 	done := false
-	tt := ui.NewTester(padded(func() { TaskRow(testTask(), &done) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { TaskRow(testTask(), &done) }), 500, 180)
 	settles(t, tt)
 	r, ok := tt.Find("Ship UI")
 	if !ok {
@@ -91,7 +92,7 @@ func TestTaskRowCheckFollowsHost(t *testing.T) {
 
 func TestSubtasks(t *testing.T) {
 	items := []Subtask{{Title: "One"}}
-	tt := ui.NewTester(padded(func() { Subtasks(&items, SubtasksOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Subtasks(&items, SubtasksOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "One")
@@ -103,7 +104,7 @@ func TestSubtasks(t *testing.T) {
 
 func TestPriority(t *testing.T) {
 	level := Medium
-	tt := ui.NewTester(padded(func() { Priority(&level, PriorityOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Priority(&level, PriorityOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Urgent")
@@ -115,7 +116,7 @@ func TestPriority(t *testing.T) {
 
 func TestStatus(t *testing.T) {
 	status := Todo
-	tt := ui.NewTester(padded(func() { Status(&status, StatusOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Status(&status, StatusOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Done")
@@ -127,7 +128,7 @@ func TestStatus(t *testing.T) {
 
 func TestAssignee(t *testing.T) {
 	selected := -1
-	tt := ui.NewTester(padded(func() { Assignee([]string{"Ana Lima", "Kai Moreno"}, &selected, AssigneeOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Assignee([]string{"Ana Lima", "Kai Moreno"}, &selected, AssigneeOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Kai Moreno")
@@ -145,7 +146,7 @@ func TestAssignee(t *testing.T) {
 
 func TestLabels(t *testing.T) {
 	selected := []bool{false}
-	tt := ui.NewTester(padded(func() { Labels([]string{"UI"}, &selected) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Labels([]string{"UI"}, &selected) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "UI")
@@ -157,7 +158,7 @@ func TestLabels(t *testing.T) {
 
 func TestEstimate(t *testing.T) {
 	points := 3
-	tt := ui.NewTester(padded(func() { Estimate(&points, EstimateOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Estimate(&points, EstimateOptions{}) }), 500, 180)
 	settles(t, tt)
 	// 选中态得念着 *points：把 on 定在装配那一轮时，首轮亮的是 3，点完还是 3。
 	if !tt.Checked("3") || tt.Checked("5") {
@@ -190,7 +191,7 @@ func TestEstimate(t *testing.T) {
 func TestSprintHeader(t *testing.T) {
 	start := testerNow()
 	end := start.AddDate(0, 0, 10)
-	tt := ui.NewTester(padded(func() { SprintHeader("Sprint 1", start, end, SprintHeaderOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { SprintHeader("Sprint 1", start, end, SprintHeaderOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Sprint 1") || !tt.HasText("10 days left") {
 		t.Errorf("texts %q", tt.Texts())
@@ -199,13 +200,13 @@ func TestSprintHeader(t *testing.T) {
 
 func TestBurndown(t *testing.T) {
 	points := []BurndownPoint{{Day: "Mon", Remaining: 10, Ideal: 10}, {Day: "Tue", Remaining: 5, Ideal: 5}}
-	tt := ui.NewTester(padded(func() { Burndown(points, BurndownOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { Burndown(points, BurndownOptions{}) }), 500, 250)
 	settles(t, tt)
 }
 
 func TestVelocity(t *testing.T) {
 	sprints := []Sprint{{Name: "S1", Points: 20}}
-	tt := ui.NewTester(padded(func() { Velocity(sprints, VelocityOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Velocity(sprints, VelocityOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("S1") || !tt.HasText("20") {
 		t.Errorf("texts %q", tt.Texts())
@@ -214,7 +215,7 @@ func TestVelocity(t *testing.T) {
 
 func TestTimeline(t *testing.T) {
 	tasks := []TimelineTask{{Title: "Task", Start: 0.1, End: 0.5}}
-	tt := ui.NewTester(padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 220)
+	tt := uitest.Open(t, padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Task")
 	before := baseline()
@@ -231,7 +232,7 @@ func TestTimeline(t *testing.T) {
 
 func TestRoadmap(t *testing.T) {
 	quarters := []Quarter{{Label: "Q1", Items: []string{"UI refresh"}}}
-	tt := ui.NewTester(padded(func() { Roadmap(quarters, RoadmapOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Roadmap(quarters, RoadmapOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Q1") || !tt.HasText("UI refresh") {
 		t.Errorf("texts %q", tt.Texts())
@@ -239,7 +240,7 @@ func TestRoadmap(t *testing.T) {
 }
 
 func TestMilestone(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Milestone("Launch", "Nov 1", 0.5, MilestoneOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Milestone("Launch", "Nov 1", 0.5, MilestoneOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Launch") || !tt.HasText("Due Nov 1") {
 		t.Errorf("texts %q", tt.Texts())
@@ -248,7 +249,7 @@ func TestMilestone(t *testing.T) {
 
 func TestIssueCard(t *testing.T) {
 	issue := Issue{Key: "UI-1", Title: "Ship UI", Type: "Story", Priority: High}
-	tt := ui.NewTester(padded(func() { IssueCard(issue, IssueCardOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { IssueCard(issue, IssueCardOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("UI-1") || !tt.HasText("Story") {
 		t.Errorf("texts %q", tt.Texts())
@@ -258,7 +259,7 @@ func TestIssueCard(t *testing.T) {
 func TestIssueHeader(t *testing.T) {
 	action := IssueNone
 	issue := Issue{Key: "UI-1", Title: "Ship UI", Type: "Story", Priority: High}
-	tt := ui.NewTester(padded(func() { IssueHeader(issue, Todo, &action, IssueHeaderOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { IssueHeader(issue, Todo, &action, IssueHeaderOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Close")
@@ -271,7 +272,7 @@ func TestIssueHeader(t *testing.T) {
 func TestComments(t *testing.T) {
 	comments := []Comment{}
 	draft := ""
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Comments(&comments, &draft, CommentsOptions{})
 	}), 500, 300)
 	settles(t, tt)
@@ -297,7 +298,7 @@ func TestComments(t *testing.T) {
 
 func TestTimeTracker(t *testing.T) {
 	running, total := false, time.Duration(0)
-	tt := ui.NewTester(padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Start")
@@ -311,7 +312,7 @@ func TestTimeTracker(t *testing.T) {
 
 func TestBacklog(t *testing.T) {
 	issues := []Issue{{Key: "A-1", Title: "Alpha", Type: "Task"}, {Key: "A-2", Title: "Beta", Type: "Bug"}}
-	tt := ui.NewTester(padded(func() { Backlog(&issues, BacklogOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Backlog(&issues, BacklogOptions{}) }), 500, 300)
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")

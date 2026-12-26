@@ -3,12 +3,13 @@ package button
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
-	ttCol := ui.NewTester(func() {
+	ttCol := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(360), s.Gap(8)).Children(func() {
 			Button("Continue", ButtonOptions{})
 		})
@@ -20,7 +21,7 @@ func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
 		t.Errorf("a plain button widened to %v of the column's %v", face.W, hostW)
 	}
 
-	ttRow := ui.NewTester(func() {
+	ttRow := uitest.Open(t, func() {
 		ui.Row().Style(s.Height(120), s.Gap(8)).Children(func() {
 			Button("Continue", ButtonOptions{})
 		})
@@ -38,7 +39,7 @@ func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
 }
 
 func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(360), s.Gap(8), s.Align(s.Center)).Children(func() {
 			Button("Plain", ButtonOptions{})
 			Button("Centered", ButtonOptions{}).Style(s.AlignSelf(s.Center))
@@ -63,7 +64,7 @@ func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
 }
 
 func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(360), s.Gap(8)).Children(func() {
 			ui.Column().Label("claimed").Style(s.Width(200), s.AlignSelf(s.Center))
 			ui.Column().Label("start").Style(s.Width(200), s.AlignSelf(s.Start))
@@ -83,7 +84,7 @@ func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
 }
 
 func TestFaceStaysTheHostsChild(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Row().Style(s.Width(360), s.Height(60)).Children(func() {
 			Button("Grow btn", ButtonOptions{}).Style(s.Grow(1), s.MinWidth(0))
 		})

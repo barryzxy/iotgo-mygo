@@ -7,11 +7,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestWidgetFrameRefreshReloadsBody(t *testing.T) {
-	tt := ui.NewTester(padded(func() { WidgetFrame("Signups", WidgetFrameOptions{}, func() { ui.Text("1,246") }) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { WidgetFrame("Signups", WidgetFrameOptions{}, func() { ui.Text("1,246") }) }), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Widget actions")
 	if err := tt.ChooseMenuItem("Refresh"); err != nil {
@@ -37,7 +38,7 @@ func TestWidgetFrameRefreshReloadsBody(t *testing.T) {
 
 func TestWidgetGridHighlightsDropTarget(t *testing.T) {
 	titles := []string{"Revenue", "Churn"}
-	tt := ui.NewTester(padded(func() { WidgetGrid(&titles, WidgetGridOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { WidgetGrid(&titles, WidgetGridOptions{}) }), 500, 300)
 	settles(t, tt)
 	a, b := rectOf(t, tt, "Revenue"), rectOf(t, tt, "Churn")
 	before := tt.Image().RGBAAt(int(b.X+b.W-6), int(b.Y+b.H/2))
@@ -60,7 +61,7 @@ func TestWidgetGridHighlightsDropTarget(t *testing.T) {
 
 func TestReportExportDoneState(t *testing.T) {
 	format, exported := "PDF", false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ReportExport(&format, []string{"PDF", "CSV"}, &exported, ReportExportOptions{})
 	}), 500, 400)
 	settles(t, tt)
@@ -101,7 +102,7 @@ func TestRangeBarStepsByItsLength(t *testing.T) {
 	start := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	end := start.AddDate(0, 0, 14)
 	compare := false
-	tt := ui.NewTester(padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 200)
+	tt := uitest.Open(t, padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 200)
 	settles(t, tt)
 	if !tt.HasText("14 days") || !tt.HasText("Oct 1, 2026 – Oct 15, 2026") {
 		t.Fatalf("texts %q", tt.Texts())
@@ -113,7 +114,7 @@ func TestRangeBarStepsByItsLength(t *testing.T) {
 	far0, far1 := time.Date(1700, 1, 1, 0, 0, 0, 0, time.UTC), time.Date(2300, 1, 1, 0, 0, 0, 0, time.UTC)
 	want := fmt.Sprintf("%d days", (far1.Unix()-far0.Unix())/86400)
 	one, day := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
-	ft := ui.NewTester(padded(func() {
+	ft := uitest.Open(t, padded(func() {
 		RangeBar(&far0, &far1, &compare, RangeBarOptions{})
 		RangeBar(&one, &day, &compare, RangeBarOptions{Compare: "Versus"})
 	}), 600, 300)
@@ -125,7 +126,7 @@ func TestRangeBarStepsByItsLength(t *testing.T) {
 
 func TestChurnRiseReadsRed(t *testing.T) {
 	points := []Point{{Label: "Sep", Value: 2}, {Label: "Oct", Value: 2.5}}
-	tt := ui.NewTester(padded(func() { Churn(2.5, points, ChurnOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Churn(2.5, points, ChurnOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("+0.5 pts") {
 		t.Errorf("texts %q", tt.Texts())
@@ -134,7 +135,7 @@ func TestChurnRiseReadsRed(t *testing.T) {
 
 func TestAnomalyFlags(t *testing.T) {
 	points := []Point{{Label: "14:00", Value: 400}, {Label: "14:05", Value: 1180}, {Label: "14:10", Value: 410}}
-	tt := ui.NewTester(padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 400)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("1 flagged") || !tt.HasText("14:05") || !tt.HasText("1,180") {
 		t.Errorf("texts %q", tt.Texts())
@@ -146,7 +147,7 @@ func TestAnomalyFlags(t *testing.T) {
 
 func TestScorecardAndHealthBands(t *testing.T) {
 	goals := []ScoreGoal{{Label: "ARR", Current: 14, Target: 10}, {Label: "CSAT", Current: 91, Target: 95}}
-	tt := ui.NewTester(padded(func() { Scorecard(goals, ScorecardOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Scorecard(goals, ScorecardOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("1 of 2 met") || !exact(tt, "Met") || !exact(tt, "Behind") || !tt.HasText("91 of 95") {
 		t.Errorf("texts %q", tt.Texts())
@@ -155,7 +156,7 @@ func TestScorecardAndHealthBands(t *testing.T) {
 		Scorecard([]ScoreGoal{{Label: "A", Target: 1}, {Label: "A", Target: 1}}, ScorecardOptions{})
 	})
 	for score, band := range map[int]string{80: "Healthy", 79: "Needs attention", 50: "Needs attention", 49: "Critical"} {
-		ht := ui.NewTester(padded(func() { HealthRing(score, HealthRingOptions{}) }), 500, 300)
+		ht := uitest.Open(t, padded(func() { HealthRing(score, HealthRingOptions{}) }), 500, 300)
 		settles(t, ht)
 		if !exact(ht, band) {
 			t.Errorf("%d: want %q in %q", score, band, ht.Texts())
@@ -165,7 +166,7 @@ func TestScorecardAndHealthBands(t *testing.T) {
 
 func TestQueueLatencyAndSignups(t *testing.T) {
 	days := []SignupDay{{Label: "Mon", Count: 1200}, {Label: "Tue", Count: 34}}
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Queue(1284, 36, QueueOptions{})
 		Latency(84, 212, 1480, LatencyOptions{})
 		Signups(days, SignupsOptions{})
@@ -186,7 +187,7 @@ func TestQueueLatencyAndSignups(t *testing.T) {
 }
 
 func TestErrorRateMRRNPSAndBanner(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ErrorRate(1, 2, ErrorRateOptions{History: []float64{1, 3, 1}})
 		MRR(1000, 100, 0, 1100, "USD", MRROptions{})
 		NPSWidget(50, 25, 25, NPSWidgetOptions{})
@@ -205,7 +206,7 @@ func TestErrorRateMRRNPSAndBanner(t *testing.T) {
 
 func TestInsightsEmptyAndMetric(t *testing.T) {
 	var cards []Insight
-	tt := ui.NewTester(padded(func() { Insights(cards, InsightsOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Insights(cards, InsightsOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("No insights yet") {
 		t.Fatalf("empty %q", tt.Texts())

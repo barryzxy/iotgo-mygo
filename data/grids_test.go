@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func TestPinnedTable(t *testing.T) {
 	for i := range 6 {
 		cols = append(cols, Column{Title: fmt.Sprintf("C%d", i), Width: 120})
 	}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PinnedTable("Wide", cols, 3, func(r, col int) { ui.Textf("r%dc%d", r, col) })
 	}, 400, 300)
 	pin, far := find(t, tt, "r1c0"), find(t, tt, "r1c1")
@@ -38,7 +39,7 @@ func TestPinnedTable(t *testing.T) {
 
 func TestTotalsRow(t *testing.T) {
 	sums := []int64{10, 7}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TotalsRow("Totals", []Column{{Title: "Item"}, {Title: "Qty"}, {Title: "Cost"}}, sums, TotalsRowOptions{})
 	}, 500, 100)
 	// The sums are read as the view is made, so the footer stands on the
@@ -55,7 +56,7 @@ func TestTotalsRow(t *testing.T) {
 func TestHeatTable(t *testing.T) {
 	th := ui.LightTheme()
 	values := [][]float64{{0, 10}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HeatTable("Load", []string{"Mon"}, []string{"AM", "PM"}, values, HeatTableOptions{})
 	}, 500, 200)
 	settles(t, tt, "heat")
@@ -73,7 +74,7 @@ func TestHeatTable(t *testing.T) {
 
 func TestMatrix(t *testing.T) {
 	marks := ui.NewSet[[2]int]()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Matrix("Access", []string{"Ada", "Grace"}, []string{"Read", "Write"}, marks, MatrixOptions{})
 	}, 500, 300)
 	before := baseline()
@@ -91,7 +92,7 @@ func TestMatrix(t *testing.T) {
 
 func TestPaginated(t *testing.T) {
 	page := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Paginated("People", who, 25, func(r, col int) { ui.Textf("p%d-%d", r, col) }, &page, PaginatedOptions{})
 	}, 500, 600)
 	if !tt.HasText("p9-0") || tt.HasText("p10-0") || !tt.HasText("Page 1 of 3") {
@@ -122,7 +123,7 @@ func TestPaginated(t *testing.T) {
 
 func TestDiffListAndInventory(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		DiffList("Changes", []DiffItem{{ChangeAdded, "logo.svg"}, {ChangeRemoved, "old.png"}}, DiffListOptions{})
 		Inventory("Stock", []Stock{{"A-1", "Bolts", 2, 100}, {"A-2", "Nuts", 90, 100}}, InventoryOptions{})
 	}, 700, 400)

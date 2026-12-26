@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 // 验画布点选的声响跟着选中集走：换上人响一次，再点同一个不动声色。
@@ -65,7 +65,7 @@ func TestCanvasMoveSounds(t *testing.T) {
 func TestCanvasLinkSounds(t *testing.T) {
 	g := twoNodes()
 	g.Reset(64)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		NodeEditor("画布", g, NodeEditorOptions{Height: 300})
 	}, 400, 300)
 	tt.Frame()

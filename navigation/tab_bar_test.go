@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,7 +39,7 @@ func TestBarItems(t *testing.T) {
 // 条带会报告切换、关闭与新增。
 func TestTabBarEvents(t *testing.T) {
 	selected, picked, closed, added := 0, -1, -1, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}, {Label: "Three"}}, TabBarOptions{
 			Look: TabLookCard, Overflow: TabOverflowNone, Closable: true, Addable: true,
 			Changed: func(i int) { picked = i }, Closed: func(i int) { closed = i },
@@ -63,7 +64,7 @@ func TestTabBarEvents(t *testing.T) {
 // 否决的切换不改 *selected 且不上报。
 func TestTabBarBeforeLeave(t *testing.T) {
 	selected, picked := 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowNone, BeforeLeave: func(from, to int) bool { return from == to },
 			Changed: func(int) { picked++ },
@@ -81,7 +82,7 @@ func TestTabBarBeforeLeave(t *testing.T) {
 // 于是拒绝不会伪装成一次成功。
 func TestTabBarSwitchCue(t *testing.T) {
 	selected := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowNone,
 		})
@@ -95,7 +96,7 @@ func TestTabBarSwitchCue(t *testing.T) {
 	cues(t, before, sound.Select)
 
 	vetoed := 0
-	tt = ui.NewTester(func() {
+	tt = uitest.Open(t, func() {
 		TabBar(&vetoed, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowNone, BeforeLeave: func(from, to int) bool { return from == to },
 		})
@@ -113,7 +114,7 @@ func TestTabBarSwitchCue(t *testing.T) {
 // 与那些具名门面拿到的是同一个，root 的变更也是同一个。
 func TestTabBarNamesAndMarksItself(t *testing.T) {
 	selected, marks := 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Label: "Connection modes", Overflow: TabOverflowNone,
 			Changed: func(int) { marks++ },
@@ -141,7 +142,7 @@ func TestTabBarJustifyMaps(t *testing.T) {
 	spread := func(t *testing.T, j TabJustify) (left, middle, right float32) {
 		t.Helper()
 		selected := 0
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 				Justify: j, Overflow: TabOverflowNone,
 			})
@@ -200,7 +201,7 @@ func TestTabBarIndicatorSeedsUnderSelectedOnMount(t *testing.T) {
 
 	selected := 1
 	rev := ui.NewSignal(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(rev.Get, func(int) {
 			TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 				Look: TabLookBar, Overflow: TabOverflowNone, Justify: TabJustifyEvenly,

@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCSVPreview(t *testing.T) {
 	text, header := "name,age\nAda,36\nGrace,45", true
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		CSVPreview("Import", &text, &header, CSVPreviewOptions{})
 	}, 600, 400)
 	settles(t, tt, "preview")
@@ -39,7 +40,7 @@ func TestCSVPreview(t *testing.T) {
 
 func TestColumnMapper(t *testing.T) {
 	mapping := []string{"", "Email"}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ColumnMapper("Columns", []string{"full name", "mail"}, []string{"Name", "Email"}, &mapping, ColumnMapperOptions{})
 	}, 600, 400)
 	click(t, tt, "Map full name")
@@ -84,7 +85,7 @@ func TestColumnMapper(t *testing.T) {
 
 func TestExportMenu(t *testing.T) {
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ExportMenu("Export", []Export{{"CSV", "a,b"}, {"JSON", `["a","b"]`}}, &chosen, &open)
 	}, 500, 400)
 	before := baseline()
@@ -100,7 +101,7 @@ func TestExportMenu(t *testing.T) {
 func TestTableToolbarAndDensity(t *testing.T) {
 	query, d := "", DensityDefault
 	var hits int
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TableToolbar("People", &query, &d, TableToolbarOptions{OnFilters: func() { hits++ }})
 	}, 900, 200)
 	before := baseline()
@@ -123,7 +124,7 @@ func TestTableToolbarAndDensity(t *testing.T) {
 	// 两个 tester 各自当场结线：巡检报告存在全局切片里、按下标窗口取，先前那个的
 	// 窗口会把后一个的记录也圈进来，混在一起报不清白。
 	quiet(t, tt)
-	own := ui.NewTester(func() {
+	own := uitest.Open(t, func() {
 		TableToolbar("x", &query, &d, TableToolbarOptions{Densities: [3]string{"Dicht", "Normal", "Weit"}})
 	}, 900, 200)
 	if !own.HasText("Dicht") || own.HasText("Compact") {

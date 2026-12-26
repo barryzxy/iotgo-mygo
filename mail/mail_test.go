@@ -6,13 +6,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestInbox(t *testing.T) {
 	selected := ""
-	tt := ui.NewTester(padded(func() { Inbox([]Mail{testMail()}, &selected, InboxOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Inbox([]Mail{testMail()}, &selected, InboxOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Release")
@@ -24,7 +25,7 @@ func TestInbox(t *testing.T) {
 
 func TestMailRowSwipe(t *testing.T) {
 	archived := false
-	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { MailRow(testMail(), &archived) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
 	before := baseline()
@@ -40,7 +41,7 @@ func TestMailRowSwipe(t *testing.T) {
 
 func TestMailRowSwipeWide(t *testing.T) {
 	archived := false
-	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 900, 700)
+	tt := uitest.Open(t, padded(func() { MailRow(testMail(), &archived) }), 900, 700)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
 	tt.Press(ui.Point{X: r.X + 5, Y: r.Y + 5}, 0)
@@ -55,7 +56,7 @@ func TestMailRowSwipeWide(t *testing.T) {
 func TestComposeWindow(t *testing.T) {
 	value := Compose{To: "ana@example.com", Subject: "Release", Body: "Ready"}
 	sent := false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		_, send := ComposeWindow(&value, ComposeWindowOptions{})
 		// The window is made once, so its own change event is what reports.
 		send.OnChange(func() { sent = true })
@@ -72,7 +73,7 @@ func TestComposeWindow(t *testing.T) {
 func TestComposeWindowValidation(t *testing.T) {
 	value := Compose{To: "bad", Subject: "Release", Body: "Ready"}
 	sent := false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		_, send := ComposeWindow(&value, ComposeWindowOptions{})
 		send.OnChange(func() { sent = true })
 	}), 500, 400)
@@ -90,7 +91,7 @@ func TestComposeWindowValidation(t *testing.T) {
 func TestComposeWindowFollowsHost(t *testing.T) {
 	var value Compose
 	sent := false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		_, send := ComposeWindow(&value, ComposeWindowOptions{})
 		send.OnChange(func() { sent = true })
 	}), 500, 400)
@@ -111,7 +112,7 @@ func TestComposeWindowFollowsHost(t *testing.T) {
 func TestRecipients(t *testing.T) {
 	to := []string{"ana@example.com", "ben@example.com"}
 	cc, bcc := []string{}, []string{}
-	tt := ui.NewTester(padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 250)
+	tt := uitest.Open(t, padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "ana@example.com")
@@ -124,7 +125,7 @@ func TestRecipients(t *testing.T) {
 func TestFolders(t *testing.T) {
 	selected := "inbox"
 	folders := []Folder{{ID: "inbox", Name: "Inbox", Count: 2}, {ID: "sent", Name: "Sent"}}
-	tt := ui.NewTester(padded(func() { Folders(folders, &selected) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Folders(folders, &selected) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Sent")
@@ -137,7 +138,7 @@ func TestFolders(t *testing.T) {
 func TestMailLabels(t *testing.T) {
 	selected := map[string]bool{}
 	labels := []MailLabel{{ID: "work", Name: "Work", Color: s.Hex("#e5484d")}}
-	tt := ui.NewTester(padded(func() { MailLabels(labels, &selected) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { MailLabels(labels, &selected) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Work")
@@ -150,7 +151,7 @@ func TestMailLabels(t *testing.T) {
 func TestMailThread(t *testing.T) {
 	open := map[string]bool{"m2": true}
 	messages := []ThreadMessage{{ID: "m1", Sender: "Ana", Body: "First", Time: "09:00"}, {ID: "m2", Sender: "Ben", Body: "Last", Time: "10:00"}}
-	tt := ui.NewTester(padded(func() { MailThread(messages, &open) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { MailThread(messages, &open) }), 500, 300)
 	settles(t, tt)
 	if tt.HasText("First") || !tt.HasText("Last") {
 		t.Errorf("initial texts %q", tt.Texts())
@@ -167,7 +168,7 @@ func TestMailThread(t *testing.T) {
 func TestMailThreadFollowsHost(t *testing.T) {
 	open := map[string]bool{"m2": true}
 	messages := []ThreadMessage{{ID: "m1", Sender: "Ana", Body: "First", Time: "09:00"}, {ID: "m2", Sender: "Ben", Body: "Last", Time: "10:00"}}
-	tt := ui.NewTester(padded(func() { MailThread(messages, &open) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { MailThread(messages, &open) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Last") || tt.HasText("First") {
 		t.Fatalf("起手展开 %v texts %q", open, tt.Texts())
@@ -181,7 +182,7 @@ func TestMailThreadFollowsHost(t *testing.T) {
 }
 
 func TestMailAttachments(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		MailAttachments([]Attachment{{Name: "notes.pdf", Size: 2048}}, MailAttachmentsOptions{})
 	}), 500, 180)
 	settles(t, tt)
@@ -192,7 +193,7 @@ func TestMailAttachments(t *testing.T) {
 
 func TestSnooze(t *testing.T) {
 	var at, start time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
 			// The card is made once, so the time it was made at is kept for
@@ -214,7 +215,7 @@ func TestSnooze(t *testing.T) {
 
 func TestSendLater(t *testing.T) {
 	var at, start time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
 			start = c.Now()
@@ -234,7 +235,7 @@ func TestSendLater(t *testing.T) {
 func TestNotification(t *testing.T) {
 	opened := false
 	notice := Notice{ID: "n1", Text: "New reply", Time: "now"}
-	tt := ui.NewTester(padded(func() { Notification(notice, &opened) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Notification(notice, &opened) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "New reply")
@@ -250,7 +251,7 @@ func TestNotificationDotFollowsHost(t *testing.T) {
 	th := ui.LightTheme()
 	opened := false
 	notice := Notice{ID: "n1", Text: "New reply", Time: "now"}
-	tt := ui.NewTester(padded(func() { Notification(notice, &opened) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Notification(notice, &opened) }), 500, 180)
 	settles(t, tt)
 	r, ok := tt.Find("New reply")
 	if !ok {
@@ -286,7 +287,7 @@ func TestNotificationDotFollowsHost(t *testing.T) {
 
 func TestNotificationSettings(t *testing.T) {
 	settings := []NotificationSetting{{Event: "Replies", Email: true}}
-	tt := ui.NewTester(padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Replies Push")
@@ -299,7 +300,7 @@ func TestNotificationSettings(t *testing.T) {
 // 宿主换掉整片设置表、或就地改一格，那颗开关得亮回来：行只装配一次，靠的是镜像。
 func TestNotificationSettingsFollowsHost(t *testing.T) {
 	settings := []NotificationSetting{{Event: "Replies", Email: true}}
-	tt := ui.NewTester(padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.Checked("Replies Email") || tt.Checked("Replies Push") {
 		t.Fatalf("起手勾选 %+v checked=%v/%v", settings[0], tt.Checked("Replies Email"), tt.Checked("Replies Push"))
@@ -319,7 +320,7 @@ func TestNotificationSettingsFollowsHost(t *testing.T) {
 
 func TestSignature(t *testing.T) {
 	text := "Ana"
-	tt := ui.NewTester(padded(func() { Signature(&text, SignatureOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Signature(&text, SignatureOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	if err := tt.Click("Signature"); err != nil {
@@ -335,7 +336,7 @@ func TestSignature(t *testing.T) {
 
 func TestOutOfOffice(t *testing.T) {
 	var value AutoReply
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if value.Start.IsZero() {
 			value = AutoReply{Start: c.Now(), End: c.Now().AddDate(0, 0, 1), Message: "Away"}
@@ -354,7 +355,7 @@ func TestOutOfOffice(t *testing.T) {
 // 宿主在外面改自动回复的开关与日期，视图得跟着换：桥原先只赶得上装配那一帧。
 func TestOutOfOfficeFollowsHost(t *testing.T) {
 	var value AutoReply
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if value.Start.IsZero() {
 			value = AutoReply{Enabled: true, Start: c.Now(), End: c.Now().AddDate(0, 0, 1), Message: "Away"}

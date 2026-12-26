@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestEpic(t *testing.T) {
 	children := []Task{{ID: "a", Title: "A", Done: true}, {ID: "b", Title: "B"}}
-	tt := ui.NewTester(padded(func() { Epic("Epic", children, EpicOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Epic("Epic", children, EpicOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("1 of 2 done") {
 		t.Errorf("texts %q", tt.Texts())
@@ -19,7 +20,7 @@ func TestEpic(t *testing.T) {
 
 func TestDependencies(t *testing.T) {
 	opened := ""
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Dependencies([]Link{{Key: "ATL-1", Title: "Auth"}}, []Link{{Key: "ATL-2", Title: "Billing"}}, &opened, DependenciesOptions{})
 	}), 500, 220)
 	settles(t, tt)
@@ -33,7 +34,7 @@ func TestDependencies(t *testing.T) {
 
 func TestWatchers(t *testing.T) {
 	watching := false
-	tt := ui.NewTester(padded(func() { Watchers([]string{"Ana"}, &watching, WatchersOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Watchers([]string{"Ana"}, &watching, WatchersOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Watch")
@@ -51,7 +52,7 @@ func TestWatchers(t *testing.T) {
 
 func TestWorkload(t *testing.T) {
 	people := []WorkloadPerson{{Name: "Ana", Load: 0.8}}
-	tt := ui.NewTester(padded(func() { Workload(people, WorkloadOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Workload(people, WorkloadOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Ana") || !tt.HasText("80%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -59,7 +60,7 @@ func TestWorkload(t *testing.T) {
 }
 
 func TestProjectCard(t *testing.T) {
-	tt := ui.NewTester(padded(func() { ProjectCard("iotgo-mygo", []string{"Ana"}, 0.5, ProjectCardOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { ProjectCard("iotgo-mygo", []string{"Ana"}, 0.5, ProjectCardOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("iotgo-mygo") || !tt.HasText("1 member") {
 		t.Errorf("texts %q", tt.Texts())
@@ -68,7 +69,7 @@ func TestProjectCard(t *testing.T) {
 
 func TestProjectHeader(t *testing.T) {
 	tab := "Tasks"
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ProjectHeader("iotgo-mygo", &tab, []string{"Tasks", "Docs"}, ProjectHeaderOptions{})
 	}), 500, 220)
 	settles(t, tt)
@@ -96,7 +97,7 @@ func TestProjectHeader(t *testing.T) {
 
 func TestChecklist(t *testing.T) {
 	items := []ChecklistItem{{ID: "a", Title: "One"}}
-	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Toggle One")
@@ -109,7 +110,7 @@ func TestChecklist(t *testing.T) {
 
 func TestRetro(t *testing.T) {
 	columns := []RetroColumn{{Title: "Went well"}}
-	tt := ui.NewTester(padded(func() { Retro(&columns, RetroOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { Retro(&columns, RetroOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add card")
@@ -121,7 +122,7 @@ func TestRetro(t *testing.T) {
 
 func TestVote(t *testing.T) {
 	votes := []int{0}
-	tt := ui.NewTester(padded(func() { Vote([]string{"Idea"}, &votes, VoteOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Vote([]string{"Idea"}, &votes, VoteOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Vote for Idea")
@@ -133,7 +134,7 @@ func TestVote(t *testing.T) {
 
 func TestStandUp(t *testing.T) {
 	people := []StandUpPerson{{Name: "Ana", Yesterday: "Review", Today: "Build", Blockers: "None"}}
-	tt := ui.NewTester(padded(func() { StandUp(people, StandUpOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { StandUp(people, StandUpOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Ana") || !tt.HasText("Build") {
 		t.Errorf("texts %q", tt.Texts())
@@ -141,7 +142,7 @@ func TestStandUp(t *testing.T) {
 }
 
 func TestDocCard(t *testing.T) {
-	tt := ui.NewTester(padded(func() { DocCard("Spec", "2m ago", DocCardOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { DocCard("Spec", "2m ago", DocCardOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Spec") || !tt.HasText("Edited 2m ago") {
 		t.Errorf("texts %q", tt.Texts())
@@ -150,7 +151,7 @@ func TestDocCard(t *testing.T) {
 
 func TestWhiteboard(t *testing.T) {
 	notes := []StickyNote{{ID: "n1", Text: "Idea", X: 0.1, Y: 0.1}}
-	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
+	tt := uitest.Open(t, padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	r, _ := tt.Find("Idea")
 	before := baseline()
@@ -168,7 +169,7 @@ func TestWhiteboard(t *testing.T) {
 
 func TestMindMap(t *testing.T) {
 	added := -1
-	tt := ui.NewTester(padded(func() { MindMap("Center", []string{"Branch"}, &added, MindMapOptions{}) }), 500, 450)
+	tt := uitest.Open(t, padded(func() { MindMap("Center", []string{"Branch"}, &added, MindMapOptions{}) }), 500, 450)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add branch")
@@ -180,7 +181,7 @@ func TestMindMap(t *testing.T) {
 
 func TestOKR(t *testing.T) {
 	results := []KeyResult{{Title: "Grow", Current: 50, Target: 100}}
-	tt := ui.NewTester(padded(func() { OKR("Objective", results, OKROptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { OKR("Objective", results, OKROptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Objective") || !tt.HasText("50/100") {
 		t.Errorf("texts %q", tt.Texts())
@@ -189,7 +190,7 @@ func TestOKR(t *testing.T) {
 
 func TestRisks(t *testing.T) {
 	risks := []Risk{{Title: "Delay", Likelihood: 2, Impact: 3}}
-	tt := ui.NewTester(padded(func() { Risks(risks, RisksOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Risks(risks, RisksOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Delay") {
 		t.Errorf("texts %q", tt.Texts())
@@ -198,7 +199,7 @@ func TestRisks(t *testing.T) {
 
 func TestChanges(t *testing.T) {
 	entries := []Change{{Text: "Updated", Time: "10:00"}}
-	tt := ui.NewTester(padded(func() { Changes(entries, ChangesOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Changes(entries, ChangesOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Updated") || !tt.HasText("10:00") {
 		t.Errorf("texts %q", tt.Texts())
@@ -207,7 +208,7 @@ func TestChanges(t *testing.T) {
 
 func TestRelease(t *testing.T) {
 	shipped := false
-	tt := ui.NewTester(padded(func() { Release("v1.0", []ReleaseItem{{Text: "Feature"}}, &shipped, ReleaseOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Release("v1.0", []ReleaseItem{{Text: "Feature"}}, &shipped, ReleaseOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Ship")
@@ -225,7 +226,7 @@ func TestRelease(t *testing.T) {
 
 func TestTeamLoad(t *testing.T) {
 	weeks := []TeamWeek{{Person: "Ana", Loads: []float64{0.5, 0.6, 0.7, 0.8}}}
-	tt := ui.NewTester(padded(func() { TeamLoad(weeks, TeamLoadOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { TeamLoad(weeks, TeamLoadOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Ana") || !tt.HasText("80%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -235,7 +236,7 @@ func TestTeamLoad(t *testing.T) {
 func TestTemplates(t *testing.T) {
 	selected := -1
 	templates := []Template{{Title: "Kanban", Description: "Board"}}
-	tt := ui.NewTester(padded(func() { Templates(templates, &selected) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Templates(templates, &selected) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Kanban")
@@ -248,7 +249,7 @@ func TestTemplates(t *testing.T) {
 func TestQuickAdd(t *testing.T) {
 	title, created := "tomorrow", false
 	var due time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		QuickAdd(&title, &due, &created, QuickAddOptions{})
 	}), 500, 180)
 	settles(t, tt)

@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestScrollBothTracksBothAxes(t *testing.T) {
 	st := ui.NewScrollState()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollBoth(ScrollBothOptions{State: st}, func() {
 			ui.Box().Style(s.Width(900), s.Height(700))
 		}).Style(s.Width(200), s.Height(160))

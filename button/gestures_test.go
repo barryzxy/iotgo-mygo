@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestRippleButton(t *testing.T) {
-	tt := ui.NewTester(func() { RippleButton("Ripple") }, 300, 200)
+	tt := uitest.Open(t, func() { RippleButton("Ripple") }, 300, 200)
 	before := baseline()
 	if err := tt.Click("Ripple"); err != nil {
 		t.Fatal(err)
@@ -23,7 +24,7 @@ func TestRippleButton(t *testing.T) {
 }
 
 func TestRippleButtonPressOrigin(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(50)).Children(func() { RippleButton("Ripple") })
 	}, 300, 200)
 	r := find(t, tt, "Ripple")
@@ -47,7 +48,7 @@ func TestRippleButtonPressOrigin(t *testing.T) {
 }
 
 func TestMagneticButton(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(50)).Children(func() { MagneticButton("Magnetic") })
 	}, 300, 200)
 	before := find(t, tt, "Magnetic")
@@ -73,7 +74,7 @@ func TestMagneticButton(t *testing.T) {
 }
 
 func TestShimmerButton(t *testing.T) {
-	tt := ui.NewTester(func() { ShimmerButton("Shimmer") }, 300, 200)
+	tt := uitest.Open(t, func() { ShimmerButton("Shimmer") }, 300, 200)
 	if !tt.FrameRequested() {
 		t.Error("shimmer did not loop")
 	}
@@ -92,7 +93,7 @@ func TestShimmerButton(t *testing.T) {
 }
 
 func TestPulseButton(t *testing.T) {
-	tt := ui.NewTester(func() { PulseButton("Pulse") }, 300, 200)
+	tt := uitest.Open(t, func() { PulseButton("Pulse") }, 300, 200)
 	if !tt.FrameRequested() {
 		t.Error("pulse did not loop")
 	}
@@ -108,7 +109,7 @@ func TestPulseButton(t *testing.T) {
 }
 
 func TestArrowButton(t *testing.T) {
-	tt := ui.NewTester(func() { ArrowButton("Continue") }, 300, 200)
+	tt := uitest.Open(t, func() { ArrowButton("Continue") }, 300, 200)
 	r := find(t, tt, "Continue")
 	moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "ArrowButton hover")

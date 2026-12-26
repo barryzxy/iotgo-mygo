@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func screenOf(flow FlowKind) *Doc {
 // TestStillScreenAsksNoFrames 验无动效画面除首绘外不再要帧。
 func TestStillScreenAsksNoFrames(t *testing.T) {
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: screenOf(FlowNone), View: &view})
 	}, 400, 200)
 	// 前几帧用于适配与首绘；之后静止画面不再索要帧。
@@ -46,7 +47,7 @@ func TestStillScreenAsksNoFrames(t *testing.T) {
 func TestFlowingScreenAsksFrames(t *testing.T) {
 	for _, flow := range []FlowKind{FlowForward, FlowPulse, FlowGlow} {
 		var view View
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			Diagram(DiagramProps{
 				Doc:    screenOf(flow),
 				View:   &view,

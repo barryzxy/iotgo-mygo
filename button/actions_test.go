@@ -7,12 +7,13 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestLikeButton(t *testing.T) {
 	liked, likes := false, 4
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		LikeButton(&liked, &likes, LikeButtonOptions{})
 	}, 300, 200)
 	pops := baseline()
@@ -34,7 +35,7 @@ func TestLikeButton(t *testing.T) {
 
 func TestStarButton(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		StarButton(&on, StarButtonOptions{})
 	}, 300, 200)
 	taps := baseline()
@@ -51,7 +52,7 @@ func TestStarButton(t *testing.T) {
 
 func TestFollowButton(t *testing.T) {
 	following := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		FollowButton(&following, FollowButtonOptions{})
 	}, 300, 200)
 	tt.Frame()
@@ -81,7 +82,7 @@ func TestFollowButton(t *testing.T) {
 // 而不是停在装配那一轮取到的 Follow。
 func TestFollowButtonFollowsHost(t *testing.T) {
 	following := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		FollowButton(&following, FollowButtonOptions{})
 	}, 300, 200)
 	hostTick(tt)
@@ -98,7 +99,7 @@ func TestFollowButtonFollowsHost(t *testing.T) {
 
 func TestCounterButton(t *testing.T) {
 	n := 2
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		CounterButton("Notifications", &n)
 	}, 300, 200)
 	ticks := baseline()
@@ -115,7 +116,7 @@ func TestCounterButton(t *testing.T) {
 // 计数原先只在装配时取一次：连点要更新数字，宿主外写也要跟随，且 OnChange 只报用户点击。
 func TestCounterButtonFollowsCount(t *testing.T) {
 	n, changed, seen := 2, 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		CounterButton("Notifications", &n).OnChange(func() {
 			changed++
 			seen = n
@@ -140,7 +141,7 @@ func TestCounterButtonFollowsCount(t *testing.T) {
 
 func TestUndoButton(t *testing.T) {
 	t.Run("commit", func(t *testing.T) {
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond})
 		}, 300, 200)
 		closes := baseline()
@@ -157,7 +158,7 @@ func TestUndoButton(t *testing.T) {
 	})
 	t.Run("undo", func(t *testing.T) {
 		clicks := 0
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			b := UndoButton("Undo", UndoButtonOptions{Duration: 3 * time.Second})
 			kit.Click(b, sound.Close, func() {
 				clicks++
@@ -175,7 +176,7 @@ func TestUndoButton(t *testing.T) {
 }
 
 func TestUndoButtonReducedMotion(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond})
 	}, 300, 200)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
@@ -200,7 +201,7 @@ func TestUndoButtonReducedMotion(t *testing.T) {
 func TestSpeedDial(t *testing.T) {
 	open, selected := false, -1
 	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}, {Label: "Share", Icon: "share-2"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SpeedDial(&open, actions, &selected, SpeedDialOptions{})
 	}, 300, 300)
 	opens, closes, taps := baseline(), baseline(), baseline()
@@ -233,7 +234,7 @@ func TestSpeedDial(t *testing.T) {
 func TestSpeedDialFollowsHost(t *testing.T) {
 	open, selected := false, -1
 	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}, {Label: "Share", Icon: "share-2"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SpeedDial(&open, actions, &selected, SpeedDialOptions{})
 	}, 300, 300)
 	hostTick(tt)
@@ -251,7 +252,7 @@ func TestSpeedDialFollowsHost(t *testing.T) {
 func TestSpeedDialKeepsFocus(t *testing.T) {
 	open, selected := false, -1
 	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SpeedDial(&open, actions, &selected, SpeedDialOptions{})
 	}, 300, 300)
 	tt.Key(0, ui.KeyTab)
@@ -268,7 +269,7 @@ func TestSpeedDialKeepsFocus(t *testing.T) {
 
 func TestSplitButton(t *testing.T) {
 	selected, mainClicks := -1, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		_, main := SplitButton("Publish", []string{"Draft", "Schedule"}, &selected)
 		kit.Click(main, sound.Tap, func() {
 			mainClicks++

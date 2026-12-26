@@ -5,13 +5,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 // 带便签的头行里菜单仍在原处：点刷新照样重做正文。
 func TestWidgetFrameMenuSurvivesNote(t *testing.T) {
 	runs := 0
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		WidgetFrame("Signups", WidgetFrameOptions{Note: "Updated 2m ago"}, func() {
 			runs++
 			ui.Text("1,246")
@@ -39,7 +40,7 @@ func TestMRRNetIsExact(t *testing.T) {
 		{1 << 53, 1, 1 << 53, "Net new +USD 1.00"},
 		{1e308, 1e308, 1e308, "Net new +USD"},
 	} {
-		tt := ui.NewTester(padded(func() { MRR(1000, tc.new, tc.expansion, tc.churn, "USD", MRROptions{}) }), 500, 400)
+		tt := uitest.Open(t, padded(func() { MRR(1000, tc.new, tc.expansion, tc.churn, "USD", MRROptions{}) }), 500, 400)
 		settles(t, tt)
 		found := false
 		for _, s := range tt.Texts() {

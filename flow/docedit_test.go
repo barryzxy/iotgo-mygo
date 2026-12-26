@@ -3,7 +3,7 @@ package flow
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 // boardDoc 返回完整合法画面，含可改标题的节点与可被测试去掉远端的连线。
@@ -109,7 +109,7 @@ func TestDiagramHistoryControlsRollTheScreen(t *testing.T) {
 	doc.NodeByID("amp").Title = "Renamed"
 	doc.Commit()
 	told := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     doc,
 			Options: ViewOptions{EnableHistory: true},
@@ -143,7 +143,7 @@ func TestDiagramWallScreenOffersNoUndo(t *testing.T) {
 	doc.ResetHistory(8)
 	doc.NodeByID("amp").Title = "Renamed"
 	doc.Commit()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, Options: ViewOptions{EnableZoom: true, ShowFitButton: true}})
 	}, 400, 200)
 	tt.Frame()

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +14,7 @@ import (
 func TestStackGapsAndResizes(t *testing.T) {
 	more := ui.NewSignal(false)
 	var gap float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		gap = ui.Untrack(c.Theme).Space(4)
 		Stack(4, func() {
@@ -35,7 +36,7 @@ func TestStackGapsAndResizes(t *testing.T) {
 
 func TestInlineWraps(t *testing.T) {
 	var gap float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		gap = ui.Untrack(c.Theme).Space(2)
 		Inline(2, func() {
@@ -55,7 +56,7 @@ func TestInlineWraps(t *testing.T) {
 }
 
 func TestLayersOverlapAndFade(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Layers([]func(){func() { ui.Text("Back") }, func() { ui.Text("Front") }})
 	}, 300, 200)
 	settles(t, tt, "Layers fade")
@@ -67,7 +68,7 @@ func TestLayersOverlapAndFade(t *testing.T) {
 }
 
 func TestCentered(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Centered(func() { ui.Text("Mid") })
 	}, 300, 200)
 	settles(t, tt, "Centered scale")
@@ -81,7 +82,7 @@ func TestCentered(t *testing.T) {
 func TestContainerWidth(t *testing.T) {
 	var pad, rem float32
 	maxW := ui.NewSignal(float32(400))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		// 从档位取，不写死数字：Container 的横向留白就是 InsetSection 那一档。
 		c := ui.Current()
 		pad, rem = theme.InsetSection.Pad(), ui.Untrack(c.Theme).Rem(64)
@@ -118,7 +119,7 @@ func inked(tt *ui.Tester, x int, y0, y1 float32) bool {
 // 每半秒推一格 rev，进场挂在装配上就是每半秒从左刷到右。
 func TestSectionDividerIsStatic(t *testing.T) {
 	rev := ui.NewSignal(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(rev.Get, func(int) {
 			Section("Title", func() { ui.Text("Body") })
 		})
@@ -148,7 +149,7 @@ func TestSectionDividerIsStatic(t *testing.T) {
 
 func TestSurfaces(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Gap(10)).Children(func() {
@@ -178,7 +179,7 @@ func TestSurfaces(t *testing.T) {
 }
 
 func TestCardLifts(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			Card(func() { ui.Box().Style(style.Width(100), style.Height(60)) })
 		})
@@ -190,7 +191,7 @@ func TestCardLifts(t *testing.T) {
 
 func TestFrameClips(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Padding(20)).Children(func() {
@@ -208,7 +209,7 @@ func TestFrameClips(t *testing.T) {
 
 func TestAspectBox(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(style.Width(300)).Children(func() {
@@ -225,7 +226,7 @@ func TestAspectBox(t *testing.T) {
 }
 
 func TestAppFrame(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		AppFrame(func() { ui.Text("Top") }, func() { ui.Text("Body") }, func() { ui.Text("Status") })
 	}, 400, 300)
 	top, body, st := find(t, tt, "Top"), find(t, tt, "Body"), find(t, tt, "Status")
@@ -242,7 +243,7 @@ func TestAppFrame(t *testing.T) {
 
 func TestHolyGrail(t *testing.T) {
 	aside := ui.NewSignal(true)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(aside.Get, func(on bool) {
 			s := HolyGrailSlots{
 				Header: func() { ui.Text("Head") }, Nav: func() { ui.Text("Nav") },

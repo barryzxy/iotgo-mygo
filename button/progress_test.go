@@ -6,13 +6,14 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestDownloadButton(t *testing.T) {
 	progress := ui.NewSignal(0.0)
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		kit.Click(DownloadButton("Download", progress), sound.Tap, func() {
 			clicks++
 		})
@@ -42,7 +43,7 @@ func TestDownloadButton(t *testing.T) {
 func TestUploadButton(t *testing.T) {
 	path := ""
 	progress := ui.NewSignal(0.0)
-	tt := ui.NewTester(func() { UploadButton("Upload", &path, progress) }, 300, 200)
+	tt := uitest.Open(t, func() { UploadButton("Upload", &path, progress) }, 300, 200)
 	before := baseline()
 	progress.Set(1)
 	tt.Frame()
@@ -56,7 +57,7 @@ func TestUploadButton(t *testing.T) {
 
 func TestSubmitButton(t *testing.T) {
 	state := ui.NewSignal(int(SubmitIdle))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SubmitButton("Submit", func() SubmitState { return SubmitState(state.Get()) })
 	}, 300, 200)
 	before := baseline()

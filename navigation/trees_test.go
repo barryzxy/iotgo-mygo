@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,7 @@ func TestNavTreeAndFileNav(t *testing.T) {
 		"FileNav": func(s *string, o map[string]bool) ui.Element { return FileNav("Docs", site, s, o) },
 	} {
 		chosen, open := "", map[string]bool{}
-		tt := ui.NewTester(func() { build(&chosen, open) }, 400, 400)
+		tt := uitest.Open(t, func() { build(&chosen, open) }, 400, 400)
 		if tt.HasText("Install") {
 			t.Fatalf("%s: closed folder shows children", name)
 		}
@@ -60,7 +61,7 @@ func TestNavTreeAndFileNav(t *testing.T) {
 func TestAccordionNav(t *testing.T) {
 	gs := []LinkGroup{{"Account", []string{"Profile", "Security"}}, {"Billing", []string{"Plans", "Invoices"}}}
 	picked, opened := [2]int{-1, -1}, 0
-	tt := ui.NewTester(func() { AccordionNav("Settings", gs, &picked, &opened) }, 400, 400)
+	tt := uitest.Open(t, func() { AccordionNav("Settings", gs, &picked, &opened) }, 400, 400)
 	if !tt.HasText("Profile") || tt.HasText("Plans") {
 		t.Fatalf("first group should open: %q", tt.Texts())
 	}
@@ -81,7 +82,7 @@ func TestDrilldown(t *testing.T) {
 	menu := []Node{{"Settings", []Node{{"Privacy", nil}, {"Sound", nil}}}, {"Help", nil}}
 	chosen := ""
 	var trail []string
-	tt := ui.NewTester(func() { Drilldown("Menu", menu, &chosen, &trail, DrilldownOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { Drilldown("Menu", menu, &chosen, &trail, DrilldownOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "Settings")
 	if !tt.Animating() || len(trail) != 1 {

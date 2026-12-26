@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,7 @@ import (
 // 一块，而调用点看不出少了什么。这里锁住竖排间距等于 theme.BlockGap。
 func TestBlockStackLeavesGap(t *testing.T) {
 	var want float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		want = theme.BlockGap()
 		BlockStack(func() {
 			ui.Text("Alpha")

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -57,7 +58,7 @@ func quietView(t *testing.T, tt *ui.Tester) {
 // 是因为逐条测试手写 quiet 很容易漏，一漏那扇窗就没人看了。
 func newView(t *testing.T, view func(), w, h float32) *ui.Tester {
 	t.Helper()
-	tt := ui.NewTester(view, w, h)
+	tt := uitest.Open(t, view, w, h)
 	t.Cleanup(func() { quietView(t, tt) })
 	return tt
 }

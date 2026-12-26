@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func drag(tt *ui.Tester, from, to ui.Rect) {
 
 func TestBoardDropsBeforeACard(t *testing.T) {
 	lanes := []Lane{{Title: "To do", Cards: []Task{{ID: "a", Title: "Alpha"}}}, {Title: "Doing", Cards: []Task{{ID: "b", Title: "Beta"}}}}
-	tt := ui.NewTester(padded(func() { Board(&lanes, BoardOptions{}) }), 700, 500)
+	tt := uitest.Open(t, padded(func() { Board(&lanes, BoardOptions{}) }), 700, 500)
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")
@@ -67,7 +68,7 @@ func TestBoardChecks(t *testing.T) {
 	lanes = []Lane{{Title: "To do"}, {Title: "To do"}}
 	panics(t, `repeated "To do"`, func() { Board(&lanes, BoardOptions{}) })
 	lanes = []Lane{{Title: "To do", Cards: []Task{{ID: "new-1", Title: "Taken"}}}}
-	tt := ui.NewTester(padded(func() { Board(&lanes, BoardOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Board(&lanes, BoardOptions{}) }), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Add card")
 	if got := lanes[0].Cards[1].ID; got == "new-1" {
@@ -78,7 +79,7 @@ func TestBoardChecks(t *testing.T) {
 func TestPickersKeepIdentityAcrossReorder(t *testing.T) {
 	people := []string{"Maya Chen", "Kai Moreno"}
 	selected := -1
-	tt := ui.NewTester(padded(func() { Assignee(people, &selected, AssigneeOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Assignee(people, &selected, AssigneeOptions{}) }), 500, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Maya Chen", func() { people[0], people[1] = people[1], people[0] })
 	// 1.0 的行不随宿主换序而挪：按下去的是 Maya 那一行，松手仍算 Maya，
@@ -87,14 +88,14 @@ func TestPickersKeepIdentityAcrossReorder(t *testing.T) {
 		t.Errorf("Assignee picked %d after a reorder", selected)
 	}
 	labels, on := []string{"Mobile", "Backend"}, []bool{false, false}
-	tt = ui.NewTester(padded(func() { Labels(labels, &on) }), 500, 200)
+	tt = uitest.Open(t, padded(func() { Labels(labels, &on) }), 500, 200)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mobile", func() { labels[0], labels[1] = labels[1], labels[0] })
 	if !on[1] || on[0] {
 		t.Errorf("Labels toggled %v after a reorder, want the moved label", on)
 	}
 	items := []Subtask{{Title: "Cache"}, {Title: "Queue"}}
-	tt = ui.NewTester(padded(func() { Subtasks(&items, SubtasksOptions{}) }), 500, 300)
+	tt = uitest.Open(t, padded(func() { Subtasks(&items, SubtasksOptions{}) }), 500, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Cache", func() { items[0], items[1] = items[1], items[0] })
 	if !items[1].Done || items[0].Done {
@@ -126,7 +127,7 @@ func TestSprintHeaderStates(t *testing.T) {
 		{now, far, fmt.Sprintf("%d days left", (far.Unix()-today.Unix())/86400)},
 	}
 	for _, tc := range cases {
-		tt := ui.NewTester(padded(func() { SprintHeader("Sprint 14", tc.start, tc.end, SprintHeaderOptions{}) }), 500, 260)
+		tt := uitest.Open(t, padded(func() { SprintHeader("Sprint 14", tc.start, tc.end, SprintHeaderOptions{}) }), 500, 260)
 		tt.Frame()
 		if !tt.HasText(tc.want) {
 			t.Errorf("texts %q, want %q", tt.Texts(), tc.want)
@@ -138,13 +139,13 @@ func TestSprintHeaderStates(t *testing.T) {
 
 func TestChartTotals(t *testing.T) {
 	points := []BurndownPoint{{Day: "D1", Remaining: 10, Ideal: 10}, {Day: "D2", Remaining: 2.5, Ideal: 5}}
-	tt := ui.NewTester(padded(func() { Burndown(points, BurndownOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Burndown(points, BurndownOptions{}) }), 500, 400)
 	tt.Frame()
 	if !tt.HasText("2.5 pts left") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	sprints := []Sprint{{Name: "S1", Points: 30}, {Name: "S2", Points: 41}}
-	vel := ui.NewTester(padded(func() { Velocity(sprints, VelocityOptions{}) }), 500, 400)
+	vel := uitest.Open(t, padded(func() { Velocity(sprints, VelocityOptions{}) }), 500, 400)
 	vel.Frame()
 	if !vel.HasText("Avg 36 pts") {
 		t.Errorf("texts %q", vel.Texts())
@@ -156,7 +157,7 @@ func TestChartTotals(t *testing.T) {
 
 func TestTimelineKeepsIdentityAcrossReorder(t *testing.T) {
 	tasks := []TimelineTask{{Title: "Research", Start: 0, End: 0.2}, {Title: "Design", Start: 0.2, End: 0.4}}
-	tt := ui.NewTester(padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 300)
+	tt := uitest.Open(t, padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 300)
 	settles(t, tt)
 	r, _ := tt.Find("Research")
 	x, y := r.X+r.W+50, r.Y+r.H/2
@@ -177,17 +178,17 @@ func TestTimelineKeepsIdentityAcrossReorder(t *testing.T) {
 
 func TestRoadmapAndMilestone(t *testing.T) {
 	quarters := []Quarter{{Label: "Q3", Items: []string{"Trips"}}, {Label: "Q4", Items: []string{"Sync"}}}
-	tt := ui.NewTester(padded(func() { Roadmap(quarters, RoadmapOptions{Current: "Q4"}) }), 600, 300)
+	tt := uitest.Open(t, padded(func() { Roadmap(quarters, RoadmapOptions{Current: "Q4"}) }), 600, 300)
 	settles(t, tt)
 	if !tt.HasText("Now") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	tt = ui.NewTester(padded(func() { Milestone("Beta", "Nov 12", 0.999, MilestoneOptions{}) }), 500, 200)
+	tt = uitest.Open(t, padded(func() { Milestone("Beta", "Nov 12", 0.999, MilestoneOptions{}) }), 500, 200)
 	settles(t, tt)
 	if !tt.HasText("99%") || tt.HasText("Reached") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	tt = ui.NewTester(padded(func() { Milestone("Beta", "Nov 12", 1, MilestoneOptions{}) }), 500, 200)
+	tt = uitest.Open(t, padded(func() { Milestone("Beta", "Nov 12", 1, MilestoneOptions{}) }), 500, 200)
 	settles(t, tt)
 	if !tt.HasText("Reached") {
 		t.Errorf("texts %q", tt.Texts())
@@ -199,7 +200,7 @@ func TestIssueParts(t *testing.T) {
 	panics(t, `invalid issue "A-1"`, func() { IssueCard(bad, IssueCardOptions{}) })
 	action := IssueNone
 	issue := Issue{Key: "A-1", Title: "Crash", Type: "Bug", Priority: Urgent}
-	tt := ui.NewTester(padded(func() { IssueHeader(issue, Doing, &action, IssueHeaderOptions{}) }), 600, 300)
+	tt := uitest.Open(t, padded(func() { IssueHeader(issue, Doing, &action, IssueHeaderOptions{}) }), 600, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Edit")
@@ -211,7 +212,7 @@ func TestIssueParts(t *testing.T) {
 
 func TestCommentsEmptyAndEnter(t *testing.T) {
 	comments, draft := []Comment{}, ""
-	tt := ui.NewTester(padded(func() { Comments(&comments, &draft, CommentsOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Comments(&comments, &draft, CommentsOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("No comments yet") {
 		t.Errorf("texts %q", tt.Texts())
@@ -227,7 +228,7 @@ func TestCommentsEmptyAndEnter(t *testing.T) {
 
 func TestTimeTrackerShowsLiveTotal(t *testing.T) {
 	running, total := false, 2*time.Hour+14*time.Minute+9*time.Second
-	tt := ui.NewTester(padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Start")
 	tt.Advance(65 * time.Second)
@@ -236,7 +237,7 @@ func TestTimeTrackerShowsLiveTotal(t *testing.T) {
 	}
 	big := time.Duration(math.MaxInt64 - int64(time.Second))
 	running = true
-	over := ui.NewTester(padded(func() { TimeTracker(&running, &big, TimeTrackerOptions{}) }), 500, 200)
+	over := uitest.Open(t, padded(func() { TimeTracker(&running, &big, TimeTrackerOptions{}) }), 500, 200)
 	over.Advance(3 * time.Second)
 	if over.HasText("-") {
 		t.Errorf("clock wrapped: %q", over.Texts())
@@ -252,7 +253,7 @@ func TestBacklogChecks(t *testing.T) {
 	issues = []Issue{{Key: "A-1", Title: "One", Type: "Task"}, {Key: "A-1", Title: "Two", Type: "Task"}}
 	panics(t, `repeated "A-1"`, func() { Backlog(&issues, BacklogOptions{}) })
 	issues = []Issue{{Key: "A-1", Title: "One", Type: "Task", Points: 3}, {Key: "A-2", Title: "Two", Type: "Bug", Points: 5}}
-	tt := ui.NewTester(padded(func() { Backlog(&issues, BacklogOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Backlog(&issues, BacklogOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("2 issues · 8 pts") {
 		t.Errorf("texts %q", tt.Texts())

@@ -5,12 +5,13 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestPrimarySplitButtonMatchesSplitButton(t *testing.T) {
 	sel, clicks := 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		_, main := PrimarySplitButton("Save", []string{"Save As…", "Save All"}, &sel)
 		kit.Click(main, sound.Tap, func() {
 			clicks++

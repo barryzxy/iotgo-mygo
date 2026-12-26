@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -36,7 +37,7 @@ func TestShapePicks(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
+			tt := uitest.Open(t, func() { k.view(&at) }, 500, 500)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}

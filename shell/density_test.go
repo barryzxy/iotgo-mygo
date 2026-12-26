@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func TestFrameThemeRepaintsAssembledMetrics(t *testing.T) {
 			pad = append(pad, theme.InsetCard.Pad())
 		},
 	})
-	tt := ui.NewTester(f.view, 820, 600)
+	tt := uitest.Open(t, f.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	if built != 1 {

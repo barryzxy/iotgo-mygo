@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,7 +18,7 @@ func narrow(view func()) func() {
 
 func TestTimeTrackerCarriesFractions(t *testing.T) {
 	running, total := false, 1500*time.Millisecond
-	tt := ui.NewTester(padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Start")
 	tt.Advance(1500 * time.Millisecond)
@@ -28,7 +29,7 @@ func TestTimeTrackerCarriesFractions(t *testing.T) {
 
 func TestTimelineShrinkNeverGrows(t *testing.T) {
 	tasks := []TimelineTask{{Title: "Spike", Start: 0.1, End: 0.11}}
-	tt := ui.NewTester(padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 220)
+	tt := uitest.Open(t, padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Spike")
 	x, y := r.X+r.W+60, r.Y+r.H/2
@@ -44,7 +45,7 @@ func TestTimelineShrinkNeverGrows(t *testing.T) {
 func TestBoardNoOpDropReportsNothing(t *testing.T) {
 	lanes := []Lane{{Title: "To do", Cards: []Task{{ID: "a", Title: "Alpha"}, {ID: "b", Title: "Beta"}}}}
 	changes := 0
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Board(&lanes, BoardOptions{}).OnChange(func() { changes++ })
 	}), 500, 400)
 	settles(t, tt)
@@ -61,13 +62,13 @@ func TestBoardNoOpDropReportsNothing(t *testing.T) {
 func TestLongLabelsStayInside(t *testing.T) {
 	long := "Enterprise customer onboarding and account provisioning improvements"
 	task := Task{ID: "a", Title: "Provisioning", Labels: []string{long}}
-	tt := ui.NewTester(narrow(func() { TaskCard(task) }), 500, 300)
+	tt := uitest.Open(t, narrow(func() { TaskCard(task) }), 500, 300)
 	settles(t, tt)
 	if r, _ := tt.Find(long); r.X+r.W > 330 {
 		t.Errorf("TaskCard label ends at %v, past 330", r.X+r.W)
 	}
 	on := []bool{false}
-	tt = ui.NewTester(narrow(func() { Labels([]string{long}, &on) }), 500, 300)
+	tt = uitest.Open(t, narrow(func() { Labels([]string{long}, &on) }), 500, 300)
 	settles(t, tt)
 	if r, _ := tt.Find(long); r.X+r.W > 330 {
 		t.Errorf("Labels pill ends at %v, past 330", r.X+r.W)
@@ -79,7 +80,7 @@ func TestBurndownAxisFits(t *testing.T) {
 	for i := range 14 {
 		points = append(points, BurndownPoint{Day: fmt.Sprintf("Oct %02d", i+1), Remaining: float64(40 - 2*i), Ideal: float64(40 - 3*i)})
 	}
-	tt := ui.NewTester(narrow(func() { Burndown(points, BurndownOptions{}) }), 500, 500)
+	tt := uitest.Open(t, narrow(func() { Burndown(points, BurndownOptions{}) }), 500, 500)
 	settles(t, tt)
 	for _, p := range points {
 		if r, ok := tt.Find(p.Day); ok && r.W > 0 && (r.X < 10 || r.X+r.W > 330) {
@@ -96,7 +97,7 @@ func TestRoadmapMarksCurrentQuarter(t *testing.T) {
 	// Current 是装配期定的值：1.0 的视图不重跑，改它不会换来一段过渡，所以比
 	// 两次装配的着色，验当前那一列确实被单独染出来。
 	tint := func(current string) color.RGBA {
-		tt := ui.NewTester(padded(func() { Roadmap(quarters, RoadmapOptions{Current: current}) }), 600, 300)
+		tt := uitest.Open(t, padded(func() { Roadmap(quarters, RoadmapOptions{Current: current}) }), 600, 300)
 		settles(t, tt)
 		r, _ := tt.Find("Q4")
 		return tt.Image().RGBAAt(int(r.X)-4, int(r.Y+r.H/2))
@@ -112,7 +113,7 @@ func TestBoardLongLabelStaysInCard(t *testing.T) {
 		{Title: "To do", Cards: []Task{{ID: "a", Title: "Provisioning", Labels: []string{long}}}},
 		{Title: "Doing"}, {Title: "Done"},
 	}
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ui.Column().Style(s.Width(520)).Children(func() { Board(&lanes, BoardOptions{}) })
 	}), 700, 400)
 	settles(t, tt)
@@ -128,7 +129,7 @@ func TestBurndownLongLabelsStayApart(t *testing.T) {
 	for i := range 14 {
 		points = append(points, BurndownPoint{Day: fmt.Sprintf("Wednesday, Oct %02d", i+1), Remaining: float64(40 - 2*i), Ideal: float64(40 - 3*i)})
 	}
-	tt := ui.NewTester(narrow(func() { Burndown(points, BurndownOptions{}) }), 500, 500)
+	tt := uitest.Open(t, narrow(func() { Burndown(points, BurndownOptions{}) }), 500, 500)
 	settles(t, tt)
 	end := 0.0
 	for _, p := range points {
@@ -155,7 +156,7 @@ func TestSprintHeaderCountsFromDayOne(t *testing.T) {
 		{today.AddDate(0, 0, -9), "Day 10 of 10"},
 	} {
 		end := tc.start.AddDate(0, 0, 10)
-		tt := ui.NewTester(padded(func() { SprintHeader("Sprint 14", tc.start, end, SprintHeaderOptions{}) }), 500, 260)
+		tt := uitest.Open(t, padded(func() { SprintHeader("Sprint 14", tc.start, end, SprintHeaderOptions{}) }), 500, 260)
 		tt.Frame()
 		if !tt.HasText(tc.want) {
 			t.Errorf("texts %q, want %q", tt.Texts(), tc.want)

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,7 @@ var fields, ops = []string{"Name", "Age"}, []string{"is", "contains"}
 // 一个信号都没有，选中色从装配那一眼起就没再动过——点了 Any，亮的还是 All。
 func TestQueryBuilderJoinPillFollows(t *testing.T) {
 	q := Query{Rules: []Rule{{"Name", "is", "Ada"}}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{})
 	}, 700, 500)
 	settles(t, tt, "query")
@@ -50,7 +51,7 @@ func TestFilterBuilder(t *testing.T) {
 	var rs []Rule
 	// A builder reports its edits through the row handlers it was given, so
 	// the test watches the rules themselves rather than a Changed() flag.
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		FilterBuilder("Filters", fields, ops, &rs, FilterBuilderOptions{})
 	}, 600, 400)
 	before := baseline()
@@ -82,7 +83,7 @@ func TestFilterBuilder(t *testing.T) {
 
 func TestQueryBuilder(t *testing.T) {
 	q := Query{Rules: []Rule{{"Name", "is", "Ada"}}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{})
 	}, 700, 500)
 	before := baseline()
@@ -110,7 +111,7 @@ func TestFacets(t *testing.T) {
 	facets := []Facet{{"Color", []FacetOption{{"Red", 12}, {"Blue", 3}}}, {"Size", []FacetOption{{"Red", 1}}}}
 	// A multiple choice is a set in 1.0: the facet list adds and deletes keys.
 	chosen := ui.NewSet[string]()
-	tt := ui.NewTester(func() { Facets("Filters", facets, chosen) }, 400, 400)
+	tt := uitest.Open(t, func() { Facets("Filters", facets, chosen) }, 400, 400)
 	if !tt.HasText("12") {
 		t.Fatalf("counts %q", tt.Texts())
 	}
@@ -131,7 +132,7 @@ func TestFacets(t *testing.T) {
 func TestResults(t *testing.T) {
 	results := []Result{{"Go tour", "Learn go fast"}, {"Rust book", "Ownership"}}
 	chosen := -1
-	tt := ui.NewTester(func() { Results("Search", "go", results, &chosen, ResultsOptions{}) }, 500, 400)
+	tt := uitest.Open(t, func() { Results("Search", "go", results, &chosen, ResultsOptions{}) }, 500, 400)
 	settles(t, tt, "results")
 	before := baseline()
 	click(t, tt, "Rust book")
@@ -139,7 +140,7 @@ func TestResults(t *testing.T) {
 		t.Errorf("chose %d", chosen)
 	}
 	cues(t, before, sound.Tap)
-	empty := ui.NewTester(func() { ch := -1; Results("Search", "zz", nil, &ch, ResultsOptions{}) }, 400, 200)
+	empty := uitest.Open(t, func() { ch := -1; Results("Search", "zz", nil, &ch, ResultsOptions{}) }, 400, 200)
 	if !empty.HasText("No results") {
 		t.Errorf("empty %q", empty.Texts())
 	}
@@ -149,7 +150,7 @@ func TestResults(t *testing.T) {
 
 func TestTableFooter(t *testing.T) {
 	page, size := 0, 10
-	tt := ui.NewTester(func() { TableFooter(42, &page, &size, TableFooterOptions{}) }, 600, 300)
+	tt := uitest.Open(t, func() { TableFooter(42, &page, &size, TableFooterOptions{}) }, 600, 300)
 	if !tt.HasText("1–10 of 42") {
 		t.Fatalf("range %q", tt.Texts())
 	}
@@ -180,7 +181,7 @@ func TestTableFooter(t *testing.T) {
 func TestBulkBar(t *testing.T) {
 	count, chosen, clears := 0, -1, 0
 	actions := []Action{{"Archive", "archive"}, {"Delete", "trash-2"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		BulkBar(&count, actions, &chosen, BulkBarOptions{Cleared: func() { clears++ }})
 	}, 600, 300)
 	if tt.HasText("Archive") {
@@ -205,7 +206,7 @@ func TestBulkBar(t *testing.T) {
 func TestRowActions(t *testing.T) {
 	chosen, open := -1, false
 	actions := []Action{{"Edit", "pencil"}, {"Delete", "trash-2"}}
-	tt := ui.NewTester(func() { RowActions("More actions", actions, &chosen, &open) }, 500, 400)
+	tt := uitest.Open(t, func() { RowActions("More actions", actions, &chosen, &open) }, 500, 400)
 	before := baseline()
 	click(t, tt, "More actions")
 	if !open || !tt.HasText("Delete") {

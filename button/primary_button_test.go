@@ -5,12 +5,12 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 func TestPrimaryButtonMatchesSolid(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		kit.Click(PrimaryButton("Save"), sound.Tap, func() {
 			clicks++
 		})

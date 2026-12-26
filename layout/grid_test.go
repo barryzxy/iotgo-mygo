@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -18,7 +19,7 @@ func blockH(label string, h func() float32) func() {
 }
 
 func TestMasonryFillsShortest(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Masonry(2, []func(){block("I0", 120), block("I1", 20), block("I2", 20), block("I3", 20)})
 	}, 400, 400)
 	tt.Advance(time2s)
@@ -31,7 +32,7 @@ func TestMasonryFillsShortest(t *testing.T) {
 }
 
 func TestAutoGridColumns(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		var items []func()
 		for i := range 4 {
 			items = append(items, block(fmt.Sprintf("G%d", i), 30))
@@ -53,7 +54,7 @@ func TestAutoGridColumns(t *testing.T) {
 }
 
 func TestBentoSpans(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Bento(3, []BentoTile{
 			{Cols: 2, Content: func() { ui.Text("Wide") }},
 			{Content: func() { ui.Text("One") }},
@@ -73,7 +74,7 @@ func TestBentoSpans(t *testing.T) {
 }
 
 func TestClusterAligns(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Cluster(s.End, []func(){func() { ui.Text("Tail") }})
 	}, 300, 100)
 	if r := find(t, tt, "Tail"); abs(r.X+r.W-300) > 1 {
@@ -86,7 +87,7 @@ func TestClusterAligns(t *testing.T) {
 func TestColumnsEqual(t *testing.T) {
 	var gap float32
 	n := ui.NewSignal(2)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		gap = ui.Untrack(c.Theme).Space(4)
 		items := []func(){func() { ui.Text("C0") }, func() { ui.Text("C1") }, func() { ui.Text("C2") }}
@@ -107,7 +108,7 @@ func TestColumnsEqual(t *testing.T) {
 
 func TestMasonryReplacesWhenAnItemShrinks(t *testing.T) {
 	h0 := ui.NewSignal(float32(120))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		items := []func(){
 			blockH("I0", h0.Get),
 			block("I1", 20),
@@ -134,7 +135,7 @@ func TestMasonryReplacesWhenAnItemShrinks(t *testing.T) {
 
 func TestMasonrySettlesOnAnEmptyItem(t *testing.T) {
 	full := ui.NewSignal(true)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		first := func() {
 			ui.Show(full.Get, func() { ui.Box().Style(s.Height(120)) })
 		}
@@ -151,7 +152,7 @@ func TestMasonrySettlesOnAnEmptyItem(t *testing.T) {
 }
 
 func TestMasonrySettlesAtZeroWidth(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(0), s.Overflow(s.ClipX)).Children(func() {
 			Masonry(2, []func(){block("I0", 40), block("I1", 20)})
 		})

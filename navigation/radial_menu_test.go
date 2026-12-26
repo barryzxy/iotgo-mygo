@@ -3,6 +3,7 @@ package navigation
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,7 +11,7 @@ var fan = []NavItem{{Label: "Edit", Icon: "pencil"}, {Label: "Copy", Icon: "copy
 
 func TestRadialMenu(t *testing.T) {
 	picked := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RadialMenu(fan, RadialMenuOptions{OnPick: func(i int) { picked = i }})
 	}, 400, 400)
 	settles(t, tt, "RadialMenu")
@@ -43,7 +44,7 @@ func TestRadialMenu(t *testing.T) {
 }
 
 func TestRadialMenuReduceMotion(t *testing.T) {
-	tt := ui.NewTester(func() { RadialMenu(fan, RadialMenuOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { RadialMenu(fan, RadialMenuOptions{}) }, 400, 400)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	settles(t, tt, "still")
 	if _, ok := tt.Find("Copy"); ok {

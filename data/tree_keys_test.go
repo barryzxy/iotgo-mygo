@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func TestTreeKeysFold(t *testing.T) {
 	open := ui.NewSet[string]("f1")
 	chosen := ""
 	var folded []string
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{
 			Folded: func(key string, on bool) { folded = append(folded, fmt.Sprintf("%s=%t", key, on)) },
 		})

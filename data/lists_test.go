@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func swipe(tt *ui.Tester, x, y, dx float32) {
 
 func TestVirtualList(t *testing.T) {
 	chosen, changed := ui.NewSignal(-1), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		VirtualList("Rows", 10000, chosen, func(i int, _ ui.ListRow) { ui.Text(fmt.Sprint("Row ", i)) }, VirtualListOptions{}).OnChange(func() { changed++ })
 	}, 400, 400)
 	if !tt.HasText("Row 0") || tt.HasText("Row 9999") {
@@ -50,7 +51,7 @@ func TestVirtualListKeepAccent(t *testing.T) {
 	// accent counts the accent-colored pixels across the chosen row.
 	accent := func(o VirtualListOptions) int {
 		chosen := ui.NewSignal(1)
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			VirtualList("Rows", 4, chosen, func(i int, _ ui.ListRow) { ui.Text(fmt.Sprint("Row ", i)) }, o)
 		}, 300, 200)
 		settles(t, tt, "list")
@@ -66,7 +67,7 @@ func TestVirtualListKeepAccent(t *testing.T) {
 func TestGroupedList(t *testing.T) {
 	groups := []Group{{"Fruit", []string{"Apple", "Pear"}}, {"Greens", []string{"Kale"}}}
 	chosen := [2]int{-1, -1}
-	tt := ui.NewTester(func() { GroupedList("Food", groups, &chosen, GroupedListOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { GroupedList("Food", groups, &chosen, GroupedListOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "Kale")
 	if chosen != [2]int{1, 0} {
@@ -81,7 +82,7 @@ func TestGroupedList(t *testing.T) {
 
 func TestReorderList(t *testing.T) {
 	items := []string{"a", "b", "c"}
-	tt := ui.NewTester(func() { ReorderList("Steps", &items, ReorderListOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { ReorderList("Steps", &items, ReorderListOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "b")
 	tt.Key(ui.Alt, ui.KeyUp)
@@ -101,7 +102,7 @@ func TestReorderList(t *testing.T) {
 
 func TestSwipeList(t *testing.T) {
 	items, archived := []string{"Mail", "News", "Bills"}, []string(nil)
-	tt := ui.NewTester(func() { SwipeList("Inbox", &items, &archived) }, 400, 400)
+	tt := uitest.Open(t, func() { SwipeList("Inbox", &items, &archived) }, 400, 400)
 	settles(t, tt, "list")
 	before := baseline()
 	r := find(t, tt, "News")
@@ -142,7 +143,7 @@ func TestSwipeList(t *testing.T) {
 func TestCardList(t *testing.T) {
 	cards := []Card{{"Free", "For one", "user"}, {"Team", "For five", "users"}}
 	chosen := -1
-	tt := ui.NewTester(func() { CardList("Plans", cards, &chosen) }, 400, 400)
+	tt := uitest.Open(t, func() { CardList("Plans", cards, &chosen) }, 400, 400)
 	settles(t, tt, "cards")
 	r := find(t, tt, "Team")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
@@ -164,7 +165,7 @@ func TestCardList(t *testing.T) {
 func TestCardListSelectionFollows(t *testing.T) {
 	cards := []Card{{"Free", "For one", "user"}, {"Team", "For five", "users"}}
 	chosen := -1
-	tt := ui.NewTester(func() { CardList("Plans", cards, &chosen) }, 400, 400)
+	tt := uitest.Open(t, func() { CardList("Plans", cards, &chosen) }, 400, 400)
 	settles(t, tt, "cards")
 	if tt.Checked("Free") || tt.Checked("Team") {
 		t.Fatal("没选就报了选中")
@@ -201,7 +202,7 @@ func TestCardListSelectionFollows(t *testing.T) {
 func TestGridView(t *testing.T) {
 	tiles := []Tile{{"Photos", "image"}, {"Music", "music"}, {"Docs", "file-text"}}
 	chosen := -1
-	tt := ui.NewTester(func() { GridView("Apps", tiles, &chosen, GridViewOptions{}) }, 500, 400)
+	tt := uitest.Open(t, func() { GridView("Apps", tiles, &chosen, GridViewOptions{}) }, 500, 400)
 	before := baseline()
 	click(t, tt, "Music")
 	if chosen != 1 {
@@ -214,7 +215,7 @@ func TestGridView(t *testing.T) {
 func TestColumnPicker(t *testing.T) {
 	order := []string{"Name", "Size", "Date"}
 	hidden := ui.NewSet[string]()
-	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, hidden) }, 400, 400)
+	tt := uitest.Open(t, func() { ColumnPicker("Columns", &order, hidden) }, 400, 400)
 	before := baseline()
 	r := find(t, tt, "Size")
 	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})

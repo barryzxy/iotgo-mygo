@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -103,7 +104,7 @@ func TestChoroplethRendersSurvives(t *testing.T) {
 		{ID: "North", Label: "North", Value: 40, Polygons: []Polygon{box(-10, 20, 10, 40)}},
 		{ID: "South", Label: "South", Value: 8, Polygons: []Polygon{box(-10, 0, 10, 18)}},
 	}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Choropleth("Countries", regions, ptr(-1), ChoroplethOptions{})
 	}, 600, 400)
 	settles(t, tt, "choropleth")

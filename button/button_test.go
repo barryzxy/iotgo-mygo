@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -34,7 +35,7 @@ func TestButtonClicks(t *testing.T) {
 	}
 	for _, tc := range cases {
 		clicks := 0
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			kit.Click(Button("Go", ButtonOptions{Variant: tc.give}), tc.cue, func() {
 				clicks++
 			})
@@ -54,7 +55,7 @@ func TestButtonShapes(t *testing.T) {
 	labels := map[string]string{
 		"plain": "Continue", "dense": "Dense", "full": "Full width", "icon": "With icon",
 	}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(240)).Children(func() {
 			Button("Continue", ButtonOptions{})
 			Button("Dense", ButtonOptions{Dense: true})
@@ -86,7 +87,7 @@ func TestButtonShapes(t *testing.T) {
 func TestButtonBusySwallows(t *testing.T) {
 	busy := ui.NewSignal(true)
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		kit.Click(Button("Save", ButtonOptions{Busy: busy}), sound.Tap, func() {
 			clicks++
 		})
@@ -115,7 +116,7 @@ func TestButtonBusySwallows(t *testing.T) {
 
 // TestIconButtonFlatHovers proves the flat state draws hover itself.
 func TestIconButtonFlatHovers(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		IconButton("Edit", "pencil", IconButtonOptions{Flat: true, Size: 28})
 	}, 200, 160)
 	tt.Frame()
@@ -155,7 +156,7 @@ func TestIconButtonFlatHovers(t *testing.T) {
 // TestIconButtonActive tints the chosen square.
 func TestIconButtonActive(t *testing.T) {
 	active := ui.NewSignal(false)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		IconButton("Bold", "bold", IconButtonOptions{Flat: true, Active: active})
 	}, 200, 160)
 	r := find(t, tt, "Bold")
@@ -176,7 +177,7 @@ func TestIconButtonActive(t *testing.T) {
 func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	// 留出上沿的余地：出框的浮动元素会被布局翻到对面去，那不是这里要问的。
 	shoot := func(keys string) (word, caps ui.Rect) {
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			ui.Column().Style(s.Padding(30, 30)).Children(func() {
 				Button("Save", ButtonOptions{Keys: keys})
 			})
@@ -203,7 +204,7 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	}
 	// 脸上的键帽是画给眼睛的。按钮在无障碍树里是一个叶子，键帽不成节点，所以按钮
 	// 自己得把它说出去，否则读屏的人只听到「Save」，不知道这个键本来就能按。
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Button("Save", ButtonOptions{Keys: "f1"})
 	}, 300, 200)
 	tt.Frame()
@@ -220,7 +221,7 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 // TestButtonKeysMoveAChordOffTheFace: 组合键撑不进按钮的脸，未揭示时框内没有它，
 // 按住揭示键才浮到按钮下方。
 func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Button("Save", ButtonOptions{Keys: "mod+shift+o"})
 	}, 300, 200)
 	tt.Frame()
@@ -245,7 +246,7 @@ func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
 // change on its own.
 func TestBusyButtonDropsItsKeycap(t *testing.T) {
 	busy := ui.NewSignal(false)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Button("Save", ButtonOptions{Keys: "f1", Busy: busy})
 	}, 300, 200)
 	tt.Frame()
@@ -265,13 +266,13 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 // a toolbar row of them is measured against (32 DIP). A chord still has
 // to be findable, so it floats out while the reveal key is held.
 func TestIconButtonKeysKeepTheSquare(t *testing.T) {
-	plainTT := ui.NewTester(func() {
+	plainTT := uitest.Open(t, func() {
 		IconButton("Save", "save", IconButtonOptions{})
 	}, 200, 160)
 	plainTT.Frame()
 	plain := find(t, plainTT, "Save")
 	for _, give := range []string{"mod+k", "f1"} {
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			IconButton("Save", "save", IconButtonOptions{Keys: give})
 		}, 200, 160)
 		tt.Frame()
@@ -286,7 +287,7 @@ func TestIconButtonKeysKeepTheSquare(t *testing.T) {
 			t.Errorf("%s drew a bare cap inside the square", give)
 		}
 	}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		IconButton("Save", "save", IconButtonOptions{Keys: "mod+k"})
 	}, 200, 160)
 	tt.Frame()

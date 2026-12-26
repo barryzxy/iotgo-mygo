@@ -7,13 +7,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestEditTableStartsFromCell(t *testing.T) {
 	rows := [][]string{{"Ada", "36"}}
 	at := [2]int{0, 0}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		EditTable("People", []Column{{Title: "Name"}, {Title: "Age"}}, rows, &at, EditTableOptions{})
 	}, 500, 300)
 	tt.Frame()
@@ -28,7 +29,7 @@ func TestEditTableStartsFromCell(t *testing.T) {
 func TestEditTableSwitchKeepsFocus(t *testing.T) {
 	rows := [][]string{{"Ada", "36"}}
 	at := [2]int{-1, -1}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		EditTable("People", []Column{{Title: "Name"}, {Title: "Age"}}, rows, &at, EditTableOptions{})
 	}, 500, 300)
 	click(t, tt, "Edit Name, row 1")
@@ -49,7 +50,7 @@ func TestJSONTreeSlashKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	open := ui.NewSet[string]()
-	tt := ui.NewTester(func() { JSONTree("Payload", v, open, JSONTreeOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { JSONTree("Payload", v, open, JSONTreeOptions{}) }, 400, 400)
 	for _, k := range []string{"$", "a", "b"} {
 		click(t, tt, "Expand "+k)
 		settles(t, tt, k)
@@ -89,7 +90,7 @@ func TestNumbersAndListsMustBeSound(t *testing.T) {
 
 func TestReorderListRowsSlide(t *testing.T) {
 	items := []string{"a", "b", "c", "d"}
-	tt := ui.NewTester(func() { ReorderList("Steps", &items, ReorderListOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { ReorderList("Steps", &items, ReorderListOptions{}) }, 400, 400)
 	settles(t, tt, "list")
 	old, slot := find(t, tt, "d").Y, find(t, tt, "c").Y
 	click(t, tt, "d")
@@ -129,7 +130,7 @@ func TestReorderListRowsSlide(t *testing.T) {
 
 func TestColumnPickerRowsSlide(t *testing.T) {
 	order, hidden := []string{"Name", "Age", "Role"}, ui.NewSet[string]()
-	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, hidden) }, 400, 400)
+	tt := uitest.Open(t, func() { ColumnPicker("Columns", &order, hidden) }, 400, 400)
 	settles(t, tt, "list")
 	r, slot := find(t, tt, "Role"), find(t, tt, "Age").Y
 	tt.ClickAt(ui.Point{X: r.X + r.W + 40, Y: r.Y + r.H/2})
@@ -145,7 +146,7 @@ func TestColumnPickerRowsSlide(t *testing.T) {
 func TestRowActionsOpenByCallerIsSilent(t *testing.T) {
 	chosen, open := -1, true
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RowActions("More actions", []Action{{"Edit", "pencil"}}, &chosen, &open)
 	}, 500, 400)
 	tt.Frame()
@@ -157,7 +158,7 @@ func TestRowActionsOpenByCallerIsSilent(t *testing.T) {
 // false——菜单画出来了，无障碍树里的按钮仍是收起的，宿主在外面关它也不动。
 func TestExportMenuExpandedFollowsOpen(t *testing.T) {
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ExportMenu("Export", []Export{{"CSV", "a,b"}, {"JSON", `["a","b"]`}}, &chosen, &open)
 	}, 500, 400)
 	settles(t, tt, "export")
@@ -186,7 +187,7 @@ func TestExportMenuExpandedFollowsOpen(t *testing.T) {
 // 开合不进信号就永远停在装配那一眼。
 func TestRowActionsExpandedFollowsOpen(t *testing.T) {
 	chosen, open := -1, false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RowActions("More actions", []Action{{"Edit", "pencil"}, {"Delete", "trash-2"}}, &chosen, &open)
 	}, 500, 400)
 	settles(t, tt, "row actions")

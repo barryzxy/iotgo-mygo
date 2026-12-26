@@ -3,12 +3,13 @@ package button
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestMenuButton(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MenuButton("Sort", func(m *ui.Menu) {
 			m.Item("Name").OnClick(func() {
 				picked = "Name"

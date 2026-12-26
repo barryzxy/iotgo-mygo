@@ -3,6 +3,7 @@ package layout
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -10,7 +11,7 @@ import (
 // TriPane 的两只手柄各拖各的：左柄写 LeftSize，右柄写 CenterSize，右栏拿剩余。
 func TestTriPaneDragsBothHandles(t *testing.T) {
 	left, center, changes := float32(200), float32(0), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TriPane(TriPaneOptions{
 			Left:       func() { ui.Text("Left") },
 			Center:     func() { ui.Text("Center") },
@@ -52,7 +53,7 @@ func TestTriPaneDragsBothHandles(t *testing.T) {
 // 内容高并被竖着居中——整页缩成中间一条。上面几支都自己链了 Height(Fill)，量不到这条。
 func TestTriPaneFillsItsRow(t *testing.T) {
 	left, center := float32(200), float32(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 			TriPane(TriPaneOptions{
 				Left: func() {
@@ -85,7 +86,7 @@ func TestTriPaneFillsItsRow(t *testing.T) {
 // 那一格的头里，于是条和窗口缘之间空出一条带，看着就是「拖左栏，工具条不跟着走」。
 func TestTriPaneFoldedRailStaysAtTheEdge(t *testing.T) {
 	left, center := float32(200), float32(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TriPane(TriPaneOptions{
 			Left:       func() { ui.Text("Left") },
 			Center:     func() { ui.Text("Center") },
@@ -121,7 +122,7 @@ func TestTriPaneFoldedRailStaysAtTheEdge(t *testing.T) {
 // 右栏合上后第二只手柄跟着消失，中栏直通到右缘；误传的输入当场 panic。
 func TestTriPaneFoldedRightHasNoHandle(t *testing.T) {
 	center := float32(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TriPane(TriPaneOptions{
 			Center:     func() { ui.Text("Center") },
 			Right:      func() { ui.Text("Right") },

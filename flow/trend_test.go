@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 // 行内迷你趋势：归一化进框的算术，以及静态屏上绘制的帧成本。
@@ -69,7 +69,7 @@ func TestTrendRowAsksNoFrames(t *testing.T) {
 		MustDoc()
 	trend := []float64{2, 5, 4, 9}
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		doc.Nodes[0].Rows[1].Trend = trend
 		Diagram(DiagramProps{
 			Doc:    doc,

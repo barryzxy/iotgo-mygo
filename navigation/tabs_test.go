@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,7 @@ func TestTabsSlide(t *testing.T) {
 		},
 	} {
 		active := 0
-		tt := ui.NewTester(func() { build(&active) }, 500, 300)
+		tt := uitest.Open(t, func() { build(&active) }, 500, 300)
 		before := baseline()
 		click(t, tt, "Two")
 		if active != 1 || !tt.Animating() {
@@ -43,7 +44,7 @@ func TestTabsSlide(t *testing.T) {
 
 func TestClosableTabs(t *testing.T) {
 	names, active := []string{"A", "B", "C"}, 1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ClosableTabs("Files", &names, &active, ClosableTabsOptions{})
 	}, 700, 100)
 	// 选中位现在归引擎管，所以用点击去驱动它，而不是在两次步进之间直写 *active。
@@ -85,7 +86,7 @@ func TestScrollTabs(t *testing.T) {
 		names = append(names, fmt.Sprintf("Tab %d", i+1))
 	}
 	active := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ScrollTabs("Tabs", names, &active, ScrollTabsOptions{})
 	}, 400, 100)
 	settles(t, tt, "ScrollTabs")

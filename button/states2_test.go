@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestChipButton(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ChipButton("Active", &on)
 	}, 300, 200)
 	before := baseline()
@@ -29,7 +30,7 @@ func TestChipButton(t *testing.T) {
 // 不能停在装配那一次读到的 false。
 func TestChipButtonFollowsHost(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ChipButton("Active", &on)
 	}, 300, 200)
 	hostTick(tt)
@@ -45,7 +46,7 @@ func TestChipButtonFollowsHost(t *testing.T) {
 }
 
 func TestCloseButton(t *testing.T) {
-	tt := ui.NewTester(func() { CloseButton("Close") }, 300, 200)
+	tt := uitest.Open(t, func() { CloseButton("Close") }, 300, 200)
 	r := find(t, tt, "Close")
 	moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "CloseButton hover")
@@ -62,7 +63,7 @@ func TestCloseButton(t *testing.T) {
 
 func TestMoreButton(t *testing.T) {
 	selected := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		MoreButton("More", []string{"Rename", "Delete"}, &selected)
 	}, 300, 200)
 	if err := tt.Click("More"); err != nil {
@@ -82,7 +83,7 @@ func TestMoreButton(t *testing.T) {
 
 func TestDropdownButton(t *testing.T) {
 	open, selected := false, -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		DropdownButton("Assign", []string{"Email", "Call"}, &open, &selected)
 	}, 400, 300)
 	before := baseline()
@@ -112,7 +113,7 @@ func TestDropdownButton(t *testing.T) {
 }
 
 func TestTextButton(t *testing.T) {
-	tt := ui.NewTester(func() { TextButton("Learn more") }, 300, 200)
+	tt := uitest.Open(t, func() { TextButton("Learn more") }, 300, 200)
 	r := find(t, tt, "Learn more")
 	moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "TextButton hover")
@@ -127,7 +128,7 @@ func TestTextButton(t *testing.T) {
 }
 
 func TestProviderButton(t *testing.T) {
-	tt := ui.NewTester(func() { ProviderButton("Continue with Provider", "globe") }, 400, 200)
+	tt := uitest.Open(t, func() { ProviderButton("Continue with Provider", "globe") }, 400, 200)
 	r := find(t, tt, "Continue with Provider")
 	moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "ProviderButton hover")

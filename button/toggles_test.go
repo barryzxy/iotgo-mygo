@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -25,7 +26,7 @@ func TestBinaryIconButtons(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			on := false
-			tt := ui.NewTester(func() {
+			tt := uitest.Open(t, func() {
 				tc.build(&on)
 			}, 300, 200)
 			before := baseline()
@@ -56,7 +57,7 @@ func TestBinaryIconButtons(t *testing.T) {
 // 宿主自己开始播放（比如从通知里点了一手）：按钮得按下去、图标得换成暂停。
 func TestPlayButtonFollowsHost(t *testing.T) {
 	playing := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PlayButton(&playing, PlayButtonOptions{})
 	}, 300, 200)
 	hostTick(tt)
@@ -74,7 +75,7 @@ func TestPlayButtonFollowsHost(t *testing.T) {
 // 宿主自己撑开了面板：Expanded 得跟着置上，不能还停在装配那一刻。
 func TestExpandButtonFollowsHost(t *testing.T) {
 	expanded := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ExpandButton(&expanded, ExpandButtonOptions{})
 	}, 300, 200)
 	hostTick(tt)
@@ -92,7 +93,7 @@ func TestExpandButtonFollowsHost(t *testing.T) {
 
 func TestSortButton(t *testing.T) {
 	direction := SortNone
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SortButton("Sort", &direction)
 	}, 300, 200)
 	before := baseline()
@@ -117,7 +118,7 @@ func TestSortButton(t *testing.T) {
 func TestRefreshButton(t *testing.T) {
 	refreshing := ui.NewSignal(false)
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		kit.Click(RefreshButton("Refresh", refreshing), sound.Tap, func() {
 			clicks++
 			refreshing.Set(true)
@@ -140,7 +141,7 @@ func TestRefreshButton(t *testing.T) {
 }
 
 func TestShortcutButton(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ShortcutButton("Command", "mod+k", ShortcutButtonOptions{})
 	}, 300, 200)
 	before := baseline()
@@ -159,7 +160,7 @@ func TestShortcutButton(t *testing.T) {
 
 func TestSlideConfirmCatchSpring(t *testing.T) {
 	var accent s.Color
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		accent = s.Palette.Accent
 		SlideConfirm("Slide to confirm", SlideConfirmOptions{})
 	}, 300, 200)
@@ -204,7 +205,7 @@ func TestSlideConfirmCatchSpring(t *testing.T) {
 }
 
 func TestShortcutButtonNested(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Children(func() {
 			ShortcutButton("Command", "mod+k", ShortcutButtonOptions{})
 			ui.Button("Focus").AutoFocus()
@@ -219,7 +220,7 @@ func TestShortcutButtonNested(t *testing.T) {
 }
 
 func TestShortcutButtonDisabled(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ShortcutButton("Command", "mod+k", ShortcutButtonOptions{Disabled: true})
 	}, 300, 200)
 	before := baseline()
@@ -231,7 +232,7 @@ func TestShortcutButtonDisabled(t *testing.T) {
 }
 
 func TestShortcutButtonBareKey(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(30, 30)).Children(func() {
 			ShortcutButton("Reset", "f5", ShortcutButtonOptions{})
 		})
@@ -258,7 +259,7 @@ func TestShortcutButtonBareKey(t *testing.T) {
 
 func TestSlideConfirm(t *testing.T) {
 	t.Run("short drag", func(t *testing.T) {
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			SlideConfirm("Slide to confirm", SlideConfirmOptions{})
 		}, 300, 200)
 		before := baseline()
@@ -271,7 +272,7 @@ func TestSlideConfirm(t *testing.T) {
 		}
 	})
 	t.Run("short fling", func(t *testing.T) {
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			SlideConfirm("Slide to confirm", SlideConfirmOptions{})
 		}, 300, 200)
 		before := baseline()
@@ -285,7 +286,7 @@ func TestSlideConfirm(t *testing.T) {
 		}
 	})
 	t.Run("full drag", func(t *testing.T) {
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			SlideConfirm("Slide to confirm", SlideConfirmOptions{})
 		}, 300, 200)
 		before := baseline()

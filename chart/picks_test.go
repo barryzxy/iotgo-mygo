@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -58,7 +59,7 @@ func TestMarksPick(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at, changed := -1, 0
-			tt := ui.NewTester(func() {
+			tt := uitest.Open(t, func() {
 				k.view(&at).OnChange(func() { changed++ })
 			}, 600, 400)
 			if !tt.FrameRequested() {

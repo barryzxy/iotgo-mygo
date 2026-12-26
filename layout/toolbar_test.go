@@ -3,12 +3,13 @@ package layout
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestToolbarBuildsAndClicks(t *testing.T) {
 	share := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Toolbar(func() {
 			ui.Button("Bold")
 			ui.Spacer()

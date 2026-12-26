@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,7 +18,7 @@ func TestDock(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			open := ui.NewSignal(true)
 			clicked := 0
-			tt := ui.NewTester(func() {
+			tt := uitest.Open(t, func() {
 				ui.Box().Style(s.Width(400), s.Height(200), s.Position(s.Relative)).Children(func() {
 					ui.Button("Canvas").Style(s.Width(s.Fill), s.Height(s.Fill)).OnClick(func() {
 						clicked++
@@ -56,7 +57,7 @@ func TestRail(t *testing.T) {
 	active, changed := 0, 0
 	pad := float32(0)
 	items := []RailItem{{Icon: "house", Label: "Home"}, {Icon: "search", Label: "Search"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		pad = ui.Untrack(c.Theme).Space(2)
 		Rail(items, &active).OnChange(func() { changed++ })
@@ -76,7 +77,7 @@ func TestRail(t *testing.T) {
 }
 
 func TestTiles(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Padding(20)).Children(func() {
 			Tiles(80, []func(){
 				func() { ui.Text("One") },
@@ -94,7 +95,7 @@ func TestTiles(t *testing.T) {
 }
 
 func TestShowcase(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Showcase(func() { ui.Text("Featured") })
 	}, 300, 200)
 	settles(t, tt, "Showcase")
@@ -107,7 +108,7 @@ func TestShowcase(t *testing.T) {
 
 func TestRatio(t *testing.T) {
 	weights := ui.NewSignal([2]float32{1, 3})
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(weights.Get, func(w [2]float32) {
 			Ratio([]float32{w[0], w[1]}, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
 		})
@@ -124,7 +125,7 @@ func TestRatio(t *testing.T) {
 
 func TestResponsive(t *testing.T) {
 	width := ui.NewSignal(float32(500))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Box().Style(s.Width(func() float32 { return width.Get() })).Children(func() {
 			Responsive(400, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
 		})
@@ -146,7 +147,7 @@ func TestResponsive(t *testing.T) {
 
 func TestBreakpoint(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		Breakpoint(
@@ -192,7 +193,7 @@ func TestBreakpoint(t *testing.T) {
 
 func TestStage(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		th = *ui.Untrack(c.Theme)
 		ui.Column().Style(s.Width(400), s.Height(300)).Children(func() {
@@ -211,7 +212,7 @@ func TestStage(t *testing.T) {
 }
 
 func TestCorner(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Box().Style(s.Width(300), s.Height(200)).Children(func() {
 			Corner(CornerTopRight, func() { ui.Text("Badge") })
 		})
@@ -226,7 +227,7 @@ func TestCorner(t *testing.T) {
 
 func TestFloat(t *testing.T) {
 	pos := ui.NewSignal([2]float32{40, 30})
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Box().Style(s.Width(300), s.Height(200)).Children(func() {
 			Float(func() float32 { return pos.Get()[0] }, func() float32 { return pos.Get()[1] }, func() { ui.Text("Pin") })
 		})

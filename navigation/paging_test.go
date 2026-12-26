@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -14,7 +15,7 @@ import (
 func TestCrumbsFold(t *testing.T) {
 	path := []string{"Home", "Work", "Projects", "iotgo-mygo", "Docs", "Readme"}
 	chosen := -1
-	tt := ui.NewTester(func() { Breadcrumbs("Path", path, &chosen, BreadcrumbsOptions{}) }, 700, 100)
+	tt := uitest.Open(t, func() { Breadcrumbs("Path", path, &chosen, BreadcrumbsOptions{}) }, 700, 100)
 	if tt.HasText("Projects") || !tt.HasText("Docs") || !tt.HasText("Readme") {
 		t.Fatalf("shown %q", tt.Texts())
 	}
@@ -49,7 +50,7 @@ func TestPaginationSlots(t *testing.T) {
 		}
 	}
 	page := 10
-	tt := ui.NewTester(func() { Pagination("Pages", &page, 20, PaginationOptions{}) }, 600, 100)
+	tt := uitest.Open(t, func() { Pagination("Pages", &page, 20, PaginationOptions{}) }, 600, 100)
 	before := baseline()
 	click(t, tt, "Page 11")
 	if page != 11 || !tt.Animating() {
@@ -66,7 +67,7 @@ func TestPaginationSlots(t *testing.T) {
 
 func TestPager(t *testing.T) {
 	page := 1
-	tt := ui.NewTester(func() { Pager("Pages", &page, 5, PagerOptions{}) }, 500, 100)
+	tt := uitest.Open(t, func() { Pager("Pages", &page, 5, PagerOptions{}) }, 500, 100)
 	before := baseline()
 	click(t, tt, "Next")
 	if page != 2 || !tt.HasText("Page 2 of 5") {
@@ -78,7 +79,7 @@ func TestPager(t *testing.T) {
 
 func TestLoadMore(t *testing.T) {
 	shown := 10
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		LoadMore("Posts", &shown, 25, func(i int) { ui.Textf("Post %d", i) }, LoadMoreOptions{})
 	}, 400, 1200)
 	settles(t, tt, "LoadMore")
@@ -98,7 +99,7 @@ func TestLoadMore(t *testing.T) {
 
 func TestInfiniteListAsksOnce(t *testing.T) {
 	count, loading, asks := ui.NewSignal(30), ui.NewSignal(false), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			ui.Dynamic(func() {
 				InfiniteList("Feed", count.Get(), loading.Get(), func(i int) { ui.Box().Style(style.Height(30)).Label(fmt.Sprintf("Row %d", i)) },
@@ -128,7 +129,7 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 	}
 	short, shortAsks := 2, 0
 	quiet(t, tt)
-	ts := ui.NewTester(func() {
+	ts := uitest.Open(t, func() {
 		InfiniteList("Feed", short, false, func(i int) { ui.Box().Style(style.Height(30)) }, func() { shortAsks++ }, InfiniteListOptions{}).Style(style.Height(200))
 	}, 300, 300)
 	ts.Advance(time.Second)
@@ -140,7 +141,7 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 
 func TestInfiniteListRowsFromAClick(t *testing.T) {
 	count, loading, asks := ui.NewSignal(30), ui.NewSignal(false), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.ButtonBase().Label("Done").Style(style.Width(40), style.Height(20)).OnClick(func() {
 			count.Set(count.Peek() + 10)
 			loading.Set(false)
@@ -165,7 +166,7 @@ func TestInfiniteListRowsFromAClick(t *testing.T) {
 
 func TestSteps(t *testing.T) {
 	current := 0
-	tt := ui.NewTester(func() { Steps("Checkout", []string{"Cart", "Address", "Pay"}, &current) }, 600, 150)
+	tt := uitest.Open(t, func() { Steps("Checkout", []string{"Cart", "Address", "Pay"}, &current) }, 600, 150)
 	before := baseline()
 	click(t, tt, "Pay")
 	if current != 2 || !tt.Animating() {

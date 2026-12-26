@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -55,7 +56,7 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	// 行序跟表报告的排序。1.0 视图只建一次，应用用 signal
 	// 存排序并在其下重挂表展示。
 	order := ui.NewSignal(ui.SortOrder{})
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(order.Get, func(o ui.SortOrder) {
 			sort = o
 			rows := weighed(files, o)
@@ -124,7 +125,7 @@ func TestGridTableSortable(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name", Sortable: true}, {Title: "Note", ID: "note"}}
 	sort := ui.SortOrder{}
 	order := ui.NewSignal(ui.SortOrder{})
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(order.Get, func(o ui.SortOrder) {
 			sort = o
 			GridTable("Files", cols, 1, func(r, col int) { ui.Text("Ada") }, GridTableOptions{Sort: &sort, Sorted: func() { order.Set(sort) }})
@@ -145,7 +146,7 @@ func TestGridTableSortable(t *testing.T) {
 // 名称来自应用 label。
 func TestGridTableFrame(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		GridTable("Files", cols, 0, func(int, int) {}, GridTableOptions{})
 	}, 400, 200)
 	settles(t, tt, "empty")
@@ -163,7 +164,7 @@ func TestGridTableFrame(t *testing.T) {
 	for i := range rows {
 		rows[i] = []string{strconv.Itoa(i)}
 	}
-	filled := ui.NewTester(func() {
+	filled := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			// 上方工具条占一行；表吃剩余高度，行仅能在此滚动。
 			ui.Text("Toolbar").Style(style.NoShrink(true))
@@ -180,7 +181,7 @@ func TestGridTableFrame(t *testing.T) {
 		t.Errorf("every row was built")
 	}
 	// 两行不算高表，但分得的空间仍吃满页面底，而非随行高截止。
-	room := ui.NewTester(func() {
+	room := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			ui.Text("Toolbar").Style(style.NoShrink(true))
 			GridTable("Few", cols, 2, func(r, col int) {
@@ -233,7 +234,7 @@ func TestGridTableGridLines(t *testing.T) {
 	// 所以「什么都没写」与「要网格」必须是同一张表，否则宿主得逐张表自己开口要。
 	// 列交界取表头自己的左缘：内核给单元格加了十 DIP 横向内衬，线要是贴着字
 	// 画，就会落在交界左边十来个像素处，横滚之后反而读不出格子属于哪一列。
-	open, shut := ui.NewTester(rows(GridTableOptions{}), 400, 200), ui.NewTester(rows(GridTableOptions{Grid: GridPlain}), 400, 200)
+	open, shut := uitest.Open(t, rows(GridTableOptions{}), 400, 200), uitest.Open(t, rows(GridTableOptions{Grid: GridPlain}), 400, 200)
 	settles(t, open, "grid")
 	settles(t, shut, "plain")
 	head, ok := open.AccessByRole(ui.RoleColumnHeader, "Size")
@@ -284,7 +285,7 @@ func TestGridTableGridLines(t *testing.T) {
 		t.Errorf("content-sized table drew %d inner lines, want 2: the last row must not double the frame", got)
 	}
 	// 撑满高度的表：末行下面还有空白，得自己封口。
-	fill := ui.NewTester(func() {
+	fill := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(rows(GridTableOptions{Fill: true}))
 	}, 400, 300)
 	settles(t, fill, "filled grid")
@@ -306,7 +307,7 @@ func TestGridTablePicks(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}, {Title: "Size", ID: "size", Width: 60}}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	choice, picked, submitted := -1, 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			GridTable("Files", cols, len(files), func(r, col int) {
 				ui.Text(files[r][col])

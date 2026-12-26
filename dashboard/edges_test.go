@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -16,7 +17,7 @@ func narrow(view func()) func() {
 
 func TestCountsStayExactPast2To53(t *testing.T) {
 	big := 1<<53 + 1
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Realtime(big, RealtimeOptions{})
 		TopPages([]PageView{{Path: "/a", Views: big}, {Path: "/b", Views: 1}}, TopPagesOptions{})
 		Leaders([]Leader{{Name: "Ana", Score: big}}, LeadersOptions{})
@@ -42,7 +43,7 @@ func TestRevenueSwitchFitsNarrowCard(t *testing.T) {
 	periods := []string{"Day", "Week", "Month", "Quarter", "Half", "Year"}
 	period := "Day"
 	points := []Point{{Label: "a", Value: 1}, {Label: "b", Value: 2}}
-	tt := ui.NewTester(narrow(func() { Revenue(points, "USD", &period, periods, RevenueOptions{}) }), 500, 500)
+	tt := uitest.Open(t, narrow(func() { Revenue(points, "USD", &period, periods, RevenueOptions{}) }), 500, 500)
 	settles(t, tt)
 	last := rectOf(t, tt, "Year")
 	if last.X+last.W > 10+320+0.5 || last.W <= 0 {
@@ -60,7 +61,7 @@ func TestCohortDenseAndLongLabel(t *testing.T) {
 		values[i] = 1 - float64(i)/100
 	}
 	long := "Customers who signed up during the August launch week"
-	tt := ui.NewTester(narrow(func() {
+	tt := uitest.Open(t, narrow(func() {
 		Cohort([]CohortRow{{Label: long, Size: 10, Values: values}}, CohortOptions{})
 	}), 500, 400)
 	settles(t, tt)

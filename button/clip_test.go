@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -32,7 +33,7 @@ func framed(v func()) func() {
 }
 
 func TestRippleStaysInside(t *testing.T) {
-	ripple := ui.NewTester(framed(func() { RippleButton("Ripple") }), 300, 160)
+	ripple := uitest.Open(t, framed(func() { RippleButton("Ripple") }), 300, 160)
 	r := find(t, ripple, "frame")
 	p := pt(r.X+4, r.Y+r.H/2)
 	ripple.Press(p, 0)
@@ -47,7 +48,7 @@ func TestRippleStaysInside(t *testing.T) {
 }
 
 func TestShimmerStaysInside(t *testing.T) {
-	shimmer := ui.NewTester(framed(func() { ShimmerButton("Shimmer") }), 300, 160)
+	shimmer := uitest.Open(t, framed(func() { ShimmerButton("Shimmer") }), 300, 160)
 	shimmer.SetDark(true)
 	shimmer.Frame()
 	r := find(t, shimmer, "frame")
@@ -62,7 +63,7 @@ func TestShimmerStaysInside(t *testing.T) {
 
 func TestDownloadFillKeepsCorners(t *testing.T) {
 	progress := ui.NewSignal(0.0)
-	dl := ui.NewTester(framed(func() { DownloadButton("Download", progress) }), 300, 160)
+	dl := uitest.Open(t, framed(func() { DownloadButton("Download", progress) }), 300, 160)
 	r := find(t, dl, "frame")
 	corner := dl.Image().RGBAAt(int(r.X), int(r.Y))
 	progress.Set(1)

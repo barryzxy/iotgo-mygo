@@ -6,12 +6,13 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestButtonGroup(t *testing.T) {
 	selected := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ButtonGroup([]string{"A", "B"}, &selected, ButtonGroupOptions{})
 	}, 300, 200)
 	taps := baseline()
@@ -35,7 +36,7 @@ func TestButtonGroup(t *testing.T) {
 func TestButtonGroupTellsItsHost(t *testing.T) {
 	selected := 0
 	var picked []int
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ButtonGroup([]string{"1", "2", "3"}, &selected, ButtonGroupOptions{
 			Tips:    []string{"box one, none done", "box two, seven done"},
 			Changed: func(i int) { picked = append(picked, i) },
@@ -70,7 +71,7 @@ func TestButtonGroupTellsItsHost(t *testing.T) {
 
 func TestToggleButton(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Toggle("Bold", &on)
 	}, 300, 200)
 	taps := baseline()
@@ -94,7 +95,7 @@ func TestToggleButton(t *testing.T) {
 // 不能停在装配那一轮读到的 false。
 func TestToggleFollowsHost(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Toggle("Bold", &on)
 	}, 300, 200)
 	hostTick(tt)
@@ -112,7 +113,7 @@ func TestToggleFollowsHost(t *testing.T) {
 func TestLoadingButton(t *testing.T) {
 	busy := ui.NewSignal(false)
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		b := LoadingButton("Save", busy, LoadingButtonOptions{})
 		kit.Click(b, sound.Tap, func() {
 			clicks++
@@ -146,7 +147,7 @@ func TestLoadingButton(t *testing.T) {
 }
 
 func TestConfirmButton(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ConfirmButton("Delete", ConfirmButtonOptions{})
 	}, 300, 200)
 	warnings, deletes := baseline(), baseline()
@@ -173,7 +174,7 @@ func TestConfirmButton(t *testing.T) {
 }
 
 func TestHoldButton(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HoldButton("Hold", HoldButtonOptions{Duration: 100 * time.Millisecond})
 	}, 300, 200)
 	r := find(t, tt, "Hold")
@@ -195,7 +196,7 @@ func TestHoldButton(t *testing.T) {
 }
 
 func TestHoldButtonReducedMotion(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HoldButton("Hold", HoldButtonOptions{Duration: 100 * time.Millisecond})
 	}, 300, 200)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
@@ -215,7 +216,7 @@ func TestHoldButtonReducedMotion(t *testing.T) {
 }
 
 func TestCopyButton(t *testing.T) {
-	tt := ui.NewTester(func() { CopyButton("Copy", "copy me") }, 300, 200)
+	tt := uitest.Open(t, func() { CopyButton("Copy", "copy me") }, 300, 200)
 	pops := baseline()
 	if err := tt.Click("Copy"); err != nil {
 		t.Fatal(err)
@@ -229,7 +230,7 @@ func TestCopyButton(t *testing.T) {
 
 func TestShareButton(t *testing.T) {
 	selected := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ShareButton("Share", []string{"Email", "Copy link"}, &selected)
 	}, 300, 200)
 	if err := tt.Click("Share"); err != nil {

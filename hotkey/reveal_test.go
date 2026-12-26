@@ -3,6 +3,7 @@ package hotkey
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -10,7 +11,7 @@ import (
 // 浮旗只在按住揭示键时出现：没按时画不出任何东西，也就不会占住布局、把
 // 按钮往上顶。这是 ui.Overlay 而非行内子元素的意义所在。
 func TestFloatAppearsOnlyWhileRevealed(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Row().Style(s.Padding(24)).Children(func() {
 			open := ui.ButtonBase().Label("Open")
 			Float(open, "mod+shift+o", Options{Variant: Outlined})
@@ -38,7 +39,7 @@ func TestFloatAppearsOnlyWhileRevealed(t *testing.T) {
 
 // 裸单键不走浮旗：它该画在控件脸上，看见就是按得到，再浮一层只是噪声。
 func TestFloatSkipsBareKeys(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Row().Children(func() {
 			open := ui.ButtonBase().Label("Open")
 			Float(open, "f1", Options{Variant: Outlined})

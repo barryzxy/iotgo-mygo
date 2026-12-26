@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +14,7 @@ import (
 // 十六进制字段原先只读起始颜色；宿主换色应更新输入，但不能抹掉尚未提交的非法草稿。
 func TestHexFieldFollowsHost(t *testing.T) {
 	value, seen, changed := s.RGB(10, 20, 30), s.Color{}, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HexField("Hex color", &value, HexFieldOptions{}).OnChange(func() { changed++; seen = value })
 	}, 500, 200)
 	before := baseline()
@@ -63,7 +64,7 @@ func TestColorFieldsFollowHost(t *testing.T) {
 			initial := s.RGB(10, 20, 30)
 			value, seen, changed := initial, s.Color{}, 0
 			before := baseline()
-			tt := ui.NewTester(func() { tc.view(&value).OnChange(func() { changed++; seen = value }) }, 600, 240)
+			tt := uitest.Open(t, func() { tc.view(&value).OnChange(func() { changed++; seen = value }) }, 600, 240)
 			want := func(color s.Color) {
 				t.Helper()
 				tt.Advance(100 * time.Millisecond)
@@ -112,7 +113,7 @@ func TestColorButtonsFollowHost(t *testing.T) {
 	}{{"Picker", ColorPicker, nil}, {"Well", ColorWell, []sound.Cue{sound.Open}}} {
 		t.Run(tc.name, func(t *testing.T) {
 			value, seen, changed := s.RGB(10, 20, 30), s.Color{}, 0
-			tt := ui.NewTester(func() { tc.view("Brand", &value).OnChange(func() { changed++; seen = value }) }, 500, 600)
+			tt := uitest.Open(t, func() { tc.view("Brand", &value).OnChange(func() { changed++; seen = value }) }, 500, 600)
 			before := baseline()
 			value = s.RGB(40, 100, 180)
 			tt.Advance(100 * time.Millisecond)
@@ -166,7 +167,7 @@ func TestRecentColorsFollowsHost(t *testing.T) {
 	value, seen, changed := colors[0], s.Color{}, 0
 	var accent s.Color
 	before := baseline()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		accent = ui.Untrack(ui.Current().Theme).Accent
 		RecentColors("Recent", colors, &value, RecentColorsOptions{}).OnChange(func() { changed++; seen = value })
 	}, 400, 120)
@@ -222,7 +223,7 @@ func TestPaletteGrowsLightToDark(t *testing.T) {
 	// 视图只装配一轮：调色板晚一帧才出现 —— s.Enter 要父级上一帧已经布局过，
 	// 首帧就摆好的件按 1.0 的口径直接落在静止位。
 	shown := ui.NewSignal(false)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(shown.Get, func(bool) {
 			_, ch, h := oklch(base)
 			shades = shades[:0]
@@ -252,7 +253,7 @@ func TestContrastMarks(t *testing.T) {
 	bg := s.RGB(255, 255, 255)
 	ink := ui.NewSignal(s.RGB(118, 118, 118))
 	// 视图只装配一轮：前景换成信号喂进 DynamicOn，读数与标记才跟着变。
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(ink.Get, func(fg s.Color) { Contrast(fg, bg, ContrastOptions{}) })
 	}, 500, 200)
 	if !tt.HasText("4.54:1") {
@@ -272,7 +273,7 @@ func TestContrastMarks(t *testing.T) {
 func TestColorNameNearest(t *testing.T) {
 	names := []NamedColor{{"Red", s.RGB(255, 0, 0)}, {"Green", s.RGB(0, 128, 0)}, {"Blue", s.RGB(0, 0, 255)}}
 	value := ui.NewSignal(s.RGB(240, 20, 30))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(value.Get, func(v s.Color) { ColorName(v, names) })
 	}, 400, 100)
 	if !tt.HasText("Red") {
@@ -288,7 +289,7 @@ func TestColorNameNearest(t *testing.T) {
 
 func TestBeforeAfter(t *testing.T) {
 	after := ui.NewSignal(s.RGB(0, 0, 255))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(after.Get, func(c s.Color) { BeforeAfter(s.RGB(255, 0, 0), c, BeforeAfterOptions{}) })
 	}, 400, 200)
 	settles(t, tt, "BeforeAfter")
@@ -305,7 +306,7 @@ func TestBeforeAfter(t *testing.T) {
 func TestThemePreviewFollowsTheme(t *testing.T) {
 	dark := ui.NewSignal(false)
 	var th *ui.Theme
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(dark.Get, func(d bool) {
 			th = ui.LightTheme()
 			if d {
@@ -332,7 +333,7 @@ func TestThemePreviewFollowsTheme(t *testing.T) {
 
 func TestColorBlindRows(t *testing.T) {
 	red := s.RGB(255, 0, 0)
-	tt := ui.NewTester(func() { ColorBlind([]s.Color{red}, ColorBlindOptions{}) }, 500, 300)
+	tt := uitest.Open(t, func() { ColorBlind([]s.Color{red}, ColorBlindOptions{}) }, 500, 300)
 	settles(t, tt, "ColorBlind")
 	for k, name := range []string{"Protan", "Deutan", "Tritan"} {
 		find(t, tt, name)

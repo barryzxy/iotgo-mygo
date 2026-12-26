@@ -3,13 +3,14 @@ package layout
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestAccordion(t *testing.T) {
 	opens := []bool{true, false}
 	changed := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Accordion(func() {
 			for i, title := range []string{"First", "Second"} {
 				AccordionItem(title, &opens[i], func() { ui.Text("Body " + title) }).Key(i).

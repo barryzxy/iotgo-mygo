@@ -3,6 +3,7 @@ package shell
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,13 +14,13 @@ import (
 func TestHeaderAsksNoReadThatNeverFollows(t *testing.T) {
 	// 无侧栏的普通窗口：头部右侧那一行（HeaderActions）是报红的那条路径。
 	plain := WindowOptions{HeaderActions: func() { ui.Text("Action") }}.frame()
-	tt := ui.NewTester(plain.view, 760, 560)
+	tt := uitest.Open(t, plain.view, 760, 560)
 	tt.Frame()
 	quiet(t, tt)
 
 	// 有侧栏的窗口：SideToolbar 的内衬走 Show 的分支体，是另一条路径。
 	side, _ := fixture(SidebarOptions{SideToolbar: func() { ui.Text("Tools") }})
-	tt = ui.NewTester(side.view, 820, 600)
+	tt = uitest.Open(t, side.view, 820, 600)
 	tt.Frame()
 	quiet(t, tt)
 }
@@ -35,7 +36,7 @@ func TestSidebarHeaderActionsSitAtTheHeaderEnd(t *testing.T) {
 		ContentTitle:  func() { ui.Text("Title") },
 		HeaderActions: func() { ui.Text("SignIn") },
 	})
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		room = max(CaptionRoom(), 8)
 		f.view()
 	}, 1180, 780)

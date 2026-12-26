@@ -6,13 +6,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestIconToolbar(t *testing.T) {
 	used := [2]int{-1, -1}
 	groups := [][]NavItem{{{"Bold", "bold"}, {"Italic", "italic"}}, {{"Link", "link"}}}
-	tt := ui.NewTester(func() { IconToolbar("Format", groups, &used) }, 400, 100)
+	tt := uitest.Open(t, func() { IconToolbar("Format", groups, &used) }, 400, 100)
 	before := baseline()
 	click(t, tt, "Link")
 	click(t, tt, "Italic")
@@ -27,7 +28,7 @@ func TestIconToolbar(t *testing.T) {
 func TestDockBar(t *testing.T) {
 	opened := -1
 	apps := []NavItem{{"Files", "folder"}, {"Mail", "mail"}}
-	tt := ui.NewTester(func() { DockBar("Dock", apps, &opened) }, 400, 120)
+	tt := uitest.Open(t, func() { DockBar("Dock", apps, &opened) }, 400, 120)
 	before := baseline()
 	click(t, tt, "Mail")
 	if opened != 1 {
@@ -61,7 +62,7 @@ func TestMenusPick(t *testing.T) {
 		}, sound.Tap, func() bool { return item == 1 && !accountOpen }},
 		{"LanguageMenu", "Language", "Deutsch", func() ui.Element { return LanguageMenu("Language", langs, &lang, &langOpen) }, sound.Select, func() bool { return lang == 1 && !langOpen }},
 	} {
-		tt := ui.NewTester(func() { m.view() }, 500, 400)
+		tt := uitest.Open(t, func() { m.view() }, 500, 400)
 		before := baseline()
 		click(t, tt, m.trigger)
 		if !tt.HasText(m.pick) {
@@ -74,7 +75,7 @@ func TestMenusPick(t *testing.T) {
 		}
 		cues(t, before, sound.Open, m.pickCue)
 	}
-	tw := ui.NewTester(func() { WorkspaceSwitcher("W", spaces, &space, &spacesOpen) }, 300, 100)
+	tw := uitest.Open(t, func() { WorkspaceSwitcher("W", spaces, &space, &spacesOpen) }, 300, 100)
 	if !tw.HasText("Globex") {
 		t.Error("the trigger does not show the picked workspace")
 	}
@@ -83,7 +84,7 @@ func TestMenusPick(t *testing.T) {
 
 func TestSortMenu(t *testing.T) {
 	key, desc, open := 0, false, false
-	tt := ui.NewTester(func() { SortMenu("Sort", []string{"Name", "Date"}, &key, &desc, &open, SortMenuOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { SortMenu("Sort", []string{"Name", "Date"}, &key, &desc, &open, SortMenuOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "Sort")
 	click(t, tt, "Descending")
@@ -101,7 +102,7 @@ func TestSortMenu(t *testing.T) {
 
 func TestZoomControl(t *testing.T) {
 	zoom := 1.0
-	tt := ui.NewTester(func() { ZoomControl("Zoom", &zoom, ZoomControlOptions{}) }, 400, 100)
+	tt := uitest.Open(t, func() { ZoomControl("Zoom", &zoom, ZoomControlOptions{}) }, 400, 100)
 	before := baseline()
 	click(t, tt, "Fit")
 	click(t, tt, "Zoom in")
@@ -129,7 +130,7 @@ func TestZoomControl(t *testing.T) {
 		panics(t, name, func() { render(func() { ZoomControl("x", &z, ZoomControlOptions{}) }) })
 	}
 	fit := 1.0
-	tf := ui.NewTester(func() { ZoomControl("Zoom", &fit, ZoomControlOptions{FitTo: 0.9}) }, 400, 100)
+	tf := uitest.Open(t, func() { ZoomControl("Zoom", &fit, ZoomControlOptions{FitTo: 0.9}) }, 400, 100)
 	click(t, tf, "Fit")
 	click(t, tf, "Fit")
 	if fit != 0.9 {
@@ -143,7 +144,7 @@ func TestZoomControl(t *testing.T) {
 
 func TestFilterBar(t *testing.T) {
 	var selected []string
-	tt := ui.NewTester(func() { FilterBar("Status", []string{"Open", "Closed"}, &selected, FilterBarOptions{}) }, 500, 100)
+	tt := uitest.Open(t, func() { FilterBar("Status", []string{"Open", "Closed"}, &selected, FilterBarOptions{}) }, 500, 100)
 	if tt.HasText("Clear all") {
 		t.Fatal("clear shows with nothing selected")
 	}
@@ -162,7 +163,7 @@ func TestFilterBar(t *testing.T) {
 
 func TestViewSwitch(t *testing.T) {
 	view := 0
-	tt := ui.NewTester(func() { ViewSwitch("View", &view, ViewSwitchOptions{}) }, 300, 100)
+	tt := uitest.Open(t, func() { ViewSwitch("View", &view, ViewSwitchOptions{}) }, 300, 100)
 	before := baseline()
 	click(t, tt, "Board")
 	if view != 2 {

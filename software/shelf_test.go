@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 )
 
 // testCloud is a release service that answers with what the test put in it. The
@@ -352,7 +352,7 @@ func TestPageKeepsDrawingAcrossFrames(t *testing.T) {
 		sw.apps = []App{{Name: "iotgo-serial", Targets: []string{LocalTarget()}}}
 		sw.app, sw.target = "iotgo-serial", LocalTarget()
 		sw.releases = releases
-		tt := ui.NewTester(sw.Page, 900, 620)
+		tt := uitest.Open(t, sw.Page, 900, 620)
 		tt.Frame()
 		tt.Frame()
 		// One card becoming two goes through the same door an answer lands by: the

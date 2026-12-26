@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +14,7 @@ import (
 func TestCollapse(t *testing.T) {
 	open := ui.NewSignal(true)
 	var root ui.Element
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		root = Collapse(open.Get, func() { ui.Box().Label("Body").Style(s.Width(100), s.Height(100)) })
 	}, 300, 200)
 	tt.Frame()
@@ -45,7 +46,7 @@ func TestCollapse(t *testing.T) {
 }
 
 func TestReveal(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Reveal(func() { ui.Text("Revealed") })
 	}, 300, 200)
 	settles(t, tt, "Reveal")
@@ -54,7 +55,7 @@ func TestReveal(t *testing.T) {
 }
 
 func TestDivider(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Children(func() {
 			Divider(DividerOptions{Label: "or"})
 			Divider(DividerOptions{})
@@ -70,7 +71,7 @@ func TestDivider(t *testing.T) {
 }
 
 func TestVDivider(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Row().Style(s.Height(30)).Children(func() {
 			ui.Text("Left")
 			VDivider()
@@ -89,7 +90,7 @@ func TestVDivider(t *testing.T) {
 func TestGutter(t *testing.T) {
 	n := float32(2)
 	var gap float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		gap = ui.Untrack(c.Theme).Space(n)
 		ui.Row().Children(func() {
@@ -114,7 +115,7 @@ func TestGutter(t *testing.T) {
 }
 
 func TestBar(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Bar(func() { ui.Text("Start") }, func() { ui.Text("Center") }, func() { ui.Text("End") })
 	}, 400, 200)
 	settles(t, tt, "Bar slots")
@@ -130,7 +131,7 @@ func TestBar(t *testing.T) {
 
 func TestPageHeader(t *testing.T) {
 	clicked := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PageHeader("Projects", PageHeaderOptions{
 			Subtitle: "All projects",
 			Actions: func() {
@@ -151,7 +152,7 @@ func TestPageHeader(t *testing.T) {
 }
 
 func TestPageFooter(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PageFooter(func() { ui.Text("Terms") })
 	}, 300, 200)
 	settles(t, tt, "PageFooter")
@@ -162,7 +163,7 @@ func TestPageFooter(t *testing.T) {
 func TestPane(t *testing.T) {
 	open, changed := true, 0
 	height := ui.NewSignal(float32(0))
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		root := Collapsible("Properties", &open, func() { ui.Box().Label("Width").Style(s.Width(100), s.Height(100)) }).
 			OnChange(func() { changed++ })
 		// Settle asks its reader as the element paints, and a Draw follows

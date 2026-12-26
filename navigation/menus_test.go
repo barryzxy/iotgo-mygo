@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -32,7 +33,7 @@ func TestReading(t *testing.T) {
 }
 
 func TestTOC(t *testing.T) {
-	tt := ui.NewTester(func() { TOC("Guide", heads, body(), TOCOptions{}).Style(s.Height(300)) }, 700, 320)
+	tt := uitest.Open(t, func() { TOC("Guide", heads, body(), TOCOptions{}).Style(s.Height(300)) }, 700, 320)
 	settles(t, tt, "TOC")
 	top := find(t, tt, "Body 0").Y
 	before := baseline()
@@ -64,7 +65,7 @@ func TestTOC(t *testing.T) {
 }
 
 func TestAnchorNav(t *testing.T) {
-	tt := ui.NewTester(func() { AnchorNav("Guide", heads, body()).Style(s.Height(300)) }, 600, 320)
+	tt := uitest.Open(t, func() { AnchorNav("Guide", heads, body()).Style(s.Height(300)) }, 600, 320)
 	settles(t, tt, "AnchorNav")
 	top := find(t, tt, "Body 0").Y
 	before := baseline()
@@ -79,7 +80,7 @@ func TestAnchorNav(t *testing.T) {
 func TestMenus(t *testing.T) {
 	gs := []LinkGroup{{"Product", []string{"Pricing", "Changelog"}}, {"Company", []string{"About", "Careers"}}}
 	picked, open := [2]int{-1, -1}, false
-	tm := ui.NewTester(func() { MegaMenu("Explore", gs, &picked, &open) }, 700, 400)
+	tm := uitest.Open(t, func() { MegaMenu("Explore", gs, &picked, &open) }, 700, 400)
 	before := baseline()
 	click(t, tm, "Explore")
 	if !open || !tm.HasText("Company") {
@@ -101,7 +102,7 @@ func TestMenus(t *testing.T) {
 
 	picked = [2]int{-1, -1}
 	opened := -1
-	ts := ui.NewTester(func() { MenuStrip("Menu", gs, &picked, &opened) }, 700, 400)
+	ts := uitest.Open(t, func() { MenuStrip("Menu", gs, &picked, &opened) }, 700, 400)
 	before = baseline()
 	click(t, ts, "Company")
 	if opened != 1 {
@@ -116,7 +117,7 @@ func TestMenus(t *testing.T) {
 	quiet(t, ts)
 
 	link, shown := -1, false
-	td := ui.NewTester(func() { NavDropdown("Docs", []string{"Guides", "API"}, &link, &shown) }, 500, 300)
+	td := uitest.Open(t, func() { NavDropdown("Docs", []string{"Guides", "API"}, &link, &shown) }, 500, 300)
 	before = baseline()
 	click(t, td, "Docs")
 	click(t, td, "API")
@@ -131,7 +132,7 @@ func TestMenus(t *testing.T) {
 func TestCommander(t *testing.T) {
 	commands := []string{"Open file", "Save file", "Save all", "Close tab"}
 	chosen := -1
-	tt := ui.NewTester(func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
+	tt := uitest.Open(t, func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("save")
@@ -158,7 +159,7 @@ func TestCommander(t *testing.T) {
 func TestCommanderParkedPointer(t *testing.T) {
 	commands := []string{"Open file", "Save file", "Save all"}
 	chosen := -1
-	tt := ui.NewTester(func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
+	tt := uitest.Open(t, func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
 	r := find(t, tt, "Open file")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
@@ -175,7 +176,7 @@ func TestCommanderParkedPointer(t *testing.T) {
 func TestCommanderOneHighlight(t *testing.T) {
 	commands := []string{"Open file", "Save file", "Save all"}
 	chosen := -1
-	tt := ui.NewTester(func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
+	tt := uitest.Open(t, func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
 	settles(t, tt, "Commander")
 	r := find(t, tt, "Save all")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})

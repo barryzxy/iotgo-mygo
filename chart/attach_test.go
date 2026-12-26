@@ -3,6 +3,7 @@ package chart
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -41,7 +42,7 @@ func TestComboDotsRideLine(t *testing.T) {
 	at := -1
 	var ink s.Color
 	var dot float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		ink, dot = tone(ui.Untrack(c.Theme), 1), ui.Untrack(c.Theme).Space(3)
 		Combo("x", months, Series{Name: "Bars", Values: []float64{1, 1, 10}}, Series{Name: "Line", Values: line}, &at, ComboOptions{})
@@ -56,7 +57,7 @@ func TestRangeBandRingRidesLine(t *testing.T) {
 	at := 1
 	var ink s.Color
 	var dot float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		// The band is painted with s.Palette.Accent, a token the theme fills in
 		// as it draws: the tester's image holds the theme's color, not the token.
@@ -73,7 +74,7 @@ func TestThresholdPointsRideLine(t *testing.T) {
 	at := -1
 	var ink s.Color
 	var dot float32
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		ink, dot = tone(ui.Untrack(c.Theme), 0), ui.Untrack(c.Theme).Space(3)
 		Threshold("x", months, vs, 8, &at, ThresholdOptions{})
@@ -87,7 +88,7 @@ func TestTreeLinksMeetBoxes(t *testing.T) {
 	kids := []Node{{Name: "b", Value: 1}, {Name: "c", Value: 1}}
 	at := -1
 	var ink s.Color
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		ink = ui.Untrack(c.Theme).Border
 		TreeDiagram("x", []Node{{Name: "a", Children: kids}}, &at, TreeDiagramOptions{})

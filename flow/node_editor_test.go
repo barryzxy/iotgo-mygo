@@ -3,6 +3,7 @@ package flow
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,7 @@ import (
 func TestNodeEditorInputKeepsNoElement(t *testing.T) {
 	g := twoNodes()
 	g.Reset(64)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		NodeEditor("节点编辑", g, NodeEditorOptions{Height: 300})
 	}, 400, 300)
 	pressXY(tt, 50, 20)

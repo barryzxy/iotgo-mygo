@@ -3,6 +3,7 @@ package flow
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -44,7 +45,7 @@ func TestDiagramTabsThroughItsNodes(t *testing.T) {
 		MustDoc()
 	var view View
 	var clicked []string
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
@@ -81,7 +82,7 @@ func TestDiagramKeyboardZooms(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     doc,
 			View:    &view,
@@ -141,7 +142,7 @@ func TestDiagramArrowsPanTheScreen(t *testing.T) {
 	var view View
 	// zoom=1 使画面溢出窗口，才有可平移区域。
 	view.SetZoom(1)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
@@ -168,7 +169,7 @@ func TestDiagramClicksALink(t *testing.T) {
 	var view View
 	var hits []LinkRef
 	var clicked []string
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
@@ -216,7 +217,7 @@ func TestDiagramClicksAPipeOnAScrolledScreen(t *testing.T) {
 		MustDoc()
 	var view View
 	var hits []LinkRef
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
@@ -254,7 +255,7 @@ func TestDiagramDragDoesNotClickALink(t *testing.T) {
 		MustDoc()
 	var view View
 	var hits []LinkRef
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
@@ -281,7 +282,7 @@ func TestDiagramPanEndsWhenThePointerLetsGo(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()

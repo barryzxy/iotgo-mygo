@@ -3,13 +3,14 @@ package button
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestPopoverMenuButton(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PopoverMenuButton("More", func(m *ui.Menu) {
 			m.Item("Rename").OnClick(func() {
 				picked = "Rename"
@@ -43,7 +44,7 @@ func TestPopoverMenuButton(t *testing.T) {
 }
 
 func TestPopoverMenuButtonAnchors(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PopoverMenuButton("Side", func(m *ui.Menu) {
 			m.Item("Next")
 		}, PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideTop, Align: s.End}})

@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestContactCardLocalizedAction(t *testing.T) {
 	action := ""
 	person := Contact{ID: "ana", Name: "Ana", Email: "ana@example.com"}
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ContactCard(person, &action, ContactCardOptions{Call: "呼叫"})
 	}), 500, 250)
 	settles(t, tt)
@@ -23,7 +24,7 @@ func TestContactCardLocalizedAction(t *testing.T) {
 func TestUnsubscribeRejectsUnknownReason(t *testing.T) {
 	reason := "stale"
 	confirmed, reported := false, false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		_, confirm := Unsubscribe([]string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
 		// The card is made once, so its own change event is what reports.
 		confirm.OnChange(func() { reported = true })
@@ -40,7 +41,7 @@ func TestUnsubscribeRejectsUnknownReason(t *testing.T) {
 
 func TestEndedCallsStopUpdating(t *testing.T) {
 	ended, accepted := true, true
-	call := ui.NewTester(padded(func() {
+	call := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		CallScreen("Ana", c.Now().Add(-time.Minute), &ended, CallScreenOptions{})
 	}), 500, 250)
@@ -51,7 +52,7 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 	// 两个画面各自只看「不再要帧」，下一个 tester 一建立就把报告水位抬高，
 	// 所以巡检断言得紧跟在各自后面，不能只在末尾补一次。
 	quiet(t, call)
-	incoming := ui.NewTester(padded(func() {
+	incoming := uitest.Open(t, padded(func() {
 		declined := false
 		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
 	}), 500, 300)
@@ -64,7 +65,7 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 
 func TestSendLaterNextMonday(t *testing.T) {
 	var at, start time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
 			// The card is made once, so the time it was made at decides

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -16,7 +17,7 @@ const paneMin = 40
 
 func TestSplitPaneDrags(t *testing.T) {
 	size, changes := float32(100), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SplitPane(&size, func() { ui.Text("Left") }, func() { ui.Text("Right") }).
 			OnChange(func() { changes++ }).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 400, 200)
@@ -49,7 +50,7 @@ func TestSplitPaneDrags(t *testing.T) {
 
 func TestSplitStackDrags(t *testing.T) {
 	size := float32(80)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SplitStack(&size, func() { ui.Text("Top") }, func() { ui.Text("Bottom") }).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 300, 300)
 	cues := fresh(sound.Tick)
@@ -82,7 +83,7 @@ func splitPanes() (first, second func()) {
 
 func TestSplitPaneKeepsChainedLimits(t *testing.T) {
 	size := float32(300)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		first, second := splitPanes()
 		SplitPane(&size, first, second).
 			Limits(ui.SplitLimits{FirstMin: 180, SecondMin: 360}).Style(s.Width(s.Fill), s.Height(s.Fill))
@@ -114,7 +115,7 @@ func TestSplitPaneKeepsChainedLimits(t *testing.T) {
 
 func TestSplitPaneDoubleClickResets(t *testing.T) {
 	size := float32(300)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		first, second := splitPanes()
 		SplitPane(&size, first, second).Reset(220).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 800, 200)
@@ -127,7 +128,7 @@ func TestSplitPaneDoubleClickResets(t *testing.T) {
 
 func TestSplitPaneDividerTakesKeys(t *testing.T) {
 	size := float32(300)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		first, second := splitPanes()
 		SplitPane(&size, first, second).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 800, 200)
@@ -149,7 +150,7 @@ func TestSplitPaneDividerTakesKeys(t *testing.T) {
 
 func TestSplitPanePercentShares(t *testing.T) {
 	share := float32(25)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		first, second := splitPanes()
 		SplitPanePercent(&share, first, second).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 400, 200)
@@ -174,7 +175,7 @@ func TestSplitPanePercentShares(t *testing.T) {
 
 func TestSplitStackPercentShares(t *testing.T) {
 	share := float32(25)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		first, second := splitPanes()
 		SplitStackPercent(&share, first, second).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 300, 400)
@@ -207,7 +208,7 @@ func TestSplitStackPercentShares(t *testing.T) {
 
 func TestSidebarLayoutToggles(t *testing.T) {
 	open, changes := true, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SidebarLayout(&open, func() { ui.Text("Side") }, func() { ui.Text("Main") }).
 			OnChange(func() { changes++ })
 	}, 600, 300)
@@ -230,7 +231,7 @@ func TestSidebarLayoutToggles(t *testing.T) {
 
 func TestSplitPaneStillPressIsNoChange(t *testing.T) {
 	size, changes := float32(100), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SplitPane(&size, func() { ui.Text("Left") }, func() { ui.Text("Right") }).
 			OnChange(func() { changes++ }).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 400, 200)
@@ -248,7 +249,7 @@ func TestSplitPaneStillPressIsNoChange(t *testing.T) {
 
 func TestSplitPaneNarrowKeepsMinimum(t *testing.T) {
 	size := float32(paneMin)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SplitPane(&size, func() {}, func() {}).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 60, 100)
 	movePtr(tt, 40, 50)
@@ -264,7 +265,7 @@ func TestSplitPaneNarrowKeepsMinimum(t *testing.T) {
 func TestSplitStackKeepsCallerKey(t *testing.T) {
 	order, ids := []string{"a", "b"}, map[string]uint64{}
 	sizes := map[string]*float32{"a": new(float32(60)), "b": new(float32(60))}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 			for _, k := range order {
 				ids[k] = SplitStack(sizes[k], func() {}, func() {}).Key(k).ID()

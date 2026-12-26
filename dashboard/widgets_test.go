@@ -7,13 +7,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestChurn(t *testing.T) {
 	points := []Point{{Label: "Jan", Value: 2}, {Label: "Feb", Value: 3}}
-	tt := ui.NewTester(padded(func() { Churn(3, points, ChurnOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { Churn(3, points, ChurnOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Churn rate") || !tt.HasText("3.0%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -32,7 +33,7 @@ func TestChurnHistoryValidation(t *testing.T) {
 }
 
 func TestMRR(t *testing.T) {
-	tt := ui.NewTester(padded(func() { MRR(1000, 100, 50, 25, "USD", MRROptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { MRR(1000, 100, 50, 25, "USD", MRROptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("USD 1,000.00") || !tt.HasText("Expansion") {
 		t.Errorf("texts %q", tt.Texts())
@@ -40,7 +41,7 @@ func TestMRR(t *testing.T) {
 }
 
 func TestMRRCopy(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		MRR(1000, 100, 50, 25, "USD", MRROptions{New: "New money", Expansion: "Expanded", Churn: "Lost"})
 	}), 500, 250)
 	settles(t, tt)
@@ -53,7 +54,7 @@ func TestRangeBar(t *testing.T) {
 	start := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	end := start.Add(7 * 24 * time.Hour)
 	compare := false
-	tt := ui.NewTester(padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
+	tt := uitest.Open(t, padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Previous")
@@ -73,7 +74,7 @@ func TestRangeBarReadsFollowTheRange(t *testing.T) {
 	start := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	end := start.AddDate(0, 0, 7)
 	compare := false
-	tt := ui.NewTester(padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
+	tt := uitest.Open(t, padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
 	settles(t, tt)
 	if !exact(tt, "Oct 1, 2026 – Oct 8, 2026") {
 		t.Fatalf("texts %q", tt.Texts())
@@ -115,7 +116,7 @@ func TestRangeBarDST(t *testing.T) {
 	start := time.Date(2024, 11, 2, 0, 0, 0, 0, zone)
 	end := start.AddDate(0, 0, 7)
 	compare := false
-	tt := ui.NewTester(padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
+	tt := uitest.Open(t, padded(func() { RangeBar(&start, &end, &compare, RangeBarOptions{}) }), 600, 180)
 	settles(t, tt)
 	click(t, tt, "Next")
 	if start.Day() != 9 {
@@ -126,7 +127,7 @@ func TestRangeBarDST(t *testing.T) {
 // 刷新一次重做一次正文，并敲一声 Tap。
 func TestWidgetFrame(t *testing.T) {
 	runs := 0
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		WidgetFrame("Revenue", WidgetFrameOptions{}, func() { runs++; ui.Text("Body") })
 	}), 500, 220)
 	settles(t, tt)
@@ -144,7 +145,7 @@ func TestWidgetFrame(t *testing.T) {
 
 func TestWidgetGrid(t *testing.T) {
 	titles := []string{"Alpha", "Beta"}
-	tt := ui.NewTester(padded(func() { WidgetGrid(&titles, WidgetGridOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { WidgetGrid(&titles, WidgetGridOptions{}) }), 500, 300)
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")
@@ -161,7 +162,7 @@ func TestWidgetGrid(t *testing.T) {
 
 func TestWidgetGridUpward(t *testing.T) {
 	titles := []string{"Alpha", "Beta"}
-	tt := ui.NewTester(padded(func() { WidgetGrid(&titles, WidgetGridOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { WidgetGrid(&titles, WidgetGridOptions{}) }), 500, 300)
 	settles(t, tt)
 	a, _ := tt.Find("Alpha")
 	b, _ := tt.Find("Beta")
@@ -177,7 +178,7 @@ func TestWidgetGridUpward(t *testing.T) {
 func TestWidgetGridIsolation(t *testing.T) {
 	aTitles := []string{"Alpha", "Beta"}
 	bTitles := []string{"Gamma", "Alpha"}
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		// 两张网格各自钉在带 key 的列里：跨网格的拖拽值必须被 gridID 挡住。
 		ui.Column().Key("grid-a").Children(func() { WidgetGrid(&aTitles, WidgetGridOptions{}) })
 		ui.Column().Key("grid-b").Children(func() { WidgetGrid(&bTitles, WidgetGridOptions{}) })
@@ -196,7 +197,7 @@ func TestWidgetGridIsolation(t *testing.T) {
 
 func TestReportExport(t *testing.T) {
 	format, exported := "PDF", false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		ReportExport(&format, []string{"PDF", "CSV"}, &exported, ReportExportOptions{})
 	}), 500, 180)
 	settles(t, tt)
@@ -211,7 +212,7 @@ func TestReportExport(t *testing.T) {
 
 func TestInsights(t *testing.T) {
 	cards := []Insight{{Title: "Growth", Body: "Revenue rose"}}
-	tt := ui.NewTester(padded(func() { Insights(cards, InsightsOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Insights(cards, InsightsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Growth") || !tt.HasText("Revenue rose") {
 		t.Errorf("texts %q", tt.Texts())
@@ -220,7 +221,7 @@ func TestInsights(t *testing.T) {
 
 func TestAnomaly(t *testing.T) {
 	points := []Point{{Label: "A", Value: 1}, {Label: "B", Value: 3}}
-	tt := ui.NewTester(padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 250)
+	tt := uitest.Open(t, padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 250)
 	tt.Frame()
 	if !tt.FrameRequested() {
 		t.Error("anomaly point does not pulse")
@@ -231,7 +232,7 @@ func TestAnomaly(t *testing.T) {
 
 func TestAnomalyPosition(t *testing.T) {
 	points := []Point{{Label: "A", Value: 1}, {Label: "B", Value: 3}}
-	tt := ui.NewTester(padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Anomaly(points, []int{1}, AnomalyOptions{}) }), 500, 400)
 	tt.Advance(2 * time.Second)
 	head, row := rectOf(t, tt, "1 flagged"), rectOf(t, tt, "B")
 	ink := ui.LightTheme().Danger
@@ -260,7 +261,7 @@ func TestAnomalyOffscreenValidation(t *testing.T) {
 			t.Error("expected panic")
 		}
 	}()
-	ui.NewTester(func() {
+	uitest.Open(t, func() {
 		ui.Box().Style(s.Height(1000))
 		Anomaly([]Point{{Label: "A", Value: 1}, {Label: "B", Value: 2}}, []int{-1}, AnomalyOptions{})
 	}, 500, 100)
@@ -268,7 +269,7 @@ func TestAnomalyOffscreenValidation(t *testing.T) {
 
 func TestScorecard(t *testing.T) {
 	goals := []ScoreGoal{{Label: "Revenue", Current: 100, Target: 100}}
-	tt := ui.NewTester(padded(func() { Scorecard(goals, ScorecardOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Scorecard(goals, ScorecardOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Revenue") || !tt.HasText("Met") {
 		t.Errorf("texts %q", tt.Texts())
@@ -276,7 +277,7 @@ func TestScorecard(t *testing.T) {
 }
 
 func TestHealthRing(t *testing.T) {
-	tt := ui.NewTester(padded(func() { HealthRing(90, HealthRingOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { HealthRing(90, HealthRingOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Health") || !exact(tt, "90") || !tt.HasText("Healthy") {
 		t.Errorf("texts %q", tt.Texts())
@@ -284,7 +285,7 @@ func TestHealthRing(t *testing.T) {
 }
 
 func TestServerLoad(t *testing.T) {
-	tt := ui.NewTester(padded(func() { ServerLoad(60, 70, ServerLoadOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { ServerLoad(60, 70, ServerLoadOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("CPU") || !tt.HasText("60%") || !tt.HasText("70%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -292,7 +293,7 @@ func TestServerLoad(t *testing.T) {
 }
 
 func TestQueue(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Queue(3, 2, QueueOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Queue(3, 2, QueueOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Waiting") || !tt.HasText("Running") {
 		t.Errorf("texts %q", tt.Texts())
@@ -300,7 +301,7 @@ func TestQueue(t *testing.T) {
 }
 
 func TestErrorRate(t *testing.T) {
-	tt := ui.NewTester(padded(func() { ErrorRate(3, 2, ErrorRateOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { ErrorRate(3, 2, ErrorRateOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("errors per minute") || !tt.HasText("Limit 2") || !tt.HasText("Over limit") {
 		t.Errorf("texts %q", tt.Texts())
@@ -309,7 +310,7 @@ func TestErrorRate(t *testing.T) {
 
 func TestErrorRateLimitLine(t *testing.T) {
 	for _, limit := range []float64{2, 1e9} {
-		tt := ui.NewTester(padded(func() { ErrorRate(3, limit, ErrorRateOptions{}) }), 500, 300)
+		tt := uitest.Open(t, padded(func() { ErrorRate(3, limit, ErrorRateOptions{}) }), 500, 300)
 		settles(t, tt)
 		r := rectOf(t, tt, "3.0")
 		ink, img, n := ui.LightTheme().Text, tt.Image(), 0
@@ -330,7 +331,7 @@ func TestErrorRateLimitLine(t *testing.T) {
 }
 
 func TestLatency(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Latency(10, 20, 30, LatencyOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Latency(10, 20, 30, LatencyOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("p50") || !tt.HasText("20 ms") || !tt.HasText("30 ms") {
 		t.Errorf("texts %q", tt.Texts())
@@ -339,7 +340,7 @@ func TestLatency(t *testing.T) {
 
 func TestSignups(t *testing.T) {
 	days := []SignupDay{{Label: "Mon", Count: 10}}
-	tt := ui.NewTester(padded(func() { Signups(days, SignupsOptions{}) }), 500, 180)
+	tt := uitest.Open(t, padded(func() { Signups(days, SignupsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Mon") || !tt.HasText("10") {
 		t.Errorf("texts %q", tt.Texts())
@@ -347,7 +348,7 @@ func TestSignups(t *testing.T) {
 }
 
 func TestNPSWidget(t *testing.T) {
-	tt := ui.NewTester(padded(func() { NPSWidget(80, 0, 20, NPSWidgetOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { NPSWidget(80, 0, 20, NPSWidgetOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("NPS 60") || !tt.HasText("Promoters") {
 		t.Errorf("texts %q", tt.Texts())
@@ -355,7 +356,7 @@ func TestNPSWidget(t *testing.T) {
 }
 
 func TestNPSWidgetOverflow(t *testing.T) {
-	tt := ui.NewTester(padded(func() { NPSWidget(math.MaxInt, 0, 0, NPSWidgetOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { NPSWidget(math.MaxInt, 0, 0, NPSWidgetOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("NPS 100") {
 		t.Errorf("texts %q", tt.Texts())
@@ -363,7 +364,7 @@ func TestNPSWidgetOverflow(t *testing.T) {
 }
 
 func TestNPSWidgetRounding(t *testing.T) {
-	tt := ui.NewTester(padded(func() { NPSWidget(100000000000314187, 0, 0, NPSWidgetOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { NPSWidget(100000000000314187, 0, 0, NPSWidgetOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("NPS 100") {
 		t.Errorf("texts %q", tt.Texts())
@@ -371,7 +372,7 @@ func TestNPSWidgetRounding(t *testing.T) {
 }
 
 func TestWelcomeBanner(t *testing.T) {
-	tt := ui.NewTester(padded(func() { WelcomeBanner("Good morning", "3 tasks today", WelcomeBannerOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { WelcomeBanner("Good morning", "3 tasks today", WelcomeBannerOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Good morning") || !tt.HasText("3 tasks today") {
 		t.Errorf("texts %q", tt.Texts())

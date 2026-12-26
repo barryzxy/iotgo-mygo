@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestWhiteboardStoredPositions(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0.6, Y: 0.2}, {ID: "b", Text: "B", X: 0.2, Y: 0.6}}
-	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
+	tt := uitest.Open(t, padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	r, _ := tt.Find("A")
 	if r.X < 200 {
@@ -32,7 +33,7 @@ func TestWhiteboardStoredPositions(t *testing.T) {
 
 func TestEpicCompletion(t *testing.T) {
 	children := []Task{{ID: "a", Title: "A", Done: true}, {ID: "b", Title: "B"}}
-	tt := ui.NewTester(padded(func() { Epic("Epic", children, EpicOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Epic("Epic", children, EpicOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("1 of 2 done") {
 		t.Errorf("texts %q", tt.Texts())
@@ -41,7 +42,7 @@ func TestEpicCompletion(t *testing.T) {
 
 func TestChecklistEdit(t *testing.T) {
 	items := []ChecklistItem{{ID: "a", Title: "Old", Done: true}}
-	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Old")
 	// 1.0 的 EditableText 只在双击（Clicks 2）或回车时进入编辑，两次单点不算。
@@ -61,7 +62,7 @@ func TestRisksPosition(t *testing.T) {
 	// 格子位置确实由 Likelihood × Impact 算出来，而不是钉在某一格上。
 	at := func(likelihood, impact int) ui.Rect {
 		risks := []Risk{{Title: "Delay", Likelihood: likelihood, Impact: impact}}
-		tt := ui.NewTester(padded(func() { Risks(risks, RisksOptions{}) }), 500, 400)
+		tt := uitest.Open(t, padded(func() { Risks(risks, RisksOptions{}) }), 500, 400)
 		settles(t, tt)
 		r, _ := tt.Find("Delay")
 		return r
@@ -75,7 +76,7 @@ func TestRisksPosition(t *testing.T) {
 func TestQuickAddSuffix(t *testing.T) {
 	title, created := "Ship UI tomorrow", false
 	var due time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		QuickAdd(&title, &due, &created, QuickAddOptions{})
 	}), 500, 180)
 	settles(t, tt)
@@ -115,7 +116,7 @@ func TestStaticMotion(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			show := ui.NewSignal(false)
-			tt := ui.NewTester(padded(func() { ui.Show(show, fn) }), 500, 250)
+			tt := uitest.Open(t, padded(func() { ui.Show(show, fn) }), 500, 250)
 			tt.Frame()
 			show.Set(true)
 			tt.Frame()
@@ -130,7 +131,7 @@ func TestStaticMotion(t *testing.T) {
 
 func TestWhiteboardOversizedNote(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: strings.Repeat("long ", 200), X: 1, Y: 1}}
-	tt := ui.NewTester(func() { Whiteboard(&notes) }, 100, 80)
+	tt := uitest.Open(t, func() { Whiteboard(&notes) }, 100, 80)
 	settles(t, tt)
 	if notes[0].X < 0 || notes[0].Y < 0 || notes[0].X > 1 || notes[0].Y > 1 {
 		t.Errorf("invalid position: %+v", notes[0])
@@ -142,14 +143,14 @@ func TestWhiteboardInsertedNoteSettles(t *testing.T) {
 	// 才画得出来。这里验的是新便签进门后仍按自己的尺寸夹进画布，而不是钉在
 	// 装配那一刻的零号盒子上。
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0, Y: 0}, {ID: "b", Text: "B", X: 1, Y: 1}}
-	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
+	tt := uitest.Open(t, padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	r, ok := tt.Find("B")
 	if !ok || r.X+r.W > 600 || r.Y+r.H > 400 {
 		t.Errorf("inserted note clipped: %v found %v notes %+v texts %q", r, ok, notes, tt.Texts())
 	}
 	notes[1].Text = strings.Repeat("long ", 40)
-	tt = ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
+	tt = uitest.Open(t, padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	r, ok = tt.Find(notes[1].Text)
 	if !ok || r.Y+r.H > 400 {
@@ -159,7 +160,7 @@ func TestWhiteboardInsertedNoteSettles(t *testing.T) {
 
 func TestWhiteboardCanvasShrink(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0.6, Y: 0.2}}
-	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
+	tt := uitest.Open(t, padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	tt.Resize(200, 400)
 	settles(t, tt)
@@ -171,7 +172,7 @@ func TestWhiteboardCanvasShrink(t *testing.T) {
 
 func TestMindMapRequestsNewBranch(t *testing.T) {
 	added := -1
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		MindMap("Center", []string{"Branch"}, &added, MindMapOptions{})
 	}), 500, 450)
 	settles(t, tt)
@@ -191,7 +192,7 @@ func TestQuickAddDateUsesClockLocation(t *testing.T) {
 
 func TestOKRFractionalValues(t *testing.T) {
 	results := []KeyResult{{Title: "Grow", Current: 0.1, Target: 0.2}}
-	tt := ui.NewTester(padded(func() { OKR("Objective", results, OKROptions{}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { OKR("Objective", results, OKROptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("0.1/0.2") {
 		t.Errorf("texts %q", tt.Texts())
@@ -200,18 +201,18 @@ func TestOKRFractionalValues(t *testing.T) {
 
 func TestC50CopyOverrides(t *testing.T) {
 	children := []Task{{ID: "a", Title: "A", Done: true}, {ID: "b", Title: "B"}}
-	tt := ui.NewTester(padded(func() { Epic("Epic", children, EpicOptions{Done: "%d/%d complete"}) }), 500, 220)
+	tt := uitest.Open(t, padded(func() { Epic("Epic", children, EpicOptions{Done: "%d/%d complete"}) }), 500, 220)
 	if !tt.HasText("1/2 complete") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	card := ui.NewTester(padded(func() {
+	card := uitest.Open(t, padded(func() {
 		ProjectCard("iotgo-mygo", []string{"Ana", "Ben"}, 0.5, ProjectCardOptions{Members: "%d people"})
 	}), 500, 220)
 	if !card.HasText("2 people") {
 		t.Errorf("texts %q", card.Texts())
 	}
 	people := []StandUpPerson{{Name: "Ana", Yesterday: "A", Today: "B", Blockers: "C"}}
-	stand := ui.NewTester(padded(func() { StandUp(people, StandUpOptions{Yesterday: "Y", Today: "T", Blockers: "B"}) }), 500, 220)
+	stand := uitest.Open(t, padded(func() { StandUp(people, StandUpOptions{Yesterday: "Y", Today: "T", Blockers: "B"}) }), 500, 220)
 	if !stand.HasText("Y") || !stand.HasText("T") || !stand.HasText("C") || stand.HasText("Yesterday") {
 		t.Errorf("texts %q", stand.Texts())
 	}

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ var months = []string{"Jan", "Feb", "Mar"}
 func TestBars(t *testing.T) {
 	th := ui.LightTheme()
 	vs, at, changed := []float64{4, 8, 2}, -1, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Bars("Sales", months, vs, &at, BarsOptions{}).OnChange(func() { changed++ })
 	}, 500, 300)
 	whole := ui.Rect{W: 500, H: 300}
@@ -54,7 +55,7 @@ func TestBars(t *testing.T) {
 
 func TestLineHoverAndPick(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Line("Visits", months, []Series{{Name: "Web", Values: []float64{1, 5, 3}}}, &at, LineOptions{})
 	}, 500, 300)
 	settles(t, tt, "line")

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,7 +21,7 @@ func retype(tt *ui.Tester, s string) {
 
 func TestPickerCuesOnClose(t *testing.T) {
 	value, changed := style.RGB(200, 40, 40), 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		// 1.0 没有 .Changed()：数件自己的 OnChange。
 		ColorPicker("Brand", &value).OnChange(func() { changed++ })
 	}, 500, 600)
@@ -45,7 +46,7 @@ func TestPickerCuesOnClose(t *testing.T) {
 
 func TestWellOpens(t *testing.T) {
 	value := style.RGB(10, 120, 200)
-	tt := ui.NewTester(func() { ColorWell("Accent", &value) }, 500, 600)
+	tt := uitest.Open(t, func() { ColorWell("Accent", &value) }, 500, 600)
 	before := baseline()
 	click(t, tt, "Accent")
 	find(t, tt, "Hex")
@@ -55,7 +56,7 @@ func TestWellOpens(t *testing.T) {
 
 func TestHexField(t *testing.T) {
 	value := style.RGB(255, 0, 0)
-	tt := ui.NewTester(func() { HexField("Hex color", &value, HexFieldOptions{}) }, 500, 200)
+	tt := uitest.Open(t, func() { HexField("Hex color", &value, HexFieldOptions{}) }, 500, 200)
 	before := baseline()
 	click(t, tt, "Hex color")
 	retype(tt, "#00ff0080")
@@ -71,7 +72,7 @@ func TestHexField(t *testing.T) {
 
 func TestRGBFields(t *testing.T) {
 	value := style.RGB(10, 20, 30)
-	tt := ui.NewTester(func() { RGBFields("Color", &value, RGBFieldsOptions{}) }, 600, 200)
+	tt := uitest.Open(t, func() { RGBFields("Color", &value, RGBFieldsOptions{}) }, 600, 200)
 	before := baseline()
 	click(t, tt, "R")
 	tt.Key(0, ui.KeyUp)
@@ -85,7 +86,7 @@ func TestRGBFields(t *testing.T) {
 // 灰色没有可回算的色相，镜像轮询后仍须保留用户的色相并在恢复饱和度时使用它。
 func TestHSLFieldsKeepHue(t *testing.T) {
 	value := style.RGB(0, 128, 255)
-	tt := ui.NewTester(func() { HSLFields("Color", &value, HSLFieldsOptions{}) }, 600, 200)
+	tt := uitest.Open(t, func() { HSLFields("Color", &value, HSLFieldsOptions{}) }, 600, 200)
 	click(t, tt, "S")
 	retype(tt, "0")
 	if value.R != value.G || value.G != value.B {
@@ -106,7 +107,7 @@ func TestHSLFieldsKeepHue(t *testing.T) {
 // 越界色度不能被合成颜色的 sRGB 回读值磨掉，轮询后仍须显示输入的 0.37。
 func TestOklchFieldsGamut(t *testing.T) {
 	value := style.RGB(0, 128, 255)
-	tt := ui.NewTester(func() { OklchFields("Color", &value, OklchFieldsOptions{}) }, 600, 200)
+	tt := uitest.Open(t, func() { OklchFields("Color", &value, OklchFieldsOptions{}) }, 600, 200)
 	note := "Outside sRGB; most screens show the nearest color"
 	if tt.HasText(note) {
 		t.Fatal("an sRGB color shows the gamut note")
@@ -126,7 +127,7 @@ func TestOklchFieldsGamut(t *testing.T) {
 
 func TestHueRing(t *testing.T) {
 	hue, changed := 0.0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HueRing("Hue", &hue).OnChange(func() { changed++ })
 	}, 300, 300)
 	before := baseline()
@@ -153,7 +154,7 @@ func TestHueRing(t *testing.T) {
 
 func TestShadePadKeepsHue(t *testing.T) {
 	value := fromHSV(200, 0.5, 0.5, 255)
-	tt := ui.NewTester(func() { ShadePad("Shade", &value) }, 400, 300)
+	tt := uitest.Open(t, func() { ShadePad("Shade", &value) }, 400, 300)
 	r := find(t, tt, "Shade")
 	tap := func(fx, fy float32) {
 		tt.Press(at(r, fx, fy), 0)
@@ -186,7 +187,7 @@ func TestShadePadKeepsHue(t *testing.T) {
 
 func TestAlphaSlider(t *testing.T) {
 	value := style.RGB(20, 40, 60)
-	tt := ui.NewTester(func() { AlphaSlider("Opacity", &value) }, 400, 100)
+	tt := uitest.Open(t, func() { AlphaSlider("Opacity", &value) }, 400, 100)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	for range 10 {
@@ -202,7 +203,7 @@ func TestAlphaSlider(t *testing.T) {
 func TestSwatchGrid(t *testing.T) {
 	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255)}
 	value, changed := colors[0], 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SwatchGrid("Swatches", colors, &value, SwatchGridOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
@@ -221,7 +222,7 @@ func TestSwatchGridFollowsHost(t *testing.T) {
 	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255)}
 	labels := []string{"Red", "Green", "Blue"}
 	value, seen, changed := colors[0], colors[0], 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SwatchGrid("Swatches", colors, &value, SwatchGridOptions{Names: labels}).OnChange(func() { changed++; seen = value })
 	}, 400, 200)
 	want := func(color style.Color, notifications int) {
@@ -268,7 +269,7 @@ func TestSwatchGridFollowsHost(t *testing.T) {
 
 func TestGradientEditor(t *testing.T) {
 	stops := []ui.GradientStop{{Color: style.RGB(255, 0, 0), At: 0}, {Color: style.RGB(0, 0, 255), At: 1}}
-	tt := ui.NewTester(func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) }, 500, 200)
+	tt := uitest.Open(t, func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) }, 500, 200)
 	before := baseline()
 	bar := find(t, tt, "Fill")
 	tt.ClickAt(ui.Point{X: bar.X + bar.W/2, Y: bar.Y + bar.H/2})
@@ -301,7 +302,7 @@ func TestRecentColors(t *testing.T) {
 	value := a
 	// 视图只装配一轮：列表换成信号喂进 DynamicOn，新色块才进得来。
 	gen := ui.NewSignal(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(gen.Get, func(int) { RecentColors("Recent", colors, &value, RecentColorsOptions{}) })
 	}, 500, 100)
 	before := baseline()
@@ -328,7 +329,7 @@ func TestRecentColors(t *testing.T) {
 func TestHarmony(t *testing.T) {
 	base := style.RGB(220, 40, 40)
 	value := base
-	tt := ui.NewTester(func() { Harmony("Harmony", base, &value, HarmonyOptions{}) }, 500, 300)
+	tt := uitest.Open(t, func() { Harmony("Harmony", base, &value, HarmonyOptions{}) }, 500, 300)
 	l, ch, h := oklch(base)
 	comp := style.Oklch(float32(l), float32(ch), float32(h+180)).SRGB()
 	before := baseline()
@@ -345,7 +346,7 @@ func TestHarmony(t *testing.T) {
 func TestEyedropper(t *testing.T) {
 	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255), style.RGB(0, 0, 0)}
 	value := colors[0]
-	tt := ui.NewTester(func() { Eyedropper("Strip", colors, &value) }, 600, 200)
+	tt := uitest.Open(t, func() { Eyedropper("Strip", colors, &value) }, 600, 200)
 	r := find(t, tt, "Strip")
 	before := baseline()
 	tt.ClickAt(at(r, 0.6, 0.5))
@@ -374,17 +375,17 @@ func outside(t *testing.T, tt *ui.Tester, s string) {
 
 func TestPaintStaysInside(t *testing.T) {
 	hue := 90.0
-	tt := ui.NewTester(func() { ui.Box().Style(style.Padding(20)).Children(func() { HueRing("Hue", &hue) }) }, 300, 300)
+	tt := uitest.Open(t, func() { ui.Box().Style(style.Padding(20)).Children(func() { HueRing("Hue", &hue) }) }, 300, 300)
 	settles(t, tt, "HueRing")
 	outside(t, tt, "Hue")
 	value := style.RGB(20, 40, 60)
-	ta := ui.NewTester(func() {
+	ta := uitest.Open(t, func() {
 		ui.Box().Style(style.Padding(20)).Children(func() { AlphaSlider("Opacity", &value) })
 	}, 400, 100)
 	settles(t, ta, "AlphaSlider")
 	outside(t, ta, "Opacity")
 	stops := []ui.GradientStop{{Color: style.RGB(255, 0, 0), At: 0}, {Color: style.RGB(0, 0, 255), At: 1}}
-	tg := ui.NewTester(func() {
+	tg := uitest.Open(t, func() {
 		ui.Box().Style(style.Padding(20)).Children(func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) })
 	}, 500, 200)
 	settles(t, tg, "GradientEditor")
@@ -398,7 +399,7 @@ func TestPaintStaysInside(t *testing.T) {
 func TestEyedropperKeys(t *testing.T) {
 	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255), style.RGB(0, 0, 0)}
 	value := colors[0]
-	tt := ui.NewTester(func() { Eyedropper("Strip", colors, &value) }, 600, 200)
+	tt := uitest.Open(t, func() { Eyedropper("Strip", colors, &value) }, 600, 200)
 	r := find(t, tt, "Strip")
 	// 悬到最右一格再离开：选中格停在原处，方向键从那里往回走。
 	tt.MoveTo(at(r, 0.9, 0.5))
@@ -416,7 +417,7 @@ func TestEyedropperKeys(t *testing.T) {
 // ShadePad keeps the hue the pointer is not on.
 func TestShadePadHueHolds(t *testing.T) {
 	value := style.RGB(0, 170, 255)
-	tt := ui.NewTester(func() { ShadePad("Shade", &value) }, 400, 300)
+	tt := uitest.Open(t, func() { ShadePad("Shade", &value) }, 400, 300)
 	r := find(t, tt, "Shade")
 	tap := func(s, v float32) {
 		tt.Press(at(r, s, 1-v), 0)

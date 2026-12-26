@@ -3,6 +3,7 @@ package flow
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -78,7 +79,7 @@ func TestBracketStaysInsideItsFrame(t *testing.T) {
 		Dot("External", "lock.ext").Dot("Wind", "lock.wind").Dot("Door", "lock.door").
 		MustDoc()
 	var pal Palette
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		pal = DefaultPalette(ui.Untrack(c.Theme))
 		Diagram(DiagramProps{Doc: doc, Values: Snapshot{

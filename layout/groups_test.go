@@ -5,12 +5,13 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestShelf(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Shelf("Recent", ShelfOptions{}, func() { ui.Text("Album") })
 	}, 400, 200)
 	r := find(t, tt, "See all")
@@ -29,7 +30,7 @@ func TestShelf(t *testing.T) {
 
 func TestIsland(t *testing.T) {
 	two := ui.NewSignal(false)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Align(s.Start)).Children(func() {
 			Island(func() {
 				ui.Text("One")
@@ -47,7 +48,7 @@ func TestIsland(t *testing.T) {
 }
 
 func TestBoard(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		columns := []func(){
 			func() { ui.Text("Backlog") },
 			func() { ui.Text("Doing") },
@@ -63,7 +64,7 @@ func TestBoard(t *testing.T) {
 }
 
 func TestLadder(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Ladder([]func(){func() { ui.Text("One") }, func() { ui.Text("Two") }})
 	}, 300, 200)
 	settles(t, tt, "Ladder rows")
@@ -81,7 +82,7 @@ func TestGrouped(t *testing.T) {
 		func() { ui.Text("Second") },
 		func() { ui.Text("Third") },
 	}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(n.Get, func(count int) {
 			Grouped(rows[:count])
 		})
@@ -100,7 +101,7 @@ func TestGrouped(t *testing.T) {
 }
 
 func TestSheet(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Sheet(func() { ui.Text("Letter") })
 	}, 500, 300)
 	settles(t, tt, "Sheet arrival")

@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ var dests = []NavItem{{"Inbox", "inbox"}, {"Drafts", "file-text"}, {"Sent", "sen
 
 func TestNavbar(t *testing.T) {
 	active := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Navbar("iotgo-mygo", []string{"Home", "Docs", "Blog"}, &active, func() { button.Ghost("Sign in") })
 	}, 700, 120)
 	find(t, tt, "Sign in")
@@ -31,7 +32,7 @@ func TestNavbar(t *testing.T) {
 func TestTopBar(t *testing.T) {
 	backs := 0
 	var back ui.Element
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		_, back = TopBar("Inbox", TopBarOptions{}, nil)
 		// OnClick 会顶替，宿主若自接动作须用 kit.Click
 		// 重申点按提示，以免丢掉按钮音效。
@@ -58,7 +59,7 @@ func TestSideNavAndRail(t *testing.T) {
 		"BottomTabs": func(a *int) ui.Element { return BottomTabs("Mail", dests, a) },
 	} {
 		active := 0
-		tt := ui.NewTester(func() { build(&active) }, 500, 400)
+		tt := uitest.Open(t, func() { build(&active) }, 500, 400)
 		before := baseline()
 		click(t, tt, "Sent")
 		if active != 2 || !tt.Animating() {
@@ -81,7 +82,7 @@ func TestSideNavAndRail(t *testing.T) {
 
 func TestCollapsibleNav(t *testing.T) {
 	active, open := 0, true
-	tt := ui.NewTester(func() { CollapsibleNav("Mail", dests, &active, &open, CollapsibleNavOptions{}) }, 500, 400)
+	tt := uitest.Open(t, func() { CollapsibleNav("Mail", dests, &active, &open, CollapsibleNavOptions{}) }, 500, 400)
 	wide := find(t, tt, "Mail").W
 	before := baseline()
 	click(t, tt, "Collapse")
@@ -117,7 +118,7 @@ func TestCollapsibleNav(t *testing.T) {
 
 func TestBackLink(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		kit.Click(BackLink("All posts"), sound.Tap, func() {
 			clicks++
 		})

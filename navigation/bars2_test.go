@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,7 +21,7 @@ func bare(t *testing.T, tt *ui.Tester, label string) bool {
 
 func TestSkipLink(t *testing.T) {
 	var h ui.Element
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			SkipLink("Skip to content", &h)
 			ui.Column().Focusable().Label("Main").Ref(&h).Style(style.Padding(80)).Children(func() { ui.Text("Body") })
@@ -47,7 +48,7 @@ func TestSkipLink(t *testing.T) {
 
 func TestPagerDots(t *testing.T) {
 	page := 0
-	tt := ui.NewTester(func() { PagerDots("Slides", &page, 4, PagerDotsOptions{}) }, 300, 100)
+	tt := uitest.Open(t, func() { PagerDots("Slides", &page, 4, PagerDotsOptions{}) }, 300, 100)
 	before := baseline()
 	click(t, tt, "Page 3")
 	if page != 2 || !tt.Animating() {
@@ -68,7 +69,7 @@ func TestPagerDots(t *testing.T) {
 
 func TestPageIndicator(t *testing.T) {
 	page := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PageIndicator("Results", &page, 10, PageIndicatorOptions{})
 	}, 300, 100)
 	if !tt.HasText("/ 10") {
@@ -99,7 +100,7 @@ func scrolled(st *ui.ScrollState, extra func()) func() {
 
 func TestToTop(t *testing.T) {
 	st := ui.NewScrollState()
-	tt := ui.NewTester(scrolled(st, func() { ToTop("Back to top", st, ToTopOptions{}) }), 300, 300)
+	tt := uitest.Open(t, scrolled(st, func() { ToTop("Back to top", st, ToTopOptions{}) }), 300, 300)
 	settles(t, tt, "ToTop")
 	if _, ok := tt.Find("Back to top"); ok {
 		t.Fatal("shown at the top")
@@ -123,7 +124,7 @@ func TestToTop(t *testing.T) {
 
 func TestSectionSwitch(t *testing.T) {
 	active := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SectionSwitch("Views", []string{"Day", "Week"}, &active, func(i int) { ui.Text(fmt.Sprint("Section ", i)) })
 	}, 400, 200)
 	before := baseline()
@@ -141,7 +142,7 @@ func TestSectionSwitch(t *testing.T) {
 
 func TestWizardNav(t *testing.T) {
 	step := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		WizardNav("Setup", &step, 3, WizardNavOptions{})
 	}, 500, 100)
 	before := baseline()
@@ -163,7 +164,7 @@ func TestWizardNav(t *testing.T) {
 func TestFloatingNav(t *testing.T) {
 	st := ui.NewScrollState()
 	active := 0
-	tt := ui.NewTester(scrolled(st, func() {
+	tt := uitest.Open(t, scrolled(st, func() {
 		FloatingNav("Sections", []string{"Intro", "Docs"}, &active, st, FloatingNavOptions{})
 	}), 400, 300)
 	settles(t, tt, "FloatingNav")
@@ -188,7 +189,7 @@ func TestFloatingNav(t *testing.T) {
 func TestStepperNav(t *testing.T) {
 	current := 0
 	steps := []Step{{"Plan", "Pick a plan"}, {"Pay", "Add a card"}, {"Ship", ""}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		StepperNav("Order", steps, &current)
 	}, 400, 400)
 	if !tt.HasText("Add a card") {
@@ -207,7 +208,7 @@ func TestStepperNav(t *testing.T) {
 func TestTabBarBadges(t *testing.T) {
 	active := 0
 	counts := ui.NewSignalFunc([]int{3, 12}, slices.Equal[[]int])
-	tt := ui.NewTester(func() { TabBarBadges("Inbox", []string{"All", "Mentions"}, counts.Get, &active) }, 400, 100)
+	tt := uitest.Open(t, func() { TabBarBadges("Inbox", []string{"All", "Mentions"}, counts.Get, &active) }, 400, 100)
 	settles(t, tt, "TabBarBadges")
 	before := baseline()
 	click(t, tt, "Mentions")

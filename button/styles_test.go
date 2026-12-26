@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,7 @@ func TestTextStyles(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			clicks := 0
-			tt := ui.NewTester(func() {
+			tt := uitest.Open(t, func() {
 				kit.Click(tc.build("Continue"), tc.cue, func() {
 					clicks++
 				})
@@ -55,7 +56,7 @@ func TestIconButtons(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tt := ui.NewTester(func() { tc.build("Edit") }, 300, 200)
+			tt := uitest.Open(t, func() { tc.build("Edit") }, 300, 200)
 			r := find(t, tt, "Edit")
 			moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 			settles(t, tt, tc.name)
@@ -73,7 +74,7 @@ func TestIconButtons(t *testing.T) {
 
 func TestFab(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		kit.Click(Fab("Add", "plus"), sound.Pop, func() {
 			clicks++
 		})

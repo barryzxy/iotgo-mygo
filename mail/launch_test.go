@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -48,7 +49,7 @@ func twoMails() []Mail {
 
 func TestInboxIdentityAndEmpty(t *testing.T) {
 	mails, selected := twoMails(), ""
-	tt := ui.NewTester(padded(func() { Inbox(mails, &selected, InboxOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Inbox(mails, &selected, InboxOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !exact(tt, "1 unread") {
 		t.Errorf("texts %q", tt.Texts())
@@ -59,7 +60,7 @@ func TestInboxIdentityAndEmpty(t *testing.T) {
 	}
 	// A view made with no mail shows the empty state; reordering the host slice
 	// under a press leaves what is on screen alone, as it is not read again.
-	tt = ui.NewTester(padded(func() { Inbox(nil, &selected, InboxOptions{}) }), 500, 400)
+	tt = uitest.Open(t, padded(func() { Inbox(nil, &selected, InboxOptions{}) }), 500, 400)
 	tt.Frame()
 	if !exact(tt, "No mail here") {
 		t.Errorf("texts %q", tt.Texts())
@@ -72,7 +73,7 @@ func TestInboxIdentityAndEmpty(t *testing.T) {
 func TestLabelsAndTemplatesKeepIdentity(t *testing.T) {
 	labels := []MailLabel{{ID: "launch", Name: "Launch"}, {ID: "bugs", Name: "Bugs"}}
 	on := map[string]bool{}
-	tt := ui.NewTester(padded(func() { MailLabels(labels, &on) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { MailLabels(labels, &on) }), 500, 200)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Launch", func() { labels[0], labels[1] = labels[1], labels[0] })
 	if on["bugs"] {
@@ -80,7 +81,7 @@ func TestLabelsAndTemplatesKeepIdentity(t *testing.T) {
 	}
 	replies := []SavedReply{{ID: "a", Title: "Thanks", Body: "x"}, {ID: "b", Title: "Later", Body: "y"}}
 	selected := -1
-	tt = ui.NewTester(padded(func() { MessageTemplates(replies, &selected, MessageTemplatesOptions{}) }), 500, 400)
+	tt = uitest.Open(t, padded(func() { MessageTemplates(replies, &selected, MessageTemplatesOptions{}) }), 500, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Thanks", func() { replies[0], replies[1] = replies[1], replies[0] })
 	if selected >= 0 && replies[selected].ID != "a" {
@@ -90,7 +91,7 @@ func TestLabelsAndTemplatesKeepIdentity(t *testing.T) {
 
 func TestAttachmentsSummary(t *testing.T) {
 	files := []Attachment{{Name: "notes.pdf", Size: 2048}}
-	tt := ui.NewTester(padded(func() { MailAttachments(files, MailAttachmentsOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { MailAttachments(files, MailAttachmentsOptions{}) }), 500, 200)
 	tt.Frame()
 	if !exact(tt, "1 attachment · 2.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
@@ -99,7 +100,7 @@ func TestAttachmentsSummary(t *testing.T) {
 	quiet(t, tt)
 	// A second view sums two files, as nothing is asked of the first again.
 	two := []Attachment{{Name: "notes.pdf", Size: 2048}, {Name: "map.png", Size: 1024}}
-	tt = ui.NewTester(padded(func() { MailAttachments(two, MailAttachmentsOptions{}) }), 500, 200)
+	tt = uitest.Open(t, padded(func() { MailAttachments(two, MailAttachmentsOptions{}) }), 500, 200)
 	tt.Frame()
 	if !exact(tt, "2 attachments · 3.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
@@ -121,7 +122,7 @@ func TestLaterTodayHoldsWithinTheHour(t *testing.T) {
 
 func TestSendLaterChoicesDiffer(t *testing.T) {
 	var at, start time.Time
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if at.IsZero() {
 			// The card is made once, so the time it was made at is kept for
@@ -147,7 +148,7 @@ func TestSendLaterChoicesDiffer(t *testing.T) {
 
 func TestOutOfOfficeFoldsFields(t *testing.T) {
 	var value AutoReply
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		c := ui.Current()
 		if value.Start.IsZero() {
 			value = AutoReply{Start: c.Now(), End: c.Now().AddDate(0, 0, 1), Message: "Away until Monday"}
@@ -168,7 +169,7 @@ func TestOutOfOfficeFoldsFields(t *testing.T) {
 func TestContactsLetters(t *testing.T) {
 	people := []Contact{{ID: "s", Name: "Sofia Rossi", Email: "s@x.io"}, {ID: "d", Name: "Daniel Okafor", Email: "d@x.io"}}
 	selected := ""
-	tt := ui.NewTester(padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 400)
 	settles(t, tt)
 	d, _ := tt.Find("D")
 	s, _ := tt.Find("S")
@@ -176,7 +177,7 @@ func TestContactsLetters(t *testing.T) {
 		t.Errorf("letters not sorted: D %v S %v", d, s)
 	}
 	// No people at all is its own view, as the first one keeps its rows.
-	tt = ui.NewTester(padded(func() { Contacts(nil, &selected, ContactsOptions{}) }), 500, 400)
+	tt = uitest.Open(t, padded(func() { Contacts(nil, &selected, ContactsOptions{}) }), 500, 400)
 	tt.Frame()
 	if !exact(tt, "No contacts") {
 		t.Errorf("texts %q", tt.Texts())
@@ -185,7 +186,7 @@ func TestContactsLetters(t *testing.T) {
 
 func TestCallLoopsStop(t *testing.T) {
 	sharing := true
-	tt := ui.NewTester(padded(func() { ScreenShare(&sharing, ScreenShareOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { ScreenShare(&sharing, ScreenShareOptions{}) }), 500, 200)
 	tt.Advance(time.Second)
 	click(t, tt, "Stop")
 	tt.Advance(2 * time.Second)
@@ -197,7 +198,7 @@ func TestCallLoopsStop(t *testing.T) {
 	quiet(t, tt)
 	playing := 0
 	messages := []VoiceMessage{{ID: "v", Sender: "Daniel Okafor", Time: "10:24", Transcript: "Beta is up"}}
-	tt = ui.NewTester(padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 400)
+	tt = uitest.Open(t, padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 400)
 	tt.Advance(time.Second)
 	click(t, tt, "Pause")
 	tt.Advance(2 * time.Second)
@@ -218,7 +219,7 @@ func TestClockPastAnHour(t *testing.T) {
 
 func TestUnsubscribeDoneNote(t *testing.T) {
 	reason, confirmed := "", false
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Unsubscribe([]string{"Too many", "Never signed up"}, &reason, &confirmed, UnsubscribeOptions{})
 	}), 500, 500)
 	settles(t, tt)
@@ -233,7 +234,7 @@ func TestUnsubscribeDoneNote(t *testing.T) {
 }
 
 func TestPriorityInboxEmptyAndRepeats(t *testing.T) {
-	tt := ui.NewTester(padded(func() { PriorityInbox(twoMails(), nil, PriorityInboxOptions{}) }), 500, 500)
+	tt := uitest.Open(t, padded(func() { PriorityInbox(twoMails(), nil, PriorityInboxOptions{}) }), 500, 500)
 	tt.Frame()
 	if !exact(tt, "Nothing here") {
 		t.Errorf("texts %q", tt.Texts())
@@ -249,7 +250,7 @@ func TestReadingPaneKeepsIdentity(t *testing.T) {
 	mails := append(twoMails(), Mail{ID: "c", Sender: "Priya Nair", Subject: "Copy pass", Time: "Mon"})
 	mails[0].Body = "Three items left"
 	selected := "a"
-	tt := ui.NewTester(padded(func() { ReadingPane(mails, &selected) }), 700, 400)
+	tt := uitest.Open(t, padded(func() { ReadingPane(mails, &selected) }), 700, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Crash fix", func() { mails[1], mails[2] = mails[2], mails[1] })
 	if selected == "c" {
@@ -263,7 +264,7 @@ func TestReadingPaneKeepsIdentity(t *testing.T) {
 
 func TestRecipientsLabelsAndRepeats(t *testing.T) {
 	to, cc, bcc := []string{"maya@atlas.app"}, []string{}, []string{}
-	tt := ui.NewTester(padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 300)
+	tt := uitest.Open(t, padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 300)
 	settles(t, tt)
 	click(t, tt, "Remove maya@atlas.app")
 	if len(to) != 0 {

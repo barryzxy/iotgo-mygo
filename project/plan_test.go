@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,7 @@ func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s)
 func TestDependenciesKeepIdentity(t *testing.T) {
 	blocked := []Link{{Key: "ATL-1", Title: "Auth"}, {Key: "ATL-2", Title: "Billing", Status: Done}}
 	opened := ""
-	tt := ui.NewTester(padded(func() { Dependencies(blocked, nil, &opened, DependenciesOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Dependencies(blocked, nil, &opened, DependenciesOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !exact(tt, "1 blocking") || !exact(tt, "None") {
 		t.Errorf("texts %q", tt.Texts())
@@ -28,7 +29,7 @@ func TestDependenciesKeepIdentity(t *testing.T) {
 	}
 	blocked[0].Status, blocked[1].Status = Done, Done
 	// 1.0 的视图只装配一次：宿主改了状态，得重搭一个才看得见。
-	tt = ui.NewTester(padded(func() { Dependencies(blocked, nil, &opened, DependenciesOptions{}) }), 500, 400)
+	tt = uitest.Open(t, padded(func() { Dependencies(blocked, nil, &opened, DependenciesOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !exact(tt, "Unblocked") {
 		t.Errorf("texts %q", tt.Texts())
@@ -41,7 +42,7 @@ func TestDependenciesKeepIdentity(t *testing.T) {
 func TestWatchersCountsYou(t *testing.T) {
 	watching := false
 	people := []string{"Maya Chen"}
-	tt := ui.NewTester(padded(func() { Watchers(people, &watching, WatchersOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { Watchers(people, &watching, WatchersOptions{}) }), 500, 200)
 	settles(t, tt)
 	if !exact(tt, "1 watcher") {
 		t.Errorf("texts %q", tt.Texts())
@@ -52,7 +53,7 @@ func TestWatchersCountsYou(t *testing.T) {
 	}
 	people, watching = nil, false
 	// 1.0 的视图只装配一次：换了入参就得重新搭一个，光请一帧看不到变化。
-	tt = ui.NewTester(padded(func() { Watchers(people, &watching, WatchersOptions{}) }), 500, 200)
+	tt = uitest.Open(t, padded(func() { Watchers(people, &watching, WatchersOptions{}) }), 500, 200)
 	settles(t, tt)
 	if !exact(tt, "No watchers yet") {
 		t.Errorf("texts %q", tt.Texts())
@@ -62,14 +63,14 @@ func TestWatchersCountsYou(t *testing.T) {
 
 func TestWorkloadOverCapacity(t *testing.T) {
 	people := []WorkloadPerson{{Name: "Daniel Okafor", Load: 1.15}, {Name: "Maya Chen", Load: 0.7}}
-	tt := ui.NewTester(padded(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !exact(tt, "1 over capacity") || !exact(tt, "115%") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	people[0].Load = 0.9
 	// 1.0 的视图只装配一次：宿主改了负载，得重搭一个才看得见。
-	tt = ui.NewTester(padded(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
+	tt = uitest.Open(t, padded(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !exact(tt, "Balanced") {
 		t.Errorf("texts %q", tt.Texts())
@@ -82,7 +83,7 @@ func TestProjectCardPercent(t *testing.T) {
 		value float64
 		want  string
 	}{{0.29, "29%"}, {0.999, "99%"}, {1, "100%"}} {
-		tt := ui.NewTester(padded(func() {
+		tt := uitest.Open(t, padded(func() {
 			ProjectCard("Atlas", []string{"Maya Chen"}, tc.value, ProjectCardOptions{})
 		}), 500, 260)
 		tt.Frame()
@@ -96,7 +97,7 @@ func TestProjectCardPercent(t *testing.T) {
 
 func TestProjectHeaderTabsKeepIdentity(t *testing.T) {
 	tabs, tab := []string{"Overview", "Board", "Docs"}, "Docs"
-	tt := ui.NewTester(padded(func() { ProjectHeader("Atlas", &tab, tabs, ProjectHeaderOptions{}) }), 500, 260)
+	tt := uitest.Open(t, padded(func() { ProjectHeader("Atlas", &tab, tabs, ProjectHeaderOptions{}) }), 500, 260)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Overview", func() { tabs[0], tabs[1] = tabs[1], tabs[0] })
 	if tab == "Board" {
@@ -110,7 +111,7 @@ func TestProjectHeaderTabsKeepIdentity(t *testing.T) {
 
 func TestChecklistEmptyAndAdd(t *testing.T) {
 	var items []ChecklistItem
-	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !exact(tt, "No items yet") || !exact(tt, "0 of 0") {
 		t.Errorf("texts %q", tt.Texts())
@@ -127,7 +128,7 @@ func TestChecklistEmptyAndAdd(t *testing.T) {
 
 func TestRetroColumnsKeepIdentity(t *testing.T) {
 	columns := []RetroColumn{{Title: "Went well"}, {Title: "To improve"}, {Title: "Action items"}}
-	tt := ui.NewTester(padded(func() { Retro(&columns, RetroOptions{}) }), 600, 300)
+	tt := uitest.Open(t, padded(func() { Retro(&columns, RetroOptions{}) }), 600, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Add card", func() { columns[0], columns[1] = columns[1], columns[0] })
 	if len(columns[0].Cards) != 0 {
@@ -145,7 +146,7 @@ func TestRetroColumnsKeepIdentity(t *testing.T) {
 
 func TestVoteIdentityAndCopy(t *testing.T) {
 	cards, votes := []string{"Dark mode", "Flaky tests"}, []int{0, 1}
-	tt := ui.NewTester(padded(func() { Vote(cards, &votes, VoteOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Vote(cards, &votes, VoteOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !exact(tt, "1 vote") || !exact(tt, "Top") {
 		t.Errorf("texts %q", tt.Texts())
@@ -166,7 +167,7 @@ func TestVoteIdentityAndCopy(t *testing.T) {
 func TestStandUpStatus(t *testing.T) {
 	people := []StandUpPerson{{Name: "Maya Chen", Yesterday: "Cache", Today: "Badge"},
 		{Name: "Daniel Okafor", Yesterday: "Repro", Today: "Guard", Blockers: "Certificates"}}
-	tt := ui.NewTester(padded(func() { StandUp(people, StandUpOptions{}) }), 500, 600)
+	tt := uitest.Open(t, padded(func() { StandUp(people, StandUpOptions{}) }), 500, 600)
 	settles(t, tt)
 	for _, want := range []string{"On track", "Blocked", "No blockers", "Certificates"} {
 		if !exact(tt, want) {
@@ -176,7 +177,7 @@ func TestStandUpStatus(t *testing.T) {
 }
 
 func TestDocCardAuthor(t *testing.T) {
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		DocCard("Offline sync design", "2h ago", DocCardOptions{Author: "Priya Nair"})
 	}), 500, 200)
 	tt.Frame()
@@ -192,7 +193,7 @@ func TestMindMapLimit(t *testing.T) {
 	added := -1
 	panics(t, "at most 8", func() { MindMap("Atlas", nine, &added, MindMapOptions{}) })
 	eight := nine[:8]
-	tt := ui.NewTester(padded(func() { MindMap("Atlas", eight, &added, MindMapOptions{}) }), 500, 500)
+	tt := uitest.Open(t, padded(func() { MindMap("Atlas", eight, &added, MindMapOptions{}) }), 500, 500)
 	settles(t, tt)
 	tt.Click("Add branch")
 	tt.Frame()
@@ -204,14 +205,14 @@ func TestMindMapLimit(t *testing.T) {
 
 func TestOKRScoreAndValues(t *testing.T) {
 	results := []KeyResult{{Title: "Half", Current: 1, Target: 2}, {Title: "Done", Current: 3, Target: 2}}
-	tt := ui.NewTester(padded(func() { OKR("Ship", results, OKROptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { OKR("Ship", results, OKROptions{}) }), 500, 300)
 	tt.Frame()
 	if !exact(tt, "75%") || !exact(tt, "3/2") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	results = []KeyResult{{Title: "Grow", Current: 1e6, Target: 2e6}}
 	// 1.0 的视图只装配一次：换了一批关键结果，得重搭一个才看得见。
-	tt = ui.NewTester(padded(func() { OKR("Ship", results, OKROptions{}) }), 500, 300)
+	tt = uitest.Open(t, padded(func() { OKR("Ship", results, OKROptions{}) }), 500, 300)
 	settles(t, tt)
 	if !exact(tt, "1000000/2000000") || !exact(tt, "50%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -221,7 +222,7 @@ func TestOKRScoreAndValues(t *testing.T) {
 func TestRisksLevelsAndOverflow(t *testing.T) {
 	risks := []Risk{{Title: "A", Likelihood: 3, Impact: 5}, {Title: "B", Likelihood: 3, Impact: 5},
 		{Title: "C", Likelihood: 3, Impact: 5}, {Title: "D", Likelihood: 1, Impact: 1}, {Title: "E", Likelihood: 2, Impact: 3}}
-	tt := ui.NewTester(padded(func() { Risks(risks, RisksOptions{}) }), 500, 700)
+	tt := uitest.Open(t, padded(func() { Risks(risks, RisksOptions{}) }), 500, 700)
 	tt.Frame()
 	for _, want := range []string{"+1", "High", "Medium", "Low"} {
 		if !exact(tt, want) {
@@ -234,7 +235,7 @@ func TestRisksLevelsAndOverflow(t *testing.T) {
 }
 
 func TestChangesEmptyAndPairs(t *testing.T) {
-	tt := ui.NewTester(padded(func() { Changes(nil, ChangesOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { Changes(nil, ChangesOptions{}) }), 500, 200)
 	tt.Frame()
 	if !exact(tt, "No changes yet") {
 		t.Errorf("texts %q", tt.Texts())
@@ -249,7 +250,7 @@ func TestChangesEmptyAndPairs(t *testing.T) {
 func TestReleaseShipsOnce(t *testing.T) {
 	shipped := false
 	items := []ReleaseItem{{Kind: ReleaseFixed, Text: "Crash on share"}}
-	tt := ui.NewTester(padded(func() { Release("v2.0.0", items, &shipped, ReleaseOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Release("v2.0.0", items, &shipped, ReleaseOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !exact(tt, "Draft") || !exact(tt, "Fixed") {
 		t.Errorf("texts %q", tt.Texts())
@@ -267,7 +268,7 @@ func TestReleaseShipsOnce(t *testing.T) {
 
 func TestTeamLoadWeeks(t *testing.T) {
 	weeks := []TeamWeek{{Person: "Maya Chen", Loads: []float64{0.5, 1.2}}}
-	tt := ui.NewTester(padded(func() { TeamLoad(weeks, TeamLoadOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { TeamLoad(weeks, TeamLoadOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !exact(tt, "W1") || !exact(tt, "W2") || !exact(tt, "120%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -281,7 +282,7 @@ func TestTeamLoadWeeks(t *testing.T) {
 func TestTemplatesKeepIdentity(t *testing.T) {
 	templates := []Template{{Title: "Kanban board", Description: "Lanes"}, {Title: "Bug triage", Description: "Sort"}}
 	selected := -1
-	tt := ui.NewTester(padded(func() { Templates(templates, &selected) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Templates(templates, &selected) }), 500, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Kanban board", func() { templates[0], templates[1] = templates[1], templates[0] })
 	if selected >= 0 && templates[selected].Title != "Kanban board" {
@@ -292,7 +293,7 @@ func TestTemplatesKeepIdentity(t *testing.T) {
 func TestQuickAddNote(t *testing.T) {
 	title, created := "Write notes tomorrow", false
 	var due time.Time
-	tt := ui.NewTester(padded(func() { QuickAdd(&title, &due, &created, QuickAddOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { QuickAdd(&title, &due, &created, QuickAddOptions{}) }), 500, 200)
 	settles(t, tt)
 	if !strings.Contains(strings.Join(tt.Texts(), "|"), "Due ") {
 		t.Errorf("no parsed due chip: %q", tt.Texts())
@@ -303,7 +304,7 @@ func TestQuickAddNote(t *testing.T) {
 	}
 	title = "Write notes"
 	// 1.0 的视图只装配一次：宿主换了标题，得重搭一个才看得见。
-	tt = ui.NewTester(padded(func() { QuickAdd(&title, &due, &created, QuickAddOptions{}) }), 500, 200)
+	tt = uitest.Open(t, padded(func() { QuickAdd(&title, &due, &created, QuickAddOptions{}) }), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Add")
 	if !exact(tt, "Added · no due date") {
@@ -319,7 +320,7 @@ func TestQuickAddNote(t *testing.T) {
 
 func TestChecklistKeepsIdentity(t *testing.T) {
 	items := []ChecklistItem{{ID: "a", Title: "Freeze strings"}, {ID: "b", Title: "Write notes"}}
-	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 400)
+	tt := uitest.Open(t, padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Toggle Freeze strings", func() { items[0], items[1] = items[1], items[0] })
 	if items[0].Done {
@@ -333,7 +334,7 @@ func TestChecklistKeepsIdentity(t *testing.T) {
 
 func TestWatchersToggleKeepsFocus(t *testing.T) {
 	watching := false
-	tt := ui.NewTester(padded(func() { Watchers(nil, &watching, WatchersOptions{}) }), 500, 200)
+	tt := uitest.Open(t, padded(func() { Watchers(nil, &watching, WatchersOptions{}) }), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Watch")
 	tt.Key(0, ui.KeySpace)
@@ -346,7 +347,7 @@ func TestWatchersToggleKeepsFocus(t *testing.T) {
 func TestWhiteboardStillDragAndRepeats(t *testing.T) {
 	notes := []StickyNote{{ID: "n1", Text: "Edge", X: 0, Y: 0.2}}
 	changes := 0
-	tt := ui.NewTester(padded(func() {
+	tt := uitest.Open(t, padded(func() {
 		Whiteboard(&notes).OnChange(func() { changes++ })
 	}), 600, 400)
 	settles(t, tt)
@@ -368,7 +369,7 @@ func TestWhiteboardStillDragAndRepeats(t *testing.T) {
 
 func TestWorkloadLongNameKeepsLoad(t *testing.T) {
 	people := []WorkloadPerson{{Name: "Alexandria Catherine Montgomery-Wellington", Role: "Design", Load: 1.15}}
-	tt := ui.NewTester(narrow(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
+	tt := uitest.Open(t, narrow(func() { Workload(people, WorkloadOptions{}) }), 500, 300)
 	settles(t, tt)
 	if r, _ := tt.Find("115%"); r.W < 20 || r.X+r.W > 330 {
 		t.Errorf("load at %v, cut or outside the card", r)
@@ -378,7 +379,7 @@ func TestWorkloadLongNameKeepsLoad(t *testing.T) {
 func TestMindMapNodesClearCenter(t *testing.T) {
 	added := -1
 	branches := []string{"Offline", "Maps", "Sharing", "Widgets"}
-	tt := ui.NewTester(narrow(func() { MindMap("Atlas 2.0", branches, &added, MindMapOptions{}) }), 500, 500)
+	tt := uitest.Open(t, narrow(func() { MindMap("Atlas 2.0", branches, &added, MindMapOptions{}) }), 500, 500)
 	settles(t, tt)
 	center, _ := tt.Find("Atlas 2.0")
 	for _, b := range branches {
@@ -391,7 +392,7 @@ func TestMindMapNodesClearCenter(t *testing.T) {
 
 func TestTeamLoadEightWeeksStayReadable(t *testing.T) {
 	weeks := []TeamWeek{{Person: "Maya Chen", Loads: []float64{1, 1, 1, 1, 1, 1, 1, 1}}}
-	tt := ui.NewTester(narrow(func() { TeamLoad(weeks, TeamLoadOptions{}) }), 500, 300)
+	tt := uitest.Open(t, narrow(func() { TeamLoad(weeks, TeamLoadOptions{}) }), 500, 300)
 	settles(t, tt)
 	a, _ := tt.Find("W1")
 	b, _ := tt.Find("W2")
@@ -402,7 +403,7 @@ func TestTeamLoadEightWeeksStayReadable(t *testing.T) {
 
 func TestChecklistIDsLiveApart(t *testing.T) {
 	items := []ChecklistItem{{ID: "add", Title: "Write release notes"}}
-	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Add item")
 	click(t, tt, "Toggle Write release notes")
@@ -413,7 +414,7 @@ func TestChecklistIDsLiveApart(t *testing.T) {
 
 func TestFirstItemKeepsFocus(t *testing.T) {
 	var items []ChecklistItem
-	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 300)
+	tt := uitest.Open(t, padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Add item")
 	tt.Key(0, ui.KeySpace)

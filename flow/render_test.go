@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -21,7 +22,7 @@ func TestDiagramHitsOnlyTheShape(t *testing.T) {
 		MustDoc()
 	var view View
 	var clicked []string
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
@@ -52,7 +53,7 @@ func TestDiagramStateReachesTheNode(t *testing.T) {
 		MustDoc()
 	state := StateOn
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Resolver: func(tag string) (Value, bool) {
 			return Value{State: state, Valid: true}, true
 		}})
@@ -79,7 +80,7 @@ func TestDiagramZoomButtons(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     doc,
 			View:    &view,
@@ -114,7 +115,7 @@ func TestDiagramZoomEases(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnableZoom: true}})
 	}, 400, 200)
 	tt.Frame()
@@ -146,7 +147,7 @@ func TestDiagramLampShowsTheState(t *testing.T) {
 	state := StateOn
 	var pal Palette
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		pal = DefaultPalette(ui.Untrack(c.Theme))
 		Diagram(DiagramProps{Doc: doc, View: &view, Resolver: func(tag string) (Value, bool) {
@@ -189,7 +190,7 @@ func TestDiagramHoverIsToldOnce(t *testing.T) {
 		MustDoc()
 	var view View
 	var seen []string
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
@@ -226,7 +227,7 @@ func TestDiagramQualityReachesTheNode(t *testing.T) {
 		MustDoc()
 	quality := QualityGood
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Resolver: func(tag string) (Value, bool) {
 			return Value{State: StateOn, Number: 3, Valid: true, Quality: quality}, true
 		}})
@@ -252,7 +253,7 @@ func TestDiagramDragPansTheCanvas(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
@@ -287,7 +288,7 @@ func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 // TestPaletteSaysItsStatesAndItsBoard 验各 State 色互不重复且背景取自 Doc。
 func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 	var pal Palette
-	tt := ui.NewTester(func() { c := ui.Current(); pal = DefaultPalette(ui.Untrack(c.Theme)) }, 200, 100)
+	tt := uitest.Open(t, func() { c := ui.Current(); pal = DefaultPalette(ui.Untrack(c.Theme)) }, 200, 100)
 	tt.Frame()
 
 	seen := map[s.Color]State{}
@@ -349,7 +350,7 @@ func TestDiagramPicture(t *testing.T) {
 		"link.main": {State: StateOn, Valid: true},
 	}
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		c := ui.Current()
 		pal := DefaultPalette(ui.Untrack(c.Theme))
 		pal.Grid = s.Hex("#17364a")

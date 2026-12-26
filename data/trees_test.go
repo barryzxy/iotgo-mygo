@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +14,7 @@ import (
 func TestCheckTree(t *testing.T) {
 	nodes := []Node{{"Fruit", []Node{{"Apple", nil}, {"Pear", nil}}}, {"Kale", nil}}
 	checked := ui.NewSet[string]()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		CheckTree("Food", nodes, checked)
 	}, 400, 400)
 	before := baseline()
@@ -40,7 +41,7 @@ func TestDirTree(t *testing.T) {
 	dirs := []Dir{{"src", 12, []Dir{{"lib", 4, nil}}}, {"docs", 3, nil}}
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() { DirTree("Files", dirs, open, &chosen, DirTreeOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { DirTree("Files", dirs, open, &chosen, DirTreeOptions{}) }, 400, 400)
 	if tt.HasText("lib") || !tt.HasText("12") {
 		t.Fatalf("start %q", tt.Texts())
 	}
@@ -86,7 +87,7 @@ func TestTree(t *testing.T) {
 	chosen := ""
 	picked := ""
 	opts := TreeOptions{Picked: func(key string) { picked = key }}
-	tt := ui.NewTester(func() { Tree("Notes", items, open, &chosen, opts) }, 400, 400)
+	tt := uitest.Open(t, func() { Tree("Notes", items, open, &chosen, opts) }, 400, 400)
 	if tt.HasText("502") || !tt.HasText("Sites") {
 		t.Fatalf("shut folder %q", tt.Texts())
 	}
@@ -148,7 +149,7 @@ func TestTreeStale(t *testing.T) {
 	// 首击无效。
 	chosen := "gone"
 	tapped := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{Tap: func(key string) { tapped = key }})
 	}, 400, 400)
 	click(t, tt, "Ports")
@@ -166,7 +167,7 @@ func TestTreeStale(t *testing.T) {
 func TestTreeEmpty(t *testing.T) {
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", nil, open, &chosen, TreeOptions{Empty: func() {
 			ui.Text("Nothing Found")
 		}})
@@ -183,7 +184,7 @@ func TestTreeKids(t *testing.T) {
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Kids: true}, {Key: "n9", Name: "502"}}
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{})
 	}, 400, 400)
 	if _, ok := tt.Find("Expand 502"); ok {
@@ -203,7 +204,7 @@ func TestJSONTree(t *testing.T) {
 	}
 	th := ui.LightTheme()
 	open := ui.NewSet[string]()
-	tt := ui.NewTester(func() { JSONTree("Payload", v, open, JSONTreeOptions{}) }, 400, 400)
+	tt := uitest.Open(t, func() { JSONTree("Payload", v, open, JSONTreeOptions{}) }, 400, 400)
 	if !tt.HasText("{5}") || tt.HasText(`"Ada"`) {
 		t.Fatalf("closed %q", tt.Texts())
 	}
@@ -240,7 +241,7 @@ func tinted(tt *ui.Tester, r ui.Rect, k style.Color) bool {
 
 func TestKVTable(t *testing.T) {
 	pairs := []Pair{{"Host", "a.dev"}, {"Port", "443"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		KVTable("Server", pairs, KVTableOptions{})
 	}, 500, 300)
 	before := baseline()
@@ -267,7 +268,7 @@ func TestKVTable(t *testing.T) {
 
 func TestPropertyGrid(t *testing.T) {
 	name, visible, size := "Box", false, 10.0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		PropertyGrid("Layer", []Property{{Name: "Name", Value: &name}, {Name: "Visible", Value: &visible},
 			{Name: "Size", Value: &size, Min: 0, Max: 100}})
 	}, 500, 300)
@@ -318,7 +319,7 @@ func TestTreeDragRows(t *testing.T) {
 	var dropped []string
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{
 			Drag: func(key string) any {
 				if key == "n1" {
@@ -368,7 +369,7 @@ func TestTreeRowMenu(t *testing.T) {
 	}
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{
 			Menu: func(key string) func(m *ui.Menu) {
 				if key != "f1" {
@@ -429,7 +430,7 @@ func TestTreeRowMenuKey(t *testing.T) {
 	}
 	open := ui.NewSet[string]()
 	chosen := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tree("Notes", items, open, &chosen, TreeOptions{
 			Menu: func(key string) func(m *ui.Menu) {
 				if key != "f1" {

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -44,7 +45,7 @@ func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 func TestMinimapPressScrolls(t *testing.T) {
 	var view View
 	view.SetZoom(2)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     boardDoc(),
 			View:    &view,
@@ -68,7 +69,7 @@ func TestMinimapPressScrolls(t *testing.T) {
 func TestMinimapDragScrolls(t *testing.T) {
 	var view View
 	view.SetZoom(2)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     boardDoc(),
 			View:    &view,
@@ -102,7 +103,7 @@ func TestMinimapDragScrolls(t *testing.T) {
 func TestMinimapGrabSoundsOnce(t *testing.T) {
 	var view View
 	view.SetZoom(2)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     boardDoc(),
 			View:    &view,
@@ -127,7 +128,7 @@ func TestMinimapGrabSoundsOnce(t *testing.T) {
 
 // TestMinimapNeedsTheAsk 验未开启时不绘制 Overview。
 func TestMinimapNeedsTheAsk(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{Doc: boardDoc(), Options: ViewOptions{EnableZoom: true}})
 	}, 400, 200)
 	tt.Frame()
@@ -140,7 +141,7 @@ func TestMinimapNeedsTheAsk(t *testing.T) {
 // TestMinimapAsksNoFrames 验缩略图与端口标记不额外要帧。
 func TestMinimapAsksNoFrames(t *testing.T) {
 	var view View
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:     screenOf(FlowNone),
 			View:    &view,
@@ -161,7 +162,7 @@ func TestMinimapPicture(t *testing.T) {
 	}
 	var view View
 	view.SetZoom(1.5)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Diagram(DiagramProps{
 			Doc:    screenOf(FlowForward),
 			View:   &view,

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -19,7 +20,7 @@ func TestDataTable(t *testing.T) {
 	// out again in that order, since 1.0 builds a view once.
 	order := ui.NewSignal(ui.SortOrder{})
 	sort, changed := ui.SortOrder{}, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.DynamicOn(order.Get, func(o ui.SortOrder) {
 			sort = o
 			rows := slices.Clone(people)
@@ -55,7 +56,7 @@ func TestDataTable(t *testing.T) {
 		t.Errorf("descending: Ada above Linus")
 	}
 	cues(t, before, sound.Tick, sound.Tick)
-	empty := ui.NewTester(func() {
+	empty := uitest.Open(t, func() {
 		Table("People", cols, 0, nil, func(int, int) {}, TableOptions{})
 	}, 400, 200)
 	if !empty.HasText("No rows") {
@@ -74,7 +75,7 @@ func TestDataTable(t *testing.T) {
 func TestTableHeaderFollowsHost(t *testing.T) {
 	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
 	sort := ui.SortOrder{Column: "Name"}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Table("People", cols, len(people), &sort, func(r, col int) { ui.Text(people[r][col]) }, TableOptions{})
 	}, 500, 300)
 	settles(t, tt, "header")
@@ -89,7 +90,7 @@ func TestTableHeaderFollowsHost(t *testing.T) {
 func TestDataTableSelection(t *testing.T) {
 	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
 	choice, picked := -1, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 			Table("People", cols, len(people), nil, func(r, col int) { ui.Text(people[r][col]) },
 				TableOptions{Fill: true, Chosen: &choice, Picked: func(int) { picked++ }}).Style(s.Grow(1), s.MinHeight(0))
@@ -119,7 +120,7 @@ func TestSelectTable(t *testing.T) {
 	// keys, and the count follows from that.
 	chosen := ui.NewSet[int]()
 	cols := []Column{{Title: "Name"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		SelectTable("People", cols, 3, chosen, func(r, _ int) { ui.Text(people[r][0]) }, SelectTableOptions{})
 	}, 500, 300)
 	before := baseline()
@@ -141,7 +142,7 @@ func TestSelectTable(t *testing.T) {
 
 func TestExpandTable(t *testing.T) {
 	open := ui.NewSet[int]()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ExpandTable("People", []Column{{Title: "Name"}}, 3, open, func(r, _ int) { ui.Text(people[r][0]) },
 			func(r int) { ui.Text("Age " + people[r][1]) }, ExpandTableOptions{})
 	}, 500, 400)
@@ -171,7 +172,7 @@ func TestEditTable(t *testing.T) {
 	rows := [][]string{{"Ada", "36"}}
 	at := [2]int{-1, -1}
 	cols := []Column{{Title: "Name"}, {Title: "Age"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		EditTable("People", cols, rows, &at, EditTableOptions{})
 	}, 500, 300)
 	before := baseline()
@@ -212,7 +213,7 @@ func TestEditTable(t *testing.T) {
 func TestTreeTable(t *testing.T) {
 	rows := []TreeRow{{Cells: []string{"src", "2"}, Children: []TreeRow{{Cells: []string{"main.go", "1"}}}}, {Cells: []string{"go.mod", "1"}}}
 	open := ui.NewSet[string]()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TreeTable("Files", []Column{{Title: "Name"}, {Title: "Files", Width: 60}}, rows, open, TreeTableOptions{})
 	}, 500, 300)
 	if tt.HasText("main.go") {
@@ -234,7 +235,7 @@ func TestTreeTable(t *testing.T) {
 
 func TestPivot(t *testing.T) {
 	records := []Record{{"North", "Q1", 1}, {"North", "Q1", 2}, {"North", "Q2", 3}, {"South", "Q1", 4}}
-	tt := ui.NewTester(func() { Pivot("Sales", records, PivotOptions{}) }, 600, 300)
+	tt := uitest.Open(t, func() { Pivot("Sales", records, PivotOptions{}) }, 600, 300)
 	settles(t, tt, "pivot")
 	for _, want := range []string{"6", "4", "7", "10"} {
 		if !tt.HasText(want) {
@@ -248,7 +249,7 @@ func TestPivot(t *testing.T) {
 
 func TestCompareTable(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		CompareTable("Plans", []string{"Free", "Pro"}, []Feature{{"Sync", []bool{false, true}}}, CompareTableOptions{})
 	}, 600, 300)
 	green := func() int {
@@ -281,7 +282,7 @@ func TestDiffTable(t *testing.T) {
 	cols := []Column{{Title: "Key"}, {Title: "Value"}}
 	rows := []DiffRow{{Change: ChangeAdded, Cells: []string{"port", "80"}}, {Change: ChangeRemoved, Cells: []string{"debug", "on"}},
 		{Change: ChangeEdited, Cells: []string{"host", "b.dev"}, Before: []string{"host", "a.dev"}}}
-	tt := ui.NewTester(func() { DiffTable("Config", cols, rows, DiffTableOptions{}) }, 600, 300)
+	tt := uitest.Open(t, func() { DiffTable("Config", cols, rows, DiffTableOptions{}) }, 600, 300)
 	for _, want := range []string{"Added", "Removed", "Changed", "a.dev", "b.dev"} {
 		if !tt.HasText(want) {
 			t.Errorf("no %s in %q", want, tt.Texts())
@@ -298,7 +299,7 @@ func TestDiffTable(t *testing.T) {
 func TestSpreadsheet(t *testing.T) {
 	cells := [][]string{{"1", "2"}, {"3", "4"}}
 	at := [2]int{0, 0}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Spreadsheet("Sheet", cells, &at)
 	}, 600, 300)
 	before := baseline()

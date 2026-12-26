@@ -3,6 +3,7 @@ package navigation
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -11,7 +12,7 @@ import (
 // 选中的卡片悬停不抬底色，区域内多出来的墨色只可能是叉叉本身。
 func TestTabBarCloseShowsOnHover(t *testing.T) {
 	selected := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Look: TabLookCard, Overflow: TabOverflowNone, Closable: true,
 		})
@@ -59,7 +60,7 @@ func TestTabBarCloseShowsOnHover(t *testing.T) {
 // AddMenu 使「+」成为菜单触发器：选条目跑宿主动作，Added 不再触发。
 func TestTabBarAddMenu(t *testing.T) {
 	selected, added, fresh := 0, 0, 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}}, TabBarOptions{
 			Overflow: TabOverflowNone, Addable: true,
 			Added: func() { added++ },
@@ -88,7 +89,7 @@ func TestTabBarOverflowMenu(t *testing.T) {
 		{Label: "Four"}, {Label: "Five"}, {Label: "Six"}}
 	bar := func(width float32) *ui.Tester {
 		// 窗口要高：菜单挂在条下方，矮窗口里它只能伸出窗外，点不到。
-		return ui.NewTester(func() {
+		return uitest.Open(t, func() {
 			TabBar(&selected, items, TabBarOptions{
 				Overflow: TabOverflowScroll,
 				Layout:   func(root ui.Element) { root.Style(style.Width(width)) },
@@ -131,7 +132,7 @@ func TestTabBarRevealsSelectedOnMount(t *testing.T) {
 	selected := 5
 	items := []TabItem{{Label: "One"}, {Label: "Two"}, {Label: "Three"},
 		{Label: "Four"}, {Label: "Five"}, {Label: "Six"}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, items, TabBarOptions{
 			Overflow: TabOverflowScroll,
 			Layout:   func(root ui.Element) { root.Style(style.Width(160)) },
@@ -147,7 +148,7 @@ func TestTabBarRevealsSelectedOnMount(t *testing.T) {
 // 宿主把条拉宽时「+」仍紧跟最后一枚标签，而不是被推到行最右。
 func TestTabBarAddFollowsLastTab(t *testing.T) {
 	selected := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowScroll, Addable: true,
 			Layout: func(root ui.Element) { root.Style(style.Width(480)) },

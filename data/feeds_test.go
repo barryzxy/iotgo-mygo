@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -28,7 +29,7 @@ func band(tt *ui.Tester, y0, y1 float32, k s.Color) int {
 var who = []Column{{Title: "Name"}, {Title: "Age"}}
 
 func TestEmptyTable(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		EmptyTable("People", who, "No people yet", "Add person", EmptyTableOptions{})
 	}, 500, 300)
 	if !tt.HasText("Name") || !tt.HasText("No people yet") {
@@ -49,7 +50,7 @@ func TestEmptyTable(t *testing.T) {
 }
 
 func TestLoadingTable(t *testing.T) {
-	tt := ui.NewTester(func() { LoadingTable("People", who, 3) }, 500, 300)
+	tt := uitest.Open(t, func() { LoadingTable("People", who, 3) }, 500, 300)
 	tt.Advance(time.Second)
 	if !tt.HasText("Age") || !tt.FrameRequested() {
 		t.Errorf("shows %q, sheen %v", tt.Texts(), tt.FrameRequested())
@@ -59,7 +60,7 @@ func TestLoadingTable(t *testing.T) {
 }
 
 func TestStatList(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		StatList("Today", []Stat{{Label: "Visits", Value: 120}, {Label: "Sales", Value: 4, Unit: "orders"}})
 	}, 500, 300)
 	// The values are read as the view is made: a stat changes by the host
@@ -75,7 +76,7 @@ func TestStatList(t *testing.T) {
 
 func TestRankList(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RankList("Top pages", []Ranked{{"Home", 10}, {"Docs", 5}}, RankListOptions{})
 	}, 600, 200)
 	home, docs := find(t, tt, "Home"), find(t, tt, "Docs")
@@ -99,7 +100,7 @@ func TestRankList(t *testing.T) {
 }
 
 func TestTimelineList(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		TimelineList("History", []Moment{{"Mar 2", "Founded", "Two people"}, {"Jun 9", "Launched", ""}})
 	}, 500, 300)
 	// The moments stagger in once the list is on screen; the frame they are
@@ -118,7 +119,7 @@ func TestLogList(t *testing.T) {
 	for i := range 200 {
 		lines = append(lines, LogLine{Level: Level(i % 4), Time: "12:00", Text: fmt.Sprintf("line %d", i)})
 	}
-	tt := ui.NewTester(func() { LogList("Server", &lines, LogListOptions{}) }, 600, 400)
+	tt := uitest.Open(t, func() { LogList("Server", &lines, LogListOptions{}) }, 600, 400)
 	settles(t, tt, "log")
 	if !tt.HasText("line 199") || tt.HasText("line 0") {
 		t.Fatalf("not at the end: %q", tt.Texts())
@@ -141,7 +142,7 @@ func TestLogList(t *testing.T) {
 func TestLogListFadesIn(t *testing.T) {
 	th := ui.LightTheme()
 	lines := []LogLine{{LevelInfo, "12:00", "booted"}}
-	tt := ui.NewTester(func() { LogList("Server", &lines, LogListOptions{}) }, 600, 400)
+	tt := uitest.Open(t, func() { LogList("Server", &lines, LogListOptions{}) }, 600, 400)
 	settles(t, tt, "log")
 	lines = append(lines, LogLine{LevelWarn, "12:01", "slow disk"})
 	tt.Frame()
@@ -157,7 +158,7 @@ func TestLogListFadesIn(t *testing.T) {
 func TestFeed(t *testing.T) {
 	posts := []Post{{"1", "Hello", "first"}}
 	before := baseline()
-	tt := ui.NewTester(func() { Feed("News", &posts) }, 500, 400)
+	tt := uitest.Open(t, func() { Feed("News", &posts) }, 500, 400)
 	settles(t, tt, "feed")
 	cues(t, before)
 	posts = append([]Post{{"2", "Update", "second"}}, posts...)

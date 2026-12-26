@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
@@ -13,7 +14,7 @@ import (
 
 func TestRestingPointerKeepsKeys(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
+	tt := uitest.Open(t, func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
 	settles(t, tt, "pie")
 	r := find(t, tt, "Users")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2 + 30, Y: r.Y + r.W/2 - 40})
@@ -33,7 +34,7 @@ func TestRestingPointerKeepsKeys(t *testing.T) {
 func TestWheelClickHitsPointer(t *testing.T) {
 	for _, key := range []ui.Key{ui.KeyRight, ui.KeyEscape} {
 		at := -1
-		tt := ui.NewTester(func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
+		tt := uitest.Open(t, func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
 		settles(t, tt, "pie")
 		r := find(t, tt, "Users")
 		x, y := r.X+r.W/2+30, r.Y+r.W/2-40
@@ -56,7 +57,7 @@ func TestWheelClickHitsPointer(t *testing.T) {
 
 func TestSunburstHitsShownAngles(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Sunburst("Users", []Node{{Name: "a", Value: 9}, {Name: "b", Value: 1}}, &at, SunburstOptions{})
 	}, 500, 500)
 	settles(t, tt, "sunburst")
@@ -94,7 +95,7 @@ func TestWheelHitsWhileGrowing(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
+			tt := uitest.Open(t, func() { k.view(&at) }, 500, 500)
 			r := find(t, tt, "x")
 			tt.Advance(ms * time.Millisecond)
 			d := k.reach(r.W)
@@ -116,7 +117,7 @@ func TestLiftedSliceHits(t *testing.T) {
 	for _, donut := range []bool{false, true} {
 		at := -1
 		var size, outer, lift float32
-		tt := ui.NewTester(func() {
+		tt := uitest.Open(t, func() {
 			c := ui.Current()
 			th := ui.Untrack(c.Theme)
 			size, lift = th.Space(56), th.Space(1.5)
@@ -168,7 +169,7 @@ func TestValuesGrowIn(t *testing.T) {
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
-			tt := ui.NewTester(k.view, 500, 400)
+			tt := uitest.Open(t, k.view, 500, 400)
 			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
@@ -178,7 +179,7 @@ func TestValuesGrowIn(t *testing.T) {
 }
 
 func TestSankeyNodesGrow(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Sankey("x", []string{"Ads", "Site", "Buy"}, []Flow{{0, 1, 5}, {1, 2, 3}}, new(-1), SankeyOptions{})
 	}, 500, 400)
 	tt.Advance(100 * time.Millisecond)
@@ -202,7 +203,7 @@ func TestFlatViolin(t *testing.T) {
 
 func TestLinePaintStaysInPlot(t *testing.T) {
 	var accent s.Color
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		// The series is painted with s.Palette.Accent, a token the theme fills in
 		// as it draws: the pixels hold the theme's color, not the token.
 		accent = ui.Untrack(ui.Current().Theme).Accent
@@ -224,7 +225,7 @@ func TestLinePaintStaysInPlot(t *testing.T) {
 
 func TestTreemapNests(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Treemap("Disk", []Node{
 			{Name: "Photos", Children: []Node{{Name: "Old", Value: 4}, {Name: "New", Value: 2}}},
 			{Name: "Music", Value: 3},
@@ -247,14 +248,14 @@ func TestTreemapNests(t *testing.T) {
 
 func TestTipsTakeWords(t *testing.T) {
 	candles := []Candle{{"Jan", 10, 14, 9, 13}, {"Feb", 13, 15, 11, 12}}
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Candles("k", candles, new(-1), CandlesOptions{Tip: "%s: o %s h %s b %s c %s"})
 		BoxPlot("b", []Group{{"Jan", []float64{1, 2, 3}}}, new(-1), BoxPlotOptions{Tip: "%s: mediana %s (%s–%s)"})
 	}, 500, 700)
 	settles(t, tt, "charts")
 	find(t, tt, "Jan: o 10 h 14 b 9 c 13")
 	find(t, tt, "Jan: mediana 2 (1.5–2.5)")
-	tt = ui.NewTester(func() {
+	tt = uitest.Open(t, func() {
 		Violin("v", []Group{{"Jan", []float64{1, 2, 3}}, {"Feb", []float64{2, 4, 6}}}, new(-1), ViolinOptions{Tip: "%s: mediana %s, %d valores"})
 	}, 500, 300)
 	settles(t, tt, "violin")
