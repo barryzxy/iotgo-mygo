@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -70,7 +71,7 @@ func TestCardRoleContainersShareOneInset(t *testing.T) {
 			})
 		})
 	}
-	tt := ui.NewTester(view, 400, 600)
+	tt := uitest.Open(t, view, 400, 600)
 	tt.Advance(2 * time.Second)
 	got := insets(t, tt, [][2]string{
 		{"box-card", "in-card"},
@@ -105,7 +106,7 @@ func TestRowAndBarRolesKeepTheirTiers(t *testing.T) {
 			})
 		})
 	}
-	tt := ui.NewTester(view, 500, 400)
+	tt := uitest.Open(t, view, 500, 400)
 	tt.Advance(2 * time.Second)
 	for _, p := range [][2]string{{"box-grouped", "in-row"}, {"box-island", "in-island"}} {
 		in := insets(t, tt, [][2]string{p})[p[0]]

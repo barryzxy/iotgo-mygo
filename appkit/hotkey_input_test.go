@@ -4,13 +4,14 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
 // 录下一个组合键要说「写好了」，被冲突挡下的要说「不行」。
 func TestHotkeyInputRecordCues(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HotkeyInput(&value, HotkeyInputOptions{Conflicts: []string{"mod+k"}})
 	}, 320, 120)
 	tt.Frame()
@@ -36,7 +37,7 @@ func TestHotkeyInputRecordCues(t *testing.T) {
 // 清空与恢复默认原先全程静音，值却确实变了。
 func TestHotkeyInputResetClearCues(t *testing.T) {
 	value := "mod+shift+k"
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HotkeyInput(&value, HotkeyInputOptions{ResetValue: "mod+k", AllowClear: true})
 	}, 320, 120)
 	tt.Frame()
@@ -52,7 +53,7 @@ func TestHotkeyInputResetClearCues(t *testing.T) {
 // 所以这里重新挂一件：初值是 mod+shift+k，按一下复位键就该是 mod+k。
 func TestHotkeyInputResetCue(t *testing.T) {
 	value := "mod+shift+k"
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HotkeyInput(&value, HotkeyInputOptions{ResetValue: "mod+k", AllowClear: true})
 	}, 320, 120)
 	tt.Frame()

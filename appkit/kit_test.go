@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/navigation"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -59,7 +60,7 @@ func quiet(t *testing.T, tt *ui.Tester) {
 func TestHoldDangerTwoPresses(t *testing.T) {
 	var armed time.Time
 	acted := 0
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		HoldDanger("del", "Write", "Press again", &armed, false, false, "", func() { acted++ })
 	}, 260, 120)
 	click(t, tt, "Write")
@@ -83,7 +84,7 @@ func TestHoldDangerTwoPresses(t *testing.T) {
 // 门面把选择汇报回布尔，值也落在调用方绑定的指针上。
 func TestChooseReportsChange(t *testing.T) {
 	picked, sel := "", "one"
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		words := []string{"one", "two", "three"}
 		Choose("port", "port", &sel, words, nil, func(v string) { picked = v }, ChooseOptions{})
 	}, 260, 260)
@@ -100,7 +101,7 @@ func TestChooseReportsChange(t *testing.T) {
 func TestChoosePopupStaysOpenOnRebuild(t *testing.T) {
 	sel := "one"
 	rev := ui.NewSignal(0)
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		ui.Column().Children(func() {
 			ui.DynamicOn(rev.Get, func(int) {
 				ChooseFixed("port", "port", 120, &sel, []string{"one", "two", "three"}, nil, func(string) {}, ChooseOptions{})
@@ -123,7 +124,7 @@ func TestChoosePopupStaysOpenOnRebuild(t *testing.T) {
 // 页签门面把回调事件直通宿主：1.0 里返回的结构体在回调发生前就交出去了。
 func TestTabsResult(t *testing.T) {
 	selected, changed, closed, added := 0, false, -1, false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		Tabs(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabsOptions{
 			TabBarOptions: navigation.TabBarOptions{
 				Closable: true, Addable: true,
@@ -150,7 +151,7 @@ func TestTabsResult(t *testing.T) {
 // 单独的 rail 行仍可点，选中态不吞掉点击。
 func TestRailItemClicks(t *testing.T) {
 	hit := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RailItem("rail-1", "Trend", "trending-up", false).OnClick(func() {
 			hit = true
 		})
@@ -165,7 +166,7 @@ func TestRailItemClicks(t *testing.T) {
 // 点行就只剩下颜色在动。
 func TestSidebarRowsMakeTheirCue(t *testing.T) {
 	hit := false
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		// 三行各自挂上宿主的路由回调：库只负责发声，点击归调用方。
 		NavItem("nav-1", "Trend", "trending-up", false, 0).OnClick(func() { hit = true })
 		NavChildRow("child-1", "10.0.0.7", "", false).OnClick(func() { hit = true })
@@ -187,7 +188,7 @@ func TestSidebarRowsMakeTheirCue(t *testing.T) {
 // 会造一个读不到任何信号的 Watch，dev 日志里每次装配都报「first run read no
 // signal: it depends on nothing」。颜色已定，不该留一个永不重跑的效果。
 func TestSidebarRowsMakeNoWatchThatNeverRuns(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RailItem("rail-1", "Alarms", "bell", true)
 		RailItemTip("rail-2", "Link", "Link up", "wifi", false)
 		NavItem("nav-1", "Trend", "trending-up", true, 0)
@@ -199,7 +200,7 @@ func TestSidebarRowsMakeNoWatchThatNeverRuns(t *testing.T) {
 // 回归：Selected() 默认铺满 Accent；rail 图标也是 Accent，若不用 Checked 盖掉
 // 默认底，选中后整块实心蓝、图标隐身——看起来像「点了没刷新」。
 func TestRailItemSelectedKeepsTheIconVisible(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := uitest.Open(t, func() {
 		RailItem("rail-on", "Decoder", "calculator", true)
 		RailItem("rail-off", "Exchange", "arrow-left-right", false)
 	}, 80, 80)

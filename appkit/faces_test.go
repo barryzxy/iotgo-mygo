@@ -7,18 +7,25 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/input"
+	"github.com/barryzxy/iotgo-mygo/uitest"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // facesRow 把工具条上那几张脸画成一行，返回一个等到布局落定之后的 tester，
 // 让两个高度测试读同一棵树。
-func facesRow(spacing float32, s, sel *string) *ui.Tester {
+//
+// 收 t 是为了走 uitest.Open：这一行摆的是「工具条脸等高」那条契约，字段、下拉、
+// 按钮哪个在装配轮次外读了信号或自己起了个不重跑的 watch，都该在这一扇窗上红一次。
+func facesRow(t *testing.T, spacing float32, s, sel *string) *ui.Tester {
 	num := 1
 	view := func() {
 		c := ui.Current()
 		if spacing > 0 {
-			if th := *c.Theme(); th.Spacing != spacing {
+			// 这一读是为了拿当前那一帧去克隆，不是为了让视图跟着主题走——刚刚读
+			// 完就 SetTheme 把同一信号换掉，那次读根本建不成依赖（uitest.Open 把它报成
+			// Untracked 的正是这里），所以要走 Untrack，跟 rail.go、qrcode.go 那些件一个写法。
+			if th := *ui.Untrack(c.Theme); th.Spacing != spacing {
 				th.Spacing = spacing
 				c.SetTheme(&th)
 			}
@@ -34,7 +41,7 @@ func facesRow(spacing float32, s, sel *string) *ui.Tester {
 			button.Button("face-dense", button.ButtonOptions{Dense: true}).Label("face-dense")
 		})
 	}
-	tt := ui.NewTester(view, 900, 200)
+	tt := uitest.Open(t, view, 900, 200)
 	tt.Advance(2 * time.Second)
 	return tt
 }
@@ -62,7 +69,7 @@ func faceHeight(t *testing.T, tt *ui.Tester, name string) float32 {
 // Dense faces are the contract's second step and are checked to stay under it.
 func TestToolbarFacesShareOneHeight(t *testing.T) {
 	s, sel := "abc", "cloud"
-	tt := facesRow(0, &s, &sel)
+	tt := facesRow(t, 0, &s, &sel)
 	want := faceHeight(t, tt, "face-go")
 	// A DIP is the slack the icon square's round number and the text line box's
 	// fraction leave between them; anything past that is a face on its own line.
@@ -91,7 +98,7 @@ func TestTextFacesScaleTogetherAcrossDensity(t *testing.T) {
 	for _, spacing := range []float32{4, 6, 8} {
 		t.Run(fmt.Sprintf("spacing-%v", spacing), func(t *testing.T) {
 			s, sel := "abc", "cloud"
-			tt := facesRow(spacing, &s, &sel)
+			tt := facesRow(t, spacing, &s, &sel)
 			want := faceHeight(t, tt, "face-go")
 			for _, name := range []string{"face-field", "face-list", "face-int"} {
 				if got := faceHeight(t, tt, name); got < want-1 || got > want+1 {
