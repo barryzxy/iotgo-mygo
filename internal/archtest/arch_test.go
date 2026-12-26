@@ -141,6 +141,9 @@ func TestGoFormat(t *testing.T) {
 
 func TestGoRules(t *testing.T) {
 	fset, files := token.NewFileSet(), 0
+	// 点名信息天生跨文件（button/x_test.go 点的是 button/y.go 里的函数），而 walk 一次
+	// 只递一个文件，所以先单独走一轮把每个目录 _test.go 里的标识符收齐。
+	tested := namedRefs(t)
 	walk(t, func(rel string, src []byte) {
 		if filepath.Ext(rel) != ".go" {
 			return
@@ -180,6 +183,11 @@ func TestGoRules(t *testing.T) {
 				bad = append(bad, checkSilent(fset, f)...)
 				bad = append(bad, checkCueWatch(fset, f)...)
 				bad = append(bad, checkSetChangedSnapshot(fset, f)...)
+			}
+			// 导出件点名管的是登记过分层的每个包（校验器自己除外）：它不问签名，只问
+			// 「这件公开出去的东西，本包有没有一条测试点过它的名字」。
+			if _, ok := tiers[dir]; ok {
+				bad = append(bad, checkNamed(dir, rel, tested[dir], f)...)
 			}
 		}
 		for _, b := range bad {
@@ -328,6 +336,9 @@ func TestRulesCatch(t *testing.T) {
 			setChanged, 1},
 		{"bound then notify", "", head + "func A(p *int) { root := ui.Row(); sig := kit.MirrorPtr(p); root.Children(func() { kit.Numeric(func() string { return strconv.Itoa(sig.Get()) }) }); root.OnClick(func() { *p = 1; sig.Set(*p); root.SetChanged() }) }",
 			setChanged, 0},
+		// 点名：导出顶层函数没被同包测试点到名字就红，namedDebt 里挂着的行才放行。
+		{"named unlisted", "button/unnamed.go", head + "func Unnamed() ui.Element\n", named, 1},
+		{"named ok", "button/named.go", head + "func Named() ui.Element\n", named, 0},
 	}
 	seen, fired, calm, ran := map[string]bool{}, map[string]bool{}, map[string]bool{}, 0
 	for _, tc := range cases {
@@ -405,6 +416,13 @@ func themeInstall(fset *token.FileSet, f *ast.File, _ string) []string {
 
 func setChanged(fset *token.FileSet, f *ast.File, _ string) []string {
 	return checkSetChangedSnapshot(fset, f)
+}
+
+// named 是 checkNamed 的适配器。点名信息来自同包其它文件，catchCases 只喂得出一个 AST，
+// 所以这里直接给一张写死的引用表：两条用例考的是「点过名就放行、没点名就报」这个判定，
+// 与盘上此刻有哪些测试文件无关。
+func named(_ *token.FileSet, f *ast.File, file string) []string {
+	return checkNamed("button", file, map[string]bool{"Named": true}, f)
 }
 
 func TestSnake(t *testing.T) {

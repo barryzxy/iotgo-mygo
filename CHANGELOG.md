@@ -24,12 +24,10 @@
 ### 新增
 
 - **`uitest` 公开包（测试助手）**：`uitest.Open(t, view, w, h)` 建的 Tester 在收尾时查 `Untracked` /
-  `OwnedWrites` / `StaticEffects` / `StoreWrites` 四项报告，另有 `Padded`、`Find`（找不到就 Fatalf
-  并列出屏上文字）、`Click`、`Settles` / `Rests`、`Panics`、`Baseline` / `Cues`。库里 2604 次
-  `ui.NewTester` 只配 87 次反应性断言、宿主 1734 次只配 3 次：视图只装配一轮，读错了地方编得过也
-  跑得动，只有这四项报告逼得出来。做成公开包而非 `internal`：二十个宿主经 `replace` 共用本库，
-  藏在内部就各自手写那份收尾，漏的那一项永远不红。它拖着 `testing`，所以只许 `_test.go` import
-  （`checkImports` 守），也不进 demo 目录。
+  `OwnedWrites` / `StaticEffects` / `StoreWrites` 四项报告，另有 `Padded`、`Find`（找不到就 Fatalf 并列出屏上
+  文字）、`Click`、`Settles` / `Rests`、`Panics`、`Baseline` / `Cues`。库里 2604 次 `ui.NewTester` 只配 87 次
+  反应性断言、宿主 1734 次只配 3 次：视图只装配一轮，读错了地方编得过也跑得动，只有这四项报告逼得出来。做成
+  公开包而非 `internal`：二十个宿主经 `replace` 共用本库；它拖着 `testing`，所以只许 `_test.go` import，也不进 demo 目录。
 - **`notebook.Book.NoteNew(title, body)`**：程序化新写一篇不挂宿主机的笔记——与
   `HostNoteNew` 共用同一条闸门与同一次 commit（NewNote / 来源 / 标题 / 正文四笔同落，
   中途关窗不留孤儿篇），区别只在不挂 host 标签。给没有台账的宿主用：串口台架的 MCP
@@ -388,16 +386,18 @@
 
 ### 测试与守卫
 
-- **archtest 的守卫自证**：`guards` 登记 12 条守卫的函数名、适配器与它在防什么，`TestGuardsAreListed`
-  对账每条 `func check*` 都登记且还被 `TestGoRules` 调用；`TestRulesCatch` 改走 `t.Run` 数着 `ran`，
-  要求每条守卫既有点得红的用例也有不误伤的用例，`TestRunPatternBites` 则证明 `-run` 拼错确实会失败。
+- **archtest 的守卫自证**：`guards` 登记 13 条守卫的函数名、适配器与它在防什么，`TestGuardsAreListed` 对账每条
+  `func check*` 都登记且还被 `TestGoRules` 调用；`TestRulesCatch` 改走 `t.Run` 数着 `ran`，要求每条守卫既有点得红的用例也有不误伤的用例，`TestRunPatternBites` 则证明 `-run` 拼错确实会失败。
+
+- **archtest 新增导出件点名闸门 `checkNamed`**：登记过分层的每个包里，导出顶层函数必须在同包 `_test.go` 被点到名字，
+  否则红；当前欠的 88 件按 `namedDebt` 逐条挂账（分「同包测试管不着」与「欠账」两段），只减不增——还了账不退场、挂账行指向已
+  不存在的函数都会各自报一句。只管函数：Options 结构体与变体表被凑数引用一下测不出任何行为。
 
 - **示例的渲染缺口改成对账台账**：`examples/demo/gapledger_test.go` 按 `pkg.Name` 登记当前画不出来的 142 件，
-  断言反着走——台账里有而已经画出来了要催销行，画不出来而台账没有要么修要么登记；`TestGapReport` 仍只在 `DEMO_GAPS` 下归类原因，逐包遍历与台账共用 `walkedApp` 那一个形状。
+  断言反着走——台账里有而已经画出来了要催销行，画不出来而台账没有要么修要么登记；`TestGapReport` 仍只在 `DEMO_GAPS` 下归类原因。
 
-- **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，
-  编得过却静默丢文档；同行尾注（`_ "image/png" // 注册解码器`）是本仓讲空导入理由的常规
-  写法，按行号放行。规则对全部目录生效，`ours` 也不例外。
+- **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，编得过却静默丢
+  文档；同行尾注（`_ "image/png" // 注册解码器`）按行号放行。规则对全部目录生效，`ours` 也不例外。
 
 - **修好 `data/tables_test.go` 的回绕 `near`**：`a+8 >= b && b+8 >= a` 走 uint8 加法，
   通道值到 248 以上就绕回小数，于是 `near(255, 255)` 反而为假——凡是比白像素的断言

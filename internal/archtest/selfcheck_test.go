@@ -39,6 +39,8 @@ var guards = []guard{
 		"说明掉进 import 块：编得过、docs/api 与 godoc 收不到，等于那句话没写过"},
 	{"checkComponents", "components", true,
 		"一文件一导出件与签名契约：不收 *ui.Context、返回 ui.Element、Options 在最后"},
+	{"checkNamed", "named", true,
+		"导出顶层函数没在同包测试里被点到名字（namedDebt 逐条挂账，只减不增）"},
 	// keying 随 1.0 翻规：元素建好之后再 .Key() 正是标准写法，其余交给编译器。
 	// 留一条空守卫与一条 want==0 的用例，是为了把「翻过规」这件事钉在测试里，
 	// 而不是让它变成一段没人再回头看过的注释。
