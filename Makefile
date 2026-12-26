@@ -11,10 +11,12 @@ MYGO ?= go tool mygo
 MYGO_MOD ?= github.com/egoist/mygo
 LIB ?= github.com/barryzxy/iotgo-mygo
 
-# gofmt 没有排除项，所以不能写 `gofmt -w .`：`.tmp/` 里躺着别的库的浅克隆
-# （CrychicUI-main、lobe-mygo-main 那些），整树递归会顺手改别人的文件；`tmp/` 里是
-# 一次性扫描件与库副本，同样不该被格式化。`go list ./...` 也不能当目录来源——它会把
-# tmp/iconsize_sweep 这类草稿当成包拖进来。于是只能显式列目录：新增顶层包时把目录名
+# gofmt 没有排除项，所以不能写 `gofmt -w .`：`.tmp/` 里是各轮巡检的一次性工具与输出
+# （链式属性扫描、uitest 转化审计那些）；旧版本这里还放过别的库的浅克隆（CrychicUI-main、
+# lobe-mygo-main），现已清掉，但递归格式化这个习惯不能开。`tmp/` 里是库副本（idx2、idxtree、
+# libclean 各自带 go.mod）与扫描件，同样不该被格式化。`go list ./...` 也不能当目录来源
+# ——它现在就把 tmp/c32、tmp/hold、tmp/qrprobe 三处草稿当成包拖进来（倒是那三份带 go.mod
+# 的库副本不在 ./... 里）。于是只能显式列目录：新增顶层包时把目录名
 # 补进 GODIRS，漏了不会静默出错，只是那一个目录不被 `make fmt` 看到。
 GODIRS := account agent ansi appkit brand button chart chat choice code color \
 	content dashboard data datetime desktop devtools diagram display feedback files \
