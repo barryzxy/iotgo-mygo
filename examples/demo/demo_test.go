@@ -11,23 +11,10 @@ import (
 // TestAutoRenderSurvives 逐包走完示例页：自动造参必然会把某些组件推到
 // panic 分支（上游把参数校验写成了 panic），靠 stage 里的 guard 兜住。
 // 去掉那层 recover、或某类参数造出来直接要了窗口的命，这个测试就崩在这里。
+// 走完一遍之后台账再接过去逐条对账，所以两边共用 walkedApp 那一次遍历。
 func TestAutoRenderSurvives(t *testing.T) {
-	a := newApp()
-	if len(a.items) == 0 {
-		t.Fatal("注册表里没有可自动渲染的导出件，生成物大概是空的")
-	}
-	tt := ui.NewTester(a.view, 1280, 860)
-	// 示例页单页铺开整张列表，逐包切换把每帧卡片数压下来，让每个可自渲染的件
-	// 都进过一次 stage；每包多跑几帧是给造参自学与 halted 逐轮推进留出收敛时间。
-	// 视图只跑一次，换包得推一次 rev 才会重画。
-	for nav := 1; nav <= len(a.pkgs); nav++ {
-		a.nav = nav
-		a.bump()
-		for settle := 0; settle < 12; settle++ {
-			tt.Frame()
-		}
-	}
-	// 造参整体错的话会全部进不了 stage，一条都没崩反而说明根本没渲染。
+	a := walkedApp(t)
+	// 整体崩掉的形状：全占位说明造参坏了，而不是缺口变多。
 	if len(a.broken) >= len(a.items) {
 		t.Fatalf("%d 个组件全都渲染不出来，多半是造参整体错了", len(a.broken))
 	}

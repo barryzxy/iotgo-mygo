@@ -7,31 +7,17 @@ import (
 	"sort"
 	"strings"
 	"testing"
-
-	"github.com/egoist/mygo/ui"
 )
 
 // TestGapReport 汇总「为什么这条没渲染出来」：按原因归类，再按包点出数量。
-// 只在 DEMO_GAPS 置起时跑——它断言的是现状而非目标，把它变成硬闸门只会逼人
-// 把卡片藏起来；它的价值是让补齐缺口有一张可对照的清单。
+// 只在 DEMO_GAPS 置起时跑——它断言的是现状而非目标，把「原因分几类」钉成闸门只会逼人
+// 把卡片藏起来。真正当闸门的是 gapLedger（见 gapledger_test.go）：它只数「画没画出来」，
+// 修好了不退场就红。报告留着是为了给销账那张表指路——同因的一串该一次修掉。
 func TestGapReport(t *testing.T) {
 	if os.Getenv("DEMO_GAPS") == "" {
 		t.Skip("设 DEMO_GAPS=1 才出报告")
 	}
-	a := newApp()
-	tt := ui.NewTester(a.view, 1400, 900)
-	tt.Frame()
-	// 逐包走完，让每一张卡片都真的进过一次 stage：broken 是渲染时才登记的。
-	// 每包跑几帧是因为造参会自学：一张卡片可能先报错、下一帧才用学来的参数重画。
-	// 示例页已不翻页，按包切换只是为了把筛选收窄，逐张都过一遍。
-	for nav := 1; nav <= len(a.pkgs); nav++ {
-		a.nav = nav
-		a.tab = 0
-		a.bump()
-		for settle := 0; settle < 6; settle++ {
-			tt.Frame()
-		}
-	}
+	a := walkedApp(t)
 
 	// 不可调用（callable 就没放行）的那些，按“卡住的类型”归类。
 	typeCensus := map[string]int{}
@@ -47,8 +33,8 @@ func TestGapReport(t *testing.T) {
 	}
 	sort.Slice(keys, func(i, j int) bool { return typeCensus[keys[i]] > typeCensus[keys[j]] })
 	t.Logf("注册表 %d 条，可自动渲染 %d 条，被排除 %d 条", len(comps), len(a.items), len(comps)-len(a.items))
-	t.Logf("  实际画出 %d 条，占位 %d 条；造参自学到图标位的 %d 件",
-		len(a.items)-len(a.broken), len(a.broken), len(a.iconed))
+	t.Logf("  实际画出 %d 条，占位 %d 条（台账 %d 条）；造参自学到图标位的 %d 件",
+		len(a.items)-len(a.broken), len(a.broken), len(gapLedger), len(a.iconed))
 	for _, k := range keys {
 		t.Logf("  排除 %-46s %d", k, typeCensus[k])
 	}

@@ -388,11 +388,12 @@
 
 ### 测试与守卫
 
-- **archtest 的守卫自证**：新增 `guards` 清单，12 条守卫各自登记守卫函数名、用例适配器与它在防
-  什么；`TestGuardsAreListed` 对账「本包每条 `func check*` 都登记了、都还被 `TestGoRules` 调用、适
-  配器没改指向」，`TestRulesCatch` 改走 `t.Run` 并数着 `ran`，整张表跑完再要求每条守卫既有点得红的
-  用例、也有证明不误伤的用例——此前守卫被改名、被摘掉调用点、或改成永远返回 nil，它照样绿。
-  `TestRunPatternBites` 重跑自己，证明 `-run` 拼错时子进程确实失败（go test 只印 warning、退码 0）。
+- **archtest 的守卫自证**：`guards` 登记 12 条守卫的函数名、适配器与它在防什么，`TestGuardsAreListed`
+  对账每条 `func check*` 都登记且还被 `TestGoRules` 调用；`TestRulesCatch` 改走 `t.Run` 数着 `ran`，
+  要求每条守卫既有点得红的用例也有不误伤的用例，`TestRunPatternBites` 则证明 `-run` 拼错确实会失败。
+
+- **示例的渲染缺口改成对账台账**：`examples/demo/gapledger_test.go` 按 `pkg.Name` 登记当前画不出来的 142 件，
+  断言反着走——台账里有而已经画出来了要催销行，画不出来而台账没有要么修要么登记；`TestGapReport` 仍只在 `DEMO_GAPS` 下归类原因，逐包遍历与台账共用 `walkedApp` 那一个形状。
 
 - **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，
   编得过却静默丢文档；同行尾注（`_ "image/png" // 注册解码器`）是本仓讲空导入理由的常规
@@ -400,8 +401,7 @@
 
 - **修好 `data/tables_test.go` 的回绕 `near`**：`a+8 >= b && b+8 >= a` 走 uint8 加法，
   通道值到 248 以上就绕回小数，于是 `near(255, 255)` 反而为假——凡是比白像素的断言
-  一律数出 0（与 `chart` 那把恒真的 `near` 同病，只是方向相反）。改成整数相减后
-  本包测试全绿，没有一个断言是靠这个缺陷才过的。“近似”从此真的近似。
+  一律数出 0（与 `chart` 那把恒真的 `near` 同病，只是方向相反）。改成整数相减后本包测试全绿。
 
 - **`navigation` / `data` 各补一条「摘掉镜像即红」的行为测试**：`TestSitemapPickFollowsHost`
   先点 Deploy，再让宿主绕过点击换页，断言无障碍树的 `Checked` 跟着走（旧写法连点击之后都报
