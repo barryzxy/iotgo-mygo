@@ -449,8 +449,8 @@
 - `internal/archtest` 新增图标尺寸守卫：非测试的图标行不得再写裸 `.Size(16, 16)`/`.Size(14, 14)`，须取 `theme` token。
 - `components` 的脸等高契约按密度档参数化：文字脸（`TextBox`/`ChooseFixed`/`Button`）
   在 `Spacing` 4/6/8 下仍同行等高、dense 仍更矮，锁住「走 `theme.ControlPadY` 才能随密度整排收放」。
-  经此发现 `button.IconButton` 的方格是定长 `Space(8)`（仅在默认密度与文字线对齐，非由线盒导出），
-  故不随密度同速收放——属已知设计取舍，跨密度对齐只在默认档断言。
+  经此发现 `button.IconButton` 的方格是定长 `Space(8)`（仅在默认密度与文字线对齐，非由线盒导出），故不随密度同速收放——属已知设计取舍，跨密度对齐只在默认档断言。
+  同一条链在 `shell` 侧也钉了一遍（`density_test.go`）：`theme.Use` 只发布一张表、不发信号，宿主得推主题函数读的那格代号，壳才会重装配、`theme.Space` 与 `Inset.Pad` 才按档收放；只 `Use` 不推则连主题都不重问，注释同步说清。
 - `appkit/faces_test.go` 把 `input.IntegerField`（`NoLabel`）加进那一排脸：同一行摆完的
   整数框与按钮/输入框/下拉同高，且随 `Spacing` 4/6/8 一起缩放——谁把字段名那一行画回来、
   或把手写的内衬换成档值，这里就先红。
@@ -458,8 +458,7 @@
   正向按文件守——`button`/`input`/`choice` 三个已知触发脸文件必须引用 `theme.ControlPadY`，
   谁换回裸 `t.Space` 即失败；负向 AST 扫——纯控件包（`button`/`input`/`components`，只住脸不住
   列表行）里任何 `.Padding` 纵向首参手抄成档值 `Space(1.5)` 即失败，新写的脸也抓得到。
-  `choice` 不进负向扫，因其 `.Padding(t.Space(1.5), …)` 是下拉 option 行的列表密度，tie 到
-  `ControlPadY` 反是错误耦合，改由正向按文件守 + 跨密度等高兜住。
+  `choice` 不进负向扫，因其 `.Padding(t.Space(1.5), …)` 是下拉 option 行的列表密度，tie 到 `ControlPadY` 反是错误耦合，改由正向按文件守 + 跨密度等高兜住。
 - `internal/archtest` 新增 `checkKeying`：把「身份构造前绑定」制成机械闸。判定只看接收者
   ——`c.Key(...)` 的接收者是 Context，而任何 `X(...)...Key(...)` 的接收者总是一次调用的结果
   （即已建好的元素），链式再多层也落回同一个根；Tester 的 `tt.Key` 接收者是 Ident，不误伤。

@@ -161,6 +161,10 @@ func WithAccent(base *ui.Theme, accent s.Color) *ui.Theme {
 
 // Space 返回按主题间距单位缩放后的间距（units 为倍数）。密度用
 // ui.Theme.Spacing 调，原生控件与本库一起跟随。
+//
+// 数在装配那一轮取一次，不必包进 style.Dynamic：ui.Untrack 明说不订阅，而换主题
+// 时 shell.Frame 会把子树重来一轮，这一轮读到的就是新主题。前提是那扇 Frame 的
+// Theme 函数能被重新问到，见 Use 的说明。
 func Space(units float32) float32 {
 	c := ui.Current()
 	if t := ui.Untrack(c.Theme); t != nil {

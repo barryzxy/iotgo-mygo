@@ -54,6 +54,8 @@ func (i Inset) steps() float32 {
 // 它不收参数：密度与字号从当前窗口那一帧的 Theme 里读（所以只能在绘制轮里调，
 // 不能拿 const 存起来）。s.Padding 只给一个值时铺满四边，所以档位也只给一个值。
 // 要单侧留白（满幅横杆、安全区）由调用方写成两值或四值，那个 0 是版式决定，不是档位。
+//
+// 与 Space 同一个口径：数在装配那一轮取一次，换档靠壳重装配那一轮跟上（见 Use）。
 func (i Inset) Pad() float32 {
 	c := ui.Current()
 	return ui.Untrack(c.Theme).Space(i.steps())
