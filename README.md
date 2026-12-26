@@ -95,6 +95,9 @@ shell.NewWindow(shell.WindowOptions{
 [`docs/native-parity.md`](docs/native-parity.md)；mygo 升级时按该文的对照表与
 流程补齐本库，新增或换名锚点后同步更新那张表。
 
+宿主规则里「控件返回值上链式改轴」那一条能不能做成机械闸，16 仓的实测数与判据记在
+[`docs/chain-rule.md`](docs/chain-rule.md)；那篇只出报告，未改本库的契约。
+
 跨代升级（如 v0.11.1 → v1.0）时的逐包口径——读数改信号、绘制只 Peek、`TODO` 标注的
 判定表、以及提交前的闸门顺序——写在 [`更新说明.md`](更新说明.md)，迁完一包就照它的
 第四节把包名加进 `internal/archtest` 的 `migrated1_0`。
