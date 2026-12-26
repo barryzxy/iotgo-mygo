@@ -322,11 +322,55 @@ func TestRulesCatch(t *testing.T) {
 		{"comment after import ok", "", "package x\nimport (\n\t\"fmt\"\n)\n// Foo 是一件。\nfunc Foo() { _ = fmt.Sprint }\n", importComments, 0},
 		// 同行尾注是空导入的常规说明写法（notes 的图像解码器就靠它），不能抓。
 		{"suffix on import ok", "", "package x\nimport (\n\t_ \"image/png\" // 注册解码器\n)\n", importComments, 0},
+		// 快照了字段值再 SetChanged：通知发出去了，画面上仍是旧数。setchanged_test.go
+		// 那张表管「抓得准不准」，这两条只保证守卫本身还有牙齿。
+		{"snapshot then notify", "", head + "func A(p *int) { root := ui.Row(); root.Children(func() { kit.Numeric(strconv.Itoa(*p)) }); root.OnClick(func() { (*p)++; root.SetChanged() }) }",
+			setChanged, 1},
+		{"bound then notify", "", head + "func A(p *int) { root := ui.Row(); sig := kit.MirrorPtr(p); root.Children(func() { kit.Numeric(func() string { return strconv.Itoa(sig.Get()) }) }); root.OnClick(func() { *p = 1; sig.Set(*p); root.SetChanged() }) }",
+			setChanged, 0},
 	}
+	seen, fired, calm, ran := map[string]bool{}, map[string]bool{}, map[string]bool{}, 0
 	for _, tc := range cases {
-		fset, f := parse(t, tc.src)
-		if got := tc.rule(fset, f, tc.file); len(got) != tc.want {
-			t.Errorf("%s: %d findings %q, want %d", tc.name, len(got), got, tc.want)
+		t.Run(tc.name, func(t *testing.T) {
+			ran++
+			// 记的是「这条守卫有过 want>0 / want==0 的用例」，不是这一条的成败：
+			// 断言错了红在本条，守卫失去牙齿红在下面那段对账。
+			g := ruleName(tc.rule)
+			seen[g] = true
+			if tc.want > 0 {
+				fired[g] = true
+			} else {
+				calm[g] = true
+			}
+			fset, f := parse(t, tc.src)
+			if got := tc.rule(fset, f, tc.file); len(got) != tc.want {
+				t.Errorf("%s: %d findings %q, want %d", tc.name, len(got), got, tc.want)
+			}
+		})
+	}
+	// 一条都没跑上是 -run 把名字拼错了；只跑上一部分时覆盖对账不成立，得让路。
+	if ran == 0 {
+		t.Fatal("ran no case")
+	}
+	if ran < len(cases) {
+		return
+	}
+	for _, g := range guards {
+		if g.bites && !fired[g.alias] {
+			t.Errorf("%s (%s) has no failing case: it may have lost its bite", g.alias, g.check)
+		}
+		// 只有 fire 用例的守卫同样危险：它可能把正常写法一并抓走。
+		if !calm[g.alias] {
+			t.Errorf("%s (%s) has no passing case: it may over-fire", g.alias, g.check)
+		}
+	}
+	listed := map[string]bool{}
+	for _, g := range guards {
+		listed[g.alias] = true
+	}
+	for alias := range seen {
+		if !listed[alias] {
+			t.Errorf("cases run %s, which is not in guards", alias)
 		}
 	}
 }
@@ -357,6 +401,10 @@ func axes(fset *token.FileSet, f *ast.File, _ string) []string { return checkAxe
 
 func themeInstall(fset *token.FileSet, f *ast.File, _ string) []string {
 	return checkThemeInstall(fset, f)
+}
+
+func setChanged(fset *token.FileSet, f *ast.File, _ string) []string {
+	return checkSetChangedSnapshot(fset, f)
 }
 
 func TestSnake(t *testing.T) {

@@ -269,12 +269,19 @@ func TestSetChangedSnapshot(t *testing.T) {
 		{"another function", `func A(p *int) { ui.Textf("%d", *p) }; func B(p *int) { root := ui.Row(); root.OnClick(func() { *p = 1; root.SetChanged() }) }`, 0},
 		{"no notification", `func A(p *int) { ui.Textf("%d", *p); ui.ButtonBase().OnClick(func() { *p = 1 }) }`, 0},
 	}
+	ran := 0
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			ran++
 			fset, f := parse(t, head+tc.body)
 			if got := checkSetChangedSnapshot(fset, f); len(got) != tc.want {
 				t.Fatalf("got %d findings %q, want %d", len(got), got, tc.want)
 			}
 		})
+	}
+	// 同 TestRulesCatch：-run 把用例名筛没了不会自己红，只能靠表数着 ran。
+	// （守卫清单的对账在 selfcheck_test.go，这里只钉住空跑。）
+	if ran == 0 {
+		t.Fatal("ran no case")
 	}
 }
