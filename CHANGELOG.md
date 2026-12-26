@@ -410,6 +410,13 @@
 - **archtest 的 `TestFileLength` 放行 `CHANGELOG.md`**：这份台账的长度只随登记次数增长，压在 500 行内
   已经让 `62b9136d` 红过一轮、`61d618e5` 靠并六段无关的老条目腾地方；放行的完整理由写在那张表的注释里。
 
+- **修好 `examples/demo` 的 `TestAutoRenderIsQuiet`：在本机它一直在空转**：`ours` 只拿
+  绝对模块目录比前缀，而本机 `GOFLAGS=-trimpath` 让 `runtime.Caller` 与巡检报告都返回模块相对路径，
+  两条断言从不命中——那句自检把这件事报成了红。现在 `moduleRoots` 从同一份 go.mod 回绝对目录与模块
+  路径两把前缀，`oursAt` 都比；新增 `TestQuietAttributionSeesBothPathForms` 把本文件的两种形一并喂进去
+  守这两把——摘掉任一支都在对应编译下恰红（实测），`-trimpath` 与 `-trimpath=false` 各跑一遍均绿，
+  改完全库 `go test ./...` 零红。
+
 - **archtest 新增 `checkImportComments`**：import 块里的整行 `//` 不是任何声明的 doc comment，编得过却静默丢
   文档；同行尾注（`_ "image/png" // 注册解码器`）按行号放行。规则对全部目录生效，`ours` 也不例外。
 

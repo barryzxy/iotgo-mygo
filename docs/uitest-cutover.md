@@ -125,6 +125,10 @@ MyGo 在 `ui/tester.go` 里给这一项写的判据是「Watch/Effect 首轮没�
 `go test -count=1` 21 包全绿；手改的 7 包再跑 `-count=5` 全绿；全库 `go test ./...` 只剩
 `examples/demo` 那条既有红。BOM 与 CRLF 逐文件按字节数过，均为 0。
 
+（那条红与转化无关，事后已单独修掉：`ours` 只拿绝对目录比前缀，而本机 `GOFLAGS=-trimpath`
+下 `runtime.Caller` 报的是模块相对路径，两条断言因此从不命中——登记在 CHANGELOG
+「测试与守卫」。修完全库 `go test ./...` 零红。）
+
 批量补 `t` 的正则是 `(?<!func )\bchartTester\(` 这一型——**只匹配调用点，不碰签名**；写盘一律
 `[System.IO.File]::WriteAllText` 配无 BOM 的 `UTF8Encoding`。PowerShell 的 `Set-Content -Encoding utf8`
 会写成 BOM+CRLF，管道进 `Out-File` 还会把 go 输出里的 `ok` 变成 `?`，这两条坑都踩过才定下的写法。
