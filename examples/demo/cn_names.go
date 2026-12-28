@@ -1602,6 +1602,7 @@ var cnNames = map[string]string{
 	"data.TimelineList":  "时间线列表",
 	"data.TotalsRow":     "合计行",
 	"data.TreeTable":     "树形表格",
+	"data.TreeView":      "树浏览",
 	"data.VersionList":   "版本列表",
 	// ---- datetime (剩余) ----
 	"datetime.Age":             "年龄",

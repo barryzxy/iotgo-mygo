@@ -54,6 +54,9 @@ var handmade = map[string]handDemo{
 	// generics 而不是 comps 里——卡片只有在这里写了示例才存在（见 app.go 那段循环）。
 	// 舞台给到一百档空间：七行表体加表头、页脚与换根那颗按钮，矮了行区就得靠滚动才够。
 	"data.TreeGrid": {space: 100, draw: handTreeGrid},
+	// data.TreeView 同为泛型件。九行树按三十二 DIP 一行，加开关那颗与一点上下留白，
+	// 矮了引导线就要靠滚动才看得出连不连得上。
+	"data.TreeView": {space: 90, draw: handTreeView},
 }
 
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。

@@ -36,8 +36,9 @@ var handChecks = map[string]handCheck{
 	"screen.MonitorWall":    checkHandWall,
 	"screen.AdminDesk":      checkHandDesk,
 	"screen.SettingsWindow": checkHandWindow,
-	// data 那件的检查写在 handmade_data_test.go：示例本身在 handmade_data.go。
+	// data 那几件的检查写在 handmade_data_test.go：示例本身在 handmade_data.go。
 	"data.TreeGrid": checkHandTreeGrid,
+	"data.TreeView": checkHandTreeView,
 }
 
 // resetHand 把包级示例状态收回起点：这些变量是宿主替控件养的，上一条测试留下的
@@ -55,6 +56,7 @@ func resetHand() {
 	resetBlockHand()
 	resetScreenHand()
 	resetDataHand()
+	resetTreeHand()
 }
 
 // TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester

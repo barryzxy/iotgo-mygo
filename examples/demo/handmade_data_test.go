@@ -34,6 +34,19 @@ func handLands(t *testing.T, tt *ui.Tester, cond func() bool) {
 	t.Fatalf("取子的答案一直没上屏：%q", tt.Texts())
 }
 
+// handSettle 让移动动画走完再点下一处：TreeView 的开合是把行滑到新位置，只走 tap 自带
+// 那 20ms 的话上下两行还叠在一起，测试点下去落在别的那一行上，报回来的是「被别的元素
+// 盖住了」而不是没接上。签名与库里各包的 settles 同一形状：动画该不该在这一笔之后停
+// 下来，这里也一并断掉，落不定的那种留在原地让下一条检查报成看不懂的错。
+func handSettle(t *testing.T, tt *ui.Tester, what string) {
+	t.Helper()
+	tt.Advance(2 * time.Second)
+	tt.Frame()
+	if tt.Animating() {
+		t.Errorf("%s: 移动动画一直没收口", what)
+	}
+}
+
 // checkHandTreeGrid 断的是这张示例交给宿主的四样东西都在宿主手里：勾选写进宿主的
 // 集合、折叠写进宿主的集合、排序写进宿主的指针、换根改的是宿主的信号。件自己不留账，
 // 接错任何一处，屏幕上要么不动要么当场 panic。
@@ -117,4 +130,53 @@ func handSelKeys() []string {
 // handExpandedKeys 同上，抄的是展开集合。
 func handExpandedKeys() []string {
 	return handData.open.PeekKeys()
+}
+
+// checkHandTreeView 断的是这棵树交给宿主的那三样都在宿主手里：开合计进宿主的集合、
+// 光标写进宿主的信号、现取的孩子落在宿主的账上。引导线那些墨归 data 包的
+// TestTreeViewGuideLines 管（示例测试里算不出一条一 DIP 宽的线该落在哪个像素上），
+// 这里只断「关掉它这棵树还画得出来、且仍认宿主那一张集合」。
+func checkHandTreeView(t *testing.T, tt *ui.Tester) {
+	// 开局摊着的那两枝：COM3 开着，所以第三层那一行在屏上；两个接错这里就红。
+	if !tt.HasExactText("收发") {
+		t.Fatalf("摊开那一枝没画出行：%q", tt.Texts())
+	}
+	// 箭头报的是本行的名字，与 TreeGrid 同一口径；折下去既改宿主的集合也报一次 Folded。
+	tap(t, tt, "收起 COM3")
+	handSettle(t, tt, "折上 COM3")
+	if handTree.open.Has("COM3") {
+		t.Errorf("点了箭头而宿主的集合还收着这一枝：%v", handTree.open.PeekKeys())
+	}
+	if handTree.folded != "COM3=false" {
+		t.Errorf("Folded 报的是 %q，想要 COM3=false", handTree.folded)
+	}
+	if tt.HasExactText("收发") {
+		t.Errorf("折下去之后那一枝还在：%q", tt.Texts())
+	}
+	// 光标：点一行写进宿主给的那个信号，Picked 跟着报。
+	tap(t, tt, "存储")
+	if handTree.picked != "存储" || handTree.chosen.Peek() != "存储" {
+		t.Errorf("点完一行而光标是 %q / %q，想要存储", handTree.picked, handTree.chosen.Peek())
+	}
+	// 回车交出这一行的 key：件不替宿主分辨文件夹与叶子。
+	tt.Key(0, ui.KeyEnter)
+	tt.Advance(20 * time.Millisecond)
+	if handTree.sent != "存储" {
+		t.Errorf("Enter 交了 %q，想要存储", handTree.sent)
+	}
+	// 现取那一枝：起手只有箭头没有孩子，摊开那一刻宿主把账填上、推一格信号。
+	tap(t, tt, "展开 COM4")
+	handLands(t, tt, func() bool { return tt.HasExactText("COM4 · 仪表") })
+	handSettle(t, tt, "摊开 COM4")
+	if !handTree.open.Has("COM4") || handTree.folded != "COM4=true" {
+		t.Errorf("取完子之后宿主的账是 open %v、folded %q", handTree.open.PeekKeys(), handTree.folded)
+	}
+	// 换选项不是重挂整件：引导线关掉之后行还在，开合仍读同一张集合。
+	tap(t, tt, "去掉引导线")
+	if !tt.HasExactText("存储") || !tt.HasExactText("COM4 · 仪表") {
+		t.Errorf("关掉引导线把树也弄没了：%q", tt.Texts())
+	}
+	if !handTree.open.Has("COM4") {
+		t.Errorf("重装之后开合不认宿主的集合：%v", handTree.open.PeekKeys())
+	}
 }

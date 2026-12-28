@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/data"
+	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/style"
@@ -234,6 +235,154 @@ func handTreeGrid(a *App) {
 				Retry:   "再取一次",
 				Expand:  "展开 %s", Collapse: "收起 %s",
 				SelectAll: "全选这些行", ExpandAll: "展开或收起全部",
+			})
+	})
+}
+
+// devNode 是 TreeView 那段示例的一行。Name 兼作 key：整棵树上不重名，撞名会把选中、
+// 展开与引导线一起带歪（件撞见就是当场拒掉）。
+type devNode struct {
+	Name string
+	Kind string // 图标按它挑：行的字与图标归宿主，缩进、箭头与引导线归件
+	Note string
+	kids []devNode
+}
+
+// handDevGlyph 把 Kind 换成图标名。每一个都核过存在于 icon/svg——名字不在库里是装配期
+// panic，示例页那一整轮遍历会连着红。
+var handDevGlyph = map[string]string{
+	"bus":  "usb",
+	"port": "plug",
+	"disk": "hard-drive",
+	"dir":  "folder",
+	"file": "file-text",
+}
+
+// handDevRoots 是这棵树的开局。三件事各示范一样：
+//   - 「串口 → COM3 → 收发」有三层，祖先引导线才连得起来；
+//   - 「COM4」的孩子不在本帧上，交回的是非 nil 的空切片——内核认的就是这一格：nil 是
+//     叶子（不挂箭头），空切片是「还能再展开，眼下没带来」；
+//   - 「归档」本帧带着孩子却合着，示范视图重装之后开合仍读宿主那一张集合。
+var handDevRoots = []devNode{
+	{Name: "串口", Kind: "bus", Note: "两根", kids: []devNode{
+		{Name: "COM3", Kind: "port", Note: "115200 8N1", kids: []devNode{
+			{Name: "收发", Kind: "file", Note: "TX 1.2 MB"},
+			{Name: "计数", Kind: "file", Note: "RX 860 KB"},
+		}},
+		{Name: "COM4", Kind: "port", Note: "孩子要现取", kids: []devNode{}},
+	}},
+	{Name: "存储", Kind: "disk", Note: "两块", kids: []devNode{
+		{Name: "C: 系统", Kind: "dir", Note: "已用 78%"},
+		{Name: "D: 数据", Kind: "dir", Note: "合着的一枝", kids: []devNode{
+			{Name: "归档分区", Kind: "file", Note: "上月快照"},
+		}},
+	}},
+	{Name: "归档", Kind: "disk", Note: "本帧带着孩子", kids: []devNode{
+		{Name: "冷备", Kind: "file", Note: "只读"},
+	}},
+}
+
+// handDevLazy 是本帧没带着孩子的那几枝：key → 摊开那一刻才填上的孩子。示例当场答完，
+// 不去碰墙钟——要的只是「宿主改过孩子的账之后，这一枝还会重新摊平」这条路走得通。
+var handDevLazy = map[string][]devNode{
+	"COM4": {
+		{Name: "COM4 · 仪表", Kind: "file", Note: "9600 8N1"},
+		{Name: "COM4 · 写保护", Kind: "file", Note: "只读"},
+	},
+}
+
+// treeHand 是这段示例要宿主自己养的几样：哪几枝开着、光标在哪一行、COM4 的孩子取回
+// 了没有，以及三条汇报最近各答了什么。件一律「集合与信号进、回调出」，这些数不放进
+// 局部，点完就无从断言。
+type treeHand struct {
+	open     *ui.Set[string]
+	chosen   *ui.Signal[string]
+	kids     map[string][]devNode // 现取回来的那些，按 key 记
+	rev      *ui.Signal[int]      // children 读它：账改了要有个信号让内核重走摊平
+	noGuides bool
+	folded   string
+	picked   string
+	sent     string
+}
+
+// treeSeed 拼开局状态，声明即拼好：示例页那一整轮遍历不会先重置，冷着画一棵树当场 panic。
+func treeSeed() treeHand {
+	return treeHand{
+		open:   ui.NewSet[string]("串口", "COM3", "存储"),
+		chosen: ui.NewSignal(""),
+		kids:   map[string][]devNode{},
+		rev:    ui.NewSignal(0),
+	}
+}
+
+var handTree = treeSeed()
+
+// resetTreeHand 把那份宿主状态收回开局：上一条检查点脏的开合、光标与取回来的孩子，
+// 下一段不能当作开局。
+func resetTreeHand() { handTree = treeSeed() }
+
+// handDevKids 交回这一行本帧带着的孩子。读 rev 那一下是这条路唯一的把手：视图只装配
+// 一轮，宿主在 Folded 里把孩子的账改了之后，内核只有再读到这个信号才会重走一遍摊平。
+func handDevKids(n devNode) []devNode {
+	handTree.rev.Get()
+	if kids, ok := handTree.kids[n.Name]; ok {
+		return kids
+	}
+	return n.kids
+}
+
+// handDevFold 是懒树的那根把手：开合本身住在宿主的集合里，但「孩子还没带来」只有宿主
+// 知道，所以开一枝就在那一刻把账填上、把 rev 推一格。合上不动账——下一次摊开还是这些
+// 孩子，这正是「开合的状态住在外头」要换来的东西。
+func handDevFold(key string, open bool) {
+	handTree.folded = fmt.Sprintf("%s=%t", key, open)
+	if !open {
+		return
+	}
+	kids, ok := handDevLazy[key]
+	if !ok {
+		return
+	}
+	if _, filled := handTree.kids[key]; filled {
+		return
+	}
+	handTree.kids[key] = kids
+	handTree.rev.Set(handTree.rev.Peek() + 1)
+}
+
+// handDevRow 画箭头之后的那一截：件把缩进、箭头、引导线、开合与键盘都接好了，这里
+// 只管写这一行的字与图标。名字吃满剩下的宽度、那句补充靠右：行高是件钉住的，这里
+// 再塞会撑高的东西，引导线量的那一下就对不上了。
+func handDevRow(n devNode, _ ui.TreeRow) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+		ui.Icon(icon.Must(handDevGlyph[n.Kind])).Style(style.Width(16), style.Height(16), style.NoShrink(true),
+			style.TextColor(style.Palette.TextMuted))
+		ui.Text(n.Name).Style(style.Grow(1), style.MinWidth(0), style.SingleLine(true), style.Ellipsis("…"))
+		kit.Muted(n.Note)
+	})
+}
+
+// handTreeView 画出这棵树。只有手写示例摆得出来的是那三件事：真有三层的数据（引导线）、
+// 一个孩子要现取的枝（Folded 那根把手），以及把引导线关掉再看一眼那条选项通路。
+func handTreeView(a *App) {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
+	ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.Gap(t.Space(2))).Children(func() {
+		handToggle(a, "去掉引导线", handTree.noGuides, func() { handTree.noGuides = !handTree.noGuides })
+		data.TreeView("设备树", handDevRoots, func(n devNode) string { return n.Name },
+			handDevKids, handDevRow, data.TreeViewOptions[devNode, string]{
+				Expanded: handTree.open,
+				Chosen:   handTree.chosen,
+				RowLabel: func(n devNode) string { return n.Name },
+				NoGuides: handTree.noGuides,
+				Fill:     true,
+				Empty:    "这棵树上还没有行",
+				Expand:   "展开 %s", Collapse: "收起 %s",
+				Folded:    handDevFold,
+				Picked:    func(key string) { handTree.picked = key },
+				Submitted: func(key string) { handTree.sent = key },
 			})
 	})
 }
