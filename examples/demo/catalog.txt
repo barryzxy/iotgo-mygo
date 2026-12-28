@@ -87,6 +87,12 @@ C	appkit	NavItem	key string; label string; iconName string; selected bool; group
 C	appkit	QRCode	text string; p QRCodeOptions	QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。	string
 C	appkit	RailItem	key string; label string; iconName string; selected bool	RailItem 是侧栏折成图标条时的单独一行。	string
 C	appkit	RailItemTip	key string; label string; tip string; iconName string; selected bool	RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。	string
+C	block	DeployPipeline	stages []Stage; selected *int; o DeployPipelineOptions	DeployPipeline 是一条部署流水线：顶上一步一条连接线，底下一行一段，	[]Stage
+C	block	LatencyTable	rows []ServiceLatency; selected *string; o LatencyTableOptions	LatencyTable 是一张服务延迟表：每行内嵌一条 sparkline、两个分位数、	[]ServiceLatency
+C	block	ReleaseGate	checks []GateCheck; decided *bool; o ReleaseGateOptions	ReleaseGate 是一屏发布前检查：三态清单、一句汇总、一个只有清干净才按得动的	[]GateCheck
+C	block	ReviewPanel	files []ReviewFile; picked *string; comments *[]ReviewComment; draft *string; o ReviewPanelOptions	ReviewPanel 是一屏代码评审：左一栏改动文件，右一份差异，底下一条评论线程，	[]ReviewFile
+C	block	StatusPage	services []ServiceUptime; at *time.Time; o StatusPageOptions	StatusPage 是一屏服务状态：一句总览、一张服务网格、每个服务一条 uptime、	[]ServiceUptime
+C	block	TeamDirectory	people []Person; query *string; picked *string; o TeamDirectoryOptions	TeamDirectory 是一份成员名录：一句搜索加一排角色筛选，底下是一格一格的头像卡。	[]Person
 C	button	ArrowButton	label string	ArrowButton slides its arrow right on hover.	string
 C	button	Button	label string; o ButtonOptions	Button is the text button every variant delegates to.	string
 C	button	ButtonGroup	items []string; selected *int; o ButtonGroupOptions	ButtonGroup joins buttons and selects one with a tap cue.	[]string
@@ -2001,6 +2007,9 @@ K	appkit	HotkeyBorderless
 K	appkit	HotkeyFilled			
 K	appkit	HotkeyOther			
 K	appkit	HotkeyOutlined			
+K	block	GateBlocked		GateBlocked 没清掉就不该按发布。	
+K	block	GatePassed	GateState	GatePassed 这一项已经清了。零值同义，跟 dashboard.Up、devtools.StepPending 一个口径。	
+K	block	GateWarned		GateWarned 可以放行，但得有人知道。	
 K	button	ButtonDestructive		ButtonDestructive fills with the danger tone.	
 K	button	ButtonGhost		ButtonGhost fades a surface in on hover.	
 K	button	ButtonOutline		ButtonOutline rides its states on the border.	
@@ -2663,6 +2672,20 @@ T	appkit	TabItem	navigation.TabItem
 T	appkit	TabWords	Close string; Add string; More string		
 T	appkit	TabsOptions	 navigation.TabBarOptions; Words TabWords		
 T	appkit	TabsResult	Root ui.Element; List ui.Element		
+T	block	DeployPipelineOptions	Title string; Total string (Total 跟在合计用时后面，吃一个时长。); States [4]string (States 依次是 Pending、Running、Done、Failed。); Envs [4]string (Envs 依次是 Development、Preview、Staging、Production。)		
+T	block	GateCheck	Name string; Detail string; State GateState		
+T	block	GateState	uint8		
+T	block	LatencyTableOptions	Title string; Slow float64 (Slow 是 p95 的告警线：越过它的行才挂 Degraded 那枚徽章。零则不判。); Columns [6]string (Columns 依次是服务、区域、趋势、p50、p95、状态那六列的标题。); Degraded string (Degraded 是告警徽章上的那句。); OnTime string (OnTime 是未越线那一行的平实读数。); Unit string (Unit 跟在毫秒数后面。)		
+T	block	Person	Name string; Role string; Detail string; Status display.PresenceStatus		
+T	block	ReleaseGateOptions	Title string; Ship string; Copy string; AllClear string (AllClear 是一个阻断项都没有时那句结论。); Blocked string (Blocked 说还剩几项挡着，吃一个数字。); Warned string (Warned 说还剩几项值得看一眼，吃一个数字。); Released string (Released 是宿主已经按下发布之后的结论。); States [3]string (States 依次给 Passed、Warned、Blocked 三态命名。)		
+T	block	ReviewComment	project.Comment		
+T	block	ReviewFile	Name string; Group string; Old string; New string; Added int; Deleted int		
+T	block	ReviewPanelOptions	Title string; Files string; Author string; Approve string (Approve 与 Changes 是页眉那两个动作的名字。); Changes string; Approved string (Approved 与 Requested 是按下动作后落进草稿的那句。); Requested string; Comments string (Comments、Placeholder、Send 是评论线程那三句。); Placeholder string; Send string; Empty string (Empty 是线程一条都没有时那句。); Diff code.DiffTextOptions (Diff 透给正文：分栏与否、要不要复用那份 DiffState 都在里面。)		
+T	block	ServiceLatency	Name string; Region string; P50 float64; P95 float64; Spark []float64		
+T	block	ServiceUptime	Name string; Detail string; Status dashboard.Status; Days []dashboard.UptimeDay; Notes []string		
+T	block	Stage	Name string; Env devtools.Stage; State devtools.StepState; Run time.Duration; Note string		
+T	block	StatusPageOptions	Title string; Services string; Events string; AllUp string; Impact string; Updated string; States [3]string		
+T	block	TeamDirectoryOptions	Title string; Search string (Search 是搜索框的提示语，兼作它的无障碍名。); Empty string (Empty 是一个人都没剩下时那句。); Roles *[]string (Roles 是宿主存下的已勾选角色；nil 就没筛选项，这块不收。); Presence [4]string (Presence 依次给 Offline、Online、Away、Busy 四态说话。)		
 T	brand	Brand	ID, Name, Docs string		
 T	button	ButtonGroupOptions	Tips []string (Tips 逐颗说这一颗是什么，与 items 同序，可以短：多出来的那颗没有悬停文字。); Changed func(i int) (Changed runs with the new index when a different button is picked.)		
 T	button	ButtonOptions	Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy any (Busy spins, swallows clicks and eases its width.); Disabled any (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.); Keys any (Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；); Tip string (Tip 是键串之外的补充说明，排在「动作名 (F1)」之后；没绑键时它就是全部。)		

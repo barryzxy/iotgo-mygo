@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/agent"
 	"github.com/barryzxy/iotgo-mygo/ansi"
 	"github.com/barryzxy/iotgo-mygo/appkit"
+	"github.com/barryzxy/iotgo-mygo/block"
 	"github.com/barryzxy/iotgo-mygo/brand"
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/chart"
@@ -169,6 +170,12 @@ var comps = []comp{
 	{"appkit", "RailItem", "key string; label string; iconName string; selected bool", "RailItem 是侧栏折成图标条时的单独一行。", appkit.RailItem},
 	{"appkit", "RailItemTip", "key string; label string; tip string; iconName string; selected bool", "RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。", appkit.RailItemTip},
 	{"appkit", "Tabs", "selected *int; items []TabItem; o TabsOptions", "Tabs 画一页页签，事件直通宿主给的回调。", appkit.Tabs},
+	{"block", "DeployPipeline", "stages []Stage; selected *int; o DeployPipelineOptions", "DeployPipeline 是一条部署流水线：顶上一步一条连接线，底下一行一段，", block.DeployPipeline},
+	{"block", "LatencyTable", "rows []ServiceLatency; selected *string; o LatencyTableOptions", "LatencyTable 是一张服务延迟表：每行内嵌一条 sparkline、两个分位数、", block.LatencyTable},
+	{"block", "ReleaseGate", "checks []GateCheck; decided *bool; o ReleaseGateOptions", "ReleaseGate 是一屏发布前检查：三态清单、一句汇总、一个只有清干净才按得动的", block.ReleaseGate},
+	{"block", "ReviewPanel", "files []ReviewFile; picked *string; comments *[]ReviewComment; draft *string; o ReviewPanelOptions", "ReviewPanel 是一屏代码评审：左一栏改动文件，右一份差异，底下一条评论线程，", block.ReviewPanel},
+	{"block", "StatusPage", "services []ServiceUptime; at *time.Time; o StatusPageOptions", "StatusPage 是一屏服务状态：一句总览、一张服务网格、每个服务一条 uptime、", block.StatusPage},
+	{"block", "TeamDirectory", "people []Person; query *string; picked *string; o TeamDirectoryOptions", "TeamDirectory 是一份成员名录：一句搜索加一排角色筛选，底下是一格一格的头像卡。", block.TeamDirectory},
 	{"brand", "Get", "id string", "Get parses the logo for id, or nil when absent.", brand.Get},
 	{"brand", "Has", "id string", "Has reports whether a logo is bundled for id.", brand.Has},
 	{"brand", "Lookup", "id string", "Lookup returns the metadata recorded for id.", brand.Lookup},

@@ -23,6 +23,14 @@ var handChecks = map[string]handCheck{
 	"layout.ScrollArea":  checkHandScrollArea,
 	"form.SettingsPage":  checkHandSettings,
 	"smithchart.Chart":   checkHandSmith,
+	// block 那六块的检查写在 handmade_block_test.go：六段检查再挤进这张文件就顶到
+	// 那根 500 行线，拆的是文件而不是拆到别的包去（示例也在另一半 handmade_block.go）。
+	"block.StatusPage":     checkHandStatus,
+	"block.LatencyTable":   checkHandLatency,
+	"block.ReleaseGate":    checkHandGate,
+	"block.DeployPipeline": checkHandPipeline,
+	"block.ReviewPanel":    checkHandReview,
+	"block.TeamDirectory":  checkHandTeam,
 }
 
 // resetHand 把包级示例状态收回起点：这些变量是宿主替控件养的，上一条测试留下的
@@ -37,6 +45,7 @@ func resetHand() {
 	handSmithView = smithchart.View{}
 	handSmithZ, handSmithTurn = smithchart.Z{R: 1.92, X: -0.34}, 0
 	handSmithFine, handSmithWave, handSmithQuality = false, false, false
+	resetBlockHand()
 }
 
 // TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester

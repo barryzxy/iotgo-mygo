@@ -22,7 +22,10 @@ func EnvBadge(stage Stage, o EnvBadgeOptions) ui.Element {
 	ink := stageInk(t, stage)
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(0.75), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).
 		Role(ui.RoleStatus)
-	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12) }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.4) }, ui.Snappy).Get))
+	// 底色与边框都是 stage 当场定下的常量：值再不会变，挂一对永不更新的补间
+	// 反而多两座空转的观察者（拿 block 里的固定 stage 一跑就被巡检报成静态效应）。
+	// 入场那一下另有 kit.Arrive 担着，不是靠这两条补间。
+	root.Style(s.Background(ink.Alpha(0.12)), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4)))
 	kit.Arrive(root, s.Transform{Scale: 0.85}, 0)
 	root.Children(func() {
 		dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999), s.Background(ink)).Key(stage)

@@ -153,6 +153,13 @@ func (a *App) handStage(key string, d handDemo) {
 	box := ui.Column().Style(style.Width(style.Fill), style.Height(t.Space(space)), style.Overflow(style.Clip), style.Padding(t.Space(1)), style.Background(style.Palette.
 		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Radius(t.Radius))
+	if why, bad := a.broken[key]; bad {
+		// 崩过一次就只摆占位：下面那条 c.Post(a.bump) 是自愈用的，而手写示例没有
+		// 「学到新参数」这一说，重试只会每轮再崩一次——整页拖在崩—重画里出不来，
+		// 一路把窗口的样式表撑爆（一座窗超过 4M 个 distinct style 就直接 panic）。
+		box.Children(func() { a.placeholder(why) })
+		return
+	}
 	if why := guard(func() { box.Children(func() { d.draw(a) }) }); why != "" {
 		a.broken[key], a.halted = why, true
 		a.note(key + "（手写示例）" + why)

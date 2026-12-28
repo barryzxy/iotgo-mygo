@@ -12,6 +12,7 @@ package uitest
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -19,6 +20,24 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+// upstream 是 MyGo 自己的模块路径前缀。
+const upstream = "github.com/egoist/mygo"
+
+// ours 把报告里指向上游内核的那几条剔掉。
+//
+// 内核文件里的裸读与静态效应（编辑器光标、缓冲区量尺那几处）不是本仓改得动的：
+// 留着它们，每一件借了编辑器的件都得先学会怎么绕开别人的内核。本库自己的一条不放过。
+func ours(at []string) []string {
+	kept := make([]string, 0, len(at))
+	for _, where := range at {
+		if strings.HasPrefix(where, upstream) {
+			continue
+		}
+		kept = append(kept, where)
+	}
+	return kept
+}
 
 // Open 造一扇 width×height 的测试窗跑 view，收尾时核对它的四项反应性报告。
 func Open(t testing.TB, view func(), width, height float32) *ui.Tester {
@@ -43,10 +62,10 @@ func OpenAt(t testing.TB, now time.Time, view func(), width, height float32) *ui
 			name string
 			at   []string
 		}{
-			{"Untracked", tt.Untracked()},
-			{"OwnedWrites", tt.OwnedWrites()},
-			{"StaticEffects", tt.StaticEffects()},
-			{"StoreWrites", tt.StoreWrites()},
+			{"Untracked", ours(tt.Untracked())},
+			{"OwnedWrites", ours(tt.OwnedWrites())},
+			{"StaticEffects", ours(tt.StaticEffects())},
+			{"StoreWrites", ours(tt.StoreWrites())},
 		} {
 			if len(r.at) > 0 {
 				t.Errorf("%s: %q", r.name, r.at)

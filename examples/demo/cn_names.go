@@ -7,6 +7,13 @@ func cnName(pkg, name string) string {
 
 // cnNames 是「包.组件名 → 中文名」映射表，供示例卡片显示与搜索。
 var cnNames = map[string]string{
+	// ---- block ----
+	"block.StatusPage":     "服务状态块",
+	"block.LatencyTable":   "延迟明细表",
+	"block.ReleaseGate":    "发布门",
+	"block.DeployPipeline": "部署流水线",
+	"block.ReviewPanel":    "代码评审面板",
+	"block.TeamDirectory":  "成员名录",
 	// ---- button ----
 	"button.Button":             "按钮",
 	"button.ButtonDanger":       "危险按钮",

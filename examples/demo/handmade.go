@@ -39,6 +39,13 @@ var handmade = map[string]handDemo{
 	"layout.ScrollArea":  {space: 34, draw: handScrollArea},
 	"form.SettingsPage":  {space: 96, draw: handSettings},
 	"smithchart.Chart":   {space: 88, draw: handSmith},
+	// block 那六块：一屏成品的高度不一样，舞台按内容给。
+	"block.StatusPage":     {space: 78, draw: handStatus},
+	"block.LatencyTable":   {space: 60, draw: handLatency},
+	"block.ReleaseGate":    {space: 30, draw: handGate},
+	"block.DeployPipeline": {space: 34, draw: handPipeline},
+	"block.ReviewPanel":    {space: 96, draw: handReview},
+	"block.TeamDirectory":  {space: 52, draw: handTeam},
 }
 
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。
