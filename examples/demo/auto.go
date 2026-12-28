@@ -37,7 +37,7 @@ func (a *App) demoPage() {
 	}
 	ui.Column().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
 		layout.PageHeader("组件示例", layout.PageHeaderOptions{
-			Subtitle: fmt.Sprintf("%d 个可自动渲染的导出件 · 本页 %d 条 · 造不出参数的只在目录页",
+			Subtitle: fmt.Sprintf("%d 个有示例卡片的导出件 · 本页 %d 条 · 既没写手写示例又造不出参数的只在目录页",
 				len(a.items), len(shown)),
 			Actions: func() {
 				display.Badge(a.pkgLabel(), display.BadgeOptions{})

@@ -36,6 +36,8 @@ var handChecks = map[string]handCheck{
 	"screen.MonitorWall":    checkHandWall,
 	"screen.AdminDesk":      checkHandDesk,
 	"screen.SettingsWindow": checkHandWindow,
+	// data 那件的检查写在 handmade_data_test.go：示例本身在 handmade_data.go。
+	"data.TreeGrid": checkHandTreeGrid,
 }
 
 // resetHand 把包级示例状态收回起点：这些变量是宿主替控件养的，上一条测试留下的
@@ -52,6 +54,7 @@ func resetHand() {
 	handSmithFine, handSmithWave, handSmithQuality = false, false, false
 	resetBlockHand()
 	resetScreenHand()
+	resetDataHand()
 }
 
 // TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester
@@ -93,14 +96,34 @@ func TestHandmadeDemos(t *testing.T) {
 }
 
 // inRegistry 看这个键对不对得上 demogen 生成的注册表条目。手写示例表是手写的，
-// 组件改名之后它会安静地失效——舞台再也换不上，谁也不会发现。
+// 组件改名之后它会安静地失效——舞台再也换不上，谁也不会发现。泛型件走的是 generics
+// 那一张（反射拿不到它们的函数值，进不了 comps），所以两张都得认，
+// 否则给 data.TreeGrid 写的好示例会被当成拼错的键判红。
 func inRegistry(key string) bool {
-	for _, w := range comps {
-		if w.pkg+"."+w.name == key {
-			return true
+	for _, list := range [][]comp{comps, generics} {
+		for _, w := range list {
+			if w.pkg+"."+w.name == key {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// TestHandedDemosGetCards 断每条手写示例在页面上真有一张卡片：舞台是照着 a.items 换的，
+// 键拼错、组件改名、或 comps 那一条变得不可调用，示例就只是包里的死代码——画得出来却
+// 再也没人看得到。泛型件不在 comps 里，靠 app.go 那段循环从 generics 补卡片，断的正是这一条。
+func TestHandedDemosGetCards(t *testing.T) {
+	a := newApp()
+	have := map[string]bool{}
+	for _, w := range a.items {
+		have[w.pkg+"."+w.name] = true
+	}
+	for key := range handmade {
+		if !have[key] {
+			t.Errorf("%s 写了手写示例，页面上却没有这张卡片", key)
+		}
+	}
 }
 
 // checkHandButton 点两次「保存」再点「删除」：计数走的是 Clicked()，只涨一次说明

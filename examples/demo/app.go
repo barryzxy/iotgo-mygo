@@ -107,13 +107,27 @@ func newApp() *App {
 		themeMode: -1,
 	}
 	seen := map[string]bool{}
-	for _, w := range comps {
-		if !seen[w.pkg] {
-			seen[w.pkg] = true
-			a.pkgs = append(a.pkgs, w.pkg)
-		}
-		if callable(w) {
-			a.items = append(a.items, w)
+	// 卡片有两条路挣来：表里给它写了手写示例（stage 先查 handmade，命中就走 handStage，
+	// 根本不碰 w.fn），或者反射造得出参数走自动渲染。两条都没有的不占卡片——一张只会说
+	// 「调不了」的占位卡没有信息量，它的签名在目录页里。
+	//
+	// 后一条对泛型件是断的：Go 里 data.TreeGrid 不写死类型参数就不是个值，generics 那
+	// 一张的 fn 一律空着，reflect.ValueOf(nil) 回 Invalid，callable 自然判假。而手写示例
+	// 那一条得先判：TextInput 回的是 *ui.TextInputElement 不是 ui.Element，按 callable 它
+	// 进不了列表，那段写了的示例就只会在测试里跑、页面上从来没有。
+	for _, list := range [][]comp{comps, generics} {
+		for _, w := range list {
+			if !seen[w.pkg] {
+				seen[w.pkg] = true
+				a.pkgs = append(a.pkgs, w.pkg)
+			}
+			if _, handed := handmade[w.pkg+"."+w.name]; handed {
+				a.items = append(a.items, w)
+				continue
+			}
+			if callable(w) {
+				a.items = append(a.items, w)
+			}
 		}
 	}
 	// 组件事件走 slog.Debug：装上自己的 handler 才能进状态栏，同时让默认

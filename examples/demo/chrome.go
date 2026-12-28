@@ -119,7 +119,7 @@ func (a *App) statusBar() {
 		c := ui.Current()
 		t := ui.Untrack(c.Theme)
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			kit.Muted(fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条可自动渲染", len(a.pkgs), len(entries), len(a.items))).Style(s.FontSize(t.Rem(0.8)))
+			kit.Muted(fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条有卡片", len(a.pkgs), len(entries), len(a.items))).Style(s.FontSize(t.Rem(0.8)))
 			kit.Muted(fmt.Sprintf("%d 条未渲染", len(a.broken))).Style(s.FontSize(t.Rem(0.8)))
 			kit.Muted(a.themeLabel()).Style(s.FontSize(t.Rem(0.8)))
 			if sound.Enabled() {

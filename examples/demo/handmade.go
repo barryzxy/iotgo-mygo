@@ -50,6 +50,10 @@ var handmade = map[string]handDemo{
 	"screen.MonitorWall":    {space: 66, draw: handWall},
 	"screen.AdminDesk":      {space: 92, draw: handDesk},
 	"screen.SettingsWindow": {space: 84, draw: handWindow},
+	// data.TreeGrid 带类型参数，反射造不出一个实例化好的调用，所以它住在 registry 的
+	// generics 而不是 comps 里——卡片只有在这里写了示例才存在（见 app.go 那段循环）。
+	// 舞台给到一百档空间：七行表体加表头、页脚与换根那颗按钮，矮了行区就得靠滚动才够。
+	"data.TreeGrid": {space: 100, draw: handTreeGrid},
 }
 
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。
