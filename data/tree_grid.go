@@ -183,7 +183,7 @@ func TreeGrid[Item any, Key comparable, V ui.ListValue[Item]](label string, root
 		} else {
 			sort = ui.NewSignal(ui.SortOrder{})
 		}
-		m := newTreeGridModel(c, treeGridRoots[Item, V](roots), key, children, sort, o)
+		m := newTreeGridModel(c, listValueRoots[Item, V](roots), key, children, sort, o)
 		cols2, offset := cols, 0
 		if o.Selected != nil {
 			// 勾选列是一颗前插的幻影列：定宽、钉住、不给标题，宿主那几列的下标
@@ -276,25 +276,6 @@ func TreeGrid[Item any, Key comparable, V ui.ListValue[Item]](label string, root
 		}
 	})
 	return root
-}
-
-// treeGridRoots 把 ListValue 的根行收成一条「现在读一次」的函数。内核那份 bindItems
-// 没导出，而且它是把值推给 setter；本件要的是在行 memo 里读、读了就记账，
-// 所以五个分支都交 .Get（切片那一条没有可跟的数，原样返回）。
-func treeGridRoots[Item any, V ui.ListValue[Item]](v V) func() []Item {
-	switch x := any(v).(type) {
-	case []Item:
-		return func() []Item { return x }
-	case func() []Item:
-		return x
-	case *ui.Signal[[]Item]:
-		return x.Get
-	case *ui.Memo[[]Item]:
-		return x.Get
-	case *ui.Async[[]Item]:
-		return x.Get
-	}
-	return func() []Item { return nil }
 }
 
 // checkColWidth 是勾选列的宽：一颗三态框加两侧内衬，不给它剩余空间的话，

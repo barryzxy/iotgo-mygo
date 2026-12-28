@@ -12,12 +12,17 @@ import (
 )
 
 // TreeRow is cells with nested rows.
+//
+// Deprecated: 随 TreeTable 一起退场，新写的宿主用 TreeGrid 的任意行类型加
+// children 解析器：那一件不要求孩子内装在行里，取子、排序与勾选都有地方接。
 type TreeRow struct {
 	Cells    []string
 	Children []TreeRow
 }
 
 // TreeTableOptions 用于配置 TreeTable。
+//
+// Deprecated: 随 TreeTable 一起退场。
 type TreeTableOptions struct {
 	// Expand takes the row's first cell.
 	Expand string
@@ -33,6 +38,12 @@ type shownRow struct {
 }
 
 // TreeTable is an outline table; paths join with "/".
+//
+// Deprecated: 用 TreeGrid。两件都是「多列 + 层级」，但 TreeGrid 把列交给内核
+// ui.Table（拖宽、排序、横滚、定高虚拟行都是它的），另带懒加载取子、三态勾选、
+// 祖先引导线与页脚汇总；本件只认内装的 []TreeRow，没有引导线也不随光标提亮。
+// 它仍留在 catalog 与 docs 里、也不会被拆掉，但新代码不要再选它：库里带层级的
+// 浏览件是 Tree 与 TreeView，带层级的表格是 TreeGrid。
 func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Set[string], o TreeTableOptions) ui.Element {
 	c := ui.Current()
 	columns("TreeTable", label, cols)

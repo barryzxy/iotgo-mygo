@@ -137,3 +137,22 @@ func host[T comparable](p *T) *ui.Signal[T] {
 	}
 	return kit.MirrorPtr(p)
 }
+
+// listValueRoots 把 ui.ListValue 交出的一些根行收成一条「现在读一次」的函数。内核那份
+// bindItems 没导出，而且它是把值推给 setter；层级件要的是在记账与空态里读，所以五个
+// 分支都交 .Get（切片那一条没有可跟的数，原样返回）。
+func listValueRoots[Item any, V ui.ListValue[Item]](v V) func() []Item {
+	switch x := any(v).(type) {
+	case []Item:
+		return func() []Item { return x }
+	case func() []Item:
+		return x
+	case *ui.Signal[[]Item]:
+		return x.Get
+	case *ui.Memo[[]Item]:
+		return x.Get
+	case *ui.Async[[]Item]:
+		return x.Get
+	}
+	return func() []Item { return nil }
+}

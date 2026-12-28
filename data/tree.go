@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -99,9 +100,22 @@ type TreeOptions struct {
 }
 
 // treeRow 是扁平化的一行及其深度。
+// chain 是本行往上的祖先 key，长度即深度：引导线要按层问「这根线是不是光标
+// 那一枝的」，摊平时顺手记下，比画线时再往回爬一趟便宜。
 type treeRow struct {
 	item  Item
 	depth int
+	chain []string
+}
+
+// depthBelow 报紧跟这一行的那一层有多深，没有下一行则 -1。引导线只问一件事：
+// 这根竖线下面还有没有同一枝的内容，没有就得在本行中线收口。行区就是摊平的
+// 这一列，所以本行之后那一行说了就算，不必给每行再记一张表。
+func depthBelow(rows []treeRow, i int) int {
+	if i+1 >= len(rows) {
+		return -1
+	}
+	return rows[i+1].depth
 }
 
 // foldable 报告行可否展开：树已带子节点，
@@ -148,10 +162,17 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 	// rows 是本构建的列，供下方 Watch：宿主改选中时
 	// 须在当前行上移动光标。
 	var rows []treeRow
+	// chainOf 按 key 记下每一行往上的祖先，引导线拿光标那一行的链与本行的链
+	// 逐层比一下，才知道哪根线该跟着提亮。与 rows 同一条命，重建一次换一张。
+	var chainOf map[string][]string
 	root.Children(func() {
 		ui.Dynamic(func() {
 			rows = rows[:0]
+			chainOf = map[string][]string{}
 			seen := map[string]bool{}
+			// path 是当前这一枝的祖先 key：只在本层往下走时推一个名字，
+			// 回来时弹掉，所以它的长度恰好就是下一层的深度。
+			var path []string
 			var walk func(is []Item, depth int)
 			walk = func(is []Item, depth int) {
 				for _, it := range is {
@@ -162,9 +183,12 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 						panic(fmt.Sprintf("data: Tree %q counts must not be negative", label))
 					}
 					seen[it.Key] = true
-					rows = append(rows, treeRow{it, depth})
+					rows = append(rows, treeRow{it, depth, slices.Clone(path)})
+					chainOf[it.Key] = rows[len(rows)-1].chain
 					if it.Folder && open.Has(it.Key) {
+						path = append(path, it.Key)
 						walk(it.Children, depth+1)
+						path = path[:len(path)-1]
 					}
 				}
 			}
@@ -242,12 +266,29 @@ func Tree(label string, items []Item, open *ui.Set[string], chosen *string, o Tr
 					return o.Drag(rows[rs[0]].item.Key)
 				}
 			}
+			// geom 是引导线要的四个数，与 branch 画的缩进、箭头一格同一套口径：
+			// 行自己的左内衬是 Space(1)，每深一层垫 Space(4)，箭头那一格宽 Space(6)，
+			// 竖线量到箭头中心。中线就是行高折半：定了行高就在行高上折，没定就用
+			// 箭头那一格的高度折半——行内容最高的就是它。
+			geom := treeGeom{indent: t.Space(4), slot: t.Space(6), left: o.RowPadding.Pad() + t.Space(1)}
+			if o.RowHeight > 0 {
+				geom.mid = o.RowPadding.Pad() + o.RowHeight/2
+			} else {
+				geom.mid = o.RowPadding.Pad() + t.Space(3)
+			}
 			list := VirtualList(label, len(rows), idx, func(i int, r ui.ListRow) {
 				it := rows[i].item
-				// 无障碍：行本身要说得出自己是树里的一项，名字就是 item.Name；
-				// 否则屏幕阅读器只能听见一串 list item 却没有层级，测试也没办法
-				// 用 ui.RoleTreeItem + 名字定位到具体那一行。
-				r.Element().Role(ui.RoleTreeItem).Label(it.Name)
+				// 无障碍：行本身要说得出自己是树里的一项，名字就是 item.Name，
+				// 在第几层；否则屏幕阅读器只能听见一串 list item 却没有层级，
+				// 测试也没办法用 ui.RoleTreeItem + 名字定位到具体那一行。
+				r.Element().Role(ui.RoleTreeItem).Level(rows[i].depth + 1).Label(it.Name)
+				// 引导线铺在行上、branch 之前：绝对定位的子件不占排布位，而 ZIndex(-1) 把线
+				// 压到后画的箭头与字下面，所以先后不再要紧；它量的是整个列表行，才能一行接
+				// 一行连起来——行自己的内衬不算在内，中线也得把列表行的上下内衬折进去。
+				if len(rows[i].chain) > 0 {
+					treeGuides(geom, rows[i].chain, func(d int) bool { return depthBelow(rows, i) > d },
+						sel.Get, func(k string) []string { return chainOf[k] })
+				}
 				glyph := it.Icon
 				if glyph == "" {
 					if it.Folder {
