@@ -46,6 +46,10 @@ var handmade = map[string]handDemo{
 	"block.DeployPipeline": {space: 34, draw: handPipeline},
 	"block.ReviewPanel":    {space: 96, draw: handReview},
 	"block.TeamDirectory":  {space: 52, draw: handTeam},
+	// screen 那三页：整页比块高得多，舞台按内容给，不然分页与侧栏就出了窗口。
+	"screen.MonitorWall":    {space: 66, draw: handWall},
+	"screen.AdminDesk":      {space: 92, draw: handDesk},
+	"screen.SettingsWindow": {space: 84, draw: handWindow},
 }
 
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。

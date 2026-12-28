@@ -11,6 +11,11 @@ import (
 type DirtyBarOptions struct {
 	// Message, Discard and Save are caller copy.
 	Message, Discard, Save string
+	// OnSave and OnDiscard are the host's hands: the bar keeps owning the cue and
+	// the log line, because hanging an OnClick on the returned buttons would
+	// overwrite them (ui.Element.OnClick sets one handler, it does not chain).
+	OnSave    func()
+	OnDiscard func()
 }
 
 // DirtyBar slides up with Discard and Save while dirty. The flag is read every
@@ -26,9 +31,15 @@ func DirtyBar(dirty func() bool, o DirtyBarOptions) (root, discard, save ui.Elem
 	})
 	kit.Click(discard, sound.Close, func() {
 		kit.Log("DirtyBar", "discard")
+		if o.OnDiscard != nil {
+			o.OnDiscard()
+		}
 	})
 	kit.Click(save, sound.Success, func() {
 		kit.Log("DirtyBar", "save")
+		if o.OnSave != nil {
+			o.OnSave()
+		}
 	})
 	return root, discard, save
 }

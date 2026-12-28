@@ -56,6 +56,24 @@ func TestDirtyBar(t *testing.T) {
 	cues(t, before, sound.Close, sound.Success)
 }
 
+// OnSave/OnDiscard 是宿主的手：提示音与日志仍归这一横，回调只是搭在同一击上——
+// 在返回的按钮上再挂一次 OnClick 会把它们顶掉（OnClick 是覆盖不是叠加）。
+func TestDirtyBarHands(t *testing.T) {
+	dirty := ui.NewSignal(true)
+	saved, reverted := 0, 0
+	before := baseline()
+	tt := ui.NewTester(func() {
+		DirtyBar(dirty.Get, DirtyBarOptions{OnSave: func() { saved++ }, OnDiscard: func() { reverted++ }})
+	}, 400, 120)
+	settles(t, tt, "DirtyBar hands")
+	click(t, tt, "Save")
+	click(t, tt, "Discard")
+	if saved != 1 || reverted != 1 {
+		t.Errorf("saved = %d, reverted = %d，想要各 1", saved, reverted)
+	}
+	cues(t, before, sound.Success, sound.Close)
+}
+
 func TestErrorSummary(t *testing.T) {
 	a, b := ui.NewSignal(""), ui.NewSignal("")
 	shown := ui.NewSignal(false)

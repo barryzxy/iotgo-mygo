@@ -202,7 +202,7 @@ Wizard pages through steps with Back and Next; pages slide.
 
 ### `type ContactFormOptions { Name, Email, Message, Send string (Labels first, then the error messages.); NameError, EmailError, MessageError string }`
 
-### `type DirtyBarOptions { Message, Discard, Save string (Message, Discard and Save are caller copy.) }`
+### `type DirtyBarOptions { Message, Discard, Save string (Message, Discard and Save are caller copy.); OnSave func() (OnSave and OnDiscard are the host's hands: the bar keeps owning the cue and); OnDiscard func() }`
 
 ### `type DynamicField { Kind, Value string }`
 

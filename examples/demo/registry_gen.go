@@ -54,6 +54,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/packager"
 	"github.com/barryzxy/iotgo-mygo/project"
 	"github.com/barryzxy/iotgo-mygo/schedule"
+	"github.com/barryzxy/iotgo-mygo/screen"
 	"github.com/barryzxy/iotgo-mygo/series"
 	"github.com/barryzxy/iotgo-mygo/shell"
 	"github.com/barryzxy/iotgo-mygo/shop"
@@ -1746,6 +1747,9 @@ var comps = []comp{
 	{"schedule", "WeekView", "days []time.Time; events []Event; selected *string; o WeekViewOptions", "WeekView shows days with hours and event blocks; cue Select.", schedule.WeekView},
 	{"schedule", "YearView", "year int; o YearViewOptions", "YearView shows twelve mini months; today is ringed.", schedule.YearView},
 	{"schedule", "ZoneCompare", "hour int; zones []Zone; o ZoneCompareOptions", "ZoneCompare shows one UTC hour across zones, with work hours.", schedule.ZoneCompare},
+	{"screen", "AdminDesk", "o AdminDeskOptions", "AdminDesk 是一页后台管理台：左边入口与筛选，右边一句摘要、一张表、底下一横分页。", screen.AdminDesk},
+	{"screen", "MonitorWall", "o MonitorWallOptions", "MonitorWall 是一面 SCADA 风大屏：顶栏留品牌与实时计数，下面按行分格，", screen.MonitorWall},
+	{"screen", "SettingsWindow", "cat *string; cats []form.SettingsCategory; dirty func() bool; o SettingsWindowOptions", "SettingsWindow 是一扇设置窗里的那一整页：顶上保存与放弃那一横（必要时再加一横", screen.SettingsWindow},
 	{"series", "Bollinger", "vs []float64; period int; k float64", "Bollinger returns mid, upper and lower bands k widths apart.", series.Bollinger},
 	{"series", "EMA", "vs []float64; period int", "EMA returns the exponential moving average over period points.", series.EMA},
 	{"series", "KDJ", "high []float64; low []float64; cl []float64; n int; kp int; dp int", "KDJ returns K, D, J lines from candles.", series.KDJ},

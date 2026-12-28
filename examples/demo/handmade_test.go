@@ -31,6 +31,11 @@ var handChecks = map[string]handCheck{
 	"block.DeployPipeline": checkHandPipeline,
 	"block.ReviewPanel":    checkHandReview,
 	"block.TeamDirectory":  checkHandTeam,
+	// screen 那三页的检查写在 handmade_screen_test.go：跟 block 一样，不拿三页
+	// 挤到那根 500 行线上。
+	"screen.MonitorWall":    checkHandWall,
+	"screen.AdminDesk":      checkHandDesk,
+	"screen.SettingsWindow": checkHandWindow,
 }
 
 // resetHand 把包级示例状态收回起点：这些变量是宿主替控件养的，上一条测试留下的
@@ -46,6 +51,7 @@ func resetHand() {
 	handSmithZ, handSmithTurn = smithchart.Z{R: 1.92, X: -0.34}, 0
 	handSmithFine, handSmithWave, handSmithQuality = false, false, false
 	resetBlockHand()
+	resetScreenHand()
 }
 
 // TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester

@@ -1102,6 +1102,10 @@ var cnNames = map[string]string{
 	"schedule.WeekView":     "周视图",
 	"schedule.YearView":     "年视图",
 	"schedule.ZoneCompare":  "时区对比",
+	// ---- screen ----
+	"screen.AdminDesk":      "管理台整页",
+	"screen.MonitorWall":    "监控大屏",
+	"screen.SettingsWindow": "设置窗整页",
 	// ---- series ----
 	"series.Bollinger": "布林带",
 	"series.EMA":       "指数均线",

@@ -162,7 +162,7 @@ func handReview(a *App) {
 }
 
 // handTeam 演示块向下够 input、display：搜索位与在线点是现成件，示例只递三只
-// 宿主指针过去——搜到谁、选了谁、勾了哪几条角色，全在宿手上。
+// 宿主指针过去——搜到谁、选了谁、勾了哪几条角色，全在宿主手里。
 func handTeam(a *App) {
 	block.TeamDirectory(handBlock.crew, &handBlock.seek, &handBlock.who, block.TeamDirectoryOptions{
 		Title: "团队", Search: "搜名字、角色或那一句", Empty: "没找到人", Roles: &handBlock.roles,
