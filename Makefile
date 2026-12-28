@@ -18,11 +18,11 @@ LIB ?= github.com/barryzxy/iotgo-mygo
 # ——它现在就把 tmp/c32、tmp/hold、tmp/qrprobe 三处草稿当成包拖进来（倒是那三份带 go.mod
 # 的库副本不在 ./... 里）。于是只能显式列目录：新增顶层包时把目录名
 # 补进 GODIRS，漏了不会静默出错，只是那一个目录不被 `make fmt` 看到。
-GODIRS := account agent ansi appkit brand button chart chat choice code color \
+GODIRS := account agent ansi appkit block brand button chart chat choice code color \
 	content dashboard data datetime desktop devtools diagram display feedback files \
 	finance flag flow form formula fuzzy fx game geo health home hotkey icon input \
 	kit layout learn mail marketing mdstream media motion navigation notebook notes overlay packager \
-	project schedule series shell shop smithchart social software sound theme tileproj tmaitools toolkit tonal typography \
+	project schedule screen series shell shop smithchart social software sound theme tileproj tmaitools toolkit tonal typography \
 	uitest examples icons internal tools
 
 # .PHONY 里写 pattern 本身，不要展开成 mcheck-button 这些具体名字：名字一进 .PHONY，

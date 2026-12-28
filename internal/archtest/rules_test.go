@@ -68,10 +68,17 @@ func init() {
 		// 只能站在 tier 6。它与 shell 同层，彼此不 import——工具箱要的是一扇已经
 		// 开好的窗，不是开窗的活。
 		"toolkit": 6,
+		// block 是成品拼合层：一个块要跨两三个类目包才拼得出来（内嵌 sparkline 的表格、
+		// 带事件线的 uptime 矩阵），而单件在 tier 5 已经齐了。它与 shell、toolkit 同层，
+		// 向下够到全部类目包，彼此不 import——块要的是一扇已经开好的窗里的料，不是开窗的活。
+		"block": 6,
 		// notebook 是一扇笔记本窗口：它要开窗（shell）、要表格与弹层（data/overlay），
 		// 所以在 shell 之下、examples 之上。registry_gen.go 会把每个有导出件的包
 		// import 进 examples/demo，demo 因此必须比 notebook 更高一层。
-		"notebook": 7} {
+		"notebook": 7,
+		// screen 是整页：它要把 block 的成品与 appkit 的导航拼成一页，所以必须比 block
+		// 高一层。它与 notebook 同层：两者都是一扇窗里的正文，开窗与装主题仍是宿主的活。
+		"screen": 7} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{
@@ -197,6 +204,11 @@ var migrated1_0 = map[string]bool{
 	"tmaitools": true,
 	// 内置目录：只剩拼数据的一份 Builtin，没有 UI 代码，四条守卫本来就是零。
 	"toolkit": true,
+	// 成品块：从第一个文件起就按 1.0 写（主题 Untrack 读一次，宿主指针经 host 镜像），
+	// 所以不留「先欠着」的窗口：改了这里得有人拦。
+	"block": true,
+	// 整页：与 block 同一个理由，拼合层更容易在绘制里顺手读宿主，守卫得当场在。
+	"screen": true,
 }
 
 // checkImports enforces downward imports between module packages.
