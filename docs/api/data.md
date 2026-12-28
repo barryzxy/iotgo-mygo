@@ -304,7 +304,7 @@ VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
 
 ### `type Item { Key string (Key 向宿主命名此行；Open 与 chosen 存 key，须); Name string (Name 是行文案；Unlike Key 可含斜杠与重名，); Folder bool (Folder 标记可展开的行；叶子不占箭头位，); Kids bool (Kids 表示文件夹还有宿主本帧未带的子行。); Count int (Count 是名称后的小数字：条目数或命中数。); ShowCount bool (ShowCount 控制是否显示；文件夹常用，叶子通常关。); Icon string (Icon 为 kebab 图标名；空则按 folder/file 默认。); Trailing func() (Trailing 在名称后绘制宿主附加内容：徽标、时间等。); Children []Item (Children 是下一层行，顺序由宿主决定；) }`
 
-### `type JSONTreeOptions { Expand string (Expand names an arrow; it takes the key.) }`
+### `type JSONTreeOptions { Expand string (Expand names an arrow; it takes the key.); Search string (Search 是过滤条的文案，同时是它的无障碍名；留空按 "Search this JSON"。); Query *string (Query 是宿主持有的那串查找词：给它就在树上方多一条过滤条，命中连祖先自动摊开。) }`
 
 ### `type KVTableOptions { Copy string (Copy takes the key.) }`
 
