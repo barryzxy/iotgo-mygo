@@ -12,9 +12,17 @@ AddressLookup suggests addresses as you type; picking cues Select. query and
 
 Cluster is grouped pins with their count.
 
+### `Compass[V ui.FloatValue](heading V; o CompassOptions) ui.Element`
+
+Compass is a dial; its needle turns the short way. The heading is any
+
 ### `Coordinates(at *ui.Signal[Point]; o CoordinatesOptions) ui.Element`
 
 Coordinates edits a point as numbers; Copy cues Pop. at is a signal, since both
+
+### `DeliveryTracker[V ui.FloatValue](route []Point; progress V; o DeliveryTrackerOptions) ui.Element`
+
+DeliveryTracker moves a courier along a route by progress. Progress is any
 
 ### `Directions(steps []Step; o DirectionsOptions) ui.Element`
 

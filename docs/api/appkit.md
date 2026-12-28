@@ -15,6 +15,22 @@ btn := appkit.ActionButton(a.bindings, "comm.toggle", appkit.ActionButtonOptions
 btn.Style(s.Grow(1))
 ```
 
+### `Choose[T comparable](key string; label string; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions) ui.Element`
+
+Choose 是宿主 choose 的对应面：label 做无障碍名，key 做身份。
+
+### `ChooseFixed[T comparable](key string; label string; width float32; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions) ui.Element`
+
+ChooseFixed 把框钉在给定宽度上。
+
+### `ChooseSearch[T comparable](key string; label string; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions) ui.Element`
+
+ChooseSearch 面向长列表，弹层顶部带过滤框。
+
+### `ChooseSearchFixed[T comparable](key string; label string; width float32; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions) ui.Element`
+
+ChooseSearchFixed 是带过滤框又钉住宽度的那一版，工具条上的端口列表用它。
+
 ### `Hotkey(keys string; p HotkeyOptions) ui.Element`
 
 Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。
@@ -56,6 +72,10 @@ Busy 报告本窗口是否还有库件登记的弹层开着（另一扇窗口的
 ### `FormatHotkey(mods ui.Modifiers; key ui.Key; platform HotkeyPlatform) string, bool`
 
 FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。
+
+### `Hold[K comparable](get func() K) func() K`
+
+Hold 包住 DynamicOn 的 key，本窗口的弹层开着时挡住整页重装（别的窗口有弹层不关这里的事）。
 
 ### `HoldDanger(key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string; onConfirm func()) `
 

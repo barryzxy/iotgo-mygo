@@ -80,7 +80,9 @@ demo:
 
 # examples/demo/{catalog.txt,registry_gen.go} 与 docs/api 三份是 tools/demogen 扫源码
 # 生成的：改了组件签名或加了导出件就必须重生成，否则宿主照旧文档写代码，撞到的是
-# 一个不存在的参数名。demogen 按目录全扫，泛型函数不进 catalog。
+# 一个不存在的参数名。demogen 按目录全扫，泛型件也进 catalog 与 docs/api（签名带着
+# 类型参数那一段），但进不了 comps——Go 里 `data.TreeGrid` 不带实例化就不是一个值，
+# 反射拿不到它；它们另记在 registry_gen.go 的 generics 里，写了手写示例的才有卡片。
 gen:
 	go run ./tools/demogen -catalog examples/demo/catalog.txt -registry examples/demo/registry_gen.go -api docs/api
 

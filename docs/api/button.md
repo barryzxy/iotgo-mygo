@@ -34,6 +34,10 @@ CloseButton turns its cross ninety degrees on hover.
 
 ConfirmButton arms once, then confirms within three seconds.
 
+### `CopyButton[V ui.StringValue](label string; text V) ui.Element`
+
+CopyButton writes text and briefly shows a check. Given a function, signal
+
 ### `CounterButton(label string; count *int) ui.Element`
 
 CounterButton increments a rolling count badge.

@@ -20,6 +20,14 @@ BodyMap 在正面身形上选一块区域；提示音是 Select。
 
 Breathe grows and shrinks a circle with breath; cue Tap.
 
+### `Calories[V kit.IntValue](eaten V; burned int; goal int; o CaloriesOptions) ui.Element`
+
+Calories rings what is left after eaten and burned.
+
+### `Cycle[V kit.IntValue](day V; length int; o CycleOptions) ui.Element`
+
+Cycle marks today on a ring of the cycle's days.
+
 ### `GoalStreak(days []bool; o GoalStreakOptions) ui.Element`
 
 GoalStreak counts days in a row a goal was met.
@@ -27,6 +35,10 @@ GoalStreak counts days in a row a goal was met.
 ### `Habits(habits []string; days []string; done *[][]bool; o HabitsOptions) ui.Element`
 
 Habits toggles habits by day with streaks; cue Toggle.
+
+### `HeartRate[V kit.IntValue](bpm V; samples []int; o HeartRateOptions) ui.Element`
+
+HeartRate beats at bpm over a line of recent samples.
 
 ### `Intervals(work time.Duration; rest time.Duration; rounds int; o IntervalsOptions) ui.Element`
 
@@ -51,6 +63,10 @@ Mood 在一周之下选今天的心情；提示音是 Select。
 ### `Sleep(spans []SleepSpan; o SleepOptions) ui.Element`
 
 Sleep 把夜里的各阶段画成阶梯状的条。
+
+### `Steps[V kit.IntValue](steps V; goal int; o StepsOptions) ui.Element`
+
+Steps shows a step count toward a daily goal.
 
 ### `Vitals(vitals []Vital; o VitalsOptions) ui.Element`
 

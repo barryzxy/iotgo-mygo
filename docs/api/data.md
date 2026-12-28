@@ -220,6 +220,10 @@ TotalsRow is a footer of column sums; digits roll.
 
 Tree 是可滚动的文件夹树：深度优先扁平化，
 
+### `TreeGrid[Item any, Key comparable, V ui.ListValue[Item]](label string; roots V; key func( Item) Key; children func( Item) []Item; cols []ui.TableColumn; cell func(item Item, col int, ctx TreeGridCell); o TreeGridOptions[Item, Key]) ui.Element`
+
+TreeGrid 是一张带层级的表：列交给内核 ui.Table（拖宽、排、横滚与虚拟化都是它的），
+
 ### `TreeTable(label string; cols []Column; rows []TreeRow; open *ui.Set[string]; o TreeTableOptions) ui.Element`
 
 TreeTable is an outline table; paths join with "/".
@@ -371,6 +375,10 @@ VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
 ### `type Tile { Label, Icon string }`
 
 ### `type TotalsRowOptions { Total string (Total heads the first column.) }`
+
+### `type TreeGridCell { Expanded func() bool (Expanded 说这一行现在摊开着。); HasChildren func() bool (HasChildren 说这一行还有没有孩子：本帧带着的、宿主说了的（HasKids）、); Loading func() bool (Loading 说这一行的孩子正在别的 goroutine 里取。); LoadError func() bool (LoadError 说上一次取这一行的孩子失败了，行区已经给了重试那一下。) }`
+
+### `type TreeGridOptions { Empty string (Empty 是无行时表头下的文案。); Loading string (Loading 是「正在取子」那一行的文案，同时是旋转框的无障碍名。); Failed string (Failed 是取子失败那一行的文案。); Retry string (Retry 是失败那一行上按钮的文字。); SelectAll string (SelectAll 是表头那颗全选框的无障碍名。); ExpandAll string (ExpandAll 是表头那颗折叠全部按钮的无障碍名。); Expand string (Expand 是合着的那一行上箭头的无障碍名模板，%s 填这一行的标签。); Collapse string (Collapse 是摊开着的那一行上箭头的名，与 Expand 成对：开着却还说「展开拓扑」); Fill bool (Fill 吃满父布局的高度，让行有可滚动的盒子。); Height float32 (Height 限定行区高度；零则随内容收拢。); RowHeight float32 (RowHeight 定行高；零则按行内容测高。); KeepBars bool (KeepBars 让横竖滚动条常驻，条留着才有人知道还能拖。); Grid GridMode (Grid 是单元格之间画不画细线，零值即画。); Indent float32 (Indent 是每深一层的缩进；零则用主题的四级空。); Expanded *ui.Set[Key] (Expanded 必给：哪些枝摊开着住在宿主手里，换页回来才认得原样。); Selected *ui.Set[Key] (Selected 非 nil 才在最左边前插一列三态勾选框。); RowLabel func(item Item) string (RowLabel 给一行一个无障碍名：勾选框、折叠箭头与行本身都靠它说话，所以必给。); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。件按它排同层兄弟。); Compare func(col string, a b Item) int (Compare 按列 ID 比较同层兄弟。有列 Sortable 而没给它会被拒。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽。不给则件自持一份，重挂就丢。); HasKids func(item Item) bool (HasKids 说一行还有没有孩子，用于 children 交回 nil 的那些：); Load func(ctx context.Context, key Key) ([]Item, error) (Load 在别的 goroutine 里取一枝的孩子。ctx 在折叠与件销毁时取消，); Loaded func(key Key, err error) (Loaded 汇报一次取子的结果，err 非 nil 即失败。); Picked func(key Key) (Picked 在光标落到一行后回调。); Sorted func() (Sorted 在排序改了之后回调——表头点出来的与宿主自己写进 Sort 的都算。); Submitted func(key Key) (Submitted 在 Enter 或双击一行时回调。); Folded func(key Key, open bool) (Folded 汇报箭头的每一次转动，包括键盘与「折叠全部」那一下。); Checked func() (Checked 在勾选改动后回调。); CopyText func(items []Item) string (CopyText 把当前勾着的行抄成一段文字，交给 Cmd 或 Ctrl 加 C 写进剪贴板。); ShowFooter bool (ShowFooter 在行区下面加一条汇总：勾着的行由 Summary 说，另配一颗清空按钮。); Summary func(keys []Key) string (Summary 把当前按屏幕顺序勾着的那些 key 说成一句话。空选择时它给的那句); Reset string (Reset 是页脚那颗清空按钮的文字，同时是它的无障碍名。) }`
 
 ### `type TreeOptions { Expand string (Expand 命名箭头；参数为名称。); Tap func(key string) (Tap 把文件夹行点击交给宿主；浏览器要打开并记下落点，); Picked func(key string) (Picked 把叶子行的选中交给宿主，点击或按键皆可；); Submitted func(key string) (Submitted 报告回车或双击的叶子行，交其 key：); Folded func(key string, open bool) (Folded 报告箭头与左右键的开合：集合已变；宿主若列出); Drag func(key string) any (Drag 定义行被拖出时携带的值；nil 表示不可拖。); Takes func(key string, v any) bool (Takes 判断行是否接受拖入值；同时门控高亮与 Drop。); Drop func(key string, v any) (Drop 把释放在某行上的值交给宿主；); Menu func(key string) func(m *ui.Menu) (Menu 返回行的上下文菜单；副击在行处打开，); RowPadding theme.Inset (RowPadding 为行内边距；树比列表密，); RowHeight float32 (RowHeight 固定行高；零则由内容决定。); Height float32 (Height 为整棵树高度；零则用默认。); KeepAccent bool (KeepAccent 让选中行保持 accent，无论键盘在谁。); Empty func() (Empty 在无行时绘制列；原因文案归宿主：) }`
 

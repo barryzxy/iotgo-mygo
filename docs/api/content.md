@@ -68,6 +68,10 @@ LinkCard 是一条带标题的链接，附一句说明；提示音是 Tap。
 
 Markdown 是把 Markdown 文本按样式排出来的视图。
 
+### `MarkdownStream[V ui.StringValue](src V; o MarkdownStreamOptions) ui.Element`
+
+MarkdownStream shows Markdown still being written, revealing it block by
+
 ### `PrevNext(pages []string; current *int; o PrevNextOptions) ui.Element`
 
 PrevNext steps to a neighboring page; cue Tap.

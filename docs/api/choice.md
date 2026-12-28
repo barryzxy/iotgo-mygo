@@ -144,6 +144,10 @@ Segmented is Segments under MyGo's native name; both stay in sync.
 
 Segments is a segmented control whose thumb slides.
 
+### `Select[T comparable](label string; o SelectOptions[T]) ui.Element`
+
+Select picks one item of any comparable value.
+
 ### `SizeChoice(label string; sizes []string; unavailable []string; selected *string) ui.Element`
 
 SizeChoice is size boxes; unavailable ones are struck through.

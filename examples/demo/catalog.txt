@@ -79,6 +79,10 @@ C	agent	ToolCall	name string; args string; state func() StepState; open *bool; o
 C	agent	ToolResult	name string; body string; open *bool; o ToolResultOptions	ToolResult 是一块可折叠的结果正文，带复制。	string
 C	agent	VoiceOrb	level func() float64; o VoiceOrbOptions	VoiceOrb 是一颗光球，大小跟着音量走。	func() float64
 C	appkit	ActionButton	b *hotkey.Bindings; id string; o ActionButtonOptions	ActionButton 画一个表驱动的动作按钮：标签、键串、禁用态、点击要做的事，	*hotkey.Bindings
+C	appkit	Choose	[T comparable] key string; label string; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions	Choose 是宿主 choose 的对应面：label 做无障碍名，key 做身份。	string
+C	appkit	ChooseFixed	[T comparable] key string; label string; width float32; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions	ChooseFixed 把框钉在给定宽度上。	string
+C	appkit	ChooseSearch	[T comparable] key string; label string; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions	ChooseSearch 面向长列表，弹层顶部带过滤框。	string
+C	appkit	ChooseSearchFixed	[T comparable] key string; label string; width float32; selected *T; values []T; text func( T) string; onChange func( T); o ChooseOptions	ChooseSearchFixed 是带过滤框又钉住宽度的那一版，工具条上的端口列表用它。	string
 C	appkit	Hotkey	keys string; p HotkeyOptions	Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。	string
 C	appkit	HotkeyInput	value *string; p HotkeyInputOptions	HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。	*string
 C	appkit	NavChildRow	key string; label string; note string; selected bool	NavChildRow 是侧栏的二级行：父行去掉图标，note 收尾说明这一行是什么。	string
@@ -99,6 +103,7 @@ C	button	ButtonGroup	items []string; selected *int; o ButtonGroupOptions	ButtonG
 C	button	ChipButton	label string; on *bool	ChipButton is a pill toggle with an animated fill.	string
 C	button	CloseButton	label string	CloseButton turns its cross ninety degrees on hover.	string
 C	button	ConfirmButton	label string; o ConfirmButtonOptions	ConfirmButton arms once, then confirms within three seconds.	string
+C	button	CopyButton	[V ui.StringValue] label string; text V	CopyButton writes text and briefly shows a check. Given a function, signal	string
 C	button	CounterButton	label string; count *int	CounterButton increments a rolling count badge.	string
 C	button	Destructive	label string	Destructive is a danger button with a delete cue.	string
 C	button	DownloadButton	label string; progress any	DownloadButton fills with progress and checks when done.	string
@@ -288,6 +293,7 @@ C	choice	Rating	label string; value *int; o RatingOptions	Rating is StarRating u
 C	choice	SearchDropdown	label string; options []string; selected *string; o SearchDropdownOptions	SearchDropdown is a select whose popup filters as you type.	string
 C	choice	Segmented	label string; labels []string; selected *int	Segmented is Segments under MyGo's native name; both stay in sync.	string
 C	choice	Segments	label string; labels []string; selected *int	Segments is a segmented control whose thumb slides.	string
+C	choice	Select	[T comparable] label string; o SelectOptions[T]	Select picks one item of any comparable value.	string
 C	choice	SizeChoice	label string; sizes []string; unavailable []string; selected *string	SizeChoice is size boxes; unavailable ones are struck through.	string
 C	choice	Slider	label string; value *float64; lo float64; hi float64; o SliderOptions	Slider is ValueSlider under MyGo's native name; both stay in sync.	string
 C	choice	SlotPicker	label string; slots []string; taken []string; selected *string	SlotPicker is time slot chips; taken ones dim.	string
@@ -385,6 +391,7 @@ C	content	Footnotes	notes []string; back *int; o FootnotesOptions	Footnotes 列�
 C	content	Glossary	terms []Term; o GlossaryOptions	Glossary 按词的首字母分组列出词条。	[]Term
 C	content	LinkCard	title string; text string; link string; o LinkCardOptions	LinkCard 是一条带标题的链接，附一句说明；提示音是 Tap。	string
 C	content	Markdown	src string; o MarkdownOptions	Markdown 是把 Markdown 文本按样式排出来的视图。	string
+C	content	MarkdownStream	[V ui.StringValue] src V; o MarkdownStreamOptions	MarkdownStream shows Markdown still being written, revealing it block by	V
 C	content	PrevNext	pages []string; current *int; o PrevNextOptions	PrevNext steps to a neighboring page; cue Tap.	[]string
 C	content	PrintBar	link string; o PrintBarOptions	PrintBar offers print and copy-link actions; cue Tap.	string
 C	content	PropTable	props []Prop; o PropTableOptions	PropTable 列出各属性，带着类型与默认值。	[]Prop
@@ -483,6 +490,7 @@ C	data	TagCloud	label string; tags []Tag; chosen *int	TagCloud sizes words by we
 C	data	TimelineList	label string; moments []Moment	TimelineList 把时间行排在时间轴上；错峰入场。	string
 C	data	TotalsRow	label string; cols []Column; sums []int64; o TotalsRowOptions	TotalsRow is a footer of column sums; digits roll.	string
 C	data	Tree	label string; items []Item; open *ui.Set[string]; chosen *string; o TreeOptions	Tree 是可滚动的文件夹树：深度优先扁平化，	string
+C	data	TreeGrid	[Item any, Key comparable, V ui.ListValue[Item]] label string; roots V; key func( Item) Key; children func( Item) []Item; cols []ui.TableColumn; cell func(item Item, col int, ctx TreeGridCell); o TreeGridOptions[Item, Key]	TreeGrid 是一张带层级的表：列交给内核 ui.Table（拖宽、排、横滚与虚拟化都是它的），	string
 C	data	TreeTable	label string; cols []Column; rows []TreeRow; open *ui.Set[string]; o TreeTableOptions	TreeTable is an outline table; paths join with "/".	string
 C	data	VersionList	label string; versions []Version; current *int; o VersionListOptions	VersionList lists versions; restoring makes one current.	string
 C	data	VirtualList	label string; n int; chosen *ui.Signal[int]; row func(i int, r ui.ListRow); o VirtualListOptions	VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，	string
@@ -827,6 +835,7 @@ C	form	NumberRange	label string; low *float64; high *float64; lo float64; hi flo
 C	form	PaymentForm	value *Payment; o PaymentFormOptions	PaymentForm takes card, expiry, CVC and name, then pays.	*Payment
 C	form	ProfileForm	value *Profile; o ProfileFormOptions	ProfileForm edits name, bio and links beside an avatar.	*Profile
 C	form	QuestionBlock	prompt string; answer *string; o QuestionBlockOptions	QuestionBlock asks a prompt with a hint and counted answer.	string
+C	form	Repeater	[T comparable] items *[]T; group func(i int, item *T); o RepeaterOptions	Repeater adds and removes groups of fields, one per item.	*[]T
 C	form	RequiredLegend	o RequiredLegendOptions	RequiredLegend explains the required mark; it fades in.	RequiredLegendOptions
 C	form	ReviewStep	sections []ReviewSection; edit *int; o ReviewStepOptions	ReviewStep summarizes sections; Edit sets *edit to that section.	[]ReviewSection
 C	form	ScheduleField	label string; at *time.Time; o ScheduleFieldOptions	ScheduleField edits the date and the time of one moment.	string
@@ -916,7 +925,9 @@ C	game	TurnTimer	player string; deadline time.Time; total time.Duration; o TurnT
 C	game	XPBar	level *int; xp *int64; need int64; o XPBarOptions	XPBar 显示升级进度；升上去那一下会放 Success。	*int
 C	geo	AddressLookup	query *ui.Signal[string]; addresses []Address; chosen *ui.Signal[string]; o AddressLookupOptions	AddressLookup suggests addresses as you type; picking cues Select. query and	*ui.Signal[string]
 C	geo	Cluster	count int; o ClusterOptions	Cluster is grouped pins with their count.	int
+C	geo	Compass	[V ui.FloatValue] heading V; o CompassOptions	Compass is a dial; its needle turns the short way. The heading is any	V
 C	geo	Coordinates	at *ui.Signal[Point]; o CoordinatesOptions	Coordinates edits a point as numbers; Copy cues Pop. at is a signal, since both	*ui.Signal[Point]
+C	geo	DeliveryTracker	[V ui.FloatValue] route []Point; progress V; o DeliveryTrackerOptions	DeliveryTracker moves a courier along a route by progress. Progress is any	[]Point
 C	geo	Directions	steps []Step; o DirectionsOptions	Directions lists a route's steps on a rail, with totals.	[]Step
 C	geo	Distance	m float64; o DistanceOptions	Distance is a pill with distance and optional time.	float64
 C	geo	Elevation	samples []float64; length float64; o ElevationOptions	Elevation is a route's height profile; hover reads a point.	[]float64
@@ -932,14 +943,18 @@ C	health	ActivityRings	rings [3]Ring; o ActivityRingsOptions	ActivityRings close
 C	health	BMI	kg float64; meters float64; o BMIOptions	BMI places body mass index on a 15–40 band scale.	float64
 C	health	BodyMap	region *int; o BodyMapOptions	BodyMap 在正面身形上选一块区域；提示音是 Select。	*int
 C	health	Breathe	running *bool; o BreatheOptions	Breathe grows and shrinks a circle with breath; cue Tap.	*bool
+C	health	Calories	[V kit.IntValue] eaten V; burned int; goal int; o CaloriesOptions	Calories rings what is left after eaten and burned.	V
+C	health	Cycle	[V kit.IntValue] day V; length int; o CycleOptions	Cycle marks today on a ring of the cycle's days.	V
 C	health	GoalStreak	days []bool; o GoalStreakOptions	GoalStreak counts days in a row a goal was met.	[]bool
 C	health	Habits	habits []string; days []string; done *[][]bool; o HabitsOptions	Habits toggles habits by day with streaks; cue Toggle.	[]string
+C	health	HeartRate	[V kit.IntValue] bpm V; samples []int; o HeartRateOptions	HeartRate beats at bpm over a line of recent samples.	V
 C	health	Intervals	work time.Duration; rest time.Duration; rounds int; o IntervalsOptions	Intervals alternates work and rest for rounds; cue Notify.	time.Duration
 C	health	Macros	macros [3]Macro; o MacrosOptions	Macros shows protein, carbs and fat with an energy split.	[3]Macro
 C	health	Meal	d Dish; o MealOptions	Meal shows a meal with its photo, energy and nutrients.	Dish
 C	health	Medication	doses *[]Dose; o MedicationOptions	Medication 列出各次服药并标出已服；提示音是 Toggle。	*[]Dose
 C	health	Mood	week []MoodDay; mood *int; o MoodOptions	Mood 在一周之下选今天的心情；提示音是 Select。	[]MoodDay
 C	health	Sleep	spans []SleepSpan; o SleepOptions	Sleep 把夜里的各阶段画成阶梯状的条。	[]SleepSpan
+C	health	Steps	[V kit.IntValue] steps V; goal int; o StepsOptions	Steps shows a step count toward a daily goal.	V
 C	health	Vitals	vitals []Vital; o VitalsOptions	Vitals lays readings out as tiles marked by range.	[]Vital
 C	health	Water	glasses *int; goal int; o WaterOptions	Water fills glasses toward a goal; cue Pop.	*int
 C	health	Weight	points []WeightPoint; o WeightOptions	Weight 画体重的走势，带着涨跌幅与目标线。	[]WeightPoint
@@ -1032,8 +1047,11 @@ C	kit	Arrive	e ui.Element; from style.Transform; delay time.Duration	// Arrive �
 C	kit	ArriveFade	e ui.Element; from style.Transform; fade float32; delay time.Duration	ArriveFade 是 Arrive 的局部淡入：元素从 1-fade 不透明起步。	ui.Element
 C	kit	Card		Card 返回共用卡片面。	
 C	kit	Change	e ui.Element; cue sound.Cue; fn func()	Change 在 e 的值变化时播放 cue 并执行 fn。	ui.Element
+C	kit	Chip	[V ui.StringValue] text V; ink s.Color	Chip 是小着色胶囊；新文字交叉淡入。	V
 C	kit	Click	e ui.Element; cue sound.Cue; fn func()	Click 在 e 被点击时播放 cue 并执行 fn。	ui.Element
 C	kit	Lift	e ui.Element	Lift 在悬停时把 e 抬高 2 DIP。	ui.Element
+C	kit	Muted	[V ui.StringValue] s V	Muted 返回次要文字。	V
+C	kit	Numeric	[V ui.StringValue] s V	Numeric 返回数字随变化滚动的文字。	V
 C	kit	Press	e ui.Element	Press 在按下时缩小 e。	ui.Element
 C	kit	Stagger	list ui.Element; row ui.Element; i int	Stagger 让一行按索引错开入场。	ui.Element
 C	layout	Accordion	fn func()	Accordion stacks AccordionItems inside one bordered shell.	func()
@@ -1604,32 +1622,48 @@ C	typography	Abbr	abbr string; full string	Abbr 是自绘点线下划线的文�
 C	typography	AnchorHeading	text string; anchor string	AnchorHeading adds a hover anchor that copies its fragment.	string
 C	typography	Blockquote	quote string	Blockquote 是一段引文，旁边配一根随入场变长的 Accent 竖条。	string
 C	typography	BulletList	items []string	BulletList staggers bulleted items into view.	[]string
+C	typography	Bytes	[V kit.CountValue] n V	Bytes 是人读的字节数；数字会滚动。	V
+C	typography	Caption	[V ui.StringValue] text V	Caption 是小号弱化文字，换内容时交叉淡入。	V
 C	typography	Clamp	text string; lines int; open *ui.Signal[bool]; o ClampOptions	Clamp limits text lines and springs when toggled.	string
 C	typography	DefinitionList	items []Definition	DefinitionList fades term and description rows in.	[]Definition
+C	typography	DiffText	[D I ui.StringValue] deleted D; inserted I	DiffText shows deleted and inserted text with changing fades.	D
 C	typography	Display	text string	Display 是主视觉大字，入场时向上淡入。	string
+C	typography	Duration	[V kit.SpanValue] d V	Duration 是人读的时长；数字会滚动。	V
 C	typography	ExternalLink	label string; url string	ExternalLink 是一条链接，悬停时箭头往外让一步。	string
 C	typography	Eyebrow	text string	Eyebrow 是一枚 Accent 标签，滑着进场。	string
 C	typography	Footnote	number int; note string; open *ui.Signal[bool]	Footnote 是一个上标数字，带一条浮出的注。	int
 C	typography	Heading	text string; level int	Heading 是按层级的标题字，淡入进场。	string
 C	typography	Highlight	text string	Highlight sweeps a marker behind its text.	string
+C	typography	InlineCode	[V ui.StringValue] text V	InlineCode 是等宽文字，垫着一枚 Surface 药丸底。	V
 C	typography	Kbd	label string; pressed *ui.Signal[bool]	Kbd 是一颗键帽，调用方说按住时它就压着。	string
 C	typography	KeyCombo	labels []string; matched *ui.Signal[bool]	KeyCombo presses its caps in sequence while its caller says they matched.	[]string
+C	typography	Label	[V ui.StringValue] text V; o LabelOptions	Label 是中号字，可带一个必填标记。	V
 C	typography	Lead	text string	Lead 是导语，字较大，淡入进场。	string
 C	typography	LoadingDots	label string	LoadingDots cycles three dots beside a label.	string
 C	typography	Mark	text string	Mark fades in a search-match highlight.	string
+C	typography	Money	[V ui.FloatValue] amount V; currency string	Money shows a currency code and two decimals.	V
 C	typography	Monogram	name string	Monogram 是一个染色圆，放名字的首字母。	string
+C	typography	Number	[V ui.FloatValue] value V	Number 是按区域设置排出的数；数字会滚动。	V
 C	typography	NumberedList	items []string	NumberedList staggers numbered items into view.	[]string
+C	typography	Overline	[V ui.StringValue] text V	Overline 是全大写、拉开字距的标签，换内容时交叉淡入。	V
+C	typography	Paragraph	[V ui.StringValue] text V	Paragraph 是会自动换行的正文，换内容时交叉淡入。	V
+C	typography	Percent	[V ui.FloatValue] value V	Percent 是按区域设置的百分数，按正负取涨跌色。	V
 C	typography	Prose	paragraphs []string	Prose spaces long-form paragraphs and fades in.	[]string
 C	typography	PullQuote	quote string; attribution string	PullQuote 是居中的大号引文，向上淡入。	string
 C	typography	ReadMore	text string; lines int; open *ui.Signal[bool]; o ReadMoreOptions	ReadMore fades a clamped tail and expands on click.	string
+C	typography	RelativeTime	[V kit.TimeValue] when V; o RelativeTimeOptions	RelativeTime 是相对时间的写法，跟着时钟更新。	V
 C	typography	Ruby	base string; annotation string	Ruby places a fading annotation over base text.	string
+C	typography	Subtitle	[V ui.StringValue] text V	Subtitle 是弱化文字，换内容时交叉淡入。	V
 C	typography	Text	text string; o TextOptions	Text 按一个排版角色画 text，字号由主题定。	string
 C	typography	TextLink	label string; url string	TextLink 是一条链接，下划线在悬停时伸长。	string
+C	typography	Timestamp	[V kit.TimeValue] when V	Timestamp 是按区域设置的日期与时间，tooltip 里给全。	V
+C	typography	Title	[V ui.StringValue] text V	Title 是粗体文字，换内容时交叉淡入。	V
 C	typography	Truncate	text string	Truncate 是一行超出加省略号的字，配一条 tooltip。	string
 F	ansi	Default	→ Palette	Default returns the standard xterm 256-color palette.	Palette
 F	ansi	Parse	s string; pal Palette; → []Run	Parse turns one stream of ANSI text into styled runs.	[]Run
 F	appkit	Busy	→ bool	Busy 报告本窗口是否还有库件登记的弹层开着（另一扇窗口的不算）。见 kit.Busy。	bool
 F	appkit	FormatHotkey	mods ui.Modifiers; key ui.Key; platform HotkeyPlatform; → string, bool	FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。	string, bool
+F	appkit	Hold	[K comparable] get func() K; → func() K	Hold 包住 DynamicOn 的 key，本窗口的弹层开着时挡住整页重装（别的窗口有弹层不关这里的事）。	func() K
 F	appkit	HoldDanger	key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string; onConfirm func(); → 	HoldDanger 是需要两段式确认的高危按钮，确认那一次调 onConfirm。	
 F	appkit	HotkeyBinding	keys string; platform HotkeyPlatform; → ui.Modifiers, ui.Key, bool	HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。	ui.Modifiers, ui.Key, bool
 F	appkit	NavMarkBox	el ui.Element; marked bool; → 	NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。	
@@ -1655,6 +1689,7 @@ F	flow	InRect	p Pt; min Pt; max Pt; → bool	InRect 报告 p 是否在 box bound
 F	flow	LoadDoc	data []byte; → *Doc, error	LoadDoc 从 JSON 读出画面。结果经 Validate：连线指向不存在节点时，	*Doc, error
 F	flow	LoadJSON	data []byte; → *FlowGraph, error	LoadJSON 将 SaveJSON 保存的文档解码到新的可编辑图。	*FlowGraph, error
 F	flow	New	name string; width float32; height float32; → *Builder	New 以画面单位启动给定尺寸的画面。尺寸由作者给定：1920×800 是常见板幅，	*Builder
+F	flow	NewHistory	[T any] limit int; → *History[T]	NewHistory 返回最多保留 limit 个状态的栈。	*History[T]
 F	flow	NodeTemplates	→ []NodeTemplate	NodeTemplates 返回节点编辑器可提供的现成模板。	[]NodeTemplate
 F	flow	PointAt	x float32; y float32; → Port	PointAt 是画布上的点而非节点上的端口。	Port
 F	flow	PresetDataPipeline	→ *FlowGraph	PresetDataPipeline 返回带动画数据包的 ETL 线，可直接用于运行模拟。	*FlowGraph
@@ -1686,18 +1721,29 @@ F	kit	Busy	→ bool	Busy 报告本窗口是否还有经 TrackOpen 登记的弹�
 F	kit	CardHead	glyph string; title string; trailing func(); → 	CardHead 是卡片标题行：图标、标题、尾部。	
 F	kit	Cycle	period time.Duration; → func(p *ui.Painter) float32	// Cycle 给 Draw 回调提供循环相位。	func(p *ui.Painter) float32
 F	kit	EveryTick	fn func(); → 	EveryTick 立即并以约 16 ms 间隔运行 fn，直到组件卸载。	
+F	kit	Hold	[K comparable] get func() K; → func() K	Hold 包住 DynamicOn 的 key：弹层开着时一直交回上一格的值，Memo 认为没变，	func() K
 F	kit	Hover	el ui.Element; → *ui.Signal[bool]	Hover 以 signal 报告指针是否在 el 上，供视图绑定。	*ui.Signal[bool]
 F	kit	IndexFold	s string; q string; → int, int	IndexFold 在 s 中忽略大小写找 q，返回字节界。	int, int
 F	kit	Inside	radius float32; fn func(p *ui.Painter, r ui.Rect); → func(p *ui.Painter, r ui.Rect)	Inside 按 radius 圆角裁剪 fn 到其盒子。	func(p *ui.Painter, r ui.Rect)
 F	kit	Log	component string; event string; args ...any; → 	Log 在 debug 级别记录组件状态变化。	
 F	kit	Marked	t *ui.Theme; s string; lo int; hi int; → []ui.Span	Marked 用 accent 把 s 的 lo..hi 加粗。	[]ui.Span
+F	kit	Mirror	[T comparable] get func() T; → *ui.Signal[T]	Mirror 把一只能现问的读接成信号：装配时取一次，之后每 tick 再问，变了才 Set。	*ui.Signal[T]
+F	kit	MirrorPtr	[T comparable] ptr *T; → *ui.Signal[T]	MirrorPtr 是 Mirror 对着宿主指针的样子：轮询把宿主的写接进信号，信号变了写回	*ui.Signal[T]
 F	kit	PeekBusy	→ bool	PeekBusy 是 Busy 的不订阅版，给 redraw / 日志这种不在装配体里的调用。	bool
 F	kit	Pressed	el ui.Element; → *ui.Signal[bool]	Pressed 是按压版的 Hover，供按住时内收样式用。	*ui.Signal[bool]
 F	kit	Ramp	d time.Duration; ease ui.Easing; → func(p *ui.Painter) float32	Ramp 给 Draw 回调提供一次性入场进度。	func(p *ui.Painter) float32
+F	kit	Read	[V ui.StringValue] v V; → func() string	Read 把任意 ui.StringValue 收成 getter。	func() string
+F	kit	ReadCount	[V CountValue] v V; → func() int64	ReadCount 把 CountValue 收成 getter，同 Read。	func() int64
+F	kit	ReadInt	[V IntValue] v V; → func() int	ReadInt 把 IntValue 收成 getter，同 Read。	func() int
+F	kit	ReadNum	[V ui.FloatValue] v V; → func() float64	ReadNum 把 ui.FloatValue 收成 getter，同 Read 处理字符串。	func() float64
+F	kit	ReadSpan	[V SpanValue] v V; → func() time.Duration	ReadSpan 把 SpanValue 收成 getter，同 Read。	func() time.Duration
+F	kit	ReadTime	[V TimeValue] v V; → func() time.Time	ReadTime 把 TimeValue 收成 getter，同 Read。	func() time.Time
 F	kit	Resting	e ui.Element; → bool	Resting 报告 e 已静止不再运动。	bool
 F	kit	Settle	e ui.Element; used []float32; read func() []float32; → 	Settle 在 e 的布局读数与所用值不同时再要一帧。	
 F	kit	Shade	a float32; → style.Color	Shade 为 alpha a 的黑色，用于阴影。	style.Color
+F	kit	Slide	[V IntValue] key V; content func(); → 	Slide 为 content 设 key，向移入侧滑入。	
 F	kit	TrackOpen	open *ui.Signal[bool]; → 	TrackOpen 把一根开合信号算进本窗口的 Busy。choice.Select、overlay 菜单在造出 open	
+F	kit	WhenMoved	[V comparable] get func() V; fn func(v was V); → 	WhenMoved 在 get 的值真变时运行 fn，而在装配	
 F	mdstream	New	→ *Stream	New returns an empty streaming buffer.	*Stream
 F	mdstream	Segment	text string; → []Block	Segment splits text at blank lines and keeps fences whole.	[]Block
 F	notebook	New	o Options; → *Book	New 建一本笔记。Options 里那几个函数被复制进 Book，之后宿主改自己那份不影响已建的	*Book
@@ -3082,6 +3128,8 @@ T	data	TableToolbarOptions	Search, Filters, Columns, Density string; Densities [
 T	data	Tag	Text string; Weight float64		
 T	data	Tile	Label, Icon string		
 T	data	TotalsRowOptions	Total string (Total heads the first column.)		
+T	data	TreeGridCell	Expanded func() bool (Expanded 说这一行现在摊开着。); HasChildren func() bool (HasChildren 说这一行还有没有孩子：本帧带着的、宿主说了的（HasKids）、); Loading func() bool (Loading 说这一行的孩子正在别的 goroutine 里取。); LoadError func() bool (LoadError 说上一次取这一行的孩子失败了，行区已经给了重试那一下。)		
+T	data	TreeGridOptions	Empty string (Empty 是无行时表头下的文案。); Loading string (Loading 是「正在取子」那一行的文案，同时是旋转框的无障碍名。); Failed string (Failed 是取子失败那一行的文案。); Retry string (Retry 是失败那一行上按钮的文字。); SelectAll string (SelectAll 是表头那颗全选框的无障碍名。); ExpandAll string (ExpandAll 是表头那颗折叠全部按钮的无障碍名。); Expand string (Expand 是合着的那一行上箭头的无障碍名模板，%s 填这一行的标签。); Collapse string (Collapse 是摊开着的那一行上箭头的名，与 Expand 成对：开着却还说「展开拓扑」); Fill bool (Fill 吃满父布局的高度，让行有可滚动的盒子。); Height float32 (Height 限定行区高度；零则随内容收拢。); RowHeight float32 (RowHeight 定行高；零则按行内容测高。); KeepBars bool (KeepBars 让横竖滚动条常驻，条留着才有人知道还能拖。); Grid GridMode (Grid 是单元格之间画不画细线，零值即画。); Indent float32 (Indent 是每深一层的缩进；零则用主题的四级空。); Expanded *ui.Set[Key] (Expanded 必给：哪些枝摊开着住在宿主手里，换页回来才认得原样。); Selected *ui.Set[Key] (Selected 非 nil 才在最左边前插一列三态勾选框。); RowLabel func(item Item) string (RowLabel 给一行一个无障碍名：勾选框、折叠箭头与行本身都靠它说话，所以必给。); Sort *ui.SortOrder (Sort 是表头点击写入的排序，宿主也可自行设置。件按它排同层兄弟。); Compare func(col string, a b Item) int (Compare 按列 ID 比较同层兄弟。有列 Sortable 而没给它会被拒。); Columns *ui.Signal[ui.TableLayout] (Columns 存用户拖出来的列序与列宽。不给则件自持一份，重挂就丢。); HasKids func(item Item) bool (HasKids 说一行还有没有孩子，用于 children 交回 nil 的那些：); Load func(ctx context.Context, key Key) ([]Item, error) (Load 在别的 goroutine 里取一枝的孩子。ctx 在折叠与件销毁时取消，); Loaded func(key Key, err error) (Loaded 汇报一次取子的结果，err 非 nil 即失败。); Picked func(key Key) (Picked 在光标落到一行后回调。); Sorted func() (Sorted 在排序改了之后回调——表头点出来的与宿主自己写进 Sort 的都算。); Submitted func(key Key) (Submitted 在 Enter 或双击一行时回调。); Folded func(key Key, open bool) (Folded 汇报箭头的每一次转动，包括键盘与「折叠全部」那一下。); Checked func() (Checked 在勾选改动后回调。); CopyText func(items []Item) string (CopyText 把当前勾着的行抄成一段文字，交给 Cmd 或 Ctrl 加 C 写进剪贴板。); ShowFooter bool (ShowFooter 在行区下面加一条汇总：勾着的行由 Summary 说，另配一颗清空按钮。); Summary func(keys []Key) string (Summary 把当前按屏幕顺序勾着的那些 key 说成一句话。空选择时它给的那句); Reset string (Reset 是页脚那颗清空按钮的文字，同时是它的无障碍名。)		
 T	data	TreeOptions	Expand string (Expand 命名箭头；参数为名称。); Tap func(key string) (Tap 把文件夹行点击交给宿主；浏览器要打开并记下落点，); Picked func(key string) (Picked 把叶子行的选中交给宿主，点击或按键皆可；); Submitted func(key string) (Submitted 报告回车或双击的叶子行，交其 key：); Folded func(key string, open bool) (Folded 报告箭头与左右键的开合：集合已变；宿主若列出); Drag func(key string) any (Drag 定义行被拖出时携带的值；nil 表示不可拖。); Takes func(key string, v any) bool (Takes 判断行是否接受拖入值；同时门控高亮与 Drop。); Drop func(key string, v any) (Drop 把释放在某行上的值交给宿主；); Menu func(key string) func(m *ui.Menu) (Menu 返回行的上下文菜单；副击在行处打开，); RowPadding theme.Inset (RowPadding 为行内边距；树比列表密，); RowHeight float32 (RowHeight 固定行高；零则由内容决定。); Height float32 (Height 为整棵树高度；零则用默认。); KeepAccent bool (KeepAccent 让选中行保持 accent，无论键盘在谁。); Empty func() (Empty 在无行时绘制列；原因文案归宿主：)		
 T	data	TreeRow	Cells []string; Children []TreeRow		
 T	data	TreeTableOptions	Expand string (Expand takes the row's first cell.); Height float32 (Height 限制行区高度；零则全部展开。)		

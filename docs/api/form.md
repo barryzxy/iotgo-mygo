@@ -132,6 +132,10 @@ ProfileForm edits name, bio and links beside an avatar.
 
 QuestionBlock asks a prompt with a hint and counted answer.
 
+### `Repeater[T comparable](items *[]T; group func(i int, item *T); o RepeaterOptions) ui.Element`
+
+Repeater adds and removes groups of fields, one per item.
+
 ### `RequiredLegend(o RequiredLegendOptions) ui.Element`
 
 RequiredLegend explains the required mark; it fades in.

@@ -74,6 +74,10 @@ LoadJSON 将 SaveJSON 保存的文档解码到新的可编辑图。
 
 New 以画面单位启动给定尺寸的画面。尺寸由作者给定：1920×800 是常见板幅，
 
+### `NewHistory[T any](limit int) *History[T]`
+
+NewHistory 返回最多保留 limit 个状态的栈。
+
 ### `NodeTemplates() []NodeTemplate`
 
 NodeTemplates 返回节点编辑器可提供的现成模板。
