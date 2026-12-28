@@ -585,6 +585,7 @@ var cnNames = map[string]string{
 	"input.RichEditor":      "富文本编辑器",
 	"input.SearchHistory":   "搜索历史",
 	"input.SearchField":     "搜索框",
+	"input.ShortcutInput":   "快捷键录入",
 	"input.SignaturePad":    "签名板",
 	"input.SlugField":       "短链接输入",
 	"input.TokenField":      "标签输入",

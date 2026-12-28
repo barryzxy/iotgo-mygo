@@ -216,6 +216,10 @@ query, history := ui.NewSignal(""), []string{}
 input.SearchHistory(query, &history, input.SearchHistoryOptions{})
 ```
 
+### `ShortcutInput(label string; keys *string; o ShortcutInputOptions) ui.Element`
+
+ShortcutInput 把一串按键录成 "mod+shift+k" 这样的键串，写回宿主的 *keys。
+
 ### `SignaturePad(o SignaturePadOptions) ui.Element`
 
 SignaturePad 画出指针的笔画，并且可以清空它们。
@@ -354,6 +358,8 @@ VerifyField 把填写格与一颗带倒计时的发送按钮配在一起。
 ### `type SearchFieldOptions { Placeholder string (Placeholder 是调用方给的文案。) }`
 
 ### `type SearchHistoryOptions { Placeholder, Empty string (Placeholder 与 Empty 是调用方给的文案。) }`
+
+### `type ShortcutInputOptions { Placeholder, Recording, Clear string (Placeholder、Recording、Clear 是三条文案：空闲时脸里的字、录入时脸里的字、); NeedMods string (NeedMods 是拒绝裸键时顶上那行提示。); AllowBare bool (AllowBare 放开不带修饰键的单键（f1、n）。默认关：按 hotkey.EditsField 的) }`
 
 ### `type SignaturePadOptions { Width, Height float32 (Width 与 Height 定下板面尺寸；Clear 是清空动作的文案。); Clear string }`
 

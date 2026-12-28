@@ -1,6 +1,11 @@
 package hotkey
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+)
 
 // "++" 是加号键而不是两个分隔符；这是 splitKeys 存在的理由。
 func TestSplitKeysPlusIsAKey(t *testing.T) {
@@ -37,6 +42,34 @@ func TestBindingKnowsThePunctuationKeys(t *testing.T) {
 		back, ok := Format(mods, key, Other)
 		if !ok || back != one.keys {
 			t.Errorf("Format 该拼回 %q，实得 %q (%t)", one.keys, back, ok)
+		}
+	}
+}
+
+// 录入件在等主键的那一会儿要把已经按住的修饰键画成键帽。Mods 必须与 Format 拼出
+// 同一份前缀，否则同一个组合在待键时与落定后会长成两个样子；一个键都没按住时它
+// 得是空串，不能留下一条光秃秃的加号。
+func TestModsMatchesFormatPrefix(t *testing.T) {
+	for _, one := range []struct {
+		mods ui.Modifiers
+		want string
+	}{
+		{ui.Ctrl, "mod"},
+		{ui.Ctrl | ui.Shift, "mod+shift"},
+		{ui.Alt, "alt"},
+		{ui.Super, "meta"},
+		{0, ""},
+	} {
+		if got := Mods(one.mods, Other); got != one.want {
+			t.Errorf("Mods(%v, Other) = %q，想要 %q", one.mods, got, one.want)
+		}
+		chord, ok := Format(one.mods, ui.KeyK, Other)
+		if !ok {
+			t.Errorf("Format(%v, K) 该认得", one.mods)
+			continue
+		}
+		if pre := Mods(one.mods, Other); pre != "" && !strings.HasPrefix(chord, pre+"+") {
+			t.Errorf("Format = %q，与待键时的前缀 %q 对不上", chord, pre)
 		}
 	}
 }

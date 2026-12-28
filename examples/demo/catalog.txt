@@ -1008,6 +1008,7 @@ C	input	RegexField	pattern *string; sample string; o RegexFieldOptions	RegexFiel
 C	input	RichEditor	doc *richtext.Document	RichEditor 是带样式工具条的富文本编辑器。	*richtext.Document
 C	input	SearchField	value *string; o SearchFieldOptions	SearchField 带搜索图标、清空按钮，Escape 即清空。	*string
 C	input	SearchHistory	query *ui.Signal[string]; history *[]string; o SearchHistoryOptions	SearchHistory 在输入框下方保留最近的搜索。	*ui.Signal[string]
+C	input	ShortcutInput	label string; keys *string; o ShortcutInputOptions	ShortcutInput 把一串按键录成 "mod+shift+k" 这样的键串，写回宿主的 *keys。	string
 C	input	SignaturePad	o SignaturePadOptions	SignaturePad 画出指针的笔画，并且可以清空它们。	SignaturePadOptions
 C	input	SlugField	title func() string; slug *string; locked *bool; o SlugFieldOptions	SlugField 从标题派生 slug，直到上锁为止。	func() string
 C	input	TemplateField	label string; value *string; variables []string; o TemplateFieldOptions	TemplateField 从菜单里插入变量词元。	string
@@ -1660,6 +1661,7 @@ F	hotkey	Float	anchor ui.Element; keys string; p Options; → 	Float 把组合�
 F	hotkey	Format	mods ui.Modifiers; key ui.Key; platform Platform; → string, bool	Format 把按下时的 (ui.Modifiers, ui.Key) 格式化为标准字符串（如 "mod+shift+k"）。	string, bool
 F	hotkey	IsBare	keys string; → bool	IsBare 报告键串是否为无修饰单键。裸键的派发要额外的文本焦点守卫，见 Bindings。	bool
 F	hotkey	Kind	keys string; → Shape	Kind 判定键串的键形。Auto 平台足够：mod 展开成 Ctrl 还是 ⌘ 不改变键形。	Shape
+F	hotkey	Mods	m ui.Modifiers; platform Platform; → string	Mods 把按住中的修饰符写成键串（"mod+shift"），一个主键都没有时返回空串。	string
 F	hotkey	NewBindings	actions ...Action; → *Bindings	NewBindings 按给定顺序建表。同 ID 重复出现时后写的覆盖前写的。	*Bindings
 F	hotkey	Plain	keys string; platform Platform; → string	Plain 把键串渲染成一行纯文本（Other 上 "Ctrl+Shift+K"，Apple 上 "⇧⌘K"），	string
 F	hotkey	RevealMods	→ ui.Modifiers	RevealMods 返回当前的揭示键。	ui.Modifiers
@@ -3668,6 +3670,7 @@ T	input	QuantityInputOptions	Min, Max int (Min 与 Max 框住数量。)
 T	input	RegexFieldOptions	Label, Error, Matches string (Label、Error 与 Matches 是调用方给的文案。)		
 T	input	SearchFieldOptions	Placeholder string (Placeholder 是调用方给的文案。)		
 T	input	SearchHistoryOptions	Placeholder, Empty string (Placeholder 与 Empty 是调用方给的文案。)		
+T	input	ShortcutInputOptions	Placeholder, Recording, Clear string (Placeholder、Recording、Clear 是三条文案：空闲时脸里的字、录入时脸里的字、); NeedMods string (NeedMods 是拒绝裸键时顶上那行提示。); AllowBare bool (AllowBare 放开不带修饰键的单键（f1、n）。默认关：按 hotkey.EditsField 的)		
 T	input	SignaturePadOptions	Width, Height float32 (Width 与 Height 定下板面尺寸；Clear 是清空动作的文案。); Clear string		
 T	input	SlugFieldOptions	Label string (Label 是调用方给的文案。)		
 T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder 与 Insert 是调用方给的文案。)		

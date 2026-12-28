@@ -321,6 +321,16 @@ func parseHotkey(keys string, apple bool) (ui.Modifiers, ui.Key, bool) {
 	return mods, key, found
 }
 
+// Mods 把按住中的修饰符写成键串（"mod+shift"），一个主键都没有时返回空串。
+//
+// 它是 Format 的前半截，单给「正在等主键」这一会儿用：录入件按下修饰键时要把
+// 已经按住的那几个显成键帽，而键名只有本包这一份表——调用点自己拼 "Ctrl+" 就
+// 等于第二份表，Apple 平台上还会拼错。
+func Mods(m ui.Modifiers, platform Platform) string {
+	apple := platform == Apple || platform == Auto && isApple()
+	return strings.Join(modsParts(swapCmd(m), apple), "+")
+}
+
 // Format 把按下时的 (ui.Modifiers, ui.Key) 格式化为标准字符串（如 "mod+shift+k"）。
 // 无法命名时（纯修饰符、未知键）返回 false。platform=Auto 时读取当前 OS。
 func Format(mods ui.Modifiers, key ui.Key, platform Platform) (string, bool) {
@@ -347,6 +357,12 @@ func formatHotkey(mods ui.Modifiers, key ui.Key, apple bool) (string, bool) {
 	if name == "" {
 		return "", false
 	}
+	return strings.Join(append(modsParts(mods, apple), name), "+"), true
+}
+
+// modsParts 按平台书写次序列出按住的修饰符键名。Format 与 Mods 共用它，
+// 一条键串里修饰符的先后就不会出现两套说法。
+func modsParts(mods ui.Modifiers, apple bool) []string {
 	var parts []string
 	cmd, other, otherName := ui.Ctrl, ui.Super, "meta"
 	if apple {
@@ -364,5 +380,5 @@ func formatHotkey(mods ui.Modifiers, key ui.Key, apple bool) (string, bool) {
 	if mods&ui.Shift != 0 {
 		parts = append(parts, "shift")
 	}
-	return strings.Join(append(parts, name), "+"), true
+	return parts
 }

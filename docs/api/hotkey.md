@@ -38,6 +38,10 @@ IsBare 报告键串是否为无修饰单键。裸键的派发要额外的文本�
 
 Kind 判定键串的键形。Auto 平台足够：mod 展开成 Ctrl 还是 ⌘ 不改变键形。
 
+### `Mods(m ui.Modifiers; platform Platform) string`
+
+Mods 把按住中的修饰符写成键串（"mod+shift"），一个主键都没有时返回空串。
+
 ### `NewBindings(actions ...Action) *Bindings`
 
 NewBindings 按给定顺序建表。同 ID 重复出现时后写的覆盖前写的。
