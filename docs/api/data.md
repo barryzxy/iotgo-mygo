@@ -228,6 +228,10 @@ TreeGrid 是一张带层级的表：列交给内核 ui.Table（拖宽、排、�
 
 TreeTable is an outline table; paths join with "/".
 
+### `TreeView[Item any, Key comparable, V ui.ListValue[Item]](label string; roots V; key func( Item) Key; children func( Item) []Item; row func(item Item, r ui.TreeRow); o TreeViewOptions[Item, Key]) ui.Element`
+
+TreeView 是一棵能滚到一百万行的树：行交给原生 ui.Tree 按 key 建，只建视口里那些，
+
 ### `VersionList(label string; versions []Version; current *int; o VersionListOptions) ui.Element`
 
 VersionList lists versions; restoring makes one current.
@@ -385,6 +389,8 @@ VirtualList 只构建视口内行。chosen 可 nil，signal 持选中行，
 ### `type TreeRow { Cells []string; Children []TreeRow }`
 
 ### `type TreeTableOptions { Expand string (Expand takes the row's first cell.); Height float32 (Height 限制行区高度；零则全部展开。) }`
+
+### `type TreeViewOptions { Expanded *ui.Set[Key] (Expanded 必给：摊开着的那些枝的 key 住在宿主手里，换页回来才认得原样。); RowLabel func( Item) string (RowLabel 必给：给一行一个名字，行本身靠它说话，读屏与打字跳转都读这个名字。); Chosen *ui.Signal[Key] (Chosen 是光标所在的那一行。给 nil 件也自持一个：原生只在「这列表会选东西」); Indent float32 (Indent 是每深一层的缩进；零则用主题的四级空，与原生默认的 16 DIP 同数。); RowHeight float32 (RowHeight 定行高；零则用主题的八级空。引导线要在本行中线收口，所以行得有个); Fill bool (Fill 吃满父布局的高度，让行有可滚动的盒子。); Height float32 (Height 限定整棵树的高度；零则随行数收拢。); Empty string (Empty 是一行都没有时那句文案：「未找到」与「从未写入」是两类信息，归宿主说。); NoGuides bool (NoGuides 收掉祖先引导线，只留缩进。几十行挤一屏的紧凑树，线比空白更占地方。); NoMove bool (NoMove 让行在开合时直接跳位。存反一格是故意的：滑过去才是给人的那一个答案。); KeepAccent bool (KeepAccent 让选中行保持 accent，无论键盘在谁——与 Tree、VirtualList 同义。); Expand string (Expand 是合着的那一行上箭头的无障碍名模板，%s 填这一行的名字；Collapse 是); Collapse string; Folded func(key Key, open bool) (Folded 汇报每一次开合：箭头、左右键、修饰键的整枝，以及宿主自己写进 Expanded); Picked func(key Key) (Picked 在光标落到一行后回调。); Submitted func(key Key) (Submitted 在回车或双击一行时回调。原生不替宿主分辨文件夹与叶子（在树眼里它们); Menu func(key Key) func(m *ui.Menu) (Menu 返回行的上下文菜单：副击在行处打开，菜单键对光标行同样有效。) }`
 
 ### `type Version { Name, When, Note string }`
 

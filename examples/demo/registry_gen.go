@@ -2063,6 +2063,7 @@ var generics = []comp{
 	{"choice", "Select", "[T comparable] label string; o SelectOptions[T]", "Select picks one item of any comparable value.", nil},
 	{"content", "MarkdownStream", "[V ui.StringValue] src V; o MarkdownStreamOptions", "MarkdownStream shows Markdown still being written, revealing it block by", nil},
 	{"data", "TreeGrid", "[Item any, Key comparable, V ui.ListValue[Item]] label string; roots V; key func( Item) Key; children func( Item) []Item; cols []ui.TableColumn; cell func(item Item, col int, ctx TreeGridCell); o TreeGridOptions[Item, Key]", "TreeGrid 是一张带层级的表：列交给内核 ui.Table（拖宽、排、横滚与虚拟化都是它的），", nil},
+	{"data", "TreeView", "[Item any, Key comparable, V ui.ListValue[Item]] label string; roots V; key func( Item) Key; children func( Item) []Item; row func(item Item, r ui.TreeRow); o TreeViewOptions[Item, Key]", "TreeView 是一棵能滚到一百万行的树：行交给原生 ui.Tree 按 key 建，只建视口里那些，", nil},
 	{"flow", "NewHistory", "[T any] limit int", "NewHistory 返回最多保留 limit 个状态的栈。", nil},
 	{"form", "Repeater", "[T comparable] items *[]T; group func(i int, item *T); o RepeaterOptions", "Repeater adds and removes groups of fields, one per item.", nil},
 	{"geo", "Compass", "[V ui.FloatValue] heading V; o CompassOptions", "Compass is a dial; its needle turns the short way. The heading is any", nil},
