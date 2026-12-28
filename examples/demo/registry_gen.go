@@ -1095,6 +1095,7 @@ var comps = []comp{
 	{"input", "CVCField", "value *string; o CVCFieldOptions", "CVCField 是三到四位掩码数字。", input.CVCField},
 	{"input", "CardNumberField", "value *string; o CardNumberFieldOptions", "CardNumberField 把卡号按四位一组分开，并按前缀换品牌图标。", input.CardNumberField},
 	{"input", "ClearableField", "label string; value *string; o ClearableFieldOptions", "ClearableField 在有文字可清时显出清空按钮。", input.ClearableField},
+	{"input", "ColorField", "label string; color *s.Color; o ColorFieldOptions", "ColorField 把一颗取色色块、一格可写的色号与一行常用色拼成颜色字段，值住宿主的 *color。", input.ColorField},
 	{"input", "Combobox", "label string; selected *string; options []string", "Combobox 是带样式的组合框，弹出层缩放进场。", input.Combobox},
 	{"input", "CommandInput", "label string; value *string; commands []string", "CommandInput 敲斜杠唤出命令列表，并把选中的一项插进去。", input.CommandInput},
 	{"input", "ConfirmPassword", "password *string; confirm *string; o ConfirmPasswordOptions", "ConfirmPassword 比较两个掩码输入框，并画出一致标记。", input.ConfirmPassword},

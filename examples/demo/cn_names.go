@@ -545,6 +545,7 @@ var cnNames = map[string]string{
 	"input.AutosizeInput":   "自适应输入",
 	"input.CardNumberField": "卡号输入",
 	"input.ClearableField":  "可清除输入",
+	"input.ColorField":      "颜色字段",
 	"input.Combobox":        "组合输入",
 	"input.CommandInput":    "命令输入",
 	"input.ConfirmPassword": "确认密码",

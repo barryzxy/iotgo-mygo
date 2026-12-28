@@ -32,6 +32,15 @@ CardNumberField 把卡号按四位一组分开，并按前缀换品牌图标。
 
 ClearableField 在有文字可清时显出清空按钮。
 
+### `ColorField(label string; color *s.Color; o ColorFieldOptions) ui.Element`
+
+ColorField 把一颗取色色块、一格可写的色号与一行常用色拼成颜色字段，值住宿主的 *color。
+
+```go
+field := input.ColorField("Tint", &a.tint, input.ColorFieldOptions{Swatches: brand})
+field.OnChange(a.repaint)
+```
+
 ### `Combobox(label string; selected *string; options []string) ui.Element`
 
 Combobox 是带样式的组合框，弹出层缩放进场。
@@ -290,6 +299,8 @@ VerifyField 把填写格与一颗带倒计时的发送按钮配在一起。
 ### `type CardNumberFieldOptions { Label string (Label 是调用方给的文案。) }`
 
 ### `type ClearableFieldOptions { Placeholder, Clear string (Placeholder 与 Clear 各是字段占位与清空动作的文案。) }`
+
+### `type ColorFieldOptions { Placeholder string (Placeholder 是色号框空着时显出来的字，由调用方给。); Hex string (Hex 是色号框的无障碍名；留空按 "Hex"，与原生取色面板里那一格同名。); NoLabel bool (NoLabel 不画字段上方那一行名字：label 仍是色块的无障碍名，只是不再占一行。); NoHex bool (NoHex 收掉色号框，只留那颗取色色块。存反一格是故意的：色号框默认开着，); Swatches []s.Color (Swatches 是一行常用色：点一下就取走它，色号本身就是这颗色的无障碍名。) }`
 
 ### `type ConfirmPasswordOptions { Password, Confirm, Error string (Password、Confirm 与 Error 是调用方给的文案。) }`
 

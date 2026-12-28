@@ -1,6 +1,6 @@
 # API 文档
 
-> 共 4414 个导出件，按包分文件。生成命令见各页顶部。
+> 共 4416 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
@@ -36,7 +36,7 @@
 - [home](home.md) · 55 个导出件
 - [hotkey](hotkey.md) · 30 个导出件
 - [icon](icon.md) · 5 个导出件
-- [input](input.md) · 113 个导出件
+- [input](input.md) · 115 个导出件
 - [kit](kit.md) · 28 个导出件
 - [layout](layout.md) · 90 个导出件
 - [learn](learn.md) · 55 个导出件
