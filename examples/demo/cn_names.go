@@ -1414,6 +1414,7 @@ var cnNames = map[string]string{
 	"code.CommitGraph":   "提交图",
 	"code.Console":       "控制台",
 	"code.DebugBar":      "调试栏",
+	"code.DiffText":      "文本差异",
 	"code.DiffView":      "差异视图",
 	"code.Env":           "环境变量",
 	"code.ErrorOverlay":  "错误覆盖层",

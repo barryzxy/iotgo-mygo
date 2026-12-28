@@ -30,22 +30,46 @@ func DiffView(st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
 	def(&o.Name, "Changes")
 	def(&o.Split, "Split")
 	def(&o.Unified, "Unified")
-	// 布局归宿主（*split），件读镜像信号；宿主自己改了标志也能被轮询搬进来。
-	sh := live(func() bool { return *split })
+	return diffFrame(st, split, "DiffView", diffShell{Name: o.Name, Height: o.Height, Split: o.Split, Unified: o.Unified})
+}
+
+// diffShell 是一份 diff 骨架的输入：栏上的文件名、这一块的高、切换开关的两段文案，
+// 以及栏尾还要不要多摆一颗按钮（DiffText 摆的是复制补丁）。
+type diffShell struct {
+	Name           string
+	Height         float32
+	Split, Unified string
+	Extra          func()
+}
+
+// diffFrame 画 diff 公共的那一段：一条文件栏（名字、增删统计、分栏/并排开关）加正文
+// 那片 editor.DiffView。DiffView 与 DiffText 都从这里走。
+//
+// 为什么抽这一刀而不是让 DiffText 直接调 DiffView：DiffView 的布局标志必须住在宿主
+// 的一个 *bool 里，而 DiffText 的口径正是「宿主没有状态」，那份指针得件自己造；栏尾
+// 多出来的那颗按钮也要插在文件栏里面。骨架本身原样搬来，画法与统计没有改。
+func diffFrame(st *editor.DiffState, split *bool, who string, sh diffShell) ui.Element {
+	c := ui.Current()
+	t := ui.Untrack(c.Theme)
 	added, deleted := st.Stats()
-	root := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(o.Name)
+	// 布局归那个指针（宿主的或件自己的），视图读镜像信号；指针被别处改了也能被轮询搬进来。
+	sp := live(func() bool { return *split })
+	root := ui.Column().Style(s.Width(s.Fill), s.Height(sh.Height), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(sh.Name)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var one, two ui.Element
 	root.Children(func() {
-		codeHeader(o.Name, "", func() {
+		codeHeader(sh.Name, "", func() {
 			kit.Numeric("+"+strconv.Itoa(added)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
 			kit.Numeric("−"+strconv.Itoa(deleted)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger))
-			one, two = pair(o.Split, o.Unified, "columns-2", "rows-2", sh.Get)
+			one, two = pair(sh.Split, sh.Unified, "columns-2", "rows-2", sp.Get)
+			if sh.Extra != nil {
+				sh.Extra()
+			}
 		})
 		// DiffState 的 Layout 只有视图这一处读，换布局时按信号重建正文即可。
-		ui.DynamicOn(sh.Get, func(sp bool) {
+		ui.DynamicOn(sp.Get, func(bySide bool) {
 			st.Layout = editor.DiffUnified
-			if sp {
+			if bySide {
 				st.Layout = editor.DiffSplit
 			}
 			editor.DiffView(st).Style(s.Grow(1), s.Width(s.Fill))
@@ -56,9 +80,9 @@ func DiffView(st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
 			return
 		}
 		*split = to
-		sh.Set(to)
+		sp.Set(to)
 		sound.Play(sound.Select)
-		kit.Log("DiffView", "layout", name)
+		kit.Log(who, "layout", name)
 	}
 	one.OnClick(func() {
 		pick(true, "split")

@@ -68,6 +68,14 @@ Console shows log rows filtered by level; cue Toggle.
 
 DebugBar has a status pill and five debugger actions.
 
+### `DiffText(name string; oldText string; newText string; o DiffTextOptions) ui.Element`
+
+DiffText 比较两段文本，宿主不必先备一份编辑器状态：拿到 git diff 的两端、固件配置
+
+```go
+code.DiffText("main.go", before, after, code.DiffTextOptions{State: a.st})
+```
+
 ### `DiffView(st *editor.DiffState; split *bool; o DiffViewOptions) ui.Element`
 
 DiffView is MyGo's diff viewer under a file bar.
@@ -203,6 +211,8 @@ Watches shows expressions and values; add and remove.
 ### `type ConsoleOptions { Log, Warn, Error, Empty string }`
 
 ### `type DebugBarOptions { Continue, Over, Into, Out, Stop string; Paused, Running string }`
+
+### `type DiffTextOptions { Height float32 (Height 是这一块的高；留空按默认，与 DiffView 同一档。); NoSplit bool (NoSplit 让正文从上下并排（unified）起步而不是左右分栏。存反一格是故意的：); Copy string (Copy 是栏尾那颗复制补丁按钮的文案；留空按 "Copy patch"。); NoCopy bool (NoCopy 不收那颗按钮：补丁另有去处（贴进评论、宿主自己写剪贴板）时用。); Split, Unified string (Split 与 Unified 是切换开关上的两段文案。); State *editor.DiffState (State 是要复用的那份 DiffState。留空就由件自造，于是展开的行与滚到的位置) }`
 
 ### `type DiffViewOptions { Height float32 (Height of the viewer; zero gives the default.); Name string (Name is the file compared.); Split, Unified string }`
 

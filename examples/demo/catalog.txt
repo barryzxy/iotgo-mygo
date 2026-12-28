@@ -317,6 +317,7 @@ C	code	Commit	hash string; message string; author string; at time.Time; o Commit
 C	code	CommitGraph	label string; commits []GraphCommit	CommitGraph draws lanes, merges and dots beside commits.	string
 C	code	Console	label string; entries []LogEntry; filter *int; o ConsoleOptions	Console shows log rows filtered by level; cue Toggle.	string
 C	code	DebugBar	running bool; o DebugBarOptions	DebugBar has a status pill and five debugger actions.	bool
+C	code	DiffText	name string; oldText string; newText string; o DiffTextOptions	DiffText 比较两段文本，宿主不必先备一份编辑器状态：拿到 git diff 的两端、固件配置	string
 C	code	DiffView	st *editor.DiffState; split *bool; o DiffViewOptions	DiffView is MyGo's diff viewer under a file bar.	*editor.DiffState
 C	code	Env	label string; vars []EnvVar; shown *bool; o EnvOptions	Env shows KEY=value rows, values masked until shown; cue Toggle.	string
 C	code	ErrorOverlay	title string; detail string; open *bool; o ErrorOverlayOptions; content func()	ErrorOverlay slides a compile error panel down over dimmed content.	string
@@ -2845,6 +2846,7 @@ T	code	CommandLineOptions	Height float32 (Height of the output; zero gives the d
 T	code	CommitOptions	Copy string; Committed string (Committed words the meta line, "%s" taking author then age.); FormatAge func(age time.Duration) string		
 T	code	ConsoleOptions	Log, Warn, Error, Empty string		
 T	code	DebugBarOptions	Continue, Over, Into, Out, Stop string; Paused, Running string		
+T	code	DiffTextOptions	Height float32 (Height 是这一块的高；留空按默认，与 DiffView 同一档。); NoSplit bool (NoSplit 让正文从上下并排（unified）起步而不是左右分栏。存反一格是故意的：); Copy string (Copy 是栏尾那颗复制补丁按钮的文案；留空按 "Copy patch"。); NoCopy bool (NoCopy 不收那颗按钮：补丁另有去处（贴进评论、宿主自己写剪贴板）时用。); Split, Unified string (Split 与 Unified 是切换开关上的两段文案。); State *editor.DiffState (State 是要复用的那份 DiffState。留空就由件自造，于是展开的行与滚到的位置)		
 T	code	DiffViewOptions	Height float32 (Height of the viewer; zero gives the default.); Name string (Name is the file compared.); Split, Unified string		
 T	code	EnvOptions	Show, Hide, Empty string		
 T	code	EnvVar	Key, Value string		

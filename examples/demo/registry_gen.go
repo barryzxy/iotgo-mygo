@@ -403,6 +403,7 @@ var comps = []comp{
 	{"code", "CommitGraph", "label string; commits []GraphCommit", "CommitGraph draws lanes, merges and dots beside commits.", code.CommitGraph},
 	{"code", "Console", "label string; entries []LogEntry; filter *int; o ConsoleOptions", "Console shows log rows filtered by level; cue Toggle.", code.Console},
 	{"code", "DebugBar", "running bool; o DebugBarOptions", "DebugBar has a status pill and five debugger actions.", code.DebugBar},
+	{"code", "DiffText", "name string; oldText string; newText string; o DiffTextOptions", "DiffText 比较两段文本，宿主不必先备一份编辑器状态：拿到 git diff 的两端、固件配置", code.DiffText},
 	{"code", "DiffView", "st *editor.DiffState; split *bool; o DiffViewOptions", "DiffView is MyGo's diff viewer under a file bar.", code.DiffView},
 	{"code", "Env", "label string; vars []EnvVar; shown *bool; o EnvOptions", "Env shows KEY=value rows, values masked until shown; cue Toggle.", code.Env},
 	{"code", "ErrorOverlay", "title string; detail string; open *bool; o ErrorOverlayOptions; content func()", "ErrorOverlay slides a compile error panel down over dimmed content.", code.ErrorOverlay},
