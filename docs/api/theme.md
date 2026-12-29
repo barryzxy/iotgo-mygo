@@ -252,7 +252,7 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ### `type MotionTokens { State, Reveal, Shift, Roll, Page, Popup, Dialog, Drawer, Resize time.Duration; Ease ui.Easing (Ease 是没有别的曲线时的默认：减速停入新状态。); EaseTravel ui.Easing (EaseTravel 是「在两处静止之间移动」的曲线：指示条、对话框、高亮。); EaseResize ui.Easing (EaseResize 是尺寸变化的曲线。); EaseDrawer ui.Easing (EaseDrawer 是抽屉族的曲线。); EaseExit ui.Easing (EaseExit 是离开动画的曲线（先慢后快，更快消失）。) }`
 
-### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); Family *AccentFamily (Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。false 不是「别动」而是退回) }`
+### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 传 nil 是退回系统强调色，不是「别动」（口径见 Options）；给了就覆盖主色，); Family *AccentFamily (Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：); FontSize float32 (FontSize 留 0 是主动退回系统那一档（带桌面文字缩放），不是「别动」；给了就是); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 传 false 是退回基线的粗滑块，不是「别动」：不主动退回的话，) }`
 
 ### `type Platform { string }`
 

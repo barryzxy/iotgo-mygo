@@ -43,23 +43,23 @@ type Options struct {
 	// 留空从 c.Theme() 派生。给了 Base 仍按 c.Preferences() 跟随桌面，
 	// 否则强制明暗会连同高对比与文字缩放一起丢掉。
 	Base *ui.Theme
-	// Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。
-	// 传 nil 是退回系统强调色（不是「别动」），见 Options。
+	// Accent 传 nil 是退回系统强调色，不是「别动」（口径见 Options）；给了就覆盖主色，
+	// 同时重算 AccentHover/Pressed、Selection、Focus 与前景。
 	Accent *s.Color
 	// Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：
 	// 同一个蓝在浅色页面上要 #0562ef、在近黑的底上要 #6ba3ff，否则深色主题里
 	// 强调色会沉进背景。与 Accent 同时给出时 Family 优先——选族就是明确要那份
 	// 明暗标定，再拿 Accent 盖回去等于把刚挑对的那一支丢掉。
 	Family *AccentFamily
-	// FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。
-	// 想跟随系统就留 0（默认）——留 0 会主动退回系统那一档，不是「别动」。
+	// FontSize 留 0 是主动退回系统那一档（带桌面文字缩放），不是「别动」；给了就是
+	// 绝对 DIP，不再随系统文字缩放变化。Radius 不同：每轮都按档位写数，无需退回。
 	FontSize float32
 	Radius   float32
 	// Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。
 	// 留 0 用设计语言里的 Sans（再空则用系统 UI 字体）。
 	Font string
-	// ThinScrollbars 缩细视觉滑块，但保留宽命中区域。false 不是「别动」而是退回
-	// 基线的粗滑块：不主动退回的话，开关从开到关就看不到变化（见 For）。
+	// ThinScrollbars 传 false 是退回基线的粗滑块，不是「别动」：不主动退回的话，
+	// 开关从开到关就看不到变化（见 For）。true 缩细视觉滑块，但保留宽命中区域。
 	ThinScrollbars bool
 }
 
