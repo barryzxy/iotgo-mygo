@@ -20,9 +20,43 @@
 - **markdown 的链接回调改回收布尔**（随 MyGo 1.0.0-beta.15）：`content.MarkdownOptions.OnLink`、`chat` 的两处消息件、`notebook` 转调的那一族由 `func(url string)` 改成 `func(url string) bool`——上游把「非空即独占」改成了「答 true 才独占」（beta.14 的 `follow()` 是 `case st.o.OnLink != nil:`，beta.15 是 `case st.o.OnLink != nil && st.o.OnLink(dest)`，回 false 才走内建那三条回退：滚 `#锚点`、开 `http/https/mailto`、其余忽略）。库里原有的适配器一律回 `true`，把 beta.14 的行为原样搬过来，不多做内建动作。**宿主必须跟着改签名**：自建 `*markdown.View` 并直接赋 `OnLink` 的那几处不走库的封装，`tmai-iotgo-network`/`-atcmd`/`-issh` 的 `noteOpenLink` 就是这一类；那里也该一律回 `true`，否则一条 `#锚点` 会被内建再滚一次，自造协议更可能被 `SafeToOpen` 放行到系统里。
 - **本库 pin 抬到 MyGo 1.0.0-beta.15**：`go.mod` 的 `require` 抬了就行——`tool github.com/egoist/mygo/cmd/mygo` 那一句不带版本，跟着 require 走。宿主十五仓全部 `replace => ../iotgo-mygo`，所以抬自己那一行 `github.com/egoist/mygo` 就够了；没有 `replace` 的宿主要记住 MVS 取高者——库在 beta.15 而宿主仍 pin beta.14 时，编译用的是新版、本仓却按旧版期望写，两边对不上也不报错。beta.15 的破坏性变更共五条，逐条对本库与十五个宿主仓过了一遍，除上一条外只剩测试要动：`Element.Access` 与 `Tester.Access` 那棵内部树收成公开的 `Element.AccessText`/`Element.AccessChildren` 与几个查询，读无障碍树的测试改走本来就有的 `tt.AccessNamed(name)`（只有库内 `appkit.action_button_test.go` 的 `describe` 一处，宿主的帧测试早已用它）。其余三条本家族没有调用点，不需要改代码：自定义协议与 updater 的 HTTP 从 `mygo` 搬进 `protocol`/`plugins/updater`（没人注册过 `Protocol`/`ProtocolModule`/`FileServer`，也没人调 `UpdaterModule.SetHTTPClient`）、`NewEngineVideoPlayer` 改收 `ui.VideoEngine`（没人自建播放器）、`TreeElement` 的 `EstimatedRowHeight`/`MoveAnimation`/`Overscan`/`RowStyle` 改回 `*TreeElement[T, K]` 与 `NumberInput` 尾部追加可选 `...NumberInputOptions`（`color.Fields` 与 `form.NumberRange` 那四处仍是 `(信号, 下界, 上界, 步进)` 四个位置参数）。
 - **`Tester` 的两处口径变了（随 MyGo 1.0.0-beta.15）**：不是签名破坏，却会让原本绿着的断言改口。一是 `Texts()` 现在把输入框里的内容也算一条文本（#3411），于是 `input.Autocomplete` 那个「选中之后列表该收起来」的测试恒红——选中的那条建议正躺在框里，`HasText("Apple")` 问的已经不是列表；改按名字点一下，点不到才算列表真没了。二是 `Tester.Now` 统一了测试时钟（#3414），`kit.Transitions` 的入场从信号落下那一刻就走，第一帧画出来时已经过了起点那一格；断言因此从「精确等于背景色」改成「还没到终点色」，问的是「入场是动起来的、不是一帧拍上去」。宿主若有靠 `HasText` 断弹层是否收起、或靠首帧断动画起点的测试，同一处要跟着改。
+- **`theme.Options` 留空的三档改为「退回基线」**：`Accent` 传 nil、`FontSize` 留 0、
+  `ThinScrollbars` 传 false 从前是「别动」（沿用 `c.Theme()` 上现有的值），现在一律退回
+  基线——`theme.Base(明暗)` 再按当前桌面偏好走一遍，也就是 MyGo 自己会装的那一份。改的
+  理由是这三档正是宿主设置面板表达「跟随系统」的方式，只写不回的话切回去没有任何反应。
+  受影响的是「分批 Apply」的写法：先 `Apply(Options{FontSize: 17})`、随后
+  `Apply(Options{Accent: &c})`，第二趟会把字号洗回系统值——把设置攒成一份完整 Options
+  一次传（家族十五仓与 demo 都是这一套）就不会互相抵消。绕过 `Options` 自己
+  `c.SetTheme` 调过字号或强调色、又每轮 Apply 的宿主，那两档会被盖掉：要么把改动写进
+  `Options.Base`（给了 Base 就以它为准，库不越权），要么别再 Apply。本仓
+  `tools/genshots` 那处「先 SetTheme(Base) 再 Apply(Options{})」已经改成带 Base，否则
+  样张会跟着跑图那台机器的系统主色变脸。
 
 ### 新增
 
+- **`theme.Cast(layer) s.Attr`（投影梯子的唯一出口）**：把「一份语言 × 一层 × 明暗」的转换按
+  `atomic.Pointer` 记下来，可以直接交给 `Element.Style`，不必调用点自己把 token 列表重编一遍。
+  `theme.Paint` 现在就是 `el.Style(Cast(layer))`。记忆化的键是语言指针：`Use` 发布时把整份
+  语言连同投影层都 `clone` 了一遍，旧的那份不会再被人改，所以指针相同就可以断定表未变。
+  宿主原先手写 `s.Shadow(s.BoxShadow{…})` 的那一类单层纯黑投影，现在给一句
+  `theme.Cast(theme.LayerCard)` 就能同时拿到明暗两档的墨色与半径。
+- **`theme.AccentSoft()` / `AccentSoftHover()` / `AccentSoftPress()` / `AccentBorder()` /
+  `AccentInk()`（强调色的派生角色）**：替掉库里三百多处 `s.Palette.Accent.Alpha(0.12)` 这类
+  不分明暗的字面数。淡底那三档是 `s.LightDark` 成对的 token（浅色 .13/.18/.24、深色
+  .20/.27/.34），按当帧主题解，换明暗不用重装配；描边与墨水读当帧主题、交回实色，所
+  以跟 `Palette()` 一起走快照，换主题要把用到它那一块重画一轮。三档的升序由
+  `TestAccentSoftLadder` 钉住。
+- **`theme.Accents()` / `FamilyByName(name)` / `AccentFamily`（八套策展强调色族）**：
+  Neutral/Violet/Blue/Green/Amber/Orange/Coral/Rose，每族按明暗各标定一支，接在
+  `theme.Profile.Family` 与 `theme.Options.Family` 上，替掉「一颗 hex 明暗共用」。`Accents()`
+  给副本，外部改不动内置表。
+- **`theme.Inner(outer, pad)` / `InnerRadius(pad)`（同心圆角）**：外角 `outer`、内衬 `pad` 的
+  容器里，贴边那一层该用的是 `outer - pad` 而不是同一个数；不这么算，嵌套两层的圆角会在
+  角上打架（外层圆、内层方，或内层比外层更圆）。`InnerRadius(pad)` 按当前主题的圆角基准算，
+  省得调用点再去翻 `Radius(RadiusMd)`。
+- **`theme.Shares{Light, Dark}` 与 `SoftFill` / `RaiseFace` / `StrongLine` / `NudgeInk`**：把
+  「两档各多少份额」做成一个类型，`sh.Mix(a, b, dark)` 在 Oklab 里走。四个预设分别是：面板
+  与选中行的柔和填充、抬升面与底面的拉开、强调态的描边、以及把一支色往正文那边推一档。
 - **`uitest` 公开包（测试助手）**：`uitest.Open(t, view, w, h)` 建的 Tester 在收尾时查 `Untracked` /
   `OwnedWrites` / `StaticEffects` / `StoreWrites` 四项报告，另有 `Padded`、`Find`（找不到就 Fatalf 并列出屏上
   文字）、`Click`、`Settles` / `Rests`、`Panics`、`Baseline` / `Cues`。库里 2604 次 `ui.NewTester` 只配 87 次
@@ -194,6 +228,37 @@
 
 ### 修复
 
+- **细滚动条开关切下去没反应**：`Options.ThinScrollbars` 原先只写不回，而 `For` 不带
+  `Base` 时从 `c.Theme()` 派生——窗口上装着的多半就是上一轮 `Apply` 交出去的那份，
+  于是滑块一旦变细就退不回去：demo 的主题页如此，十五个宿主仓设置页那一条也如此
+  （它们的 `ThinScrollbars: thin == nil || *thin` 本来就指望这一档能关）。现在两个方向
+  都写数，关掉退回基线的 `ScrollbarWidth`/`ScrollbarStyle`；退回只认库自己写下的那一组
+  几何（2/10/1），宿主在 `Options.Base` 里自带的滚动条样式不会被抹掉。同一个根因下的
+  `Accent`（传 nil）与 `FontSize`（留 0）一并改成退回基线，口径与代价见「破坏性变更」。
+  `TestThinScrollbarsReverts` 与 `TestUnsetChoicesRevertToSystem` 钉住双向可逆。
+
+- **中性阶梯改在 Oklab 里走**：面板、分隔线、悬停那一叠中性色原先用 sRGB 线性插值
+  （`Mix`）生成，而 sRGB 的等步长不是感知等步长：中段（浅灰到中灰那几档）挤在一起、
+  两头拉开，于是一排「隔一档」的面板在眼里隔得不均。改到 Oklab 后阶梯按亮度均匀分。
+  观感会变：同一档灰比原先略深或略浅（中段变化最大），宿主无需改代码。
+- **强调色的 hover/press 不再按主题明暗定向**：`WithAccent` 旧写法是「浅色主题一律
+  压暗、深色主题一律抬亮」，可悬停该往哪边走取决于标签的字色而不是背景的明暗：
+  浅色主题配琥珀、青这类亮强调色时标签是深字，一悬停底色反而变暗，那点对比当场被
+  吃掉。现在两档都在 Oklab 里朝标签的对立面推（白字底下压暗、深字底下抬亮），
+  `TestAccentHoverKeepsLabelContrast` 钉住「悬停后对比不低于静止」。
+- **深色主题的强调淡底比浅色更浓**：库里三百多处直接写 `s.Palette.Accent.Alpha(0.12)`，
+  同一份额压在浅色页面上刚好，压在深色底上几乎看不出来，于是深色主题的选中行、chip 底、
+  focus 垫色一律比浅色弱一截。改成 `theme.AccentSoft()` 一族后浅色 .13 / 深色 .20。
+  本刀已把核心包（`button`/`choice`/`data`/`overlay`/`navigation`）的调用点迁过；
+  仍靠 alpha 连乘做动画的那一类（进度条、呼吸）故意不迁——它们改的是 token 的 alpha
+  字节，换成成对 token 反而每帧吃一对 `LightDark` 额度（引擎只认 224 对且从不回收）。
+- **深色主题的 Resting 与 Field 终于有抬升**：梯子内部曾自相矛盾——Overlay/Tooltip/Panel
+  深色都给了外投影，Resting 与 Field 只留一条内缘，于是卡片与描边控件在暗底上贴地，
+  组件为了看得见只好自己写纯黑——那正是库里一百二十多处投影不分明暗的由来。现在
+  每一层明暗两档都有外投影，墨色从低到高 .28/.32/.35/.40/.45。
+- **浅色主题的 Panel 不再与 Tooltip 同级**：两者曾共用 `medium` 那一份列表，五层梯子
+  在浅色里只有三级——「拖拽面板」与「气泡」看着离底一样远。补一级 `tall`（半径 10 对 6）。
+  深色那一级本来就由墨色分开（.40 对 .35），不必再动。
 - **`tmaitools` 二维码那块白底是真写上了**：`qrFigure` 给容器写的 `s.Background(s.Color{R: 255, G: 255, B: 255, A: 255})` 是一个 `style.Color` 字面量，而 style 的属性只认构造函数置过 set 标志的值——字段填得再满也等于「没设」，那句底色从未生效（`internal/archtest/guard10_test.go` 守的正是这一形）。之所以看不出来：留白是位图自己逐格涂的（`qrEncode` 里 `img.Set(x, y, white)`），图铺满整块，白底由图供给而不是容器。改成 `s.RGB(255, 255, 255)`，容器这一层从此与注释说的一致——深色主题下把那块图缩到小于容器时，垫着的也是白而不是面板底色。
 - **`software` 的一次 Linux 发布不再摆出这台机器装不了的行**：一次 `linux-amd64` 同时挂着 `.deb` 与
   `.rpm`，两行都叫 `installer`，而 `Installable` 原先只看 kind 与扩展名、服务端又按 `kind, id` 排序，于是
@@ -353,6 +418,16 @@
 
 ### 优化
 
+- **库里 78 个文件的 80 处手写投影收进梯子**：原先盘上 127 处 `s.Shadow(s.BoxShadow{…})`，
+  其中 92 处用的是不分主题的纯黑（`kit.Shade`），只有 2 处真的按明暗分开。迁了安全的
+  80 处（单层、纯黑、无 inset、无负 Y）到 `theme.Cast(theme.LayerX)`，按模糊半径归层：
+  ≤4 走 Card、≤10 走 Tooltip、≤20 走 Panel、更大走 Overlay。**没迁的 47 处是有意的**：
+  多层堆叠、内阴影、底部弹层那种朝上的投影（梯子里无对应档）、以及墨色本来就取
+  `Palette.Text` / `shadowInk` 的那些（它们随明暗翻，换过去是改设计不是改 bug）。
+- **`theme.Cast` 命中缓存后不再分配**：`s.Shadow` 收多于一层的列表时，`shadowsOf` 每调
+  一次就新建一次链表并把余下层 `append` 一份，而投影属性在装配一轮里要装几十次。单层
+  同值投影本来就有 256 槽缓存兜着，多层没有——`Cast` 把这一层补上。`theme.Paint` 的
+  调用点现在就是转调 `Cast`，行为不变。
 - **把掉进 import 块的文档注释挪回声明上方**（21 文件 / 23 行）：`dbee48bc` 跑
   `mygo migrate-ui -write` 机械改写时，把 `display`/`feedback`/`icon`/`layout`/`motion`/`tonal`
   里一族导出件的说明挤进了 `import ( … )` 块内——那种 `//` 不是 doc comment，godoc 不收，
@@ -386,6 +461,16 @@
 
 ### 测试与守卫
 
+- **`theme/elevation_test.go` 四条**：`TestEveryLayerCastsInBothModes`（每层明暗两档都得
+  有 ≥1 条外投影，且深色不比浅色淡）、`TestElevationLadderRises`（梯子得一级级向上：
+  浮起那三层若又同墨又同距就红——浅色 Panel 与 Tooltip 同级那个毛病就是它抱住的）、
+  `TestCastIsMemoized`、`TestCastFollowsRepublishedLanguage`（换成平面材质后不得还编码
+  着外投影）。五条变异验证逐条跑过：把 `tall` 改回 `medium`、把 `Cast` 改成不读明暗、
+  把两个明暗的槽位写反、去掉材质过滤、把深色墨调淡，全部报红。
+- **`TestCastSplitsInkByMode` 比的是内容而不是 `s.Attr`**：第一轮写的两条断言是空的——
+  `s.Attr` 里只有一个指向链表的指针，每次新建都换地址，所比「两个模式交回了同一个
+  东西」永远不成立，错了也不红（正是拿它做变异验证时暴露的）。改成让 `attrFor` 连带
+  返回它编码的 `[]s.BoxShadow` 存进槽里，比最浓外投影的墨与 inset 判定。
 - **archtest 的守卫自证**：`guards` 登记 13 条守卫的函数名、适配器与它在防什么，`TestGuardsAreListed` 对账每条
   `func check*` 都登记且还被 `TestGoRules` 调用；`TestRulesCatch` 改走 `t.Run` 数着 `ran`，要求每条守卫既有点得红的用例也有不误伤的用例，`TestRunPatternBites` 则证明 `-run` 拼错确实会失败。
 

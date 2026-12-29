@@ -10,6 +10,30 @@ Paint 把某层投影画到元素上，按从低到高的顺序叠加。
 
 ## 函数
 
+### `AccentBorder() s.Color`
+
+AccentBorder 返回强调态的描边：把静止描边朝强调色拉一档，用于选中的卡片、
+
+### `AccentInk() s.Color`
+
+AccentInk 返回「用强调色写字」时的那一支：浅色下压暗、深色下抬亮，直到它
+
+### `AccentSoft() s.Color`
+
+AccentSoft 返回强调色的淡底，明暗两档成对交回，绘制时按当帧主题解。
+
+### `AccentSoftHover() s.Color`
+
+AccentSoftHover 返回软底悬停那一档，与 AccentSoft 同系：两者取一个升序，
+
+### `AccentSoftPress() s.Color`
+
+AccentSoftPress 返回软底按下那一档。
+
+### `Accents() []AccentFamily`
+
+Accents 返回内置强调色族，按展示顺序；给副本，外部改不动内置表。
+
 ### `Anim(kind MotionKind) ui.Animation`
 
 Anim 返回某类几何变化（位置、尺寸、缩放）的动画参数。
@@ -25,6 +49,10 @@ Base 返回一套干净的基色主题，供无 Context 的场景（测试、离
 ### `BlockGap() float32`
 
 BlockGap 返回页面块与块竖排时应当留的间距（DIP，已按密度缩放）。
+
+### `Cast(layer Layer) s.Attr`
+
+Cast 返回某层投影的属性，可以直接交给 Element.Style，不必自己把 token 列表
 
 ### `ControlGap() float32`
 
@@ -78,6 +106,10 @@ Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色�
 
 FadeOut 是 Out 的非移动版本，与 Fade 同理。
 
+### `FamilyByName(name string) AccentFamily, bool`
+
+FamilyByName 按 id 找一族，找不到返回 false。
+
 ### `FontSize(rem float32) float32`
 
 FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。
@@ -97,6 +129,14 @@ Height 返回某族某档控件的高度（DIP，已按字号缩放）。
 ### `Icon(size Size) float32`
 
 Icon 返回某档图标的边长（DIP，已按字号缩放）。
+
+### `Inner(outer float32; pad float32) float32`
+
+Inner 返回同心圆角：外角 outer、内衬 pad 的容器里，贴边那一层该用
+
+### `InnerRadius(pad float32) float32`
+
+InnerRadius 按当前主题的圆角基准与内衬算同心圆角，省得调用点再去
 
 ### `Instant() ui.Animation`
 
@@ -188,6 +228,8 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ## 类型
 
+### `type AccentFamily { Name string; Light s.Color; Dark s.Color }`
+
 ### `type Colors { Background style.Color; Foreground style.Color; Surface style.Color (Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；); SurfaceFg style.Color; Card style.Color; CardFg style.Color; Popover style.Color; PopoverFg style.Color; Muted style.Color (Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。); MutedForeground style.Color; Subtle style.Color (Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；); SubtleHover style.Color; SubtlePress style.Color; Selected style.Color; SurfaceHover style.Color; SurfacePressed style.Color; Border style.Color; BorderStrong style.Color; Input style.Color; Primary style.Color; PrimaryFg style.Color; PrimaryHover style.Color; PrimaryPress style.Color (PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，); Secondary style.Color; SecondaryFg style.Color; Accent style.Color (Accent 与 Primary 同源：本库把主题的强调色当作主色用，); AccentFg style.Color; Success style.Color; SuccessFg style.Color; Warning style.Color; WarningFg style.Color; Danger style.Color; DangerFg style.Color; Info style.Color (Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。); InfoFg style.Color; Ring style.Color; Selection style.Color; Backdrop style.Color (Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。); BackdropMedia style.Color; Scrollbar style.Color; Inverse style.Color; InverseFg style.Color; Link style.Color }`
 
 ### `type Density { uint8 }`
@@ -210,11 +252,11 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ### `type MotionTokens { State, Reveal, Shift, Roll, Page, Popup, Dialog, Drawer, Resize time.Duration; Ease ui.Easing (Ease 是没有别的曲线时的默认：减速停入新状态。); EaseTravel ui.Easing (EaseTravel 是「在两处静止之间移动」的曲线：指示条、对话框、高亮。); EaseResize ui.Easing (EaseResize 是尺寸变化的曲线。); EaseDrawer ui.Easing (EaseDrawer 是抽屉族的曲线。); EaseExit ui.Easing (EaseExit 是离开动画的曲线（先慢后快，更快消失）。) }`
 
-### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。) }`
+### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); Family *AccentFamily (Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。false 不是「别动」而是退回) }`
 
 ### `type Platform { string }`
 
-### `type Profile { Name string; Accent s.Color; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material }`
+### `type Profile { Name string; Accent s.Color (Accent 是该档的展示色（选档面板上的那颗色块），以浅色那一档为准；); Family string; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material }`
 
 ### `type Radii { XS, SM, MD, LG, XL, XXL, Full float32 }`
 
@@ -231,6 +273,8 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 ### `type Shadows { Light, Dark []Shadow }`
 
 ### `type Shape { uint8 }`
+
+### `type Shares { Light, Dark float32 }`
 
 ### `type Size { uint8 }`
 

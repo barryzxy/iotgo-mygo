@@ -1959,10 +1959,17 @@ F	sound	ResetRecent	→ 	ResetRecent clears the play history so tests can baseli
 F	sound	SetEnabled	on bool; → 	SetEnabled turns every cue on or off.	
 F	sound	SetVolume	v float64; → 	SetVolume sets the gain of cues, from 0 to 1.	
 F	sound	Volume	→ float64	Volume returns the gain of cues.	float64
+F	theme	AccentBorder	→ s.Color	AccentBorder 返回强调态的描边：把静止描边朝强调色拉一档，用于选中的卡片、	s.Color
+F	theme	AccentInk	→ s.Color	AccentInk 返回「用强调色写字」时的那一支：浅色下压暗、深色下抬亮，直到它	s.Color
+F	theme	AccentSoft	→ s.Color	AccentSoft 返回强调色的淡底，明暗两档成对交回，绘制时按当帧主题解。	s.Color
+F	theme	AccentSoftHover	→ s.Color	AccentSoftHover 返回软底悬停那一档，与 AccentSoft 同系：两者取一个升序，	s.Color
+F	theme	AccentSoftPress	→ s.Color	AccentSoftPress 返回软底按下那一档。	s.Color
+F	theme	Accents	→ []AccentFamily	Accents 返回内置强调色族，按展示顺序；给副本，外部改不动内置表。	[]AccentFamily
 F	theme	Anim	kind MotionKind; → ui.Animation	Anim 返回某类几何变化（位置、尺寸、缩放）的动画参数。	ui.Animation
 F	theme	Apply	o Options; → 	Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，	
 F	theme	Base	dark bool; → *ui.Theme	Base 返回一套干净的基色主题，供无 Context 的场景（测试、离屏绘制）取用；	*ui.Theme
 F	theme	BlockGap	→ float32	BlockGap 返回页面块与块竖排时应当留的间距（DIP，已按密度缩放）。	float32
+F	theme	Cast	layer Layer; → s.Attr	Cast 返回某层投影的属性，可以直接交给 Element.Style，不必自己把 token 列表	s.Attr
 F	theme	ControlGap	→ float32	ControlGap 返回竖排控件之间应当留的间距（DIP）。列里堆两个按钮时把它交给	float32
 F	theme	ControlMinHeight	→ float32	ControlMinHeight 返回控件的最小高度（DIP）：即便内容为空，按钮与输入框	float32
 F	theme	ControlPadX	→ float32	ControlPadX 返回控件的横向内衬（DIP，已按密度缩放）。	float32
@@ -1976,11 +1983,14 @@ F	theme	Effects	→ EffectTokens	Effects 返回发布中的效果 token。	Effec
 F	theme	ExportTokens	t *ui.Theme; → Tokens	ExportTokens 从发布中的设计语言构建快照；theme 非 nil 时附带其颜色与明暗，	Tokens
 F	theme	Fade	kind MotionKind; → ui.Animation	Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色、模糊）：	ui.Animation
 F	theme	FadeOut	kind MotionKind; → ui.Animation	FadeOut 是 Out 的非移动版本，与 Fade 同理。	ui.Animation
+F	theme	FamilyByName	name string; → AccentFamily, bool	FamilyByName 按 id 找一族，找不到返回 false。	AccentFamily, bool
 F	theme	FontSize	rem float32; → float32	FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。	float32
 F	theme	For	o Options; → *ui.Theme	For 返回一份独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。	*ui.Theme
 F	theme	HeadingFont	→ string	HeadingFont 返回标题字体栈，没有单独配置时与正文同族。	string
 F	theme	Height	shape Shape; size Size; → float32	Height 返回某族某档控件的高度（DIP，已按字号缩放）。	float32
 F	theme	Icon	size Size; → float32	Icon 返回某档图标的边长（DIP，已按字号缩放）。	float32
+F	theme	Inner	outer float32; pad float32; → float32	Inner 返回同心圆角：外角 outer、内衬 pad 的容器里，贴边那一层该用	float32
+F	theme	InnerRadius	pad float32; → float32	InnerRadius 按当前主题的圆角基准与内衬算同心圆角，省得调用点再去	float32
 F	theme	Instant	→ ui.Animation	Instant 返回「立刻到位」的动画参数：减少动效或无动画的降级路径用它，	ui.Animation
 F	theme	IsFlat	→ bool	IsFlat 报告发布中的语言是否平面材质（组件可据此改画描边）。	bool
 F	theme	Metrics	→ MetricTokens	Metrics 返回发布中的度量 token。	MetricTokens
@@ -4408,6 +4418,7 @@ T	software	Shelf	o Options; w Words; rev *ui.Signal[int] (rev is the rebuild sig
 T	software	Words	WindowTitle string (WindowTitle names the shelf window; the host reads it for); PlatformSoftware string (The column headings and the two filter words.); AllApplications string; AllPlatforms string; ThisMachine string; ThisMachineAt string; Loading string (What the page says while it has nothing to show, and why.); EmptyTitle string; EmptyFilter string; EmptyNone string; LastRead string (LastRead is when the shelf on screen was read, which the page says because a); PartialRead string (The counts are the service's, so the page states them with its own words); InAll string; DownloadsN string; DownloadsOf string; Built string; ShowNote string (The notes fold: two presses, two words, so a screen reader hears what the); CollapseNote string; SignInHint string (Sign-in, said twice: once as a hint in the toolbar, once as the refusal a); NeedsSignIn string; SignInFirst string; Download string (The two presses and where they leave the file.); Install string; Refresh string; PackageFolder string; ShowInFolder string; SavedTo string; ProgressOf string; Started string; InstallHint string; NothingTaken string; NotTakeable string; NotReady string; Current string (The current release and this machine's platform, as badges.); ThisMachineBadge string; KindInstaller string (The kinds, spelled out because the service's kinds are its own words and); KindArchive string; KindDelta string; KindSums string; KindScript string; KindManifest string; KindFile string		
 T	sound	Cue	uint8		
 T	sound	Piece	uint8		
+T	theme	AccentFamily	Name string; Light s.Color; Dark s.Color		
 T	theme	Colors	Background style.Color; Foreground style.Color; Surface style.Color (Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；); SurfaceFg style.Color; Card style.Color; CardFg style.Color; Popover style.Color; PopoverFg style.Color; Muted style.Color (Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。); MutedForeground style.Color; Subtle style.Color (Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；); SubtleHover style.Color; SubtlePress style.Color; Selected style.Color; SurfaceHover style.Color; SurfacePressed style.Color; Border style.Color; BorderStrong style.Color; Input style.Color; Primary style.Color; PrimaryFg style.Color; PrimaryHover style.Color; PrimaryPress style.Color (PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，); Secondary style.Color; SecondaryFg style.Color; Accent style.Color (Accent 与 Primary 同源：本库把主题的强调色当作主色用，); AccentFg style.Color; Success style.Color; SuccessFg style.Color; Warning style.Color; WarningFg style.Color; Danger style.Color; DangerFg style.Color; Info style.Color (Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。); InfoFg style.Color; Ring style.Color; Selection style.Color; Backdrop style.Color (Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。); BackdropMedia style.Color; Scrollbar style.Color; Inverse style.Color; InverseFg style.Color; Link style.Color		
 T	theme	Density	uint8		
 T	theme	EffectTokens	PopupScale float32 (PopupScale 是浮层/宽对话框进入时的缩放。); BackdropOpacity, BackdropOpacityMedia float32 (BackdropOpacity 是模态遮罩的不透明度，BackdropOpacityMedia 给看图这类); FadeEdge float32 (FadeEdge 是裁切内容淡出的深度（DIP）。); SpinnerPeriod, SweepPeriod time.Duration (SpinnerPeriod 是转一圈的时长，SweepPeriod 是不确定进度条扫过一遍的时长，); SweepBand float32; LoadingDelay time.Duration (LoadingDelay 让区域的加载指示等一下：比它更早结束的加载不显示指示。); RefreshOpacity float32; ShimmerPeriod time.Duration (ShimmerPeriod 是骨架屏微光一圈的时长（<=0 保持静止），); ShimmerPeak, ShimmerPeakDark float32; ThumbPressScale float32 (ThumbPressScale 是滑块拇指按住时相对静止尺寸的放大倍数。); HoverKeep float32 (HoverKeep 是指针悬停时保留的自身不透明度份额（0.9 即加深一成）。); SoftAlpha, SoftAlphaDark float32 (SoftAlpha 是状态色做软底时的不透明度，明暗分开：暗色底下同样的); SubtleAlpha, SubtleHoverAlpha, SubtlePressAlpha, SelectedAlpha float32 (SubtleAlpha 系列是中性弱填充的份额：静止、悬停、按下、选中。); Material Material (Material 是表面材质：浮起用投影表达层级，平面去掉外投影只留描边/内缘。)		
@@ -4419,9 +4430,9 @@ T	theme	Material	uint8
 T	theme	MetricTokens	TextBase float32 (TextBase 是度量的参考字号（桌面默认 14）；主题的 FontSize 与它之比); Radius float32 (Radius 是圆角基准；<=0 时跟随 c.Theme().Radius。); Density Density (Density 是控件纵向密度档：只缩放高度与间距，不动字号。); SpacingBase float32 (SpacingBase 是密度换算所用的间距参考（DIP），<=0 时按 MyGo 默认的 4。); HeightButtonSM, HeightButtonMD, HeightButtonLG float32 (控件高度。); HeightInput, HeightTextarea, HeightRow, HeightKbd float32; HeightChipSM, HeightChipMD, HeightChipLG float32; HeightBadgeSM, HeightBadgeMD, HeightBadgeLG float32; HeightAvatarSM, HeightAvatarMD, HeightAvatarLG float32; IconXS, IconSM, IconMD, IconLG float32 (IconXS..LG 是图标边长；Hairline 是分隔线在缩放后的取值。); Hairline float32		
 T	theme	MotionKind	uint8		
 T	theme	MotionTokens	State, Reveal, Shift, Roll, Page, Popup, Dialog, Drawer, Resize time.Duration; Ease ui.Easing (Ease 是没有别的曲线时的默认：减速停入新状态。); EaseTravel ui.Easing (EaseTravel 是「在两处静止之间移动」的曲线：指示条、对话框、高亮。); EaseResize ui.Easing (EaseResize 是尺寸变化的曲线。); EaseDrawer ui.Easing (EaseDrawer 是抽屉族的曲线。); EaseExit ui.Easing (EaseExit 是离开动画的曲线（先慢后快，更快消失）。)		
-T	theme	Options	Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。)		
+T	theme	Options	Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *s.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); Family *AccentFamily (Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。false 不是「别动」而是退回)		
 T	theme	Platform	string		
-T	theme	Profile	Name string; Accent s.Color; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material		
+T	theme	Profile	Name string; Accent s.Color (Accent 是该档的展示色（选档面板上的那颗色块），以浅色那一档为准；); Family string; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material		
 T	theme	Radii	XS, SM, MD, LG, XL, XXL, Full float32		
 T	theme	RadiusKind	uint8		
 T	theme	ResolvedStyle	Size, Line float32; Weight int; Tracking float32; Font string		
@@ -4430,6 +4441,7 @@ T	theme	Shadow	X, Y, Blur, Spread float32; Color style.Color; Inset bool
 T	theme	ShadowToken	X float32; Y float32; Blur float32; Spread float32; Color string; Inset bool		
 T	theme	Shadows	Light, Dark []Shadow		
 T	theme	Shape	uint8		
+T	theme	Shares	Light, Dark float32		
 T	theme	Size	uint8		
 T	theme	Status	uint8		
 T	theme	TextStyle	Size, Line float32; Weight int; Tracking float32; Mono bool; Heading bool		
