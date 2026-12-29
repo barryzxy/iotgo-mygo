@@ -116,40 +116,45 @@ func AutoLayout(dir LayoutDir, boxes []LayoutBox, edges [][2]string, rankGap, no
 	}
 
 	// 沿所选轴放置秩，横向居中各秩。
+	//
+	// spanOf 返回一个框在交叉轴（秩内堆叠的那根）与推进轴（秩与秩之间的那根）上的
+	// 尺度：LayoutLR 沿 X 推进，所以交叉轴是 Y、取高度；LayoutTB 反之。两根轴一度写反，
+	// 窄高的框在同一个秩里叠成一块，而秩只按高度推进；两处各自判一次 dir 正是它漂移的
+	// 原因，所以只留这一个来源。
+	spanOf := func(b LayoutBox) (span, depth float64) {
+		if dir == LayoutTB {
+			return b.W, b.H
+		}
+		return b.H, b.W
+	}
 	along := 60.0
 	for r := 0; r <= maxRank; r++ {
 		layer := layers[r]
 		if len(layer) == 0 {
 			continue
 		}
-		var crossMax, crossTotal float64
+		var depthMax, spanTotal float64
 		for i, b := range layer {
-			cross, thick := b.W, b.H
-			if dir == LayoutTB {
-				cross, thick = b.H, b.W
+			span, depth := spanOf(b)
+			if depth > depthMax {
+				depthMax = depth
 			}
-			if thick > crossMax {
-				crossMax = thick
-			}
-			crossTotal += cross
+			spanTotal += span
 			if i > 0 {
-				crossTotal += nodeGap
+				spanTotal += nodeGap
 			}
 		}
-		cur := -crossTotal * 0.5
+		cur := -spanTotal * 0.5
 		for _, b := range layer {
-			cross := b.W
-			if dir == LayoutTB {
-				cross = b.H
-			}
+			span, _ := spanOf(b)
 			if dir == LayoutLR {
 				pos[b.ID] = Pt{X: along, Y: cur}
 			} else {
 				pos[b.ID] = Pt{X: cur, Y: along}
 			}
-			cur += cross + nodeGap
+			cur += span + nodeGap
 		}
-		along += crossMax + rankGap
+		along += depthMax + rankGap
 	}
 	return pos
 }

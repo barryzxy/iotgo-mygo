@@ -28,6 +28,35 @@ func TestAutoLayoutPlacesFanoutVertically(t *testing.T) {
 	}
 }
 
+// TestAutoLayoutKeepsBoxesApart 验调用方喂的那两个间距真为框留出了地方：同一个秩沿
+// 交叉轴让开各自的尺度，秩与秩沿推进轴让开最宽的那一个。上面几条只断言先后与
+// 「不同槽」，抽不出轴取反的错：修之前 LR 拿宽度沿 Y 堆 60x200 的框（只隔开 84，
+// 三块叠成一块），TB 拿高度沿 Y 推进秩（只走 100，上下秩互叠）。
+func TestAutoLayoutKeepsBoxesApart(t *testing.T) {
+	boxes := []LayoutBox{
+		{ID: "r", W: 60, H: 200},
+		{ID: "x", W: 60, H: 200},
+		{ID: "y", W: 60, H: 200},
+		{ID: "z", W: 60, H: 200},
+	}
+	edges := [][2]string{{"r", "x"}, {"r", "y"}, {"y", "z"}}
+	for _, tc := range []struct {
+		dir  LayoutDir
+		what string
+	}{{LayoutLR, "left to right"}, {LayoutTB, "top to bottom"}} {
+		pos := AutoLayout(tc.dir, boxes, edges, 40, 24)
+		for i := range boxes {
+			for j := i + 1; j < len(boxes); j++ {
+				a, b := boxes[i], boxes[j]
+				pa, pb := pos[a.ID], pos[b.ID]
+				if pa.X < pb.X+a.W && pb.X < pa.X+a.W && pa.Y < pb.Y+a.H && pb.Y < pa.Y+a.H {
+					t.Errorf("%s: %v at %v overlaps %v at %v", tc.what, a.ID, pa, b.ID, pb)
+				}
+			}
+		}
+	}
+}
+
 // TestAutoLayoutSurvivesCycle 验成环时仍放置每个节点。
 func TestAutoLayoutSurvivesCycle(t *testing.T) {
 	boxes := []LayoutBox{{ID: "a", W: 60, H: 30}, {ID: "b", W: 60, H: 30}}
