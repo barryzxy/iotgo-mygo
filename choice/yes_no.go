@@ -3,6 +3,7 @@ package choice
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -34,7 +35,7 @@ func YesNo(label string, value *int, o YesNoOptions) ui.Element {
 			if v == 0 {
 				name, tint = o.No, s.Palette.Danger
 			}
-			b := ui.RadioBase(sel, v).Label(name).Style(s.Padding(t.Space(1.5), t.Space(5)), s.Radius(t.Radius-t.Space(0.5))).Key(v)
+			b := ui.RadioBase(sel, v).Label(name).Style(s.Padding(t.Space(1.5), t.Space(5)), s.Radius(theme.Inner(t.Radius, t.Space(0.5)))).Key(v)
 			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 				if sel.Get() == v {
 					return tint.Alpha(0.16)

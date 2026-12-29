@@ -164,6 +164,36 @@ func TestRadiusScaleIsOffset(t *testing.T) {
 	tt.Frame()
 }
 
+// 同心圆角：内层要比外层小掉一个内衬；内衬大过外角时收成方角，不能交负数
+// （负圆角画出来是一段翻面的弧）。回归现场：这一件事在库里曾有九种写法——
+// t.Radius-2、max(2, t.Radius-2)、t.Radius-t.Space(0.5)——同一个容器三种圆角。
+func TestInnerIsConcentric(t *testing.T) {
+	for _, outer := range []float32{0, 2, 6, 14} {
+		for _, pad := range []float32{0, 1, 20} {
+			got := Inner(outer, pad)
+			if got < 0 || got > outer {
+				t.Fatalf("Inner(%g, %g) = %g，越出了 [0, %g]", outer, pad, got, outer)
+			}
+			if pad <= outer && got != outer-pad {
+				t.Fatalf("Inner(%g, %g) = %g，同心差一个内衬应为 %g", outer, pad, got, outer-pad)
+			}
+		}
+	}
+	defer Use(Default())
+	tt := ui.NewTesterWith(func() {
+		base := Radius(RadiusMd)
+		// 基准与 Radius(RadiusMd) 同源：写成定数或换了档，换主题时内外层就解开了。
+		if got, want := InnerRadius(2), Inner(base, 2); got != want {
+			t.Errorf("InnerRadius 没跟着主题基准走：基准 %g 得到 %g，要为 %g", base, got, want)
+		}
+		if base > 2 && InnerRadius(2) >= base {
+			t.Errorf("内层圆角 %g 不比外层 %g 小，两圈弧线不同心", InnerRadius(2), base)
+		}
+		ui.Box()
+	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+	tt.Frame()
+}
+
 // 重复 Apply 不能让派生值叠加： Selection、Focus 这类从强调色推出的
 // 颜色必须帧帧相同，否则半透明层越装越深。主题内容由 For 决定，
 // MyGo 自己会每帧重装基主题，所以不比指针。

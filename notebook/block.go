@@ -90,7 +90,7 @@ func (nw *Window) blockMenu(st *editor.State, blocks []notes.Block) {
 	// 只有把 open 读进背景，那颗手柄才会跟着菜单一起亮、一起灭。
 	trigger := m.Trigger.Key("note-block-menu").Style(
 		style.Padding(theme.InsetChip.Pad()),
-		style.Radius(t.Radius-1),
+		style.Radius(theme.Inner(t.Radius, 1)),
 		style.Align(style.Center),
 		style.Cursor(style.CursorPointer),
 		style.Background(func() style.Color {
@@ -125,7 +125,7 @@ func (nw *Window) blockItems(m *ui.MenuParts, panel ui.Element, st *editor.State
 	// 图标与文字必须包在 Children 里：直接画就挂到了 panel 上，那一行本身是个空壳接不到
 	// 点击（实测：点在文字上菜单连关都不关，点在行自己的内边距上才关掉而什么也不做）。
 	row := func(el ui.Element, label, iconName string) ui.Element {
-		el.Style(style.Gap(8), style.Direction(style.Horizontal), style.Align(style.Center), style.Padding(theme.InsetBar.Pad()), style.Radius(t.Radius-2))
+		el.Style(style.Gap(8), style.Direction(style.Horizontal), style.Align(style.Center), style.Padding(theme.InsetBar.Pad()), style.Radius(theme.Inner(t.Radius, 2)))
 		el.Children(func() {
 			icon.View(icon.Must(iconName)).Style(style.Shrink(0), style.TextColor(p.muted), style.Height(12), style.Width(12))
 			typography.Text(a.tr(label), typography.TextOptions{Size: t.FontSize}).Style(style.Grow(1), style.MinWidth(0), style.SingleLine(true))
@@ -199,7 +199,7 @@ func (nw *Window) blockTurnInto(m *ui.MenuParts, st *editor.State, b notes.Block
 	t := nw.themeFn()
 	pick := func(kind notes.BlockKind, level int, label, iconName string) {
 		el := m.Item()
-		el.Style(style.Gap(8), style.Direction(style.Horizontal), style.Align(style.Center), style.Padding(theme.InsetBar.Pad()), style.Radius(t.Radius-2))
+		el.Style(style.Gap(8), style.Direction(style.Horizontal), style.Align(style.Center), style.Padding(theme.InsetBar.Pad()), style.Radius(theme.Inner(t.Radius, 2)))
 		el.Children(func() {
 			icon.View(icon.Must(iconName)).Style(style.Shrink(0), style.TextColor(p.muted), style.Height(12), style.Width(12))
 			typography.Text(label, typography.TextOptions{Size: t.FontSize}).Style(style.Grow(1), style.MinWidth(0), style.SingleLine(true))

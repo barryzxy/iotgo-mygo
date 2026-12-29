@@ -54,7 +54,7 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 		}
 	}
 	button := func(name, glyph string, off func() bool, fn func()) ui.Element {
-		b := ui.ButtonBase().Label(fmt.Sprintf(name, label)).Disabled(off).Style(s.Width(t.Space(7)), s.Height(t.Space(7)), s.Radius(t.Radius-t.Space(0.5)))
+		b := ui.ButtonBase().Label(fmt.Sprintf(name, label)).Disabled(off).Style(s.Width(t.Space(7)), s.Height(t.Space(7)), s.Radius(theme.Inner(t.Radius, t.Space(0.5))))
 		bHot := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 			if bHot.Get() {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -54,7 +55,7 @@ func Combobox(label string, selected *string, options []string) ui.Element {
 			}, func(option string) string { return option }, func(option string) {
 				item := combo.Item(option)
 				item.Style(s.Padding(t.Space(2), t.Space(3)))
-				item.Style(s.Radius(t.Radius - t.Space(0.5)))
+				item.Style(s.Radius(theme.Inner(t.Radius, t.Space(0.5))))
 				// 高亮的那一条就是 Checked，所以由 Checked 样式把它涂出来；
 				// 在这儿读 Highlighted 会把第一行的样子冻住。
 				item.Style(s.Checked(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)))

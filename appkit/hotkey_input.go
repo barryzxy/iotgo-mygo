@@ -209,7 +209,7 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 // 点完发一声。两处一模一样，收在这里免得改一处忘一处。
 func iconButton(name, key string, glyph *ui.SVG, radius float32, run func(), cue sound.Cue) {
 	btn := kit.Press(ui.ButtonBase().Key(key).Label(name).Tooltip(name).
-		Style(s.Padding(2, 6), s.Radius(max(2, radius-2)), s.FontSize(12),
+		Style(s.Padding(2, 6), s.Radius(theme.Inner(radius, 2)), s.FontSize(12),
 			s.TextColor(s.Palette.TextMuted), s.Cursor(s.CursorPointer),
 			// 悬停底色交给引擎解析，不再自己读一次 Hovered() 再补一笔。
 			s.Hover(s.Background(s.Palette.Text.Alpha(0.07)))))

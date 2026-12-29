@@ -174,6 +174,15 @@ func RadiiOf() Radii {
 // hugeRadius 配合裁剪得到胶囊与圆形；不用 inf，避免参与布局算术。
 const hugeRadius = 1e4
 
+// Inner 返回同心圆角：外角 outer、内衬 pad 的容器里，贴边那一层该用
+// outer-pad。子件与父件用同一个圆角是个常见毛刺：两圈弧线不同心，
+// 角落上会露出一小块直角。不小于 0：内衬比外角还大的容器里宁可方角。
+func Inner(outer, pad float32) float32 { return max(outer-pad, 0) }
+
+// InnerRadius 按当前主题的圆角基准与内衬算同心圆角，省得调用点再去
+// Untrack 一次主题。基准与 Radius(RadiusMd) 同源。
+func InnerRadius(pad float32) float32 { return Inner(Radius(RadiusMd), pad) }
+
 // ResolvedStyle 是缩放好、可直接贴到元素上的排版样式。
 type ResolvedStyle struct {
 	Size, Line float32 // DIP：字号与行高

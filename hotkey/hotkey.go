@@ -2,7 +2,7 @@
 //
 // "mod+shift+k" 这类字符串是唯一的存储格式：mod 在 Apple 平台映射 ⌘(ui.Super)，
 // 其余平台映射 Ctrl。appkit 的 Hotkey 系列与 button 的 ShortcutButton 都委托到本包，
-// 避免解析规则各写一份。tier 1：只依赖 ui 与标准库，不 import 任何更高层。
+// 避免解析规则各写一份。tier 1：除 theme 的圆角 token 外只依赖 ui 与标准库，不 import 任何更高层。
 package hotkey
 
 import (
@@ -11,6 +11,7 @@ import (
 	"sync"
 	"unicode"
 
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -103,7 +104,7 @@ func capOf(t *ui.Theme, p Options) ui.Element {
 		ink = t.TextMuted
 	}
 	e := ui.Row().
-		Style(style.Align(style.Center), style.Justify(style.Center), style.Height(fontSize*1.8), style.MinWidth(fontSize*1.6), style.Padding(0, 6, 0, 6), style.Radius(max(2, t.Radius-2)), style.FontSize(fontSize), style.LineHeight(1.1), style.TextColor(ink), style.NoShrink(true))
+		Style(style.Align(style.Center), style.Justify(style.Center), style.Height(fontSize*1.8), style.MinWidth(fontSize*1.6), style.Padding(0, 6, 0, 6), style.Radius(theme.Inner(t.Radius, 2)), style.FontSize(fontSize), style.LineHeight(1.1), style.TextColor(ink), style.NoShrink(true))
 	switch p.Variant {
 	case Outlined:
 		// 边框跟着墨色走：控件把 Color 设成自己的前景色时（如实心按钮上的白），
