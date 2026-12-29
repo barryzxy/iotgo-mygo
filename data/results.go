@@ -53,7 +53,7 @@ func Results(label, query string, results []Result, chosen *int, o ResultsOption
 
 			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 				if sel.Get() == i {
-					return s.Palette.Accent.Alpha(0.1)
+					return theme.AccentSoft()
 				}
 				return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
 			}, ui.Snappy).Get))

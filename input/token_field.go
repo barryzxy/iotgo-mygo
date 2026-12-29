@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -62,7 +63,7 @@ func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 			ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Children(func() {
 				for i, tag := range *tags {
 					chip := ui.Row().Key(i)
-					chip.Style(s.Gap(t.Space(1)), s.Padding(t.Space(1), t.Space(2)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))
+					chip.Style(s.Gap(t.Space(1)), s.Padding(t.Space(1), t.Space(2)), s.Radius(999), s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))
 					kit.Arrive(chip, s.Transform{Scale: 0.7}, 0).Children(func() { ui.Text(tag) })
 				}
 			})

@@ -36,7 +36,7 @@ func RailItemTip(key, label, tip, iconName string, selected bool) ui.Element {
 	// 普通 Background（Selected 态下普通底色赢不过 Checked）。
 	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(railItemSize), s.Height(railItemSize)).
 		Style(s.Radius(t.Radius), s.Justify(s.Center), s.Background(s.Transparent), s.TextColor(s.Palette.Text),
-			s.Checked(s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))).
+			s.Checked(s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))).
 		Selected(selected)
 	if tip == "" {
 		tip = label
@@ -118,7 +118,7 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 			// 无滑动胶囊：底色走颜色动画，同理不经 AnimateColorTo（见上）。
 			bg := s.Palette.SurfaceHover.Alpha(0)
 			if selected {
-				bg = s.Palette.Accent.Alpha(0.12)
+				bg = theme.AccentSoft()
 			}
 			b.Style(s.Background(ui.NewAnimatedColor(bg, ui.Snappy).Get))
 			face()
@@ -127,7 +127,7 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 		// 有滑动胶囊：Grid 叠两层，选中底色是独立 Box，靠 Transition 滑位置。
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 			if selected {
-				ui.Box().Key("mark").Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.ColumnStart(1), s.RowStart(1), navGlide(groupID))
+				ui.Box().Key("mark").Style(s.Radius(t.Radius), s.Background(theme.AccentSoft()), s.ColumnStart(1), s.RowStart(1), navGlide(groupID))
 			}
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Children(face).Key("face")
 		})
@@ -160,7 +160,7 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 		note = ""
 	}
 	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(s.Fill), s.MinWidth(0), s.Justify(s.Start), s.Padding(t.Space(1.75), t.Space(2), t.Space(1.75), navChildIndent(t)), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Transparent), s.TextColor(s.Palette.Text),
-		s.Checked(s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))).Selected(selected)
+		s.Checked(s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))).Selected(selected)
 	b.Children(func() {
 		text := ui.Text(label).Style(s.SingleLine(true))
 		if note != "" {

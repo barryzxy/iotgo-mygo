@@ -46,7 +46,7 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 				bHot := wireHover(b)
 				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get)).Children(func() {
 					ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-						ui.Box().Style(style.Width(t.Space(12)), style.Height(t.Space(12))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(style.Palette.Accent.Alpha(0.12))).Children(func() {
+						ui.Box().Style(style.Width(t.Space(12)), style.Height(t.Space(12))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(theme.AccentSoft())).Children(func() {
 							ui.Icon(icon.Must(s.Icon)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.Accent))
 						})
 						ui.Text(s.Label).Style(style.FontSize(t.Rem(0.8)), style.SingleLine(true))

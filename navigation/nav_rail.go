@@ -37,7 +37,7 @@ func NavRail(label string, list []NavItem, active *int) ui.Element {
 				b.Children(func() {
 					ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 						stack(selected, func() ui.Element {
-							return ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.16))).Style(glide(id))
+							return ui.Box().Style(s.Radius(999), s.Background(theme.AccentSoft())).Style(glide(id))
 						}, func() ui.Element {
 							return ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 								ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

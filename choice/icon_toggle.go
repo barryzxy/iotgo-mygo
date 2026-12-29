@@ -20,7 +20,7 @@ func iconToggle(component, label, off, on string, value *bool, lift float32) ui.
 	b := ui.ToggleBase(state).Label(label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Radius(t.Radius))
 	b.Style(s.Dynamic(func() s.Attr {
 		if state.Get() {
-			return s.Of(s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))
+			return s.Of(s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))
 		}
 		return s.Of(s.TextColor(s.Palette.TextMuted), s.Hover(s.Background(s.Palette.SurfaceHover), s.TextColor(s.Palette.Text)))
 	}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))

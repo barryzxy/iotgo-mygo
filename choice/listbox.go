@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -35,7 +36,7 @@ func Listbox(label string, options []string, selected *string) ui.Element {
 					ui.Show(func() bool { return sel.Get() == opt }, func() {
 						ui.Box().Key("highlight").Style(
 							s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Radius(t.Radius),
-							s.Background(s.Palette.Accent.Alpha(0.12)),
+							s.Background(theme.AccentSoft()),
 							ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Match: thumbMatch{id}}),
 						)
 					})

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -31,7 +32,7 @@ func SizeChoice(label string, sizes, unavailable []string, selected *string) ui.
 			b := ui.RadioBase(sel, size).Label(size).Disabled(out).Style(style.MinWidth(t.Space(11)), style.Height(t.Space(9)), style.Padding(0, t.Space(2)), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)).Key(size)
 			b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
 				if sel.Get() == size {
-					return style.Palette.Accent.Alpha(0.1)
+					return theme.AccentSoft()
 				}
 				return style.Palette.Background
 			}, quick).Get), style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color {

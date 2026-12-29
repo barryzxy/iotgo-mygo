@@ -3,6 +3,7 @@ package button
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -47,7 +48,7 @@ func ButtonGroup(items []string, selected *int, o ButtonGroupOptions) ui.Element
 			b.Style(s.Dynamic(func() s.Attr {
 				if idx == *selected {
 					return s.Of(
-						s.Background(s.Palette.Accent.Alpha(0.14)),
+						s.Background(theme.AccentSoft()),
 						s.TextColor(s.Palette.Accent),
 					)
 				}

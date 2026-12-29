@@ -37,7 +37,7 @@ func Achievement(name, iconName string, unlocked func() bool) ui.Element {
 	})
 	root.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 		if unlocked() {
-			return s.Palette.Accent.Alpha(0.14)
+			return theme.AccentSoft()
 		}
 		return s.Palette.Surface
 	}, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color {

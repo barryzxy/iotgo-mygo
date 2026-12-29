@@ -25,7 +25,7 @@ func ChipChoice(label string, options []string, selected *string) ui.Element {
 			chip := ui.RadioBase(sel, opt).Label(opt).Style(s.Padding(theme.InsetChip.Pad()), s.Radius(999)).Key(opt)
 			chip.Style(s.Dynamic(func() s.Attr {
 				if sel.Get() == opt {
-					return s.Of(s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Accent))
+					return s.Of(s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))
 				}
 				return s.Of(s.Background(s.Palette.Surface), s.TextColor(s.Palette.Text), s.Hover(s.Background(s.Palette.SurfaceHover)))
 			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))

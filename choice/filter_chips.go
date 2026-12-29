@@ -36,7 +36,7 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 				chip.Style(s.Dynamic(func() s.Attr {
 					if state.Get() {
 						return s.Of(
-							s.Background(s.Palette.Accent.Alpha(0.14)),
+							s.Background(theme.AccentSoft()),
 							s.TextColor(s.Palette.Accent),
 							s.BorderWidth(1), s.BorderColor(s.Palette.Accent.Alpha(0.4)),
 						)

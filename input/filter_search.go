@@ -45,7 +45,7 @@ func FilterSearch(query *string, filters []string, selected *[]string, o FilterS
 					Border), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true})).Checked(func() bool { return on(filter) })
 				chip.Style(style.Background(ui.AnimateColorTo(func() style.Color {
 					if on(filter) {
-						return style.Palette.Accent.Alpha(0.14)
+						return theme.AccentSoft()
 					}
 					return style.Palette.Surface
 				}, ui.Snappy).Get)).Style(style.TextColor(func() style.Color {

@@ -42,6 +42,11 @@ type Options struct {
 	Base *ui.Theme
 	// Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。
 	Accent *s.Color
+	// Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：
+	// 同一个蓝在浅色页面上要 #0562ef、在近黑的底上要 #6ba3ff，否则深色主题里
+	// 强调色会沉进背景。与 Accent 同时给出时 Family 优先——选族就是明确要那份
+	// 明暗标定，再拿 Accent 盖回去等于把刚挑对的那一支丢掉。
+	Family *AccentFamily
 	// FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。
 	// 想跟随系统就留 0（默认）。
 	FontSize float32
@@ -69,7 +74,13 @@ func For(o Options) *ui.Theme {
 		base = base.WithPreferences(ui.Untrack(c.Preferences))
 	}
 	t := *base
-	if o.Accent != nil && o.Accent.A != 0 {
+	if o.Family != nil {
+		// 明暗要读到基色主题的那一档为止：Preferences 已经并进来，宿主强制的
+		// 明暗也在这里，不能改去看全局 IsDark，否则强制浅色会被深色那一支顶替。
+		if accent := o.Family.Color(t.Dark); accent.A != 0 {
+			t = *WithAccent(&t, accent)
+		}
+	} else if o.Accent != nil && o.Accent.A != 0 {
 		t = *WithAccent(&t, *o.Accent)
 	}
 	if font := cmp.Or(o.Font, SansFont()); font != "" {

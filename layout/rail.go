@@ -37,7 +37,7 @@ func Rail(items []RailItem, active *int) ui.Element {
 			b.Style(
 				s.Background(func() s.Color {
 					if idx == sel.Get() {
-						return s.Palette.Accent.Alpha(0.12)
+						return theme.AccentSoft()
 					}
 					return s.Palette.Accent.Alpha(0)
 				}),

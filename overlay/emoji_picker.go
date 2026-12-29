@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -72,7 +73,7 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 								bHot := wireHover(b)
 								bg := func() style.Color {
 									if e.Char == shown {
-										return style.Palette.Accent.Alpha(0.16)
+										return theme.AccentSoft()
 									}
 									return style.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
 								}

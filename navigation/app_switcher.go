@@ -47,7 +47,7 @@ func AppSwitcher(label string, apps []NavItem, picked *int, open *bool) ui.Eleme
 					k := ui.AnimateTo(func() float32 { return unit(th.Get()) }, ui.Snappy)
 					tile.Style(s.Background(func() s.Color {
 						if i == sel.Get() {
-							return s.Palette.Accent.Alpha(0.12)
+							return theme.AccentSoft()
 						}
 						return s.Palette.SurfaceHover.Alpha(k.Get())
 					})).Children(func() {

@@ -61,7 +61,7 @@ func Cascade(label string, items []TreeItem, path *[]string) ui.Element {
 						row := ui.ButtonBase().Label(item.Label).Style(s.Justify(s.Start), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(item.Label)
 						row.Style(s.Dynamic(func() s.Attr {
 							if item.Label == chosen {
-								return s.Of(s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Accent))
+								return s.Of(s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))
 							}
 							return s.Of(s.Background(s.Color{}), s.TextColor(s.Palette.Text), s.Hover(s.Background(s.Palette.SurfaceHover)))
 						}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))

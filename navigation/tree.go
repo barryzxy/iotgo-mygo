@@ -74,7 +74,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 		bg := func() s.Color {
 			switch {
 			case path == b.chosen.Get():
-				return s.Palette.Accent.Alpha(0.12)
+				return theme.AccentSoft()
 			case hot.Get():
 				return s.Palette.SurfaceHover
 			default:

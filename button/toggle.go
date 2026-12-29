@@ -3,6 +3,7 @@ package button
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,7 +18,7 @@ func Toggle(label string, on *bool) ui.Element {
 	b.Style(s.Dynamic(func() s.Attr {
 		if state.Get() {
 			return s.Of(
-				s.Background(s.Palette.Accent.Alpha(0.16)),
+				s.Background(theme.AccentSoft()),
 				s.TextColor(s.Palette.Accent),
 			)
 		}

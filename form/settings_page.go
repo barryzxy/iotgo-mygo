@@ -233,7 +233,7 @@ func catButton(cat SettingsCategory, on bool, choose func()) {
 		hot := bHot.Get()
 		switch {
 		case on:
-			return s.Palette.Accent.Alpha(0.12)
+			return theme.AccentSoft()
 		case hot:
 			return s.Palette.SurfaceHover
 		}

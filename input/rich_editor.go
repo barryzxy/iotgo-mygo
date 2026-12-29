@@ -43,7 +43,7 @@ func RichEditor(doc *richtext.Document) ui.Element {
 					// 报成 never run again。留着只是个壳，改成直接上色。
 					wash := s.Palette.Background.Alpha(0)
 					if on {
-						wash = s.Palette.Accent.Alpha(0.14)
+						wash = theme.AccentSoft()
 					}
 					kit.Press(button).Style(s.Background(wash)).Children(func() {
 						ui.Icon(icon.Must(action.icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

@@ -49,7 +49,7 @@ func GridView(label string, tiles []Tile, chosen *int, o GridViewOptions) ui.Ele
 	root.Children(func() {
 		g := ui.GridView(index(len(tiles)), func(i int) int { return i }, func(i int, _ ui.ListRow) {
 			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1.5))).Children(func() {
-				badge := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)))
+				badge := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(theme.AccentSoft()))
 				// The badge swells as its tile is chosen: the size is an
 				// animated value the paint follows, since the tile is made once.
 				badge.Style(ui.LivePose(ui.AnimatedPose{Scale: ui.AnimateTo(func() float32 { return 1 + 0.12*unit(sel.Get() == i) }, ui.Bouncy)})).Children(func() {

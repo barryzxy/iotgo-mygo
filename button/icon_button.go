@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -47,7 +48,8 @@ func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
 			idle, ink = s.Palette.Surface.Alpha(0), s.Palette.TextMuted
 		}
 		if active {
-			idle, ink = s.Palette.Accent.Alpha(0.12), s.Palette.Accent
+			// 淡底走 theme.AccentSoft：写死一个份额，深色主题里的亮态会比浅色弱一截。
+			idle, ink = theme.AccentSoft(), s.Palette.Accent
 		}
 		out := s.Of(surface(idle, hover, press), s.TextColor(ink))
 		if !o.Flat {

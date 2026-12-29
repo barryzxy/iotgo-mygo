@@ -91,7 +91,7 @@ func hovered(lit func() bool) ui.Element {
 
 	tint := ui.AnimateColorTo(func() style.Color {
 		if lit != nil && lit() {
-			return style.Palette.Accent.Alpha(0.1)
+			return theme.AccentSoft()
 		}
 		return style.Palette.SurfaceHover.Alpha(unit(rHot.Get()))
 	}, ui.Snappy)

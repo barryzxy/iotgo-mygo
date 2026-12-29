@@ -61,7 +61,7 @@ func LikeButton(liked *bool, count *int, o LikeButtonOptions) ui.Element {
 		}), s.ScaleX(func() float32 { return burst.Get() }), s.ScaleY(func() float32 { return burst.Get() })).
 			ContentTransition(ui.ContentTransition{})
 		kit.Numeric(func() string { return strconv.Itoa(*count) }).Style(
-			s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)),
+			s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(theme.AccentSoft()),
 		)
 	})
 	return root

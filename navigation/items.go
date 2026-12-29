@@ -56,7 +56,7 @@ func navList(component string, root ui.Element, list []NavItem, active *int, nar
 			}
 			b.Children(func() {
 				stack(selected, func() ui.Element {
-					return ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Style(glide(id))
+					return ui.Box().Style(s.Radius(t.Radius), s.Background(theme.AccentSoft())).Style(glide(id))
 				}, func() ui.Element {
 					return ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center)).Children(func() {
 						ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

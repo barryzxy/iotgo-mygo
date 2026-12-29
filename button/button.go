@@ -119,7 +119,9 @@ func Button(label string, o ButtonOptions) ui.Element {
 		)
 	case ButtonSoft:
 		b.Style(s.TextColor(s.Palette.Accent)).Style(surface(
-			s.Palette.Accent.Alpha(0.12), s.Palette.Accent.Alpha(0.18), s.Palette.Accent.Alpha(0.24),
+			// 三档同系且各自分明暗：只把静止那一档换成成对 token，深色里
+			// 会剩下静止 .20 、悬停 .18 的倒挂。
+			theme.AccentSoft(), theme.AccentSoftHover(), theme.AccentSoftPress(),
 		))
 	case ButtonText:
 		b.Style(s.Background(s.Palette.Background.Alpha(0))).Style(ink(

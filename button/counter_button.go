@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -21,7 +22,7 @@ func CounterButton(label string, count *int) ui.Element {
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true))
-		kit.Numeric(func() string { return strconv.Itoa(value.Get()) }).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)))
+		kit.Numeric(func() string { return strconv.Itoa(value.Get()) }).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(theme.AccentSoft()))
 	})
 	root.OnClick(func() {
 		(*count)++

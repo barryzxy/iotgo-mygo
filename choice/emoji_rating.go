@@ -36,7 +36,7 @@ func EmojiRating(label string, value *int, o EmojiRatingOptions) ui.Element {
 			b := ui.RadioBase(sel, v).Label(o.Labels[i]).Style(s.Padding(t.Space(2)), s.Radius(999)).Tooltip(o.Labels[i]).Key(i)
 			b.Style(s.Dynamic(func() s.Attr {
 				if sel.Get() == v {
-					return s.Of(s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent))
+					return s.Of(s.Background(theme.AccentSoft()), s.TextColor(s.Palette.Accent))
 				}
 				return s.Of(s.TextColor(s.Palette.TextMuted), s.Hover(s.TextColor(s.Palette.Text)))
 			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
