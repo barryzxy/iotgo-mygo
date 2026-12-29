@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -35,7 +35,7 @@ func rail(s ui.Element, frac func() float32, vertical bool, extra func(knob ui.E
 		ui.Box().PassThrough(true).Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			tr := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(h/2), style.Background(style.Palette.Border))
 			fill := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(h/2), style.Background(style.Palette.Accent))
-			knob := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(min(kw, kh)/2), style.Background(style.Palette.AccentText), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 1.5, Blur: 7, Spread: 0, Color: kit.Shade(0.1)})).Style(style.Width(kw), style.Height(kh))
+			knob := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(min(kw, kh)/2), style.Background(style.Palette.AccentText), style.BorderWidth(1), style.BorderColor(style.Palette.Border), theme.Cast(theme.LayerTooltip)).Style(style.Width(kw), style.Height(kh))
 
 			if vertical {
 				x := (side - h) / 2

@@ -2,6 +2,7 @@ package flow
 
 import (
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -12,7 +13,7 @@ func panel(w float32) ui.Element {
 	t := ui.Untrack(c.Theme)
 	return ui.Box().Style(s.Width(w), s.Gap(t.Space(0.5)), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Radius(t.Radius), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 18, Spread: 0, Color: s.RGB(0, 0, 0).Alpha(0.20)}))
+		Border), s.Radius(t.Radius), theme.Cast(theme.LayerPanel))
 }
 
 // poke 通知宿主控件已编辑并再次构建编辑器。只闭包共享状态，不闭包画布元素句柄，

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -36,7 +37,7 @@ func MessageMenu(label string, chosen *int, o MessageMenuOptions, content func()
 		ui.Show(rootHot.Get, func() {
 			ui.Row().Key("menu").Style(s.Position(s.Absolute), s.Top(0), s.InsetEnd(0), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.
 				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-				Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).
+				Border), theme.Cast(theme.LayerPanel)).
 				Style(ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 140 * time.Millisecond}}), s.Enter(s.Y(4), s.Opacity(0)), s.Exit(s.Y(4), s.Opacity(0))).
 				FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).Children(func() {
 				for i, name := range names {

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/i18n"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -23,7 +24,7 @@ func DateBadge(day time.Time) ui.Element {
 	return root.Children(func() {
 		y, m, d := day.Date()
 		leaf := ui.Column().Key(y*10000+int(m)*100+d).Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}), s.Overflow(s.Clip)).Style(s.Origin(0.5, 0))
+			Border), theme.Cast(theme.LayerCard), s.Overflow(s.Clip)).Style(s.Origin(0.5, 0))
 		k := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 320 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		// 翻面从贴着顶边的 -90° 立起来，透视让它看起来像转轴而非压扁。
 		leaf.Style(s.RotateX(func() float32 { return -90 * (1 - k.Get()) }), s.Perspective(t.Space(100))).Children(func() {

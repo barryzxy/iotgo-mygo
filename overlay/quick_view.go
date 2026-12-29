@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -26,7 +27,7 @@ func QuickView(anchor ui.Element, title string, open *bool, o QuickViewOptions, 
 	root := ui.Box()
 	openSig := hostOpen(root, open)
 	ui.PopoverBase(anchor, openSig, func(panel ui.Element) {
-		panel.Style(s.Width(t.Space(90)), s.Padding(t.Space(4)), s.Radius(t.Radius*1.5), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.2)}), s.Origin(0.5, 0.5))
+		panel.Style(s.Width(t.Space(90)), s.Padding(t.Space(4)), s.Radius(t.Radius*1.5), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerOverlay), s.Origin(0.5, 0.5))
 		kit.Arrive(panel, s.Transform{Scale: 0.85}, 0)
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
 			heading(title, o.Close).OnClick(func() {

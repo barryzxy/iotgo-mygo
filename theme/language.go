@@ -268,20 +268,29 @@ func Default() Language {
 
 // DefaultElevation 返回内置投影。抬起来的面受光于上方：内缘在浅色下是一条
 // 偏暗的下缘、深色下是一条偏亮的上缘；内阴影出现在偏移的对面一侧。
+//
+// 每一层在明暗两档都得有外投影，只是墨色不同：同样的黑压在深色底上几乎看不
+// 出来，所以深色的份额是浅色的数倍（浮层 0.45 对 0.06）。Resting 与 Field 曾只
+// 给深色留一条内缘、不给抬升，于是组件宁可自己手写纯黑——那正是库里一百二十多
+// 处投影不分明暗的由来。层级从低到高：Field < Resting < Tooltip < Panel < Overlay。
 func DefaultElevation() Elevation {
 	lightEdge := Shadow{Y: -1, Color: style.RGBA(0, 0, 0, 0.05), Inset: true}
 	darkEdge := Shadow{Y: 1, Color: style.RGBA(255, 255, 255, 0.07), Inset: true}
 	drop := []Shadow{{Y: 1, Blur: 2, Color: style.RGBA(0, 0, 0, 0.06)}}
 	medium := []Shadow{{Y: 4, Blur: 6, Spread: -1, Color: style.RGBA(0, 0, 0, 0.06)}, {Y: 2, Blur: 4, Spread: -2, Color: style.RGBA(0, 0, 0, 0.06)}}
+	// tall 是给浅色下的 Panel 单补的一级。它与 Tooltip 曾共用 medium，于是五层
+	// 梯子在浅色里只有三级——「拖拽面板」与「气泡」看着离底一样远。深色那一级本来
+	// 就由更浓的墨分开（0.40 对 0.35），不必再动。
+	tall := []Shadow{{Y: 6, Blur: 10, Spread: -2, Color: style.RGBA(0, 0, 0, 0.06)}, {Y: 3, Blur: 5, Spread: -3, Color: style.RGBA(0, 0, 0, 0.06)}}
 	large := []Shadow{{Y: 10, Blur: 15, Spread: -3, Color: style.RGBA(0, 0, 0, 0.06)}, {Y: 4, Blur: 6, Spread: -4, Color: style.RGBA(0, 0, 0, 0.06)}}
 	return Elevation{
 		Resting: Shadows{
 			Light: append(slices.Clone(drop), lightEdge),
-			Dark:  []Shadow{darkEdge},
+			Dark:  []Shadow{darkEdge, {Y: 1, Blur: 3, Color: style.RGBA(0, 0, 0, 0.32)}},
 		},
 		Field: Shadows{
 			Light: append(slices.Clone(drop), Shadow{Y: -1, Color: style.RGBA(0, 0, 0, 0.07), Inset: true}),
-			Dark:  []Shadow{darkEdge},
+			Dark:  []Shadow{darkEdge, {Y: 1, Blur: 2, Color: style.RGBA(0, 0, 0, 0.28)}},
 		},
 		Overlay: Shadows{
 			Light: append(slices.Clone(large), lightEdge),
@@ -292,7 +301,7 @@ func DefaultElevation() Elevation {
 			Dark:  append([]Shadow{darkEdge, {Y: 3, Blur: 8, Color: style.RGBA(0, 0, 0, 0.35)}}, medium...),
 		},
 		Panel: Shadows{
-			Light: append(slices.Clone(medium), lightEdge),
+			Light: append(slices.Clone(tall), lightEdge),
 			Dark:  append([]Shadow{darkEdge, {Y: 6, Blur: 16, Color: style.RGBA(0, 0, 0, 0.4)}}, medium...),
 		},
 	}

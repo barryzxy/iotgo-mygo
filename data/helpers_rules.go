@@ -203,7 +203,7 @@ func menu(root, b ui.Element, component, label string, actions []Action, shown *
 		kit.Log(component, "toggled", "open", next)
 	})
 	ui.PopoverBase(b, shown, func(panel ui.Element) {
-		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)
+		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(theme.Cast(theme.LayerCard)).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)
 		kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 		ui.Column().Style(style.Width(style.Fill)).FocusGroup(ui.Vertical).Children(func() {
 			for i, a := range actions {

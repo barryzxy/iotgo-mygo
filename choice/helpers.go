@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -245,7 +246,7 @@ func track(on func() bool) ui.Element {
 		ui.Box().Style(
 			style.Position(style.Absolute), style.Top(in), style.Left(in),
 			style.Radius(h), style.Background(style.Palette.AccentText),
-			style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.25)}),
+			theme.Cast(theme.LayerCard),
 			style.Width(h-2*in), style.Height(h-2*in),
 			style.X(func() float32 { return x.Get() }),
 			ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}),

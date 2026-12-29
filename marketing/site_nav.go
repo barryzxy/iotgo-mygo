@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	mygotheme "github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -117,7 +118,9 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 				kit.Log("SiteNav", "menu", "open", next)
 			})
 			ui.PopoverBase(menu, menuOpen, func(panel ui.Element) {
-				panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.MinWidth(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(0.5))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0))
+				// 本包有个同名的 theme() 函数（helpers.go：取一次当帧主题），裸名导入
+				// 会把它顶掉，所以这里的库主题叫 mygotheme。
+				panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.MinWidth(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(0.5))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(mygotheme.Cast(mygotheme.LayerOverlay)).Style(style.Origin(1, 0))
 				kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 				ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(72)), style.Gap(t.Space(0.5))).Children(func() {
 					for i, l := range links {

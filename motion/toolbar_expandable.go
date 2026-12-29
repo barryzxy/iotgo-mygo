@@ -37,11 +37,8 @@ func ToolbarExpandable(items []ToolbarItem, activeIndex *int, o ToolbarExpandabl
 	isOpen := func(active int) bool { return active >= 0 && active < len(items) }
 
 	shell := ui.Column().Style(s.Width(o.Width), s.Radius(float32(t.Radius)), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
-	if t.Dark {
-		shell.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 10, Spread: -2, Color: s.RGB(0, 0, 0).Alpha(0.40)}))
-	} else {
-		shell.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 10, Spread: -2, Color: s.RGB(9, 9, 11).Alpha(0.07)}))
-	}
+	// 不再自己按明暗分两支：梯子里每一档的墨色本来就分着标。
+	shell.Style(theme.Cast(theme.LayerTooltip))
 
 	target := func() float32 {
 		if isOpen(sel.Get()) {

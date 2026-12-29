@@ -112,7 +112,7 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 						for ci, card := range ln.Cards {
 							ci, card := ci, card
 							b := ui.Box().Style(s.Width(s.Fill), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-								Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}), s.Cursor(s.CursorGrab)).Focusable().Label(card).
+								Border), theme.Cast(theme.LayerCard), s.Cursor(s.CursorGrab)).Focusable().Label(card).
 								Drag(kanbanDrag{id, card}).Key(card)
 							b.Style(slide(card))
 							if focus.Peek() == card {

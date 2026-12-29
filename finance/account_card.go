@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -27,7 +28,7 @@ func AccountCard(bank, last4 string, o AccountCardOptions) ui.Element {
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(s.Fill), s.MaxWidth(t.Space(90)), s.MinHeight(t.Space(50)), s.Justify(s.SpaceBetween), s.Gap(t.Space(3)), s.Padding(t.Space(5)), s.Radius(t.Radius), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
-		AccentText), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.12)})).
+		AccentText), theme.Cast(theme.LayerCard)).
 		Role(ui.RoleGroup).Label(bank)
 	kit.Arrive(root, s.Transform{Y: t.Space(3), Rotate: -2}, 0)
 	// 扫光是一个独立的值：1.0 里动画不再挂在元素上，绘制时读它这一帧走到哪。

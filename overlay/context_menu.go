@@ -3,6 +3,7 @@ package overlay
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -25,7 +26,7 @@ func ContextMenu(label string, target ui.Element, list []MenuItem, chosen *int, 
 	mark := hostInt(root, chosen)
 	m := ui.ContextMenuBase(target, openSig)
 	m.Popup(func(panel ui.Element) {
-		panel.Style(s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Label(label)
+		panel.Style(s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerOverlay)).Label(label)
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 		entries(list, mark.Get, func(i int) {
 			*chosen = i

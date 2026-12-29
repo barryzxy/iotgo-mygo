@@ -32,7 +32,7 @@ func FloatingPanel(title string, at *ui.Point, o FloatingPanelOptions, content f
 	root.Children(func() {
 		// Left/Top 钉在 0：位置只有一处来源——Draggable 把偏移当姿态画。再拿同一个
 		// 信号写一遍 Left，面板就走到两倍远，第二次按下的落点也就落到它外面去了。
-		panel := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(t.Space(60)), style.Padding(theme.InsetCard.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Role(ui.RoleGroup).Label(title)
+		panel := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(t.Space(60)), style.Padding(theme.InsetCard.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), theme.Cast(theme.LayerOverlay)).Role(ui.RoleGroup).Label(title)
 		// 装配那一轮 LayoutBounds 还是 0，量不到能拖到哪儿，所以界限先挂着无穷大的
 		// 盒子给 Draggable（它存的是指针），等绘制时量出买家与自己的盒子再把值写
 		// 进去。旧写法是「量到了才传 Bounds」，于是永远传不进去：面板能被拖出窗口，

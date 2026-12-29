@@ -33,7 +33,7 @@ func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Elemen
 	root.Children(func() {
 		ui.Show(func() bool { return st.Y() > o.After }, func() {
 			up = kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(10)), s.Height(t.Space(10)), s.Align(s.Center), s.Justify(s.Center), s.Radius(999),
-				s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)}),
+				s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerTooltip),
 				s.Enter(s.Opacity(0), s.Y(t.Space(4))), s.Exit(s.Opacity(0), s.Y(t.Space(4))),
 				ui.Animate(&ui.Transition{Position: true, Colors: true, Animation: ui.Snappy}))).Key("up")
 			up.Children(func() {

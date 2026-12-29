@@ -35,7 +35,7 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 	openSig := hostOpen(root, open)
 	textSig := ptrString(text)
 	root.Children(func() {
-		b := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.2)}))).Expanded(openSig)
+		b := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), theme.Cast(theme.LayerPanel))).Expanded(openSig)
 		bHot := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentText, 0.12*unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).
 			Children(func() {
@@ -51,7 +51,7 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 			root.SetChanged()
 		})
 		ui.PopoverBase(b, openSig, func(panel ui.Element) {
-			panel.Style(s.Margin(0, 0, t.Space(2), 0)).Style(s.Width(t.Space(80))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Gap(t.Space(3))).Style(s.Radius(t.Radius*1.5)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)})).Style(s.Origin(1, 1))
+			panel.Style(s.Margin(0, 0, t.Space(2), 0)).Style(s.Width(t.Space(80))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Gap(t.Space(3))).Style(s.Radius(t.Radius*1.5)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerOverlay)).Style(s.Origin(1, 1))
 			kit.Arrive(panel, s.Transform{Scale: 0.92}, 0)
 			ui.Text(o.Title).Style(s.FontWeight(s.Bold))
 			area := ui.TextAreaBase(textSig).Placeholder(o.Placeholder).Lines(3, 8).Label(o.Title).Style(s.Width(s.Fill)).AutoFocus()

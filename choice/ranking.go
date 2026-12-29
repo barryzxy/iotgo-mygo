@@ -62,7 +62,7 @@ func Ranking(label string, items *[]string) ui.Element {
 				return s.Of(
 					s.Background(s.Palette.Background),
 					s.BorderWidth(1), s.BorderColor(edge),
-					s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}),
+					theme.Cast(theme.LayerCard),
 					s.Opacity(opacity),
 				)
 			}), ui.Animate(&ui.Transition{Colors: true, Opacity: true, Animation: quick}))

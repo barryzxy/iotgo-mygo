@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -60,7 +61,7 @@ func AccountMenu(name, email string, items []MenuItem, chosen *string, o Account
 			}
 		})
 		ui.PopoverBase(trigger, open, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(64))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(1, 0))
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(64))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerOverlay)).Style(s.Origin(1, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2))).Children(func() {
 				display.Avatar(name, nil).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))

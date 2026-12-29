@@ -29,7 +29,7 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 	def(&o.Send, "Send")
 	def(&o.Hint, "Enter to send · Shift+Enter for a new line")
 	t := ui.Untrack(c.Theme)
-	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.Background), theme.Cast(theme.LayerCard))
 	root.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(root.FocusWithin())) }, ui.Snappy).Get))
 	pending := ui.NewSignal[string]("")
 	draftSig := ui.NewSignal(*draft)

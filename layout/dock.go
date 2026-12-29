@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -48,7 +47,7 @@ func Dock(side DockSide, open func() bool, content func()) ui.Element {
 	}
 	panel := func() ui.Element {
 		p := ui.Column().Key("panel").Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
-			s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.1)}), dockMotion(enterX, enterY))
+			theme.Cast(theme.LayerPanel), dockMotion(enterX, enterY))
 		p.Children(content)
 		return p
 	}

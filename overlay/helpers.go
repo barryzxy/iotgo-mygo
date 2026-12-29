@@ -141,7 +141,7 @@ func dialog(root ui.Element, open *ui.Signal[bool], width float32, o dialogOpts,
 		} else {
 			panel.Style(s.MaxWidth(width))
 		}
-		panel.Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
+		panel.Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(theme.Cast(theme.LayerOverlay))
 		if o.Label != "" {
 			panel.Label(o.Label)
 		}
@@ -210,7 +210,7 @@ func side(root ui.Element, open *bool, label string, place func(back ui.Element)
 			back.OnShortcut(0, ui.KeyEscape, dismiss)
 			kit.Arrive(back.Style(s.Background(kit.Shade(0.3))), s.Transform{}, 0)
 			back.Children(func() {
-				panel := place(back).Style(s.Background(s.Palette.Background)).Role(ui.RoleDialog).Label(label).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
+				panel := place(back).Style(s.Background(s.Palette.Background)).Role(ui.RoleDialog).Label(label).Style(theme.Cast(theme.LayerOverlay))
 				panel.OnPressOutside(dismiss)
 				kit.Arrive(panel, from, 0).Children(body)
 			})
@@ -279,7 +279,7 @@ func entries(items []MenuItem, on func() int, pick func(i int)) {
 				case it.Disabled:
 					return s.Palette.Surface
 				case i == on():
-					return s.Palette.Accent.Alpha(0.12)
+					return theme.AccentSoft()
 				default:
 					return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
 				}

@@ -47,7 +47,7 @@ func BulkBar(count *int, actions []Action, chosen *int, o BulkBarOptions) ui.Ele
 	root := ui.Box().Style(s.Width(s.Fill))
 	root.Children(func() {
 		ui.Show(func() bool { return n.Get() > 0 }, func() {
-			bar := ui.Row().Key("bar").Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius*1.5), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.2)})).
+			bar := ui.Row().Key("bar").Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius*1.5), s.Background(fill), s.TextColor(ink), theme.Cast(theme.LayerCard)).
 				// count 归零时栏退出；入场由下方 Arrive 负责。
 				Style(s.Exit(s.Y(t.Space(6))), ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}))
 			kit.Arrive(bar, s.Transform{Y: t.Space(6)}, 0).Children(func() {

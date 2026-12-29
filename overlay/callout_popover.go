@@ -26,7 +26,7 @@ func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, te
 	ui.PopoverBase(anchor, openSig, func(panel ui.Element) {
 		panel.Style(s.Margin(t.Space(2), 0, 0, 0)).Style(s.Origin(0.5, 0))
 		kit.Arrive(panel, s.Transform{Scale: 0.92}, 0)
-		ui.Row().Style(s.Width(t.Space(76)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(title).Children(func() {
+		ui.Row().Style(s.Width(t.Space(76)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerOverlay), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(title).Children(func() {
 			edge := ui.Box().Style(s.Width(t.Space(1)), s.Height(s.Fill), s.Background(ink))
 			kit.Arrive(edge, s.Transform{}, 120*time.Millisecond)
 			ui.Column().Style(s.Grow(1), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(1.5))).Children(func() {

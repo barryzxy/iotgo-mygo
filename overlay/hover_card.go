@@ -68,7 +68,7 @@ func HoverCard(label string, anchor ui.Element, content func()) ui.Element {
 				// 布出来的，没有「上一帧的父元素」可依，s.Enter 不会播。淡入自己做：
 				// 一个 0→1 的值同时管透明度和抬起，它自己会排帧。
 				rise := ui.NewAnimated(0, ui.Animation{Duration: 160 * time.Millisecond, Ease: ui.EaseOut})
-				card := ui.Column().Style(s.Width(t.Space(72)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Y(func() float32 { return (1 - rise.Get()) * -t.Space(1) }), s.Opacity(func() float32 { return rise.Get() })).Label(label)
+				card := ui.Column().Style(s.Width(t.Space(72)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerOverlay), s.Y(func() float32 { return (1 - rise.Get()) * -t.Space(1) }), s.Opacity(func() float32 { return rise.Get() })).Label(label)
 				card.Children(content)
 				rise.Set(1)
 				card.OnHover(func(in bool) {

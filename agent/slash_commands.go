@@ -46,7 +46,7 @@ func SlashCommands(label string, commands []Command, query *string, chosen *stri
 	ui.Watch(chosenSig.Get, func(_, _ string) { bumpList(gen) })
 	onFrame(func() string { return *query }, func(_, _ string) { bumpList(gen) })
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
+		Border), theme.Cast(theme.LayerPanel)).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		ui.DynamicOn(gen.Get, func(int) {

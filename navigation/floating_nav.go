@@ -32,7 +32,7 @@ func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, 
 	sel := ptrInt(active)
 	root.Children(func() {
 		ui.Show(func() bool { return st.Y() > o.After }, func() {
-			pill := ui.Row().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)}),
+			pill := ui.Row().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerPanel),
 				s.Enter(s.Y(-t.Space(4))), s.Exit(s.Y(-t.Space(4))),
 				ui.Animate(&ui.Transition{Position: true, Colors: true, Animation: ui.Snappy})).FocusGroup(ui.Horizontal).Label(label).Key("pill")
 			id := pill.ID()
@@ -45,7 +45,7 @@ func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, 
 						b := kit.Press(ui.ButtonBase().Label(l).Key(i).Style(s.Radius(999)).Checked(i == cur))
 						b.Children(func() {
 							stack(i == cur, func() ui.Element {
-								return ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12))).Style(glide(id))
+								return ui.Box().Style(s.Radius(999), s.Background(theme.AccentSoft())).Style(glide(id))
 							}, func() ui.Element {
 								return ui.Box().Style(s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(l).Style(s.SingleLine(true)) })
 							})

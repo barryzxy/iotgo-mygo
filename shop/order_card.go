@@ -39,7 +39,7 @@ func OrderCard(number string, when time.Time, total float64, currency string, st
 	names := stageNames(&OrderStatusOptions{Placed: o.Placed, Packed: o.Packed, Shipped: o.Shipped, Delivered: o.Delivered})
 	t := ui.Untrack(c.Theme)
 	ink := stageInk(t, status)
-	root := kit.Lift(kit.Press(ui.ButtonBase().Label(o.Open).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))))
+	root := kit.Lift(kit.Press(ui.ButtonBase().Label(o.Open).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch), s.Padding(t.Space(3)), s.Radius(t.Radius), theme.Cast(theme.LayerCard))))
 	hover := wireHover(root)
 	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, 0.6*unit(hover.Get())) }, ui.Snappy).Get))
 	root.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, 0.5*unit(hover.Get())) }, ui.Snappy).Get))

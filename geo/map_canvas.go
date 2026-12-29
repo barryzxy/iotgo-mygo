@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -133,7 +134,7 @@ func MapCanvas(view *ui.Signal[View], pins []MapPin, o MapCanvasOptions) ui.Elem
 				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
 					Border)).Disabled(func() bool { return next() == view.Get().Zoom }))
 				hot := hover(b)
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(hot.Get())) }, ui.Snappy).Get), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.1)})).
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(hot.Get())) }, ui.Snappy).Get), theme.Cast(theme.LayerCard)).
 					Children(func() { glyph(mark, 16) })
 				b.OnClick(func() {
 					v := view.Get()

@@ -2,6 +2,7 @@ package flow
 
 import (
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -32,7 +33,7 @@ func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) 
 	l := withDefaults(o.Labels)
 	root = ui.Box().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Radius(t.Radius), s.Padding(t.Space(1), t.Space(1.5)), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: s.RGB(0, 0, 0).Alpha(0.18)}))
+		Border), s.Radius(t.Radius), s.Padding(t.Space(1), t.Space(1.5)), theme.Cast(theme.LayerPanel))
 	root.Children(func() {
 		controlBtn("\u2212", l.ZoomOut, func() {
 			st.zoomBy(1 / step)

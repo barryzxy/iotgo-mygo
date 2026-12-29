@@ -54,7 +54,7 @@ func PlanChoice(label string, plans []Plan, selected *string) ui.Element {
 				}
 				return s.Palette.Border
 			}, ui.Snappy)
-			b.Style(s.Background(fill.Get), s.BorderWidth(1), s.BorderColor(edge.Get), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
+			b.Style(s.Background(fill.Get), s.BorderWidth(1), s.BorderColor(edge.Get), theme.Cast(theme.LayerCard), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 			kit.Lift(b).Children(func() {
 				ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 					dot(on)

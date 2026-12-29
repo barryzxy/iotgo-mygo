@@ -37,8 +37,8 @@ func card(title, text, glyph string, actions func()) {
 	t := ui.Untrack(c.Theme)
 	ui.Column().Style(s.Width(t.Space(72)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Role(ui.RoleGroup).Label(title).Children(func() {
-		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12))).Children(func() {
+		Border), theme.Cast(theme.LayerOverlay)).Role(ui.RoleGroup).Label(title).Children(func() {
+		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(theme.AccentSoft())).Children(func() {
 			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 		})
 		ui.Text(title).Style(s.FontWeight(s.Bold))

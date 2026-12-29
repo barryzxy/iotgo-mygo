@@ -87,7 +87,7 @@ func suggest(root, field ui.Element, label string, query func() string, n int, n
 			ui.AttachTo(field, ui.Placement{Side: ui.SideBottom, Offset: t.Space(1)}, func(ui.Element) {
 				// KeepFocus：点一行会选中它，并把插入符留在调用方的字段里，
 				// 列表关掉之后还能接着敲。
-				panel := ui.Column().KeepFocus().Style(s.Width(t.Space(64)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Role(ui.RoleList).Label(label)
+				panel := ui.Column().KeepFocus().Style(s.Width(t.Space(64)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerOverlay)).Role(ui.RoleList).Label(label)
 				panel.OnPressOutside(func() {
 					openSig.Set(false)
 					root.SetChanged()

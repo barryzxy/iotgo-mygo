@@ -3,6 +3,7 @@ package choice
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -47,7 +48,7 @@ func LabeledSwitch(label string, on *bool, o LabeledSwitchOptions) ui.Element {
 					return o.Off
 				}).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText)).ContentTransition(ui.ContentTransition{})
 			})
-			knob := ui.Box().Style(s.Position(s.Absolute), s.Top(in), s.Left(in), s.Radius(h), s.Background(s.Palette.AccentText), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.25)})).Style(s.Width(h-2*in), s.Height(h-2*in))
+			knob := ui.Box().Style(s.Position(s.Absolute), s.Top(in), s.Left(in), s.Radius(h), s.Background(s.Palette.AccentText), theme.Cast(theme.LayerCard)).Style(s.Width(h-2*in), s.Height(h-2*in))
 
 			dx := ui.AnimateTo(func() float32 { return (w - h) * unit(shown()) }, ui.Snappy)
 			knob.Style(s.X(dx.Get))

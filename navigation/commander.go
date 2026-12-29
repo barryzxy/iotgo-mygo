@@ -26,7 +26,7 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 	def(&o.Empty, "No matches")
 	t := ui.Untrack(c.Theme)
 	root := ui.Column().Style(s.Width(t.Space(80)), s.Gap(t.Space(1)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)}))
+		Border), theme.Cast(theme.LayerTooltip))
 	query := ui.NewSignal("")
 	hi := ui.NewSignal(0)
 	id := root.ID()
@@ -67,7 +67,7 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 				b := ui.ButtonBase().Label(commands[i]).Style(s.Width(s.Fill), s.Radius(t.Radius)).Key(i)
 				b.Children(func() {
 					stack(n == at, func() ui.Element {
-						return ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Style(glide(id))
+						return ui.Box().Style(s.Radius(t.Radius), s.Background(theme.AccentSoft())).Style(glide(id))
 					}, func() ui.Element {
 						return ui.Box().Style(s.Width(s.Fill), s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(commands[i]).Style(s.SingleLine(true)) })
 					})

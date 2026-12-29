@@ -3,6 +3,7 @@ package media
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -47,7 +48,7 @@ func ImageStack(label string, images []*ui.Bitmap, top *int, o ImageStackOptions
 				for k := n - 1; k >= 0; k-- {
 					i := (shown + k) % n
 					card := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(t.Radius), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.
-						Surface), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(1), Blur: t.Space(3), Spread: 0, Color: kit.Shade(0.12)})).Style(s.Width(sz), s.Height(sz*0.75),
+						Surface), theme.Cast(theme.LayerCard)).Style(s.Width(sz), s.Height(sz*0.75),
 						s.Pose(func() s.Transform {
 							d := seat[i].Get()
 							side, fan := float32(1), (d+1)/2

@@ -23,7 +23,7 @@ func PopoverCard(anchor ui.Element, open *bool, content func()) ui.Element {
 		ui.Column().Style(s.Align(s.Center)).Children(func() {
 			ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(3))).Style(s.Rotate(45)).Style(s.Margin(0, 0, -t.Space(1.5), 0), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			ui.Column().Style(s.Width(t.Space(72)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-				Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Children(content)
+				Border), theme.Cast(theme.LayerOverlay)).Children(content)
 		})
 	})
 	onClosed(openSig, func() { root.SetChanged() })

@@ -3,6 +3,7 @@ package mail
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,7 +23,7 @@ func UndoSend(visible *bool, o UndoSendOptions) ui.Element {
 	on := ptrBool(visible)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 		Text), s.TextColor(s.Palette.
-		Background), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.18)})).Role(ui.RoleStatus)
+		Background), theme.Cast(theme.LayerPanel)).Role(ui.RoleStatus)
 	// The toast rises and fades with the state; both read one animated value, so
 	// the view is not assembled again on the way.
 	shown := ui.AnimateTo(func() float32 { return unit(on.Get()) }, ui.Snappy)

@@ -3,6 +3,7 @@ package overlay
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -25,7 +26,7 @@ func AnchorMenu(trigger ui.Element, label string, list []MenuItem, chosen *int, 
 			root.SetChanged()
 		})
 		ui.PopoverBase(trigger, openSig, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerOverlay)).Style(s.Origin(0.5, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 			entries(list, mark.Get, func(i int) {
 				*chosen = i

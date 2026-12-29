@@ -63,7 +63,7 @@ func trigger(b ui.Element, open *ui.Signal[bool], width float32, content func())
 func panel(p ui.Element) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	p.Style(s.Margin(t.Space(1), 0, 0, 0), s.Padding(t.Space(1)), s.Radius(t.Radius+2), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}))
+	p.Style(s.Margin(t.Space(1), 0, 0, 0), s.Padding(t.Space(1)), s.Radius(t.Radius+2), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerPanel))
 	return kit.Arrive(p, s.Transform{Y: -4, Scale: 0.96}, 0)
 }
 

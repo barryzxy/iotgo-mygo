@@ -37,7 +37,7 @@ func Beacon(label, tip string) ui.Element {
 	ui.PopoverBase(root, open, func(p ui.Element) {
 		p.Style(s.Margin(t.Space(1), 0, 0, 0), s.MaxWidth(t.Space(60)), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius),
 			s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
-			s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}))
+			theme.Cast(theme.LayerPanel))
 		kit.Arrive(p, s.Transform{Y: -t.Space(1), Scale: 0.96}, 0)
 		ui.Text(tip)
 	})

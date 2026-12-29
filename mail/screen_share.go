@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -24,7 +25,7 @@ func ScreenShare(sharing *bool, o ScreenShareOptions) ui.Element {
 	on := ptrBool(sharing)
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
-		AccentText), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)})).Role(ui.RoleGroup)
+		AccentText), theme.Cast(theme.LayerCard)).Role(ui.RoleGroup)
 	// The bar slides and fades as the share starts and stops; both are bindings
 	// of one animated value, so nothing is assembled again on the way.
 	shown := ui.AnimateTo(func() float32 { return unit(on.Get()) }, ui.Snappy)

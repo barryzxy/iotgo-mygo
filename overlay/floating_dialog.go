@@ -44,7 +44,7 @@ func FloatingDialog(title string, open *bool, at *ui.Point, o FloatingDialogOpti
 				// Left/Top 钉在 0：位置只有一处来源——Draggable 把偏移当姿态画。再拿同一个
 				// 信号写一遍 Left，面板就走到两倍远（探针实测宿主写 at.X 为 40 时面板坐到
 				// 80），第二次按下的落点也就落到它外面去了。兄弟件 floating_panel 同规矩。
-				panel := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(width), style.MaxHeight(maxH), style.Overflow(style.Clip), style.Padding(theme.InsetSection.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleDialog).Label(title)
+				panel := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(width), style.MaxHeight(maxH), style.Overflow(style.Clip), style.Padding(theme.InsetSection.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), theme.Cast(theme.LayerOverlay)).Role(ui.RoleDialog).Label(title)
 				// 装配那一轮 frame 与 panel 的盒子还量不到，界限先挂着无穷大的盒子给
 				// Draggable（它存的是指针），等绘制时量出父盒与自己的盒子再把值写进去。
 				// 不能一开工就写 {0,0}：Draggable 绑 offset 就发生在装配这一轮，0 会把宿主

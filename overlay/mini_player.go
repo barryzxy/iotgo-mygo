@@ -33,11 +33,11 @@ func MiniPlayer(title, artist string, playing *bool, progress *float32, o MiniPl
 	// 首帧就挂上的浮层不走 s.Enter：引擎只在后面出现的元素上补入场，建好就
 	// 在场的件直接落在静止位。所以滑入自己做：一个 0→1 的值把它从下方抬起来。
 	rise := ui.NewAnimated(0, ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut})
-	root := ui.Column().Style(s.Width(s.Fill), s.MaxWidth(t.Space(110)), s.Radius(t.Radius*1.5), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Overflow(s.Clip), s.Y(func() float32 { return (1 - rise.Get()) * t.Space(6) }), s.Opacity(func() float32 { return rise.Get() })).Role(ui.RoleGroup).Label(title)
+	root := ui.Column().Style(s.Width(s.Fill), s.MaxWidth(t.Space(110)), s.Radius(t.Radius*1.5), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerOverlay), s.Overflow(s.Clip), s.Y(func() float32 { return (1 - rise.Get()) * t.Space(6) }), s.Opacity(func() float32 { return rise.Get() })).Role(ui.RoleGroup).Label(title)
 	rise.Set(1)
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Children(func() {
-			ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Children(func() {
+			ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(theme.AccentSoft())).Children(func() {
 				ui.Icon(icon.Must("music")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 			})
 			ui.Column().Style(s.Grow(1)).Children(func() {

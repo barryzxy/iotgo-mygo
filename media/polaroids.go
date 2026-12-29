@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -31,7 +32,7 @@ func Polaroids(label string, images []*ui.Bitmap, captions []string, o Polaroids
 		for i, img := range images {
 			card := ui.Column().Style(s.ColumnStart(1), s.RowStart(1), s.JustifySelf(s.Center), s.AlignSelf(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(2), t.Space(2), t.Space(5), t.Space(2)), s.Background(s.Palette.
 				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-				Border), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(1), Blur: t.Space(3), Spread: 0, Color: kit.Shade(0.12)})).Key(i)
+				Border), theme.Cast(theme.LayerCard)).Key(i)
 			cardHot := kit.Hover(card)
 			// 歪是固定姿势，抬升只在最上面那张、且是悬停的函数；入场交给 Arrive。
 			card.Style(

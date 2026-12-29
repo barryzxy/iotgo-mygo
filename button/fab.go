@@ -20,7 +20,7 @@ func fabBaseDyn(label string, iconName func() string) ui.Element {
 	return kit.Press(ui.ButtonBase().Label(label).Style(
 		s.Width(t.Space(14)), s.Height(t.Space(14)),
 		s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText),
-		s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 6, Spread: 0, Color: kit.Shade(0.18)}),
+		theme.Cast(theme.LayerTooltip),
 		surface(s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed),
 		kit.Pop,
 	)).Children(func() {

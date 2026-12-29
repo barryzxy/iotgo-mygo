@@ -61,7 +61,7 @@ func SortBar(count int, sort *string, choices []string, o SortBarOptions) ui.Ele
 			open.Set(!open.Get())
 		})
 		ui.PopoverBase(trigger, open, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(44))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(44))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerOverlay)).Style(s.Origin(0.5, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 			ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(72)), s.Gap(t.Space(0.5))).Children(func() {
 				for i, ch := range choices {

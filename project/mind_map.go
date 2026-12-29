@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -63,7 +64,7 @@ func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.
 		}))
 		canvas.Children(func() {
 			ui.Box().Style(s.Position(s.Absolute), s.Left(func() float32 { return cx() - centerW/2 }), s.Top(func() float32 { return cy() - centerH/2 }), s.Align(s.Center), s.Justify(s.Center), s.Padding(0, t.Space(3)), s.Radius(999), s.Background(s.Palette.
-				Accent), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 6, Spread: 0, Color: kit.Shade(0.12)})).Style(s.Width(centerW), s.Height(centerH)).Label(center).
+				Accent), theme.Cast(theme.LayerTooltip)).Style(s.Width(centerW), s.Height(centerH)).Label(center).
 				Children(func() {
 					ui.Text(center).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.MinWidth(0), s.SingleLine(true))
 				})

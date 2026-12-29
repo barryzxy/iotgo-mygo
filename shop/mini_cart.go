@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -77,7 +78,7 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 			kit.Log("MiniCart", "toggled", "open", next)
 		})
 		ui.PopoverBase(b, openSig, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(76))).Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(76))).Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerOverlay)).Style(s.Origin(0.5, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95, Y: -t.Space(1)}, 0)
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 				ui.Text(o.Cart).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))

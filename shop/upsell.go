@@ -54,7 +54,7 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 							}
 							return fmt.Sprintf(o.Add, p.Name)
 						})
-						b = kit.Press(ui.ButtonBase().Label(btnLabel.Get).Tooltip(btnLabel.Get).Style(style.ColumnStart(1), style.RowStart(1), style.AlignSelf(style.End), style.JustifySelf(style.End), style.Margin(t.Space(1.5)), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.12)}), style.TextColor(style.Palette.
+						b = kit.Press(ui.ButtonBase().Label(btnLabel.Get).Tooltip(btnLabel.Get).Style(style.ColumnStart(1), style.RowStart(1), style.AlignSelf(style.End), style.JustifySelf(style.End), style.Margin(t.Space(1.5)), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), theme.Cast(theme.LayerCard), style.TextColor(style.Palette.
 							AccentText)).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Checked(on).Disabled(p.Stock == 0),
 						)
 						hover := wireHover(b)

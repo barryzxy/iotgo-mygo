@@ -55,7 +55,7 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 				arrow := func(name, glyph string, off func() bool) ui.Element {
 					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
 					hov := wireHover(b)
-					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Background.Alpha(0.75 + 0.25*unit(hov.Get())) }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)}))
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Background.Alpha(0.75 + 0.25*unit(hov.Get())) }, ui.Snappy).Get)).Style(theme.Cast(theme.LayerCard))
 					return b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 				}
 				prev := arrow(o.Previous, "chevron-left", func() bool { return sel.Peek() == 0 })

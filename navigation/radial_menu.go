@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -129,7 +130,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 					style.ScaleX(func() float32 { return clampf(k(), 0, 1.2) * (1 + 0.08*hv()) }),
 					style.ScaleY(func() float32 { return clampf(k(), 0, 1.2) * (1 + 0.08*hv()) }),
 					style.Opacity(func() float32 { return clampf(k()*1.4, 0, 1) }),
-					style.Shadow(style.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.06)}),
+					theme.Cast(theme.LayerPanel),
 				)
 				tool.Children(func() {
 					ui.Icon(icon.Must(items[i].Icon)).Style(style.Width(18), style.Height(18)).Style(style.TextColor(func() style.Color {

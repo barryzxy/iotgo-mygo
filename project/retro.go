@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -98,7 +99,7 @@ func Retro(columns *[]RetroColumn, o RetroOptions) ui.Element {
 						}
 						note := ui.Text(list[k]).Style(s.FontSize(t.Rem(0.78)), s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 							Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-							Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.05)}))
+							Border), theme.Cast(theme.LayerCard))
 						kit.Stagger(cards, note, k)
 					})
 				})

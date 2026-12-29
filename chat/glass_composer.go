@@ -89,7 +89,7 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 	}
 	root.Children(func() {
 		card := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(t.Space(2), 0), s.Radius(t.Radius*2), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.04)})).
+			Border), theme.Cast(theme.LayerTooltip)).
 			Material(glass.Glass{Style: glass.Regular, Tint: s.Palette.Surface.Alpha(.6)}).Children(func() {
 			ui.TextAreaBase(draftSig).Lines(1, o.Lines).
 				Placeholder(o.Placeholder).

@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -54,7 +55,7 @@ func Compass[V ui.FloatValue](heading V, o CompassOptions) ui.Element {
 	})
 	size := t.Space(40)
 	return root.Children(func() {
-		dial := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)}))
+		dial := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerCard))
 		// A Draw does not track signals, so the turning needle asks for its own
 		// frames until it rests and paints whatever angle it has reached.
 		ui.Watch(needle.Get, func(_, _ float32) { dial.Repaint() })

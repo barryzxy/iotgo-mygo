@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -22,7 +23,7 @@ func ReactionPicker(label string, emoji []string, chosen *string) ui.Element {
 	}
 	t := ui.Untrack(c.Theme)
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
+		Border), theme.Cast(theme.LayerPanel)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	kit.Arrive(root, s.Transform{Scale: 0.8}, 0)
 	// 选中的那张脸是宿主的字段：镜像成信号，颜色和大小才跟得上。
 	picked := host(chosen)

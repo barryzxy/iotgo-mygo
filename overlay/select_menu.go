@@ -58,7 +58,7 @@ func SelectMenu(label string, options []string, chosen *int, open *bool, o Selec
 			root.SetChanged()
 		})
 		ui.PopoverBase(trigger, openSig, func(panel ui.Element) {
-			panel.Style(style.Margin(t.Space(1), 0, 0, 0), style.Width(t.Space(64)), style.Padding(t.Space(1)), style.Gap(t.Space(1)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), style.Origin(0.5, 0))
+			panel.Style(style.Margin(t.Space(1), 0, 0, 0), style.Width(t.Space(64)), style.Padding(t.Space(1)), style.Gap(t.Space(1)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), theme.Cast(theme.LayerOverlay), style.Origin(0.5, 0))
 			kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 			search := ui.TextInputBase(st.q)
 			search.Placeholder(o.Search).Label(label).AutoFocus()

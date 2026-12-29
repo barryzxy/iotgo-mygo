@@ -45,7 +45,7 @@ func menu(trigger ui.Element, component, label string, names []string, sel *ui.S
 		kit.Log(component, "toggled", "open", shown.Get())
 	})
 	ui.PopoverBase(trigger, shown, func(panel ui.Element) {
-		panel.Style(s.Margin(t.Space(1), 0, 0, 0), s.MinWidth(t.Space(36)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)}), s.Origin(0, 0)).
+		panel.Style(s.Margin(t.Space(1), 0, 0, 0), s.MinWidth(t.Space(36)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerCard), s.Origin(0, 0)).
 			Role(ui.RoleMenu).Label(label)
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 		// 勾在哪一行由选中项决定：换一项就换勾与起步焦点，整列跟着换 Key 重建。

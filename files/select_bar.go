@@ -39,7 +39,7 @@ func SelectBar(count int, action *SelectAction, o SelectBarOptions) ui.Element {
 	def(&o.Clear, "Clear")
 	t := ui.Untrack(c.Theme)
 	bg, fg := inverse(t)
-	root := ui.Row().Style(s.AlignSelf(s.Center), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(2)), s.Radius(999), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).
+	root := ui.Row().Style(s.AlignSelf(s.Center), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(2)), s.Radius(999), s.Background(bg), s.TextColor(fg), theme.Cast(theme.LayerCard)).FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).
 		Label(fmt.Sprintf(o.Format, count))
 	kit.Arrive(root, s.Transform{Y: t.Space(4), Scale: 0.96}, 0)
 	root.Children(func() {

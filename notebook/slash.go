@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/notes"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
@@ -215,7 +216,7 @@ func (nw *Window) noteRenderCompletions(panel ui.Element, m *editor.CompletionMe
 	panel.Style(
 		style.MaxHeight(lh*9+t.Space(2)),
 		style.Padding(t.Space(1)),
-		style.Shadow(style.BoxShadow{X: 0, Y: 4, Blur: 16, Spread: 0, Color: style.RGBA(0, 0, 0, 0.2)}),
+		theme.Cast(theme.LayerPanel),
 		style.Background(style.Palette.Surface),
 		style.BorderColor(style.Palette.Border),
 		style.BorderWidth(1),
@@ -243,7 +244,7 @@ func (nw *Window) noteRenderCompletions(panel ui.Element, m *editor.CompletionMe
 				style.Direction(style.Horizontal),
 				style.Align(style.Center),
 				style.Padding(t.Space(0.5), t.Space(1.5)),
-				style.Radius(t.Radius-2),
+				style.Radius(theme.Inner(t.Radius, 2)),
 				style.Height(lh+2),
 				style.Background(func() style.Color {
 					if selected.Get() == i {

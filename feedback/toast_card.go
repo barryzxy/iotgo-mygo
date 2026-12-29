@@ -21,7 +21,7 @@ type ToastCardOptions struct {
 func toastFace(e ui.Element) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	return e.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Start)).Style(s.Gap(t.Space(3))).Style(s.Width(t.Space(90))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Radius(t.Radius+2)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}))
+	return e.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Start)).Style(s.Gap(t.Space(3))).Style(s.Width(t.Space(90))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Radius(t.Radius+2)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerPanel))
 }
 
 // toastBody is a toast's icon, title and description.

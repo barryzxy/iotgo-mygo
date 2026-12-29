@@ -35,11 +35,8 @@ func ToolbarDynamic(query *string, o ToolbarDynamicOptions) ui.Element {
 		o.ExpandedWidth = 272
 	}
 	pill := ui.Box().Style(s.Radius(float32(t.Radius)), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
-	if t.Dark {
-		pill.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 10, Spread: -2, Color: s.RGB(0, 0, 0).Alpha(0.40)}))
-	} else {
-		pill.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 10, Spread: -2, Color: s.RGB(9, 9, 11).Alpha(0.07)}))
-	}
+	// 不再自己按明暗分两支：梯子里每一档的墨色本来就分着标。
+	pill.Style(theme.Cast(theme.LayerTooltip))
 
 	// Open 是普通指针，只在挂载那刻播种：之后谁改它谁走 setOpen，两边一并写回。
 	openLatch := ui.NewSignal(o.Open != nil && *o.Open)

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -90,7 +91,7 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 		drag.Set(spot(room, int(k[0])))
 	})
 	root.Children(func() {
-		box := ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(func() float32 { return drag.Get().X }), style.Top(func() float32 { return drag.Get().Y }), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), style.Overflow(style.Clip), style.Width(bw), style.Height(bh))
+		box := ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(func() float32 { return drag.Get().X }), style.Top(func() float32 { return drag.Get().Y }), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), theme.Cast(theme.LayerOverlay), style.Overflow(style.Clip), style.Width(bw), style.Height(bh))
 		box.Draggable(drag, ui.DraggableOptions{
 			Snap:      func(p ui.Point) ui.Point { return nearest(roomFn(), p) },
 			Bounds:    &room,

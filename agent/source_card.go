@@ -21,7 +21,7 @@ func SourceCard(n int, src Source) ui.Element {
 	}
 	validSource("SourceCard", src)
 	t := ui.Untrack(c.Theme)
-	root := kit.Press(ui.ButtonBase().Label(src.Title).Role(ui.RoleLink).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.MinWidth(0), s.Align(s.Stretch), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})))
+	root := kit.Press(ui.ButtonBase().Label(src.Title).Role(ui.RoleLink).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.MinWidth(0), s.Align(s.Stretch), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), theme.Cast(theme.LayerCard)))
 	rootHot := wireHover(root)
 	kit.Lift(root)
 	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(rootHot.Get())) }, ui.Snappy).Get))

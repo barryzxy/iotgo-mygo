@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -36,7 +37,7 @@ func DataCards(label string, entries []Entry, chosen *int) ui.Element {
 		for i, e := range entries {
 			on := func() bool { return sel.Get() == i }
 			b := kit.Press(ui.ButtonBase().Label(e.Title).Style(s.Width(t.Space(56)), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
-				Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Checked(on)).Style(s.Direction(s.Vertical), s.Align(s.Stretch)).Key(e.Title)
+				Background), theme.Cast(theme.LayerCard)).Checked(on)).Style(s.Direction(s.Vertical), s.Align(s.Stretch)).Key(e.Title)
 			bHot := kit.
 				Hover(b)
 

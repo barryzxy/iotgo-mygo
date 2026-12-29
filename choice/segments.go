@@ -29,7 +29,7 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 	state := ptrInt(selected)
 	parts := ui.SegmentedBase(state)
 	root := parts.Group.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	id, r := root.ID(), t.Radius-t.Space(0.5)
+	id, r := root.ID(), theme.Inner(t.Radius, t.Space(0.5))
 	root.Children(func() {
 		for i, item := range items {
 			seg := parts.Segment().Label(item.Label).Style(s.Radius(r)).Key(item.Label)
@@ -41,7 +41,7 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 				ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {
 					idx := i
 					ui.Show(func() bool { return idx == state.Get() }, func() {
-						ui.Box().Key("thumb").Style(s.ColumnStart(1), s.RowStart(1), s.Radius(r), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: thumbMatch{id}}))
+						ui.Box().Key("thumb").Style(s.ColumnStart(1), s.RowStart(1), s.Radius(r), s.Background(s.Palette.Background), theme.Cast(theme.LayerCard), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: thumbMatch{id}}))
 					})
 					face := ui.Row().Key("face").Style(s.ColumnStart(1), s.RowStart(1), s.Gap(t.Space(1.5)), s.Padding(t.Space(1), t.Space(3)), s.Align(s.Center))
 					if iconOnly {

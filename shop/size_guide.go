@@ -68,7 +68,7 @@ func SizeGuide(rows []SizeRow, open *bool, o SizeGuideOptions) ui.Element {
 			kit.Log("SizeGuide", "toggled", "open", next)
 		})
 		ui.PopoverBase(b, openSig, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(72))).Style(s.Padding(t.Space(2))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(72))).Style(s.Padding(t.Space(2))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(theme.Cast(theme.LayerOverlay)).Style(s.Origin(0.5, 0))
 			kit.Arrive(panel, s.Transform{Scale: 0.95, Y: -t.Space(1)}, 0)
 			cells := func(bg s.Color, bold bool, values ...string) ui.Element {
 				return ui.Row().Style(s.Width(s.Fill), s.Radius(t.Space(1)), s.Background(bg)).Children(func() {

@@ -90,7 +90,7 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 					// 旧卡才走退场、新卡才播入场，而不是同一张卡就地改字。
 					ui.DynamicOn(stepSig.Get, func(shown int) {
 						card := ui.Column().Style(style.Margin(t.Space(3), 0, 0, 0), style.Width(t.Space(72)), style.Padding(theme.InsetCard.Pad()), style.Gap(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.
-							Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.2)})).Key(shown)
+							Background), theme.Cast(theme.LayerOverlay)).Key(shown)
 						kit.Arrive(card, style.Transform{Y: t.Space(2)}, 0).Children(func() {
 							kit.Muted(fmt.Sprintf("%d / %d", shown+1, len(steps))).Style(style.FontSize(t.Rem(0.8)))
 							ui.Text(steps[shown].Title).Style(style.FontWeight(style.Bold))
