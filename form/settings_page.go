@@ -96,8 +96,11 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 	root = ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.MinWidth(0))
 	// The pick and the query are what the rail and the panel read, so both
 	// are signals: the page is made once, and DynamicOn makes what they decide.
+	keep := keepSettings(category)
 	pick := ptrValue(category, "string")
-	query := ui.NewSignal("")
+	// 搜索框每趟新建一根信号、把上一趟敲的字带上当初值：切一次语言会把整页重装，不该
+	// 把人从自己刚搜出来的那几行里踢出去。
+	query := keep.querySignal()
 	root.Children(func() {
 		ui.Column().Style(s.Width(t.Space(54)), s.Height(s.Fill), s.NoShrink(true), s.Gap(t.Space(3)), s.Background(s.Palette.
 			Text.Alpha(0.035)), s.Padding(theme.InsetCard.Pad())).Children(func() {
@@ -107,7 +110,8 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 			ui.SearchField(query).Placeholder(o.SearchPlaceholder).Label(o.SearchLabel)
 			// The list scrolls on its own: eight categories already stand taller than
 			// a short window, and a page that grows past its frame hides the rest.
-			layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
+			// 这一栏只有一个滚动件，所以直接把记着的那份偏移递进去。
+			layout.ScrollArea(layout.ScrollAreaOptions{State: keep.pane(railPane)}, func() {
 				ui.DynamicOn(pick.Get, func(id string) {
 					ui.Column().Key("settings-categories").Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).
 						FocusGroup(ui.Vertical).Children(func() {
@@ -121,10 +125,12 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 		ui.Box().Style(s.Width(1), s.Height(s.Fill), s.NoShrink(true), s.Background(s.Palette.Border))
 		panel = ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill))
 		panel.Children(func() {
-			layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
-				ui.DynamicOn(func() pageKey { return pageKey{pick.Get(), query.Get()} }, func(k pageKey) {
-					// Keyed on the category so the offset starts over when the reader
-					// turns to another page instead of carrying a scroll from a longer one.
+			// 滚动区挪到区间里面：一份 ScrollState 只钉得住一个滚动件，而这一栏要随
+			// 分类换档——每个分类记自己那一档，切走再切回来仍停在原来那行，切到一个
+			// 没看过的分类就从顶上开始。原来那句靠 .Key(k.category) 重置偏移的说法
+			// 是错的：Key 只管无障碍命名，重装配后是全新的一批节点，偏移本来就跟着没了。
+			ui.DynamicOn(func() pageKey { return pageKey{pick.Get(), query.Get()} }, func(k pageKey) {
+				layout.ScrollArea(layout.ScrollAreaOptions{State: keep.pane(k.pane())}, func() {
 					ui.Column().Key(k.category).Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(5))).Children(func() {
 						if k.query != "" {
 							matches(cats, k.query, o)
@@ -140,8 +146,8 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 							SettingsSections(cat)
 						}
 					})
-				})
-			}).Style(s.Grow(1), s.MinHeight(0))
+				}).Style(s.Grow(1), s.MinHeight(0))
+			})
 		})
 	})
 	return root, panel
@@ -149,6 +155,15 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 
 // pageKey is what the panel shows: a category, or hits for a query.
 type pageKey struct{ category, query string }
+
+// pane names the scroll slot this page shows: 结果列表自成一档，这样搜出来的长列
+// 不会把分类页看到的那一行一起拖走，反过来也一样。
+func (k pageKey) pane() string {
+	if k.query != "" {
+		return searchPane
+	}
+	return k.category
+}
 
 // matches lists hits per category or an empty state.
 func matches(cats []SettingsCategory, q string, o SettingsPageOptions) {
