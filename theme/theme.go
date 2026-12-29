@@ -21,6 +21,11 @@
 // 明暗、系统字号、系统强调色与高对比度继续由 MyGo 管理：For 从 c.Theme()
 // 派生，那份主题已经跟随 c.Preferences()。设计语言（theme.Use）是进程级的：
 // 它不含颜色，只定节奏，因此不需要每个窗口一份。
+//
+// 唯一一处有意偏离：窗口失焦时强调色不褪成灰。MyGo 的基色主题把 InactiveAccent
+// 定成 #71717a，引擎在窗口不是活动窗口时按褪过的这一份绘制（AppKit 那一套）；本库
+// 交出去的主题把这一支钉成当前强调色，否则应用刚打开、一下都没点时整页都是灰的，
+// 用户挑的那一族当场看不见（理由见 For）。
 package theme
 
 import (
@@ -118,6 +123,12 @@ func For(o Options) *ui.Theme {
 		// 与窗口自己的默认一致；WithAccent 收 A==0 是空操作，不会把颜色洗掉。
 		t = *WithAccent(&t, want)
 	}
+	// 失焦不褪色：MyGo 的明暗基色主题都把 InactiveAccent 定成 #71717a 那支灰，窗口不是
+	// 活动窗口时引擎整个按褪过的这一份绘制（ui/windowstate.go drawnTheme）。于是应用刚
+	// 打开、一下都没点时主按钮、开关、页签选中态与 rail 图标全是一片灰，挑的那一族当场
+	// 看不见——上面三条分支里只有 WithAccent 被走过的那几条会把这一支带走，没做选择且
+	// 当前已是系统那一支时基色还留在身上，所以这里无条件钉一次。
+	t.InactiveAccent = t.Accent
 	if font := cmp.Or(o.Font, SansFont()); font != "" {
 		t.Font = font
 	}
@@ -174,12 +185,15 @@ func Apply(o Options) {
 }
 
 // Base 返回一套干净的基色主题，供无 Context 的场景（测试、离屏绘制）取用；
-// 直接复用 MyGo 原生的明暗主题。
+// 以 MyGo 原生的明暗主题为本，只把失焦那一支按 For 的口径钉成当前强调色（基色
+// 主题给明暗两套都写了 #71717a 那支灰，直接交回去会让“没挑色也没挑族”的那一面又褪成灰）。
 func Base(dark bool) *ui.Theme {
+	t := ui.LightTheme()
 	if dark {
-		return ui.DarkTheme()
+		t = ui.DarkTheme()
 	}
-	return ui.LightTheme()
+	t.InactiveAccent = t.Accent
+	return t
 }
 
 // WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
@@ -202,6 +216,8 @@ func WithAccent(base *ui.Theme, accent s.Color) *ui.Theme {
 	t := *base
 	accent.A = 255
 	t.Accent = accent
+	// 失焦那一支跟着换：留着基色主题的 #71717a，窗口一失焦就把刚挑的主色洗成灰（口径见 For）。
+	t.InactiveAccent = accent
 	t.AccentText = contrastFg(accent)
 	// 标签是白字就往墨推、是深字就往纸推：总朝标签的对立面走，对比只涨不跌。
 	edge := white

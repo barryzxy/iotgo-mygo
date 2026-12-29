@@ -316,3 +316,41 @@ func TestUnsetChoicesRevertToSystem(t *testing.T) {
 		t.Fatalf("滚动条没退回基线：%+v / %v", plain.ScrollbarStyle, plain.ScrollbarWidth)
 	}
 }
+
+// 窗口失焦时强调色不得褪成灰：MyGo 的基色主题给明暗两套都定了 InactiveAccent 那支
+// #71717a，引擎在窗口不是活动窗口时按褪过的这一份绘制（ui/windowstate.go drawnTheme）。
+// 回归现场——应用刚打开、一下都没点的时候，主按钮、开关、页签选中态与 rail 图标全是一片
+// 灰，用户挑的那一族当场看不见，点一下才回来。
+func TestThemeKeepsItsAccentWhileInactive(t *testing.T) {
+	violet, ok := FamilyByName("violet")
+	if !ok {
+		t.Fatal("族表里没有 violet")
+	}
+	hex := style.RGB(37, 99, 235)
+	cases := []struct {
+		name string
+		o    Options
+	}{
+		{"选族", Options{Family: &violet}},
+		{"自定义单色", Options{Accent: &hex}},
+		{"跟随系统", Options{}},
+	}
+	for _, dark := range []bool{false, true} {
+		for _, c := range cases {
+			var got *ui.Theme
+			tt := ui.NewTesterWith(func() {
+				o := c.o
+				o.Base = Base(dark)
+				got = For(o)
+				ui.Box()
+			}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+			tt.Frame()
+			if !got.InactiveAccent.IsSet() {
+				continue // 没设这一支 = 本来就不褪
+			}
+			if off, on := got.Resolve(got.InactiveAccent), got.Resolve(got.Accent); off != on {
+				t.Fatalf("dark=%v %s：失焦褪成 %v，强调色是 %v", dark, c.name, off, on)
+			}
+		}
+	}
+}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/uitest"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -302,5 +303,32 @@ func TestIconButtonKeysKeepTheSquare(t *testing.T) {
 		t.Errorf("the float landed at %v, on top of the square at %v", caps, square)
 	}
 	quiet(t, plainTT)
+	quiet(t, tt)
+}
+
+// 窗口失焦时实心按钮的脸得仍是强调色。回归现场：应用刚打开、一下都没点的时候，
+// 主按钮、开关、页签选中态与 rail 图标全是一片灰——MyGo 的基色主题把 InactiveAccent
+// 定成 #71717a，窗口不是活动窗口时引擎按褪过的这一份绘制，挑好的主题色要等点一下才
+// 现身。theme.For 把失焦那一支钉成当前强调色，这里守住画布上那一格。
+func TestSolidButtonKeepsAccentWhileWindowInactive(t *testing.T) {
+	accent := s.Hex("#2563eb")
+	tt := uitest.Open(t, func() {
+		// 装主题归宿主，tester 里这一句就是把宿主代劳了（与 theme 包同一口径）。
+		theme.Apply(theme.Options{Accent: &accent})
+		Button("Go", ButtonOptions{Variant: ButtonSolid})
+	}, 300, 200)
+	tt.Frame()
+	r := find(t, tt, "Go")
+	x, y := int(r.X+5), int(r.Y+r.H/2) // 取脸左侧那道内衬里的点，别压在字上
+	lit := tt.Image().RGBAAt(x, y)
+	if lit.R >= lit.G || lit.G >= lit.B {
+		t.Fatalf("活动时的脸就不是那支蓝：%v", lit)
+	}
+	tt.SetWindowActive(false)
+	tt.Frame()
+	settles(t, tt, "drawn inactive") // 脸的颜色是 Animate 过的，不等它走完只能看到第一帧
+	if off := tt.Image().RGBAAt(x, y); !nigh(off, lit) {
+		t.Fatalf("窗口失焦后脸从 %v 褪成 %v，主题色得留着", lit, off)
+	}
 	quiet(t, tt)
 }
