@@ -32,6 +32,35 @@ func TestWithAccentIsolationAndContrast(t *testing.T) {
 	}
 }
 
+// 悬停与按下不得把标签对比吃掉：方向必须朝文字色的对立面走。
+// 回归现场：旧写法按主题明暗定向，浅色主题里给 amber、cyan 这类亮强调色时
+// 标签是深字，一 hover 底色反而更暗，按钮上的字当场糊掉。
+func TestAccentHoverKeepsLabelContrast(t *testing.T) {
+	for _, dark := range []bool{false, true} {
+		base := ui.LightTheme()
+		if dark {
+			base = ui.DarkTheme()
+		}
+		for _, color := range []style.Color{
+			style.RGB(243, 173, 32), // 琥珀：浅底下拿到深字
+			style.RGB(83, 220, 166), // 青绿
+			style.RGB(5, 98, 239),   // 蓝：白字
+			style.RGB(255, 255, 255),
+			style.RGB(0, 0, 0),
+		} {
+			got := WithAccent(base, color)
+			rest := contrast(got.AccentText, got.Accent)
+			hover := contrast(got.AccentText, got.AccentHover)
+			if hover < rest-1e-6 {
+				t.Fatalf("dark=%v %v 上悬停后对比从 %g 掉到 %g", dark, color, rest, hover)
+			}
+			if press := contrast(got.AccentText, got.AccentPressed); press < hover-1e-6 {
+				t.Fatalf("dark=%v %v 上按下后对比从 %g 掉到 %g", dark, color, hover, press)
+			}
+		}
+	}
+}
+
 // 软底状态色必须在明暗两种主题下都读得懂（Success/Warning/Danger/Info）。
 // 软底是半透明的，要合成到页底后再量对比度。
 func TestPaletteStatusReadable(t *testing.T) {

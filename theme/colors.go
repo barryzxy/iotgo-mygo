@@ -96,10 +96,10 @@ func Palette() Colors {
 func PaletteOf(t *ui.Theme) Colors {
 	fx := Effects()
 	ink := t.Text
-	// 浮层要干净：浅色下用页面底色（比控件面更亮），深色下把控件面抬高一点。
+	// 浮层要干净：浅色下用页面底色（比控件面更亮），深色下把控件面抬向纸一档。
 	popover := t.Background
 	if t.Dark {
-		popover = t.Surface.Mix(style.RGB(255, 255, 255), .06)
+		popover = RaiseFace.Mix(t.Surface, white, true)
 	}
 	inverse, inverseFg := t.Inverse, t.InverseText
 	if inverse == style.Transparent {
@@ -108,9 +108,9 @@ func PaletteOf(t *ui.Theme) Colors {
 	if inverseFg == style.Transparent {
 		inverseFg = t.Background
 	}
-	// Muted 是实底（背景混合墨色），弱文字要在这层淡底上仍然读得清：
+	// Muted 是实底（背景朝墨色推一档），弱文字要在这层淡底上仍然读得清：
 	// 主题的 TextMuted 是对着 Background 调的，放在 Muted 上常常差一口气。
-	muted := t.Background.Mix(ink, .06)
+	muted := SoftFill.Mix(t.Background, ink, t.Dark)
 	return Colors{
 		Background: t.Background,
 		Foreground: ink,
@@ -123,7 +123,7 @@ func PaletteOf(t *ui.Theme) Colors {
 		PopoverFg: ink,
 
 		Muted:           muted,
-		MutedForeground: readableInk(t.TextMuted, muted, ink),
+		MutedForeground: readableInk(t.TextMuted, muted, ink, t.Dark),
 		Subtle:          ink.Alpha(fx.SubtleAlpha),
 		SubtleHover:     ink.Alpha(fx.SubtleHoverAlpha),
 		SubtlePress:     ink.Alpha(fx.SubtlePressAlpha),
@@ -132,7 +132,7 @@ func PaletteOf(t *ui.Theme) Colors {
 		SurfacePressed:  t.SurfacePressed,
 
 		Border:       t.Border,
-		BorderStrong: t.Border.Mix(ink, .25),
+		BorderStrong: StrongLine.Mix(t.Border, ink, t.Dark),
 		Input:        t.Border,
 
 		Primary:      t.Accent,
@@ -221,18 +221,19 @@ func (col Colors) Tint(color style.Color) (bg, fg style.Color) {
 		share = fx.SoftAlphaDark
 	}
 	bg = color.Alpha(share)
-	return bg, readableInk(color, bg.Over(col.Background), col.Foreground)
+	return bg, readableInk(color, bg.Over(col.Background), col.Foreground, col.isDark())
 }
 
 // readableInk 把 fg 朝 ink 推进，直到它在实底 bg 上达到正文对比度（4.5）；
 // 推不出来就用 ink，宁可少一点色相也不交出一个读不清的文字色。
 // bg 必须是合成后的实底：半透明色直接量对比度会得到虚高的数字。
-func readableInk(fg, bg, ink style.Color) style.Color {
+// 推进走 Oklab（见 blend.go）：伽马空间里前几轮就把对比耗光，剩下的轮次白跑。
+func readableInk(fg, bg, ink style.Color, dark bool) style.Color {
 	for range 6 {
 		if contrast(fg, bg) >= 4.5 {
 			return fg
 		}
-		fg = fg.Mix(ink, .18)
+		fg = NudgeInk.Mix(fg, ink, dark)
 	}
 	return ink
 }

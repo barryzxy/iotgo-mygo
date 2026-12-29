@@ -87,8 +87,8 @@ func For(o Options) *ui.Theme {
 		t.ScrollbarStyle.TrackWidth = 10
 		t.ScrollbarStyle.Radius = 1
 		t.ScrollbarStyle.Thumb = t.Scrollbar
-		t.ScrollbarStyle.Hover = t.Scrollbar.Mix(t.Text, .25)
-		t.ScrollbarStyle.Active = t.Scrollbar.Mix(t.Text, .4)
+		t.ScrollbarStyle.Hover = ScrollGrab.Mix(t.Scrollbar, t.Text, t.Dark)
+		t.ScrollbarStyle.Active = ScrollActive.Mix(t.Scrollbar, t.Text, t.Dark)
 	}
 	// 密度只在被启用时改写 Spacing，且从绝对参考重算（不读回 t.Spacing），
 	// 所以宿主重复 Apply 也不会累加。字号保持系统值，仅作为缩放因子参与。
@@ -124,9 +124,13 @@ func Base(dark bool) *ui.Theme {
 }
 
 // WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
-// 强调色被设为不透明；AccentHover、AccentPressed、Selection、Focus 是它在
-// 当前明暗下的层次，AccentText 取黑白中对比更高的一边，保证亮强调色上的
+// 强调色被设为不透明；AccentText 取黑白中对比更高的一边，保证亮强调色上的
 // 文字仍然可读（线性化 sRGB，WCAG 4.5）。
+//
+// AccentHover 与 AccentPressed 朝标签的对立面推：白字底下压暗、深字底下抬亮。
+// 不这么定方向会伤对比——旧写法按主题明暗定向（浅色一律压暗、深色一律抬亮），
+// 于是浅色主题里配上琥珀、青这类亮强调色时，标签本该是深字，一悬停底色更暗，
+// 那点对比当场被吃掉。两档都在 Oklab 里走，深浅两端才是同样的重。
 func WithAccent(base *ui.Theme, accent s.Color) *ui.Theme {
 	if base == nil {
 		panic("theme.WithAccent: base must not be nil")
@@ -138,20 +142,22 @@ func WithAccent(base *ui.Theme, accent s.Color) *ui.Theme {
 	}
 	t := *base
 	accent.A = 255
-	white, black := s.RGB(255, 255, 255), s.RGB(0, 0, 0)
 	t.Accent = accent
+	t.AccentText = contrastFg(accent)
+	// 标签是白字就往墨推、是深字就往纸推：总朝标签的对立面走，对比只涨不跌。
+	edge := white
+	if relativeLuminance(t.AccentText) > .5 {
+		edge = black
+	}
+	t.AccentHover = AccentEdge.Mix(accent, edge, t.Dark)
+	t.AccentPressed = AccentPressStep.Mix(accent, edge, t.Dark)
 	if t.Dark {
-		t.AccentHover = accent.Mix(white, .12)
-		t.AccentPressed = accent.Mix(black, .12)
 		t.Selection = accent.Alpha(.24)
 		t.Focus = accent.Alpha(.8)
 	} else {
-		t.AccentHover = accent.Mix(black, .12)
-		t.AccentPressed = accent.Mix(black, .25)
 		t.Selection = accent.Alpha(.22)
 		t.Focus = accent.Alpha(.55)
 	}
-	t.AccentText = contrastFg(accent)
 	if base.Focus.A == 255 {
 		// 用户要高对比焦点环：换强调色不能把它变回半透明。
 		t.Focus.A = 255
@@ -248,9 +254,10 @@ func SeriesColor(index int) s.Color {
 	return seriesPalette[index]
 }
 
-// contrastFg 在线性 sRGB 对比度下选黑或白，保证文字在给定底色上可读（WCAG 4.5）。
+// contrastFg 在线性 sRGB 对比度下选黑或白中对比更高的那一边，保证文字在给定
+// 底色上可读（WCAG 4.5）。两条曲线的交点在亮度 .179 附近，拿中灰值当细分不是
+// 等价写法：#1677ff 那类强调色正落在两者之间，选错了就下到 4.1。
 func contrastFg(bg s.Color) s.Color {
-	white, black := s.RGB(255, 255, 255), s.RGB(0, 0, 0)
 	lum := relativeLuminance(bg)
 	if (lum+.05)/.05 >= 1.05/(lum+.05) {
 		return black
