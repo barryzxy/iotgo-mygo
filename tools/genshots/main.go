@@ -144,8 +144,9 @@ func shots() []shot {
 func frame(dark bool, s shot) func() {
 	return func() {
 		c := ui.Current()
-		c.SetTheme(theme.Base(dark))
-		theme.Apply(theme.Options{})
+		// 把 Base 递上去：Apply 会把没选的档位退回基线，而基线含桌面强调色，样张要的
+		// 是发布中那套原样，不能让跑图那台机器的系统主色混进画面。
+		theme.Apply(theme.Options{Base: theme.Base(dark)})
 		t := c.Theme()
 		ui.Column().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4)), style.Background(style.Palette.Background)).
 			Children(func() { s.draw() })

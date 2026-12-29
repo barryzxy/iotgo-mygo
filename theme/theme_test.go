@@ -236,3 +236,83 @@ func TestForFollowsPreferences(t *testing.T) {
 		t.Fatal("切回亮色后未正确更新主题")
 	}
 }
+
+// 细滚动条开关必须双向可逆。For 从 c.Theme() 派生，而窗口上装着的多半就是
+// 上一轮 Apply 交出去的那份：只写不回的话，宿主把开关切下去就看不到任何变化
+// （demo 的主题页与兄弟仓的设置页都是这么失效的）。
+func TestThinScrollbarsReverts(t *testing.T) {
+	var wide, thin, back, again ui.Theme
+	tt := ui.NewTesterWith(func() {
+		c := ui.Current()
+		Apply(Options{ThinScrollbars: false})
+		wide = *c.Theme()
+		Apply(Options{ThinScrollbars: true})
+		thin = *c.Theme()
+		Apply(Options{ThinScrollbars: false})
+		back = *c.Theme()
+		// 退回后必须还能再打开：退回写的是基线那一对，不是一次性的标记。
+		Apply(Options{ThinScrollbars: true})
+		again = *c.Theme()
+		ui.Box()
+	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+	tt.Frame()
+	if thin.ScrollbarStyle.ThumbWidth != 2 || thin.ScrollbarStyle.TrackWidth < thin.ScrollbarStyle.ThumbWidth {
+		t.Fatalf("打开细滚动条得到滑块 %v / 命中区 %v", thin.ScrollbarStyle.ThumbWidth, thin.ScrollbarStyle.TrackWidth)
+	}
+	if back.ScrollbarStyle.ThumbWidth != wide.ScrollbarStyle.ThumbWidth ||
+		back.ScrollbarStyle.TrackWidth != wide.ScrollbarStyle.TrackWidth ||
+		back.ScrollbarWidth != wide.ScrollbarWidth {
+		t.Fatalf("关掉细滚动条没让滑块回粗：%+v，想要 %+v", back.ScrollbarStyle, wide.ScrollbarStyle)
+	}
+	if again.ScrollbarStyle.ThumbWidth != 2 {
+		t.Fatalf("二次打开细滚动条得到滑块 %v", again.ScrollbarStyle.ThumbWidth)
+	}
+}
+
+// 退回只认自己写下的那一组数：宿主在 Options.Base 里自带的滚动条样式不得被
+// thin=false 抹平，否则「没开细滑块」会连别人调过的 14 DIP 方块一起清掉。
+func TestThinScrollbarsKeepsHostStyle(t *testing.T) {
+	host := Base(false)
+	host.ScrollbarWidth = 14
+	host.ScrollbarStyle = ui.ScrollbarStyle{TrackWidth: 20, ThumbWidth: 14}
+	var got *ui.Theme
+	tt := ui.NewTesterWith(func() {
+		got = For(Options{Base: host})
+		ui.Box()
+	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+	tt.Frame()
+	if got.ScrollbarWidth != 14 || got.ScrollbarStyle.ThumbWidth != 14 || got.ScrollbarStyle.TrackWidth != 20 {
+		t.Fatalf("细滑块关闭把宿主的滚动条样式抹掉了：%+v / %v", got.ScrollbarStyle, got.ScrollbarWidth)
+	}
+}
+
+// 「跟随系统主色」与「字号=系统」两档必须真的退得回去。Apply 的起点是窗口上当前
+// 那份主题，而它多半就是上一轮交出去的——只写不回，选过一次颜色字号后再切回「系统」
+// 就什么也不会发生（与细滚动条同一根因）。
+func TestUnsetChoicesRevertToSystem(t *testing.T) {
+	accent := style.RGB(22, 119, 255)
+	var tinted, plain, stock ui.Theme
+	tt := ui.NewTesterWith(func() {
+		c := ui.Current()
+		stock = *Base(false).WithPreferences(ui.Untrack(c.Preferences))
+		Apply(Options{Accent: &accent, FontSize: 21, ThinScrollbars: true})
+		tinted = *c.Theme()
+		Apply(Options{})
+		plain = *c.Theme()
+		ui.Box()
+	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+	tt.Frame()
+	if tinted.Accent != accent || tinted.FontSize != 21 || tinted.ScrollbarStyle.ThumbWidth != 2 {
+		t.Fatalf("前一步就没装上去：%+v / %v", tinted.Accent, tinted.FontSize)
+	}
+	// 基线就是 MyGo 自己会装的那一份：同明暗、再按当前桌面偏好走一遍。
+	if plain.Accent != stock.Accent {
+		t.Fatalf("强调色没退回系统那一支：%v，想要 %v", plain.Accent, stock.Accent)
+	}
+	if plain.FontSize != stock.FontSize {
+		t.Fatalf("字号没退回系统那一档：%v，想要 %v", plain.FontSize, stock.FontSize)
+	}
+	if plain.ScrollbarStyle.ThumbWidth != 0 || plain.ScrollbarWidth != 0 {
+		t.Fatalf("滚动条没退回基线：%+v / %v", plain.ScrollbarStyle, plain.ScrollbarWidth)
+	}
+}

@@ -31,16 +31,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Options 控制装出去的主题。零字段继承 c.Theme() 与发布中的设计语言，
-// 因此常见的「只改强调色」不必管字号、圆角与滚动条。
-// 自定义强调色应当不透明；A 为 0 时保留基色主题的强调色（与系统没给强调色
-// 时的处理一致）。
+// Options 控制装出去的主题。Accent 传 nil、FontSize 留 0、ThinScrollbars 传 false
+// 是「明确要系统那一档」，会把对应字段退回基线——基线就是 MyGo 自己会装的那一份
+// （theme.Base(明暗) 再按当前桌面偏好走一遍）。不这么分的话，宿主把「跟随系统主色」
+// 「字号=系统」「细滚动条」切回去会看不到任何变化：不带 Base 时起点是窗口上当前那份
+// 主题，而它多半就是上一轮 Apply 交出去的。其余字段（Font、Radius）留空仍按发布中的
+// 设计语言取；给了 Options.Base 就以它为准，不替宿主做主。
+// 自定义强调色应当不透明；A 为 0 与没传等价，都是退回系统那一支。
 type Options struct {
 	// Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。
 	// 留空从 c.Theme() 派生。给了 Base 仍按 c.Preferences() 跟随桌面，
 	// 否则强制明暗会连同高对比与文字缩放一起丢掉。
 	Base *ui.Theme
 	// Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。
+	// 传 nil 是退回系统强调色（不是「别动」），见 Options。
 	Accent *s.Color
 	// Family 按当前主题的明暗取该族标定过的那一支，用来替掉「一颗 hex 明暗共用」：
 	// 同一个蓝在浅色页面上要 #0562ef、在近黑的底上要 #6ba3ff，否则深色主题里
@@ -48,19 +52,36 @@ type Options struct {
 	// 明暗标定，再拿 Accent 盖回去等于把刚挑对的那一支丢掉。
 	Family *AccentFamily
 	// FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。
-	// 想跟随系统就留 0（默认）。
+	// 想跟随系统就留 0（默认）——留 0 会主动退回系统那一档，不是「别动」。
 	FontSize float32
 	Radius   float32
 	// Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。
 	// 留 0 用设计语言里的 Sans（再空则用系统 UI 字体）。
 	Font string
-	// ThinScrollbars 缩细视觉滑块，但保留宽命中区域。
+	// ThinScrollbars 缩细视觉滑块，但保留宽命中区域。false 不是「别动」而是退回
+	// 基线的粗滑块：不主动退回的话，开关从开到关就看不到变化（见 For）。
 	ThinScrollbars bool
 }
 
+// 细滑块那一组数：Thumb 2 DIP 落在 10 DIP 的命中区里，圆角跟着收到 1。
+// 写成常量而不是散落在两处字面量里，是因为退回要靠认这组数（isThinScrollbar）。
+const (
+	thinThumb  = 2
+	thinTrack  = 10
+	thinRadius = 1
+)
+
+// isThinScrollbar 认得出 For 自己写下的那一组细滑块几何。颜色不比，因为
+// Scrollbar 会随明暗与高对比度偏好变，而退回要的是几何。
+func isThinScrollbar(t *ui.Theme) bool {
+	return t.ScrollbarStyle.ThumbWidth == thinThumb &&
+		t.ScrollbarStyle.TrackWidth == thinTrack &&
+		t.ScrollbarStyle.Radius == thinRadius
+}
+
 // For 返回一份独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
-// 从 c.Theme() 派生，因此跟随系统明暗、字号与高对比度；不缓存 Context，
-// 也不写回全局主题。
+// 从 c.Theme() 派生，因此跟随系统明暗、字号与高对比度；没做选择的那几档退回
+// 基线而不是原样留着，口径见 Options。不缓存 Context，也不写回全局主题。
 func For(o Options) *ui.Theme {
 	c := ui.Current()
 	base := o.Base
@@ -74,6 +95,16 @@ func For(o Options) *ui.Theme {
 		base = base.WithPreferences(ui.Untrack(c.Preferences))
 	}
 	t := *base
+	// 基线是「这一档没做选择时该长什么样」。不带 Base 时不能拿 base 当基线——它就是窗口
+	// 上当前那份主题，多半正是上一轮 Apply 交出去的，只写不回等于把「跟随系统」那几档
+	// 切成了没反应。取 Base 再按当前桌面偏好走一遍，正是 MyGo 自己会装的那一份。
+	// 惰性算：多数 Apply 都带着自己的强调色与字号，白分配一份主题不值。
+	baseline := func() *ui.Theme {
+		if o.Base != nil {
+			return base // 已经并过桌面偏好，宿主要留的东西也在里面
+		}
+		return Base(t.Dark).WithPreferences(ui.Untrack(c.Preferences))
+	}
 	if o.Family != nil {
 		// 明暗要读到基色主题的那一档为止：Preferences 已经并进来，宿主强制的
 		// 明暗也在这里，不能改去看全局 IsDark，否则强制浅色会被深色那一支顶替。
@@ -82,24 +113,41 @@ func For(o Options) *ui.Theme {
 		}
 	} else if o.Accent != nil && o.Accent.A != 0 {
 		t = *WithAccent(&t, *o.Accent)
+	} else if want := baseline().Accent; t.Accent != want {
+		// 没挑色也没挑族 = 要系统那一支。系统没给主色时 want 就是基色主题那支蓝，
+		// 与窗口自己的默认一致；WithAccent 收 A==0 是空操作，不会把颜色洗掉。
+		t = *WithAccent(&t, want)
 	}
 	if font := cmp.Or(o.Font, SansFont()); font != "" {
 		t.Font = font
 	}
 	if o.FontSize > 0 {
 		t.FontSize = o.FontSize
+	} else if want := baseline().FontSize; t.FontSize != want {
+		// 留 0 按文档就是「跟随系统」，所以要把上一轮写进去的绝对 DIP 退回带文字
+		// 缩放的系统字号。浮点数没有可认的签名，这里只能无条件按基线写：绕过
+		// Options 自己 SetTheme 调字号的宿主会被这一行盖掉。
+		t.FontSize = want
 	}
 	if radius := cmp.Or(o.Radius, Metrics().Radius); radius > 0 {
 		t.Radius = radius
 	}
+	// 这一档两个方向都得写数，理由同字号与强调色：起点可能是上一轮交出去的细滑块那一版。
 	if o.ThinScrollbars {
-		t.ScrollbarWidth = 2
-		t.ScrollbarStyle.ThumbWidth = 2
-		t.ScrollbarStyle.TrackWidth = 10
-		t.ScrollbarStyle.Radius = 1
+		t.ScrollbarWidth = thinThumb
+		t.ScrollbarStyle.ThumbWidth = thinThumb
+		t.ScrollbarStyle.TrackWidth = thinTrack
+		t.ScrollbarStyle.Radius = thinRadius
 		t.ScrollbarStyle.Thumb = t.Scrollbar
 		t.ScrollbarStyle.Hover = ScrollGrab.Mix(t.Scrollbar, t.Text, t.Dark)
 		t.ScrollbarStyle.Active = ScrollActive.Mix(t.Scrollbar, t.Text, t.Dark)
+	} else if isThinScrollbar(base) {
+		// 几何那三个数可认，所以只在认出自己写下的那一组时才退回：宿主若在这条链之外
+		// 调过滚动条，那组数不是我们的签名，不该被抹平。滚动条的宽与样式不随桌面偏好变
+		// （偏好只动 Scrollbar 颜色），所以基线里这一对就是原生的默认。
+		ref := baseline()
+		t.ScrollbarWidth = ref.ScrollbarWidth
+		t.ScrollbarStyle = ref.ScrollbarStyle
 	}
 	// 密度只在被启用时改写 Spacing，且从绝对参考重算（不读回 t.Spacing），
 	// 所以宿主重复 Apply 也不会累加。字号保持系统值，仅作为缩放因子参与。
