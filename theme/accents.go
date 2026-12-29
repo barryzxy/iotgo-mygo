@@ -76,6 +76,13 @@ func AccentSoftPress() s.Color { return accentSoftPress }
 //
 // 它读当帧主题，交回的是实色而非 token：换主题要把用到它的那一块重画一轮
 // （接 shell 的窗口由 Theme 钩子代劳）。
+//
+// 该谁来调：宿主自绘「这一张被选了」那圈线的时候（选中的卡片、聚焦的自定义
+// 框）。库件自己的强调态描边另有其路——button.ButtonOutline 走
+// borderInk(Palette.Border, Palette.Accent, Palette.AccentPressed)，choice/appkit/data
+// 那几处 hover、focus 直接描 Palette.Accent——都是 token，引擎逐帧解，悬停与
+// 按下才动得起来。这一支跨色相混合，做不成 token，只能交快照，所以不去顶替
+// 上面那条链，只补它覆盖不到的「要混色才画得出的那圈线」。
 func AccentBorder() s.Color {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
@@ -89,6 +96,12 @@ func AccentBorder() s.Color {
 // 在面底色上够正文对比度。直接写 s.Palette.Accent 写字，浅底上的蓝、深底上的
 // 紫这类中间光位的强调色常常差那 4.5 之外的一口气。
 // 与 AccentBorder 同理，这是快照而不是 token。
+//
+// 该谁来调：宿主在面上写一句要拿强调色标出来的正文或说明。库件的强调色字
+// （button 的 ink(Palette.Accent, …)、图标着色）仍是 token，为的是 hover/press 能
+// 逐帧换色，且那些位置字够大、又是短动作名，差一点对比读得清；这一支多走的
+// 那道对比校正（与 Colors.Tint 交出 badge 前景时同一个 readableInk）是给成句的字
+// 准备的。
 func AccentInk() s.Color {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
