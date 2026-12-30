@@ -50,7 +50,10 @@ func StepSlider(label string, value *float64, lo, hi, step float64, o StepSlider
 					spot := ui.Box().Style(style.Position(style.Absolute), style.InsetStart(style.Percent(float32(i)*100/float32(n-1))), style.Top(0)).Style(style.Width(0), style.Height(0)).Key(i)
 					spot.Children(func() {
 						ui.Box().Style(style.Attach(style.AnchorTop, style.AnchorTop), style.Background(style.Palette.TextMuted.Alpha(0.6))).Style(style.Width(1), style.Height(t.Space(1.5)))
-						text := ui.Text(name).Style(style.SingleLine(true), style.FontSize(t.Rem(0.8)), style.Attach(style.AnchorTop, style.AnchorTop), style.Top(t.Space(2)))
+						// 刻度得按内容算宽度：spot 是 Width(0) 的一个锚点，文字跟着它收缩
+						// 就挤成零宽，五格只剩五道短线——与 ValueSlider 的气泡同一个坑。
+						// Attach 的两个 AnchorTop 本身就把字面居中到刻度上，宽出来不偏。
+						text := ui.Text(name).Style(style.SingleLine(true), style.Width(style.MaxContent), style.FontSize(t.Rem(0.8)), style.Attach(style.AnchorTop, style.AnchorTop), style.Top(t.Space(2)))
 						text.Style(style.TextColor(ui.AnimateColorTo(func() style.Color {
 							if at(i) {
 								return style.Palette.Accent

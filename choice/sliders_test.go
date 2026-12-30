@@ -207,6 +207,48 @@ func TestTickSlider(t *testing.T) {
 	quiet(t, tt)
 }
 
+// 刻度文字挂在 Width(0) 的 spot 上，跟 ValueSlider 的气泡是同一件事：不给它一个
+// 按内容算的宽度，五格刻度就只剩五道短线——find 报得出位置，屏幕上却一个字也没有。
+func TestStepSliderShowsLabels(t *testing.T) {
+	v := 2.0
+	tt := uitest.Open(t, func() {
+		ui.Column().Style(style.Padding(20)).Children(func() {
+			StepSlider("Size", &v, 0, 4, 1, StepSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}})
+		})
+	}, 360, 160)
+	tt.Frame()
+	img := tt.Image()
+	for _, name := range []string{"XS", "M", "XL"} {
+		r := find(t, tt, name)
+		if r.W <= 0 {
+			t.Errorf("label %q is %v wide: the spot is Width(0), and the text shrinks with it", name, r.W)
+			continue
+		}
+		// 参照取页面底色：把 spot 那一片跟底色的差当作「这里画了字」。
+		ref := img.RGBAAt(3, int(r.Y+r.H/2))
+		lit := 0
+		for y := int(r.Y); y < int(r.Y+r.H); y++ {
+			for x := int(r.X); x < int(r.X+r.W); x++ {
+				p := img.RGBAAt(x, y)
+				if d(p.R, ref.R) > 40 || d(p.G, ref.G) > 40 || d(p.B, ref.B) > 40 {
+					lit++
+				}
+			}
+		}
+		if lit == 0 {
+			t.Errorf("label %q paints nothing within %v: only the tick mark shows", name, r)
+		}
+	}
+	quiet(t, tt)
+}
+
+func d(a, b uint8) int {
+	if a > b {
+		return int(a - b)
+	}
+	return int(b - a)
+}
+
 func TestRangeSlider(t *testing.T) {
 	low, high := 20.0, 80.0
 	changes := 0
