@@ -5,6 +5,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/uitest"
@@ -49,6 +50,45 @@ func TestValueSliderTicksOnRelease(t *testing.T) {
 	a := hush(t, tt)
 	v = 25
 	moved(t, tt, a)
+	quiet(t, tt)
+}
+
+// 气泡挂在旋钮上，而旋钮只有 Space(5) 宽。不给气泡一个按内容算的宽度，
+// 它自己的左右内衬就把文字挤成零：黑块照画，数字没了——拖动时看不见读数。
+func TestValueSliderBubbleShowsDigits(t *testing.T) {
+	v := 100.0
+	tt := uitest.Open(t, func() {
+		ui.Column().Style(style.Padding(40)).Children(func() {
+			ValueSlider("Volume", &v, 0, 100, ValueSliderOptions{Format: "%.0f%%"}).Style(style.Width(220))
+		})
+	}, 320, 140)
+	tt.Frame()
+	if err := tt.Hover("Volume"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(2 * time.Second)
+	r := find(t, tt, "100%")
+	img := tt.Image()
+	y := int(r.Y + r.H/2)
+	// 只数被黑夹住的那一段白：气泡外头本来就是页面底色，算不得数字。
+	left, right, lit := -1, -1, 0
+	for x := int(r.X) - 6; x <= int(r.X+r.W)+6; x++ {
+		p := img.RGBAAt(x, y)
+		if p.R < 40 && p.G < 40 && p.B < 40 {
+			if left < 0 {
+				left = x
+			}
+			right = x
+		}
+	}
+	for x := left + 1; x < right; x++ {
+		if p := img.RGBAAt(x, y); p.R > 200 && p.G > 200 && p.B > 200 {
+			lit++
+		}
+	}
+	if lit == 0 {
+		t.Errorf("bubble paints no digits between %v and %v: only the dark box shows", left, right)
+	}
 	quiet(t, tt)
 }
 
