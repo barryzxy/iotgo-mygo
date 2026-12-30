@@ -4,9 +4,13 @@
 
 | 包 | 取法 | 内容 | 何时用 |
 | --- | --- | --- | --- |
-| `icon` | `icon.Must("search")`、`icon.Filled("heart")`、`icon.Names()` | Lucide 原始 kebab SVG，单色可 `fill=currentColor` | 名字来自代码或配置的通用线件 |
-| `brand` | `brand.Has/Get/Lookup/Names` | AI 服务商**彩色** logo，`svg/` 默认为空 | 模型选择、第三方登录品牌标识 |
-| `flag` | `flag.Get/Lookup/CodeByName/Countries` | 国旗 + `Country{Code,Name,Region}` 元数据，`svg/` 默认为空 | 语言/地区选择、地域标签 |
+| `icon` | `icon.Must("search")`、`icon.Filled("heart")`、`icon.Names()`、`icon.View(svg)` | Lucide 原始 kebab SVG，单色可 `fill=currentColor` | 名字来自代码或配置的通用线件 |
+| `brand` | `brand.Has/Get/Lookup/Names` + 种子变量 `Known` | AI 服务商**彩色** logo，`svg/` 默认为空 | 模型选择、第三方登录品牌标识 |
+| `flag` | `flag.Get/Has/Lookup/CodeByName/Names/Gallery` + 名单变量 `Countries` | 国旗 + `Country{Code,Name,Region}` 元数据，`svg/` 默认为空 | 语言/地区选择、地域标签 |
+
+`Must` / `Filled` 收到不认得的名字就 **panic**（装配期，不是静默回退），所以写之前先核存在性：
+`icon.Names()` 或直接列 `icon/svg/*.svg`。`brand.Known` 与 `flag.Countries` 是**包级变量**，
+`docs/api` 生成页只扫函数/类型/常量，页里查不到它们——按页断言「没这个东西」会误判。
 
 ## 彩色素材的投放契约（brand / flag）
 
@@ -18,7 +22,10 @@
   **渲染与未接入时完全一致**。宿主投放真实 SVG 后即生效，无需改代码。
 - 本库**不凭记忆内置** logo / 国旗：商标与旗帜画错即误导用户，属第三方素材，由宿主投放权威副本。
 - `brand.Known` / `flag.Countries` 是常用事实种子（id/名称/地区），可作下拉默认项与查表；
-  宿主可按需扩充 `Countries`。
+  宿主可按需扩充 `Countries`。两个都是导出的包级切片变量，不在生成页里。
+- 库内自检：`brand_test.go` 的 `TestKnownIsValid` 钉住 id/名称唯一，`flag_test.go` 的
+  `TestCodesAreISO` 钉住代码是 ISO alpha-2，`TestEveryLogoParses` / `TestEveryFlagParses` 钉住
+  投放进来的 SVG 真能解——往 `svg/` 丢素材时这三条就是你的闸门。
 
 ## 三档决策（沿用 always_on 规则）
 
