@@ -26,6 +26,7 @@ Thumbs.db
 # MyGo 调试帧输出
 MM_FRAMES/
 frames-check/
+debug.log
 
 # 参考库浅克隆缓存（仅本地研读）
 .tmp/
