@@ -34,6 +34,14 @@
 
 ### 新增
 
+- **顶层 `mcp` 包：调试助手家族的 MCP 服务骨架上收入库**。把原先各支 `internal/mcpdev`
+  里家族中立的部分——`Transport`（loopback HTTP、bearer、会话计数与回收）、`Options`/`Clamp`/`ClampMS`、
+  那组中立措辞的 `Err*` 拒答、`Path`/`URL`、`Args`/`ParseArgs`/`Usage`、家族端口表 `Ports`/`DefaultPort`
+  （含 `CheckPortRow`/`DocsAgreeWithPort`）、`SetupJSON`/`FillSkillDoc`、以及 `Call`/`Pending`/`State`/`Session`
+  记录模型——收进库做单一权威。各支只留域适配：实现 `Engine` 接口的 `Core`、认得窗口的 `Host`、
+  工具表与散文。库为此直接 `require github.com/modelcontextprotocol/go-sdk v1.9.0`（仅 `mcp` 这个叶子包引
+  SDK；不调 `mcp` 的支只多一个间接依赖）。这是宿主拆掉 `internal/mcpdev` 镜像与 `synccore` 对账桥的前置。
+
 - **`theme.Cast(layer) s.Attr`（投影梯子的唯一出口）**：把「一份语言 × 一层 × 明暗」的转换按
   `atomic.Pointer` 记下来，可以直接交给 `Element.Style`，不必调用点自己把 token 列表重编一遍。
   `theme.Paint` 现在就是 `el.Style(Cast(layer))`。记忆化的键是语言指针：`Use` 发布时把整份

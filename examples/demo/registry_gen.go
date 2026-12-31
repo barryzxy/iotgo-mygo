@@ -44,6 +44,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/learn"
 	"github.com/barryzxy/iotgo-mygo/mail"
 	"github.com/barryzxy/iotgo-mygo/marketing"
+	"github.com/barryzxy/iotgo-mygo/mcp"
 	"github.com/barryzxy/iotgo-mygo/mdstream"
 	"github.com/barryzxy/iotgo-mygo/media"
 	"github.com/barryzxy/iotgo-mygo/motion"
@@ -1334,6 +1335,20 @@ var comps = []comp{
 	{"marketing", "Testimonials", "quotes []Quote; at *int; o TestimonialsOptions", "Testimonials pages through quotes; cue Swipe.", marketing.Testimonials},
 	{"marketing", "VersusTable", "us string; them string; rows []Versus; o VersusTableOptions", "VersusTable compares us with them.", marketing.VersusTable},
 	{"marketing", "Waitlist", "email *string; place *int; o WaitlistOptions", "Waitlist joins an email, showing its place; cue Success.", marketing.Waitlist},
+	{"mcp", "CheckPortRow", "name string", "CheckPortRow is the shared port-table guard a branch's port test calls with its", mcp.CheckPortRow},
+	{"mcp", "Clamp", "o Options; port int; wait WaitBounds", "Clamp returns the options as the service can honour them. A port outside the", mcp.Clamp},
+	{"mcp", "ClampMS", "ms int; wait WaitBounds", "ClampMS bounds a wait the agent asked for inside what the engine will hold a", mcp.ClampMS},
+	{"mcp", "DefaultPort", "name string", "DefaultPort is a branch's row in the table, read through the name it declares in", mcp.DefaultPort},
+	{"mcp", "DocsAgreeWithPort", "name string; docs ...[]byte", "DocsAgreeWithPort fails when a doc does not name this branch's default port. It", mcp.DocsAgreeWithPort},
+	{"mcp", "FillSkillDoc", "tmpl string; name string; url string; token string; setup string; minutes string; instructions string", "FillSkillDoc fills the branch's skilldoc.md with the numbers and words of this", mcp.FillSkillDoc},
+	{"mcp", "FirstNonEmpty", "v string; fallback string", "FirstNonEmpty keeps the copied text honest about the case it cannot answer for:", mcp.FirstNonEmpty},
+	{"mcp", "NewDefaults", "port int; wait WaitBounds", "NewDefaults are the settings a first run has: the service is on, so the skill can", mcp.NewDefaults},
+	{"mcp", "NewTransport", "e Engine; version string", "NewTransport pairs the service with a listener. Call Start to open the port.", mcp.NewTransport},
+	{"mcp", "ParseArgs", "args []string; appUsage string; defaultPort int; wait WaitBounds", "ParseArgs reads the command line. Anything that is not a flag is left alone -", mcp.ParseArgs},
+	{"mcp", "ServeStdio", "ctx context.Context; e Engine; version string", "ServeStdio serves one agent over stdin and stdout, which is the mode a CI job or a", mcp.ServeStdio},
+	{"mcp", "SetupJSON", "name string; url string; token string", "SetupJSON is the configuration block to paste into an AI tool. name keys the", mcp.SetupJSON},
+	{"mcp", "URL", "port int", "URL is what an agent is told to connect to for a given port. Callers pass a", mcp.URL},
+	{"mcp", "Usage", "appUsage string; defaultPort int", "Usage is --help: the branch's own headline and endpoints (appUsage) and then every", mcp.Usage},
 	{"mdstream", "New", "", "New returns an empty streaming buffer.", mdstream.New},
 	{"mdstream", "Segment", "text string", "Segment splits text at blank lines and keeps fences whole.", mdstream.Segment},
 	{"media", "AlbumCard", "title string; artist string; art *ui.Bitmap; playing *bool; o AlbumCardOptions", "AlbumCard is a cover whose play button rises.", media.AlbumCard},

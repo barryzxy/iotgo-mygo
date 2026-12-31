@@ -20,7 +20,11 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 
 	// uitest 是测试助手，站在 kit 那一层：它向下只 import sound。放在第 1 层而
 	// 不是更高，是为了让组件包的**包内**测试也能够到它——分层卡的是生产构建的依赖
 	// 方向，而测试助手不进生产，所以 checkImports 对它另开一道口子。
-	"uitest": 1}
+	"uitest": 1,
+	// mcp 是各调试助手共用的 MCP 服务骨架：它只 import go-sdk 与标准库，不 import 任何
+	// 类目包，所以与 kit、notes 同层（第 1 层）。它在 ours 里免掉「一文件一导出件」与
+	// ui.Element 签名规矩（服务端件，不是绘制件），分层照样守。
+	"mcp": 1}
 
 // ours 是本仓自研目录：theme 是强调色引擎。
 // 图标只留 icon，函数表那一份已撤。examples 是 demo 宿主，tools/demogen 是给它生成
@@ -52,7 +56,11 @@ var ours = map[string]bool{".": true, "theme": true,
 	// 状态机加一扇窗口，两百来个顶层声明绝大多数是 (b *Book)/(w *Window) 上的方法，
 	// 「一文件一导出件」与「导出函数必返 ui.Element」在这里都是假命题。正文按
 	// 「契约、视图、状态、草稿、库操作、编辑、树、窗口」分文件；分层照样守（见下）。
-	"notebook": true}
+	"notebook": true,
+	// mcp 同例：它是跨分支共享的服务端骨架而非一族绘制件——公开面是 NewTransport、
+	// ParseArgs、SetupJSON 这些纯机制与一个 Engine 接口，不是一文件一导出件，也不返回
+	// ui.Element；分层（第 1 层）照样守。
+	"mcp": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0,

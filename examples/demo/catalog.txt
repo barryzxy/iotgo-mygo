@@ -1745,6 +1745,20 @@ F	kit	Shade	a float32; → style.Color	Shade 为 alpha a 的黑色，用于阴�
 F	kit	Slide	[V IntValue] key V; content func(); → 	Slide 为 content 设 key，向移入侧滑入。	
 F	kit	TrackOpen	open *ui.Signal[bool]; → 	TrackOpen 把一根开合信号算进本窗口的 Busy。choice.Select、overlay 菜单在造出 open	
 F	kit	WhenMoved	[V comparable] get func() V; fn func(v was V); → 	WhenMoved 在 get 的值真变时运行 fn，而在装配	
+F	mcp	CheckPortRow	name string; → error	CheckPortRow is the shared port-table guard a branch's port test calls with its	error
+F	mcp	Clamp	o Options; port int; wait WaitBounds; → Options	Clamp returns the options as the service can honour them. A port outside the	Options
+F	mcp	ClampMS	ms int; wait WaitBounds; → int	ClampMS bounds a wait the agent asked for inside what the engine will hold a	int
+F	mcp	DefaultPort	name string; → int	DefaultPort is a branch's row in the table, read through the name it declares in	int
+F	mcp	DocsAgreeWithPort	name string; docs ...[]byte; → error	DocsAgreeWithPort fails when a doc does not name this branch's default port. It	error
+F	mcp	FillSkillDoc	tmpl string; name string; url string; token string; setup string; minutes string; instructions string; → string	FillSkillDoc fills the branch's skilldoc.md with the numbers and words of this	string
+F	mcp	FirstNonEmpty	v string; fallback string; → string	FirstNonEmpty keeps the copied text honest about the case it cannot answer for:	string
+F	mcp	NewDefaults	port int; wait WaitBounds; → Options	NewDefaults are the settings a first run has: the service is on, so the skill can	Options
+F	mcp	NewTransport	e Engine; version string; → *Transport	NewTransport pairs the service with a listener. Call Start to open the port.	*Transport
+F	mcp	ParseArgs	args []string; appUsage string; defaultPort int; wait WaitBounds; → Args, error	ParseArgs reads the command line. Anything that is not a flag is left alone -	Args, error
+F	mcp	ServeStdio	ctx context.Context; e Engine; version string; → error	ServeStdio serves one agent over stdin and stdout, which is the mode a CI job or a	error
+F	mcp	SetupJSON	name string; url string; token string; → string	SetupJSON is the configuration block to paste into an AI tool. name keys the	string
+F	mcp	URL	port int; → string	URL is what an agent is told to connect to for a given port. Callers pass a	string
+F	mcp	Usage	appUsage string; defaultPort int; → string	Usage is --help: the branch's own headline and endpoints (appUsage) and then every	string
 F	mdstream	New	→ *Stream	New returns an empty streaming buffer.	*Stream
 F	mdstream	Segment	text string; → []Block	Segment splits text at blank lines and keeps fences whole.	[]Block
 F	notebook	New	o Options; → *Book	New 建一本笔记。Options 里那几个函数被复制进 Book，之后宿主改自己那份不影响已建的	*Book
@@ -2344,6 +2358,14 @@ K	marketing	ChangeNew	ChangeKind
 K	marketing	RoadBuilding			
 K	marketing	RoadPlanned	RoadStage		
 K	marketing	RoadShipped			
+K	mcp	HeldByAgent			
+K	mcp	HeldByUI			
+K	mcp	ModeStdio		ModeStdio is the service alone, speaking MCP on stdin and stdout: the mode a	
+K	mcp	ModeUI	Mode	ModeUI is the assistant: the windows come up, and the service listens on	
+K	mcp	OriginAgent			
+K	mcp	OriginUI			
+K	mcp	Path			
+K	mcp	TokenPlaceholder			
 K	mdstream	KindCode			
 K	mdstream	KindHeading			
 K	mdstream	KindList			
@@ -3939,6 +3961,16 @@ T	marketing	TestimonialsOptions	Title, Prev, Next, Dot string
 T	marketing	Versus	Feature string; Us, Them bool		
 T	marketing	VersusTableOptions	Title, Yes, No string		
 T	marketing	WaitlistOptions	Title, Text, Label, Join, Waiting, Place, Joined string; Count int; Recent []string		
+T	mcp	Args	Mode Mode; Help bool (Help says --help or -h was passed, or that an argument was bad and the usage); Usage string (Usage is the text Help asks for. It is built here rather than by the caller); Enabled *bool; Port *int; ReadOnly *bool; NeedApproval *bool; MaxWaitMS *int; MinSendGapMS *int; CloseOnDisconnect *bool		
+T	mcp	Call	Seq int64; At time.Time; Tool string; Args string; Session string; Origin string; OK bool; Note string; Ms int64		
+T	mcp	Engine	interface{}		
+T	mcp	Mode	int		
+T	mcp	Options	Enabled bool (Enabled is the switch on the settings page. Off, the listener still answers); Port int (Port is what the listener asks for. 0 means the branch's default row.); Token string (Token is the bearer string an agent must present. Empty means the service); ReadOnly bool (ReadOnly lets the agent look but never touch the wire: reading answers, while); Paused bool (Paused is the person's "stop the agent" - held until they let go again.); Takeover bool (Takeover is the stronger switch: the bench is a person's, and the agent may); NeedApproval bool (NeedApproval makes every outgoing request wait for a click.); MaxWaitMS int (MaxWaitMS bounds how long one send-and-wait may hold the queue.); MinSendGapMS int (MinSendGapMS is the smallest spacing between two frames the agent sends.); CloseOnDisconnect bool (CloseOnDisconnect gives up sessions the agent opened when its last client goes)		
+T	mcp	Pending	ID string; Tool string; Session string; Text string; Hex string; At time.Time		
+T	mcp	Session	Name string (Name is the engine's session name. The agent passes it back to every tool, so a); Label string (Label is what the operator sees in the window's tab strip.); Port string (Port and Open are the truth of the wire rather than the last thing a page); Open bool; Holder string; Meta any (Meta is the branch's own session configuration, asserted back to its type in)		
+T	mcp	State	Running bool; Addr string; URL string; Clients int; Started time.Time; Options Options; Holds []string; Calls int64; Refused int64; Sent int64; Bytes int64; Pending *Pending; LastCall time.Time; Operation string (Operation is the tool that is on the wire right now, which is what the page)		
+T	mcp	Transport	e Engine; version string; OnFailure func( string) (OnFailure says the listener stopped serving by itself. The app sets it to wake); once sync.Once (mux is built once: the streamable handler wants one server for the life of the); mux *http.ServeMux; mu sync.Mutex; ln net.Listener; srv *http.Server; stop chan struct{}; done chan struct{}; unserve func() (unserve takes this listener's registration out of the core's idea of how the); sessions map[string]time.Time (sessions maps a live session id to the last request that carried it.); failed error (failed is why the listener stopped serving on its own, if it ever did. The)		
+T	mcp	WaitBounds	Default int; Least int; Most int		
 T	mdstream	Block	Kind Kind; Text string; Lang string; Settled bool		
 T	mdstream	Kind	uint8		
 T	mdstream	Stream	buf strings.Builder		
