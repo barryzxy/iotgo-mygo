@@ -50,6 +50,9 @@ func TestDefaultPortReadsTable(t *testing.T) {
 	if DefaultPort("iotgo-serial") != 27681 {
 		t.Errorf("serial row = %d", DefaultPort("iotgo-serial"))
 	}
+	if DefaultPort("iotgo-modbus") != 27683 {
+		t.Errorf("modbus row = %d", DefaultPort("iotgo-modbus"))
+	}
 	if DefaultPort("no-such-app") != 0 {
 		t.Error("a name with no row must yield 0")
 	}

@@ -21,6 +21,7 @@ import (
 var Ports = map[string]int{
 	"iotgo-serial":  27681,
 	"iotgo-network": 27682,
+	"iotgo-modbus":  27683,
 }
 
 // DefaultPort is a branch's row in the table, read through the name it declares in
