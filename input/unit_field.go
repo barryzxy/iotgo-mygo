@@ -38,7 +38,8 @@ func UnitField(label string, value *float64, unit *string, units []string, o Uni
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
 			sig_value := ptrFloat64(value)
 			in := ui.NumberInput(sig_value, o.Min, o.Max, o.Step).Style(s.Grow(1), s.Padding(t.Space(2), 0, t.Space(2), t.Space(3)))
-			wireChanged(root, in, nil)
+			// 同上 CurrencyField：beta.16 起数字框回 typed element，递进去前取内嵌的 Element。
+			wireChanged(root, in.Element, nil)
 			menu := ui.MenuButton("", func(m *ui.Menu) {
 				for _, choice := range units {
 					// 菜单是打开时重建的，所以那下勾选可以直接比对宿主的值；

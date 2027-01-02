@@ -1,6 +1,7 @@
 package content
 
 import (
+	"context"
 	"fmt"
 	"strings"
 
@@ -31,7 +32,11 @@ type MarkdownOptions struct {
 	// LinkColor colors a link to dest in place of the theme's link color.
 	LinkColor func(dest string) (markdown.Color, bool)
 	// LoadImage resolves image urls; markdown.FileImages loads files.
-	LoadImage func(url string) (ui.ImageSource, error)
+	// 1.0.0-beta.20 起原生那一位收 ctx（#4983）：没有视图还在等这个 URL、文档换了、
+	// 或 SetImage 把 URL 顶掉时它会被取消，所以下面直接透出去而不是像 OnLink 那样包掉——
+	// 包掉就等于替宿主丢掉取消与那份 128 MiB 的 LRU 缓存，而把 `markdown.FileImages(dir)`
+	// 赋进来的宿主两边同变，一个字都不用改。
+	LoadImage func(ctx context.Context, url string) (ui.ImageSource, error)
 	// OnTask makes task boxes live: source line and state asked for.
 	OnTask func(line int, checked bool)
 	// CodeBlock builds fences in place of the default one.

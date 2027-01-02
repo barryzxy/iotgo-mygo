@@ -72,12 +72,14 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 					kit.Muted(o.Closed).Style(kit.Enter)
 				}, func() {
 					ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), kit.Enter).Children(func() {
-						kit.Change(ui.TimeInput(hFrom).Label(fmt.Sprintf(o.From, names[d])), sound.Tick, func() {
+						// 1.0.0-beta.19 起 ui.TimeInput 回 *TimeInputElement（#4878），而 ui.Element
+						// 是结构体不是接口，所以递给 kit.Change 前要取回内嵌的那一份。
+						kit.Change(ui.TimeInput(hFrom).Label(fmt.Sprintf(o.From, names[d])).Element, sound.Tick, func() {
 							h.From = hFrom.Peek().Sub(base)
 							edit(d, "from")
 						})
 						kit.Muted("–")
-						kit.Change(ui.TimeInput(hTo).Label(fmt.Sprintf(o.To, names[d])), sound.Tick, func() {
+						kit.Change(ui.TimeInput(hTo).Label(fmt.Sprintf(o.To, names[d])).Element, sound.Tick, func() {
 							h.To = hTo.Peek().Sub(base)
 							edit(d, "to")
 						})

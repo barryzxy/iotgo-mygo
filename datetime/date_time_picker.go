@@ -35,7 +35,9 @@ func DateTimePicker(label string, at *time.Time, o DateTimePickerOptions) ui.Ele
 		ui.Text(label).Style(s.FontWeight(500))
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			kit.Change(ui.DateInput(held).Label(o.Date), sound.Select, log)
-			kit.Change(ui.TimeInput(held).Label(o.Time), sound.Select, log)
+			// ui.TimeInput 从 1.0.0-beta.19 起回 *TimeInputElement（#4878），递给收
+			// ui.Element 的 kit.Change 前要取回内嵌的那一份；ui.DateInput 仍旧直接回 Element。
+			kit.Change(ui.TimeInput(held).Label(o.Time).Element, sound.Select, log)
 		})
 	})
 }

@@ -47,6 +47,9 @@ func PropertyGrid(label string, props []Property) ui.Element {
 				// for is bridged both ways: the edit lands in the host's pointer
 				// and a value the app sets reaches the input.
 				var e ui.Element
+				// ui.NumberInput 从 1.0.0-beta.16 起回 *NumberInputElement（#4357，为的是
+				// 让宿主能给 Input/Decrement/Increment 三个子件打扮），而 ui.Element 是结构体，
+				// 所以落到这个变量上时要取内嵌的那一份。
 				switch v := p.Value.(type) {
 				case *string:
 					e = ui.TextInput(host(v)).Label(p.Name).Style(s.Grow(1))
@@ -57,7 +60,7 @@ func PropertyGrid(label string, props []Property) ui.Element {
 					if step == 0 {
 						step = 1
 					}
-					e = ui.NumberInput(host(v), p.Min, p.Max, step).Label(p.Name).Style(s.Grow(1))
+					e = ui.NumberInput(host(v), p.Min, p.Max, step).Label(p.Name).Style(s.Grow(1)).Element
 				default:
 					panic(fmt.Sprintf("data: PropertyGrid %q cannot edit %T", label, p.Value))
 				}
