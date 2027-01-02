@@ -31,6 +31,8 @@
   `Options.Base`（给了 Base 就以它为准，库不越权），要么别再 Apply。本仓
   `tools/genshots` 那处「先 SetTheme(Base) 再 Apply(Options{})」已经改成带 Base，否则
   样张会跟着跑图那台机器的系统主色变脸。
+- **`content.MarkdownOptions.LoadImage` 改收 ctx（随 MyGo 1.0.0-beta.20）**：上游 #4983 把 `ui/markdown` 的图片加载回调从 `func(url string)` 改成 `func(ctx context.Context, url string)`——没有视图还在等这个 URL、文档换了、或 `SetImage` 把 URL 顶掉时，那个 ctx 会被取消；同时每个 Options 限定并发、走 128 MiB 的 LRU 缓存，并新增 `Options.ClearImages()`（`ui/markdown/image.go:382`）。库里这一位直接透出 ctx 而不像 `OnLink` 那样包掉：包掉就等于替宿主丢掉取消与那份缓存。**多数宿主不用改**：把 `markdown.FileImages(dir)` 赋给**原生** `markdown.Options` 的调用点两边同变，一个字不动（本家族六处全是这一类）；只有往 `content.MarkdownOptions` 里塞自建 loader 的才要补上首参。附带一条安全加固：beta.20 的 `FileImages` 改用 `os.OpenRoot` 限定目录（`image.go:406`），指向该目录之外的路径从此读不到，原先依赖绝对路径的写法要改成递那个根目录。
+- **本库 pin 抬到 MyGo 1.0.0-beta.20**：真正的破点只有一个发布说明没讲的事实——**`ui.Element` 是结构体不是接口**。beta.16 起 `ui.NumberInput`/`DecimalInput` 回 `*NumberInputElement`、beta.19 起 `ui.TimeInput` 回 `*TimeInputElement`，这些 typed element 既不能赋给 `ui.Element` 变量，也不能传给收 `ui.Element` 的函数（本库的 `kit.Change` 正是这一类）。库里一共改了 6 处，**但只有 4 处会编译报错**：`data/property_grid.go`、`datetime/business_hours.go` 两处、`datetime/date_time_picker.go` 是直接赋给 `ui.Element` 变量或递进收 `ui.Element` 的函数，编译器抓得住；而 `input` 的 CurrencyField 与 UnitField 那两处是递进 `wireChanged(root ui.Element, input any, …)` 的 `any` 参数——**编译完全干净，到运行时才在 type-switch 里 `panic`**（`TestCurrencyField` 与 demo 的 `TestGapLedger` 就是这么红的）。六个调用点一律取内嵌的 `.Element`，**公开签名除了下面 `LoadImage` 那一条外没动**。宿主抬同一版时千万别只 grep `NumberInput(` 看编译过不过：凡是这个返回值进了 `any`/`interface{}` 参数、或存进 `[]ui.Element` 那一类地方，`go build` 一声不吭，必须靠跑测试把它照出来。其余 breaking 对本家族零调用点：beta.17 的 `Element.DragAxis` 改可变参、beta.19 的 `ui.FindBar` 回 typed element、beta.16 的 `SplitElement.Label` 改回 `*SplitElement`；beta.18 没有 Breaking 段。两条不报错但会咬人的：一是 `Tester.Click` 新增遮挡判定（missEmpty/missScrolled/missClipped/missOutside/missScrollbar/missCovered，源头是 beta.18 的 #4530「按可见部分命中无障碍元素」），本家族工具条普遍带 `Overflow(Clip)`，于是按 label 点元素却恰好被滚动条或裁切挡住的用例会新红——修法是先把目标滚进视野再点，不是关掉断言；二是 beta.20 的 #4845 把**未跟踪读数的归因改到调用点**，装配轮里取一次、此后再也不跟的旧隐患会一次性报出来（本库就抓到 `code/diff_view.go` 那一处，见「修复」）。
 
 ### 新增
 
@@ -236,6 +238,7 @@
 
 ### 修复
 
+- **diff 视图的增删统计停在装配那一刻**：`code/diffFrame` 原先在装配轮读一次 `editor.DiffState.Stats()`，把两个数当常量填进文件栏那两颗 `+N`/`−M`。而 diff 是后台算完才填好 hunk 的，视图只跑一趟——于是比对结束时数字不会变，用户看到的是装配那一刻的旧数。改成把读数放进 `kit.Numeric(func() string{…})` 绑定：beta.17 的 #4615 起 `DiffState` 会通知绑定，`Stats()` 内含 track，所以数会跟着比对完成刷新；累加只按 hunk 走，每轮重算不贵。这条旧版就存在，是 beta.20 的调用点归因把它照出来的（`block` 三个用例与 `examples/demo` 的 `TestAutoRenderIsQuiet` 同时报 `diff_view.go:54`）。
 - **窗口失焦时整页主题色褪成灰**：MyGo 的明暗基色主题都把 `InactiveAccent` 定成 `#71717a`，
   引擎在窗口不是活动窗口时按褪过的这一份绘制（`ui/windowstate.go` 的 `drawnTheme`，AppKit
   那一套）。于是应用刚打开、一下都没点的时候，主按钮、开关、页签选中态与 rail 图标全是一
