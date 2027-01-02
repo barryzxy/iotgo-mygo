@@ -51,16 +51,22 @@ type diffShell struct {
 func diffFrame(st *editor.DiffState, split *bool, who string, sh diffShell) ui.Element {
 	c := ui.Current()
 	t := ui.Untrack(c.Theme)
-	added, deleted := st.Stats()
-	// 布局归那个指针（宿主的或件自己的），视图读镜像信号；指针被别处改了也能被轮询搬进来。
+	// 增删统计必须读在绑定里，不能像以前那样在装配轮取一次快照：beta.20 的 #4845
+	// 把未跟踪读数归因到调用点，而后台比对算完之后这两个数本来就会变。
 	sp := live(func() bool { return *split })
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(sh.Height), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(sh.Name)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var one, two ui.Element
 	root.Children(func() {
 		codeHeader(sh.Name, "", func() {
-			kit.Numeric("+"+strconv.Itoa(added)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
-			kit.Numeric("−"+strconv.Itoa(deleted)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger))
+			kit.Numeric(func() string {
+				added, _ := st.Stats()
+				return "+" + strconv.Itoa(added)
+			}).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
+			kit.Numeric(func() string {
+				_, deleted := st.Stats()
+				return "−" + strconv.Itoa(deleted)
+			}).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger))
 			one, two = pair(sh.Split, sh.Unified, "columns-2", "rows-2", sp.Get)
 			if sh.Extra != nil {
 				sh.Extra()
